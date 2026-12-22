@@ -2,6 +2,7 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import type { Player } from "../../../../core/entities/Player";
 import styles from "./NexianPanel.module.css";
+import { nexianArt, handleNexianArtError } from "../../../../ui/nexianArt";
 import { PEOPLE_LABELS, ELEMENT_LABELS } from "../../../../ui/labels";
 
 interface Props {
@@ -47,7 +48,8 @@ export default function NexianPanel({ player }: Props) {
         >
           <div className={styles.imageContainer}>
             <img
-              src={`/assets/${nexian.name}.jpg`}
+              src={nexianArt(nexian.name, nexian.stage)}
+              onError={(e) => handleNexianArtError(e, nexian.name)}
               alt={nexian.name}
               className={styles.image}
             />

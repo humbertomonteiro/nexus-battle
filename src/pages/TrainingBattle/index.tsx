@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useMemo, useState } from "react";
 import BattleArena from "../BattleArena";
 import styles from "./TrainingBattle.module.css";
+import { nexianArt, handleNexianArtError } from "../../ui/nexianArt";
 import type { PlayerProps } from "../../core/entities/Player";
 import { Nexian } from "../../core/entities/Nexian";
 import {
@@ -133,7 +134,8 @@ export default function TrainingBattle() {
                 <div className={styles.nexianFrame}>
                   <div className={styles.nexianImageContainer}>
                     <img
-                      src={`/assets/training-battle-bg.jpg`}
+                      src={nexianArt(player.activeNexian.name, player.activeNexian.stage)}
+                      onError={(e) => handleNexianArtError(e, player.activeNexian.name)}
                       alt={player.activeNexian.name}
                       className={styles.nexianImage}
                     />
@@ -368,7 +370,8 @@ export default function TrainingBattle() {
                   <div className={styles.nexianFrame}>
                     <div className={styles.nexianImageContainer}>
                       <img
-                        src={`/assets/${selectedOpponent.name.toLowerCase()}.png`}
+                        src={nexianArt(selectedOpponent.name, selectedOpponent.stage)}
+                        onError={(e) => handleNexianArtError(e, selectedOpponent.name)}
                         alt={selectedOpponent.name}
                         className={styles.nexianImage}
                       />

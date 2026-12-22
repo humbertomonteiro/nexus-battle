@@ -82,3 +82,8 @@
   font-size: 0.72rem;
   color: rgba(220, 200, 160, 0.2);
 }
+
+/* Mobile medieval (2026-12-22) */
+@media (max-width:900px){
+  .grid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}
+}

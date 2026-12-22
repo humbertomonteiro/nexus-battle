@@ -63,6 +63,9 @@ export default function Card({ card, disabled, variant, inDeck, onClick }: CardP
         <span className={styles.elementIcon}>
           {meta.icon} {SLOT_LABELS[card.slot]}{card.twoHanded ? " · duas mãos" : ""}
         </span>
+        <span className={styles.durationBadge} title="Duração em rounds">
+          ⏳ {card.durationTurns === "all" ? "∞" : `${card.durationTurns}r`}
+        </span>
       </div>
 
       {/* In-deck badge overlay */}

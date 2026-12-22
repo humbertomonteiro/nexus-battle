@@ -8,6 +8,7 @@ import type {
   EquipmentSlot,
 } from "../../core/types/CardsTypes";
 import { SLOT_LABELS } from "../../ui/labels";
+import { nexianArt, handleNexianArtError } from "../../ui/nexianArt";
 import type { Player, PlayerProps } from "../../core/entities/Player";
 import { usePlayer } from "../../contexts/PlayerContext";
 import Card from "../../components/Card";
@@ -58,7 +59,6 @@ function getEffectStyle(effect: ActiveEffect): string {
   return hasPos ? styles.effectPositive : styles.effectNegative;
 }
 
-const CARDS_PER_PAGE = 5;
 const MAX_MANA_DISPLAY = 10;
 
 /** Body slots on the Yu-Gi-Oh field, armor pieces first. */
@@ -130,7 +130,6 @@ function BattleArenaInner({
     newStage: number;
     newSkillName: string;
   } | null>(null);
-  const [cardsOffset, setCardsOffset] = useState(0);
   // Etapa 2.3: mira no humano (botão de oportunidade) e em quem
   // materializar o equipamento (parceiro ou humano).
   const [targetHuman, setTargetHuman] = useState(false);
@@ -317,12 +316,8 @@ function BattleArenaInner({
   };
 
   const allCards = getAvailableCards("player1");
-  const visibleCards = allCards.slice(
-    cardsOffset,
-    cardsOffset + CARDS_PER_PAGE
-  );
-  const canPrev = cardsOffset > 0;
-  const canNext = cardsOffset + CARDS_PER_PAGE < allCards.length;
+  // Mao rolavel (scroll-snap): todas as cartas acessiveis ao polegar.
+  const visibleCards = allCards;
 
   // Feed central: últimas mensagens dos últimos 3 logs (max 5 entradas)
   const recentFeedMessages = battleLogs
@@ -477,7 +472,16 @@ function BattleArenaInner({
                 : ""
           }`}
         />
-        <EquipmentSlots equipment={battleState.humanEquipment[side]} />
+        {battleState.humanEquipment[side].length > 0 && (
+          <div className={styles.humanGear}>
+            {battleState.humanEquipment[side].map((item) => (
+              <span key={item.cardName} className={styles.humanGearChip}>
+                {SLOT_ICONS[item.slot ?? "protection"]} {item.cardName} ·{" "}
+                {item.remainingTurns === "all" ? "∞" : item.remainingTurns}
+              </span>
+            ))}
+          </div>
+        )}
         <div
           className={`${styles.velAccount} ${
             opp.available ? styles.velAccountOpen : ""
@@ -493,6 +497,102 @@ function BattleArenaInner({
                 ? `⚠️ Conta aberta contra seu humano: vel ${opp.attackerVel} − ${opp.defenderVel} = ${diffLabel}`
                 : `Guarda do seu humano: vel ${opp.attackerVel} − ${opp.defenderVel} = ${diffLabel} (abre em +${opp.threshold})`}
         </div>
+      </div>
+    );
+  };
+
+  // Placa de status estilo Pokemon: nome, nivel, HP, sinergia, mana e
+  // o humano da dupla, associada ao nexian em campo.
+  const StatusPlate = ({ side }: { side: "player1" | "player2" }) => {
+    const owner = side === "player1" ? p1 : p2;
+    const nexian = owner.activeNexian;
+    const synVal = battleState.battleSynergy[side];
+    const synFull = synVal >= 100;
+    const evolved = battleState.evolvedThisBattle[side];
+    const active = battleState.evolutionActive[side];
+    const hpRatio = nexian.stats.hp / nexian.stats.hpMax;
+    return (
+      <div
+        className={`${styles.statusPlate} ${
+          side === "player1" ? styles.platePlayer : styles.plateOpponent
+        } ${battleState.currentTurn === side && !battleOver ? styles.plateActive : ""}`}
+      >
+        <div className={styles.plateHead}>
+          <span
+            className={styles.playerHeaderElem}
+            style={{
+              color: ELEMENT_META[nexian.element]?.color,
+              background: `${ELEMENT_META[nexian.element]?.color}22`,
+              borderColor: `${ELEMENT_META[nexian.element]?.color}55`,
+            }}
+          >
+            {ELEMENT_META[nexian.element]?.emoji}
+          </span>
+          <h2 className={styles.nexianName}>{nexian.name}</h2>
+          <span className={styles.plateLevel}>
+            Nv {nexian.level} · Est. {nexian.stage}
+          </span>
+        </div>
+        <div className={styles.nexianElemRow}>
+          <span
+            className={styles.nexianElemBadge}
+            style={{
+              color: ELEMENT_META[nexian.element]?.color,
+              background: `${ELEMENT_META[nexian.element]?.color}22`,
+              borderColor: `${ELEMENT_META[nexian.element]?.color}55`,
+            }}
+          >
+            {ELEMENT_META[nexian.element]?.label}
+            {nexian.secondaryElement
+              ? ` + ${ELEMENT_META[nexian.secondaryElement]?.label}`
+              : ""}
+          </span>
+          <span className={styles.nexianElemWeakLabel}>fraqueza:</span>
+          {getWeaknesses(nexian.element).map((w) => (
+            <span
+              key={w}
+              className={styles.nexianElemWeakIcon}
+              title={ELEMENT_META[w]?.label}
+              style={{ color: ELEMENT_META[w]?.color }}
+            >
+              {ELEMENT_META[w]?.emoji}
+            </span>
+          ))}
+        </div>
+        <StatBar
+          label="HP"
+          value={nexian.stats.hp}
+          max={nexian.stats.hpMax}
+          icon="❤️"
+          fillClass={`${styles.hpBarFill} ${
+            hpRatio < 0.25 ? styles.hpLow : hpRatio < 0.5 ? styles.hpMid : ""
+          }`}
+        />
+        <StatBar
+          label={`Sinergia (+${Math.floor(synVal / 10)}% atk/def)${active ? " ⚡ evoluído" : evolved ? " (evolução usada)" : synFull ? " ✨" : ""}`}
+          value={synVal}
+          max={100}
+          icon="💜"
+          fillClass={`${styles.synergyBarFill} ${synFull ? styles.synergyFull : ""}`}
+        />
+        <ManaDroplets mana={owner.mana} cap={battleState.manaCap} />
+        <HumanPanel side={side} />
+        {nexian.activeEffects.some((e) => !e.slot) && (
+          <div className={styles.effectsList}>
+            {nexian.activeEffects
+              .filter((e) => !e.slot)
+              .map((e) => (
+                <button
+                  key={e.name}
+                  className={`${styles.effectBadge} ${getEffectStyle(e)}`}
+                  onClick={() => setSelectedEffect(e)}
+                >
+                  {getEffectIcon(e.name)}{" "}
+                  {e.remainingTurns === "all" ? "∞" : `${e.remainingTurns}t`}
+                </button>
+              ))}
+          </div>
+        )}
       </div>
     );
   };
@@ -704,6 +804,12 @@ function BattleArenaInner({
               exit={{ scale: 0.85, y: -40, opacity: 0 }}
               transition={{ type: "spring", stiffness: 280, damping: 22 }}
             >
+              <img
+                src={nexianArt(nexEvoDisplay.nexianName, nexEvoDisplay.newStage)}
+                onError={(e) => handleNexianArtError(e, nexEvoDisplay.nexianName)}
+                alt={nexEvoDisplay.nexianName}
+                className={styles.nexEvoArt}
+              />
               <div className={styles.nexEvoTitle}>⚡ NEX EVOLUTION! ⚡</div>
               <div className={styles.nexEvoNexianName}>
                 {nexEvoDisplay.nexianName}
@@ -727,52 +833,8 @@ function BattleArenaInner({
         <div className={styles.arenaTitleBar}>
           <div className={styles.arenaTitleDecor} />
           <span className={styles.arenaTitleText}>ARENA</span>
+          <span className={styles.roundBadgeCenter}>ROUND {battleState.round}</span>
           <div className={styles.arenaTitleDecor} />
-        </div>
-
-        {/* ── Player header row ── */}
-        <div className={styles.playerHeaderRow}>
-          <div className={styles.playerHeaderLeft}>
-            <span
-              className={styles.playerHeaderElem}
-              style={{
-                color: ELEMENT_META[p1.activeNexian.element]?.color,
-                background: `${ELEMENT_META[p1.activeNexian.element]?.color}22`,
-                borderColor: `${
-                  ELEMENT_META[p1.activeNexian.element]?.color
-                }55`,
-              }}
-            >
-              {ELEMENT_META[p1.activeNexian.element]?.emoji}
-            </span>
-            <div className={styles.playerHeaderInfo}>
-              <h2 className={styles.nexianName}>{p1.activeNexian.name}</h2>
-            </div>
-          </div>
-
-          <div className={styles.roundBadgeCenter}>
-            ROUND {battleState.round}
-          </div>
-
-          <div className={styles.playerHeaderRight}>
-            <div className={styles.playerHeaderInfo}>
-              <h2 className={`${styles.nexianName} ${styles.nexianNameRight}`}>
-                {p2.activeNexian.name}
-              </h2>
-            </div>
-            <span
-              className={styles.playerHeaderElem}
-              style={{
-                color: ELEMENT_META[p2.activeNexian.element]?.color,
-                background: `${ELEMENT_META[p2.activeNexian.element]?.color}22`,
-                borderColor: `${
-                  ELEMENT_META[p2.activeNexian.element]?.color
-                }55`,
-              }}
-            >
-              {ELEMENT_META[p2.activeNexian.element]?.emoji}
-            </span>
-          </div>
         </div>
 
         {/* ── Fila do round: ordem por velocidade, ×2 = ação extra ── */}
@@ -829,125 +891,49 @@ function BattleArenaInner({
         )}
 
         {/* ── Battle Area (images + VS) ── */}
+
+        {/* ── Campo diagonal estilo Pokemon: oponente ao fundo
+            (superior), nexian do jogador em primeiro plano (inferior),
+            cada um sobre sua plataforma, placas de status associadas. ── */}
         <div className={styles.battleArea}>
-          <div
-            className={`${styles.nexianImageFrame} ${
-              isHit1 ? styles.hitEffect : ""
-            }`}
-          >
-            <img
-              src={`/assets/${p1.activeNexian.name.toLowerCase()}.jpg`}
-              onError={(e) => {
-                (e.target as HTMLImageElement).src = "/assets/default.png";
-              }}
-              alt={p1.activeNexian.name}
-              className={styles.nexianImg}
-            />
-          </div>
-
-          <div className={styles.centerArena}>
-            <div className={styles.vsLabel}>VS</div>
-          </div>
+          <div className={styles.fieldBackdrop} aria-hidden="true" />
 
           <div
-            className={`${styles.nexianImageFrame} ${
+            className={`${styles.nexianFigure} ${styles.figureOpponent} ${
               isHit2 ? styles.hitEffect : ""
             }`}
           >
             <img
-              src={`/assets/${p2.activeNexian.name.toLowerCase()}.jpg`}
-              onError={(e) => {
-                (e.target as HTMLImageElement).src = "/assets/default.png";
-              }}
+              src={nexianArt(p2.activeNexian.name, p2.activeNexian.stage)}
+              onError={(e) => handleNexianArtError(e, p2.activeNexian.name)}
               alt={p2.activeNexian.name}
               className={`${styles.nexianImg} ${styles.nexianImgFlipped}`}
             />
+            <div className={styles.platform} aria-hidden="true" />
           </div>
-        </div>
 
-        {/* ── Stats Row ── */}
-        <div className={styles.statsRow}>
-          <div className={styles.nexianStatsPanel}>
-            <HumanPanel side="player1" />
-            <div className={styles.nexianElemRow}>
-              <span
-                className={styles.nexianElemBadge}
-                style={{
-                  color: ELEMENT_META[p1.activeNexian.element]?.color,
-                  background: `${
-                    ELEMENT_META[p1.activeNexian.element]?.color
-                  }22`,
-                  borderColor: `${
-                    ELEMENT_META[p1.activeNexian.element]?.color
-                  }55`,
-                }}
-              >
-                {ELEMENT_META[p1.activeNexian.element]?.emoji}{" "}
-                {ELEMENT_META[p1.activeNexian.element]?.label}
-              </span>
-              <span className={styles.nexianElemWeakLabel}>fraqueza:</span>
-              {getWeaknesses(p1.activeNexian.element).map((w) => (
-                <span
-                  key={w}
-                  className={styles.nexianElemWeakIcon}
-                  title={ELEMENT_META[w]?.label}
-                  style={{ color: ELEMENT_META[w]?.color }}
-                >
-                  {ELEMENT_META[w]?.emoji}
-                </span>
-              ))}
-            </div>
-            <StatBar
-              label="HP"
-              value={p1.activeNexian.stats.hp}
-              max={p1.activeNexian.stats.hpMax}
-              icon="❤️"
-              fillClass={`${styles.hpBarFill} ${
-                p1.activeNexian.stats.hp / p1.activeNexian.stats.hpMax < 0.25
-                  ? styles.hpLow
-                  : p1.activeNexian.stats.hp / p1.activeNexian.stats.hpMax < 0.5
-                  ? styles.hpMid
-                  : ""
-              }`}
+          <div
+            className={`${styles.nexianFigure} ${styles.figurePlayer} ${
+              isHit1 ? styles.hitEffect : ""
+            }`}
+          >
+            <img
+              src={nexianArt(p1.activeNexian.name, p1.activeNexian.stage)}
+              onError={(e) => handleNexianArtError(e, p1.activeNexian.name)}
+              alt={p1.activeNexian.name}
+              className={styles.nexianImg}
             />
-            {(() => {
-              const synVal = battleState.battleSynergy["player1"];
-              const synFull = synVal >= 100;
-              const evolved = battleState.evolvedThisBattle.player1;
-              const active = battleState.evolutionActive.player1;
-              return (
-                <StatBar
-                  label={`Sinergia (+${Math.floor(synVal / 10)}% atk/def)${active ? " ⚡ evoluído" : evolved ? " (evolução usada)" : synFull ? " ✨" : ""}`}
-                  value={synVal}
-                  max={100}
-                  icon="💜"
-                  fillClass={`${styles.synergyBarFill} ${
-                    synFull ? styles.synergyFull : ""
-                  }`}
-                />
-              );
-            })()}
-            <ManaDroplets mana={p1.mana} cap={battleState.manaCap} />
-            <EquipmentSlots equipment={battleState.equipment.player1} />
-            {p1.activeNexian.activeEffects.some((e) => !e.slot) && (
-              <div className={styles.effectsList}>
-                {p1.activeNexian.activeEffects
-                  .filter((e) => !e.slot)
-                  .map((e) => (
-                  <button
-                    key={e.name}
-                    className={`${styles.effectBadge} ${getEffectStyle(e)}`}
-                    onClick={() => setSelectedEffect(e)}
-                  >
-                    {getEffectIcon(e.name)}{" "}
-                    {e.remainingTurns === "all" ? "∞" : `${e.remainingTurns}t`}
-                  </button>
-                ))}
-              </div>
-            )}
+            <div className={styles.platform} aria-hidden="true" />
           </div>
 
-          <div className={styles.statsCenterFeed}>
+          <StatusPlate side="player2" />
+          <StatusPlate side="player1" />
+
+          <div className={styles.vsMedallion} aria-hidden="true">
+            VS
+          </div>
+
+          <div className={styles.fieldFeed} aria-live="polite">
             <AnimatePresence initial={false}>
               {isAITThinking && (
                 <motion.div
@@ -961,14 +947,14 @@ function BattleArenaInner({
                   ⚔️ Oponente pensando...
                 </motion.div>
               )}
-              {recentFeedMessages.map(({ id, text, turn }) => (
+              {recentFeedMessages.slice(-2).map(({ id, text, turn }) => (
                 <motion.div
                   key={id}
                   className={`${styles.feedMsg} ${
                     turn === "player1" ? styles.feedMsgPlayer : styles.feedMsgAI
                   }`}
-                  initial={{ opacity: 0, x: turn === "player1" ? -12 : 12 }}
-                  animate={{ opacity: 1, x: 0 }}
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0 }}
                   transition={{ duration: 0.22 }}
                 >
@@ -977,85 +963,21 @@ function BattleArenaInner({
               ))}
             </AnimatePresence>
           </div>
+        </div>
 
-          <div className={styles.nexianStatsPanel}>
-            <HumanPanel side="player2" />
-            <div className={styles.nexianElemRow}>
-              <span
-                className={styles.nexianElemBadge}
-                style={{
-                  color: ELEMENT_META[p2.activeNexian.element]?.color,
-                  background: `${
-                    ELEMENT_META[p2.activeNexian.element]?.color
-                  }22`,
-                  borderColor: `${
-                    ELEMENT_META[p2.activeNexian.element]?.color
-                  }55`,
-                }}
-              >
-                {ELEMENT_META[p2.activeNexian.element]?.emoji}{" "}
-                {ELEMENT_META[p2.activeNexian.element]?.label}
-              </span>
-              <span className={styles.nexianElemWeakLabel}>fraqueza:</span>
-              {getWeaknesses(p2.activeNexian.element).map((w) => (
-                <span
-                  key={w}
-                  className={styles.nexianElemWeakIcon}
-                  title={ELEMENT_META[w]?.label}
-                  style={{ color: ELEMENT_META[w]?.color }}
-                >
-                  {ELEMENT_META[w]?.emoji}
-                </span>
-              ))}
-            </div>
-            <StatBar
-              label="HP"
-              value={p2.activeNexian.stats.hp}
-              max={p2.activeNexian.stats.hpMax}
-              icon="❤️"
-              fillClass={`${styles.hpBarFill} ${
-                p2.activeNexian.stats.hp / p2.activeNexian.stats.hpMax < 0.25
-                  ? styles.hpLow
-                  : p2.activeNexian.stats.hp / p2.activeNexian.stats.hpMax < 0.5
-                  ? styles.hpMid
-                  : ""
-              }`}
-            />
-            {(() => {
-              const synVal = battleState.battleSynergy["player2"];
-              const synFull = synVal >= 100;
-              const evolved = battleState.evolvedThisBattle.player2;
-              const active = battleState.evolutionActive.player2;
-              return (
-                <StatBar
-                  label={`Sinergia (+${Math.floor(synVal / 10)}% atk/def)${active ? " ⚡ evoluído" : evolved ? " (evolução usada)" : synFull ? " ✨" : ""}`}
-                  value={synVal}
-                  max={100}
-                  icon="💜"
-                  fillClass={`${styles.synergyBarFill} ${
-                    synFull ? styles.synergyFull : ""
-                  }`}
-                />
-              );
-            })()}
-            <ManaDroplets mana={p2.mana} cap={battleState.manaCap} />
+        {/* ── Cartas continuas em campo: 7 slots de cada lado ── */}
+        <div className={styles.equipmentStrip}>
+          <div className={styles.equipmentSide}>
+            <span className={styles.equipmentSideLabel}>
+              Equipamento de {p2.activeNexian.name}
+            </span>
             <EquipmentSlots equipment={battleState.equipment.player2} />
-            {p2.activeNexian.activeEffects.some((e) => !e.slot) && (
-              <div className={styles.effectsList}>
-                {p2.activeNexian.activeEffects
-                  .filter((e) => !e.slot)
-                  .map((e) => (
-                  <button
-                    key={e.name}
-                    className={`${styles.effectBadge} ${getEffectStyle(e)}`}
-                    onClick={() => setSelectedEffect(e)}
-                  >
-                    {getEffectIcon(e.name)}{" "}
-                    {e.remainingTurns === "all" ? "∞" : `${e.remainingTurns}t`}
-                  </button>
-                ))}
-              </div>
-            )}
+          </div>
+          <div className={styles.equipmentSide}>
+            <span className={styles.equipmentSideLabel}>
+              Equipamento de {p1.activeNexian.name}
+            </span>
+            <EquipmentSlots equipment={battleState.equipment.player1} />
           </div>
         </div>
 
@@ -1087,15 +1009,6 @@ function BattleArenaInner({
             </div>
 
             <div className={styles.cardsContainer}>
-              <button
-                className={styles.cardsNavBtn}
-                onClick={() =>
-                  setCardsOffset((o) => Math.max(0, o - CARDS_PER_PAGE))
-                }
-                disabled={!canPrev}
-              >
-                {"<<"}
-              </button>
 
               <div className={styles.cardsRow}>
                 <AnimatePresence mode="popLayout">
@@ -1145,13 +1058,6 @@ function BattleArenaInner({
                 )}
               </div>
 
-              <button
-                className={styles.cardsNavBtn}
-                onClick={() => setCardsOffset((o) => o + CARDS_PER_PAGE)}
-                disabled={!canNext}
-              >
-                {">>"}
-              </button>
             </div>
 
             <div className={styles.cardsHint}>
