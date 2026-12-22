@@ -219,3 +219,13 @@
   font-weight: 700;
   color: #e0c870;
 }
+
+/* Mobile medieval (2026-12-22) */
+.image{object-fit:cover;object-position:center 16%}
+.arrow{width:52px;height:52px;min-width:52px}
+@media (max-width:900px){
+  .imageContainer{height:42dvh;min-height:290px}
+  .name{font-size:1.7rem}
+}
+.imageContainer{width:min(320px,80vw);height:auto;aspect-ratio:3/4}
+@media (max-width:900px){.imageContainer{width:min(330px,84vw);height:auto;min-height:0}}

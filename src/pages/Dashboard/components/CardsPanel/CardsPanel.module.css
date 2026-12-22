@@ -151,3 +151,11 @@
   color: #2ecc71;
   cursor: default;
 }
+
+/* Mobile medieval (2026-12-22) */
+@media (max-width:900px){
+  .scrollArea{overflow-x:hidden}
+}
+.deckItemRemove{min-width:44px;min-height:44px}
+.saveButton{min-height:52px}
+@media (max-width:900px){.grid{justify-content:center}}

@@ -659,3 +659,25 @@
   .title     { font-size: 1.4rem; }
   .imageContainer { width: 130px; height: 130px; }
 }
+
+/* ── Layout medieval imersivo + mobile (2026-12-22) ── */
+.container{height:100dvh;background:radial-gradient(ellipse 70% 45% at 50% -5%,rgba(255,170,60,.16),transparent 65%),var(--main-bg-gradient)}
+.imageContainer{height:min(38dvh,340px)}
+.nexianImage{object-fit:cover;object-position:center 16%}
+.navArrowBtn{width:52px;height:52px;min-width:52px;font-size:1.5rem}
+.input{font-size:16px;min-height:52px}
+.createButton{min-height:56px}
+@media (max-width:900px){
+  .container{height:auto;min-height:100dvh;overflow-y:auto;padding:.7rem .6rem calc(.8rem + env(safe-area-inset-bottom))}
+  .title{font-size:1.35rem;letter-spacing:3px;text-align:center}
+  .layout{grid-template-columns:1fr;max-height:none;gap:.7rem}
+  .nexianColumn,.detailsColumn,.playerColumn{max-height:none;overflow:visible;padding:.85rem}
+  .imageContainer{height:44dvh;min-height:300px}
+  .nexianName{font-size:1.7rem}
+  .statsGrid{grid-template-columns:1fr 1fr}
+  .playerColumn{position:sticky;bottom:0;z-index:20;box-shadow:0 -14px 34px rgba(0,0,0,.75)}
+  .selectedPreview{display:none}
+  .createButton{width:100%}
+}
+.imageContainer{width:min(300px,78vw);height:auto;aspect-ratio:3/4}
+@media (max-width:900px){.imageContainer{width:min(330px,84vw);height:auto;min-height:0}}

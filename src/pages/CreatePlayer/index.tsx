@@ -4,6 +4,7 @@ import { Nexians } from "../../data/NexiansData";
 import type { Skill } from "../../core/types/NexianTypes";
 import type { PlayerProps } from "../../core/entities/Player";
 import styles from "./CreatePlayer.module.css";
+import { nexianArt, handleNexianArtError } from "../../ui/nexianArt";
 import { Nexian } from "../../core/entities/Nexian";
 import { starterCards } from "../../data/NexianCards";
 import { PEOPLE_LABELS, ELEMENT_LABELS, PASSIVE_LABELS } from "../../ui/labels";
@@ -101,7 +102,8 @@ export default function CreatePlayer({
                 <div className={styles.imageFrame}>
                   <div className={styles.imageContainer}>
                     <img
-                      src={`/assets/${selectedNexian.name.toLowerCase()}.png`}
+                      src={nexianArt(selectedNexian.name, selectedNexian.stage)}
+                      onError={(e) => handleNexianArtError(e, selectedNexian.name)}
                       alt={selectedNexian.name}
                       className={styles.nexianImage}
                     />
@@ -266,7 +268,8 @@ export default function CreatePlayer({
             <div className={styles.selectedPreview}>
               <div className={styles.previewImageWrap}>
                 <img
-                  src={`/assets/${selectedNexian.name.toLowerCase()}.png`}
+                  src={nexianArt(selectedNexian.name, selectedNexian.stage)}
+                      onError={(e) => handleNexianArtError(e, selectedNexian.name)}
                   alt={selectedNexian.name}
                   className={styles.previewImage}
                 />
