@@ -4,6 +4,17 @@ import { PassiveManager } from "../services/PassiveManager";
 import { CardManager } from "../services/CardManager";
 import type { Skill } from "../types/NexianTypes";
 import type { NexianCard } from "../types/CardsTypes";
+import type { ActiveEffect } from "../types/EffectTypes";
+
+/** Evolution (design v3, section 6): synergy 100, once per battle. */
+export const EVOLUTION_SYNERGY = 100;
+export const EVOLUTION_MANA_COST = 3;
+export const EVOLUTION_DURATION_ROUNDS = 2;
+
+/** Rising mana (design v3, section 5): round cap = round number, max 10. */
+export function manaCapForRound(round: number): number {
+  return Math.max(1, Math.min(10, round));
+}
 import { Player, type PlayerProps } from "./Player";
 import { Nexian } from "./Nexian";
 
@@ -24,6 +35,27 @@ export interface BattleState {
   battleSynergy: {
     player1: number;
     player2: number;
+  };
+  /** Mana cap of the current round (rising curve, max 10). */
+  manaCap: number;
+  /** Active equipment per side, for the Yu-Gi-Oh field. */
+  equipment: {
+    player1: ActiveEffect[];
+    player2: ActiveEffect[];
+  };
+  /** One materialization per round per human. */
+  materializedThisRound: {
+    player1: boolean;
+    player2: boolean;
+  };
+  /** Temporary evolution already used this battle (max one per nexian). */
+  evolvedThisBattle: {
+    player1: boolean;
+    player2: boolean;
+  };
+  evolutionActive: {
+    player1: boolean;
+    player2: boolean;
   };
 }
 
@@ -52,6 +84,15 @@ export class Battle {
     player1: 0,
     player2: 0,
   };
+  private materializedThisRound = { player1: false, player2: false };
+  private reactiveUsedThisRound = { player1: false, player2: false };
+  /** Mana spent on reactive cards since that player's last turn. */
+  private reactiveSpent = { player1: 0, player2: 0 };
+  private evolvedThisBattle = { player1: false, player2: false };
+  private evolutionActivatedRound: {
+    player1: number | null;
+    player2: number | null;
+  } = { player1: null, player2: null };
 
   private preparePlayerForBattle(props: PlayerProps): PlayerProps {
     return {
@@ -151,16 +192,67 @@ export class Battle {
     this.round = 1;
     this.hasUsedSkillOrPassed = { player1: false, player2: false };
 
-    const currenTurn =
-      this.currentTurn === "player1"
-        ? this.player1.activeNexian
-        : this.player2.activeNexian;
+    this.messages.push(...this.beginTurn(this.currentTurn));
+  }
 
-    const resultProcessTurn = this.processTurnStart(currenTurn);
+  /**
+   * Start of a player's turn: effects/passives tick, mana refills to the
+   * round cap (minus reactive spend), an expired evolution reverts into
+   * overload, and the AI evolves if it reached synergy 100.
+   */
+  private beginTurn(player: "player1" | "player2"): string[] {
+    const owner = player === "player1" ? this.player1 : this.player2;
+    const messages = this.processTurnStart(owner.activeNexian);
+    this.refillMana(player);
+    messages.push(...this.expireEvolutionIfDue(player));
+    if (player === "player2" && this.canEvolve(player)) {
+      messages.push(...this.executeEvolution(player).messages);
+    }
+    return messages;
+  }
 
-    this.messages.push(...resultProcessTurn);
+  private expireEvolutionIfDue(player: "player1" | "player2"): string[] {
+    const activated = this.evolutionActivatedRound[player];
+    if (activated === null) return [];
+    if (this.round < activated + EVOLUTION_DURATION_ROUNDS) return [];
+    const owner = player === "player1" ? this.player1 : this.player2;
+    const nexian = owner.activeNexian;
+    const hpRatio = nexian.stats.hp / nexian.stats.hpMax;
+    nexian.revertNexEvolution();
+    nexian.stats.hp = Math.max(1, Math.round(nexian.stats.hpMax * hpRatio));
+    this.evolutionActivatedRound[player] = null;
+    this.battleSynergy[player] = 30;
+    this.effectManager.applyEffect(
+      {
+        name: "Sobrecarga",
+        target: "self",
+        duration: 1,
+        statsChanges: [
+          { stat: "atk", value: -20, type: "percentage" },
+          { stat: "def", value: -20, type: "percentage" },
+        ],
+        description: "Sobrecarga pós-evolução: -20% de atk e def por 1 round.",
+        chance: 100,
+      },
+      nexian
+    );
+    return [
+      `⏳ A evolução de ${nexian.name} acabou: sobrecarga (-20% atk/def por 1 round), sinergia cai para 30.`,
+    ];
+  }
 
-    (this.currentTurn === "player1" ? this.player1 : this.player2).addMana(1);
+  /**
+   * Support phase refill: reserve fills to the round cap minus what was
+   * spent on reactive cards since this player's last turn (whoever
+   * reacted does not start with full mana). Unspent mana never stacks
+   * above the cap; a drain bonus above it is kept.
+   */
+  private refillMana(player: "player1" | "player2"): void {
+    const target = player === "player1" ? this.player1 : this.player2;
+    const cap = manaCapForRound(this.round);
+    const refillTo = Math.max(0, cap - this.reactiveSpent[player]);
+    target.setMana(Math.max(target.mana, refillTo));
+    this.reactiveSpent[player] = 0;
   }
 
   private switchTurn(): string[] {
@@ -173,19 +265,7 @@ export class Battle {
       const newPlayer =
         this.currentTurn === "player1" ? this.player1 : this.player2;
 
-      const passiveRaceTurnStart = this.passiveManager.applyPeoplePassive(
-        "turnStart",
-        newPlayer.activeNexian
-      );
-
-      if (passiveRaceTurnStart.effectApplied)
-        turnMessages.push(passiveRaceTurnStart.message);
-
-      const resultProccessActiveEffects =
-        this.effectManager.processActiveEffects(newPlayer.activeNexian);
-      turnMessages.push(...resultProccessActiveEffects);
-
-      newPlayer.addMana(1);
+      turnMessages.push(...this.beginTurn(this.currentTurn));
       turnMessages.push(`Turno alternado para ${newPlayer.name} 🔄`);
     } else {
       // Ambos os jogadores agiram, encerrar o round
@@ -225,10 +305,10 @@ export class Battle {
   private endRound(messages: string[]): void {
     this.round++;
     this.hasUsedSkillOrPassed = { player1: false, player2: false };
+    this.materializedThisRound = { player1: false, player2: false };
+    this.reactiveUsedThisRound = { player1: false, player2: false };
     this.updateCooldowns("player1");
     this.updateCooldowns("player2");
-    this.player1.addMana(1);
-    this.player2.addMana(1);
 
     // Determinar quem começa o próximo round com base na velocidade
     const vel1 = this.player1.activeNexian.getEffectiveStat("vel");
@@ -259,10 +339,7 @@ export class Battle {
       }
     }
 
-    const newPlayer =
-      this.currentTurn === "player1" ? this.player1 : this.player2;
-    const resultProcessTurn = this.processTurnStart(newPlayer.activeNexian);
-    messages.push(...resultProcessTurn);
+    messages.push(...this.beginTurn(this.currentTurn));
   }
 
   getBattleState(): BattleState {
@@ -281,6 +358,17 @@ export class Battle {
         player2: this.getAvailableCards("player2"),
       },
       battleSynergy: { ...this.battleSynergy },
+      manaCap: manaCapForRound(this.round),
+      equipment: {
+        player1: this.cardManagerP1.getEquipped(),
+        player2: this.cardManagerP2.getEquipped(),
+      },
+      materializedThisRound: { ...this.materializedThisRound },
+      evolvedThisBattle: { ...this.evolvedThisBattle },
+      evolutionActive: {
+        player1: this.evolutionActivatedRound.player1 !== null,
+        player2: this.evolutionActivatedRound.player2 !== null,
+      },
     };
   }
 
@@ -361,8 +449,16 @@ export class Battle {
       ownPlayer.addMana(1);
     }
 
-    if (battleResult.finalDamage > 0 || battleResult.effectApplied) {
+    if (
+      battleResult.finalDamage > 0 ||
+      battleResult.effectApplied ||
+      battleResult.barrierAbsorbed > 0
+    ) {
       this.addBattleSynergy(player, battleResult.synergyGain, messages);
+    }
+    if (battleResult.barrierBlockedAll) {
+      // Barrier absorbing a whole hit feeds the defender's synergy (+4).
+      this.addBattleSynergy(targetPlayer, 4, messages);
     }
 
     this.hasUsedSkillOrPassed[player] = true;
@@ -394,6 +490,14 @@ export class Battle {
         : this.player1.activeNexian;
     const targetPlayer = player === "player1" ? "player2" : "player1";
 
+    if (this.materializedThisRound[player]) {
+      messages.push(
+        "O humano já materializou um equipamento neste round."
+      );
+      this.messages = messages;
+      return { messages, success: false, target: player };
+    }
+
     const cardManager = this.getCardManager(player);
     const validation = cardManager.canUseCard(card);
     if (!validation.canUse) {
@@ -405,8 +509,58 @@ export class Battle {
     const cardResult = cardManager.useCard(card, target);
     messages.push(cardResult.message);
     if (cardResult.success) {
-      // Design v3: materializing equipment on the partner is +10 synergy.
-      this.addBattleSynergy(player, 10, messages);
+      this.materializedThisRound[player] = true;
+      // Materializing equipment on the partner: +12 synergy (calibrated
+      // so 100 is hard: perfect rounds reach it ~round 6).
+      this.addBattleSynergy(player, 12, messages);
+    }
+    return { messages, success: cardResult.success, target: player };
+  }
+
+  /**
+   * Reactive protection card on the opponent's turn (design v3,
+   * section 5): pays mana from the reserve now; that mana is deducted
+   * from the refill at this player's next support phase. One per round,
+   * protection only. The decision window UI lands in Etapa 2.3; the
+   * core rule (and its mana discount) is live here.
+   */
+  executeReactiveCardAction(
+    player: "player1" | "player2",
+    card: NexianCard
+  ): { messages: string[]; success: boolean; target: "player1" | "player2" } {
+    const messages: string[] = [];
+    if (this.currentTurn === player) {
+      messages.push("Card reativo só no turno do oponente.");
+      this.messages = messages;
+      return { messages, success: false, target: player };
+    }
+    if (!card.reactive || card.slot !== "protection") {
+      messages.push("Só proteção pode ser materializada em reação.");
+      this.messages = messages;
+      return { messages, success: false, target: player };
+    }
+    if (this.reactiveUsedThisRound[player]) {
+      messages.push("Já houve uma reação neste round.");
+      this.messages = messages;
+      return { messages, success: false, target: player };
+    }
+    const cardManager = this.getCardManager(player);
+    const validation = cardManager.canUseCard(card);
+    if (!validation.canUse) {
+      messages.push(validation.reason!);
+      this.messages = messages;
+      return { messages, success: false, target: player };
+    }
+    const ownNexian =
+      player === "player1"
+        ? this.player1.activeNexian
+        : this.player2.activeNexian;
+    const cardResult = cardManager.useCard(card, ownNexian);
+    messages.push(cardResult.message);
+    if (cardResult.success) {
+      this.reactiveUsedThisRound[player] = true;
+      this.reactiveSpent[player] += card.manaCost;
+      this.addBattleSynergy(player, 5, messages);
     }
     return { messages, success: cardResult.success, target: player };
   }
@@ -516,75 +670,55 @@ export class Battle {
       this.battleSynergy[player] + gain
     );
     const currentSynergy = this.battleSynergy[player];
-
-    const currentStage = nexian.stage;
-    const nextStage = currentStage + 1;
-    if (nextStage > 4) return;
-
-    const req = nexian.evolutionRequirements.find(
-      (r) => r.stage === nextStage
-    );
-    if (!req || currentSynergy < req.synergy) return;
-
-    // player1 evolui via botão manual — apenas notifica
-    if (player === "player1") {
-      messages.push(`⚡ Sinergia completa! ${nexian.name} pode evoluir!`);
-      return;
-    }
-
-    // player2 (IA) continua evoluindo automaticamente
-    const prevSkillCount = nexian.skills.length;
-    nexian.evolutionNex(nextStage, currentSynergy);
-
-    if (nexian.stage === nextStage) {
-      const newSkills = nexian.skills;
-      const newSkillName =
-        newSkills.length > prevSkillCount
-          ? newSkills[newSkills.length - 1].name
-          : "nova técnica";
-
+    if (
+      currentSynergy >= EVOLUTION_SYNERGY &&
+      !this.evolvedThisBattle[player] &&
+      nexian.stage < 4
+    ) {
       messages.push(
-        `✨ NEX EVOLUTION! ${nexian.name} evoluiu para o Estágio ${nextStage}!`
+        `⚡ Sinergia 100! ${nexian.name} pode evoluir (custa ${EVOLUTION_MANA_COST} de mana, uma vez por batalha)!`
       );
-      messages.push(`🌟 Nova habilidade desbloqueada: ${newSkillName}!`);
     }
   }
 
   canEvolve(player: "player1" | "player2"): boolean {
-    const nexian =
-      player === "player1"
-        ? this.player1.activeNexian
-        : this.player2.activeNexian;
-    if (nexian.stage >= 4) return false;
-    const req = nexian.evolutionRequirements.find(
-      (r) => r.stage === nexian.stage + 1
+    const owner = player === "player1" ? this.player1 : this.player2;
+    const nexian = owner.activeNexian;
+    return (
+      !this.evolvedThisBattle[player] &&
+      this.evolutionActivatedRound[player] === null &&
+      nexian.stage < 4 &&
+      this.battleSynergy[player] >= EVOLUTION_SYNERGY &&
+      owner.mana >= EVOLUTION_MANA_COST
     );
-    return !!req && this.battleSynergy[player] >= req.synergy;
   }
 
   executeEvolution(player: "player1" | "player2"): { messages: string[] } {
     if (!this.canEvolve(player)) return { messages: [] };
 
-    const nexian =
-      player === "player1"
-        ? this.player1.activeNexian
-        : this.player2.activeNexian;
+    const owner = player === "player1" ? this.player1 : this.player2;
+    const nexian = owner.activeNexian;
     const nextStage = nexian.stage + 1;
     const prevSkillCount = nexian.skills.length;
 
+    owner.consumeMana(EVOLUTION_MANA_COST);
     nexian.evolutionNex(nextStage, this.battleSynergy[player]);
 
     const messages: string[] = [];
     if (nexian.stage === nextStage) {
+      this.evolvedThisBattle[player] = true;
+      this.evolutionActivatedRound[player] = this.round;
       const newSkills = nexian.skills;
       const newSkillName =
         newSkills.length > prevSkillCount
           ? newSkills[newSkills.length - 1].name
           : "nova técnica";
       messages.push(
-        `⚡ NEX EVOLUTION! ${nexian.name} evoluiu para o Estágio ${nextStage}!`
+        `⚡ NEX EVOLUTION! ${nexian.name} evoluiu para o Estágio ${nextStage} por ${EVOLUTION_DURATION_ROUNDS} rounds!`
       );
       messages.push(`🌟 Nova habilidade desbloqueada: ${newSkillName}!`);
+    } else {
+      owner.addMana(EVOLUTION_MANA_COST);
     }
     return { messages };
   }

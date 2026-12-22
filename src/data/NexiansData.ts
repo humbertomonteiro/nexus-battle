@@ -76,9 +76,8 @@ const PEOPLE_DROPS: Record<People, [string, string, string]> = {
 
 function evolution(people: People, base: Stats) {
   const drops = PEOPLE_DROPS[people];
-  // Provisional thresholds (20/45/70) keep the evolution climax reachable
-  // in this intermediate step; evolution at synergy 100 with overload is
-  // Etapa 2.4 (design v3, section 6).
+  // Evolution is hard (Humberto, 22/12): synergy 100 (Guia 3, 7.2),
+  // once per battle, 2 rounds, then overload. No provisional thresholds.
   const grow = (hp: number, atk: number, def: number, vel: number): Stats => ({
     ...base, hp, hpMax: hp, atk, def, vel,
     critical: base.critical + 2,
@@ -86,11 +85,11 @@ function evolution(people: People, base: Stats) {
     agility: base.agility + 2,
   });
   return [
-    { stage: 2, level: 20, synergy: 20, drop: drops[0],
+    { stage: 2, level: 20, synergy: 100, drop: drops[0],
       newStats: grow(base.hpMax + 30, base.atk + 5, base.def + 3, base.vel + 1) },
-    { stage: 3, level: 50, synergy: 45, drop: drops[1],
+    { stage: 3, level: 50, synergy: 100, drop: drops[1],
       newStats: grow(base.hpMax + 70, base.atk + 9, base.def + 6, base.vel + 2) },
-    { stage: 4, level: 80, synergy: 70, drop: drops[2],
+    { stage: 4, level: 80, synergy: 100, drop: drops[2],
       newStats: grow(base.hpMax + 180, base.atk + 15, base.def + 10, base.vel + 4) },
   ];
 }

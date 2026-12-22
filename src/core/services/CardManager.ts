@@ -1,17 +1,60 @@
 import type { Nexian } from "../entities/Nexian";
 import type { Player } from "../entities/Player";
-import type { NexianCard, CardUseResult } from "../types/CardsTypes";
+import type {
+  NexianCard,
+  CardUseResult,
+  EquipmentSlot,
+} from "../types/CardsTypes";
 import type { ActiveEffect } from "../types/EffectTypes";
 import type { EffectManager } from "./EffectManager";
 
+const HAND_SLOTS: EquipmentSlot[] = ["rightHand", "leftHand"];
+
+/** Slots an active equipment effect occupies (two-handed = both hands). */
+export function occupiedSlots(effect: ActiveEffect): EquipmentSlot[] {
+  if (!effect.slot) return [];
+  if (effect.twoHanded) return [...HAND_SLOTS];
+  return [effect.slot];
+}
+
+/**
+ * Equipment cards and body slots (design v3, section 5; Etapa 2.2).
+ * One item per slot; equipping over an occupied slot discards the
+ * previous item (it does not return to hand); a two-handed weapon
+ * occupies both hands and discards whatever was in them (and vice
+ * versa). A one-handed item whose hand is taken goes to the free hand
+ * when there is one (two swords, no shield). Duration counters live on
+ * the active effect and tick down in EffectManager.
+ */
 export class CardManager {
   private usedCardIndices: Set<number> = new Set();
 
   constructor(
     private readonly player: Player,
-    private readonly activeNexian: Nexian,
+    // Kept for call-site compatibility; equipment always follows the
+    // player's current active nexian, not the battle's initial one.
+    _initialNexian: Nexian,
     private readonly effectManager: EffectManager
   ) {}
+
+  private get nexian(): Nexian {
+    return this.player.activeNexian;
+  }
+
+  /** Active equipment on the partner, one entry per occupied item. */
+  getEquipped(nexian: Nexian = this.nexian): ActiveEffect[] {
+    return nexian.activeEffects.filter((e) => e.slot);
+  }
+
+  /** Equipment currently occupying a slot, if any. */
+  equipmentInSlot(
+    slot: EquipmentSlot,
+    nexian: Nexian = this.nexian
+  ): ActiveEffect | undefined {
+    return this.getEquipped(nexian).find((e) =>
+      occupiedSlots(e).includes(slot)
+    );
+  }
 
   canUseCard(card: NexianCard): { canUse: boolean; reason?: string } {
     if (card.manaCost > this.player.mana) {
@@ -40,17 +83,22 @@ export class CardManager {
 
     // Cards are stored equipment materialized on the partner; they
     // never deal damage and never restore HP.
-    const applied = this.applyCardEffects(card, this.activeNexian);
+    const applied = this.applyCardEffects(card, this.nexian);
     if (!applied) {
       return this.createFailureResult(
-        `${card.name} já está ativo em ${this.activeNexian.name}`
+        `${card.name} já está ativo em ${this.nexian.name}`
       );
     }
 
     this.consumeCardResources(card);
+    const discarded = applied.discardedNames;
     return {
       success: true,
-      message: `${this.player.name} materializou ${card.name} em ${this.activeNexian.name}!`,
+      message:
+        `${this.player.name} materializou ${card.name} em ${this.nexian.name}!` +
+        (discarded.length > 0
+          ? ` ${discarded.join(" e ")} foi descartado.`
+          : ""),
       effectsApplied: card.statsChanges,
       manaConsumed: card.manaCost,
     };
@@ -60,30 +108,77 @@ export class CardManager {
     return { success: false, message: reason, effectsApplied: [] };
   }
 
-  private applyCardEffects(card: NexianCard, nexianPlayer: Nexian): boolean {
-    if (card.statsChanges.length === 0) return false;
+  /**
+   * Resolves where the card lands and which equipped items it discards.
+   * One-handed item with its hand taken uses the free hand; otherwise
+   * the occupant of the target slot(s) is discarded.
+   */
+  private resolvePlacement(
+    card: NexianCard,
+    nexian: Nexian
+  ): { slot: EquipmentSlot; discarded: ActiveEffect[] } {
+    if (card.twoHanded) {
+      const discarded = this.getEquipped(nexian).filter((e) =>
+        occupiedSlots(e).some((s) => HAND_SLOTS.includes(s))
+      );
+      return { slot: "rightHand", discarded };
+    }
+    if (HAND_SLOTS.includes(card.slot)) {
+      const occupant = this.equipmentInSlot(card.slot, nexian);
+      if (!occupant) return { slot: card.slot, discarded: [] };
+      const otherHand = HAND_SLOTS.find((s) => s !== card.slot)!;
+      if (!this.equipmentInSlot(otherHand, nexian)) {
+        return { slot: otherHand, discarded: [] };
+      }
+      return { slot: card.slot, discarded: [occupant] };
+    }
+    const occupant = this.equipmentInSlot(card.slot, nexian);
+    return { slot: card.slot, discarded: occupant ? [occupant] : [] };
+  }
+
+  private applyCardEffects(
+    card: NexianCard,
+    nexian: Nexian
+  ): { discardedNames: string[] } | null {
+    if (card.statsChanges.length === 0 && !card.barrierPool) return null;
+
+    const { slot, discarded } = this.resolvePlacement(card, nexian);
+    // Re-materializing the same card replaces its own previous item.
+    const sameCard = this.getEquipped(nexian).filter(
+      (e) => e.cardName === card.name && !discarded.includes(e)
+    );
+    const toDiscard = [...discarded, ...sameCard];
+    if (toDiscard.length > 0) {
+      nexian.setEffects(
+        nexian.activeEffects.filter((e) => !toDiscard.includes(e))
+      );
+    }
 
     const effectData: ActiveEffect = {
       name: `[Card] ${card.name}`,
       target: "self",
-      // Duração da carta respeitada (antes nascia 1 e "5 turnos" durava ~1).
       duration: card.durationTurns,
       statsChanges: card.statsChanges,
       remainingTurns: card.durationTurns,
-      description: "",
+      description: card.description,
       chance: 100,
+      slot,
+      cardName: card.name,
+      twoHanded: card.twoHanded ?? false,
+      barrier: card.barrierPool,
     };
 
-    return this.effectManager.applyEffect(effectData, nexianPlayer).success;
+    const result = this.effectManager.applyEffect(effectData, nexian);
+    if (!result.success) return null;
+    return {
+      discardedNames: toDiscard.map((e) => e.cardName ?? e.name),
+    };
   }
 
   private consumeCardResources(card: NexianCard): void {
-    // Consumir mana
     if (card.manaCost > 0) {
       this.player.consumeMana(card.manaCost);
     }
-
-    // Marcar carta como usada
     this.markCardAsUsed(card);
   }
 
@@ -99,7 +194,6 @@ export class CardManager {
         const newCards = [...this.player.deckBattle];
         newCards.splice(idx, 1);
         this.player.updateDeckBattle(newCards);
-        // Recriar o índice de usedCardIndices pois o deck mudou de tamanho
         this.usedCardIndices = new Set(
           [...this.usedCardIndices]
             .filter((i) => i !== idx)

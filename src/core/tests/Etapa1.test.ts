@@ -148,11 +148,11 @@ describe("Etapa 1 — duração de equipamento e HP de efeito", () => {
   });
 });
 
-describe("Etapa 1 — sinergia alcançável", () => {
-  test("limiares de evolução são 20/45/70 para todo o roster", () => {
+describe("Evolução difícil (correção do Humberto, 22/12)", () => {
+  test("evolução exige sinergia 100 em todos os estágios do roster", () => {
     for (const nexian of Nexians) {
       const thresholds = nexian.evolutionRequirements.map((r) => r.synergy);
-      expect(thresholds).toEqual([20, 45, 70]);
+      expect(thresholds).toEqual([100, 100, 100]);
     }
   });
 

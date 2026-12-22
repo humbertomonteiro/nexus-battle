@@ -5,9 +5,9 @@ import type { StatsChanges } from "../core/types/EffectTypes";
  * Equipment/protection cards only (design v3, section 5). The former
  * 9 damage + 5 heal cards became stored objects; costs already follow
  * the rising-mana curve (basic 1, common 2, strong 3-4, elite 5-6,
- * legendary 7-9). Slot substitution/discard and the rising mana itself
- * land in Etapa 2.2; protection cards act as defense buffs until the
- * barrier pool arrives there. Descriptions state only real effects.
+ * legendary 7-9). Etapa 2.2: one item per body slot, substitution
+ * discards, duration counters, protection = barrier absorption pool.
+ * Descriptions state only real effects.
  */
 
 const pct = (stat: StatsChanges["stat"], value: number): StatsChanges => ({
@@ -46,9 +46,9 @@ export const equipmentCards: NexianCard[] = [
     statsChanges: [pct("atk", 12), pct("critical", 5)],
     description: "Lâmina tratada: +12% de atk e +5% de crítico por 3 turnos." }),
   card({ name: "Sincronia Vital", slot: "protection", rarity: "common", manaCost: 2,
-    durationTurns: 3, reactive: true, target: "either",
-    statsChanges: [pct("def", 20)],
-    description: "Proteção de emergência: +20% de def por 3 turnos. Não restaura HP." }),
+    durationTurns: 3, reactive: true, target: "either", barrierPool: 30,
+    statsChanges: [],
+    description: "Barreira que absorve até 30 de dano por 3 turnos. Não restaura HP." }),
   card({ name: "Manoplas de Ataque", slot: "arms", rarity: "common", manaCost: 2,
     durationTurns: 5,
     statsChanges: [pct("atk", 15), pct("critical", 5), pct("def", 10), pct("agility", -10)],
@@ -87,8 +87,9 @@ export const equipmentCards: NexianCard[] = [
     durationTurns: 1, statsChanges: [pct("atk", 30), pct("critical", 20)],
     description: "Sobrecarga de 1 turno: +30% de atk e +20% de crítico." }),
   card({ name: "Fortaleza Armazenada", slot: "chest", rarity: "legendary", manaCost: 6,
-    durationTurns: 3, statsChanges: [pct("def", 50), pct("atk", -50)],
-    description: "+50% de def e -50% de atk por 3 turnos. Não restaura HP." }),
+    durationTurns: 3, barrierPool: 40,
+    statsChanges: [pct("def", 50), pct("atk", -50)],
+    description: "+50% de def, -50% de atk e barreira de 40 por 3 turnos. Não restaura HP." }),
   card({ name: "Lança Etérea", slot: "rightHand", twoHanded: true, rarity: "legendary",
     manaCost: 6, durationTurns: 5,
     statsChanges: [pct("atk", 25), pct("critical", 25), pct("def", 25), pct("agility", 25)],
@@ -102,9 +103,9 @@ export const equipmentCards: NexianCard[] = [
     statsChanges: [pct("atk", 35), pct("critical", 15)],
     description: "Arma de duas mãos: +35% de atk e +15% de crítico por 3 turnos." }),
   card({ name: "Casulo de Emergência", slot: "protection", rarity: "legendary",
-    manaCost: 8, durationTurns: 2, reactive: true, target: "either",
-    statsChanges: [pct("def", 60), pct("resistanceElemental", 30)],
-    description: "Proteção grande de emergência: +60% de def e +30% de resistência por 2 turnos. Não devolve HP." }),
+    manaCost: 8, durationTurns: 2, reactive: true, target: "either", barrierPool: 80,
+    statsChanges: [],
+    description: "Barreira grande que absorve até 80 de dano por 2 turnos. Não devolve HP." }),
 ];
 
 export const corruptedCards: NexianCard[] = [

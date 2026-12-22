@@ -1,0 +1,493 @@
+import { Battle, manaCapForRound } from "../entities/Battle";
+import { Nexian } from "../entities/Nexian";
+import { Player, type PlayerProps } from "../entities/Player";
+import { BattleAI } from "../services/BattleAI";
+import { BattleActor } from "../services/BattleActor";
+import { CardManager } from "../services/CardManager";
+import { EffectManager } from "../services/EffectManager";
+import { PassiveManager } from "../services/PassiveManager";
+import { opponentDeckForLevel } from "../services/OpponentScaling";
+import type { NexianProps, Skill } from "../types/NexianTypes";
+import type { Stats } from "../types/Types";
+import { cardByName } from "../../data/NexianCards";
+
+// Etapa 2.2: equipamento, slots do corpo, duração/contador, mana
+// crescente, barreira e IA dentro das mesmas regras (design v3, seção 5).
+
+const baseStats: Stats = {
+  hp: 150,
+  hpMax: 150,
+  atk: 20,
+  def: 10,
+  vel: 15,
+  agility: 0,
+  critical: 0,
+  resistanceElemental: 0,
+};
+
+const skill: Skill = {
+  name: "Golpe de Teste",
+  damage: 10,
+  element: "fire",
+  effect: {
+    name: "Damage",
+    statsChanges: [{ stat: "hp", type: "fixed", value: -1 }],
+    duration: 1,
+    chance: 100,
+    description: "dano de teste",
+    target: "enemy",
+  },
+  turnCooldown: 0,
+  grade: 1,
+  category: "projection",
+};
+
+function makeNexianProps(
+  name: string,
+  vel: number,
+  hpMax = 150
+): NexianProps {
+  const stats = { ...baseStats, vel, hp: hpMax, hpMax };
+  return {
+    name,
+    people: "drakony",
+    element: "fire",
+    stats,
+    evolutionRequirements: [2, 3, 4].map((stage) => ({
+      stage,
+      level: stage * 10,
+      drop: "Cristal",
+      newStats: stats,
+      synergy: stage * 30,
+    })),
+    skills: [skill, skill, skill, skill, skill],
+    level: 1,
+    exp: 0,
+    stage: 1,
+    synergy: 0,
+    activeEffects: [],
+  };
+}
+
+function makePlayerProps(
+  name: string,
+  vel: number,
+  deckNames: string[] = [],
+  hpMax = 150
+): PlayerProps {
+  const nexian = new Nexian(makeNexianProps(name, vel, hpMax));
+  const deck = deckNames.map((n) => cardByName(n)!);
+  return {
+    id: name,
+    name,
+    mana: 0,
+    nexianSquad: [nexian],
+    nexiansAcquired: [nexian],
+    cardsAcquired: deck,
+    deckBattle: deck,
+    bag: [],
+  };
+}
+
+function passBoth(battle: Battle) {
+  battle.executePassAction(battle.getCurrentTurnPlayer());
+  battle.executePassAction(battle.getCurrentTurnPlayer());
+}
+
+describe("mana crescente (curva do round)", () => {
+  test("teto do round = número do round, teto 10", () => {
+    expect(manaCapForRound(1)).toBe(1);
+    expect(manaCapForRound(2)).toBe(2);
+    expect(manaCapForRound(5)).toBe(5);
+    expect(manaCapForRound(10)).toBe(10);
+    expect(manaCapForRound(14)).toBe(10);
+  });
+
+  test("round 1 com 1 de mana equipa peitoral; round 2 com 2 equipa outra peça", () => {
+    const battle = new Battle(
+      makePlayerProps("A", 30, ["Peitoral Leve", "Garras Armazenadas"]),
+      makePlayerProps("B", 10)
+    );
+    const state1 = battle.getBattleState();
+    expect(state1.round).toBe(1);
+    expect(state1.manaCap).toBe(1);
+    expect(state1.player1.mana).toBe(1);
+
+    const peitoral = cardByName("Peitoral Leve")!;
+    expect(battle.executeCardAction("player1", peitoral).success).toBe(true);
+    expect(battle.getBattleState().player1.mana).toBe(0);
+    expect(
+      battle.getBattleState().equipment.player1.map((e) => e.cardName)
+    ).toEqual(["Peitoral Leve"]);
+
+    // Uma materialização por round.
+    const garras = cardByName("Garras Armazenadas")!;
+    expect(battle.executeCardAction("player1", garras).success).toBe(false);
+
+    passBoth(battle);
+    const state2 = battle.getBattleState();
+    expect(state2.round).toBe(2);
+    expect(state2.manaCap).toBe(2);
+    expect(state2.player1.mana).toBe(2);
+    expect(battle.executeCardAction("player1", garras).success).toBe(true);
+    // Armadura montada peça a peça: peitoral + manoplas coexistem.
+    expect(
+      battle
+        .getBattleState()
+        .equipment.player1.map((e) => e.slot)
+        .sort()
+    ).toEqual(["arms", "chest"]);
+  });
+
+  test("mana não passa do teto 10 em rounds altos", () => {
+    const battle = new Battle(
+      makePlayerProps("A", 30),
+      makePlayerProps("B", 10)
+    );
+    while (battle.getBattleState().round < 12) passBoth(battle);
+    const state = battle.getBattleState();
+    expect(state.manaCap).toBe(10);
+    expect(state.player1.mana).toBeLessThanOrEqual(10);
+    expect(state.player2.mana).toBeLessThanOrEqual(10);
+  });
+
+  test("gasto reativo desconta do enchimento seguinte", () => {
+    const battle = new Battle(
+      makePlayerProps("A", 30, ["Sincronia Vital", "Casulo de Emergência"]),
+      makePlayerProps("B", 10)
+    );
+    passBoth(battle); // round 2, A com 2 de mana
+    expect(battle.getBattleState().player1.mana).toBe(2);
+    battle.executePassAction("player1"); // guarda a mana; turno de B
+
+    const sincronia = cardByName("Sincronia Vital")!;
+    const reactive = battle.executeReactiveCardAction("player1", sincronia);
+    expect(reactive.success).toBe(true);
+    expect(battle.getBattleState().player1.mana).toBe(0);
+    expect(
+      battle.getBattleState().equipment.player1[0].barrier
+    ).toBe(30);
+
+    // Um reativo por round; proteção é a única família reativa.
+    const casulo = cardByName("Casulo de Emergência")!;
+    expect(battle.executeReactiveCardAction("player1", casulo).success).toBe(
+      false
+    );
+
+    battle.executePassAction("player2"); // round 3
+    const state = battle.getBattleState();
+    expect(state.round).toBe(3);
+    // Teto 3 menos 2 gastos na reação = começa com 1, sem mana cheia.
+    expect(state.player1.mana).toBe(1);
+  });
+
+  test("reativo fora do turno do oponente ou sem ser proteção é recusado", () => {
+    const battle = new Battle(
+      makePlayerProps("A", 30, ["Sincronia Vital", "Peitoral Leve"]),
+      makePlayerProps("B", 10)
+    );
+    const sincronia = cardByName("Sincronia Vital")!;
+    expect(battle.executeReactiveCardAction("player1", sincronia).success).toBe(
+      false
+    );
+    battle.executePassAction("player1");
+    const peitoral = cardByName("Peitoral Leve")!;
+    expect(battle.executeReactiveCardAction("player1", peitoral).success).toBe(
+      false
+    );
+  });
+});
+
+describe("slots do corpo e substituição com descarte", () => {
+  function managerWith(deckNames: string[]) {
+    const props = makePlayerProps("A", 15, deckNames);
+    props.mana = 10;
+    const player = new Player(props);
+    const manager = new CardManager(
+      player,
+      player.activeNexian,
+      new EffectManager()
+    );
+    return { player, manager, nexian: player.activeNexian };
+  }
+
+  test("um item por slot: substituir descarta o anterior", () => {
+    const { manager, nexian } = managerWith([
+      "Peitoral Leve",
+      "Peitoral de Raízes",
+    ]);
+    expect(manager.useCard(cardByName("Peitoral Leve")!, nexian).success).toBe(
+      true
+    );
+    const result = manager.useCard(cardByName("Peitoral de Raízes")!, nexian);
+    expect(result.success).toBe(true);
+    expect(result.message).toContain("descartado");
+    const equipped = manager.getEquipped();
+    expect(equipped).toHaveLength(1);
+    expect(equipped[0].cardName).toBe("Peitoral de Raízes");
+    expect(equipped[0].slot).toBe("chest");
+    // Buff do descartado não soma: só +30% de def das Raízes.
+    expect(nexian.getEffectiveStat("def")).toBe(Math.round(10 * 1.3));
+  });
+
+  test("duas armas de uma mão ocupam as duas mãos", () => {
+    const { manager, nexian } = managerWith([
+      "Garra Dilaceradora",
+      "Lâmina Envenenada Armazenada",
+    ]);
+    manager.useCard(cardByName("Garra Dilaceradora")!, nexian);
+    manager.useCard(cardByName("Lâmina Envenenada Armazenada")!, nexian);
+    const slots = manager
+      .getEquipped()
+      .map((e) => e.slot)
+      .sort();
+    expect(slots).toEqual(["leftHand", "rightHand"]);
+  });
+
+  test("arma de duas mãos descarta as duas mãos, e vice-versa", () => {
+    const { manager, nexian } = managerWith([
+      "Escudo de Ferro",
+      "Garra Dilaceradora",
+      "Lâmina de Forja",
+    ]);
+    manager.useCard(cardByName("Escudo de Ferro")!, nexian);
+    manager.useCard(cardByName("Garra Dilaceradora")!, nexian);
+    expect(manager.getEquipped()).toHaveLength(2);
+
+    const result = manager.useCard(cardByName("Lâmina de Forja")!, nexian);
+    expect(result.success).toBe(true);
+    const equipped = manager.getEquipped();
+    expect(equipped).toHaveLength(1);
+    expect(equipped[0].cardName).toBe("Lâmina de Forja");
+    expect(equipped[0].twoHanded).toBe(true);
+    expect(manager.equipmentInSlot("rightHand")?.cardName).toBe(
+      "Lâmina de Forja"
+    );
+    expect(manager.equipmentInSlot("leftHand")?.cardName).toBe(
+      "Lâmina de Forja"
+    );
+  });
+
+  test("item de uma mão descarta a arma de duas mãos", () => {
+    const { manager, nexian } = managerWith([
+      "Lâminas Gêmeas",
+      "Escudo de Ferro",
+    ]);
+    manager.useCard(cardByName("Lâminas Gêmeas")!, nexian);
+    manager.useCard(cardByName("Escudo de Ferro")!, nexian);
+    const equipped = manager.getEquipped();
+    expect(equipped).toHaveLength(1);
+    expect(equipped[0].cardName).toBe("Escudo de Ferro");
+    expect(manager.equipmentInSlot("rightHand")).toBeUndefined();
+  });
+});
+
+describe("duração e contador", () => {
+  test("peitoral de 3 rounds conta 3-2-1 e expira no round 4", () => {
+    const battle = new Battle(
+      makePlayerProps("A", 30, ["Peitoral Leve"]),
+      makePlayerProps("B", 10)
+    );
+    battle.executeCardAction("player1", cardByName("Peitoral Leve")!);
+    const counter = () =>
+      battle.getBattleState().equipment.player1[0]?.remainingTurns;
+    expect(counter()).toBe(3);
+
+    passBoth(battle); // round 2
+    expect(counter()).toBe(2);
+    passBoth(battle); // round 3
+    expect(counter()).toBe(1);
+    passBoth(battle); // round 4: expirou e saiu do slot
+    expect(battle.getBattleState().equipment.player1).toHaveLength(0);
+  });
+});
+
+describe("barreira (slot protection)", () => {
+  test("absorve antes do HP, quebra ao zerar e bloqueia golpe inteiro", () => {
+    const props = makePlayerProps("A", 15, ["Sincronia Vital"]);
+    props.mana = 10;
+    const player = new Player(props);
+    const effects = new EffectManager();
+    const manager = new CardManager(player, player.activeNexian, effects);
+    manager.useCard(cardByName("Sincronia Vital")!, player.activeNexian);
+
+    const partial = effects.absorbBarrier(player.activeNexian, 20);
+    expect(partial.absorbed).toBe(20);
+    expect(partial.remaining).toBe(0);
+    expect(partial.blockedAll).toBe(true);
+    expect(manager.getEquipped()[0].barrier).toBe(10);
+
+    const breaking = effects.absorbBarrier(player.activeNexian, 25);
+    expect(breaking.absorbed).toBe(10);
+    expect(breaking.remaining).toBe(15);
+    expect(breaking.blockedAll).toBe(false);
+    expect(manager.getEquipped()).toHaveLength(0);
+  });
+
+  test("BattleActor aplica barreira antes do HP", () => {
+    jest.spyOn(Math, "random").mockReturnValue(0.99);
+    const attacker = new Nexian(makeNexianProps("Atacante", 15));
+    const target = new Nexian(makeNexianProps("Alvo", 15));
+    const effects = new EffectManager();
+    effects.applyEffect(
+      {
+        name: "[Card] Sincronia Vital",
+        target: "self",
+        duration: 3,
+        statsChanges: [],
+        description: "",
+        chance: 100,
+        slot: "protection",
+        cardName: "Sincronia Vital",
+        barrier: 30,
+      },
+      target
+    );
+    const actor = new BattleActor(effects, new PassiveManager());
+    const hpBefore = target.stats.hp;
+    const plainSkill: Skill = {
+      ...skill,
+      effect: { ...skill.effect, name: "Sem efeito", statsChanges: [] },
+    };
+    const result = actor.attack(attacker, target, plainSkill);
+    // (atk 20 + dano 10) * (1 - def 10/100) = 27, todo absorvido.
+    expect(result.barrierAbsorbed).toBeCloseTo(27);
+    expect(result.barrierBlockedAll).toBe(true);
+    expect(result.finalDamage).toBe(0);
+    expect(target.stats.hp).toBe(hpBefore);
+    jest.restoreAllMocks();
+  });
+});
+
+describe("IA dentro das mesmas regras", () => {
+  test("IA equipa no máximo 1 carta por round e nunca acima da mana", () => {
+    const opponentProps = makePlayerProps("IA", 10, [], 999);
+    opponentProps.deckBattle = opponentDeckForLevel(10);
+    opponentProps.cardsAcquired = opponentProps.deckBattle;
+    const battle = new Battle(
+      makePlayerProps("A", 30, [], 999),
+      opponentProps
+    );
+
+    for (let round = 0; round < 6; round++) {
+      battle.executePassAction("player1");
+      const manaBefore = battle.getBattleState().player2.mana;
+      const decisions = BattleAI.chooseActions(battle, "player2");
+      const cardDecisions = decisions.filter((d) => d.type === "card");
+      expect(cardDecisions.length).toBeLessThanOrEqual(1);
+      for (const decision of cardDecisions) {
+        const card = decision.data as { manaCost: number };
+        expect(card.manaCost).toBeLessThanOrEqual(manaBefore);
+      }
+      for (const decision of decisions) {
+        if (decision.type === "card") {
+          battle.executeCardAction(
+            "player2",
+            decision.data as never
+          );
+        } else if (decision.type === "skill") {
+          battle.executeSkillAction("player2", decision.data as never);
+        } else {
+          battle.executePassAction("player2");
+        }
+      }
+      if (battle.getCurrentTurnPlayer() === "player2") {
+        battle.executePassAction("player2");
+      }
+    }
+    // A IA montou equipamento peça a peça ao longo dos rounds.
+    expect(
+      battle.getBattleState().equipment.player2.length
+    ).toBeGreaterThan(0);
+  });
+});
+
+describe("evolução única e difícil (correção do Humberto)", () => {
+  test("100 de sinergia, custo 3 de mana, 2 rounds, sobrecarga, uma vez só", () => {
+    jest.spyOn(Math, "random").mockReturnValue(0.99);
+    const battle = new Battle(
+      makePlayerProps(
+        "A",
+        30,
+        [
+          "Peitoral Leve",
+          "Escudo de Ferro",
+          "Lente de Mira Armazenada",
+          "Núcleo de Massa",
+          "Garras Armazenadas",
+          "Sincronia Vital",
+        ],
+        999
+      ),
+      makePlayerProps("B", 10, [], 999)
+    );
+    const deck = battle.getBattleState().player1.deckBattle;
+
+    // Jogo perfeito: equipar (+12) e acertar (+5) todo round = +17/round.
+    for (let round = 1; round <= 6; round++) {
+      expect(battle.canEvolve("player1")).toBe(false);
+      const card = deck[round - 1];
+      expect(battle.executeCardAction("player1", card).success).toBe(true);
+      battle.executeSkillAction("player1", skill);
+      battle.executePassAction("player2");
+    }
+    // Round 7 começa com sinergia 100 (102 com teto) e mana cheia do round.
+    let state = battle.getBattleState();
+    expect(state.battleSynergy.player1).toBe(100);
+    expect(battle.canEvolve("player1")).toBe(true);
+
+    const manaBefore = state.player1.mana;
+    const evolved = battle.executeEvolution("player1");
+    expect(evolved.messages.join(" ")).toContain("NEX EVOLUTION");
+    state = battle.getBattleState();
+    expect(state.player1.mana).toBe(manaBefore - 3);
+    expect(state.player1.activeNexian.stage).toBe(2);
+    expect(state.evolvedThisBattle.player1).toBe(true);
+    expect(state.evolutionActive.player1).toBe(true);
+    // Não evolui de novo, mesmo com sinergia em 100.
+    expect(battle.canEvolve("player1")).toBe(false);
+    expect(battle.executeEvolution("player1").messages).toEqual([]);
+
+    // Dura 2 rounds: round seguinte ainda evoluído...
+    battle.executePassAction("player1");
+    battle.executePassAction("player2");
+    state = battle.getBattleState();
+    expect(state.player1.activeNexian.stage).toBe(2);
+
+    // ...no outro, reverte com sobrecarga e sinergia cai para 30.
+    battle.executePassAction("player1");
+    battle.executePassAction("player2");
+    state = battle.getBattleState();
+    expect(state.player1.activeNexian.stage).toBe(1);
+    expect(state.evolutionActive.player1).toBe(false);
+    expect(state.battleSynergy.player1).toBe(30);
+    const overload = state.player1.activeNexian.activeEffects.find(
+      (e) => e.name === "Sobrecarga"
+    );
+    expect(overload).toBeDefined();
+    expect(state.player1.activeNexian.getEffectiveStat("atk")).toBe(
+      Math.round(20 * 0.8)
+    );
+
+    // Sobrecarga dura 1 round.
+    battle.executePassAction("player1");
+    battle.executePassAction("player2");
+    state = battle.getBattleState();
+    expect(
+      state.player1.activeNexian.activeEffects.find(
+        (e) => e.name === "Sobrecarga"
+      )
+    ).toBeUndefined();
+
+    // Mesmo voltando a 100 de sinergia, não evolui de novo na batalha.
+    for (let i = 0; i < 20 && battle.getBattleState().battleSynergy.player1 < 100; i++) {
+      battle.executeSkillAction("player1", skill);
+      battle.executePassAction("player2");
+    }
+    expect(battle.getBattleState().battleSynergy.player1).toBe(100);
+    expect(battle.canEvolve("player1")).toBe(false);
+    expect(battle.executeEvolution("player1").messages).toEqual([]);
+    expect(battle.getBattleState().player1.activeNexian.stage).toBe(1);
+    jest.restoreAllMocks();
+  });
+});

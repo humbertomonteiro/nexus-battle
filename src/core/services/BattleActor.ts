@@ -5,11 +5,14 @@ import type { PassiveManager } from "./PassiveManager";
 import { getElementMultiplier } from "../utils/elementChart";
 
 interface BattleResult {
+  /** Damage that reached HP (after barrier absorption). */
   finalDamage: number;
   messages: string[];
   effectApplied: boolean;
   synergyGain: number;
   drainMana: boolean;
+  barrierAbsorbed: number;
+  barrierBlockedAll: boolean;
 }
 
 export class BattleActor {
@@ -25,6 +28,8 @@ export class BattleActor {
       effectApplied: false,
       synergyGain: 0,
       drainMana: false,
+      barrierAbsorbed: 0,
+      barrierBlockedAll: false,
     };
 
     // Elemental healing technique (water/forest/light support): the
@@ -104,6 +109,13 @@ export class BattleActor {
       );
     }
 
+    // Barreira absorve antes do HP (slot protection / Fortaleza).
+    const barrier = this.effectManager.absorbBarrier(target, finalDamage);
+    result.barrierAbsorbed = barrier.absorbed;
+    result.barrierBlockedAll = barrier.blockedAll;
+    result.messages.push(...barrier.messages);
+    finalDamage = barrier.remaining;
+
     // Aplicar dano ao alvo
     target.stats.hp = Math.max(0, target.stats.hp - finalDamage);
     result.messages.push(
@@ -153,9 +165,11 @@ export class BattleActor {
       result.messages.push(...effectApplied.messages);
     }
 
-    // Design v3 synergy: hit +4, critical +6 total.
-    let synergyGain = 4;
-    if (checkedCritical.multiplier > 1) synergyGain += 2;
+    // Synergy calibration (Humberto, 22/12): hit +5, critical +8 total.
+    // With equip +12, a perfect round gains +17: evolution (100) around
+    // round 6 playing perfectly, round 7-8 or never in normal play.
+    let synergyGain = 5;
+    if (checkedCritical.multiplier > 1) synergyGain += 3;
 
     return {
       ...result,

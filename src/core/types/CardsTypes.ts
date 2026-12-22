@@ -24,8 +24,8 @@ export interface CardUseResult {
 /**
  * Cards are stored objects the human materializes: equipment/protection
  * only. No elemental attack cards, no heal cards, no card element.
- * Slot/substitution/reactive rules land in Etapa 2.2/2.3; the data
- * already carries slot, duration and the new mana curve costs.
+ * Etapa 2.2: slots with substitution/discard, real duration counters,
+ * rising mana and barrier pools. Reactive window UI lands in 2.3.
  */
 export interface NexianCard {
   name: string;
@@ -39,6 +39,8 @@ export interface NexianCard {
   twoHanded?: boolean;
   target: CardTarget;
   reactive?: boolean;
+  /** Barrier absorption pool (protection slot; Fortaleza chest too). */
+  barrierPool?: number;
   maximumUses?: number;
   corrupted?: boolean;
 }
