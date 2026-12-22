@@ -1440,3 +1440,296 @@
   .plateBarText { font-size: .54rem; }
   .humanName { max-width: 44%; }
 }
+
+/* ── 2026-12-22 photo feedback (Humberto playing PR #8) ──────────
+   Monochrome icons, compact corner plates so the nexians star,
+   equipment strip hidden behind a toggle, combat animations. */
+
+/* Inline SVG glyphs sit on the text baseline everywhere. */
+.cornerPlate svg, .skillRail svg, .bottomBar svg, .handSheet svg,
+.equipmentSheet svg, .overlay svg, .topCenter svg, .centerPrompts svg,
+.fieldFeed svg, .historyDrawer svg { vertical-align: -3px; flex-shrink: 0; }
+.portraitElement { color: var(--gold-light); }
+.humanName { display: inline-flex; align-items: center; gap: .3rem; color: #e8dcc0; }
+.humanGearChip { display: inline-flex; align-items: center; gap: .3rem; color: #d8c9a3; }
+.effectBadge { display: inline-flex; align-items: center; gap: .35rem; color: #d8c9a3; }
+.skillOrb { color: var(--gold-light); background: radial-gradient(circle at 35% 32%, rgba(217,185,104,.16), rgba(0,0,0,.92) 70%); }
+.equipmentSlotIcon { color: #c8a95c; display: grid; place-items: center; }
+.equipmentSlotEmpty .equipmentSlotIcon { color: rgba(184,168,128,.45); }
+.equipmentBarrier { display: inline-flex; align-items: center; gap: .2rem; color: #a9c6d4; }
+.turnHourglass { color: var(--gold-light); display: grid; place-items: center; }
+.deckCardFace { color: #c8a95c; }
+.resultIcon { color: var(--gold-light); display: grid; place-items: center; }
+.rewardChip { display: inline-flex; align-items: center; gap: .35rem; }
+.handTitle { display: flex; align-items: center; gap: .45rem; color: #e8dcc0; }
+.reactionTitle { display: flex; align-items: center; gap: .45rem; }
+.nexEvoTitle { display: flex; align-items: center; justify-content: center; gap: .5rem; }
+
+/* Compact corner plates — data shrinks, nexians grow. */
+.cornerPlate { width: min(348px, 42vw); padding: .42rem .55rem .48rem; gap: .5rem; }
+.portraitFrame { width: 62px; height: 76px; }
+.portraitElement { width: 24px; height: 24px; }
+.plateName { font-size: 1.02rem; }
+.plateLevel { font-size: .7rem; }
+.plateSub { font-size: .68rem; margin: .05rem 0 .26rem; }
+.plateBarRow { margin-top: .16rem; gap: .38rem; }
+.plateBarLabel { font-size: .64rem; width: 26px; }
+.plateBarTrack { height: 13px; }
+.plateBarText { font-size: .62rem; }
+.humanRow { margin-top: .3rem; font-size: .72rem; }
+.velAccount { font-size: .68rem; margin-top: .26rem; }
+.effectsList { margin-top: .3rem; }
+.effectBadge { min-height: 30px; font-size: .72rem; padding: .12rem .5rem; }
+.vsCrest { width: 84px; height: 58px; top: .35rem; }
+.vsText { font-size: 1.5rem; }
+.topCenter { top: 4.6rem; }
+.extraActionBanner { top: 10.6rem; }
+
+/* Nexians bigger and more central. */
+.nexianFigure { width: min(38vw, 540px); height: 88%; bottom: -2%; }
+.figurePlayer { left: 12.5%; }
+.figureOpponent { right: 12.5%; }
+.skillRail { top: 35%; width: 202px; }
+
+/* Attack lunge + impact + floating numbers. */
+.lungeRight { animation: lungeRight .52s ease; }
+.lungeLeft { animation: lungeLeft .52s ease; }
+@keyframes lungeRight {
+  0%, 100% { translate: 0 0; }
+  38% { translate: 7.5% -1.5%; }
+  55% { translate: 8.5% -1%; }
+}
+@keyframes lungeLeft {
+  0%, 100% { translate: 0 0; }
+  38% { translate: -7.5% -1.5%; }
+  55% { translate: -8.5% -1%; }
+}
+.impactFlash {
+  position: absolute;
+  left: 50%;
+  top: 38%;
+  width: 46%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle, rgba(255,214,170,.85), rgba(215,38,61,.45) 42%, transparent 68%);
+  animation: impactPulse .5s ease-out forwards;
+}
+@keyframes impactPulse {
+  0% { opacity: 0; scale: .45; }
+  30% { opacity: 1; }
+  100% { opacity: 0; scale: 1.25; }
+}
+.floaterLayer {
+  position: absolute;
+  left: 50%;
+  top: 16%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .2rem;
+  pointer-events: none;
+  z-index: 5;
+}
+.floater {
+  font-family: var(--font-display);
+  font-weight: 900;
+  white-space: nowrap;
+  text-shadow: 0 2px 6px #000, 0 0 14px rgba(0,0,0,.85);
+}
+.floaterDamage { font-size: 1.9rem; color: #ff6b57; }
+.floaterHeal { font-size: 1.5rem; color: #9ccc65; }
+.floaterHuman { font-size: 1.05rem; color: #ffb59d; }
+.floaterMaterialize {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  font-size: .92rem;
+  letter-spacing: .4px;
+  color: #ffe9b8;
+  padding: .3rem .8rem;
+  border: 1px solid rgba(217,185,104,.65);
+  background: rgba(8,6,5,.82);
+  clip-path: polygon(9px 0, calc(100% - 9px) 0, 100% 50%, calc(100% - 9px) 100%, 9px 100%, 0 50%);
+  box-shadow: 0 0 22px rgba(217,185,104,.45);
+}
+
+/* Bottom bar without the permanent equipment strip. */
+.bottomBar { grid-template-columns: auto auto minmax(0, 1fr) auto; }
+.equipmentToggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .6rem;
+  min-height: 64px;
+  padding: .45rem 1rem;
+  cursor: pointer;
+  color: #d8c9a3;
+  background: linear-gradient(165deg, rgba(24,20,22,.94), rgba(8,6,9,.96));
+  border: 1.5px solid rgba(217,185,104,.45);
+  clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% 18%, 100% 100%, 0 100%, 0 18%);
+  transition: transform .14s ease, border-color .14s ease;
+}
+.equipmentToggle:hover { border-color: var(--gold-light); transform: translateY(-2px); }
+.equipmentToggle:active { transform: scale(.98); }
+.equipmentToggleOpen { border-color: var(--crimson-bright); color: #ffe9e4; }
+.equipmentToggleText { display: flex; flex-direction: column; gap: .08rem; text-align: left; }
+.equipmentToggleText strong {
+  font-family: var(--font-title);
+  font-size: .96rem;
+  letter-spacing: 1px;
+  color: #f2e7cd;
+}
+.equipmentToggleText small { font-size: .74rem; color: var(--ink-dim); white-space: nowrap; }
+.equipmentSheet {
+  position: fixed;
+  left: 50%;
+  translate: -50% 0;
+  bottom: 0;
+  z-index: 61;
+  width: min(980px, 100vw);
+  max-height: 72dvh;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(180deg, rgba(22,17,21,.98), rgba(7,6,8,.99));
+  border-top: 2px solid var(--gold);
+  box-shadow: 0 -24px 60px rgba(0,0,0,.9);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.equipmentSheetBody {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: .8rem 1rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: .7rem;
+  scrollbar-width: thin;
+}
+.equipmentSheet .equipmentSlot { min-height: 64px; }
+.equipmentSheet .equipmentSlotName { font-size: .68rem; -webkit-line-clamp: 2; }
+.humanGearSheet { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
+
+@media (max-width: 760px) {
+  .cornerPlate { width: calc(50vw - 2.5rem); padding: .34rem .42rem .4rem; gap: .36rem; }
+  .portraitFrame { width: 36px; height: 46px; }
+  .portraitElement { width: 19px; height: 19px; }
+  .plateName { font-size: .76rem; }
+  .plateLevel { font-size: .54rem; }
+  .plateBarTrack { height: 11px; }
+  .plateBarText { font-size: .52rem; }
+  .humanRow { font-size: .64rem; margin-top: .22rem; }
+  .vsCrest { width: 56px; height: 40px; }
+  .vsText { font-size: 1rem; }
+  .topCenter { top: 7.4rem; }
+  .extraActionBanner { top: 12.6rem; }
+  .nexianFigure { width: 57vw; height: 68%; bottom: 5%; }
+  .figurePlayer { left: -6%; }
+  .figureOpponent { right: -6%; }
+  .skillRail { top: 40%; width: 122px; }
+  .floaterDamage { font-size: 1.45rem; }
+  .floaterMaterialize { font-size: .78rem; }
+  .bottomBar {
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    grid-template-areas: "turn deck equipment end";
+    gap: .4rem;
+  }
+  .turnIndicator { grid-area: turn; min-width: 0; padding: .3rem .45rem; }
+  .turnLabel { font-size: .66rem; white-space: normal; text-align: center; line-height: 1.1; }
+  .deckButton { grid-area: deck; min-height: 56px; padding: .3rem .5rem .3rem .4rem; gap: .4rem; }
+  .deckStack { width: 30px; height: 42px; }
+  .deckButtonText strong { font-size: .82rem; }
+  .deckButtonText small { font-size: .6rem; }
+  .deckChevron { display: none; }
+  .equipmentToggle { grid-area: equipment; min-height: 56px; padding: .3rem .55rem; gap: .35rem; }
+  .equipmentToggleText strong { font-size: .74rem; letter-spacing: .4px; }
+  .equipmentToggleText small { display: none; }
+  .endTurnButton { grid-area: end; min-height: 56px; padding: .45rem .65rem; font-size: .8rem; }
+  .equipmentSheetBody { padding: .6rem .55rem .8rem; }
+  .equipmentSheet .equipmentRow { grid-template-columns: 52px minmax(0, 1fr); }
+  .equipmentSheet .equipmentSlot { min-height: 56px; }
+  .equipmentSheet .equipmentSlotName { font-size: .54rem; }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .cornerPlate { width: min(320px, 38vw); }
+  .portraitFrame { width: 48px; height: 60px; }
+  .topCenter { top: 3.9rem; }
+  .nexianFigure { height: 92%; width: min(30vw, 360px); }
+  .figurePlayer { left: 15%; }
+  .figureOpponent { right: 15%; }
+  .bottomBar { grid-template-columns: auto auto minmax(0, 1fr) auto; }
+  .equipmentToggle { min-height: 52px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lungeRight, .lungeLeft, .hitEffect, .impactFlash,
+  .turnMine .turnHourglass, .targetHumanButton, .deckButtonGlow,
+  .equipmentCounterLast, .hpLow, .feedAIThinking { animation: none !important; }
+}
+
+/* ── Turn without the big plate (Humberto, 2026-12-22) ───────────
+   His turn reads from lit skills + available deck; end-turn is a
+   discreet button under his skill rail, away from the field. */
+.bottomBar { grid-template-columns: auto minmax(0, 1fr); }
+.deckButtonDim { opacity: .55; filter: grayscale(.45); }
+.railTitle { display: flex; align-items: center; justify-content: center; gap: .4rem; }
+.railActive .railTitle {
+  color: var(--gold-light);
+  border-color: var(--gold-light);
+  box-shadow: 0 0 16px rgba(217,185,104,.4);
+}
+.railActive .skillPlaque:not(:disabled) {
+  border-color: rgba(217,185,104,.75);
+  box-shadow: 0 0 12px rgba(217,185,104,.22);
+}
+.endTurnButton {
+  align-self: stretch;
+  min-height: 44px;
+  min-width: 0;
+  margin-top: .15rem;
+  padding: .45rem .8rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45rem;
+  font-size: .8rem;
+  font-weight: 700;
+  letter-spacing: .8px;
+  color: #e8c9c2;
+  background: linear-gradient(180deg, rgba(90,16,24,.88), rgba(45,8,13,.92));
+  border: 1px solid rgba(215,38,61,.55);
+  box-shadow: 0 6px 16px rgba(0,0,0,.6);
+  clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 10px 100%, 0 50%);
+}
+.endTurnButton:hover:not(:disabled) { filter: brightness(1.15); transform: none; }
+.endTurnButton:disabled { opacity: .38; }
+
+@media (max-width: 760px) {
+  .bottomBar {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas: "deck equipment";
+    gap: .5rem;
+  }
+  .deckButton { justify-content: flex-start; min-height: 58px; }
+  .deckChevron { display: block; margin-left: auto; }
+  .deckButtonText small { font-size: .64rem; white-space: normal; line-height: 1.2; }
+  .equipmentToggle { min-height: 58px; }
+  .equipmentToggleText small { display: block; font-size: .64rem; }
+  .endTurnButton { min-height: 44px; font-size: .72rem; padding: .4rem .5rem; }
+  .skillRail { top: 38%; }
+  .humanName { max-width: none; font-size: .62rem; }
+  .plateBarText { font-size: .54rem; }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .bottomBar { grid-template-columns: auto minmax(0, 1fr); }
+  .endTurnButton { min-height: 44px; }
+}
+
+/* Bottom bar: just deck + equipment, natural width, centered. */
+.bottomBar { grid-template-columns: auto auto; justify-content: center; }
+@media (max-width: 760px) {
+  .bottomBar { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); justify-content: stretch; }
+}

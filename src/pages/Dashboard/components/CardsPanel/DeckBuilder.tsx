@@ -1,16 +1,8 @@
 import { motion } from "framer-motion";
 import type { NexianCard } from "../../../../core/types/CardsTypes";
 import styles from "./CardsPanel.module.css";
-
-const CARD_ICON: Record<string, string> = {
-  rightHand: "⚔️",
-  leftHand: "🛡️",
-  head: "⛑️",
-  chest: "🦺",
-  arms: "🧤",
-  legs: "🥾",
-  protection: "🔰",
-};
+import { SlotIcon, SwordsIcon } from "../../../../ui/icons";
+import type { EquipmentSlot } from "../../../../core/types/CardsTypes";
 
 interface Props {
   deck: NexianCard[];
@@ -22,7 +14,7 @@ interface Props {
 export default function DeckBuilder({ deck, saved, onRemove, onSave }: Props) {
   return (
     <div className={styles.deckSection}>
-      <h3 className={styles.sectionTitle}>⚔️ DECK ({deck.length})</h3>
+      <h3 className={styles.sectionTitle}><SwordsIcon size={16} /> DECK ({deck.length})</h3>
 
       <div className={styles.deckList}>
         {deck.length === 0 ? (
@@ -31,7 +23,7 @@ export default function DeckBuilder({ deck, saved, onRemove, onSave }: Props) {
           deck.map((card) => (
             <div key={card.name} className={styles.deckItem}>
               <span className={styles.deckItemIcon}>
-                {CARD_ICON[card.slot] ?? "🃏"}
+                <SlotIcon slot={(card.slot ?? "rightHand") as EquipmentSlot} size={18} />
               </span>
               <span className={styles.deckItemName}>{card.name}</span>
               <button

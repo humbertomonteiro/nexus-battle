@@ -6,13 +6,14 @@ import styles from "./Dashboard.module.css";
 import NexianPanel from "./components/NexianPanel";
 import CardsPanel from "./components/CardsPanel";
 import InventoryPanel from "./components/InventoryPanel";
+import { SwordsIcon, ScrollIcon, BagIcon, CrownIcon, GearIcon, MapIcon, SlotIcon } from "../../ui/icons";
 
 type ActivePanel = "nexian" | "inventory" | "cards";
 
-const NAV: { id: ActivePanel; icon: string; label: string }[] = [
-  { id: "nexian",    icon: "🗡️", label: "NEXIANS CONQUISTADOS" },
-  { id: "cards",     icon: "📜", label: "CARDS ADQUIRIDOS"      },
-  { id: "inventory", icon: "📦", label: "INVENTÁRIO"            },
+const NAV: { id: ActivePanel; icon: React.ReactNode; label: string }[] = [
+  { id: "nexian",    icon: <SwordsIcon size={18} />, label: "NEXIANS CONQUISTADOS" },
+  { id: "cards",     icon: <ScrollIcon size={18} />, label: "CARDS ADQUIRIDOS" },
+  { id: "inventory", icon: <BagIcon size={18} />,    label: "INVENTÁRIO" },
 ];
 
 export default function Dashboard() {
@@ -67,12 +68,12 @@ export default function Dashboard() {
             ))}
 
             <button className={styles.navButton}>
-              <span className={styles.navIcon}>👑</span>
+              <span className={styles.navIcon}><CrownIcon size={18} /></span>
               CONQUISTAS
             </button>
 
             <button className={styles.navButton}>
-              <span className={styles.navIcon}>⚙️</span>
+              <span className={styles.navIcon}><GearIcon size={18} /></span>
               CONFIGURAÇÕES
             </button>
           </nav>
@@ -122,7 +123,7 @@ export default function Dashboard() {
             <h3 className={styles.actionsTitle}>MISSÕES DISPONÍVEIS</h3>
 
             <button className={styles.actionButton}>
-              <span className={styles.actionIcon}>🗺️</span>
+              <span className={styles.actionIcon}><MapIcon size={22} /></span>
               <div className={styles.actionContent}>
                 <span className={styles.actionTitle}>MODO HISTÓRIA</span>
                 <span className={styles.actionDescription}>Continue sua jornada no universo Nexus</span>
@@ -132,7 +133,7 @@ export default function Dashboard() {
 
             <button className={styles.actionButton}>
               <Link to="/training-battle">
-                <span className={styles.actionIcon}>🛡️</span>
+                <span className={styles.actionIcon}><SlotIcon slot="leftHand" size={22} /></span>
                 <div className={styles.actionContent}>
                   <span className={styles.actionTitle}>TREINO</span>
                   <span className={styles.actionDescription}>Fortaleça suas habilidades</span>
@@ -142,7 +143,7 @@ export default function Dashboard() {
             </button>
 
             <button className={styles.actionButton}>
-              <span className={styles.actionIcon}>⚔️</span>
+              <span className={styles.actionIcon}><SwordsIcon size={22} /></span>
               <div className={styles.actionContent}>
                 <span className={styles.actionTitle}>BATALHA PVP</span>
                 <span className={styles.actionDescription}>Enfrente outros comandantes</span>

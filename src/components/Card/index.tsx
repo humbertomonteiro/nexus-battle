@@ -1,15 +1,7 @@
 import styles from "./card.module.css";
+import { SlotIcon, HourglassIcon, SkullIcon } from "../../ui/icons";
+import type { EquipmentSlot } from "../../core/types/CardsTypes";
 import type { NexianCard } from "../../core/types/CardsTypes";
-
-const SLOT_META: Record<string, { icon: string; gradient: string }> = {
-  rightHand: { icon: "⚔️", gradient: "linear-gradient(160deg, #261800 0%, #0e0800 100%)" },
-  leftHand: { icon: "🛡️", gradient: "linear-gradient(160deg, #001a26 0%, #00080e 100%)" },
-  head: { icon: "⛑️", gradient: "linear-gradient(160deg, #1a1a2e 0%, #0a0a14 100%)" },
-  chest: { icon: "🦺", gradient: "linear-gradient(160deg, #14261a 0%, #060e08 100%)" },
-  arms: { icon: "🧤", gradient: "linear-gradient(160deg, #26141e 0%, #0e060a 100%)" },
-  legs: { icon: "🥾", gradient: "linear-gradient(160deg, #262014 0%, #0e0a06 100%)" },
-  protection: { icon: "🔰", gradient: "linear-gradient(160deg, #0e2a26 0%, #04100e 100%)" },
-};
 
 import { RARITY_LABELS, SLOT_LABELS } from "../../ui/labels";
 
@@ -24,7 +16,7 @@ interface CardProps {
 }
 
 export default function Card({ card, disabled, variant, inDeck, onClick }: CardProps) {
-  const meta = SLOT_META[card.slot] ?? SLOT_META.rightHand;
+  const slot = (card.slot ?? "rightHand") as EquipmentSlot;
 
   return (
     <div
@@ -43,13 +35,15 @@ export default function Card({ card, disabled, variant, inDeck, onClick }: CardP
       {/* Rarity label */}
       <div className={styles.cardTopRarity}>
         <span className={`${styles.rarityLabel} ${styles[`rarity_${card.rarity}`]}`}>
-          {RARITY_LABELS[card.rarity] ?? card.rarity.toUpperCase()}{card.corrupted ? " · ☠️ CORROMPIDA" : ""}
+          {RARITY_LABELS[card.rarity] ?? card.rarity.toUpperCase()}{card.corrupted ? <> · <SkullIcon size={11} /> CORROMPIDA</> : ""}
         </span>
       </div>
 
       {/* Art */}
-      <div className={styles.img} style={{ background: meta.gradient }}>
-        <div className={styles.cardArtIcon}>{meta.icon}</div>
+      <div className={styles.img}>
+        <div className={styles.cardArtIcon}>
+          <SlotIcon slot={slot} size={54} />
+        </div>
       </div>
 
       {/* Name + Description */}
@@ -61,10 +55,10 @@ export default function Card({ card, disabled, variant, inDeck, onClick }: CardP
       {/* Slot footer */}
       <div className={styles.cardFooter}>
         <span className={styles.elementIcon}>
-          {meta.icon} {SLOT_LABELS[card.slot]}{card.twoHanded ? " · duas mãos" : ""}
+          <SlotIcon slot={slot} size={13} /> {SLOT_LABELS[card.slot]}{card.twoHanded ? " · duas mãos" : ""}
         </span>
         <span className={styles.durationBadge} title="Duração em rounds">
-          ⏳ {card.durationTurns === "all" ? "∞" : `${card.durationTurns}r`}
+          <HourglassIcon size={12} /> {card.durationTurns === "all" ? "∞" : `${card.durationTurns}r`}
         </span>
       </div>
 

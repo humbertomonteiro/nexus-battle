@@ -4,6 +4,7 @@ import { Nexians } from "../../data/NexiansData";
 import type { Skill } from "../../core/types/NexianTypes";
 import type { PlayerProps } from "../../core/entities/Player";
 import styles from "./CreatePlayer.module.css";
+import { SparkIcon } from "../../ui/icons";
 import { nexianArt, handleNexianArtError } from "../../ui/nexianArt";
 import { Nexian } from "../../core/entities/Nexian";
 import { starterCards } from "../../data/NexianCards";
@@ -187,7 +188,7 @@ export default function CreatePlayer({
             {/* Skills */}
             <div className={styles.detailsSection}>
               <h3 className={styles.sectionTitle}>
-                <span>🔮</span> HABILIDADES
+                <SparkIcon size={15} /> HABILIDADES
               </h3>
               <div className={styles.skillsList}>
                 {selectedNexian.skills.map((skill: Skill, i: number) => (

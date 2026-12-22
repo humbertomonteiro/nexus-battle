@@ -378,3 +378,6 @@
   .centerPanel{min-height:0}
   .layout{min-height:0}
 }
+
+/* Monochrome gold glyphs (2026-12-22 photo feedback) */
+.navIcon, .actionIcon { color: #c8a95c; display: inline-grid; place-items: center; }

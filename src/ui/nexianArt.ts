@@ -24,3 +24,33 @@ export function handleNexianArtError(
     img.style.visibility = "hidden";
   }
 }
+
+/**
+ * Native facing of each portrait (checked on the stage I and II contact
+ * sheets, 2026-12-22): most arts look right, but Storm, Jeneryn and
+ * Sylphira are born looking left and Varkoth faces the viewer.
+ * The arena normalizes by side — player (left) must look right,
+ * opponent (right) must look left — flipping only when the art's
+ * native facing points away from the rival. (The old always-flip of
+ * the opponent turned Storm's back to Ignis in Humberto's photo.)
+ */
+const ART_FACING: Record<string, "left" | "right" | "front"> = {
+  ignis: "right",
+  storm: "left",
+  lykara: "right",
+  jeneryn: "left",
+  sylphira: "left",
+  harold: "right",
+  nerys: "right",
+  varkoth: "front",
+  mentis: "right",
+};
+
+export function shouldFlipArt(
+  name: string,
+  side: "player1" | "player2",
+): boolean {
+  const facing = ART_FACING[name.toLowerCase()] ?? "right";
+  if (facing === "front") return false;
+  return side === "player1" ? facing === "left" : facing === "right";
+}

@@ -318,7 +318,7 @@ export default function TrainingBattle() {
               animate={{ opacity: 1 }}
               transition={{ delay: 1 }}
             >
-              💡 <strong>Dica:</strong> Treine contra diferentes elementos para
+              <strong>Dica:</strong> Treine contra diferentes elementos para
               descobrir vantagens!
             </motion.div>
           </div>
