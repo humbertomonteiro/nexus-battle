@@ -33,7 +33,7 @@
   font-size: 2rem;
   font-weight: 700;
   font-family: 'Cinzel Decorative', serif;
-  background: linear-gradient(135deg, #c8a951 0%, #a83230 60%, #e8c878 100%);
+  background: linear-gradient(135deg, #b08d3e 0%, #a31621 60%, #d9b968 100%);
   background-clip: text;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -52,7 +52,7 @@
   transform: translateX(-50%);
   width: 220px;
   height: 2px;
-  background: linear-gradient(90deg, transparent, #c8a951, #a83230, transparent);
+  background: linear-gradient(90deg, transparent, #b08d3e, #a31621, transparent);
 }
 
 /* ─── Layout ─────────────────────────────────────────── */
@@ -69,8 +69,8 @@
 .nexianColumn,
 .detailsColumn,
 .playerColumn {
-  background: rgba(5, 2, 9, 0.88);
-  border: 1px solid rgba(200, 169, 81, 0.1);
+  background: rgba(8, 7, 9, 0.90);
+  border: 1px solid rgba(176, 141, 62, 0.1);
   border-radius: 8px;
   padding: 20px;
   position: relative;
@@ -84,7 +84,7 @@
   position: absolute;
   top: 0; left: 0; right: 0;
   height: 2px;
-  background: linear-gradient(90deg, transparent, #c8a951, transparent);
+  background: linear-gradient(90deg, transparent, #b08d3e, transparent);
 }
 
 .detailsColumn::before {
@@ -92,7 +92,7 @@
   position: absolute;
   top: 0; left: 0; right: 0;
   height: 2px;
-  background: linear-gradient(90deg, transparent, #a83230, #c8a951, transparent);
+  background: linear-gradient(90deg, transparent, #a31621, #b08d3e, transparent);
 }
 
 .playerColumn::before {
@@ -104,7 +104,7 @@
 }
 
 .columnTitle {
-  color: #e8c878;
+  color: #d9b968;
   font-size: 0.85rem;
   font-family: 'Cinzel Decorative', serif;
   margin-bottom: 18px;
@@ -141,8 +141,8 @@
   position: relative;
   padding: 8px;
   border-radius: 8px;
-  background: rgba(200, 169, 81, 0.03);
-  border: 1px solid rgba(200, 169, 81, 0.15);
+  background: rgba(176, 141, 62, 0.03);
+  border: 1px solid rgba(176, 141, 62, 0.15);
   box-shadow: 0 0 0 1px rgba(0,0,0,0.8), 0 8px 30px rgba(0,0,0,0.9);
 }
 
@@ -152,7 +152,7 @@
   height: 200px;
   border-radius: 6px;
   overflow: hidden;
-  border: 1px solid rgba(200, 169, 81, 0.25);
+  border: 1px solid rgba(176, 141, 62, 0.25);
 }
 
 .nexianImage {
@@ -180,12 +180,12 @@
   font-size: 1.3rem;
   font-weight: 700;
   font-family: 'Cinzel Decorative', serif;
-  background: linear-gradient(135deg, #f0d890 0%, #c8a951 50%, #e8c878 100%);
+  background: linear-gradient(135deg, #f0d890 0%, #b08d3e 50%, #d9b968 100%);
   background-clip: text;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   margin-bottom: 10px;
-  filter: drop-shadow(0 0 10px rgba(200, 169, 81, 0.2));
+  filter: drop-shadow(0 0 10px rgba(176, 141, 62, 0.2));
 }
 
 .nexianTags {
@@ -261,8 +261,8 @@
 .tag[data-type="element"] {
   /* fallback */
   background: rgba(80, 55, 5, 0.4);
-  border: 1px solid rgba(200, 169, 81, 0.35);
-  color: #c8a951;
+  border: 1px solid rgba(176, 141, 62, 0.35);
+  color: #b08d3e;
 }
 
 /* ─── Setas de navegação ──────────────────────────────── */
@@ -271,9 +271,9 @@
   top: 50%;
   transform: translateY(-50%);
   background: none;
-  border: 1px solid rgba(200, 169, 81, 0.15);
+  border: 1px solid rgba(176, 141, 62, 0.15);
   border-radius: 4px;
-  color: rgba(200, 169, 81, 0.45);
+  color: rgba(176, 141, 62, 0.45);
   font-size: 2rem;
   line-height: 1;
   width: 34px;
@@ -286,9 +286,9 @@
 }
 
 .navArrowBtn:hover {
-  border-color: rgba(200, 169, 81, 0.4);
-  color: #c8a951;
-  background: rgba(200, 169, 81, 0.06);
+  border-color: rgba(176, 141, 62, 0.4);
+  color: #b08d3e;
+  background: rgba(176, 141, 62, 0.06);
 }
 
 .navLeft  { left: 6px; }
@@ -307,7 +307,7 @@
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  border: 1px solid rgba(200, 169, 81, 0.3);
+  border: 1px solid rgba(176, 141, 62, 0.3);
   background: transparent;
   cursor: pointer;
   padding: 0;
@@ -315,8 +315,8 @@
 }
 
 .dotActive {
-  background: #c8a951;
-  border-color: #c8a951;
+  background: #b08d3e;
+  border-color: #b08d3e;
 }
 
 /* ─── Coluna 2: Especificações ───────────────────────── */
@@ -340,13 +340,13 @@
   align-items: center;
   gap: 8px;
   font-size: 0.82rem;
-  color: #c8a951;
+  color: #b08d3e;
   margin-bottom: 12px;
   text-transform: uppercase;
   letter-spacing: 1.5px;
   font-weight: 700;
   font-family: 'Cinzel', serif;
-  border-bottom: 1px solid rgba(200, 169, 81, 0.15);
+  border-bottom: 1px solid rgba(176, 141, 62, 0.15);
   padding-bottom: 6px;
 }
 
@@ -357,10 +357,10 @@
 }
 
 .statItem {
-  background: rgba(200, 169, 81, 0.04);
+  background: rgba(176, 141, 62, 0.04);
   padding: 8px 10px;
   border-radius: 5px;
-  border: 1px solid rgba(200, 169, 81, 0.12);
+  border: 1px solid rgba(176, 141, 62, 0.12);
 }
 
 .statHeader {
@@ -371,7 +371,7 @@
 }
 
 .statLabel {
-  color: rgba(200, 169, 81, 0.7);
+  color: rgba(176, 141, 62, 0.7);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 1px;
@@ -380,21 +380,21 @@
 }
 
 .statValue {
-  color: #e8c878;
+  color: #d9b968;
   font-weight: 700;
   font-size: 0.82rem;
 }
 
 .statBar {
   height: 3px;
-  background: rgba(200, 169, 81, 0.08);
+  background: rgba(176, 141, 62, 0.08);
   border-radius: 2px;
   overflow: hidden;
 }
 
 .statFill {
   height: 100%;
-  background: linear-gradient(90deg, #6a1e1c, #c8a951);
+  background: linear-gradient(90deg, #4d0a10, #b08d3e);
   border-radius: 2px;
 }
 
@@ -406,17 +406,17 @@
 }
 
 .skillItem {
-  background: rgba(200, 169, 81, 0.04);
+  background: rgba(176, 141, 62, 0.04);
   padding: 10px 12px;
   border-radius: 5px;
-  border: 1px solid rgba(200, 169, 81, 0.12);
+  border: 1px solid rgba(176, 141, 62, 0.12);
   transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
 }
 
 .skillItem:hover {
-  border-color: rgba(200, 169, 81, 0.3);
-  background: rgba(200, 169, 81, 0.08);
-  box-shadow: 0 0 8px rgba(200, 169, 81, 0.07);
+  border-color: rgba(176, 141, 62, 0.3);
+  background: rgba(176, 141, 62, 0.08);
+  box-shadow: 0 0 8px rgba(176, 141, 62, 0.07);
 }
 
 .skillItemUnique {
@@ -437,7 +437,7 @@
 }
 
 .skillName {
-  color: #e8c878;
+  color: #d9b968;
   font-weight: 700;
   font-size: 0.8rem;
   font-family: 'Cinzel', serif;
@@ -451,7 +451,7 @@
   font-family: 'Cinzel', serif;
   font-weight: 700;
   letter-spacing: 0.8px;
-  color: #a83230;
+  color: #a31621;
   border: 1px solid rgba(168, 50, 48, 0.5);
   padding: 1px 5px;
   border-radius: 3px;
@@ -460,7 +460,7 @@
 }
 
 .skillDamage {
-  color: #a83230;
+  color: #a31621;
   font-weight: 700;
   font-size: 0.88rem;
   flex-shrink: 0;
@@ -481,8 +481,8 @@
   letter-spacing: 0.8px;
   /* cores por data-element (mesmo mapa acima) */
   background: rgba(80, 55, 5, 0.4);
-  border: 1px solid rgba(200, 169, 81, 0.3);
-  color: #c8a951;
+  border: 1px solid rgba(176, 141, 62, 0.3);
+  color: #b08d3e;
 }
 .skillElement[data-element="fire"]     { background: rgba(160,35,15,0.25); border-color: rgba(200,55,25,0.4); color: #d86050; }
 .skillElement[data-element="water"]    { background: rgba(15,70,160,0.25); border-color: rgba(35,110,200,0.4); color: #5888c0; }
@@ -527,7 +527,7 @@
 .labelText {
   display: block;
   margin-bottom: 8px;
-  color: #c8a951;
+  color: #b08d3e;
   font-size: 0.7rem;
   font-weight: 700;
   text-transform: uppercase;
@@ -541,24 +541,24 @@
 .input {
   width: 100%;
   padding: 11px 14px;
-  border: 1px solid rgba(200, 169, 81, 0.25);
+  border: 1px solid rgba(176, 141, 62, 0.25);
   border-radius: 5px;
   font-size: 0.95rem;
   font-family: 'Cinzel', serif;
   background: rgba(4, 2, 8, 0.85);
-  color: #e8c878;
+  color: #d9b968;
   transition: border-color 0.25s, box-shadow 0.25s;
   box-sizing: border-box;
 }
 
 .input::placeholder {
-  color: rgba(200, 169, 81, 0.25);
+  color: rgba(176, 141, 62, 0.25);
   font-size: 0.8rem;
 }
 
 .input:focus {
-  border-color: rgba(200, 169, 81, 0.6);
-  box-shadow: 0 0 12px rgba(200, 169, 81, 0.15);
+  border-color: rgba(176, 141, 62, 0.6);
+  box-shadow: 0 0 12px rgba(176, 141, 62, 0.15);
   outline: none;
 }
 
@@ -568,8 +568,8 @@
   align-items: center;
   gap: 14px;
   padding: 12px 14px;
-  background: rgba(200, 169, 81, 0.04);
-  border: 1px solid rgba(200, 169, 81, 0.14);
+  background: rgba(176, 141, 62, 0.04);
+  border: 1px solid rgba(176, 141, 62, 0.14);
   border-radius: 6px;
 }
 
@@ -578,7 +578,7 @@
   height: 52px;
   border-radius: 5px;
   overflow: hidden;
-  border: 1px solid rgba(200, 169, 81, 0.25);
+  border: 1px solid rgba(176, 141, 62, 0.25);
   flex-shrink: 0;
 }
 
@@ -600,7 +600,7 @@
   font-family: 'Cinzel', serif;
   font-size: 0.85rem;
   font-weight: 700;
-  color: #e8c878;
+  color: #d9b968;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -633,10 +633,10 @@
   font-family: 'Cinzel Decorative', serif;
   text-transform: uppercase;
   letter-spacing: 2px;
-  background: linear-gradient(135deg, #6a1e1c 0%, #a83230 50%, #6a1e1c 100%);
-  border: 1px solid rgba(200, 169, 81, 0.5);
+  background: linear-gradient(135deg, #4d0a10 0%, #a31621 50%, #4d0a10 100%);
+  border: 1px solid rgba(176, 141, 62, 0.5);
   border-radius: 5px;
-  color: #e8c878;
+  color: #d9b968;
   cursor: pointer;
   transition: background 0.25s, box-shadow 0.25s;
   margin-top: auto;
@@ -644,7 +644,7 @@
 
 .createButton:hover {
   background: linear-gradient(135deg, #7a2420 0%, #c04040 50%, #7a2420 100%);
-  box-shadow: 0 0 18px rgba(168, 50, 48, 0.3), 0 0 6px rgba(200, 169, 81, 0.15);
+  box-shadow: 0 0 18px rgba(168, 50, 48, 0.3), 0 0 6px rgba(176, 141, 62, 0.15);
 }
 
 /* ─── Responsivo ─────────────────────────────────────── */
@@ -661,7 +661,7 @@
 }
 
 /* ── Layout medieval imersivo + mobile (2026-12-22) ── */
-.container{height:100dvh;background:radial-gradient(ellipse 70% 45% at 50% -5%,rgba(255,170,60,.16),transparent 65%),var(--main-bg-gradient)}
+.container{height:100dvh;background:radial-gradient(ellipse 70% 45% at 50% -5%,rgba(163,22,33,.20),transparent 65%),var(--main-bg-gradient)}
 .imageContainer{height:min(38dvh,340px)}
 .nexianImage{object-fit:cover;object-position:center 16%}
 .navArrowBtn{width:52px;height:52px;min-width:52px;font-size:1.5rem}
@@ -681,3 +681,14 @@
 }
 .imageContainer{width:min(300px,78vw);height:auto;aspect-ratio:3/4}
 @media (max-width:900px){.imageContainer{width:min(330px,84vw);height:auto;min-height:0}}
+
+/* ── Medieval dark (reference castle) + scroll/UX pass ──
+   Page itself: castle backdrop fixed behind a dark veil.
+   Desktop: panels own their scroll. Mobile: one page scroll,
+   sticky action bars, nothing trapped behind fixed bars. */
+.container{
+  background:
+    linear-gradient(180deg, rgba(0,0,0,.72), rgba(0,0,0,.86) 55%, rgba(10,2,4,.94)),
+    var(--arena-bg) center 30% / cover no-repeat fixed,
+    #050505;
+}

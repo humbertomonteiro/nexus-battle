@@ -41,7 +41,7 @@
   font-family: 'Cinzel Decorative', serif;
   font-size: 2rem;
   font-weight: 700;
-  background: linear-gradient(135deg, #c8a951 0%, #a83230 60%, #e8c878 100%);
+  background: linear-gradient(135deg, #b08d3e 0%, #a31621 60%, #d9b968 100%);
   background-clip: text;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -56,7 +56,7 @@
 }
 
 .playerName {
-  color: #c8a951;
+  color: #b08d3e;
   font-weight: 600;
   font-size: 0.9rem;
   text-transform: uppercase;
@@ -64,11 +64,11 @@
 }
 
 .playerLevel {
-  background: linear-gradient(135deg, #6a1e1c, #a83230);
-  border: 1px solid rgba(200, 169, 81, 0.35);
+  background: linear-gradient(135deg, #4d0a10, #a31621);
+  border: 1px solid rgba(176, 141, 62, 0.35);
   padding: 5px 12px;
   border-radius: 4px;
-  color: #e8c878;
+  color: #d9b968;
   font-weight: 700;
   font-size: 0.8rem;
 }
@@ -85,8 +85,8 @@
 
 /* ─── Left Panel ─────────────────────────────────────── */
 .leftPanel {
-  background: rgba(5, 2, 9, 0.88);
-  border: 1px solid rgba(200, 169, 81, 0.1);
+  background: rgba(8, 7, 9, 0.90);
+  border: 1px solid rgba(176, 141, 62, 0.1);
   border-radius: 8px;
   padding: 20px;
   display: flex;
@@ -107,8 +107,8 @@
   align-items: center;
   gap: 12px;
   padding: 14px 15px;
-  background: rgba(200, 169, 81, 0.03);
-  border: 1px solid rgba(200, 169, 81, 0.1);
+  background: rgba(176, 141, 62, 0.03);
+  border: 1px solid rgba(176, 141, 62, 0.1);
   border-radius: 4px;
   color: rgba(220, 200, 160, 0.6);
   font-size: 0.82rem;
@@ -122,15 +122,15 @@
 .navButtonActive {
   background: linear-gradient(135deg, #5a1816 0%, #8c2a28 100%);
   border-color: rgba(168, 50, 48, 0.5);
-  color: #e8c878;
+  color: #d9b968;
   box-shadow: 0 0 16px rgba(168, 50, 48, 0.3), inset 0 1px 0 rgba(255, 180, 180, 0.07);
 }
 
 .navButton:hover {
-  background: rgba(200, 169, 81, 0.07);
-  border-color: rgba(200, 169, 81, 0.3);
-  color: #e8c878;
-  box-shadow: 0 0 10px rgba(200, 169, 81, 0.08), inset 0 0 8px rgba(200, 169, 81, 0.03);
+  background: rgba(176, 141, 62, 0.07);
+  border-color: rgba(176, 141, 62, 0.3);
+  color: #d9b968;
+  box-shadow: 0 0 10px rgba(176, 141, 62, 0.08), inset 0 0 8px rgba(176, 141, 62, 0.03);
 }
 
 .navIcon {
@@ -143,7 +143,7 @@
 /* ─── Center Panel ───────────────────────────────────── */
 .centerPanel {
   background: rgba(3, 1, 7, 0.85);
-  border: 1px solid rgba(200, 169, 81, 0.1);
+  border: 1px solid rgba(176, 141, 62, 0.1);
   border-radius: 8px;
   padding: 20px;
   display: flex;
@@ -161,7 +161,7 @@
   left: 0;
   right: 0;
   height: 2px;
-  background: linear-gradient(90deg, transparent, #c8a951, #a83230, transparent);
+  background: linear-gradient(90deg, transparent, #b08d3e, #a31621, transparent);
 }
 
 .panelFill {
@@ -172,8 +172,8 @@
 
 /* ─── Right Panel ────────────────────────────────────── */
 .rightPanel {
-  background: rgba(5, 2, 9, 0.88);
-  border: 1px solid rgba(200, 169, 81, 0.1);
+  background: rgba(8, 7, 9, 0.90);
+  border: 1px solid rgba(176, 141, 62, 0.1);
   border-radius: 8px;
   padding: 20px;
   display: flex;
@@ -190,7 +190,7 @@
 }
 
 .actionsTitle {
-  color: #c8a951;
+  color: #b08d3e;
   font-family: 'Cinzel Decorative', serif;
   font-size: 0.78rem;
   font-weight: 600;
@@ -206,7 +206,7 @@
   gap: 12px;
   padding: 13px;
   background: rgba(4, 2, 7, 0.7);
-  border: 1px solid rgba(200, 169, 81, 0.1);
+  border: 1px solid rgba(176, 141, 62, 0.1);
   border-radius: 4px;
   color: rgba(220, 200, 160, 0.65);
   text-align: left;
@@ -229,7 +229,7 @@
 .actionButton:hover {
   background: rgba(168, 50, 48, 0.12);
   border-color: rgba(168, 50, 48, 0.55);
-  color: #e8c878;
+  color: #d9b968;
   box-shadow: 0 0 12px rgba(168, 50, 48, 0.15), inset 0 0 8px rgba(168, 50, 48, 0.04);
 }
 
@@ -261,8 +261,8 @@
 }
 
 .actionBadge {
-  background: linear-gradient(135deg, #6a1e1c, #a83230);
-  border: 1px solid rgba(200, 169, 81, 0.25);
+  background: linear-gradient(135deg, #4d0a10, #a31621);
+  border: 1px solid rgba(176, 141, 62, 0.25);
   padding: 3px 7px;
   border-radius: 3px;
   font-size: 0.6rem;
@@ -270,7 +270,7 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.5px;
-  color: #e8c878;
+  color: #d9b968;
   white-space: nowrap;
 }
 
@@ -278,11 +278,11 @@
   background: rgba(4, 2, 7, 0.7);
   border-radius: 6px;
   padding: 15px;
-  border: 1px solid rgba(200, 169, 81, 0.1);
+  border: 1px solid rgba(176, 141, 62, 0.1);
 }
 
 .missionTitle {
-  color: #c8a951;
+  color: #b08d3e;
   font-family: 'Cinzel Decorative', serif;
   font-size: 0.75rem;
   font-weight: 600;
@@ -300,15 +300,15 @@
 
 .progressBar {
   height: 5px;
-  background: rgba(200, 169, 81, 0.08);
+  background: rgba(176, 141, 62, 0.08);
   border-radius: 3px;
   overflow: hidden;
-  border: 1px solid rgba(200, 169, 81, 0.12);
+  border: 1px solid rgba(176, 141, 62, 0.12);
 }
 
 .progressFill {
   height: 100%;
-  background: linear-gradient(90deg, #a83230, #c8a951);
+  background: linear-gradient(90deg, #a31621, #b08d3e);
   border-radius: 3px;
 }
 
@@ -319,7 +319,7 @@
 }
 
 .loading {
-  color: #c8a951;
+  color: #b08d3e;
   font-family: 'Cinzel Decorative', serif;
   font-size: 1.2rem;
   text-align: center;
@@ -341,13 +341,10 @@
   .leftPanel, .centerPanel, .rightPanel { padding: 15px; }
 }
 
-@media (max-width: 768px) {
-  body { overflow: hidden; }
-  .container { overflow: hidden; }
-}
+
 
 /* ── Layout medieval imersivo + mobile (2026-12-22) ── */
-.container{height:100dvh;background:radial-gradient(ellipse 70% 40% at 50% -5%,rgba(255,170,60,.15),transparent 65%),var(--main-bg-gradient)}
+.container{height:100dvh;background:radial-gradient(ellipse 70% 40% at 50% -5%,rgba(163,22,33,.20),transparent 65%),var(--main-bg-gradient)}
 .navButton{min-height:52px}
 .actionButton{min-height:64px}
 .actionButton a{display:flex;align-items:center;gap:inherit;width:100%;color:inherit;text-decoration:none}
@@ -358,9 +355,26 @@
   .playerInfo{flex-wrap:wrap;gap:.5rem}
   .layout{grid-template-columns:1fr;max-height:none;gap:.7rem}
   .leftPanel,.centerPanel,.rightPanel{max-height:none;padding:.85rem}
-  .navigation{flex-direction:row;overflow-x:auto;gap:.45rem;padding-bottom:.3rem;scrollbar-width:none}
-  .navigation::-webkit-scrollbar{display:none}
+  .navigation{flex-direction:row;overflow-x:auto;gap:.45rem;padding-bottom:.45rem;scrollbar-width:thin;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+  
   .navButton{flex:0 0 auto;min-height:48px;padding:.55rem .8rem}
   .centerPanel{min-height:440px}
   .actionButton{width:100%}
+}
+
+/* ── Medieval dark (reference castle) + scroll/UX pass ──
+   Page itself: castle backdrop fixed behind a dark veil.
+   Desktop: panels own their scroll. Mobile: one page scroll,
+   sticky action bars, nothing trapped behind fixed bars. */
+.container{
+  background:
+    linear-gradient(180deg, rgba(0,0,0,.72), rgba(0,0,0,.86) 55%, rgba(10,2,4,.94)),
+    var(--arena-bg) center 30% / cover no-repeat fixed,
+    #050505;
+}
+
+.leftPanel,.centerPanel,.rightPanel{min-height:0}
+@media (max-width:900px){
+  .centerPanel{min-height:0}
+  .layout{min-height:0}
 }

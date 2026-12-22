@@ -19,9 +19,9 @@
 
 .arrow {
   background: none;
-  border: 1px solid rgba(200, 169, 81, 0.15);
+  border: 1px solid rgba(176, 141, 62, 0.15);
   border-radius: 4px;
-  color: rgba(200, 169, 81, 0.5);
+  color: rgba(176, 141, 62, 0.5);
   font-size: 2rem;
   line-height: 1;
   width: 36px;
@@ -35,9 +35,9 @@
 }
 
 .arrow:hover {
-  border-color: rgba(200, 169, 81, 0.4);
-  color: #c8a951;
-  background: rgba(200, 169, 81, 0.06);
+  border-color: rgba(176, 141, 62, 0.4);
+  color: #b08d3e;
+  background: rgba(176, 141, 62, 0.06);
 }
 
 .arrowPlaceholder {
@@ -49,7 +49,7 @@
 .frame {
   position: relative;
   border-radius: 6px;
-  border: 1px solid rgba(200, 169, 81, 0.18);
+  border: 1px solid rgba(176, 141, 62, 0.18);
   overflow: hidden;
   box-shadow:
     0 0 0 1px rgba(0, 0, 0, 0.8),
@@ -91,7 +91,7 @@
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  border: 1px solid rgba(200, 169, 81, 0.3);
+  border: 1px solid rgba(176, 141, 62, 0.3);
   background: transparent;
   cursor: pointer;
   padding: 0;
@@ -99,8 +99,8 @@
 }
 
 .dotActive {
-  background: #c8a951;
-  border-color: #c8a951;
+  background: #b08d3e;
+  border-color: #b08d3e;
 }
 
 /* ─── Info ──────────────────────────────────────────── */
@@ -113,12 +113,12 @@
   font-family: 'Cinzel Decorative', serif;
   font-size: 1.4rem;
   font-weight: 700;
-  background: linear-gradient(135deg, #f0d890 0%, #c8a951 50%, #e8c878 100%);
+  background: linear-gradient(135deg, #f0d890 0%, #b08d3e 50%, #d9b968 100%);
   background-clip: text;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   margin-bottom: 10px;
-  filter: drop-shadow(0 0 10px rgba(200, 169, 81, 0.25));
+  filter: drop-shadow(0 0 10px rgba(176, 141, 62, 0.25));
 }
 
 .tags {
@@ -147,8 +147,8 @@
 
 .tag[data-type="stage"] {
   background: rgba(80, 55, 5, 0.5);
-  border: 1px solid rgba(200, 169, 81, 0.35);
-  color: #c8a951;
+  border: 1px solid rgba(176, 141, 62, 0.35);
+  color: #b08d3e;
 }
 
 /* ─── EXP ───────────────────────────────────────────── */
@@ -166,7 +166,7 @@
 }
 
 .expValue {
-  color: #c8a951;
+  color: #b08d3e;
 }
 
 .expBar {
@@ -174,7 +174,7 @@
   background: rgba(10, 5, 15, 0.9);
   border-radius: 3px;
   overflow: hidden;
-  border: 1px solid rgba(200, 169, 81, 0.1);
+  border: 1px solid rgba(176, 141, 62, 0.1);
 }
 
 .expFill {
@@ -198,7 +198,7 @@
   gap: 2px;
   padding: 6px 8px;
   background: rgba(4, 2, 8, 0.9);
-  border: 1px solid rgba(200, 169, 81, 0.12);
+  border: 1px solid rgba(176, 141, 62, 0.12);
   border-radius: 4px;
   flex: 1;
   min-width: 0;
@@ -208,7 +208,7 @@
   font-family: 'Cinzel', serif;
   font-size: 0.5rem;
   font-weight: 700;
-  color: rgba(200, 169, 81, 0.5);
+  color: rgba(176, 141, 62, 0.5);
   letter-spacing: 0.5px;
   text-transform: uppercase;
 }
@@ -229,3 +229,6 @@
 }
 .imageContainer{width:min(320px,80vw);height:auto;aspect-ratio:3/4}
 @media (max-width:900px){.imageContainer{width:min(330px,84vw);height:auto;min-height:0}}
+
+/* Scroll/UX pass */
+*{overscroll-behavior:contain}

@@ -7,7 +7,7 @@ import type {
   NexianCard,
   EquipmentSlot,
 } from "../../core/types/CardsTypes";
-import { SLOT_LABELS } from "../../ui/labels";
+import { SLOT_LABELS, PEOPLE_LABELS, PASSIVE_LABELS } from "../../ui/labels";
 import { nexianArt, handleNexianArtError } from "../../ui/nexianArt";
 import type { Player, PlayerProps } from "../../core/entities/Player";
 import { usePlayer } from "../../contexts/PlayerContext";
@@ -18,19 +18,29 @@ import { getWeaknesses } from "../../core/utils/elementChart";
 import { calcBattleXP, rollBattleDrop } from "../../data/BattleDrops";
 import { isCorruptedCard, rollCardRewards } from "../../core/services/CardReward";
 
+/**
+ * BattleArena — medieval dark layout from Humberto's reference:
+ * gothic castle + blood moon full-screen, duelists face to face,
+ * ornate corner plates (portrait, name, level, HP/synergy/mana bars),
+ * VS crest top-center, elemental skills on the side rails, cards hidden
+ * in a deck at the left that opens the hand, equipment strip at the
+ * bottom, hourglass turn indicator and red end-turn button.
+ * Mechanics untouched — presentation and UX only.
+ */
+
 const ELEMENT_META: Record<
   NexianElement,
   { emoji: string; color: string; label: string }
 > = {
-  fire: { emoji: "🔥", color: "#c0392b", label: "Fogo" },
-  water: { emoji: "💧", color: "#2980b9", label: "Água" },
-  earth: { emoji: "⛰️", color: "#7d6608", label: "Terra" },
-  wind: { emoji: "🌪️", color: "#5dade2", label: "Vento" },
-  light: { emoji: "🌟", color: "#b7950b", label: "Luz" },
-  darkness: { emoji: "🌑", color: "#6c3483", label: "Trevas" },
-  lightning: { emoji: "⚡", color: "#d4ac0d", label: "Raio" },
-  forest: { emoji: "🌿", color: "#1e8449", label: "Floresta" },
-  ice: { emoji: "❄️", color: "#1a5276", label: "Gelo" },
+  fire: { emoji: "🔥", color: "#ff6a3d", label: "Fogo" },
+  water: { emoji: "💧", color: "#3da9fc", label: "Água" },
+  earth: { emoji: "⛰️", color: "#c9a227", label: "Terra" },
+  wind: { emoji: "🌪️", color: "#7ee0c2", label: "Vento" },
+  light: { emoji: "🌟", color: "#ffd166", label: "Luz" },
+  darkness: { emoji: "🌑", color: "#b388ff", label: "Trevas" },
+  lightning: { emoji: "⚡", color: "#ffe14d", label: "Raio" },
+  forest: { emoji: "🌿", color: "#57cc6a", label: "Floresta" },
+  ice: { emoji: "❄️", color: "#8fd8ff", label: "Gelo" },
 };
 
 function getEffectIcon(name: string): string {
@@ -61,7 +71,6 @@ function getEffectStyle(effect: ActiveEffect): string {
 
 const MAX_MANA_DISPLAY = 10;
 
-/** Body slots on the Yu-Gi-Oh field, armor pieces first. */
 const SLOT_ORDER: EquipmentSlot[] = [
   "head",
   "chest",
@@ -130,10 +139,10 @@ function BattleArenaInner({
     newStage: number;
     newSkillName: string;
   } | null>(null);
-  // Etapa 2.3: mira no humano (botão de oportunidade) e em quem
-  // materializar o equipamento (parceiro ou humano).
   const [targetHuman, setTargetHuman] = useState(false);
   const [wearerKind, setWearerKind] = useState<"nexian" | "human">("nexian");
+  const [handOpen, setHandOpen] = useState(false);
+  const [historyOpen, setHistoryOpen] = useState(false);
   const [rewards, setRewards] = useState<{
     xp: number;
     drop: string | null;
@@ -200,8 +209,15 @@ function BattleArenaInner({
   }, [nexEvoDisplay]);
 
   useEffect(() => {
-    historyEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [battleLogs]);
+    if (historyOpen)
+      historyEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [battleLogs, historyOpen]);
+
+  // Close the hand when it stops being the player's turn.
+  useEffect(() => {
+    if (battleState && battleState.currentTurn !== "player1")
+      setHandOpen(false);
+  }, [battleState?.currentTurn]);
 
   useEffect(() => {
     if (winner !== "player1" || !player || rewardsApplied.current) return;
@@ -230,7 +246,8 @@ function BattleArenaInner({
     });
   }, [winner]);
 
-  if (!battleState || !isBattleActive) return <div>Carregando batalha...</div>;
+  if (!battleState || !isBattleActive)
+    return <div className={styles.loading}>Carregando batalha...</div>;
 
   const p1 = battleState.player1;
   const p2 = battleState.player2;
@@ -279,6 +296,7 @@ function BattleArenaInner({
     if (battleState.currentTurn !== "player1" || isAITThinking || battleOver)
       return;
     executeAction({ type: "card", player: "player1", card, wearerKind });
+    setHandOpen(false);
   };
 
   const handlePassClick = () => {
@@ -293,7 +311,6 @@ function BattleArenaInner({
     !battleOver &&
     !pending;
 
-  // Evolução: sinergia 100, 3 de mana, uma vez por batalha (difícil).
   const canP1Evolve =
     isPlayerTurn &&
     !battleState.evolvedThisBattle.player1 &&
@@ -316,18 +333,24 @@ function BattleArenaInner({
   };
 
   const allCards = getAvailableCards("player1");
-  // Mao rolavel (scroll-snap): todas as cartas acessiveis ao polegar.
-  const visibleCards = allCards;
+  const playableCount = allCards.filter(
+    (c) => c.manaCost <= p1.mana
+  ).length;
+  const availableSkillNames = new Set(
+    getAvailableSkills("player1").map((s) => s.name)
+  );
 
-  // Feed central: últimas mensagens dos últimos 3 logs (max 5 entradas)
   const recentFeedMessages = battleLogs
     .slice(-3)
     .flatMap((log) =>
-      log.messages.map((text, mi) => ({ id: `${log.id}-${mi}`, text, turn: log.turn }))
+      log.messages.map((text, mi) => ({
+        id: `${log.id}-${mi}`,
+        text,
+        turn: log.turn,
+      }))
     )
-    .slice(-5);
+    .slice(-4);
 
-  // Group logs by round
   const groupedLogs = battleLogs.reduce<
     { round: number; logs: typeof battleLogs }[]
   >((acc, log) => {
@@ -337,273 +360,351 @@ function BattleArenaInner({
     return acc;
   }, []);
 
-  // Stat bar helper
-  const StatBar = ({
+  /** Angled bar like the reference HP/MP plates, value inside. */
+  const PlateBar = ({
     label,
     value,
     max,
     fillClass,
-    icon,
+    text,
   }: {
     label: string;
     value: number;
     max: number;
     fillClass: string;
-    icon?: string;
+    text?: string;
   }) => (
-    <div className={styles.statBarRow}>
-      <div className={styles.statBarLabel}>
-        {icon && <span>{icon}</span>}
-        <span>{label}</span>
-      </div>
-      <div className={styles.statBarTrack}>
+    <div className={styles.plateBarRow}>
+      <span className={styles.plateBarLabel}>{label}</span>
+      <div className={styles.plateBarTrack}>
         <div
           className={fillClass}
           style={{
             width: `${Math.max(0, Math.min(100, (value / max) * 100))}%`,
           }}
         />
-      </div>
-      <span className={styles.statBarValue}>
-        {Math.ceil(value)} / {max}
-      </span>
-    </div>
-  );
-
-  // Mana droplets helper: current / round cap (rising curve)
-  const ManaDroplets = ({ mana, cap }: { mana: number; cap: number }) => (
-    <div className={styles.manaRow}>
-      <span className={styles.manaLabel}>
-        MANA {mana}/{cap}
-        {cap < MAX_MANA_DISPLAY ? ` (próximo round: ${cap + 1})` : ""}
-      </span>
-      <div className={styles.manaDroplets}>
-        {Array.from({ length: MAX_MANA_DISPLAY }).map((_, i) => (
-          <span
-            key={i}
-            className={
-              i < mana
-                ? styles.manaDropFilled
-                : i < cap
-                  ? styles.manaDropCap
-                  : styles.manaDropEmpty
-            }
-          >
-            💧
-          </span>
-        ))}
+        <span className={styles.plateBarText}>
+          {text ?? `${Math.ceil(value)} / ${max}`}
+        </span>
       </div>
     </div>
   );
 
-  // Yu-Gi-Oh field: one visible card per body slot, with duration counter.
-  const EquipmentSlots = ({
-    equipment,
-  }: {
-    equipment: ActiveEffect[];
-  }) => (
-    <div className={styles.equipmentSlots}>
-      {SLOT_ORDER.map((slot) => {
-        const item = equipment.find(
-          (e) =>
-            e.slot === slot ||
-            (e.twoHanded && (slot === "rightHand" || slot === "leftHand"))
-        );
-        const counter =
-          item?.remainingTurns === "all" ? "∞" : item?.remainingTurns;
-        return (
-          <div
-            key={slot}
-            className={`${styles.equipmentSlot} ${
-              item ? styles.equipmentSlotFilled : styles.equipmentSlotEmpty
-            }`}
-            title={
-              item
-                ? `${item.cardName} — ${SLOT_LABELS[slot]}${item.twoHanded ? " (duas mãos)" : ""}: ${item.description}`
-                : `${SLOT_LABELS[slot]} vazio`
-            }
-          >
-            <span className={styles.equipmentSlotIcon}>{SLOT_ICONS[slot]}</span>
-            <span className={styles.equipmentSlotName}>
-              {item ? item.cardName : SLOT_LABELS[slot]}
-            </span>
-            {item && (
-              <span
-                className={`${styles.equipmentCounter} ${
-                  counter === 1 ? styles.equipmentCounterLast : ""
-                }`}
-              >
-                {counter}
-              </span>
-            )}
-            {item?.barrier !== undefined && item.barrier > 0 && (
-              <span className={styles.equipmentBarrier}>
-                🔰{Math.round(item.barrier)}
-              </span>
-            )}
-          </div>
-        );
-      })}
-    </div>
-  );
-
-  // Humano em campo: HP, equipamento dele e a conta de velocidade.
-  const HumanPanel = ({ side }: { side: "player1" | "player2" }) => {
-    const human = battleState.humans[side];
-    const opp =
-      side === "player1" ? opportunity : opponentOpportunity;
-    const diffLabel = `${opp.difference >= 0 ? "+" : ""}${opp.difference}`;
-    return (
-      <div className={styles.humanPanel}>
-        <div className={styles.humanTitle}>
-          🧑 Humano · {human.name}
-          {human.stats.hp <= 0 ? " ☠️" : ""}
-        </div>
-        <StatBar
-          label="HP humano"
-          value={human.stats.hp}
-          max={human.stats.hpMax}
-          icon="❤️"
-          fillClass={`${styles.hpBarFill} ${
-            human.stats.hp / human.stats.hpMax < 0.25
-              ? styles.hpLow
-              : human.stats.hp / human.stats.hpMax < 0.5
-                ? styles.hpMid
-                : ""
-          }`}
-        />
-        {battleState.humanEquipment[side].length > 0 && (
-          <div className={styles.humanGear}>
-            {battleState.humanEquipment[side].map((item) => (
-              <span key={item.cardName} className={styles.humanGearChip}>
-                {SLOT_ICONS[item.slot ?? "protection"]} {item.cardName} ·{" "}
-                {item.remainingTurns === "all" ? "∞" : item.remainingTurns}
-              </span>
-            ))}
-          </div>
-        )}
-        <div
-          className={`${styles.velAccount} ${
-            opp.available ? styles.velAccountOpen : ""
-          }`}
-        >
-          {opp.exposed
-            ? side === "player1"
-              ? "🎯 Parceiro oponente caiu: humano é alvo comum"
-              : "⚠️ Seu parceiro caiu: seu humano é alvo comum"
-            : side === "player1"
-              ? `vel ${opp.attackerVel} − ${opp.defenderVel} = ${diffLabel} p/ o humano (precisa ≥ +${opp.threshold})`
-              : opp.available
-                ? `⚠️ Conta aberta contra seu humano: vel ${opp.attackerVel} − ${opp.defenderVel} = ${diffLabel}`
-                : `Guarda do seu humano: vel ${opp.attackerVel} − ${opp.defenderVel} = ${diffLabel} (abre em +${opp.threshold})`}
-        </div>
-      </div>
-    );
-  };
-
-  // Placa de status estilo Pokemon: nome, nivel, HP, sinergia, mana e
-  // o humano da dupla, associada ao nexian em campo.
-  const StatusPlate = ({ side }: { side: "player1" | "player2" }) => {
+  /**
+   * Ornate corner plate: framed portrait + name/level + bars.
+   * Player top-left, opponent top-right (mirrored), as in the reference.
+   * Bars: nexian HP (red), synergy (violet), human mana (blue) and the
+   * human partner HP — the duo readable at a glance.
+   */
+  const CornerPlate = ({ side }: { side: "player1" | "player2" }) => {
     const owner = side === "player1" ? p1 : p2;
     const nexian = owner.activeNexian;
+    const human = battleState.humans[side];
     const synVal = battleState.battleSynergy[side];
     const synFull = synVal >= 100;
     const evolved = battleState.evolvedThisBattle[side];
     const active = battleState.evolutionActive[side];
     const hpRatio = nexian.stats.hp / nexian.stats.hpMax;
+    const opp = side === "player1" ? opportunity : opponentOpportunity;
+    const diffLabel = `${opp.difference >= 0 ? "+" : ""}${opp.difference}`;
     return (
-      <div
-        className={`${styles.statusPlate} ${
-          side === "player1" ? styles.platePlayer : styles.plateOpponent
-        } ${battleState.currentTurn === side && !battleOver ? styles.plateActive : ""}`}
+      <section
+        className={`${styles.cornerPlate} ${
+          side === "player1" ? styles.plateLeft : styles.plateRight
+        } ${
+          battleState.currentTurn === side && !battleOver
+            ? styles.plateActive
+            : ""
+        }`}
+        aria-label={
+          side === "player1" ? "Sua dupla" : "Dupla oponente"
+        }
       >
-        <div className={styles.plateHead}>
+        <div className={styles.portraitFrame}>
+          <img
+            src={nexianArt(nexian.name, nexian.stage)}
+            onError={(e) => handleNexianArtError(e, nexian.name)}
+            alt={nexian.name}
+            className={styles.portraitImg}
+          />
           <span
-            className={styles.playerHeaderElem}
+            className={styles.portraitElement}
+            title={`${ELEMENT_META[nexian.element]?.label}${
+              nexian.secondaryElement
+                ? ` + ${ELEMENT_META[nexian.secondaryElement]?.label}`
+                : ""
+            } · fraqueza: ${getWeaknesses(nexian.element)
+              .map((w) => ELEMENT_META[w]?.label)
+              .join(", ")}`}
             style={{
               color: ELEMENT_META[nexian.element]?.color,
-              background: `${ELEMENT_META[nexian.element]?.color}22`,
-              borderColor: `${ELEMENT_META[nexian.element]?.color}55`,
+              borderColor: ELEMENT_META[nexian.element]?.color,
             }}
           >
             {ELEMENT_META[nexian.element]?.emoji}
           </span>
-          <h2 className={styles.nexianName}>{nexian.name}</h2>
-          <span className={styles.plateLevel}>
-            Nv {nexian.level} · Est. {nexian.stage}
-          </span>
         </div>
-        <div className={styles.nexianElemRow}>
-          <span
-            className={styles.nexianElemBadge}
-            style={{
-              color: ELEMENT_META[nexian.element]?.color,
-              background: `${ELEMENT_META[nexian.element]?.color}22`,
-              borderColor: `${ELEMENT_META[nexian.element]?.color}55`,
-            }}
-          >
-            {ELEMENT_META[nexian.element]?.label}
+        <div className={styles.plateBody}>
+          <div className={styles.plateNameRow}>
+            <h2 className={styles.plateName}>{nexian.name}</h2>
+            <span className={styles.plateLevel}>
+              Lv. {nexian.level} · Est. {nexian.stage}
+            </span>
+          </div>
+          <div className={styles.plateSub}>
+            {PEOPLE_LABELS[nexian.people]} · {PASSIVE_LABELS[nexian.people]}{" "}
+            · {ELEMENT_META[nexian.element]?.label}
             {nexian.secondaryElement
               ? ` + ${ELEMENT_META[nexian.secondaryElement]?.label}`
               : ""}
-          </span>
-          <span className={styles.nexianElemWeakLabel}>fraqueza:</span>
-          {getWeaknesses(nexian.element).map((w) => (
-            <span
-              key={w}
-              className={styles.nexianElemWeakIcon}
-              title={ELEMENT_META[w]?.label}
-              style={{ color: ELEMENT_META[w]?.color }}
-            >
-              {ELEMENT_META[w]?.emoji}
-            </span>
-          ))}
-        </div>
-        <StatBar
-          label="HP"
-          value={nexian.stats.hp}
-          max={nexian.stats.hpMax}
-          icon="❤️"
-          fillClass={`${styles.hpBarFill} ${
-            hpRatio < 0.25 ? styles.hpLow : hpRatio < 0.5 ? styles.hpMid : ""
-          }`}
-        />
-        <StatBar
-          label={`Sinergia (+${Math.floor(synVal / 10)}% atk/def)${active ? " ⚡ evoluído" : evolved ? " (evolução usada)" : synFull ? " ✨" : ""}`}
-          value={synVal}
-          max={100}
-          icon="💜"
-          fillClass={`${styles.synergyBarFill} ${synFull ? styles.synergyFull : ""}`}
-        />
-        <ManaDroplets mana={owner.mana} cap={battleState.manaCap} />
-        <HumanPanel side={side} />
-        {nexian.activeEffects.some((e) => !e.slot) && (
-          <div className={styles.effectsList}>
-            {nexian.activeEffects
-              .filter((e) => !e.slot)
-              .map((e) => (
-                <button
-                  key={e.name}
-                  className={`${styles.effectBadge} ${getEffectStyle(e)}`}
-                  onClick={() => setSelectedEffect(e)}
-                >
-                  {getEffectIcon(e.name)}{" "}
-                  {e.remainingTurns === "all" ? "∞" : `${e.remainingTurns}t`}
-                </button>
-              ))}
+            {active
+              ? " · ⚡ evoluído"
+              : evolved
+                ? " · evolução usada"
+                : synFull
+                  ? " · ✨ sinergia cheia"
+                  : ""}
           </div>
-        )}
-      </div>
+          <PlateBar
+            label="HP"
+            value={nexian.stats.hp}
+            max={nexian.stats.hpMax}
+            fillClass={`${styles.hpFill} ${
+              hpRatio < 0.25 ? styles.hpLow : hpRatio < 0.5 ? styles.hpMid : ""
+            }`}
+          />
+          <PlateBar
+            label="SIN"
+            value={synVal}
+            max={100}
+            text={`${Math.floor(synVal)}/100 · +${Math.floor(synVal / 10)}%`}
+            fillClass={`${styles.synergyFill} ${synFull ? styles.synergyFull : ""}`}
+          />
+          <PlateBar
+            label="MP"
+            value={owner.mana}
+            max={MAX_MANA_DISPLAY}
+            text={`${owner.mana} / ${battleState.manaCap}${
+              battleState.manaCap < MAX_MANA_DISPLAY
+                ? ` · próx. round ${battleState.manaCap + 1}`
+                : ""
+            }`}
+            fillClass={styles.manaFill}
+          />
+          <div className={styles.humanRow}>
+            <span className={styles.humanName}>
+              🧑 {human.name}
+              {human.stats.hp <= 0 ? " ☠️" : ""}
+            </span>
+            <span className={styles.humanHpTrack}>
+              <span
+                className={styles.humanHpFill}
+                style={{
+                  width: `${Math.max(
+                    0,
+                    Math.min(100, (human.stats.hp / human.stats.hpMax) * 100)
+                  )}%`,
+                }}
+              />
+            </span>
+            <span className={styles.humanHpText}>
+              {Math.ceil(human.stats.hp)}/{human.stats.hpMax}
+            </span>
+          </div>
+          {battleState.humanEquipment[side].length > 0 && (
+            <div className={styles.humanGear}>
+              {battleState.humanEquipment[side].map((item) => (
+                <span key={item.cardName} className={styles.humanGearChip}>
+                  {SLOT_ICONS[item.slot ?? "protection"]} {item.cardName} ·{" "}
+                  {item.remainingTurns === "all" ? "∞" : item.remainingTurns}
+                </span>
+              ))}
+            </div>
+          )}
+          <div
+            className={`${styles.velAccount} ${
+              opp.available ? styles.velAccountOpen : ""
+            }`}
+          >
+            {opp.exposed
+              ? side === "player1"
+                ? "🎯 Parceiro oponente caiu: humano é alvo comum"
+                : "⚠️ Seu parceiro caiu: seu humano é alvo comum"
+              : side === "player1"
+                ? `vel ${opp.attackerVel} − ${opp.defenderVel} = ${diffLabel} p/ o humano (≥ +${opp.threshold})`
+                : opp.available
+                  ? `⚠️ Conta aberta contra seu humano: ${diffLabel}`
+                  : `Guarda do seu humano: ${diffLabel} (abre em +${opp.threshold})`}
+          </div>
+          {nexian.activeEffects.some((e) => !e.slot) && (
+            <div className={styles.effectsList}>
+              {nexian.activeEffects
+                .filter((e) => !e.slot)
+                .map((e) => (
+                  <button
+                    key={e.name}
+                    className={`${styles.effectBadge} ${getEffectStyle(e)}`}
+                    onClick={() => setSelectedEffect(e)}
+                  >
+                    {getEffectIcon(e.name)}{" "}
+                    {e.remainingTurns === "all" ? "∞" : `${e.remainingTurns}t`}
+                  </button>
+                ))}
+            </div>
+          )}
+        </div>
+      </section>
     );
   };
 
+  /**
+   * Elemental skills rail, as in the reference: glowing circular icon +
+   * dark name plaque. Player side is clickable (cooldown shown when a
+   * technique is unavailable); opponent side is display-only.
+   */
+  const SkillRail = ({ side }: { side: "player1" | "player2" }) => {
+    const nexian = side === "player1" ? p1.activeNexian : p2.activeNexian;
+    const skills = nexian.skills;
+    return (
+      <nav
+        className={`${styles.skillRail} ${
+          side === "player1" ? styles.railLeft : styles.railRight
+        }`}
+        aria-label={
+          side === "player1"
+            ? "Suas habilidades elementais"
+            : "Habilidades elementais do oponente"
+        }
+      >
+        <div className={styles.railTitle}>Habilidades Elementais</div>
+        <div className={styles.railSkills}>
+          {skills.map((skill) => {
+            const meta =
+              ELEMENT_META[skill.element as NexianElement] ??
+              ELEMENT_META.fire;
+            const isPhysical = skill.grade === 0;
+            const onCooldown =
+              side === "player1" && !availableSkillNames.has(skill.name);
+            const disabled =
+              side !== "player1" || !isPlayerTurn || onCooldown;
+            const detail = skill.healPercent
+              ? `Cura ${skill.healPercent}%`
+              : `${skill.damage} dano`;
+            return (
+              <button
+                key={skill.name}
+                className={`${styles.skillPlaque} ${
+                  onCooldown ? styles.skillCooldown : ""
+                } ${targetHuman && side === "player1" && !skill.healPercent ? styles.skillAiming : ""}`}
+                onClick={() => side === "player1" && handleSkillClick(skill)}
+                disabled={disabled}
+                title={
+                  side === "player1"
+                    ? onCooldown
+                      ? `${skill.name} em recarga`
+                      : `${skill.name} — ${detail}${
+                          skill.turnCooldown > 0
+                            ? ` · recarga ${skill.turnCooldown} turnos`
+                            : ""
+                        }`
+                    : `${skill.name} — ${detail}`
+                }
+              >
+                <span
+                  className={styles.skillOrb}
+                  style={{
+                    color: meta.color,
+                    borderColor: meta.color,
+                    boxShadow: `0 0 14px ${meta.color}66, inset 0 0 12px ${meta.color}44`,
+                  }}
+                >
+                  {isPhysical ? "⚔️" : meta.emoji}
+                </span>
+                <span className={styles.skillPlaqueBody}>
+                  <span className={styles.skillPlaqueName}>{skill.name}</span>
+                  <span className={styles.skillPlaqueDetail}>
+                    {onCooldown
+                      ? "em recarga"
+                      : `${detail}${
+                          skill.grade > 0
+                            ? ` · Grau ${["", "I", "II", "III", "IV"][skill.grade]}`
+                            : " · Físico"
+                        }${skill.turnCooldown > 0 ? ` · CD ${skill.turnCooldown}` : ""}`}
+                  </span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </nav>
+    );
+  };
+
+  /** Continuous equipment: 7 body slots with duration counters. */
+  const EquipmentRow = ({
+    side,
+    label,
+  }: {
+    side: "player1" | "player2";
+    label: string;
+  }) => (
+    <div className={styles.equipmentRow}>
+      <span className={styles.equipmentRowLabel}>{label}</span>
+      <div className={styles.equipmentSlots}>
+        {SLOT_ORDER.map((slot) => {
+          const item = battleState.equipment[side].find(
+            (e) =>
+              e.slot === slot ||
+              (e.twoHanded && (slot === "rightHand" || slot === "leftHand"))
+          );
+          const counter =
+            item?.remainingTurns === "all" ? "∞" : item?.remainingTurns;
+          return (
+            <div
+              key={slot}
+              className={`${styles.equipmentSlot} ${
+                item ? styles.equipmentSlotFilled : styles.equipmentSlotEmpty
+              }`}
+              title={
+                item
+                  ? `${item.cardName} — ${SLOT_LABELS[slot]}${item.twoHanded ? " (duas mãos)" : ""}: ${item.description}`
+                  : `${SLOT_LABELS[slot]} vazio`
+              }
+            >
+              <span className={styles.equipmentSlotIcon}>
+                {SLOT_ICONS[slot]}
+              </span>
+              <span className={styles.equipmentSlotName}>
+                {item ? item.cardName : SLOT_LABELS[slot]}
+              </span>
+              {item && (
+                <span
+                  className={`${styles.equipmentCounter} ${
+                    counter === 1 ? styles.equipmentCounterLast : ""
+                  }`}
+                >
+                  {counter}
+                </span>
+              )}
+              {item?.barrier !== undefined && item.barrier > 0 && (
+                <span className={styles.equipmentBarrier}>
+                  🔰{Math.round(item.barrier)}
+                </span>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+
   return (
     <div className={styles.arenaContainer}>
-      {/* ── Overlays ─────────────────────────────── */}
+      {/* ── Battle end / rewards ─────────────────── */}
       <AnimatePresence>
         {battleOver && (
           <motion.div
-            className={styles.battleEndOverlay}
+            className={styles.overlay}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.5 }}
@@ -630,12 +731,16 @@ function BattleArenaInner({
                     >
                       <h3 className={styles.rewardTitle}>RECOMPENSAS</h3>
                       <div className={styles.rewardItems}>
-                        <span className={styles.rewardXP}>✨ +{rewards.xp} EXP</span>
+                        <span className={styles.rewardChip}>
+                          ✨ +{rewards.xp} EXP
+                        </span>
                         {rewards.drop && (
-                          <span className={styles.rewardDrop}>📦 {rewards.drop}</span>
+                          <span className={styles.rewardChip}>
+                            📦 {rewards.drop}
+                          </span>
                         )}
                         {rewards.levelsGained > 0 && (
-                          <span className={styles.rewardLevel}>
+                          <span className={styles.rewardChip}>
                             ⬆ NÍVEL {rewards.newLevel}!
                           </span>
                         )}
@@ -649,7 +754,10 @@ function BattleArenaInner({
                       </h3>
                       <div className={styles.cardRewardChoices}>
                         {cardChoices.map((card) => (
-                          <div key={card.name} className={styles.cardRewardOption}>
+                          <div
+                            key={card.name}
+                            className={styles.cardRewardOption}
+                          >
                             <Card
                               card={card}
                               variant="collection"
@@ -664,7 +772,7 @@ function BattleArenaInner({
                         ))}
                       </div>
                       <button
-                        className={styles.skipRewardButton}
+                        className={styles.ghostButton}
                         onClick={() => setChosenCard("skipped")}
                       >
                         Pular recompensa
@@ -703,14 +811,22 @@ function BattleArenaInner({
                 <button
                   className={styles.rematchButton}
                   onClick={onRematch}
-                  disabled={winner === "player1" && cardChoices.length > 0 && !chosenCard}
+                  disabled={
+                    winner === "player1" &&
+                    cardChoices.length > 0 &&
+                    !chosenCard
+                  }
                 >
                   ⚔️ Revanche
                 </button>
                 <button
-                  className={styles.chooseButton}
+                  className={styles.ghostButton}
                   onClick={onChooseOpponent}
-                  disabled={winner === "player1" && cardChoices.length > 0 && !chosenCard}
+                  disabled={
+                    winner === "player1" &&
+                    cardChoices.length > 0 &&
+                    !chosenCard
+                  }
                 >
                   ⚔️ Outro Oponente
                 </button>
@@ -720,48 +836,50 @@ function BattleArenaInner({
         )}
       </AnimatePresence>
 
+      {/* ── Effect detail ────────────────────────── */}
       <AnimatePresence>
         {selectedEffect && (
           <motion.div
-            className={styles.effectOverlay}
+            className={styles.overlay}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setSelectedEffect(null)}
           >
             <motion.div
-              className={styles.effectPopup}
+              className={styles.popupCard}
               initial={{ scale: 0.8, y: 20 }}
               animate={{ scale: 1, y: 0 }}
               exit={{ scale: 0.8, y: 20 }}
               transition={{ type: "spring", stiffness: 300, damping: 22 }}
               onClick={(e) => e.stopPropagation()}
             >
-              <div className={styles.effectPopupHeader}>
+              <div className={styles.popupHeader}>
                 <span>
                   {getEffectIcon(selectedEffect.name)} {selectedEffect.name}
                 </span>
                 <button
-                  className={styles.effectPopupClose}
+                  className={styles.popupClose}
                   onClick={() => setSelectedEffect(null)}
+                  aria-label="Fechar"
                 >
                   ✕
                 </button>
               </div>
               {selectedEffect.description && (
-                <p className={styles.effectPopupDesc}>
+                <p className={styles.popupDesc}>
                   {selectedEffect.description}
                 </p>
               )}
-              <div className={styles.effectPopupTurns}>
+              <div className={styles.popupTurns}>
                 ⏱{" "}
                 {selectedEffect.remainingTurns === "all"
                   ? "Permanente"
                   : `${selectedEffect.remainingTurns} turno(s) restante(s)`}
               </div>
-              {selectedEffect.statsChanges.length > 0 && (
-                <div className={styles.effectPopupStats}>
-                  <span className={styles.effectPopupStatsTitle}>
+              {selectedEffect.statsChanges.length > 0 ? (
+                <div className={styles.popupStats}>
+                  <span className={styles.popupStatsTitle}>
                     Efeitos nos stats:
                   </span>
                   {selectedEffect.statsChanges.map((change, i) => (
@@ -777,9 +895,8 @@ function BattleArenaInner({
                     </div>
                   ))}
                 </div>
-              )}
-              {selectedEffect.statsChanges.length === 0 && (
-                <div className={styles.effectPopupStatus}>
+              ) : (
+                <div className={styles.popupStatus}>
                   Efeito de status ativo
                 </div>
               )}
@@ -788,10 +905,11 @@ function BattleArenaInner({
         )}
       </AnimatePresence>
 
+      {/* ── Evolution ────────────────────────────── */}
       <AnimatePresence>
         {nexEvoDisplay && (
           <motion.div
-            className={styles.nexEvoOverlay}
+            className={styles.overlay}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -805,8 +923,13 @@ function BattleArenaInner({
               transition={{ type: "spring", stiffness: 280, damping: 22 }}
             >
               <img
-                src={nexianArt(nexEvoDisplay.nexianName, nexEvoDisplay.newStage)}
-                onError={(e) => handleNexianArtError(e, nexEvoDisplay.nexianName)}
+                src={nexianArt(
+                  nexEvoDisplay.nexianName,
+                  nexEvoDisplay.newStage
+                )}
+                onError={(e) =>
+                  handleNexianArtError(e, nexEvoDisplay.nexianName)
+                }
                 alt={nexEvoDisplay.nexianName}
                 className={styles.nexEvoArt}
               />
@@ -826,44 +949,51 @@ function BattleArenaInner({
         )}
       </AnimatePresence>
 
+      {/* ── Field ────────────────────────────────── */}
+      <div className={styles.field}>
+        <div className={styles.fieldShade} aria-hidden="true" />
 
-      {/* ── Main Content ─────────────────────────── */}
-      <div className={styles.battleMain}>
-        {/* ── ARENA title bar ── */}
-        <div className={styles.arenaTitleBar}>
-          <div className={styles.arenaTitleDecor} />
-          <span className={styles.arenaTitleText}>ARENA</span>
-          <span className={styles.roundBadgeCenter}>ROUND {battleState.round}</span>
-          <div className={styles.arenaTitleDecor} />
+        <CornerPlate side="player1" />
+        <CornerPlate side="player2" />
+
+        <div className={styles.vsCrest} aria-hidden="true">
+          <span className={styles.vsText}>VS</span>
         </div>
 
-        {/* ── Fila do round: ordem por velocidade, ×2 = ação extra ── */}
-        <div className={styles.turnQueue} aria-label="Ordem do round">
-          <span className={styles.turnQueueLabel}>Ordem:</span>
-          {battleState.turnQueue.map((entry, index) => {
-            const nexian =
-              entry.side === "player1" ? p1.activeNexian : p2.activeNexian;
-            return (
-              <span key={index} className={styles.turnQueueItemWrap}>
-                {index > 0 && <span className={styles.turnQueueArrow}>→</span>}
-                <span
-                  className={`${styles.turnQueueItem} ${
-                    entry.current ? styles.turnQueueCurrent : ""
-                  } ${entry.acted ? styles.turnQueueActed : ""} ${
-                    entry.extra ? styles.turnQueueExtra : ""
-                  }`}
-                  title={
-                    entry.extra
-                      ? "Ação extra: velocidade dobrada, sinergia pela metade"
-                      : `vel ${nexian.getEffectiveStat("vel")}`
-                  }
-                >
-                  {nexian.name}
-                  {entry.extra ? " ×2" : ""}
+        <div className={styles.topCenter}>
+          <span className={styles.roundBadge}>
+            ROUND {battleState.round}
+          </span>
+          <div className={styles.turnQueue} aria-label="Ordem do round">
+            {battleState.turnQueue.map((entry, index) => {
+              const nexian =
+                entry.side === "player1"
+                  ? p1.activeNexian
+                  : p2.activeNexian;
+              return (
+                <span key={index} className={styles.turnQueueItemWrap}>
+                  {index > 0 && (
+                    <span className={styles.turnQueueArrow}>→</span>
+                  )}
+                  <span
+                    className={`${styles.turnQueueItem} ${
+                      entry.current ? styles.turnQueueCurrent : ""
+                    } ${entry.acted ? styles.turnQueueActed : ""} ${
+                      entry.extra ? styles.turnQueueExtra : ""
+                    }`}
+                    title={
+                      entry.extra
+                        ? "Ação extra: velocidade dobrada, sinergia pela metade"
+                        : `vel ${nexian.getEffectiveStat("vel")}`
+                    }
+                  >
+                    {nexian.name}
+                    {entry.extra ? " ×2" : ""}
+                  </span>
                 </span>
-              </span>
-            );
-          })}
+              );
+            })}
+          </div>
           <span
             className={styles.enemyIntent}
             title={
@@ -879,7 +1009,15 @@ function BattleArenaInner({
                 ? "curar a dupla"
                 : "seu nexian"}
           </span>
+          <button
+            className={styles.historyToggle}
+            onClick={() => setHistoryOpen(true)}
+            aria-label="Abrir histórico de batalha"
+          >
+            📜 Histórico
+          </button>
         </div>
+
         {battleState.isExtraActionTurn && !battleOver && (
           <div className={styles.extraActionBanner}>
             ⚡ Ação extra de{" "}
@@ -890,129 +1028,262 @@ function BattleArenaInner({
           </div>
         )}
 
-        {/* ── Battle Area (images + VS) ── */}
-
-        {/* ── Campo diagonal estilo Pokemon: oponente ao fundo
-            (superior), nexian do jogador em primeiro plano (inferior),
-            cada um sobre sua plataforma, placas de status associadas. ── */}
-        <div className={styles.battleArea}>
-          <div className={styles.fieldBackdrop} aria-hidden="true" />
-
-          <div
-            className={`${styles.nexianFigure} ${styles.figureOpponent} ${
-              isHit2 ? styles.hitEffect : ""
-            }`}
-          >
-            <img
-              src={nexianArt(p2.activeNexian.name, p2.activeNexian.stage)}
-              onError={(e) => handleNexianArtError(e, p2.activeNexian.name)}
-              alt={p2.activeNexian.name}
-              className={`${styles.nexianImg} ${styles.nexianImgFlipped}`}
-            />
-            <div className={styles.platform} aria-hidden="true" />
-          </div>
-
-          <div
-            className={`${styles.nexianFigure} ${styles.figurePlayer} ${
-              isHit1 ? styles.hitEffect : ""
-            }`}
-          >
-            <img
-              src={nexianArt(p1.activeNexian.name, p1.activeNexian.stage)}
-              onError={(e) => handleNexianArtError(e, p1.activeNexian.name)}
-              alt={p1.activeNexian.name}
-              className={styles.nexianImg}
-            />
-            <div className={styles.platform} aria-hidden="true" />
-          </div>
-
-          <StatusPlate side="player2" />
-          <StatusPlate side="player1" />
-
-          <div className={styles.vsMedallion} aria-hidden="true">
-            VS
-          </div>
-
-          <div className={styles.fieldFeed} aria-live="polite">
-            <AnimatePresence initial={false}>
-              {isAITThinking && (
-                <motion.div
-                  key="ai-thinking"
-                  className={styles.feedAIThinking}
-                  initial={{ opacity: 0, scale: 0.88 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.88 }}
-                  transition={{ duration: 0.2 }}
-                >
-                  ⚔️ Oponente pensando...
-                </motion.div>
-              )}
-              {recentFeedMessages.slice(-2).map(({ id, text, turn }) => (
-                <motion.div
-                  key={id}
-                  className={`${styles.feedMsg} ${
-                    turn === "player1" ? styles.feedMsgPlayer : styles.feedMsgAI
-                  }`}
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.22 }}
-                >
-                  {text}
-                </motion.div>
-              ))}
-            </AnimatePresence>
-          </div>
+        {/* Duelists face to face, as in the reference */}
+        <div
+          className={`${styles.nexianFigure} ${styles.figurePlayer} ${
+            isHit1 ? styles.hitEffect : ""
+          } ${
+            battleState.currentTurn === "player1" && !battleOver
+              ? styles.figureActive
+              : ""
+          }`}
+        >
+          <img
+            src={nexianArt(p1.activeNexian.name, p1.activeNexian.stage)}
+            onError={(e) => handleNexianArtError(e, p1.activeNexian.name)}
+            alt={p1.activeNexian.name}
+            className={styles.nexianImg}
+          />
+          <div className={styles.groundShadow} aria-hidden="true" />
+        </div>
+        <div
+          className={`${styles.nexianFigure} ${styles.figureOpponent} ${
+            isHit2 ? styles.hitEffect : ""
+          } ${
+            battleState.currentTurn === "player2" && !battleOver
+              ? styles.figureActive
+              : ""
+          }`}
+        >
+          <img
+            src={nexianArt(p2.activeNexian.name, p2.activeNexian.stage)}
+            onError={(e) => handleNexianArtError(e, p2.activeNexian.name)}
+            alt={p2.activeNexian.name}
+            className={`${styles.nexianImg} ${styles.nexianImgFlipped}`}
+          />
+          <div className={styles.groundShadow} aria-hidden="true" />
         </div>
 
-        {/* ── Cartas continuas em campo: 7 slots de cada lado ── */}
+        <SkillRail side="player1" />
+        <SkillRail side="player2" />
+
+        {/* Center prompts: human target / evolution / hints */}
+        <div className={styles.centerPrompts}>
+          {isPlayerTurn && opportunity.available && (
+            <button
+              className={`${styles.targetHumanButton} ${
+                targetHuman ? styles.targetHumanActive : ""
+              }`}
+              onClick={() => setTargetHuman((v) => !v)}
+            >
+              🎯 Atacar o humano
+              {opportunity.exposed
+                ? " (sem guarda — alvo comum)"
+                : ` (vel ${opportunity.attackerVel} − ${opportunity.defenderVel} = +${opportunity.difference} ≥ +${opportunity.threshold})`}
+              {targetHuman ? " — escolha a técnica" : ""}
+            </button>
+          )}
+          {canP1Evolve && (
+            <motion.button
+              className={styles.nexEvoButton}
+              onClick={handleEvolution}
+              animate={{
+                boxShadow: [
+                  "0 0 10px #a855f7, 0 0 20px #7c3aed",
+                  "0 0 22px #ffd700, 0 0 40px #a855f7",
+                  "0 0 10px #a855f7, 0 0 20px #7c3aed",
+                ],
+              }}
+              transition={{ duration: 1.4, repeat: Infinity }}
+            >
+              ⚡ NEX EVOLUTION! (3 de mana)
+            </motion.button>
+          )}
+          {isPlayerTurn &&
+            !battleState.evolvedThisBattle.player1 &&
+            battleState.battleSynergy["player1"] >= 100 &&
+            p1.mana < 3 && (
+              <div className={styles.centerHint}>
+                Sinergia 100! A evolução custa 3 de mana — você tem {p1.mana}.
+              </div>
+            )}
+          {p1.activeNexian.stats.hp <= 0 && !battleOver && (
+            <div className={styles.centerHint}>
+              Seu parceiro caiu: o humano ficou sozinho. Abra o baralho e
+              materialize proteção nele, ou finalize o turno.
+            </div>
+          )}
+        </div>
+
+        {/* Feed over the field */}
+        <div className={styles.fieldFeed} aria-live="polite">
+          <AnimatePresence initial={false}>
+            {isAITThinking && (
+              <motion.div
+                key="ai-thinking"
+                className={styles.feedAIThinking}
+                initial={{ opacity: 0, scale: 0.88 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.88 }}
+                transition={{ duration: 0.2 }}
+              >
+                ⚔️ Oponente pensando...
+              </motion.div>
+            )}
+            {recentFeedMessages.slice(-2).map(({ id, text, turn }) => (
+              <motion.div
+                key={id}
+                className={`${styles.feedMsg} ${
+                  turn === "player1" ? styles.feedMsgPlayer : styles.feedMsgAI
+                }`}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.22 }}
+              >
+                {text}
+              </motion.div>
+            ))}
+          </AnimatePresence>
+        </div>
+      </div>
+
+      {/* ── Bottom bar: turn · deck · equipment · end turn ── */}
+      <div className={styles.bottomBar}>
+        <div
+          className={`${styles.turnIndicator} ${
+            isPlayerTurn ? styles.turnMine : ""
+          }`}
+          aria-live="polite"
+        >
+          <span className={styles.turnHourglass} aria-hidden="true">
+            ⏳
+          </span>
+          <span className={styles.turnLabel}>
+            {battleOver
+              ? "Batalha encerrada"
+              : pendingForPlayer
+                ? "Reaja!"
+                : isPlayerTurn
+                  ? "Seu Turno"
+                  : "Turno do Oponente"}
+          </span>
+        </div>
+
+        <button
+          className={`${styles.deckButton} ${
+            handOpen ? styles.deckButtonOpen : ""
+          } ${
+            isPlayerTurn &&
+            !battleState.materializedThisRound.player1 &&
+            playableCount > 0
+              ? styles.deckButtonGlow
+              : ""
+          }`}
+          onClick={() => setHandOpen((v) => !v)}
+          aria-expanded={handOpen}
+          aria-label={
+            handOpen
+              ? "Fechar a mão de cartas"
+              : `Abrir o baralho: ${allCards.length} cartas, mana ${p1.mana} de ${battleState.manaCap}`
+          }
+        >
+          <span className={styles.deckStack} aria-hidden="true">
+            <span className={styles.deckCardBack} />
+            <span className={styles.deckCardBack} />
+            <span className={styles.deckCardFace}>🂠</span>
+          </span>
+          <span className={styles.deckButtonText}>
+            <strong>Baralho</strong>
+            <small>
+              {allCards.length} cartas · mana {p1.mana}/{battleState.manaCap}
+              {battleState.materializedThisRound.player1
+                ? " · já materializou"
+                : ""}
+            </small>
+          </span>
+          <span className={styles.deckChevron} aria-hidden="true">
+            {handOpen ? "▾" : "▴"}
+          </span>
+        </button>
+
         <div className={styles.equipmentStrip}>
-          <div className={styles.equipmentSide}>
-            <span className={styles.equipmentSideLabel}>
-              Equipamento de {p2.activeNexian.name}
-            </span>
-            <EquipmentSlots equipment={battleState.equipment.player2} />
-          </div>
-          <div className={styles.equipmentSide}>
-            <span className={styles.equipmentSideLabel}>
-              Equipamento de {p1.activeNexian.name}
-            </span>
-            <EquipmentSlots equipment={battleState.equipment.player1} />
-          </div>
+          <div className={styles.equipmentTitle}>Equipamentos</div>
+          <EquipmentRow side="player2" label={p2.activeNexian.name} />
+          <EquipmentRow side="player1" label={p1.activeNexian.name} />
         </div>
 
-        {/* ── Bottom: Actions ── */}
-        <div className={styles.actionsArea}>
-          {/* Cards Section */}
-          <div className={styles.cardsSection}>
-            <div className={styles.sectionHeader}>
-              <div className={styles.sectionDivider} />
-              <span className={styles.sectionTitle}>CARTAS</span>
-              <div className={styles.sectionDivider} />
-            </div>
+        <button
+          className={styles.endTurnButton}
+          onClick={handlePassClick}
+          disabled={!isPlayerTurn}
+        >
+          Finalizar Turno
+        </button>
+      </div>
 
-            <div className={styles.wearerToggle}>
-              <span>Materializar em:</span>
-              <button
-                className={`${styles.wearerBtn} ${wearerKind === "nexian" ? styles.wearerBtnActive : ""}`}
-                onClick={() => setWearerKind("nexian")}
-              >
-                Parceiro
-              </button>
-              <button
-                className={`${styles.wearerBtn} ${wearerKind === "human" ? styles.wearerBtnActive : ""}`}
-                onClick={() => setWearerKind("human")}
-                title="Equipar o humano é uso de morte iminente: quase sempre vale mais equipar o parceiro."
-              >
-                Humano (emergência)
-              </button>
-            </div>
+      {/* ── Hand sheet (cards hidden in the deck) ── */}
+      <AnimatePresence>
+        {handOpen && (
+          <>
+            <motion.div
+              className={styles.handBackdrop}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setHandOpen(false)}
+            />
+            <motion.section
+              className={styles.handSheet}
+              initial={{ y: "105%" }}
+              animate={{ y: 0 }}
+              exit={{ y: "105%" }}
+              transition={{ type: "spring", stiffness: 320, damping: 32 }}
+              aria-label="Sua mão de cartas"
+            >
+              <div className={styles.handHeader}>
+                <div className={styles.handTitleBlock}>
+                  <h3 className={styles.handTitle}>🂠 Sua mão</h3>
+                  <span className={styles.handMana}>
+                    Mana {p1.mana}/{battleState.manaCap}
+                    {battleState.manaCap < MAX_MANA_DISPLAY
+                      ? ` · próx. round ${battleState.manaCap + 1}`
+                      : ""}{" "}
+                    · 1 equipamento por round
+                  </span>
+                </div>
+                <div className={styles.wearerToggle}>
+                  <span>Materializar em:</span>
+                  <button
+                    className={`${styles.wearerBtn} ${
+                      wearerKind === "nexian" ? styles.wearerBtnActive : ""
+                    }`}
+                    onClick={() => setWearerKind("nexian")}
+                  >
+                    Parceiro
+                  </button>
+                  <button
+                    className={`${styles.wearerBtn} ${
+                      wearerKind === "human" ? styles.wearerBtnActive : ""
+                    }`}
+                    onClick={() => setWearerKind("human")}
+                    title="Equipar o humano é uso de morte iminente: quase sempre vale mais equipar o parceiro."
+                  >
+                    Humano (emergência)
+                  </button>
+                </div>
+                <button
+                  className={styles.handClose}
+                  onClick={() => setHandOpen(false)}
+                  aria-label="Fechar a mão"
+                >
+                  ✕ Fechar
+                </button>
+              </div>
 
-            <div className={styles.cardsContainer}>
-
-              <div className={styles.cardsRow}>
-                <AnimatePresence mode="popLayout">
-                  {visibleCards.map((card) => {
+              <div className={styles.handScroll}>
+                <div className={styles.handCards}>
+                  {allCards.map((card) => {
                     const noMana = card.manaCost > p1.mana;
                     const wrongWearer =
                       (card.target === "partner" && wearerKind !== "nexian") ||
@@ -1022,173 +1293,58 @@ function BattleArenaInner({
                       noMana ||
                       wrongWearer ||
                       battleState.materializedThisRound.player1;
+                    const reason = wrongWearer
+                      ? card.target === "human"
+                        ? "Só no humano"
+                        : "Só no parceiro"
+                      : noMana
+                        ? `Falta mana (${card.manaCost})`
+                        : battleState.materializedThisRound.player1
+                          ? "Já materializou neste round"
+                          : !isPlayerTurn
+                            ? "Aguarde seu turno"
+                            : null;
                     return (
-                      <motion.button
-                        key={card.name}
-                        layout
-                        initial={{ opacity: 0, y: 20, scale: 0.85 }}
-                        animate={{ opacity: 1, y: 0, scale: 1 }}
-                        exit={{ opacity: 0, y: -90, scale: 0.25, rotate: -12 }}
-                        transition={{ duration: 0.32, ease: "easeOut" }}
-                        whileTap={cardDisabled ? {} : { scale: 0.92 }}
-                        onClick={() => handleCardClick(card)}
-                        className={`${styles.cardAction} ${
-                          noMana ? styles.cardNoMana : ""
-                        }`}
-                        disabled={cardDisabled}
-                        title={
-                          wrongWearer
-                            ? card.target === "human"
-                              ? "Só pode ser materializado no humano"
-                              : "Só pode ser materializado no parceiro"
-                            : noMana
-                            ? `Mana insuficiente: custa ${card.manaCost}, você tem ${p1.mana} (teto do round ${battleState.manaCap})`
-                            : battleState.materializedThisRound.player1
-                              ? "Você já materializou um equipamento neste round"
-                              : card.description
-                        }
-                      >
-                        <Card card={card} disabled={cardDisabled} />
-                      </motion.button>
+                      <div key={card.name} className={styles.handCardWrap}>
+                        <button
+                          onClick={() => handleCardClick(card)}
+                          className={`${styles.cardAction} ${
+                            noMana ? styles.cardNoMana : ""
+                          }`}
+                          disabled={cardDisabled}
+                          title={reason ?? card.description}
+                          aria-label={`${card.name}, custo ${card.manaCost} de mana${reason ? `. ${reason}` : ""}`}
+                        >
+                          <Card card={card} disabled={cardDisabled} />
+                        </button>
+                        {reason && (
+                          <span className={styles.cardReason}>{reason}</span>
+                        )}
+                      </div>
                     );
                   })}
-                </AnimatePresence>
-                {allCards.length === 0 && (
-                  <div className={styles.noCards}>Nenhuma carta disponível</div>
-                )}
-              </div>
-
-            </div>
-
-            <div className={styles.cardsHint}>
-              {battleState.materializedThisRound.player1
-                ? "Equipamento materializado neste round — o próximo vem no round seguinte."
-                : `Mana ${p1.mana}/${battleState.manaCap}: monte a armadura peça a peça, 1 equipamento por round.`}
-            </div>
-          </div>
-
-          {/* Skills + Pass Section */}
-          <div className={styles.skillsSection}>
-            <div className={styles.sectionHeader}>
-              <div className={styles.sectionDivider} />
-              <span className={styles.sectionTitle}>HABILIDADES</span>
-              <div className={styles.sectionDivider} />
-            </div>
-
-            {isPlayerTurn && opportunity.available && (
-              <button
-                className={`${styles.targetHumanButton} ${targetHuman ? styles.targetHumanActive : ""}`}
-                onClick={() => setTargetHuman((v) => !v)}
-              >
-                🎯 Atacar o humano
-                {opportunity.exposed
-                  ? " (sem guarda — alvo comum)"
-                  : ` (vel ${opportunity.attackerVel} − ${opportunity.defenderVel} = +${opportunity.difference} ≥ +${opportunity.threshold})`}
-                {targetHuman ? " — escolha a técnica" : ""}
-              </button>
-            )}
-            {isPlayerTurn && !opportunity.available && p1.activeNexian.stats.hp > 0 && (
-              <div className={styles.cardsHint}>
-                Sem oportunidade de atacar o humano: vel {opportunity.attackerVel} − {opportunity.defenderVel} = {opportunity.difference >= 0 ? "+" : ""}{opportunity.difference} (precisa ≥ +{opportunity.threshold}).
-              </div>
-            )}
-            {p1.activeNexian.stats.hp <= 0 && !battleOver && (
-              <div className={styles.cardsHint}>
-                Seu parceiro caiu: o humano ficou sozinho. Materialize proteção nele ou passe o turno.
-              </div>
-            )}
-
-            <div className={styles.skillsList}>
-              {getAvailableSkills("player1").map((skill) => {
-                const elemColor =
-                  ELEMENT_META[skill.element as NexianElement]?.color ??
-                  "#c8a951";
-                const elemEmoji =
-                  ELEMENT_META[skill.element as NexianElement]?.emoji ?? "⚔️";
-                return (
-                  <button
-                    key={skill.name}
-                    className={styles.skillItem}
-                    onClick={() => handleSkillClick(skill)}
-                    disabled={!isPlayerTurn}
-                  >
-                    <div
-                      className={styles.skillIcon}
-                      style={{
-                        background: `radial-gradient(circle at 35% 35%, ${elemColor}99, #0a0400)`,
-                        boxShadow: `0 0 14px ${elemColor}55, inset 0 0 10px ${elemColor}22`,
-                      }}
-                    >
-                      <span>{elemEmoji}</span>
+                  {allCards.length === 0 && (
+                    <div className={styles.noCards}>
+                      Nenhuma carta disponível
                     </div>
-                    <div className={styles.skillInfo}>
-                      <span
-                        className={styles.skillItemName}
-                        style={{ color: elemColor }}
-                      >
-                        {skill.name.toUpperCase()}
-                      </span>
-                      <span className={styles.skillItemDesc}>
-                        {skill.healPercent
-                          ? `Restaura ${skill.healPercent}% do HP`
-                          : `Causa ${skill.damage} de dano`}
-                        {skill.grade > 0 ? ` · Grau ${["", "I", "II", "III", "IV"][skill.grade]}` : " · Físico"}.
-                      </span>
-                      <span className={styles.skillItemCooldown}>
-                        {skill.turnCooldown > 0
-                          ? `CD: ${skill.turnCooldown} turnos`
-                          : "Sem cooldown"}
-                      </span>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-
-            {canP1Evolve && (
-              <motion.button
-                className={styles.nexEvoButton}
-                onClick={handleEvolution}
-                animate={{
-                  boxShadow: [
-                    "0 0 10px #a855f7, 0 0 20px #7c3aed",
-                    "0 0 22px #ffd700, 0 0 40px #a855f7",
-                    "0 0 10px #a855f7, 0 0 20px #7c3aed",
-                  ],
-                }}
-                transition={{ duration: 1.4, repeat: Infinity }}
-              >
-                ⚡ NEX EVOLUTION! (3 de mana)
-              </motion.button>
-            )}
-            {isPlayerTurn &&
-              !battleState.evolvedThisBattle.player1 &&
-              battleState.battleSynergy["player1"] >= 100 &&
-              p1.mana < 3 && (
-                <div className={styles.cardsHint}>
-                  Sinergia 100! A evolução custa 3 de mana — você tem {p1.mana}.
+                  )}
                 </div>
-              )}
+              </div>
+              <p className={styles.handHint}>
+                {battleState.materializedThisRound.player1
+                  ? "Equipamento materializado neste round — o próximo vem no round seguinte."
+                  : "Toque numa carta para materializar. Role para o lado para ver todas."}
+              </p>
+            </motion.section>
+          </>
+        )}
+      </AnimatePresence>
 
-            <div className={styles.passSection}>
-              <div className={styles.passSectionTitle}>PASSAR TURNO</div>
-              <button
-                className={styles.passButton}
-                onClick={handlePassClick}
-                disabled={!isPlayerTurn}
-              >
-                PASSAR TURNO {">>"}
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* ── Janela de reação ─────────────────────── */}
+      {/* ── Reaction window ──────────────────────── */}
       <AnimatePresence>
         {pendingForPlayer && !battleOver && (
           <motion.div
-            className={styles.reactionOverlay}
+            className={styles.overlay}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -1209,98 +1365,118 @@ function BattleArenaInner({
                   : `${p1.activeNexian.name} (HP ${Math.ceil(p1.activeNexian.stats.hp)}/${p1.activeNexian.stats.hpMax})`}
                 : dano estimado ~{pendingForPlayer.estimatedDamage}.
               </p>
-              {pendingForPlayer.canDefend && (
+              <div className={styles.reactionOptions}>
+                {pendingForPlayer.canDefend && (
+                  <button
+                    className={styles.reactionDefendBtn}
+                    onClick={() => resolveReaction({ type: "defend" })}
+                  >
+                    🛡️ {p1.activeNexian.name} defende o humano (recebe ~
+                    {pendingForPlayer.defendDamageEstimate} de dano ×1,5, +15
+                    de sinergia)
+                  </button>
+                )}
+                {pendingForPlayer.reactiveCards.map((card) => (
+                  <button
+                    key={card.name}
+                    className={styles.reactionCardBtn}
+                    onClick={() =>
+                      resolveReaction({
+                        type: "reactive",
+                        card,
+                        wearer: pendingForPlayer.targetKind,
+                      })
+                    }
+                  >
+                    🔰 {card.name} ({card.manaCost} de mana, desconta do
+                    próximo enchimento)
+                  </button>
+                ))}
                 <button
-                  className={styles.reactionDefendBtn}
-                  onClick={() => resolveReaction({ type: "defend" })}
+                  className={styles.reactionPassBtn}
+                  onClick={() => resolveReaction({ type: "pass" })}
                 >
-                  🛡️ {p1.activeNexian.name} defende o humano (recebe ~
-                  {pendingForPlayer.defendDamageEstimate} de dano ×1,5, +15 de
-                  sinergia)
+                  Não reagir — deixar acertar
                 </button>
-              )}
-              {pendingForPlayer.reactiveCards.map((card) => (
-                <button
-                  key={card.name}
-                  className={styles.reactionCardBtn}
-                  onClick={() =>
-                    resolveReaction({
-                      type: "reactive",
-                      card,
-                      wearer: pendingForPlayer.targetKind,
-                    })
-                  }
-                >
-                  🔰 {card.name} ({card.manaCost} de mana, desconta do próximo
-                  enchimento)
-                </button>
-              ))}
-              <button
-                className={styles.reactionPassBtn}
-                onClick={() => resolveReaction({ type: "pass" })}
-              >
-                Não reagir — deixar acertar
-              </button>
+              </div>
             </motion.div>
           </motion.div>
         )}
       </AnimatePresence>
 
-      {/* ── History Sidebar ───────────────────────── */}
-      <div className={styles.historyPanel}>
-        <div className={styles.historyHeader}>
-          <span className={styles.historyIcon}>📜</span>
-          HISTÓRICO DE BATALHA
-        </div>
-
-        <div className={styles.historyContent}>
-          {groupedLogs.length === 0 ? (
-            <div className={styles.emptyHistory}>
-              <p>Nenhuma ação ainda...</p>
-              <p className={styles.emptySubtitle}>As ações aparecerão aqui</p>
-            </div>
-          ) : (
-            groupedLogs.map(({ round, logs }) => (
-              <div key={round}>
-                <div className={styles.roundDivider}>ROUND {round}</div>
-                <AnimatePresence initial={false}>
-                  {logs.map((log) => (
-                    <motion.div
-                      key={log.id}
-                      className={styles.logEntry}
-                      initial={{ opacity: 0, x: 20 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ duration: 0.25 }}
-                    >
-                      <span
-                        className={`${styles.logBadge} ${
-                          log.turn === "player1"
-                            ? styles.logBadgePlayer
-                            : styles.logBadgeAI
-                        }`}
-                      >
-                        {log.turn === "player1" ? "VOCÊ" : "IA"}
-                      </span>
-                      <div className={styles.logMessages}>
-                        {log.messages.map((msg, i) => (
-                          <p key={i} className={styles.logMessage}>
-                            {msg}
-                          </p>
-                        ))}
-                      </div>
-                    </motion.div>
-                  ))}
-                </AnimatePresence>
+      {/* ── History drawer ───────────────────────── */}
+      <AnimatePresence>
+        {historyOpen && (
+          <>
+            <motion.div
+              className={styles.handBackdrop}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setHistoryOpen(false)}
+            />
+            <motion.aside
+              className={styles.historyDrawer}
+              initial={{ x: "105%" }}
+              animate={{ x: 0 }}
+              exit={{ x: "105%" }}
+              transition={{ type: "spring", stiffness: 320, damping: 32 }}
+              aria-label="Histórico de batalha"
+            >
+              <div className={styles.historyHeader}>
+                <span>📜 Histórico de batalha</span>
+                <button
+                  className={styles.popupClose}
+                  onClick={() => setHistoryOpen(false)}
+                  aria-label="Fechar histórico"
+                >
+                  ✕
+                </button>
               </div>
-            ))
-          )}
-          <div ref={historyEndRef} />
-        </div>
-
-        <button className={styles.clearLogBtn} onClick={clearLogs}>
-          LIMPAR LOG
-        </button>
-      </div>
+              <div className={styles.historyContent}>
+                {groupedLogs.length === 0 ? (
+                  <div className={styles.emptyHistory}>
+                    <p>Nenhuma ação ainda...</p>
+                    <p className={styles.emptySubtitle}>
+                      As ações aparecerão aqui
+                    </p>
+                  </div>
+                ) : (
+                  groupedLogs.map(({ round, logs }) => (
+                    <div key={round}>
+                      <div className={styles.roundDivider}>ROUND {round}</div>
+                      {logs.map((log) => (
+                        <div key={log.id} className={styles.logEntry}>
+                          <span
+                            className={`${styles.logBadge} ${
+                              log.turn === "player1"
+                                ? styles.logBadgePlayer
+                                : styles.logBadgeAI
+                            }`}
+                          >
+                            {log.turn === "player1" ? "VOCÊ" : "IA"}
+                          </span>
+                          <div className={styles.logMessages}>
+                            {log.messages.map((msg, i) => (
+                              <p key={i} className={styles.logMessage}>
+                                {msg}
+                              </p>
+                            ))}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ))
+                )}
+                <div ref={historyEndRef} />
+              </div>
+              <button className={styles.clearLogBtn} onClick={clearLogs}>
+                LIMPAR LOG
+              </button>
+            </motion.aside>
+          </>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

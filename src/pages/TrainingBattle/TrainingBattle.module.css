@@ -43,7 +43,7 @@
   font-family: 'Cinzel Decorative', serif;
   font-size: 1.9rem;
   font-weight: 700;
-  background: linear-gradient(135deg, #c8a951 0%, #a83230 60%, #e8c878 100%);
+  background: linear-gradient(135deg, #b08d3e 0%, #a31621 60%, #d9b968 100%);
   background-clip: text;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -81,7 +81,7 @@
 /* ─── Painéis ────────────────────────────────────────── */
 .playerCard,
 .opponentCard {
-  background: rgba(5, 2, 9, 0.88);
+  background: rgba(8, 7, 9, 0.90);
   border-radius: 8px;
   padding: 20px;
   height: 100%;
@@ -93,7 +93,7 @@
 }
 
 .playerCard {
-  border: 1px solid rgba(200, 169, 81, 0.15);
+  border: 1px solid rgba(176, 141, 62, 0.15);
 }
 
 .playerCard::before {
@@ -101,7 +101,7 @@
   position: absolute;
   top: 0; left: 0; right: 0;
   height: 2px;
-  background: linear-gradient(90deg, transparent, #c8a951, transparent);
+  background: linear-gradient(90deg, transparent, #b08d3e, transparent);
 }
 
 .opponentCard {
@@ -113,12 +113,12 @@
   position: absolute;
   top: 0; left: 0; right: 0;
   height: 2px;
-  background: linear-gradient(90deg, transparent, #a83230, transparent);
+  background: linear-gradient(90deg, transparent, #a31621, transparent);
 }
 
 .columnTitle {
   font-family: 'Cinzel Decorative', serif;
-  color: #c8a951;
+  color: #b08d3e;
   font-size: 1rem;
   font-weight: 700;
   text-align: center;
@@ -143,8 +143,8 @@
   height: 38px;
   border-radius: 4px;
   background: none;
-  border: 1px solid rgba(200, 169, 81, 0.15);
-  color: rgba(200, 169, 81, 0.5);
+  border: 1px solid rgba(176, 141, 62, 0.15);
+  color: rgba(176, 141, 62, 0.5);
   font-size: 1.4rem;
   font-weight: bold;
   cursor: pointer;
@@ -155,17 +155,17 @@
 }
 
 .navButton:hover {
-  background: rgba(200, 169, 81, 0.07);
-  border-color: rgba(200, 169, 81, 0.4);
-  color: #c8a951;
-  box-shadow: 0 0 8px rgba(200, 169, 81, 0.08);
+  background: rgba(176, 141, 62, 0.07);
+  border-color: rgba(176, 141, 62, 0.4);
+  color: #b08d3e;
+  box-shadow: 0 0 8px rgba(176, 141, 62, 0.08);
 }
 
 .opponentCounter {
-  background: rgba(200, 169, 81, 0.04);
+  background: rgba(176, 141, 62, 0.04);
   padding: 6px 14px;
   border-radius: 4px;
-  border: 1px solid rgba(200, 169, 81, 0.12);
+  border: 1px solid rgba(176, 141, 62, 0.12);
 }
 
 .counterText {
@@ -186,8 +186,8 @@
 }
 
 .scrollContent::-webkit-scrollbar { width: 4px; }
-.scrollContent::-webkit-scrollbar-track { background: rgba(200, 169, 81, 0.06); border-radius: 2px; }
-.scrollContent::-webkit-scrollbar-thumb { background: linear-gradient(135deg, #c8a951, #8a6a20); border-radius: 2px; }
+.scrollContent::-webkit-scrollbar-track { background: rgba(176, 141, 62, 0.06); border-radius: 2px; }
+.scrollContent::-webkit-scrollbar-thumb { background: linear-gradient(135deg, #b08d3e, #8a6a20); border-radius: 2px; }
 
 /* ─── Display do Nexian ──────────────────────────────── */
 .nexianDisplay {
@@ -202,8 +202,8 @@
   position: relative;
   padding: 8px;
   border-radius: 6px;
-  background: rgba(200, 169, 81, 0.03);
-  border: 1px solid rgba(200, 169, 81, 0.15);
+  background: rgba(176, 141, 62, 0.03);
+  border: 1px solid rgba(176, 141, 62, 0.15);
   box-shadow: 0 0 0 1px rgba(0,0,0,0.8), 0 8px 28px rgba(0,0,0,0.85);
   flex-shrink: 0;
 }
@@ -214,7 +214,7 @@
   height: 180px;
   border-radius: 5px;
   overflow: hidden;
-  border: 1px solid rgba(200, 169, 81, 0.2);
+  border: 1px solid rgba(176, 141, 62, 0.2);
 }
 
 .nexianImage {
@@ -255,12 +255,12 @@
   font-family: 'Cinzel Decorative', serif;
   font-size: 1.4rem;
   font-weight: 700;
-  background: linear-gradient(135deg, #f0d890 0%, #c8a951 50%, #e8c878 100%);
+  background: linear-gradient(135deg, #f0d890 0%, #b08d3e 50%, #d9b968 100%);
   background-clip: text;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   margin-bottom: 12px;
-  filter: drop-shadow(0 0 10px rgba(200, 169, 81, 0.2));
+  filter: drop-shadow(0 0 10px rgba(176, 141, 62, 0.2));
 }
 
 .nexianMeta {
@@ -316,7 +316,7 @@
   background: rgba(40, 160, 200, 0.2); border: 1px solid rgba(80, 200, 240, 0.4); color: #60c0e0;
 }
 .metaTag[data-type="element"] {
-  background: rgba(80, 55, 5, 0.4); border: 1px solid rgba(200, 169, 81, 0.35); color: #c8a951;
+  background: rgba(80, 55, 5, 0.4); border: 1px solid rgba(176, 141, 62, 0.35); color: #b08d3e;
 }
 
 /* ─── Badge de Dificuldade ───────────────────────────── */
@@ -325,9 +325,9 @@
   justify-content: space-between;
   align-items: center;
   padding: 8px 12px;
-  background: rgba(200, 169, 81, 0.04);
+  background: rgba(176, 141, 62, 0.04);
   border-radius: 4px;
-  border: 1px solid rgba(200, 169, 81, 0.12);
+  border: 1px solid rgba(176, 141, 62, 0.12);
   margin-bottom: 16px;
 }
 
@@ -366,13 +366,13 @@
   align-items: center;
   gap: 10px;
   padding: 8px 10px;
-  background: rgba(200, 169, 81, 0.04);
+  background: rgba(176, 141, 62, 0.04);
   border-radius: 4px;
-  border: 1px solid rgba(200, 169, 81, 0.1);
+  border: 1px solid rgba(176, 141, 62, 0.1);
 }
 
 .statLabel {
-  color: rgba(200, 169, 81, 0.65);
+  color: rgba(176, 141, 62, 0.65);
   font-weight: 700;
   font-family: 'Cinzel', serif;
   font-size: 0.7rem;
@@ -385,7 +385,7 @@
 .statBar {
   flex: 1;
   height: 5px;
-  background: rgba(200, 169, 81, 0.08);
+  background: rgba(176, 141, 62, 0.08);
   border-radius: 3px;
   overflow: hidden;
   min-width: 0;
@@ -393,13 +393,13 @@
 
 .statFill {
   height: 100%;
-  background: linear-gradient(90deg, #6a1e1c, #c8a951);
+  background: linear-gradient(90deg, #4d0a10, #b08d3e);
   border-radius: 3px;
   transition: width 0.5s ease;
 }
 
 .statValue {
-  color: #e8c878;
+  color: #d9b968;
   font-weight: 700;
   font-size: 0.85rem;
   width: 38px;
@@ -413,7 +413,7 @@
 }
 
 .skillsTitle {
-  color: #c8a951;
+  color: #b08d3e;
   font-family: 'Cinzel Decorative', serif;
   font-size: 0.75rem;
   font-weight: 600;
@@ -431,16 +431,16 @@
 
 .skillItem {
   padding: 10px 12px;
-  background: rgba(200, 169, 81, 0.04);
+  background: rgba(176, 141, 62, 0.04);
   border-radius: 4px;
-  border: 1px solid rgba(200, 169, 81, 0.1);
+  border: 1px solid rgba(176, 141, 62, 0.1);
   transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
 }
 
 .skillItem:hover {
-  border-color: rgba(200, 169, 81, 0.28);
-  background: rgba(200, 169, 81, 0.07);
-  box-shadow: 0 0 8px rgba(200, 169, 81, 0.06);
+  border-color: rgba(176, 141, 62, 0.28);
+  background: rgba(176, 141, 62, 0.07);
+  box-shadow: 0 0 8px rgba(176, 141, 62, 0.06);
 }
 
 .skillHeader {
@@ -458,7 +458,7 @@
 }
 
 .skillDamage {
-  color: #a83230;
+  color: #a31621;
   font-weight: 700;
   font-size: 0.9rem;
 }
@@ -492,18 +492,18 @@
 
 .vsBadge {
   background: linear-gradient(135deg, #3a0f0d, #2a1a08);
-  border: 1px solid rgba(200, 169, 81, 0.4);
+  border: 1px solid rgba(176, 141, 62, 0.4);
   width: 76px;
   height: 76px;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 0 20px rgba(200, 169, 81, 0.12), 0 0 40px rgba(168, 50, 48, 0.1);
+  box-shadow: 0 0 20px rgba(176, 141, 62, 0.12), 0 0 40px rgba(168, 50, 48, 0.1);
 }
 
 .vsText {
-  color: #e8c878;
+  color: #d9b968;
   font-family: 'Cinzel Decorative', serif;
   font-size: 1.3rem;
   font-weight: 900;
@@ -520,10 +520,10 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 3px;
-  background: linear-gradient(135deg, #6a1e1c 0%, #a83230 100%);
-  border: 1px solid rgba(200, 169, 81, 0.5);
+  background: linear-gradient(135deg, #4d0a10 0%, #a31621 100%);
+  border: 1px solid rgba(176, 141, 62, 0.5);
   border-radius: 4px;
-  color: #e8c878;
+  color: #d9b968;
   cursor: pointer;
   min-width: 240px;
   text-align: center;
@@ -531,8 +531,8 @@
 }
 
 .battleButton:hover {
-  background: linear-gradient(135deg, #a83230 0%, #6a1e1c 100%);
-  box-shadow: 0 0 20px rgba(168, 50, 48, 0.35), 0 0 8px rgba(200, 169, 81, 0.15);
+  background: linear-gradient(135deg, #a31621 0%, #4d0a10 100%);
+  box-shadow: 0 0 20px rgba(168, 50, 48, 0.35), 0 0 8px rgba(176, 141, 62, 0.15);
 }
 
 .buttonGlow  { display: none; }
@@ -550,8 +550,8 @@
 .spinner {
   width: 18px;
   height: 18px;
-  border: 2px solid rgba(200, 169, 81, 0.25);
-  border-top: 2px solid #c8a951;
+  border: 2px solid rgba(176, 141, 62, 0.25);
+  border-top: 2px solid #b08d3e;
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
 }
@@ -562,10 +562,10 @@
 }
 
 .tip {
-  background: rgba(200, 169, 81, 0.04);
+  background: rgba(176, 141, 62, 0.04);
   padding: 10px 18px;
   border-radius: 4px;
-  border: 1px solid rgba(200, 169, 81, 0.12);
+  border: 1px solid rgba(176, 141, 62, 0.12);
   color: rgba(220, 200, 160, 0.5);
   font-family: 'IM Fell English', serif;
   font-style: italic;
@@ -575,7 +575,7 @@
 }
 
 .loading {
-  color: #c8a951;
+  color: #b08d3e;
   font-family: 'Cinzel Decorative', serif;
   font-size: 1.1rem;
   text-align: center;
@@ -600,7 +600,7 @@
 }
 
 /* ── Layout medieval imersivo + mobile (2026-12-22) ── */
-.container{height:100dvh;background:radial-gradient(ellipse 70% 40% at 50% -5%,rgba(255,170,60,.15),transparent 65%),var(--main-bg-gradient)}
+.container{height:100dvh;background:radial-gradient(ellipse 70% 40% at 50% -5%,rgba(163,22,33,.20),transparent 65%),var(--main-bg-gradient)}
 .nexianImage{object-fit:cover;object-position:center 16%}
 .navButton{width:52px;height:52px;min-width:52px}
 .battleButton{min-height:60px}
@@ -623,4 +623,15 @@
 @media (max-width:900px){
   .opponentColumn .nexianImageContainer{width:min(330px,84vw);height:auto;min-height:0}
   .playerColumn .nexianImageContainer{width:min(240px,66vw);height:auto;min-height:0}
+}
+
+/* ── Medieval dark (reference castle) + scroll/UX pass ──
+   Page itself: castle backdrop fixed behind a dark veil.
+   Desktop: panels own their scroll. Mobile: one page scroll,
+   sticky action bars, nothing trapped behind fixed bars. */
+.container{
+  background:
+    linear-gradient(180deg, rgba(0,0,0,.72), rgba(0,0,0,.86) 55%, rgba(10,2,4,.94)),
+    var(--arena-bg) center 30% / cover no-repeat fixed,
+    #050505;
 }

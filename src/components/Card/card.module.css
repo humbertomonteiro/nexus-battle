@@ -1,6 +1,6 @@
 /* Card — medieval equipment card: mana gem, rarity, slot art, duration. */
-.container{width:138px;height:198px;border-radius:11px;padding:0;position:relative;overflow:visible;font-family:var(--font-title);color:#f0e6d6;box-shadow:0 8px 22px rgba(0,0,0,.82),inset 0 1px 0 rgba(255,230,170,.22);border:2px solid;display:flex;flex-direction:column;cursor:pointer;user-select:none;background:linear-gradient(170deg,#3a2410,#170d03 72%);transition:transform .18s ease,box-shadow .18s ease}
-.container::before{content:"";position:absolute;inset:3px;border-radius:8px;border:1px solid rgba(232,200,120,.28);pointer-events:none;z-index:1}
+.container{width:138px;height:198px;border-radius:11px;padding:0;position:relative;overflow:visible;font-family:var(--font-title);color:#f0e6d6;box-shadow:0 8px 22px rgba(0,0,0,.82),inset 0 1px 0 rgba(255,230,170,.22);border:2px solid;display:flex;flex-direction:column;cursor:pointer;user-select:none;background:linear-gradient(170deg,#1c191d,#070607 72%);transition:transform .18s ease,box-shadow .18s ease}
+.container::before{content:"";position:absolute;inset:3px;border-radius:8px;border:1px solid rgba(217,185,104,.28);pointer-events:none;z-index:1}
 @media (hover:hover) and (pointer:fine){
 .container:hover{transform:translateY(-46px) scale(1.32);box-shadow:0 22px 52px rgba(0,0,0,.95);z-index:1000}
 .container:hover .info{overflow-y:auto}
@@ -8,23 +8,23 @@
 .container:hover .description{-webkit-line-clamp:unset;display:block;overflow:visible}
 .collection.container:hover{transform:scale(1.5);transform-origin:center}
 }
-.common{border-color:#8a6a3a}.rare{border-color:#3f7d4e}.legendary{border-color:#d29a26;box-shadow:0 8px 24px rgba(0,0,0,.85),0 0 16px rgba(210,154,38,.4)}
+.common{border-color:#5c5348}.rare{border-color:#7a1f2b}.legendary{border-color:#d29a26;box-shadow:0 8px 24px rgba(0,0,0,.85),0 0 18px rgba(215,38,61,.45)}
 .manaCost{position:absolute;top:-11px;left:-9px;z-index:10;background:radial-gradient(circle at 32% 28%,#93c5fd,#2563eb 55%,#172554);width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:.92rem;font-weight:900;color:#fff;border:2px solid rgba(191,219,254,.9);box-shadow:0 3px 12px rgba(37,99,235,.8),inset 0 1px 0 rgba(255,255,255,.4);line-height:1}
-.cardTopRarity{display:flex;justify-content:flex-end;align-items:center;padding:5px 8px 3px;border-bottom:1px solid rgba(232,200,120,.16);flex-shrink:0;border-radius:9px 9px 0 0;overflow:hidden;background:rgba(0,0,0,.35)}
+.cardTopRarity{display:flex;justify-content:flex-end;align-items:center;padding:5px 8px 3px;border-bottom:1px solid rgba(217,185,104,.16);flex-shrink:0;border-radius:9px 9px 0 0;overflow:hidden;background:rgba(0,0,0,.35)}
 .rarityLabel{font-size:.56rem;font-weight:700;letter-spacing:1px;text-transform:uppercase}
-.rarity_common{color:#c9b18a}.rarity_rare{color:#7ed491}.rarity_legendary{color:#f2c14e}
-.img{height:74px;position:relative;overflow:hidden;flex-shrink:0;display:grid;place-items:center;border-bottom:1px solid rgba(232,200,120,.2)}
+.rarity_common{color:#c9b18a}.rarity_rare{color:#e88a97}.rarity_legendary{color:#f2c14e}
+.img{height:74px;position:relative;overflow:hidden;flex-shrink:0;display:grid;place-items:center;border-bottom:1px solid rgba(217,185,104,.2)}
 .img::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 88%,rgba(255,170,60,.28),transparent 62%)}
 .cardArtIcon{font-size:2.7rem;filter:drop-shadow(0 3px 10px rgba(0,0,0,.95));z-index:2;line-height:1;position:relative}
 .info{padding:.34rem .45rem .15rem;flex:1;display:flex;flex-direction:column;overflow:hidden;background:linear-gradient(180deg,rgba(240,220,175,.1),rgba(0,0,0,.22))}
 .name{font-size:.72rem;font-weight:700;color:#f3dfae;text-align:center;margin-bottom:.18rem;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .description{font-family:var(--font-body);font-size:.72rem;line-height:1.32;color:#e6d7b8;flex:1;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
-.cardFooter{display:flex;align-items:center;justify-content:space-between;gap:.3rem;padding:.3rem .45rem;border-top:1px solid rgba(232,200,120,.2);flex-shrink:0;border-radius:0 0 9px 9px;overflow:hidden;background:rgba(0,0,0,.42)}
+.cardFooter{display:flex;align-items:center;justify-content:space-between;gap:.3rem;padding:.3rem .45rem;border-top:1px solid rgba(217,185,104,.2);flex-shrink:0;border-radius:0 0 9px 9px;overflow:hidden;background:rgba(0,0,0,.42)}
 .elementIcon{font-size:.64rem;font-weight:700;letter-spacing:.3px;color:var(--ink-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .durationBadge{flex-shrink:0;font-size:.66rem;font-weight:900;color:#241503;background:linear-gradient(180deg,var(--gold-light),var(--gold));border-radius:999px;padding:.08rem .42rem}
-.inDeck{border-color:#e8c878!important;box-shadow:0 0 14px rgba(232,200,120,.5),0 8px 22px rgba(0,0,0,.8)}
-.inDeckOverlay{position:absolute;inset:0;border-radius:9px;pointer-events:none;display:flex;align-items:flex-start;justify-content:flex-start;padding:22px 5px 5px;background:rgba(232,200,120,.07);z-index:5}
-.inDeckBadge{background:rgba(232,200,120,.95);color:#1a0f00;font-size:.54rem;font-weight:900;padding:2px 6px;border-radius:4px;letter-spacing:.6px}
+.inDeck{border-color:#e8c878!important;box-shadow:0 0 14px rgba(217,185,104,.5),0 8px 22px rgba(0,0,0,.8)}
+.inDeckOverlay{position:absolute;inset:0;border-radius:9px;pointer-events:none;display:flex;align-items:flex-start;justify-content:flex-start;padding:22px 5px 5px;background:rgba(217,185,104,.07);z-index:5}
+.inDeckBadge{background:rgba(217,185,104,.95);color:#1a0f00;font-size:.54rem;font-weight:900;padding:2px 6px;border-radius:4px;letter-spacing:.6px}
 .disabled{opacity:.48;filter:grayscale(.55)}
 @media (max-width:760px){
 .container{width:118px;height:172px;border-radius:10px}
