@@ -23,9 +23,12 @@ export type BattleSide = "player1" | "player2";
 export type TargetKind = "nexian" | "human";
 
 export interface HumanTargetOpportunity {
-  /** Button visible: account closed, or partner down (common target). */
+  /** Button visible only while the battle is running and the account is open. */
   available: boolean;
-  /** Partner down: human is a common target, no account needed. */
+  /**
+   * Partner down. In the current one-duo battle this ends the match
+   * immediately, so it never makes the human a follow-up target.
+   */
   exposed: boolean;
   attackerVel: number;
   defenderVel: number;
@@ -117,7 +120,7 @@ export interface BattleState {
   pendingReaction: PendingReaction | null;
   /** How many times each partner already defended its human. */
   humanDefenses: { player1: number; player2: number };
-  /** Why the battle ended (human fell = bond broken), if it did. */
+  /** Why the battle ended (human or nexian fell), if it did. */
   endReason: string | null;
   /** Round queue by effective speed, extra actions in second pass. */
   turnQueue: TurnQueueEntry[];
@@ -355,10 +358,9 @@ export class Battle {
     const opportunity = this.humanTargetOpportunity("player2");
     if (
       opportunity.available &&
-      (opportunity.exposed ||
-        (this.round >= 2 &&
-          (this.humans.player1.stats.hp <= 40 ||
-            this.battleSynergy.player1 >= 70)))
+      this.round >= 2 &&
+      (this.humans.player1.stats.hp <= 40 ||
+        this.battleSynergy.player1 >= 70)
     ) {
       return "human";
     }
@@ -379,7 +381,8 @@ export class Battle {
   /**
    * The simple account, recomputed every turn: attacker effective
    * speed minus guard partner speed >= threshold opens the button.
-   * Partner down = human exposed as a common target, no account.
+   * If the guard partner is down, the one-duo battle is already over:
+   * there is no follow-up prompt to attack the human.
    */
   humanTargetOpportunity(side: BattleSide): HumanTargetOpportunity {
     const attacker = this.sidePlayer(side).activeNexian;
@@ -390,8 +393,10 @@ export class Battle {
     const exposed = defender.stats.hp <= 0;
     return {
       available:
+        !this.isBattleOver() &&
         attacker.stats.hp > 0 &&
-        (exposed || difference >= HUMAN_ATTACK_SPEED_THRESHOLD),
+        !exposed &&
+        difference >= HUMAN_ATTACK_SPEED_THRESHOLD,
       exposed,
       attackerVel,
       defenderVel,
@@ -657,7 +662,7 @@ export class Battle {
       },
       pendingReaction: this.getPendingReaction(),
       humanDefenses: { ...this.humanDefenses },
-      endReason: this.endReason,
+      endReason: this.endReason ?? this.derivedEndReason(),
       turnQueue: this.turnQueue.map((entry, index) => ({
         side: entry.side,
         extra: entry.extra,
@@ -696,7 +701,7 @@ export class Battle {
 
   /**
    * Declare a technique. Aiming at the human needs the speed account
-   * open (or the partner down). A strong declared hit — or any hit on
+   * open while its partner is still standing. A strong declared hit — or any hit on
    * the human — opens the defender's reaction window first when the
    * defender has a real choice (partner defense and/or reactive
    * protection); resolution happens in resolveReaction.
@@ -733,16 +738,12 @@ export class Battle {
     const defender = this.sidePlayer(targetPlayer).activeNexian;
 
     if (attacker.stats.hp <= 0) {
-      messages.push(
-        `${attacker.name} caiu: o humano ficou sozinho, só pode dar suporte ou passar.`
-      );
+      messages.push(`${attacker.name} caiu: a batalha já acabou.`);
       this.messages = messages;
       return { messages, success: false, target: targetPlayer };
     }
     if (targetKind === "nexian" && defender.stats.hp <= 0 && !skill.healPercent) {
-      messages.push(
-        `${defender.name} caiu: o humano oponente é alvo comum agora.`
-      );
+      messages.push(`${defender.name} caiu: a batalha já acabou.`);
       this.messages = messages;
       return { messages, success: false, target: targetPlayer };
     }
@@ -781,7 +782,7 @@ export class Battle {
       if (hasChoice && (targetKind === "human" || strongHit)) {
         this.pending = { attacker: player, skill, targetKind };
         const opportunity = this.humanTargetOpportunity(player);
-        if (targetKind === "human" && !opportunity.exposed) {
+        if (targetKind === "human") {
           messages.push(
             `🎯 Oportunidade de atacar o humano: vel ${opportunity.attackerVel} − ${opportunity.defenderVel} = +${opportunity.difference} ≥ +${opportunity.threshold}!`
           );
@@ -942,13 +943,9 @@ export class Battle {
       );
     }
 
-    if (this.humans[targetPlayer].stats.hp <= 0) {
-      this.endReason = `O humano ${this.humans[targetPlayer].name} caiu: vínculo rompido, a dupla sai da batalha.`;
-      messages.push(`☠️ ${this.endReason}`);
-    } else if (defender.stats.hp <= 0 && targetKind === "nexian") {
-      messages.push(
-        `☠️ ${defender.name} caiu! O humano ${this.humans[targetPlayer].name} ficou sem guarda: alvo comum.`
-      );
+    if (this.isBattleOver()) {
+      this.endReason = this.derivedEndReason();
+      if (this.endReason) messages.push(`☠️ ${this.endReason}`);
     }
 
     this.hasUsedSkillOrPassed[player] = true;
@@ -970,6 +967,11 @@ export class Battle {
     wearerKind: TargetKind = "nexian"
   ): { messages: string[]; success: boolean; target: "player1" | "player2" } {
     const messages: string[] = [];
+    if (this.isBattleOver()) {
+      messages.push("A batalha já acabou.");
+      this.messages = messages;
+      return { messages, success: false, target: player };
+    }
     if (this.currentTurn !== player) {
       messages.push(`Não é a vez do ${player}`);
       this.messages = messages;
@@ -1042,6 +1044,11 @@ export class Battle {
     wearerKind: TargetKind = "nexian"
   ): { messages: string[]; success: boolean; target: "player1" | "player2" } {
     const messages: string[] = [];
+    if (this.isBattleOver()) {
+      messages.push("A batalha já acabou.");
+      this.messages = messages;
+      return { messages, success: false, target: player };
+    }
     if (this.currentTurn === player) {
       messages.push("Card reativo só no turno do oponente.");
       this.messages = messages;
@@ -1095,6 +1102,11 @@ export class Battle {
     success: boolean;
   } {
     const messages: string[] = [];
+    if (this.isBattleOver()) {
+      messages.push("A batalha já acabou.");
+      this.messages = messages;
+      return { messages, success: false };
+    }
     if (this.pending) {
       messages.push("Aguardando a decisão de reação do defensor.");
       this.messages = messages;
@@ -1216,6 +1228,7 @@ export class Battle {
     const owner = player === "player1" ? this.player1 : this.player2;
     const nexian = owner.activeNexian;
     return (
+      !this.isBattleOver() &&
       !this.evolvedThisBattle[player] &&
       this.evolutionActivatedRound[player] === null &&
       nexian.stage < 4 &&
@@ -1282,17 +1295,50 @@ export class Battle {
   }
 
   /**
-   * Human at 0 HP = the pair is out, even with the nexian standing
-   * (bond broken). Nexian down alone does not end it: the human stays
-   * exposed as a common target until falling (design v3, section 3).
+   * One-duo ending rule (Humberto's playtest correction): a duo that
+   * can no longer fight loses immediately. That means the human fell
+   * (bond broken) OR the fielded nexian fell. The surviving human is
+   * not left as a follow-up target, so defeating the nexian declares
+   * the winner and opens rewards right away. The human-target speed
+   * account still applies while the guard partner is standing.
    */
+  private sideDefeated(side: BattleSide): boolean {
+    return (
+      !this.humans[side].alive ||
+      this.sidePlayer(side).activeNexian.stats.hp <= 0
+    );
+  }
+
+  private derivedEndReason(): string | null {
+    const defeated = (["player1", "player2"] as const).filter((side) =>
+      this.sideDefeated(side)
+    );
+    if (defeated.length === 0) return null;
+    if (defeated.length === 2) {
+      return "As duas duplas caíram: empate.";
+    }
+    const side = defeated[0];
+    const human = this.humans[side];
+    const nexian = this.sidePlayer(side).activeNexian;
+    if (!human.alive && nexian.stats.hp <= 0) {
+      return `${nexian.name} e o humano ${human.name} caíram: a dupla não tem mais como lutar.`;
+    }
+    if (!human.alive) {
+      return `O humano ${human.name} caiu: vínculo rompido, a dupla sai da batalha.`;
+    }
+    return `${nexian.name} caiu: a dupla de ${human.name} não tem mais como lutar.`;
+  }
+
   isBattleOver(): boolean {
-    return !this.humans.player1.alive || !this.humans.player2.alive;
+    return this.sideDefeated("player1") || this.sideDefeated("player2");
   }
 
   getWinner(): "player1" | "player2" | null {
-    if (!this.humans.player1.alive) return "player2";
-    if (!this.humans.player2.alive) return "player1";
+    const player1Defeated = this.sideDefeated("player1");
+    const player2Defeated = this.sideDefeated("player2");
+    if (player1Defeated && player2Defeated) return null;
+    if (player1Defeated) return "player2";
+    if (player2Defeated) return "player1";
     return null;
   }
 }

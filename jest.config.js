@@ -11,6 +11,8 @@ export default {
     ],
   },
   moduleNameMapper: {
+    "\\.module\\.css$": "<rootDir>/src/core/tests/cssModuleStub.ts",
+    "^framer-motion$": "<rootDir>/src/core/tests/framerMotionStub.tsx",
     "^(\\.{1,2}/.*)\\.js$": "$1",
   },
   extensionsToTreatAsEsm: [".ts", ".tsx"],

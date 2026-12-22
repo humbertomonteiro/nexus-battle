@@ -21,6 +21,8 @@ import {
   SkullIcon,
   HumanIcon,
   WarningIcon,
+  ExitIcon,
+  RotateIcon,
 } from "../../ui/icons";
 import { stripEmoji } from "../../ui/logText";
 import type { Player, PlayerProps } from "../../core/entities/Player";
@@ -102,6 +104,8 @@ interface BattleArenaProps {
   opponent: PlayerProps;
   onRematch?: () => void;
   onChooseOpponent?: () => void;
+  /** Leave mid-battle without reward or recorded result. */
+  onLeaveBattle?: () => void;
 }
 
 export default function BattleArena(props: BattleArenaProps) {
@@ -114,6 +118,7 @@ function BattleArenaInner({
   opponent,
   onRematch,
   onChooseOpponent,
+  onLeaveBattle,
   player,
 }: BattleArenaProps & { player: Player }) {
   const { createPlayer } = usePlayer();
@@ -151,6 +156,12 @@ function BattleArenaInner({
   const [wearerKind, setWearerKind] = useState<"nexian" | "human">("nexian");
   const [handOpen, setHandOpen] = useState(false);
   const [equipmentOpen, setEquipmentOpen] = useState(false);
+  const [leaveConfirmOpen, setLeaveConfirmOpen] = useState(false);
+  const [rotateHintDismissed, setRotateHintDismissed] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      window.localStorage.getItem("nexus-rotate-hint-dismissed") === "1"
+  );
   /** Floating combat feedback: damage/heal numbers + materialize labels. */
   const [floaters, setFloaters] = useState<
     {
@@ -329,6 +340,15 @@ function BattleArenaInner({
       setHandOpen(false);
   }, [battleState?.currentTurn]);
 
+  // A declared winner closes every combat prompt immediately.
+  useEffect(() => {
+    if (!battleOver) return;
+    setTargetHuman(false);
+    setHandOpen(false);
+    setEquipmentOpen(false);
+    setLeaveConfirmOpen(false);
+  }, [battleOver]);
+
   useEffect(() => {
     if (winner !== "player1" || !player || rewardsApplied.current) return;
     rewardsApplied.current = true;
@@ -390,9 +410,7 @@ function BattleArenaInner({
     if (battleState.currentTurn !== "player1" || isAITThinking || battleOver)
       return;
     const aimHuman =
-      !skill.healPercent &&
-      ((targetHuman && opportunity.available) ||
-        p2.activeNexian.stats.hp <= 0);
+      !skill.healPercent && targetHuman && opportunity.available;
     executeAction({
       type: "skill",
       player: "player1",
@@ -631,15 +649,11 @@ function BattleArenaInner({
               ))}
             </div>
           )}
-          {(opp.available || opp.exposed) && (
+          {opp.available && (
             <div className={`${styles.velAccount} ${styles.velAccountOpen}`}>
-              {opp.exposed
-                ? side === "player1"
-                  ? "Parceiro oponente caiu: humano é alvo comum"
-                  : "Seu parceiro caiu: seu humano é alvo comum"
-                : side === "player1"
-                  ? `Conta aberta: vel ${opp.attackerVel} − ${opp.defenderVel} = ${diffLabel} (≥ +${opp.threshold})`
-                  : `Conta aberta contra seu humano: ${diffLabel}`}
+              {side === "player1"
+                ? `Conta aberta: vel ${opp.attackerVel} − ${opp.defenderVel} = ${diffLabel} (≥ +${opp.threshold})`
+                : `Conta aberta contra seu humano: ${diffLabel}`}
             </div>
           )}
           {nexian.activeEffects.some((e) => !e.slot) && (
@@ -1081,8 +1095,79 @@ function BattleArenaInner({
         )}
       </AnimatePresence>
 
+      {/* ── Leave battle confirmation ────────────── */}
+      <AnimatePresence>
+        {leaveConfirmOpen && !battleOver && (
+          <motion.div
+            className={styles.overlay}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setLeaveConfirmOpen(false)}
+          >
+            <motion.div
+              className={styles.leaveCard}
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="leave-battle-title"
+              initial={{ scale: 0.88, y: 24 }}
+              animate={{ scale: 1, y: 0 }}
+              exit={{ scale: 0.92, y: 16 }}
+              transition={{ type: "spring", stiffness: 300, damping: 24 }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className={styles.resultIcon}>
+                <ExitIcon size={38} />
+              </div>
+              <h2 id="leave-battle-title" className={styles.leaveTitle}>
+                Sair da partida?
+              </h2>
+              <p className={styles.resultSub}>
+                Você volta para a escolha de oponente sem recompensa e sem
+                registrar vitória ou derrota.
+              </p>
+              <div className={styles.battleEndActions}>
+                <button
+                  className={styles.ghostButton}
+                  onClick={() => setLeaveConfirmOpen(false)}
+                >
+                  Continuar batalha
+                </button>
+                <button
+                  className={styles.leaveConfirmButton}
+                  onClick={() => (onLeaveBattle ?? onChooseOpponent)?.()}
+                >
+                  <ExitIcon size={16} /> Sair da partida
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       {/* ── Field ────────────────────────────────── */}
       <div className={styles.field}>
+        {!rotateHintDismissed && !battleOver && (
+          <div className={styles.rotateHint} role="note">
+            <RotateIcon size={20} />
+            <span>
+              <strong>Jogue na horizontal</strong>
+              <small>Gire o celular para ver os dois nexians com espaço.</small>
+            </span>
+            <button
+              className={styles.rotateHintButton}
+              onClick={() => {
+                window.localStorage.setItem(
+                  "nexus-rotate-hint-dismissed",
+                  "1"
+                );
+                setRotateHintDismissed(true);
+              }}
+            >
+              Continuar assim
+            </button>
+          </div>
+        )}
         <div className={styles.fieldShade} aria-hidden="true" />
 
         <CornerPlate side="player1" />
@@ -1253,9 +1338,7 @@ function BattleArenaInner({
               onClick={() => setTargetHuman((v) => !v)}
             >
               <TargetIcon size={16} /> Atacar o humano
-              {opportunity.exposed
-                ? " (sem guarda — alvo comum)"
-                : ` (vel ${opportunity.attackerVel} − ${opportunity.defenderVel} = +${opportunity.difference} ≥ +${opportunity.threshold})`}
+              {` (vel ${opportunity.attackerVel} − ${opportunity.defenderVel} = +${opportunity.difference} ≥ +${opportunity.threshold})`}
               {targetHuman ? " — escolha a técnica" : ""}
             </button>
           )}
@@ -1283,12 +1366,6 @@ function BattleArenaInner({
                 Sinergia 100! A evolução custa 3 de mana — você tem {p1.mana}.
               </div>
             )}
-          {p1.activeNexian.stats.hp <= 0 && !battleOver && (
-            <div className={styles.centerHint}>
-              Seu parceiro caiu: o humano ficou sozinho. Abra o baralho e
-              materialize proteção nele, ou finalize o turno.
-            </div>
-          )}
         </div>
 
         {/* Feed over the field */}
@@ -1326,6 +1403,16 @@ function BattleArenaInner({
 
       {/* ── Bottom bar: deck · equipment (turn reads from lit skills + deck) ── */}
       <div className={styles.bottomBar}>
+        {!battleOver && (
+          <button
+            className={styles.leaveButton}
+            onClick={() => setLeaveConfirmOpen(true)}
+            aria-label="Sair da partida"
+          >
+            <ExitIcon size={19} />
+            <span>Sair</span>
+          </button>
+        )}
         <button
           className={`${styles.deckButton} ${
             handOpen ? styles.deckButtonOpen : ""

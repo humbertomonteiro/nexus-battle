@@ -26,6 +26,7 @@ export const useBattle = (p1Props: PlayerProps, p2Props: PlayerProps) => {
   // render do pai (ex.: recompensa de vitória troca o player no contexto) e
   // isso NÃO pode reiniciar a batalha. startBattle é estável; revanche
   // remonta o componente via key.
+  const aiTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const p1Ref = useRef(p1Props);
   const p2Ref = useRef(p2Props);
   p1Ref.current = p1Props;
@@ -33,6 +34,9 @@ export const useBattle = (p1Props: PlayerProps, p2Props: PlayerProps) => {
 
   // --- Inicializa a batalha ---
   const startBattle = useCallback(() => {
+    if (aiTimeoutRef.current) clearTimeout(aiTimeoutRef.current);
+    aiTimeoutRef.current = null;
+    setIsAITThinking(false);
     const newBattle = new Battle(p1Ref.current, p2Ref.current);
     setBattle(newBattle);
     setBattleState(newBattle.getBattleState());
@@ -73,7 +77,7 @@ export const useBattle = (p1Props: PlayerProps, p2Props: PlayerProps) => {
       targetKind?: TargetKind;
       wearerKind?: TargetKind;
     }) => {
-      if (!battle || !isBattleActive) return;
+      if (!battle || !isBattleActive || battle.isBattleOver()) return;
 
       // Captura o round ANTES de executar — skills podem disparar endRound()
       const roundBeforeAction = battle.getBattleState().round;
@@ -131,7 +135,8 @@ export const useBattle = (p1Props: PlayerProps, p2Props: PlayerProps) => {
 
     setIsAITThinking(true);
 
-    const aiTimeout = setTimeout(() => {
+    if (aiTimeoutRef.current) clearTimeout(aiTimeoutRef.current);
+    aiTimeoutRef.current = setTimeout(() => {
       if (!battle || battle.isBattleOver()) {
         setIsAITThinking(false);
         return;
@@ -177,10 +182,18 @@ export const useBattle = (p1Props: PlayerProps, p2Props: PlayerProps) => {
 
       updateBattleState();
       setIsAITThinking(false);
+      aiTimeoutRef.current = null;
     }, 1500);
-
-    return () => clearTimeout(aiTimeout);
   }, [battle, isBattleActive, addBattleLog, updateBattleState]);
+
+  // Leaving/unmounting cancels a pending AI turn; ordinary state
+  // changes (including isAITThinking itself) must not cancel it.
+  useEffect(
+    () => () => {
+      if (aiTimeoutRef.current) clearTimeout(aiTimeoutRef.current);
+    },
+    []
+  );
 
   // --- Verifica turno da IA ---
   useEffect(() => {
@@ -255,7 +268,7 @@ export const useBattle = (p1Props: PlayerProps, p2Props: PlayerProps) => {
         | { type: "defend" }
         | { type: "pass" }
     ) => {
-      if (!battle || !isBattleActive) return;
+      if (!battle || !isBattleActive || battle.isBattleOver()) return;
       const roundBefore = battle.getBattleState().round;
       const result = battle.resolveReaction("player1", choice);
       if (result.messages.length > 0) {

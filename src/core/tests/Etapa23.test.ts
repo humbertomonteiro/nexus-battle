@@ -9,7 +9,8 @@ import { cardByName } from "../../data/NexianCards";
 
 // Etapa 2.3: humano em campo, conta simples de velocidade com botão
 // de oportunidade, defesa do parceiro x1,5 +15 sinergia, janela de
-// reação, IA caçando/defendendo e derrota por humano caído
+// reação, IA caçando/defendendo e fim imediato quando humano ou
+// nexian cai (correção do playtest: sem alvo comum pós-vitória)
 // (design v3, seções 2, 3 e 7).
 
 const baseStats: Stats = {
@@ -242,29 +243,108 @@ describe("atacar o humano e defender com o parceiro", () => {
     expect(battle.getBattleState().endReason).toContain("vínculo rompido");
   });
 
-  test("parceiro caído: humano é alvo comum, sem conta e sem defesa", () => {
+  test("parceiro caído encerra a partida: sem prompt para atacar o humano", () => {
     const battle = new Battle(makePlayerProps("A", 18), makePlayerProps("B", 10));
     battle.getBattleState().player2.activeNexian.stats.hp = 0;
-    const opportunity = battle.humanTargetOpportunity("player1");
-    expect(opportunity).toMatchObject({ available: true, exposed: true });
-    expect(battle.isBattleOver()).toBe(false);
 
-    // Mirar no nexian caído não faz sentido; no humano, sim.
+    expect(battle.isBattleOver()).toBe(true);
+    expect(battle.getWinner()).toBe("player1");
+    expect(battle.humanTargetOpportunity("player1")).toMatchObject({
+      available: false,
+      exposed: true,
+    });
+    expect(battle.getBattleState().pendingReaction).toBeNull();
+    expect(battle.getBattleState().endReason).toContain(
+      "não tem mais como lutar"
+    );
+
+    // Nenhuma ação posterior reabre a partida nem oferece o humano.
     expect(
       battle.executeSkillAction(
         "player1",
         battle.getAvailableSkills("player1")[0],
-        "nexian"
+        "human"
       ).success
     ).toBe(false);
-    const declared = battle.executeSkillAction(
+    expect(battle.executePassAction("player1").success).toBe(false);
+    expect(battle.getBattleState().humans.player2.stats.hp).toBe(60);
+  });
+
+  test("derrotar o nexian oponente declara vitória na hora", () => {
+    const battle = new Battle(makePlayerProps("A", 18), makePlayerProps("B", 10));
+    battle.getBattleState().player2.activeNexian.stats.hp = 20;
+
+    const result = battle.executeSkillAction(
+      "player1",
+      battle.getAvailableSkills("player1")[0],
+      "nexian"
+    );
+
+    expect(result.success).toBe(true);
+    expect(result.pendingReaction).toBeUndefined();
+    expect(battle.isBattleOver()).toBe(true);
+    expect(battle.getWinner()).toBe("player1");
+    expect(battle.humanTargetOpportunity("player1").available).toBe(false);
+    expect(battle.getBattleState().endReason).toContain("BNex caiu");
+    expect(result.messages.join(" ")).toContain("não tem mais como lutar");
+  });
+
+  test("seu nexian derrotado declara derrota na hora", () => {
+    const battle = new Battle(makePlayerProps("A", 18), makePlayerProps("B", 10));
+    battle.getBattleState().player1.activeNexian.stats.hp = 20;
+    battle.executePassAction("player1");
+
+    battle.executeSkillAction(
+      "player2",
+      battle.getAvailableSkills("player2")[0],
+      "nexian"
+    );
+
+    expect(battle.isBattleOver()).toBe(true);
+    expect(battle.getWinner()).toBe("player2");
+    expect(battle.humanTargetOpportunity("player2").available).toBe(false);
+  });
+
+  test("parceiro que morre defendendo o humano também encerra a partida", () => {
+    const battle = new Battle(makePlayerProps("A", 18), makePlayerProps("B", 10));
+    battle.getBattleState().player2.activeNexian.stats.hp = 30;
+    battle.getBattleState().humans.player2.stats.hp = 20;
+
+    battle.executeSkillAction(
       "player1",
       battle.getAvailableSkills("player1")[0],
       "human"
     );
-    // Sem parceiro para defender e sem reativo: resolve direto.
-    expect(declared.pendingReaction).toBeUndefined();
-    expect(battle.getBattleState().humans.player2.stats.hp).toBeCloseTo(33);
+    battle.resolveReaction("player2", { type: "defend" });
+
+    expect(battle.getBattleState().humans.player2.stats.hp).toBe(20);
+    expect(battle.isBattleOver()).toBe(true);
+    expect(battle.getWinner()).toBe("player1");
+    expect(battle.getBattleState().pendingReaction).toBeNull();
+  });
+
+  test("veneno que derruba o nexian no início do turno encerra com vencedor", () => {
+    const battle = new Battle(makePlayerProps("A", 18), makePlayerProps("B", 10));
+    const opponent = battle.getBattleState().player2.activeNexian;
+    opponent.stats.hp = 4;
+    opponent.setEffects([
+      {
+        name: "Veneno",
+        target: "enemy",
+        duration: 3,
+        remainingTurns: 3,
+        chance: 100,
+        description: "",
+        hpPerTurn: true,
+        statsChanges: [{ stat: "hp", value: -3, type: "percentage" }],
+      },
+    ]);
+
+    battle.executePassAction("player1");
+
+    expect(battle.isBattleOver()).toBe(true);
+    expect(battle.getWinner()).toBe("player1");
+    expect(battle.getBattleState().endReason).toContain("BNex caiu");
   });
 
   test("parceiro congelado não defende; só o parceiro de vínculo defende", () => {

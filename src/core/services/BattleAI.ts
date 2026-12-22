@@ -24,6 +24,7 @@ export class BattleAI {
     targetKind?: TargetKind;
     wearerKind?: TargetKind;
   }[] {
+    if (battle.isBattleOver()) return [];
     const state = battle.getBattleState();
     const player = state[playerId] as Player;
     const activeNexian = player.activeNexian;
@@ -91,8 +92,7 @@ export class BattleAI {
     }
 
     if (ownNexianDown) {
-      // Human alone: support only, no technique.
-      actions.push({ type: "pass" });
+      // Defensive only: a fallen nexian ends the one-duo battle above.
       return actions;
     }
 
@@ -140,7 +140,6 @@ export class BattleAI {
     const opponentId = playerId === "player1" ? "player2" : "player1";
     const opportunity = state.humanTargetOpportunity[playerId];
     if (!opportunity.available) return "nexian";
-    if (opportunity.exposed) return "human";
     if (state.round < 2) return "nexian";
 
     const human = state.humans[opponentId];

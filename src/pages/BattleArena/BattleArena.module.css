@@ -1733,3 +1733,324 @@
 @media (max-width: 760px) {
   .bottomBar { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); justify-content: stretch; }
 }
+
+/* ── Playtest fixes (Humberto, 2026-12-22 evening) ───────────────
+   Skills pinned to the corners, duelists farther apart, phone
+   landscape as the primary mobile layout, discreet leave button.
+   The arena never scrolls; sheets/drawers keep their own scroll. */
+
+.historyToggle { min-height: 44px; }
+.cornerPlate { top: .55rem; }
+.plateLeft { left: max(.45rem, env(safe-area-inset-left)); }
+.plateRight { right: max(.45rem, env(safe-area-inset-right)); }
+.skillRail { top: 34%; width: 190px; }
+.railLeft { left: max(.35rem, env(safe-area-inset-left)); }
+.railRight { right: max(.35rem, env(safe-area-inset-right)); }
+.nexianFigure { width: min(33vw, 500px); height: 90%; bottom: -2%; }
+.figurePlayer { left: 16.5%; }
+.figureOpponent { right: 16.5%; }
+.fieldFeed { width: min(420px, 40vw); }
+.centerPrompts { bottom: 13%; }
+
+/* Leave battle: discreet, always reachable, confirmation on tap. */
+.bottomBar {
+  grid-template-columns: auto auto auto;
+  justify-content: center;
+  gap: .6rem;
+}
+.leaveButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45rem;
+  min-width: 92px;
+  min-height: 64px;
+  padding: .45rem .9rem;
+  cursor: pointer;
+  color: #cbbfa5;
+  background: linear-gradient(165deg, rgba(24,20,22,.9), rgba(8,6,9,.94));
+  border: 1.5px solid rgba(217,185,104,.34);
+  clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% 18%, 100% 100%, 0 100%, 0 18%);
+  font-family: var(--font-title);
+  font-size: .92rem;
+  font-weight: 700;
+  letter-spacing: .8px;
+  transition: transform .14s ease, border-color .14s ease, color .14s ease;
+}
+.leaveButton:hover { color: #ffe9e4; border-color: rgba(215,38,61,.65); transform: translateY(-2px); }
+.leaveButton:active { transform: scale(.98); }
+.leaveCard {
+  width: min(460px, 100%);
+  max-height: 92dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1.15rem;
+  text-align: center;
+  background: var(--panel);
+  border: 1.5px solid var(--gold);
+  box-shadow: 0 26px 70px rgba(0,0,0,.92), inset 0 1px 0 rgba(217,185,104,.25);
+  color: var(--ink);
+  clip-path: polygon(18px 0, calc(100% - 18px) 0, 100% 18px, 100% calc(100% - 18px), calc(100% - 18px) 100%, 18px 100%, 0 calc(100% - 18px), 0 18px);
+}
+.leaveTitle {
+  font-family: var(--font-display);
+  font-size: 1.55rem;
+  letter-spacing: 1.5px;
+  color: #f2e7cd;
+  margin: .35rem 0 .45rem;
+}
+.leaveConfirmButton {
+  min-height: 54px;
+  padding: .65rem 1.2rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45rem;
+  border: 1.5px solid var(--crimson-bright);
+  background: linear-gradient(180deg, #8f1220, #4d0a10);
+  color: #ffe9e4;
+  font-family: var(--font-title);
+  font-weight: 900;
+  letter-spacing: .8px;
+  font-size: .9rem;
+  clip-path: polygon(13px 0, calc(100% - 13px) 0, 100% 50%, calc(100% - 13px) 100%, 13px 100%, 0 50%);
+}
+
+/* Rotate hint: portrait phones only, dismissible, never blocking. */
+.rotateHint { display: none; }
+
+@media (max-width: 1180px) {
+  .skillRail { width: 174px; }
+  .nexianFigure { width: min(34vw, 460px); }
+  .figurePlayer { left: 16%; }
+  .figureOpponent { right: 16%; }
+}
+
+/* Phone portrait: still playable, rails on the edges, duelists pushed
+   outward, plus an elegant rotate hint. */
+@media (max-width: 760px) and (orientation: portrait) {
+  .cornerPlate { top: .4rem; width: calc(50vw - .5rem); }
+  .plateLeft { left: .35rem; }
+  .plateRight { right: .35rem; }
+  .topCenter { top: 7.3rem; }
+  .skillRail { top: 39%; width: 112px; }
+  .railLeft { left: .25rem; }
+  .railRight { right: .25rem; }
+  .skillPlaque { min-height: 48px; }
+  .skillOrb { width: 36px; height: 36px; }
+  .skillPlaqueName { font-size: .64rem; }
+  .nexianFigure { width: 56vw; height: 66%; bottom: 5%; }
+  .figurePlayer { left: -8%; }
+  .figureOpponent { right: -8%; }
+  .fieldFeed { width: 68vw; bottom: .45rem; }
+  .bottomBar {
+    grid-template-columns: .72fr 1.18fr 1fr;
+    justify-content: stretch;
+    gap: .45rem;
+  }
+  .leaveButton { min-width: 0; min-height: 58px; padding: .35rem .45rem; font-size: .82rem; }
+  .deckButton { min-height: 58px; }
+  .equipmentToggle { min-height: 58px; }
+  .equipmentToggleText small { display: none; }
+  .rotateHint {
+    position: absolute;
+    left: 50%;
+    bottom: 5.4rem;
+    transform: translateX(-50%);
+    z-index: 16;
+    width: min(360px, 92vw);
+    display: flex;
+    align-items: center;
+    gap: .65rem;
+    padding: .55rem .65rem .55rem .8rem;
+    color: #f2e7cd;
+    background: linear-gradient(165deg, rgba(24,20,22,.94), rgba(8,6,9,.96));
+    border: 1px solid rgba(217,185,104,.55);
+    box-shadow: 0 14px 34px rgba(0,0,0,.78);
+    clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% 18%, 100% 100%, 0 100%, 0 18%);
+  }
+  .rotateHint svg { color: var(--gold-light); flex-shrink: 0; }
+  .rotateHint span { display: flex; flex-direction: column; gap: .08rem; min-width: 0; }
+  .rotateHint strong { font-family: var(--font-title); font-size: .84rem; letter-spacing: .5px; }
+  .rotateHint small { color: var(--ink-dim); font-size: .72rem; line-height: 1.25; }
+  .rotateHintButton {
+    margin-left: auto;
+    min-height: 44px;
+    padding: .4rem .65rem;
+    cursor: pointer;
+    flex-shrink: 0;
+    color: #1c1405;
+    background: linear-gradient(180deg, var(--gold-light), var(--gold));
+    border: 1px solid #6e551f;
+    font-family: var(--font-title);
+    font-size: .72rem;
+    font-weight: 900;
+    clip-path: polygon(9px 0, calc(100% - 9px) 0, 100% 50%, calc(100% - 9px) 100%, 9px 100%, 0 50%);
+  }
+}
+
+/* Phone landscape is the primary mobile battle layout (844×390):
+   compact plates, skills as 2×2 corner grids under the thumbs,
+   duelists separated in the center, no page scroll anywhere. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .arenaContainer { background-position: center 42%; }
+  .cornerPlate {
+    top: .35rem;
+    width: min(310px, 38vw);
+    padding: .32rem .48rem .38rem;
+    gap: .42rem;
+  }
+  .plateLeft { left: max(.35rem, env(safe-area-inset-left)); }
+  .plateRight { right: max(.35rem, env(safe-area-inset-right)); }
+  .portraitFrame { width: 44px; height: 54px; }
+  .portraitElement { width: 20px; height: 20px; }
+  .plateName { font-size: .9rem; }
+  .plateLevel { font-size: .62rem; }
+  .plateSub, .velAccount { display: none; }
+  .velAccountOpen { display: block; font-size: .62rem; margin-top: .18rem; }
+  .plateBarRow { margin-top: .12rem; gap: .32rem; }
+  .plateBarLabel { width: 24px; font-size: .58rem; }
+  .plateBarTrack { height: 11px; }
+  .plateBarText { font-size: .56rem; }
+  .humanRow { margin-top: .2rem; font-size: .66rem; gap: .34rem; }
+  .humanName { font-size: .64rem; }
+  .humanHpText { font-size: .62rem; }
+  .effectsList { margin-top: .2rem; }
+  .effectBadge { min-height: 28px; font-size: .64rem; padding: .08rem .4rem; }
+
+  .vsCrest { width: 62px; height: 42px; top: .25rem; }
+  .vsText { font-size: 1.05rem; }
+  .topCenter {
+    top: 3.35rem;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: .25rem;
+    max-width: 46vw;
+  }
+  .roundBadge { font-size: .6rem; padding: .16rem .6rem; }
+  .turnQueue { font-size: .6rem; flex-wrap: nowrap; }
+  .turnQueueItem { padding: .14rem .45rem; }
+  .enemyIntent { font-size: .64rem; padding: .12rem .5rem; }
+  .historyToggle { min-height: 44px; padding: .25rem .65rem; font-size: .66rem; }
+  .extraActionBanner { top: 6.4rem; font-size: .68rem; }
+
+  .nexianFigure { width: min(28vw, 330px); height: 94%; bottom: -3%; }
+  .figurePlayer { left: 17.5%; }
+  .figureOpponent { right: 17.5%; }
+
+  .skillRail {
+    top: auto;
+    bottom: .35rem;
+    width: 176px;
+    gap: .3rem;
+  }
+  .railLeft { left: max(.3rem, env(safe-area-inset-left)); }
+  .railRight { right: max(.3rem, env(safe-area-inset-right)); align-items: stretch; }
+  .railTitle {
+    min-height: 24px;
+    padding: .22rem .5rem;
+    font-size: .64rem;
+    letter-spacing: .5px;
+  }
+  .railSkills {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: .3rem;
+    max-height: none;
+    overflow: visible;
+    padding: 0;
+  }
+  .skillPlaque,
+  .railRight .skillPlaque {
+    min-height: 52px;
+    flex-direction: column;
+    justify-content: center;
+    gap: .22rem;
+    padding: .3rem .35rem;
+    text-align: center;
+    clip-path: polygon(8px 0, calc(100% - 8px) 0, 100% 12%, 100% 100%, 0 100%, 0 12%);
+  }
+  .skillOrb { width: 30px; height: 30px; }
+  .skillPlaqueBody { align-items: center; width: 100%; }
+  .skillPlaqueName {
+    font-size: .62rem;
+    line-height: 1.12;
+    white-space: normal;
+    text-align: center;
+  }
+  .skillPlaqueDetail { display: none; }
+  .endTurnButton {
+    min-height: 44px;
+    margin-top: 0;
+    padding: .35rem .55rem;
+    font-size: .72rem;
+  }
+
+  .centerPrompts { bottom: 4%; width: min(430px, 52vw); }
+  .targetHumanButton { min-height: 46px; font-size: .8rem; padding: .45rem .9rem; }
+  .nexEvoButton { min-height: 48px; font-size: .86rem; }
+  .centerHint { font-size: .76rem; padding: .35rem .65rem; }
+  .fieldFeed { display: none; }
+
+  .bottomBar {
+    grid-template-columns: auto auto auto;
+    justify-content: center;
+    gap: .5rem;
+    padding: .32rem .6rem calc(.38rem + env(safe-area-inset-bottom));
+  }
+  .leaveButton { min-width: 84px; min-height: 50px; padding: .32rem .7rem; font-size: .84rem; }
+  .deckButton { min-height: 50px; padding: .3rem .75rem .3rem .5rem; gap: .5rem; }
+  .deckStack { width: 34px; height: 44px; }
+  .deckButtonText strong { font-size: .88rem; }
+  .deckButtonText small { font-size: .68rem; }
+  .equipmentToggle { min-height: 50px; padding: .32rem .8rem; }
+  .equipmentToggleText strong { font-size: .86rem; }
+  .equipmentToggleText small { font-size: .68rem; }
+
+  .handSheet, .equipmentSheet { max-height: 96dvh; }
+  .handHeader { padding: .45rem .8rem .4rem; gap: .6rem; }
+  .handCards { padding: 1rem .9rem .65rem; }
+  .handHint { padding-bottom: .45rem; font-size: .78rem; }
+  .overlay { padding: .55rem; }
+  .popupCard, .reactionCard, .nexEvoCard, .battleEndCard, .leaveCard {
+    max-height: 96dvh;
+    padding: .85rem;
+  }
+  .battleEndCard { width: min(640px, 100%); }
+  .cardRewardChoices { padding-top: 1.2rem; }
+  .historyDrawer { width: min(360px, 72vw); }
+}
+
+/* Screenshot pass: a little more air between duelists on desktop,
+   and a landscape top-center that never hides behind the plates. */
+@media (min-width: 761px) {
+  .nexianFigure { width: min(32.5vw, 490px); }
+  .figurePlayer { left: 15.5%; }
+  .figureOpponent { right: 15.5%; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .cornerPlate { width: min(278px, 34vw); }
+  .topCenter { top: 3.15rem; max-width: 34vw; }
+  .turnQueue { max-width: 34vw; overflow: hidden; }
+  .enemyIntent { max-width: 34vw; overflow: hidden; text-overflow: ellipsis; }
+  .resultIcon svg { width: 34px; height: 34px; }
+  .victoryText, .defeatText { font-size: 1.65rem; margin: .15rem 0; }
+  .rewardSection, .cardRewardSection { margin-top: .5rem; }
+  .rewardTitle { margin-bottom: .35rem; }
+  .cardRewardChoices {
+    padding-top: .65rem;
+    padding-bottom: .2rem;
+    transform: scale(.84);
+    transform-origin: top center;
+    margin-bottom: -1.7rem;
+  }
+  .resultStats { margin-top: .45rem; }
+  .battleEndActions { margin-top: .55rem; }
+  .rematchButton, .ghostButton { min-height: 46px; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .nexianFigure { width: min(28vw, 330px); }
+  .topCenter { top: 5.65rem; max-width: 52vw; }
+}

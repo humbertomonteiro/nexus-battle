@@ -93,7 +93,15 @@ export default function TrainingBattle() {
 
   // Se a batalha começou, mostra o BattleScene
   if (battleStarted && opponentData) {
-    return <BattleArena key={battleKey} opponent={opponentData} onRematch={handleRematch} onChooseOpponent={handleChooseOpponent} />;
+    return (
+      <BattleArena
+        key={battleKey}
+        opponent={opponentData}
+        onRematch={handleRematch}
+        onChooseOpponent={handleChooseOpponent}
+        onLeaveBattle={handleChooseOpponent}
+      />
+    );
   }
 
   // Tela normal de seleção de oponente

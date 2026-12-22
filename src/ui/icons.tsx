@@ -287,3 +287,22 @@ export function MapIcon({ size, className }: IconProps) {
     </Base>
   );
 }
+
+export function ExitIcon({ size, className }: IconProps) {
+  return (
+    <Base size={size} className={className}>
+      <path d="M14 4h4.5A1.5 1.5 0 0 1 20 5.5v13A1.5 1.5 0 0 1 18.5 20H14" />
+      <path d="M3.5 12h11M11 7.5 15.5 12 11 16.5" />
+    </Base>
+  );
+}
+
+export function RotateIcon({ size, className }: IconProps) {
+  return (
+    <Base size={size} className={className}>
+      <rect x="7" y="3.5" width="10" height="17" rx="2" />
+      <path d="M4.5 8.5A8 8 0 0 1 12 4M19.5 15.5A8 8 0 0 1 12 20" />
+      <path d="M4.2 4.8v3.8h3.8M19.8 19.2v-3.8h-3.8" />
+    </Base>
+  );
+}
