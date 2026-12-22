@@ -102,6 +102,16 @@ export const equipmentCards: NexianCard[] = [
     manaCost: 7, durationTurns: 3,
     statsChanges: [pct("atk", 35), pct("critical", 15)],
     description: "Arma de duas mãos: +35% de atk e +15% de crítico por 3 turnos." }),
+  // Human-only emergency pieces (target: human): protection/light armor
+  // priced so equipping the partner is almost always the better mana.
+  card({ name: "Peitoral de Emergência", slot: "chest", rarity: "common",
+    manaCost: 2, durationTurns: 3, target: "human",
+    statsChanges: [pct("def", 25)],
+    description: "Só para o humano: +25% de def por 3 turnos. Uso de emergência." }),
+  card({ name: "Barreira Pessoal", slot: "protection", rarity: "rare",
+    manaCost: 3, durationTurns: 2, reactive: true, target: "human",
+    barrierPool: 40, statsChanges: [],
+    description: "Só para o humano: barreira que absorve até 40 de dano por 2 turnos. Não restaura HP." }),
   card({ name: "Casulo de Emergência", slot: "protection", rarity: "legendary",
     manaCost: 8, durationTurns: 2, reactive: true, target: "either", barrierPool: 80,
     statsChanges: [],

@@ -92,5 +92,6 @@ export function migrateSavedPlayer(parsed: Record<string, unknown>) {
     mana: typeof parsed.mana === "number" ? Math.min(10, parsed.mana) : 0,
     bag: Array.isArray(parsed.bag) ? parsed.bag : [],
     battleWins: typeof parsed.battleWins === "number" ? parsed.battleWins : 0,
+    humanLevel: typeof parsed.humanLevel === "number" ? parsed.humanLevel : 0,
   };
 }

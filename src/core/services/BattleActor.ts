@@ -1,4 +1,5 @@
 import type { Nexian } from "../entities/Nexian";
+import type { Human } from "../entities/Human";
 import type { Skill } from "../types/NexianTypes";
 import type { EffectManager } from "./EffectManager";
 import type { PassiveManager } from "./PassiveManager";
@@ -13,6 +14,10 @@ interface BattleResult {
   drainMana: boolean;
   barrierAbsorbed: number;
   barrierBlockedAll: boolean;
+  /** HP damage that landed on the human (human-target attacks). */
+  humanDamage?: number;
+  /** HP damage the defending partner took at x1.5. */
+  partnerDamage?: number;
 }
 
 export class BattleActor {
@@ -176,6 +181,136 @@ export class BattleActor {
       finalDamage,
       synergyGain,
     };
+  }
+
+  /**
+   * Rough pre-resolution estimate for the reaction window and the AI:
+   * no crit, no element swing. Strong hit = >= 25% of target hpMax.
+   */
+  estimateDamage(attacker: Nexian, skill: Skill, targetDef: number): number {
+    if (skill.healPercent || skill.damage <= 0) return 0;
+    const base = attacker.getEffectiveStat("atk") + skill.damage;
+    return Math.max(1, Math.round(base * (1 - targetDef / 100)));
+  }
+
+  /**
+   * Strike aimed at the human (design v3, section 3). The human is
+   * stationary: no evasion, low flat defense, own barrier pool. The
+   * bond partner may throw its body in front: damage is computed
+   * against the partner's defense/barrier and what reaches HP is
+   * multiplied by 1.5. Etheren Ilusão can make the strike miss the
+   * pair entirely (15%).
+   */
+  attackHuman(
+    attacker: Nexian,
+    skill: Skill,
+    human: Human,
+    defender: Nexian,
+    defendedByPartner: boolean
+  ): BattleResult {
+    const result: BattleResult = {
+      finalDamage: 0,
+      messages: [],
+      effectApplied: false,
+      synergyGain: 0,
+      drainMana: false,
+      barrierAbsorbed: 0,
+      barrierBlockedAll: false,
+      humanDamage: 0,
+      partnerDamage: 0,
+    };
+
+    if (defender.people === "etheren" && Math.random() * 100 < 15) {
+      result.messages.push(
+        `✨ ${attacker.name} mirou no humano, mas atingiu a ilusão de ${defender.name}!`
+      );
+      return result;
+    }
+
+    const checkedCritical = this.processCriticalHit(attacker);
+    const baseDamage = attacker.getEffectiveStat("atk") + skill.damage;
+
+    let damage: number;
+    if (defendedByPartner) {
+      const elementMatchup = getElementMultiplier(
+        skill.element,
+        defender.element,
+        defender.getEffectiveStat("resistanceElemental")
+      );
+      damage = Math.max(
+        1,
+        baseDamage *
+          checkedCritical.multiplier *
+          elementMatchup.multiplier *
+          (1 - defender.getEffectiveStat("def") / 100)
+      );
+      const barrier = this.effectManager.absorbBarrier(defender, damage);
+      result.barrierAbsorbed = barrier.absorbed;
+      result.barrierBlockedAll = barrier.blockedAll;
+      result.messages.push(...barrier.messages);
+      damage = barrier.remaining * 1.5;
+      defender.stats.hp = Math.max(0, defender.stats.hp - damage);
+      result.partnerDamage = damage;
+      result.messages.push(
+        `🛡️ ${defender.name} defendeu ${human.name} com o próprio corpo e recebeu ${Math.round(damage)} de dano (×1,5)!`
+      );
+    } else {
+      // No element on the human body: neutral multiplier, low defense.
+      damage = Math.max(
+        1,
+        baseDamage *
+          checkedCritical.multiplier *
+          (1 - human.getEffectiveStat("def") / 100)
+      );
+      const barrier = this.effectManager.absorbBarrier(human, damage);
+      result.barrierAbsorbed = barrier.absorbed;
+      result.barrierBlockedAll = barrier.blockedAll;
+      result.messages.push(...barrier.messages);
+      damage = barrier.remaining;
+      human.stats.hp = Math.max(0, human.stats.hp - damage);
+      result.humanDamage = damage;
+      result.messages.push(
+        `💥 ${attacker.name} usou ${skill.name} no humano ${human.name} e causou ${Math.round(damage)} de dano!`
+      );
+    }
+    result.finalDamage = damage;
+
+    if (checkedCritical.multiplier > 1) {
+      result.messages.push(checkedCritical.message);
+    }
+
+    // On-hit biology: venom lands on the body that took the hit;
+    // Nharuk drain still steals the opposing human's mana.
+    if (defendedByPartner) {
+      const passiveOnHit = this.passiveManager.applyPeoplePassive(
+        "onHit", attacker, defender, damage
+      );
+      if (passiveOnHit.effectApplied) result.messages.push(passiveOnHit.message);
+      result.drainMana = passiveOnHit.drainMana ?? false;
+    } else if (attacker.people === "nharuk") {
+      result.drainMana = true;
+      result.messages.push(
+        `[Dreno] 🌑 ${attacker.name} drenou a mana do alquimista oponente!`
+      );
+    }
+
+    if (skill.effect.target === "self") {
+      const applied = this.effectManager.applyEffect(skill.effect, attacker);
+      result.effectApplied = applied.success;
+      result.messages.push(...applied.messages);
+    } else if (skill.effect.target === "enemy") {
+      const applied = this.effectManager.applyEffect(
+        skill.effect,
+        defendedByPartner ? defender : human
+      );
+      result.effectApplied = applied.success;
+      result.messages.push(...applied.messages);
+    }
+
+    if (damage > 0 || result.barrierAbsorbed > 0) {
+      result.synergyGain = 5 + (checkedCritical.multiplier > 1 ? 3 : 0);
+    }
+    return result;
   }
 
   private processCriticalHit(attacker: Nexian): {
