@@ -3,6 +3,12 @@ import { type NexianProps } from "../types/NexianTypes";
 import type { ItemBag, StatType } from "../types/Types";
 
 export class Nexian {
+  /**
+   * Synergy power (design v3, section 6; Etapa 2.4): +1% atk/def per
+   * 10 battle synergy, set by Battle whenever synergy changes.
+   */
+  private synergyPowerPercent = 0;
+
   constructor(private props: NexianProps) {
     this.props = {
       ...props,
@@ -70,12 +76,22 @@ export class Nexian {
     return this.props.activeEffects;
   }
 
+  setSynergyPowerPercent(percent: number): void {
+    this.synergyPowerPercent = Math.max(0, Math.min(10, percent));
+  }
+
+  get synergyPower(): number {
+    return this.synergyPowerPercent;
+  }
+
   getEffectiveStat(stat: StatType): number {
     // Obtém o valor base do stat (respeita temporaryStats da Nex Evolution)
     const base = this.stats[stat] || 0;
 
-    // Calcula o total de modificadores percentuais e fixos
-    let percentageTotal = 0;
+    // Calcula o total de modificadores percentuais e fixos.
+    // Sinergia da dupla vira poder: +1% atk/def a cada 10 (teto +10%).
+    let percentageTotal =
+      stat === "atk" || stat === "def" ? this.synergyPowerPercent : 0;
     let fixedTotal = 0;
 
     // Itera sobre os efeitos ativos

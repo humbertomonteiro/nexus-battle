@@ -182,7 +182,7 @@ describe("humano em campo", () => {
 
 describe("atacar o humano e defender com o parceiro", () => {
   test("janela abre, parceiro defende: x1,5 no parceiro, +15 sinergia, humano intacto", () => {
-    const battle = new Battle(makePlayerProps("A", 30), makePlayerProps("B", 10));
+    const battle = new Battle(makePlayerProps("A", 18), makePlayerProps("B", 10));
     const declared = battle.executeSkillAction(
       "player1",
       battle.getAvailableSkills("player1")[0],
@@ -191,7 +191,7 @@ describe("atacar o humano e defender com o parceiro", () => {
     expect(declared.pendingReaction).toBe(true);
     const pending = battle.getPendingReaction()!;
     expect(pending).toMatchObject({ defender: "player2", targetKind: "human", canDefend: true });
-    expect(declared.messages.join(" ")).toContain("vel 30 − 10 = +20 ≥ +6");
+    expect(declared.messages.join(" ")).toContain("vel 18 − 10 = +8 ≥ +6");
 
     const resolved = battle.resolveReaction("player2", { type: "defend" });
     const state = battle.getBattleState();
@@ -207,7 +207,7 @@ describe("atacar o humano e defender com o parceiro", () => {
 
   test("não defender: golpe cheio no humano, -10 de sinergia da dupla", () => {
     const battle = new Battle(
-      makePlayerProps("A", 30),
+      makePlayerProps("A", 18),
       makePlayerProps("B", 10, { deck: [cardByName("Peitoral Leve")!] })
     );
     // B equipa no parceiro (+12 sinergia) antes de apanhar no humano.
@@ -228,7 +228,7 @@ describe("atacar o humano e defender com o parceiro", () => {
   });
 
   test("humano a 0 perde mesmo com o nexian de pé", () => {
-    const battle = new Battle(makePlayerProps("A", 30), makePlayerProps("B", 10));
+    const battle = new Battle(makePlayerProps("A", 18), makePlayerProps("B", 10));
     battle.getBattleState().humans.player2.stats.hp = 20;
     battle.executeSkillAction(
       "player1",
@@ -243,7 +243,7 @@ describe("atacar o humano e defender com o parceiro", () => {
   });
 
   test("parceiro caído: humano é alvo comum, sem conta e sem defesa", () => {
-    const battle = new Battle(makePlayerProps("A", 30), makePlayerProps("B", 10));
+    const battle = new Battle(makePlayerProps("A", 18), makePlayerProps("B", 10));
     battle.getBattleState().player2.activeNexian.stats.hp = 0;
     const opportunity = battle.humanTargetOpportunity("player1");
     expect(opportunity).toMatchObject({ available: true, exposed: true });
@@ -269,7 +269,7 @@ describe("atacar o humano e defender com o parceiro", () => {
 
   test("parceiro congelado não defende; só o parceiro de vínculo defende", () => {
     const battle = new Battle(
-      makePlayerProps("A", 30),
+      makePlayerProps("A", 18),
       makePlayerProps("B", 10, { deck: [reactiveCard] })
     );
     passBoth(battle); // B com 1 de mana p/ reativo: janela abre
@@ -302,7 +302,7 @@ describe("atacar o humano e defender com o parceiro", () => {
 describe("janela de reação e equipamento no humano", () => {
   test("reativo no humano absorve, desconta a mana do enchimento seguinte", () => {
     const battle = new Battle(
-      makePlayerProps("A", 30),
+      makePlayerProps("A", 18),
       makePlayerProps("B", 10, { deck: [reactiveCard] })
     );
     passBoth(battle); // round 2; B encheu 1 de mana no turno dele
@@ -331,7 +331,7 @@ describe("janela de reação e equipamento no humano", () => {
 
   test("golpe forte no nexian também abre a janela; golpe fraco não", () => {
     const strong = new Battle(
-      makePlayerProps("A", 30, { damage: 40 }),
+      makePlayerProps("A", 18, { damage: 40 }),
       makePlayerProps("B", 10, { deck: [reactiveCard] })
     );
     passBoth(strong);
@@ -344,7 +344,7 @@ describe("janela de reação e equipamento no humano", () => {
     strong.resolveReaction("player2", { type: "pass" });
 
     const weak = new Battle(
-      makePlayerProps("A", 30),
+      makePlayerProps("A", 18),
       makePlayerProps("B", 10, { deck: [reactiveCard] })
     );
     passBoth(weak);
@@ -360,7 +360,7 @@ describe("janela de reação e equipamento no humano", () => {
     const emergencia = cardByName("Peitoral de Emergência")!;
     const peitoral = cardByName("Peitoral Leve")!;
     const battle = new Battle(
-      makePlayerProps("A", 30, { deck: [emergencia, peitoral] }),
+      makePlayerProps("A", 18, { deck: [emergencia, peitoral] }),
       makePlayerProps("B", 10)
     );
     passBoth(battle); // round 2: 2 de mana
@@ -382,7 +382,7 @@ describe("janela de reação e equipamento no humano", () => {
 
   test("Cura do Thalassai trata o mais ferido da dupla, humano incluído", () => {
     const battle = new Battle(
-      makePlayerProps("A", 30),
+      makePlayerProps("A", 18),
       makePlayerProps("B", 10, { people: "thalassai" })
     );
     battle.getBattleState().humans.player2.stats.hp = 30;
@@ -393,7 +393,7 @@ describe("janela de reação e equipamento no humano", () => {
 
 describe("IA na Etapa 2.3", () => {
   test("caça o humano quando a conta abre e vale; nunca no round 1", () => {
-    const battle = new Battle(makePlayerProps("A", 10), makePlayerProps("B", 30));
+    const battle = new Battle(makePlayerProps("A", 10), makePlayerProps("B", 18));
     battle.getBattleState().humans.player1.stats.hp = 35;
     // Round 1: IA não caça (jogador aprende a regra antes).
     let actions = BattleAI.chooseActions(battle, "player2");
@@ -404,7 +404,7 @@ describe("IA na Etapa 2.3", () => {
   });
 
   test("não caça sem conta aberta nem sem valer a pena", () => {
-    const closed = new Battle(makePlayerProps("A", 28), makePlayerProps("B", 30));
+    const closed = new Battle(makePlayerProps("A", 16), makePlayerProps("B", 18));
     closed.getBattleState().humans.player1.stats.hp = 35;
     passBoth(closed);
     expect(
@@ -412,7 +412,7 @@ describe("IA na Etapa 2.3", () => {
         ?.targetKind
     ).toBe("nexian");
 
-    const healthy = new Battle(makePlayerProps("A", 10), makePlayerProps("B", 30));
+    const healthy = new Battle(makePlayerProps("A", 10), makePlayerProps("B", 18));
     passBoth(healthy); // humano cheio, sinergia baixa: bater no parceiro
     expect(
       BattleAI.chooseActions(healthy, "player2").find((a) => a.type === "skill")
@@ -421,7 +421,7 @@ describe("IA na Etapa 2.3", () => {
   });
 
   test("IA defende o próprio humano quando o golpe mata", () => {
-    const battle = new Battle(makePlayerProps("A", 30), makePlayerProps("B", 10));
+    const battle = new Battle(makePlayerProps("A", 18), makePlayerProps("B", 10));
     battle.getBattleState().humans.player2.stats.hp = 20;
     battle.executeSkillAction(
       "player1",
@@ -433,7 +433,7 @@ describe("IA na Etapa 2.3", () => {
 
   test("IA reage com barreira a golpe forte no nexian", () => {
     const battle = new Battle(
-      makePlayerProps("A", 30, { damage: 40 }),
+      makePlayerProps("A", 18, { damage: 40 }),
       makePlayerProps("B", 10, { deck: [reactiveCard] })
     );
     passBoth(battle);
@@ -450,7 +450,7 @@ describe("IA na Etapa 2.3", () => {
   test("guarda aberta contra a IA: ela equipa velocidade ou barreira no humano", () => {
     const botas = cardByName("Botas de Impulso")!;
     const battle = new Battle(
-      makePlayerProps("A", 30),
+      makePlayerProps("A", 18),
       makePlayerProps("B", 10, { deck: [botas, reactiveCard] })
     );
     // Turno da IA começa (mana 1): barreira no humano cabe, botas não.

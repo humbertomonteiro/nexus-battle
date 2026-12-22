@@ -41,6 +41,11 @@ export interface NexianCard {
   reactive?: boolean;
   /** Barrier absorption pool (protection slot; Fortaleza chest too). */
   barrierPool?: number;
+  /**
+   * Sincronia Vital: pool proportional to current battle synergy
+   * (15 + 30% of synergy, so 15 at 0 and 45 at 100) instead of fixed.
+   */
+  barrierFromSynergy?: boolean;
   maximumUses?: number;
   corrupted?: boolean;
 }

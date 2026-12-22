@@ -26,7 +26,12 @@ export class BattleActor {
     private passiveManager: PassiveManager
   ) {}
 
-  attack(attacker: Nexian, target: Nexian, skill: Skill): BattleResult {
+  attack(
+    attacker: Nexian,
+    target: Nexian,
+    skill: Skill,
+    partnerHuman?: Human
+  ): BattleResult {
     const result: BattleResult = {
       finalDamage: 0,
       messages: [],
@@ -38,16 +43,29 @@ export class BattleActor {
     };
 
     // Elemental healing technique (water/forest/light support): the
-    // nexian's own body restores HP; cards never heal.
+    // nexian's body restores HP; cards never heal. Treats the most
+    // wounded of the pair, human included; never revives the fallen.
     if (skill.healPercent) {
-      const heal = attacker.stats.hpMax * (skill.healPercent / 100);
-      attacker.stats.hp = Math.min(
-        attacker.stats.hpMax,
-        attacker.stats.hp + heal
-      );
-      result.messages.push(
-        `💧 ${attacker.name} usou ${skill.name} e restaurou ${Math.round(heal)} de HP!`
-      );
+      const candidates: { name: string; stats: { hp: number; hpMax: number } }[] =
+        [];
+      if (attacker.stats.hp > 0) candidates.push(attacker);
+      if (partnerHuman && partnerHuman.alive) candidates.push(partnerHuman);
+      const patient = candidates.sort(
+        (a, b) => a.stats.hp / a.stats.hpMax - b.stats.hp / b.stats.hpMax
+      )[0];
+      if (patient) {
+        const heal = patient.stats.hpMax * (skill.healPercent / 100);
+        const before = patient.stats.hp;
+        patient.stats.hp = Math.min(
+          patient.stats.hpMax,
+          patient.stats.hp + heal
+        );
+        result.messages.push(
+          `💧 ${attacker.name} usou ${skill.name} e restaurou ${Math.round(
+            patient.stats.hp - before
+          )} de HP de ${patient.name}!`
+        );
+      }
       result.effectApplied = true;
       result.synergyGain = 4;
       return result;

@@ -105,7 +105,7 @@ describe("mana crescente (curva do round)", () => {
 
   test("round 1 com 1 de mana equipa peitoral; round 2 com 2 equipa outra peça", () => {
     const battle = new Battle(
-      makePlayerProps("A", 30, ["Peitoral Leve", "Garras Armazenadas"]),
+      makePlayerProps("A", 18, ["Peitoral Leve", "Garras Armazenadas"]),
       makePlayerProps("B", 10)
     );
     const state1 = battle.getBattleState();
@@ -141,7 +141,7 @@ describe("mana crescente (curva do round)", () => {
 
   test("mana não passa do teto 10 em rounds altos", () => {
     const battle = new Battle(
-      makePlayerProps("A", 30),
+      makePlayerProps("A", 18),
       makePlayerProps("B", 10)
     );
     while (battle.getBattleState().round < 12) passBoth(battle);
@@ -153,7 +153,7 @@ describe("mana crescente (curva do round)", () => {
 
   test("gasto reativo desconta do enchimento seguinte", () => {
     const battle = new Battle(
-      makePlayerProps("A", 30, ["Sincronia Vital", "Casulo de Emergência"]),
+      makePlayerProps("A", 18, ["Sincronia Vital", "Casulo de Emergência"]),
       makePlayerProps("B", 10)
     );
     passBoth(battle); // round 2, A com 2 de mana
@@ -164,9 +164,10 @@ describe("mana crescente (curva do round)", () => {
     const reactive = battle.executeReactiveCardAction("player1", sincronia);
     expect(reactive.success).toBe(true);
     expect(battle.getBattleState().player1.mana).toBe(0);
+    // Sincronia Vital proporcional: sinergia 0 -> barreira 15 (2.4).
     expect(
       battle.getBattleState().equipment.player1[0].barrier
-    ).toBe(30);
+    ).toBe(15);
 
     // Um reativo por round; proteção é a única família reativa.
     const casulo = cardByName("Casulo de Emergência")!;
@@ -183,7 +184,7 @@ describe("mana crescente (curva do round)", () => {
 
   test("reativo fora do turno do oponente ou sem ser proteção é recusado", () => {
     const battle = new Battle(
-      makePlayerProps("A", 30, ["Sincronia Vital", "Peitoral Leve"]),
+      makePlayerProps("A", 18, ["Sincronia Vital", "Peitoral Leve"]),
       makePlayerProps("B", 10)
     );
     const sincronia = cardByName("Sincronia Vital")!;
@@ -285,7 +286,7 @@ describe("slots do corpo e substituição com descarte", () => {
 describe("duração e contador", () => {
   test("peitoral de 3 rounds conta 3-2-1 e expira no round 4", () => {
     const battle = new Battle(
-      makePlayerProps("A", 30, ["Peitoral Leve"]),
+      makePlayerProps("A", 18, ["Peitoral Leve"]),
       makePlayerProps("B", 10)
     );
     battle.executeCardAction("player1", cardByName("Peitoral Leve")!);
@@ -365,7 +366,7 @@ describe("IA dentro das mesmas regras", () => {
     opponentProps.deckBattle = opponentDeckForLevel(10);
     opponentProps.cardsAcquired = opponentProps.deckBattle;
     const battle = new Battle(
-      makePlayerProps("A", 30, [], 999),
+      makePlayerProps("A", 18, [], 999),
       opponentProps
     );
 
@@ -408,7 +409,7 @@ describe("evolução única e difícil (correção do Humberto)", () => {
     const battle = new Battle(
       makePlayerProps(
         "A",
-        30,
+        18,
         [
           "Peitoral Leve",
           "Escudo de Ferro",
@@ -465,8 +466,9 @@ describe("evolução única e difícil (correção do Humberto)", () => {
       (e) => e.name === "Sobrecarga"
     );
     expect(overload).toBeDefined();
+    // Sobrecarga -20% com sinergia 30 (+3% de poder, Etapa 2.4).
     expect(state.player1.activeNexian.getEffectiveStat("atk")).toBe(
-      Math.round(20 * 0.8)
+      Math.round(20 * 0.83)
     );
 
     // Sobrecarga dura 1 round.

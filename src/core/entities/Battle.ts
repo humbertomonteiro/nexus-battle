@@ -33,6 +33,16 @@ export interface HumanTargetOpportunity {
   threshold: number;
 }
 
+export interface TurnQueueEntry {
+  side: BattleSide;
+  /** Second-pass action from doubled speed (design v3, section 4). */
+  extra: boolean;
+  acted: boolean;
+  current: boolean;
+}
+
+export type EnemyIntent = "nexian" | "human" | "heal";
+
 export interface PendingReaction {
   attacker: BattleSide;
   defender: BattleSide;
@@ -109,6 +119,17 @@ export interface BattleState {
   humanDefenses: { player1: number; player2: number };
   /** Why the battle ended (human fell = bond broken), if it did. */
   endReason: string | null;
+  /** Round queue by effective speed, extra actions in second pass. */
+  turnQueue: TurnQueueEntry[];
+  /** Who earned an extra action this round (vel >= 2x slowest foe). */
+  extraAction: { player1: boolean; player2: boolean };
+  /** Current turn is the extra (second-pass) action. */
+  isExtraActionTurn: boolean;
+  /** Synergy power bonus: +1% atk/def per 10 synergy (max +10%). */
+  synergyPower: { player1: number; player2: number };
+  /** Probable enemy target this round (exact with Ferani Instinto). */
+  enemyIntent: EnemyIntent;
+  enemyIntentExact: boolean;
 }
 
 export class Battle {
@@ -150,6 +171,9 @@ export class Battle {
     targetKind: TargetKind;
   } | null = null;
   private endReason: string | null = null;
+  private turnQueue: { side: BattleSide; extra: boolean }[] = [];
+  private queueIndex = 0;
+  private extraAction = { player1: false, player2: false };
   private evolutionActivatedRound: {
     player1: number | null;
     player2: number | null;
@@ -203,6 +227,10 @@ export class Battle {
       this.effectManager
     );
 
+    this.cardManagerP1.setSynergyProvider(() => this.battleSynergy.player1);
+    this.cardManagerP2.setSynergyProvider(() => this.battleSynergy.player2);
+    this.syncSynergyPower();
+
     this.initializeCooldowns(this.player1.activeNexian, this.p1Cooldowns);
     this.initializeCooldowns(this.player2.activeNexian, this.p2Cooldowns);
 
@@ -226,6 +254,115 @@ export class Battle {
 
   private otherSide(side: BattleSide): BattleSide {
     return side === "player1" ? "player2" : "player1";
+  }
+
+  /** Synergy power: +1% atk/def per 10 synergy, cap +10% (section 6). */
+  synergyPowerPercent(side: BattleSide): number {
+    return Math.floor(this.battleSynergy[side] / 10);
+  }
+
+  private syncSynergyPower(): void {
+    this.player1.activeNexian.setSynergyPowerPercent(
+      this.synergyPowerPercent("player1")
+    );
+    this.player2.activeNexian.setSynergyPowerPercent(
+      this.synergyPowerPercent("player2")
+    );
+  }
+
+  /**
+   * Round order (design v3, section 4): effective speed desc; ties by
+   * agility, then pair synergy, then a draw recorded in the feed.
+   * Extra action when effective speed >= 2x the slowest opposing
+   * nexian still standing — cap 1 per round, second pass after
+   * everyone acted once. Recomputed every round.
+   */
+  private computeRoundQueue(messages: string[]): void {
+    const sides: BattleSide[] = ["player1", "player2"];
+    const vel = (side: BattleSide) =>
+      this.sidePlayer(side).activeNexian.getEffectiveStat("vel");
+    const agility = (side: BattleSide) =>
+      this.sidePlayer(side).activeNexian.getEffectiveStat("agility");
+    const order = [...sides].sort((a, b) => {
+      if (vel(b) !== vel(a)) return vel(b) - vel(a);
+      if (agility(b) !== agility(a)) return agility(b) - agility(a);
+      if (this.battleSynergy[b] !== this.battleSynergy[a])
+        return this.battleSynergy[b] - this.battleSynergy[a];
+      const draw = Math.random() > 0.5 ? -1 : 1;
+      messages.push(
+        `🎲 Empate de velocidade: sorteio coloca ${
+          this.sidePlayer(draw < 0 ? a : b).activeNexian.name
+        } na frente.`
+      );
+      return draw;
+    });
+    this.extraAction = { player1: false, player2: false };
+    for (const side of sides) {
+      const foe = this.sidePlayer(this.otherSide(side)).activeNexian;
+      const own = this.sidePlayer(side).activeNexian;
+      if (
+        own.stats.hp > 0 &&
+        foe.stats.hp > 0 &&
+        vel(side) >= 2 * vel(this.otherSide(side))
+      ) {
+        this.extraAction[side] = true;
+      }
+    }
+    this.turnQueue = [
+      ...order.map((side) => ({ side, extra: false })),
+      ...order
+        .filter((side) => this.extraAction[side])
+        .map((side) => ({ side, extra: true })),
+    ];
+    this.queueIndex = 0;
+    this.currentTurn = this.turnQueue[0].side;
+    const queueLabel = this.turnQueue
+      .map(
+        (entry) =>
+          `${this.sidePlayer(entry.side).activeNexian.name}${
+            entry.extra ? " ×2" : ""
+          }`
+      )
+      .join(" → ");
+    messages.push(`🏁 Round ${this.round} — ordem: ${queueLabel}`);
+    for (const side of sides) {
+      if (this.extraAction[side]) {
+        messages.push(
+          `⚡ ${this.sidePlayer(side).activeNexian.name} tem o dobro da velocidade (vel ${vel(side)} ≥ 2×${vel(this.otherSide(side))}): ação extra no fim do round!`
+        );
+      }
+    }
+  }
+
+  private get isExtraActionTurn(): boolean {
+    return this.turnQueue[this.queueIndex]?.extra ?? false;
+  }
+
+  /**
+   * Probable enemy intent for the round (design v3, section 7):
+   * partial information, exact when the player's nexian is Ferani
+   * (Instinto reveals the target).
+   */
+  private enemyIntent(): EnemyIntent {
+    const enemy = this.player2.activeNexian;
+    const healSkill = this.getAvailableSkills("player2").find(
+      (skill) => skill.healPercent
+    );
+    const pairHurt =
+      enemy.stats.hp / enemy.stats.hpMax < 0.4 ||
+      this.humans.player2.stats.hp / this.humans.player2.stats.hpMax < 0.4;
+    if (healSkill && pairHurt && enemy.stats.hp > 0) return "heal";
+    const opportunity = this.humanTargetOpportunity("player2");
+    if (
+      opportunity.available &&
+      (opportunity.exposed ||
+        (this.round >= 2 &&
+          (this.humans.player1.stats.hp <= 40 ||
+            this.battleSynergy.player1 >= 70)))
+    ) {
+      return "human";
+    }
+    return "nexian";
   }
 
   /**
@@ -331,40 +468,11 @@ export class Battle {
     if (this.starterSet) {
       return;
     }
-
     this.messages = [];
-    const vel1 = this.player1.activeNexian.getEffectiveStat("vel");
-    const vel2 = this.player2.activeNexian.getEffectiveStat("vel");
-
-    if (vel1 > vel2) {
-      this.currentTurn = "player1";
-      this.messages.push(
-        `${this.player1.activeNexian.name} inicia com vantagem de velocidade!`
-      );
-    } else if (vel2 > vel1) {
-      this.currentTurn = "player2";
-      this.messages.push(
-        `${this.player2.activeNexian.name} inicia com vantagem de velocidade!`
-      );
-    } else {
-      const tiebreaker = Math.random();
-      if (tiebreaker > 0.5) {
-        this.currentTurn = "player1";
-        this.messages.push(
-          `Vantagem inicial para ${this.player1.activeNexian.name} (sorteio)`
-        );
-      } else {
-        this.currentTurn = "player2";
-        this.messages.push(
-          `Vantagem inicial para ${this.player2.activeNexian.name} (sorteio)`
-        );
-      }
-    }
-
     this.starterSet = true;
     this.round = 1;
     this.hasUsedSkillOrPassed = { player1: false, player2: false };
-
+    this.computeRoundQueue(this.messages);
     this.messages.push(...this.beginTurn(this.currentTurn));
   }
 
@@ -374,6 +482,17 @@ export class Battle {
    * overload, and the AI evolves if it reached synergy 100.
    */
   private beginTurn(player: "player1" | "player2"): string[] {
+    if (this.isExtraActionTurn) {
+      // Second pass: no support phase, no mana refill, no effect tick
+      // again — just the extra technique, synergy generated halved.
+      const messages = [
+        `⚡ Ação extra de ${this.sidePlayer(player).activeNexian.name} (velocidade dobrada; sinergia gerada pela metade)!`,
+      ];
+      if (player === "player2" && this.canEvolve(player)) {
+        messages.push(...this.executeEvolution(player).messages);
+      }
+      return messages;
+    }
     const messages = this.processTurnStart(player);
     this.refillMana(player);
     messages.push(...this.expireEvolutionIfDue(player));
@@ -394,6 +513,7 @@ export class Battle {
     nexian.stats.hp = Math.max(1, Math.round(nexian.stats.hpMax * hpRatio));
     this.evolutionActivatedRound[player] = null;
     this.battleSynergy[player] = 30;
+    this.syncSynergyPower();
     this.effectManager.applyEffect(
       {
         name: "Sobrecarga",
@@ -429,21 +549,32 @@ export class Battle {
 
   private switchTurn(): string[] {
     const turnMessages: string[] = [];
-    const otherPlayer = this.currentTurn === "player1" ? "player2" : "player1";
-
-    // Se o outro jogador ainda não agiu neste round, passar o turno para ele
-    if (!this.hasUsedSkillOrPassed[otherPlayer]) {
-      this.currentTurn = otherPlayer;
-      const newPlayer =
-        this.currentTurn === "player1" ? this.player1 : this.player2;
-
-      turnMessages.push(...this.beginTurn(this.currentTurn));
-      turnMessages.push(`Turno alternado para ${newPlayer.name} 🔄`);
-    } else {
-      // Ambos os jogadores agiram, encerrar o round
-      this.endRound(turnMessages);
+    this.queueIndex++;
+    // Skip an extra action whose nexian fell before the second pass.
+    while (
+      this.queueIndex < this.turnQueue.length &&
+      this.turnQueue[this.queueIndex].extra &&
+      this.sidePlayer(this.turnQueue[this.queueIndex].side).activeNexian
+        .stats.hp <= 0
+    ) {
+      turnMessages.push(
+        `💨 ${
+          this.sidePlayer(this.turnQueue[this.queueIndex].side).activeNexian
+            .name
+        } caiu antes da ação extra.`
+      );
+      this.queueIndex++;
     }
-
+    if (this.queueIndex >= this.turnQueue.length) {
+      this.endRound(turnMessages);
+      return turnMessages;
+    }
+    this.currentTurn = this.turnQueue[this.queueIndex].side;
+    const newPlayer = this.sidePlayer(this.currentTurn);
+    turnMessages.push(...this.beginTurn(this.currentTurn));
+    if (!this.isExtraActionTurn) {
+      turnMessages.push(`Turno alternado para ${newPlayer.name} 🔄`);
+    }
     return turnMessages;
   }
 
@@ -482,36 +613,9 @@ export class Battle {
     this.defendedThisRound = { player1: false, player2: false };
     this.updateCooldowns("player1");
     this.updateCooldowns("player2");
-
-    // Determinar quem começa o próximo round com base na velocidade
-    const vel1 = this.player1.activeNexian.getEffectiveStat("vel");
-    const vel2 = this.player2.activeNexian.getEffectiveStat("vel");
-
-    if (vel1 > vel2) {
-      this.currentTurn = "player1";
-      messages.push(
-        `Round ${this.round}: ${this.player1.name} inicia com vantagem de velocidade!`
-      );
-    } else if (vel2 > vel1) {
-      this.currentTurn = "player2";
-      messages.push(
-        `Round ${this.round}: ${this.player2.name} inicia com vantagem de velocidade!`
-      );
-    } else {
-      const tiebreaker = Math.random();
-      if (tiebreaker > 0.5) {
-        this.currentTurn = "player1";
-        messages.push(
-          `Round ${this.round}: Vantagem inicial para ${this.player1.name} (sorteio)`
-        );
-      } else {
-        this.currentTurn = "player2";
-        messages.push(
-          `Round ${this.round}: Vantagem inicial para ${this.player2.name} (sorteio)`
-        );
-      }
-    }
-
+    // Order is recomputed every round from effective speed (buffs and
+    // debuffs from last round move this round's queue, not the past).
+    this.computeRoundQueue(messages);
     messages.push(...this.beginTurn(this.currentTurn));
   }
 
@@ -554,6 +658,20 @@ export class Battle {
       pendingReaction: this.getPendingReaction(),
       humanDefenses: { ...this.humanDefenses },
       endReason: this.endReason,
+      turnQueue: this.turnQueue.map((entry, index) => ({
+        side: entry.side,
+        extra: entry.extra,
+        acted: index < this.queueIndex,
+        current: index === this.queueIndex,
+      })),
+      extraAction: { ...this.extraAction },
+      isExtraActionTurn: this.isExtraActionTurn,
+      synergyPower: {
+        player1: this.synergyPowerPercent("player1"),
+        player2: this.synergyPowerPercent("player2"),
+      },
+      enemyIntent: this.enemyIntent(),
+      enemyIntentExact: this.player1.activeNexian.people === "ferani",
     };
   }
 
@@ -618,11 +736,6 @@ export class Battle {
       messages.push(
         `${attacker.name} caiu: o humano ficou sozinho, só pode dar suporte ou passar.`
       );
-      this.messages = messages;
-      return { messages, success: false, target: targetPlayer };
-    }
-    if (skill.healPercent && targetKind === "human") {
-      messages.push("Técnica de cura elemental restaura o próprio nexian.");
       this.messages = messages;
       return { messages, success: false, target: targetPlayer };
     }
@@ -773,7 +886,12 @@ export class Battle {
             defender,
             defendedByPartner
           )
-        : this.battleActor.attack(attacker, defender, skill);
+        : this.battleActor.attack(
+            attacker,
+            defender,
+            skill,
+            this.humans[player]
+          );
     messages.push(...battleResult.messages);
 
     if (battleResult.drainMana) {
@@ -786,6 +904,7 @@ export class Battle {
           0,
           this.battleSynergy[targetPlayer] - 5
         );
+        this.syncSynergyPower();
       }
       ownPlayer.addMana(1);
     }
@@ -795,7 +914,11 @@ export class Battle {
       battleResult.effectApplied ||
       battleResult.barrierAbsorbed > 0
     ) {
-      this.addBattleSynergy(player, battleResult.synergyGain, messages);
+      // Speed is not cooperation: extra action generates half synergy.
+      const gain = this.isExtraActionTurn
+        ? Math.floor(battleResult.synergyGain / 2)
+        : battleResult.synergyGain;
+      this.addBattleSynergy(player, gain, messages);
     }
     if (battleResult.barrierBlockedAll) {
       // Barrier absorbing a whole hit feeds the defender's synergy (+4).
@@ -813,6 +936,7 @@ export class Battle {
         0,
         this.battleSynergy[targetPlayer] - 10
       );
+      this.syncSynergyPower();
       messages.push(
         `💔 Humano atingido: a dupla de ${this.humans[targetPlayer].name} perdeu 10 de sinergia.`
       );
@@ -853,6 +977,14 @@ export class Battle {
     }
 
     const targetPlayer = this.otherSide(player);
+
+    if (this.isExtraActionTurn) {
+      messages.push(
+        "Ação extra é só do nexian: o humano já deu suporte neste round."
+      );
+      this.messages = messages;
+      return { messages, success: false, target: player };
+    }
 
     if (
       (card.target === "partner" && wearerKind !== "nexian") ||
@@ -1067,6 +1199,7 @@ export class Battle {
       100,
       this.battleSynergy[player] + gain
     );
+    this.syncSynergyPower();
     const currentSynergy = this.battleSynergy[player];
     if (
       currentSynergy >= EVOLUTION_SYNERGY &&
