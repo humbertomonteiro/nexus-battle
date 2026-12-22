@@ -228,7 +228,7 @@
   border: 1px solid rgba(80, 140, 50, 0.45);
   color: #70a860;
 }
-.tag[data-type="element"][data-element="air"] {
+.tag[data-type="element"][data-element="wind"] {
   background: rgba(30, 140, 140, 0.2);
   border: 1px solid rgba(60, 180, 180, 0.4);
   color: #60b8b8;
@@ -238,12 +238,12 @@
   border: 1px solid rgba(220, 200, 60, 0.4);
   color: #d0c060;
 }
-.tag[data-type="element"][data-element="shadow"] {
+.tag[data-type="element"][data-element="darkness"] {
   background: rgba(80, 30, 140, 0.25);
   border: 1px solid rgba(120, 60, 200, 0.4);
   color: #9870d0;
 }
-.tag[data-type="element"][data-element="electric"] {
+.tag[data-type="element"][data-element="lightning"] {
   background: rgba(160, 140, 10, 0.2);
   border: 1px solid rgba(220, 200, 30, 0.4);
   color: #c8b830;
@@ -252,11 +252,6 @@
   background: rgba(30, 120, 40, 0.25);
   border: 1px solid rgba(60, 180, 70, 0.4);
   color: #60b860;
-}
-.tag[data-type="element"][data-element="metal"] {
-  background: rgba(60, 80, 100, 0.25);
-  border: 1px solid rgba(100, 130, 160, 0.4);
-  color: #8898a8;
 }
 .tag[data-type="element"][data-element="ice"] {
   background: rgba(40, 160, 200, 0.2);
@@ -492,12 +487,11 @@
 .skillElement[data-element="fire"]     { background: rgba(160,35,15,0.25); border-color: rgba(200,55,25,0.4); color: #d86050; }
 .skillElement[data-element="water"]    { background: rgba(15,70,160,0.25); border-color: rgba(35,110,200,0.4); color: #5888c0; }
 .skillElement[data-element="earth"]    { background: rgba(50,90,25,0.25); border-color: rgba(70,130,45,0.4); color: #68a058; }
-.skillElement[data-element="air"]      { background: rgba(25,125,125,0.2); border-color: rgba(50,170,170,0.4); color: #58b0b0; }
+.skillElement[data-element="wind"]      { background: rgba(25,125,125,0.2); border-color: rgba(50,170,170,0.4); color: #58b0b0; }
 .skillElement[data-element="light"]    { background: rgba(160,145,35,0.2); border-color: rgba(200,185,55,0.4); color: #c8b858; }
-.skillElement[data-element="shadow"]   { background: rgba(70,25,130,0.25); border-color: rgba(110,55,190,0.4); color: #9068c8; }
-.skillElement[data-element="electric"] { background: rgba(145,125,8,0.2); border-color: rgba(200,180,25,0.4); color: #c0b028; }
+.skillElement[data-element="darkness"]   { background: rgba(70,25,130,0.25); border-color: rgba(110,55,190,0.4); color: #9068c8; }
+.skillElement[data-element="lightning"] { background: rgba(145,125,8,0.2); border-color: rgba(200,180,25,0.4); color: #c0b028; }
 .skillElement[data-element="forest"]   { background: rgba(25,110,35,0.25); border-color: rgba(55,165,65,0.4); color: #58b058; }
-.skillElement[data-element="metal"]    { background: rgba(55,70,90,0.25); border-color: rgba(90,120,150,0.4); color: #8090a0; }
 .skillElement[data-element="ice"]      { background: rgba(35,145,185,0.2); border-color: rgba(70,190,230,0.4); color: #58b8d8; }
 
 .skillDescription {

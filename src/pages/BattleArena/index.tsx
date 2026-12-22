@@ -20,12 +20,11 @@ const ELEMENT_META: Record<
   fire: { emoji: "🔥", color: "#c0392b", label: "Fogo" },
   water: { emoji: "💧", color: "#2980b9", label: "Água" },
   earth: { emoji: "⛰️", color: "#7d6608", label: "Terra" },
-  air: { emoji: "🌪️", color: "#5dade2", label: "Vento" },
+  wind: { emoji: "🌪️", color: "#5dade2", label: "Vento" },
   light: { emoji: "🌟", color: "#b7950b", label: "Luz" },
-  shadow: { emoji: "🌑", color: "#6c3483", label: "Trevas" },
-  electric: { emoji: "⚡", color: "#d4ac0d", label: "Raio" },
-  forest: { emoji: "🌿", color: "#1e8449", label: "Grama" },
-  metal: { emoji: "⚙️", color: "#566573", label: "Metal" },
+  darkness: { emoji: "🌑", color: "#6c3483", label: "Trevas" },
+  lightning: { emoji: "⚡", color: "#d4ac0d", label: "Raio" },
+  forest: { emoji: "🌿", color: "#1e8449", label: "Floresta" },
   ice: { emoji: "❄️", color: "#1a5276", label: "Gelo" },
 };
 
@@ -157,8 +156,7 @@ function BattleArenaInner({
         nexianName: battleState.player2.activeNexian.name,
         newStage: s2,
         newSkillName:
-          skills[skills.length - 1]?.name ??
-          battleState.player2.activeNexian.uniqueSkill.name,
+          skills[skills.length - 1]?.name ?? "nova técnica",
       });
     }
     prevStageRef.current = {
@@ -182,7 +180,7 @@ function BattleArenaInner({
     rewardsApplied.current = true;
 
     const xp = calcBattleXP(battleState!.round);
-    const drop = rollBattleDrop(battleState!.player2.activeNexian.race);
+    const drop = rollBattleDrop(battleState!.player2.activeNexian.people);
 
     const { levelsGained, newLevel } = player.mainNexian.gainExp(xp);
     if (drop) player.addItem(drop, 1);
@@ -269,7 +267,7 @@ function BattleArenaInner({
       nexianName: nexian.name,
       newStage: nextStage,
       newSkillName:
-        skills[skills.length - 1]?.name ?? nexian.uniqueSkill.name,
+        skills[skills.length - 1]?.name ?? "nova técnica",
     });
   };
 
@@ -705,12 +703,6 @@ function BattleArenaInner({
                   : ""
               }`}
             />
-            <StatBar
-              label="Energia Única"
-              value={p1.activeNexian.energyUniqueSkill ?? 0}
-              max={p1.activeNexian.energyUniqueSkillMax ?? 100}
-              fillClass={styles.energyBarFill}
-            />
             {(() => {
               const req = p1.activeNexian.evolutionRequirements.find(
                 (r) => r.stage === p1.activeNexian.stage + 1
@@ -819,12 +811,6 @@ function BattleArenaInner({
                   ? styles.hpMid
                   : ""
               }`}
-            />
-            <StatBar
-              label="Energia Única"
-              value={p2.activeNexian.energyUniqueSkill ?? 0}
-              max={p2.activeNexian.energyUniqueSkillMax ?? 100}
-              fillClass={styles.energyBarFill}
             />
             {(() => {
               const req = p2.activeNexian.evolutionRequirements.find(
@@ -963,11 +949,10 @@ function BattleArenaInner({
                         {skill.name.toUpperCase()}
                       </span>
                       <span className={styles.skillItemDesc}>
-                        Causa {skill.damage} de dano
-                        {(skill as any).effect
-                          ? ` e aplica ${(skill as any).effect.name}`
-                          : ""}
-                        .
+                        {skill.healPercent
+                          ? `Restaura ${skill.healPercent}% do HP`
+                          : `Causa ${skill.damage} de dano`}
+                        {skill.grade > 0 ? ` · Grau ${["", "I", "II", "III", "IV"][skill.grade]}` : " · Físico"}.
                       </span>
                       <span className={styles.skillItemCooldown}>
                         {skill.turnCooldown > 0

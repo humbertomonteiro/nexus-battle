@@ -123,23 +123,6 @@ export class EffectManager {
   processActiveEffects(nexian: Nexian): string[] {
     const messages: string[] = [];
     for (const effect of [...nexian.activeEffects]) {
-      // Verificar condições de remoção para efeitos específicos
-      if (
-        effect.name === "Aura Mítica" &&
-        nexian.stats.hp <= nexian.stats.hpMax * 0.3
-      ) {
-        const resultRemoveEffect = this.removeEffect(effect.name, nexian);
-        messages.push(...resultRemoveEffect);
-        continue;
-      }
-      if (
-        effect.name === "Fúria Dracônica" &&
-        nexian.stats.hp >= nexian.stats.hpMax * 0.3
-      ) {
-        const resultRemoveEffect = this.removeEffect(effect.name, nexian);
-        messages.push(...resultRemoveEffect);
-        continue;
-      }
 
       if (
         effect.hpPerTurn &&

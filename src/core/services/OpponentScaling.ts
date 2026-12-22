@@ -1,10 +1,6 @@
 import type { NexianProps } from "../types/NexianTypes";
 import type { NexianCard } from "../types/CardsTypes";
-import {
-  nexianCardsDamage,
-  nexianCardsEquipment,
-  nexianCardsHeal,
-} from "../../data/NexeainCards";
+import { cardByName } from "../../data/NexianCards";
 
 /**
  * Oponente que escala (Etapa 1): o nível do oponente de treino acompanha
@@ -47,7 +43,6 @@ export function scaleNexianToLevel(base: NexianProps, level: number): NexianProp
     temporaryStage: undefined,
     temporaryStats: undefined,
     activeEffects: [],
-    energyUniqueSkill: 0,
     stats: {
       ...base.stats,
       hp: hpMax,
@@ -59,18 +54,15 @@ export function scaleNexianToLevel(base: NexianProps, level: number): NexianProp
   };
 }
 
-/** Deck do oponente por faixa de nível: quanto maior, melhor o suporte. */
+/** Opponent deck by level band: equipment only, better pieces later. */
 export function opponentDeckForLevel(level: number): NexianCard[] {
-  const shield = nexianCardsEquipment[0]; // Escudo de ferro
-  const healSmall = nexianCardsHeal[0]; // Cura Sinergica
-  const healMedium = nexianCardsHeal[1]; // Poção de Regeneração
-  const damageSmall = nexianCardsDamage[2]; // Energia Cortante
-  const damageRare = nexianCardsDamage[4]; // Raio Fulminante
-  const amplifier = nexianCardsEquipment[7]; // Amplificador elemental
-  const gauntlets = nexianCardsEquipment[1]; // Manoplas de ataque
-
-  if (level <= 2) return [shield, healSmall, healMedium];
-  if (level <= 5) return [shield, gauntlets, healMedium, damageSmall];
-  if (level <= 9) return [shield, amplifier, healMedium, damageSmall, damageRare];
-  return [shield, amplifier, gauntlets, healMedium, damageRare, nexianCardsHeal[2]];
+  const pick = (...names: string[]) =>
+    names.map((name) => cardByName(name)!).filter(Boolean);
+  if (level <= 2)
+    return pick("Peitoral Leve", "Escudo de Ferro", "Sincronia Vital");
+  if (level <= 5)
+    return pick("Peitoral Leve", "Escudo de Ferro", "Garras Armazenadas", "Sincronia Vital");
+  if (level <= 9)
+    return pick("Escudo de Ferro", "Amplificador de Impacto", "Garras Armazenadas", "Botas de Impulso", "Sincronia Vital");
+  return pick("Escudo de Ferro", "Amplificador de Impacto", "Manoplas de Ataque", "Botas de Impulso", "Lâmina de Forja", "Casulo de Emergência");
 }

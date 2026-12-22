@@ -1,21 +1,17 @@
 import styles from "./card.module.css";
 import type { NexianCard } from "../../core/types/CardsTypes";
 
-const TYPE_META: Record<string, { icon: string; gradient: string }> = {
-  damage:    { icon: "💥", gradient: "linear-gradient(160deg, #3a0000 0%, #150000 100%)" },
-  heal:      { icon: "💚", gradient: "linear-gradient(160deg, #002600 0%, #000e00 100%)" },
-  equipment: { icon: "⚔️", gradient: "linear-gradient(160deg, #261800 0%, #0e0800 100%)" },
+const SLOT_META: Record<string, { icon: string; gradient: string }> = {
+  rightHand: { icon: "⚔️", gradient: "linear-gradient(160deg, #261800 0%, #0e0800 100%)" },
+  leftHand: { icon: "🛡️", gradient: "linear-gradient(160deg, #001a26 0%, #00080e 100%)" },
+  head: { icon: "⛑️", gradient: "linear-gradient(160deg, #1a1a2e 0%, #0a0a14 100%)" },
+  chest: { icon: "🦺", gradient: "linear-gradient(160deg, #14261a 0%, #060e08 100%)" },
+  arms: { icon: "🧤", gradient: "linear-gradient(160deg, #26141e 0%, #0e060a 100%)" },
+  legs: { icon: "🥾", gradient: "linear-gradient(160deg, #262014 0%, #0e0a06 100%)" },
+  protection: { icon: "🔰", gradient: "linear-gradient(160deg, #0e2a26 0%, #04100e 100%)" },
 };
 
-const RARITY_LABEL: Record<string, string> = {
-  common: "COMUM", rare: "RARA", legendary: "ÉPICA",
-};
-
-const ELEMENT_ICON: Record<string, string> = {
-  fire: "🔥", water: "💧", earth: "⛰️", air: "🌪️",
-  light: "🌟", shadow: "🌑", electric: "⚡", forest: "🌿",
-  metal: "⚙️", ice: "❄️", any: "✨",
-};
+import { RARITY_LABELS, SLOT_LABELS } from "../../ui/labels";
 
 interface CardProps {
   card: NexianCard;
@@ -28,8 +24,7 @@ interface CardProps {
 }
 
 export default function Card({ card, disabled, variant, inDeck, onClick }: CardProps) {
-  const meta = TYPE_META[card.type] ?? TYPE_META.equipment;
-  const elemIcon = ELEMENT_ICON[(card as any).element ?? "any"] ?? "✨";
+  const meta = SLOT_META[card.slot] ?? SLOT_META.rightHand;
 
   return (
     <div
@@ -48,7 +43,7 @@ export default function Card({ card, disabled, variant, inDeck, onClick }: CardP
       {/* Rarity label */}
       <div className={styles.cardTopRarity}>
         <span className={`${styles.rarityLabel} ${styles[`rarity_${card.rarity}`]}`}>
-          {RARITY_LABEL[card.rarity] ?? card.rarity.toUpperCase()}
+          {RARITY_LABELS[card.rarity] ?? card.rarity.toUpperCase()}{card.corrupted ? " · ☠️ CORROMPIDA" : ""}
         </span>
       </div>
 
@@ -63,9 +58,11 @@ export default function Card({ card, disabled, variant, inDeck, onClick }: CardP
         <div className={styles.description}>{card.description}</div>
       </div>
 
-      {/* Element footer */}
+      {/* Slot footer */}
       <div className={styles.cardFooter}>
-        <span className={styles.elementIcon}>{elemIcon}</span>
+        <span className={styles.elementIcon}>
+          {meta.icon} {SLOT_LABELS[card.slot]}{card.twoHanded ? " · duas mãos" : ""}
+        </span>
       </div>
 
       {/* In-deck badge overlay */}

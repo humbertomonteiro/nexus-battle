@@ -34,6 +34,8 @@ const mockSkill: Skill = {
     description: "Causa dano básico",
   },
   turnCooldown: 0,
+  grade: 1,
+  category: "projection",
 };
 
 const mockUniqueSkill: Skill = {
@@ -49,6 +51,8 @@ const mockUniqueSkill: Skill = {
     description: "Causa dano supremo",
   },
   turnCooldown: 0,
+  grade: 1,
+  category: "projection",
 };
 
 const mockEffect: ActiveEffect = {
@@ -87,19 +91,16 @@ const mockEvolutionRequirements: EvolutionRequirement[] = [
 
 const mockNexianProps: NexianProps = {
   name: "Draco",
-  race: "dragon",
+  people: "drakony",
   element: "fire",
   stats: mockStats,
   evolutionRequirements: mockEvolutionRequirements,
-  skills: [mockSkill, mockSkill, mockSkill, mockSkill],
-  uniqueSkill: mockUniqueSkill,
+  skills: [mockSkill, mockSkill, mockSkill, mockSkill, mockSkill],
   level: 1,
   exp: 0,
   stage: 1,
   synergy: 0,
   activeEffects: [],
-  energyUniqueSkill: 0,
-  energyUniqueSkillMax: 4,
 };
 
 const mockNexian = new Nexian(mockNexianProps);
@@ -108,13 +109,12 @@ const mockCard: NexianCard = {
   name: "Fireball",
   manaCost: 3,
   rarity: "common",
-  turnCooldown: 0,
-  statsChanges: [{ stat: "hp", type: "fixed", value: -20 }],
-  value: 20,
-  type: "damage",
-  description: "Causa 20 de dano ao inimigo",
-  chance: 100,
-  element: "fire",
+  durationTurns: 2,
+  statsChanges: [{ stat: "atk", type: "percentage", value: 20 }],
+  type: "equipment",
+  slot: "rightHand",
+  target: "partner",
+  description: "+20% de atk por 2 turnos",
 };
 
 const mockItem: ItemBag = { name: "Cristal", quantity: 2 };

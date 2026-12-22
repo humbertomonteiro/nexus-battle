@@ -3,9 +3,13 @@ import type { NexianCard } from "../../../../core/types/CardsTypes";
 import styles from "./CardsPanel.module.css";
 
 const CARD_ICON: Record<string, string> = {
-  damage: "💥",
-  heal: "💚",
-  equipment: "⚔️",
+  rightHand: "⚔️",
+  leftHand: "🛡️",
+  head: "⛑️",
+  chest: "🦺",
+  arms: "🧤",
+  legs: "🥾",
+  protection: "🔰",
 };
 
 interface Props {
@@ -27,7 +31,7 @@ export default function DeckBuilder({ deck, saved, onRemove, onSave }: Props) {
           deck.map((card) => (
             <div key={card.name} className={styles.deckItem}>
               <span className={styles.deckItemIcon}>
-                {CARD_ICON[card.type] ?? "🃏"}
+                {CARD_ICON[card.slot] ?? "🃏"}
               </span>
               <span className={styles.deckItemName}>{card.name}</span>
               <button

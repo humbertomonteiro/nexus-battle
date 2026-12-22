@@ -6,10 +6,10 @@ import { getElementMultiplier } from "../utils/elementChart";
 
 interface BattleResult {
   finalDamage: number;
-  energy: number;
   messages: string[];
   effectApplied: boolean;
   synergyGain: number;
+  drainMana: boolean;
 }
 
 export class BattleActor {
@@ -21,22 +21,27 @@ export class BattleActor {
   attack(attacker: Nexian, target: Nexian, skill: Skill): BattleResult {
     const result: BattleResult = {
       finalDamage: 0,
-      energy: 0,
       messages: [],
       effectApplied: false,
       synergyGain: 0,
+      drainMana: false,
     };
 
-    // Aplicar passivas onSkill no atacante
-    const passiveElementResultOnSkill = this.passiveManager.applyElementPassive(
-      "onSkill",
-      attacker,
-      skill,
-      target
-    );
-
-    if (passiveElementResultOnSkill.effectApplied)
-      result.messages.push(passiveElementResultOnSkill.message);
+    // Elemental healing technique (water/forest/light support): the
+    // nexian's own body restores HP; cards never heal.
+    if (skill.healPercent) {
+      const heal = attacker.stats.hpMax * (skill.healPercent / 100);
+      attacker.stats.hp = Math.min(
+        attacker.stats.hpMax,
+        attacker.stats.hp + heal
+      );
+      result.messages.push(
+        `💧 ${attacker.name} usou ${skill.name} e restaurou ${Math.round(heal)} de HP!`
+      );
+      result.effectApplied = true;
+      result.synergyGain = 4;
+      return result;
+    }
 
     // Verificar evasão
     if (this.checkEvasion(target)) {
@@ -82,7 +87,7 @@ export class BattleActor {
 
     // Aplicar passiva onReceiveDamage
     const passiveRaceResultOnReceiveDamage =
-      this.passiveManager.applyRacePassive(
+      this.passiveManager.applyPeoplePassive(
         "onReceiveDamage",
         target,
         attacker,
@@ -92,16 +97,10 @@ export class BattleActor {
     if (passiveRaceResultOnReceiveDamage.effectApplied)
       result.messages.push(passiveRaceResultOnReceiveDamage.message);
 
-    // Aplicar Escudo Mecânico
-    if (target.activeEffects.find((e) => e.name === "Escudo Mecânico")) {
-      finalDamage *= 0.5;
-      result.messages.push("🛡️ Escudo Mecânico reduziu o dano pela metade!");
-    }
-
-    if (target.activeEffects.find((e) => e.name === "Ilusões Mágicas")) {
+    if (target.activeEffects.find((e) => e.name === "Ilusão")) {
       finalDamage = 0;
       result.messages.push(
-        `🧚 ${target.name} desviou do ataque com Ilusões Mágicas!`
+        `✨ ${target.name} desviou do ataque: atingiu a ilusão!`
       );
     }
 
@@ -113,34 +112,21 @@ export class BattleActor {
       )} de dano em ${target.name}!`
     );
 
-    // Aplicar passivas onHit
-    const passiveElementResultOnHit = this.passiveManager.applyElementPassive(
-      "onHit",
-      attacker,
-      skill,
-      target
-    );
-    const passiveRaceResultOnHit = this.passiveManager.applyRacePassive(
+    const passiveResultOnHit = this.passiveManager.applyPeoplePassive(
       "onHit",
       attacker,
       target,
       finalDamage
     );
+    if (passiveResultOnHit.effectApplied)
+      result.messages.push(passiveResultOnHit.message);
+    result.drainMana = passiveResultOnHit.drainMana ?? false;
 
-    if (passiveElementResultOnHit.effectApplied)
-      result.messages.push(passiveElementResultOnHit.message);
-    if (passiveRaceResultOnHit.effectApplied)
-      result.messages.push(passiveRaceResultOnHit.message);
-
-    // Calcular energia
-    let extraEnergy = 0;
     if (checkedCritical.multiplier > 1) {
-      extraEnergy += 1;
       result.messages.push(checkedCritical.message);
     }
     const resultDamagePercentage = this.checkedSuperDamage(finalDamage, target);
     if (resultDamagePercentage.success) {
-      extraEnergy += 1;
       result.messages.push(resultDamagePercentage.message);
     }
 
@@ -167,19 +153,13 @@ export class BattleActor {
       result.messages.push(...effectApplied.messages);
     }
 
-    const newEnergy = attacker.energyUniqueSkill! + 1 + extraEnergy;
-    attacker.updateEnergyUniqueSkill(newEnergy, result.messages);
-
-    // Etapa 1: acerto gera sinergia de verdade p/ evolução acontecer.
-    let synergyGain = 6;
-    if (checkedCritical.multiplier > 1) synergyGain += 5;
-    if (elementMatchup.multiplier > 1) synergyGain += 4;
-    if (result.effectApplied) synergyGain += 2;
+    // Design v3 synergy: hit +4, critical +6 total.
+    let synergyGain = 4;
+    if (checkedCritical.multiplier > 1) synergyGain += 2;
 
     return {
       ...result,
       finalDamage,
-      energy: extraEnergy,
       synergyGain,
     };
   }
@@ -205,7 +185,7 @@ export class BattleActor {
       }
       return {
         multiplier: criticalMultiplier,
-        message: `⚡ CRÍTICO X ${criticalMultiplier}! +1 energia e Sinergia aumentada`,
+        message: `⚡ CRÍTICO X ${criticalMultiplier}!`,
       };
     } else {
       return {
@@ -232,7 +212,7 @@ export class BattleActor {
     const damagePercentage = (finalDamage / target.stats.hpMax) * 100;
     if (damagePercentage >= 30) {
       return {
-        message: "🗡️🗡️ Dano pesado! Sinergia aumentada +1",
+        message: "🗡️🗡️ Dano pesado!",
         success: true,
       };
     }

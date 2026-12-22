@@ -2,6 +2,7 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import type { Player } from "../../../../core/entities/Player";
 import styles from "./NexianPanel.module.css";
+import { PEOPLE_LABELS, ELEMENT_LABELS } from "../../../../ui/labels";
 
 interface Props {
   player: Player;
@@ -79,7 +80,8 @@ export default function NexianPanel({ player }: Props) {
         <h2 className={styles.name}>{nexian.name}</h2>
 
         <div className={styles.tags}>
-          <span className={styles.tag} data-type="race">{nexian.race.toUpperCase()}</span>
+          <span className={styles.tag} data-type="race">{PEOPLE_LABELS[nexian.people]}</span>
+          <span className={styles.tag} data-type="element">{ELEMENT_LABELS[nexian.element]}{nexian.secondaryElement ? ` + ${ELEMENT_LABELS[nexian.secondaryElement]}` : ""}</span>
           <span className={styles.tag} data-type="stage">ESTÁGIO {nexian.stage}</span>
         </div>
 

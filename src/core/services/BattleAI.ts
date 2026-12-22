@@ -24,27 +24,28 @@ export class BattleAI {
       data?: Skill | NexianCard;
     }[] = [];
 
-    // Priorizar cartas de cura se HP < 60%
-    const healCard = availableCards.find((card) => card.type === "heal");
-    if (healthPercentage < 60 && healCard) {
-      actions.push({ type: "card", data: healCard });
+    // Protection card when hurt (cards never heal; healing is elemental).
+    const protectionCard = availableCards.find(
+      (card) => card.slot === "protection"
+    );
+    if (healthPercentage < 60 && protectionCard) {
+      actions.push({ type: "card", data: protectionCard });
     }
 
-    // Usar cartas de equipamento
     const equipmentCard = availableCards.find(
-      (card) => card.type === "equipment"
+      (card) => card.slot !== "protection"
     );
     if (equipmentCard) {
       actions.push({ type: "card", data: equipmentCard });
     }
 
-    // Usar cartas de dano
-    const damageCard = availableCards.find((card) => card.type === "damage");
-    if (damageCard) {
-      actions.push({ type: "card", data: damageCard });
+    // Elemental healing technique when badly hurt.
+    const healSkill = availableSkills.find((skill) => skill.healPercent);
+    if (healthPercentage < 40 && healSkill) {
+      actions.push({ type: "skill", data: healSkill });
+      return actions;
     }
 
-    // Escolher a skill com maior dano disponível
     if (availableSkills.length > 0) {
       const bestSkill = availableSkills.reduce((best, skill) =>
         skill.damage > best.damage ? skill : best

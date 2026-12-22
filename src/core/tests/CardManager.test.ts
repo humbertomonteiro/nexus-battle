@@ -32,6 +32,8 @@ const mockSkill: Skill = {
     target: "enemy",
   },
   turnCooldown: 0,
+  grade: 1,
+  category: "projection",
 };
 
 const mockEvolutionRequirements: EvolutionRequirement[] = [
@@ -60,30 +62,27 @@ const mockEvolutionRequirements: EvolutionRequirement[] = [
 
 const defaultNexianProps: NexianProps = {
   name: "Draco",
-  race: "dragon",
+  people: "drakony",
   element: "fire",
   stats: mockStats,
   evolutionRequirements: mockEvolutionRequirements,
-  skills: [mockSkill, mockSkill, mockSkill, mockSkill],
-  uniqueSkill: mockSkill,
+  skills: [mockSkill, mockSkill, mockSkill, mockSkill, mockSkill],
   level: 1,
   exp: 0,
   stage: 1,
   synergy: 0,
   activeEffects: [],
-  energyUniqueSkill: 0,
-  energyUniqueSkillMax: 6,
 };
 
 const mockCards: NexianCard[] = [
   {
     name: "Fireball",
-    type: "damage",
-    value: 20,
+    type: "equipment",
+    slot: "rightHand",
+    target: "partner",
     manaCost: 10,
-    chance: 80,
-    statsChanges: [],
-    turnCooldown: 1,
+    statsChanges: [{ stat: "atk", type: "percentage", value: 20 }],
+    durationTurns: 1,
     description: "",
     rarity: "common",
   },

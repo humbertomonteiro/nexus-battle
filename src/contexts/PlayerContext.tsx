@@ -1,6 +1,7 @@
 import { createContext, useContext, useState, useEffect } from "react";
 import { Player, type PlayerProps } from "../core/entities/Player";
 import { Nexian } from "../core/entities/Nexian";
+import { migrateSavedPlayer } from "../core/services/SaveMigration";
 
 type PlayerContextType = {
   player: Player | null;
@@ -24,19 +25,10 @@ export const PlayerProvider = ({ children }: PlayerProviderProps) => {
       try {
         const parsedPlayer = JSON.parse(storedPlayer);
 
-        // **CORREÇÃO: Usar os dados diretamente, sem tentar extrair .props**
+        const migrated = migrateSavedPlayer(parsedPlayer);
         const validatedPlayer: PlayerProps = {
-          ...parsedPlayer,
-          // Garantir que nexianSquad seja um array de Nexian
-          nexianSquad: parsedPlayer.nexianSquad.map((nexianData: any) => {
-            // Se já for uma instância de Nexian (com props), criar nova instância limpa
-            if (nexianData.props) {
-              return new Nexian(nexianData.props);
-            }
-            // Se for dados simples, usar diretamente
-            return new Nexian(nexianData);
-          }),
-          nexiansAcquired: parsedPlayer.nexiansAcquired || [],
+          ...(migrated as unknown as PlayerProps),
+          nexianSquad: migrated.nexianSquad.map((n) => new Nexian(n)),
         };
 
         const newPlayer = new Player(validatedPlayer);
@@ -57,16 +49,10 @@ export const PlayerProvider = ({ children }: PlayerProviderProps) => {
     try {
       const parsedPlayer = JSON.parse(playerLocalStorage);
 
-      // **CORREÇÃO: Mesma lógica do useEffect**
+      const migrated = migrateSavedPlayer(parsedPlayer);
       const validatedPlayer: PlayerProps = {
-        ...parsedPlayer,
-        nexianSquad: parsedPlayer.nexianSquad.map((nexianData: any) => {
-          if (nexianData.props) {
-            return new Nexian(nexianData.props);
-          }
-          return new Nexian(nexianData);
-        }),
-        nexiansAcquired: parsedPlayer.nexiansAcquired || [],
+        ...(migrated as unknown as PlayerProps),
+        nexianSquad: migrated.nexianSquad.map((n) => new Nexian(n)),
       };
 
       return new Player(validatedPlayer);

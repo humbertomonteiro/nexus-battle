@@ -1,27 +1,38 @@
-export type TypeEffect = "damage" | "heal" | "equipment" | "buff" | "debuff";
+export type TypeEffect = "equipment";
 
 export type Target = "self" | "team" | "enemy" | "teamEnemy" | "all";
 
+/** The 9 elements from the story guides, plus physical (body strike). */
 export type Element =
   | "fire"
   | "water"
-  | "air"
   | "earth"
+  | "wind"
   | "ice"
-  | "metal"
-  | "electric"
+  | "lightning"
   | "forest"
   | "light"
-  | "shadow"
-  | "any";
+  | "darkness"
+  | "physical";
 
-export type NexianElement = Exclude<Element, "any">;
+export type NexianElement = Exclude<Element, "physical">;
+
+/** The 6 peoples from the story guides (singular names on the front). */
+export type People =
+  | "drakony"
+  | "nharuk"
+  | "kheprid"
+  | "thalassai"
+  | "ferani"
+  | "etheren";
 
 export type ItemBag = { name: string; quantity: number };
 
 export interface PassiveResult {
   message: string;
   effectApplied: boolean;
+  /** Nharuk drain: Battle moves mana/synergy between the pairs. */
+  drainMana?: boolean;
 }
 
 export interface Stats {

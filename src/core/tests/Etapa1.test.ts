@@ -10,7 +10,7 @@ import { CardManager } from "../services/CardManager";
 import { Nexian } from "../entities/Nexian";
 import { Player } from "../entities/Player";
 import { Nexians } from "../../data/NexiansData";
-import { nexianCardsEquipment } from "../../data/NexeainCards";
+import { cardByName } from "../../data/NexianCards";
 
 /** RNG determinístico para testes. */
 function seededRng(seed: number): () => number {
@@ -82,7 +82,7 @@ describe("Etapa 1 — oponente que escala", () => {
 describe("Etapa 1 — duração de equipamento e HP de efeito", () => {
   function makePlayerAndNexian() {
     const nexian = new Nexian(JSON.parse(JSON.stringify(Nexians[0])));
-    const card = nexianCardsEquipment[1]; // Manoplas de ataque, 5 turnos
+    const card = cardByName("Manoplas de Ataque")!; // 5 turnos
     const player = new Player({
       id: "p1",
       name: "Teste",
@@ -102,7 +102,7 @@ describe("Etapa 1 — duração de equipamento e HP de efeito", () => {
     const result = manager.useCard(card, nexian);
     expect(result.success).toBe(true);
     const effect = nexian.activeEffects.find((e) => e.name.includes(card.name));
-    expect(effect?.remainingTurns).toBe(card.turnCooldown);
+    expect(effect?.remainingTurns).toBe(card.durationTurns);
   });
 
   test("HP de efeito aplica uma vez só (sem repetir a cada turno)", () => {
