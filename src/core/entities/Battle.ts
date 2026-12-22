@@ -151,7 +151,7 @@ export class Battle {
     this.round = 1;
     this.hasUsedSkillOrPassed = { player1: false, player2: false };
 
-    let currenTurn =
+    const currenTurn =
       this.currentTurn === "player1"
         ? this.player1.activeNexian
         : this.player2.activeNexian;
@@ -305,7 +305,6 @@ export class Battle {
   }
 
   getAvailableCards(player: "player1" | "player2"): NexianCard[] {
-    const currentPlayer = player === "player1" ? this.player1 : this.player2;
     const cardManager = this.getCardManager(player);
     return cardManager.getAvailableCards();
     // .filter((card) => card.manaCost <= currentPlayer.mana);

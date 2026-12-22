@@ -1,5 +1,5 @@
 // hooks/useBattle.tsx
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { Battle, type BattleState } from "../core/entities/Battle";
 import type { Skill } from "../core/types/NexianTypes";
 import type { NexianCard } from "../core/types/CardsTypes";
@@ -22,14 +22,23 @@ export const useBattle = (p1Props: PlayerProps, p2Props: PlayerProps) => {
   const [battleLogs, setBattleLogs] = useState<BattleLog[]>([]);
   const [showFullHistory, setShowFullHistory] = useState(false);
 
+  // Props mais recentes em refs: a identidade de p1Props/p2Props muda a cada
+  // render do pai (ex.: recompensa de vitória troca o player no contexto) e
+  // isso NÃO pode reiniciar a batalha. startBattle é estável; revanche
+  // remonta o componente via key.
+  const p1Ref = useRef(p1Props);
+  const p2Ref = useRef(p2Props);
+  p1Ref.current = p1Props;
+  p2Ref.current = p2Props;
+
   // --- Inicializa a batalha ---
   const startBattle = useCallback(() => {
-    const newBattle = new Battle(p1Props, p2Props);
+    const newBattle = new Battle(p1Ref.current, p2Ref.current);
     setBattle(newBattle);
     setBattleState(newBattle.getBattleState());
     setIsBattleActive(true);
     setBattleLogs([]); // Limpa logs ao iniciar nova batalha
-  }, [p1Props, p2Props]);
+  }, []);
 
   // --- Adiciona log ao histórico ---
   const addBattleLog = useCallback(

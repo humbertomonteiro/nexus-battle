@@ -19,7 +19,7 @@ export class BattleActor {
   ) {}
 
   attack(attacker: Nexian, target: Nexian, skill: Skill): BattleResult {
-    let result: BattleResult = {
+    const result: BattleResult = {
       finalDamage: 0,
       energy: 0,
       messages: [],
@@ -167,7 +167,7 @@ export class BattleActor {
       result.messages.push(...effectApplied.messages);
     }
 
-    let newEnergy = attacker.energyUniqueSkill! + 1 + extraEnergy;
+    const newEnergy = attacker.energyUniqueSkill! + 1 + extraEnergy;
     attacker.updateEnergyUniqueSkill(newEnergy, result.messages);
 
     let synergyGain = 2;
