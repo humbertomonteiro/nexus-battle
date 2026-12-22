@@ -1,6 +1,6 @@
 import type { StatsChanges } from "./EffectTypes";
 import type { StatType } from "./Types";
-import type { Element, TypeEffect, Target } from "./Types";
+import type { Element, TypeEffect } from "./Types";
 
 export type CardRarity = "common" | "rare" | "legendary";
 

@@ -12,7 +12,6 @@
   },
   "dependencies": {
     "framer-motion": "^12.23.22",
-    "phaser": "^3.90.0",
     "react": "^19.1.1",
     "react-dom": "^19.1.1",
     "react-router-dom": "^7.9.3"

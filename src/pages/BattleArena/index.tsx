@@ -4,7 +4,7 @@ import styles from "./BattleArena.module.css";
 import { useBattle } from "../../hooks/useBattle";
 import type { Skill } from "../../core/types/NexianTypes";
 import type { NexianCard } from "../../core/types/CardsTypes";
-import type { PlayerProps } from "../../core/entities/Player";
+import type { Player, PlayerProps } from "../../core/entities/Player";
 import { usePlayer } from "../../contexts/PlayerContext";
 import Card from "../../components/Card";
 import type { ActiveEffect } from "../../core/types/EffectTypes";
@@ -26,12 +26,6 @@ const ELEMENT_META: Record<
   forest: { emoji: "🌿", color: "#1e8449", label: "Grama" },
   metal: { emoji: "⚙️", color: "#566573", label: "Metal" },
   ice: { emoji: "❄️", color: "#1a5276", label: "Gelo" },
-};
-
-const RARITY_LABEL: Record<string, string> = {
-  common: "COMUM",
-  rare: "RARA",
-  legendary: "ÉPICA",
 };
 
 function getEffectIcon(name: string): string {
@@ -69,13 +63,19 @@ interface BattleArenaProps {
   onChooseOpponent?: () => void;
 }
 
-export default function BattleArena({
+export default function BattleArena(props: BattleArenaProps) {
+  const { player } = usePlayer();
+  if (!player) return <div>Jogador não encontrado</div>;
+  return <BattleArenaInner {...props} player={player} />;
+}
+
+function BattleArenaInner({
   opponent,
   onRematch,
   onChooseOpponent,
-}: BattleArenaProps) {
-  const { player, createPlayer } = usePlayer();
-  if (!player) return <div>Jogador não encontrado</div>;
+  player,
+}: BattleArenaProps & { player: Player }) {
+  const { createPlayer } = usePlayer();
 
   const playerDTO = useMemo(() => player, [player]);
 

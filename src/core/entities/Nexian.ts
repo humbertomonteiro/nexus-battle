@@ -80,7 +80,7 @@ export class Nexian {
 
   getEffectiveStat(stat: StatType): number {
     // Obtém o valor base do stat (respeita temporaryStats da Nex Evolution)
-    let base = this.stats[stat] || 0;
+    const base = this.stats[stat] || 0;
 
     // Calcula o total de modificadores percentuais e fixos
     let percentageTotal = 0;
