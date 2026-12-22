@@ -775,6 +775,59 @@ function BattleArenaInner({
           </div>
         </div>
 
+        {/* ── Fila do round: ordem por velocidade, ×2 = ação extra ── */}
+        <div className={styles.turnQueue} aria-label="Ordem do round">
+          <span className={styles.turnQueueLabel}>Ordem:</span>
+          {battleState.turnQueue.map((entry, index) => {
+            const nexian =
+              entry.side === "player1" ? p1.activeNexian : p2.activeNexian;
+            return (
+              <span key={index} className={styles.turnQueueItemWrap}>
+                {index > 0 && <span className={styles.turnQueueArrow}>→</span>}
+                <span
+                  className={`${styles.turnQueueItem} ${
+                    entry.current ? styles.turnQueueCurrent : ""
+                  } ${entry.acted ? styles.turnQueueActed : ""} ${
+                    entry.extra ? styles.turnQueueExtra : ""
+                  }`}
+                  title={
+                    entry.extra
+                      ? "Ação extra: velocidade dobrada, sinergia pela metade"
+                      : `vel ${nexian.getEffectiveStat("vel")}`
+                  }
+                >
+                  {nexian.name}
+                  {entry.extra ? " ×2" : ""}
+                </span>
+              </span>
+            );
+          })}
+          <span
+            className={styles.enemyIntent}
+            title={
+              battleState.enemyIntentExact
+                ? "Instinto Ferani: intenção exata do inimigo"
+                : "Alvo provável do inimigo neste round"
+            }
+          >
+            🎯 {battleState.enemyIntentExact ? "Intenção" : "Provável"}:{" "}
+            {battleState.enemyIntent === "human"
+              ? "seu humano"
+              : battleState.enemyIntent === "heal"
+                ? "curar a dupla"
+                : "seu nexian"}
+          </span>
+        </div>
+        {battleState.isExtraActionTurn && !battleOver && (
+          <div className={styles.extraActionBanner}>
+            ⚡ Ação extra de{" "}
+            {battleState.currentTurn === "player1"
+              ? p1.activeNexian.name
+              : p2.activeNexian.name}{" "}
+            (velocidade dobrada — sinergia gerada pela metade)
+          </div>
+        )}
+
         {/* ── Battle Area (images + VS) ── */}
         <div className={styles.battleArea}>
           <div
@@ -864,7 +917,7 @@ function BattleArenaInner({
               const active = battleState.evolutionActive.player1;
               return (
                 <StatBar
-                  label={`Sinergia${active ? " ⚡ evoluído" : evolved ? " (evolução usada)" : synFull ? " ✨" : ""}`}
+                  label={`Sinergia (+${Math.floor(synVal / 10)}% atk/def)${active ? " ⚡ evoluído" : evolved ? " (evolução usada)" : synFull ? " ✨" : ""}`}
                   value={synVal}
                   max={100}
                   icon="💜"
@@ -975,7 +1028,7 @@ function BattleArenaInner({
               const active = battleState.evolutionActive.player2;
               return (
                 <StatBar
-                  label={`Sinergia${active ? " ⚡ evoluído" : evolved ? " (evolução usada)" : synFull ? " ✨" : ""}`}
+                  label={`Sinergia (+${Math.floor(synVal / 10)}% atk/def)${active ? " ⚡ evoluído" : evolved ? " (evolução usada)" : synFull ? " ✨" : ""}`}
                   value={synVal}
                   max={100}
                   icon="💜"

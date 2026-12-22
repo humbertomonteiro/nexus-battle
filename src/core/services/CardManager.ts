@@ -28,6 +28,20 @@ export function occupiedSlots(effect: ActiveEffect): EquipmentSlot[] {
  */
 export class CardManager {
   private usedCardIndices: Set<number> = new Set();
+  /** Battle synergy source for synergy-scaled barriers (Sincronia Vital). */
+  private synergyProvider: () => number = () => 50;
+
+  setSynergyProvider(provider: () => number): void {
+    this.synergyProvider = provider;
+  }
+
+  /** Barrier pool a card materializes with right now. */
+  barrierPoolFor(card: NexianCard): number | undefined {
+    if (card.barrierFromSynergy) {
+      return 15 + Math.floor(this.synergyProvider() * 0.3);
+    }
+    return card.barrierPool;
+  }
 
   constructor(
     private readonly player: Player,
@@ -140,7 +154,7 @@ export class CardManager {
     card: NexianCard,
     wearer: EffectBearer
   ): { discardedNames: string[] } | null {
-    if (card.statsChanges.length === 0 && !card.barrierPool) return null;
+    if (card.statsChanges.length === 0 && !this.barrierPoolFor(card)) return null;
 
     const { slot, discarded } = this.resolvePlacement(card, wearer);
     // Re-materializing the same card replaces its own previous item.
@@ -165,7 +179,7 @@ export class CardManager {
       slot,
       cardName: card.name,
       twoHanded: card.twoHanded ?? false,
-      barrier: card.barrierPool,
+      barrier: this.barrierPoolFor(card),
     };
 
     const result = this.effectManager.applyEffect(effectData, wearer);

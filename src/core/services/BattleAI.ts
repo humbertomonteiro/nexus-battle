@@ -45,7 +45,12 @@ export class BattleAI {
     const opponentId = playerId === "player1" ? "player2" : "player1";
     const ownNexianDown = activeNexian.stats.hp <= 0;
 
-    if (!state.materializedThisRound[playerId]) {
+    // Extra action (doubled speed, second pass): technique only, the
+    // human already gave support this round. Never waste it passing
+    // while a technique is available.
+    const isExtraTurn =
+      state.isExtraActionTurn && state.currentTurn === playerId;
+    if (!state.materializedThisRound[playerId] && !isExtraTurn) {
       // Guard open against our human: speed gear on the defender, or
       // barrier on the human (imminent-death use is now).
       const guardOpen =
@@ -91,9 +96,13 @@ export class BattleAI {
       return actions;
     }
 
-    // Elemental healing technique when badly hurt.
+    // Elemental healing technique when the pair is badly hurt (the
+    // technique itself treats the most wounded, human included).
     const healSkill = availableSkills.find((skill) => skill.healPercent);
-    if (healthPercentage < 40 && healSkill) {
+    const humanPercentage =
+      (state.humans[playerId].stats.hp / state.humans[playerId].stats.hpMax) *
+      100;
+    if ((healthPercentage < 40 || humanPercentage < 40) && healSkill) {
       actions.push({ type: "skill", data: healSkill });
       return actions;
     }
