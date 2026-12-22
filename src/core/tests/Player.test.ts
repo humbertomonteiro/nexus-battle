@@ -99,7 +99,7 @@ const mockNexianProps: NexianProps = {
   synergy: 0,
   activeEffects: [],
   energyUniqueSkill: 0,
-  energyUniqueSkillMax: 6,
+  energyUniqueSkillMax: 4,
 };
 
 const mockNexian = new Nexian(mockNexianProps);
@@ -614,6 +614,7 @@ describe("Player", () => {
           expect.objectContaining({ name: "Draco2" }),
         ],
         cardsAcquired: [mockCard],
+        battleWins: 0,
       });
       expect(dto.nexianSquad[0]).toBeInstanceOf(Object); // NexianProps, não Nexian
     });

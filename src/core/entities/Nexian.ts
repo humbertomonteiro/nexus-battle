@@ -12,7 +12,9 @@ export class Nexian {
       synergy: this.props.synergy || 0,
       activeEffects: this.props.activeEffects || [],
       energyUniqueSkill: this.props.energyUniqueSkill || 0,
-      energyUniqueSkillMax: this.props.energyUniqueSkillMax || 6,
+      // Etapa 1 (provisório): unique com 4 de energia p/ acontecer na
+      // batalha; a unique sai na Etapa 2 (design v3).
+      energyUniqueSkillMax: Math.min(4, this.props.energyUniqueSkillMax || 4),
       stats: {
         ...this.props.stats,
         hpMax: this.props.stats.hpMax || this.props.stats.hp,

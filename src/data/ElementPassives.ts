@@ -343,6 +343,7 @@ export const elementPassives: Record<string, ElementPassive> = {
         const result = effectManager.applyEffect(
           {
             name: "burn",
+            hpPerTurn: true,
             statsChanges: [{ stat: "hp", value: -6, type: "percentage" }],
             duration: 3,
             description: "20% de chance de aplicar queimar por 3 turnos",

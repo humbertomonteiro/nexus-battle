@@ -1113,7 +1113,7 @@
   border-radius: 8px;
   padding: 2.5rem 3rem;
   text-align: center;
-  max-width: 420px;
+  max-width: 560px;
   width: 90%;
   box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7), 0 0 30px rgba(200, 169, 81, 0.15);
   font-family: "Cinzel", serif;
@@ -1412,3 +1412,21 @@
   padding: 0.5rem 1.25rem;
   margin-top: 0.5rem;
 }
+
+.cardRewardSection { margin-top: 1rem; }
+.cardRewardChoices {
+  display: flex; gap: 0.9rem; justify-content: center; flex-wrap: wrap;
+  padding: 0.6rem 0 0.2rem;
+}
+.cardRewardOption { display: flex; flex-direction: column; align-items: center; gap: 0.35rem; }
+.corruptedBadge {
+  font-size: 0.62rem; letter-spacing: 1px; color: #e879f9;
+  border: 1px solid rgba(232,121,249,0.5); border-radius: 999px; padding: 0.1rem 0.5rem;
+}
+.skipRewardButton {
+  margin-top: 0.5rem; background: none; border: none; cursor: pointer;
+  color: rgba(240,230,214,0.55); font-family: "Cinzel", serif; font-size: 0.72rem;
+  text-decoration: underline;
+}
+.chosenCardText { margin-top: 0.8rem; font-size: 0.8rem; color: #a3e635; }
+.rematchButton:disabled, .chooseButton:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }

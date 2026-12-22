@@ -43,7 +43,7 @@ export default function CreatePlayer({
       stage: selectedNexian.stage || 1,
       synergy: selectedNexian.synergy || 0,
       energyUniqueSkill: selectedNexian.energyUniqueSkill || 0,
-      energyUniqueSkillMax: selectedNexian.energyUniqueSkillMax || 6,
+      energyUniqueSkillMax: selectedNexian.energyUniqueSkillMax || 4,
     };
 
     const starterCards = [
@@ -63,6 +63,7 @@ export default function CreatePlayer({
       bag: [],
       cardsAcquired: starterCards,
       deckBattle: starterCards,
+      battleWins: 0,
     };
 
     onCreatePlayer(player);

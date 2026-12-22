@@ -117,7 +117,7 @@ const defaultNexianProps: NexianProps = {
   synergy: 0,
   activeEffects: [],
   energyUniqueSkill: 0,
-  energyUniqueSkillMax: 6,
+  energyUniqueSkillMax: 4,
 };
 
 // Função auxiliar para criar um Nexian com configuração específica
@@ -145,7 +145,7 @@ describe("Nexian", () => {
       expect(nexian.uniqueSkill).toEqual(mockUniqueSkill);
       expect(nexian.synergy).toBe(0);
       expect(nexian.energyUniqueSkill).toBe(0);
-      expect(nexian.energyUniqueSkillMax).toBe(6);
+      expect(nexian.energyUniqueSkillMax).toBe(4); // Etapa 1: unique mais alcançável
       expect(nexian.activeEffects).toEqual([]);
     });
 
@@ -427,13 +427,13 @@ describe("Nexian", () => {
       const messages: string[] = [];
       nexian.updateEnergyUniqueSkill(3, messages);
       expect(nexian.energyUniqueSkill).toBe(3);
-      expect(messages).toContain("Draco energia atualizada para 3/6");
+      expect(messages).toContain("Draco energia atualizada para 3/4");
     });
 
     test("should cap energy at energyUniqueSkillMax", () => {
       const nexian = new Nexian(defaultNexianProps);
       nexian.updateEnergyUniqueSkill(10);
-      expect(nexian.energyUniqueSkill).toBe(6);
+      expect(nexian.energyUniqueSkill).toBe(4);
     });
 
     test("should reset energy to 0", () => {

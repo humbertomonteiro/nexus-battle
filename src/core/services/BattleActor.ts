@@ -170,7 +170,8 @@ export class BattleActor {
     const newEnergy = attacker.energyUniqueSkill! + 1 + extraEnergy;
     attacker.updateEnergyUniqueSkill(newEnergy, result.messages);
 
-    let synergyGain = 2;
+    // Etapa 1: acerto gera sinergia de verdade p/ evolução acontecer.
+    let synergyGain = 6;
     if (checkedCritical.multiplier > 1) synergyGain += 5;
     if (elementMatchup.multiplier > 1) synergyGain += 4;
     if (result.effectApplied) synergyGain += 2;
