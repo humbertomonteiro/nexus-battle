@@ -1,0 +1,153 @@
+.panel {
+  display: flex;
+  gap: 0.75rem;
+  height: 100%;
+  overflow: visible;
+}
+
+.sectionTitle {
+  font-family: 'Cinzel Decorative', serif;
+  font-size: 0.62rem;
+  color: #c8a951;
+  letter-spacing: 1.5px;
+  margin-bottom: 0.5rem;
+  flex-shrink: 0;
+  text-shadow: 0 0 8px rgba(200, 169, 81, 0.25);
+}
+
+/* ─── Collection ─────────────────────────────────────── */
+.collectionWrapper {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/*
+  scrollArea tem overflow-y: auto.
+  O padding-top garante que o zoom do card (scale ~1.85, sobe ~80px)
+  não seja cortado pelo limite superior do container.
+*/
+.scrollArea {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: visible;
+  padding-top: 96px;
+  margin-top: -96px; /* puxa o título de volta para cima */
+}
+
+/*
+  grid usa overflow: visible para que z-index dos cards
+  funcione no hover. O scroll acontece no .scrollArea.
+*/
+.grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.1rem 0.8rem;
+  overflow: visible;
+  padding: 0 0.3rem 1.5rem;
+  align-content: flex-start;
+}
+
+.emptyMsg {
+  font-size: 0.75rem;
+  color: rgba(220, 200, 160, 0.3);
+  padding: 1rem 0;
+}
+
+/* ─── Deck Builder ───────────────────────────────────── */
+.deckSection {
+  width: 175px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  overflow: hidden;
+}
+
+.deckList {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding-right: 2px;
+}
+
+.deckEmpty {
+  font-size: 0.65rem;
+  color: rgba(220, 200, 160, 0.3);
+  text-align: center;
+  margin-top: 1rem;
+  line-height: 1.5;
+}
+
+.deckItem {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.3rem 0.4rem;
+  background: rgba(200, 169, 81, 0.05);
+  border: 1px solid rgba(200, 169, 81, 0.15);
+  border-radius: 4px;
+}
+
+.deckItemIcon {
+  font-size: 0.85rem;
+  flex-shrink: 0;
+}
+
+.deckItemName {
+  font-size: 0.58rem;
+  font-family: 'Cinzel', serif;
+  color: #dcc88a;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.deckItemRemove {
+  background: none;
+  border: none;
+  color: rgba(168, 50, 48, 0.65);
+  font-size: 0.7rem;
+  cursor: pointer;
+  padding: 0 2px;
+  flex-shrink: 0;
+  transition: color 0.15s;
+}
+
+.deckItemRemove:hover {
+  color: #a83230;
+}
+
+.saveButton {
+  width: 100%;
+  padding: 0.5rem;
+  background: linear-gradient(135deg, #1a1200, #2d1f00);
+  border: 1px solid rgba(200, 169, 81, 0.5);
+  border-radius: 4px;
+  color: #c8a951;
+  font-family: 'Cinzel', serif;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.2s, box-shadow 0.2s;
+}
+
+.saveButton:hover:not(:disabled) {
+  background: linear-gradient(135deg, #2d1f00, #453000);
+  box-shadow: 0 0 10px rgba(200, 169, 81, 0.15);
+}
+
+.saveButtonSaved {
+  background: linear-gradient(135deg, #001a00, #002800);
+  border-color: #1e8449;
+  color: #2ecc71;
+  cursor: default;
+}

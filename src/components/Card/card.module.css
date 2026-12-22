@@ -1,0 +1,252 @@
+/* Card component — Medieval Dark */
+
+.container {
+  width: 122px;
+  min-height: 188px;
+  max-height: 188px;
+  border-radius: 8px;
+  padding: 0;
+  position: relative;
+  overflow: visible;           /* permite o mana badge "vazar" para fora */
+  font-family: "Cinzel", "Georgia", serif;
+  color: #f0e6d6;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.8);
+  border: 2px solid;
+  transition: box-shadow 0.3s ease, filter 0.3s ease;
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+  user-select: none;
+}
+
+/* clip only the inner art — o container em si fica overflow: visible */
+.container::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 6px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.container:hover {
+  transform: translateY(-80px) scale(1.55);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.95);
+  z-index: 1000;
+}
+
+/* No hover: torna o .info scrollável e exibe o texto completo */
+.container:hover .info {
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+.container:hover .name {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+}
+.container:hover .description {
+  -webkit-line-clamp: unset;
+  display: block;
+  overflow: visible;
+}
+
+/* ─── Variante collection (Dashboard) ─────── */
+/* Zoom in-place sem translateY, para não colidir com área de scroll */
+.collection.container:hover {
+  transform: scale(1.85);
+  transform-origin: center center;
+}
+
+/* ─── Raridade ──────────────────────────────────── */
+.common  { border-color: #4a3e2a; }
+.rare    { border-color: #1e4228; }
+.legendary { border-color: #9a6408; }
+
+.common .img,
+.common .info,
+.common .cardTopRarity,
+.common .cardFooter {
+  background: linear-gradient(180deg, #0e0904 0%, #080602 100%);
+}
+
+.rare .img,
+.rare .info,
+.rare .cardTopRarity,
+.rare .cardFooter {
+  background: linear-gradient(180deg, #060f06 0%, #030803 100%);
+}
+
+.legendary .img,
+.legendary .info,
+.legendary .cardTopRarity,
+.legendary .cardFooter {
+  background: linear-gradient(180deg, #100800 0%, #0a0500 100%);
+}
+
+/* ─── Mana badge — absolute, sai do card pelo topo-esquerdo ─── */
+.manaCost {
+  position: absolute;
+  top: -10px;
+  left: -8px;
+  z-index: 10;
+  background: radial-gradient(circle at 30% 30%, #1a0856, #4c1d95);
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Cinzel', serif;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #fff;
+  border: 2px solid rgba(167, 139, 250, 0.8);
+  box-shadow: 0 2px 10px rgba(76, 29, 149, 0.8), inset 0 1px 0 rgba(255,255,255,0.15);
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+/* ─── Rarity row — topo direito ─────────────────── */
+.cardTopRarity {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  padding: 4px 6px 3px 6px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  flex-shrink: 0;
+  border-radius: 6px 6px 0 0;
+  overflow: hidden;
+}
+
+.rarityLabel {
+  font-family: 'Cinzel', serif;
+  font-size: 0.42rem;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+}
+
+.rarity_common   { color: #8a7860; }
+.rarity_rare     { color: #3a8a50; }
+.rarity_legendary { color: #a87208; }
+
+/* ─── Art area ──────────────────────────────────── */
+.img {
+  height: 90px;
+  position: relative;
+  overflow: hidden;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cardArtIcon {
+  font-size: 2.8rem;
+  filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.95));
+  z-index: 2;
+  line-height: 1;
+  position: relative;
+}
+
+/* ─── Info: nome + descrição ────────────────────── */
+.info {
+  padding: 0.22rem 0.28rem 0.1rem;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.name {
+  font-family: 'Cinzel', serif;
+  font-size: 0.52rem;
+  font-weight: 700;
+  color: #ddd0a0;
+  text-align: center;
+  margin-bottom: 0.15rem;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.description {
+  font-family: "Segoe UI", Arial, sans-serif;
+  font-size: 0.48rem;
+  line-height: 1.5;
+  color: #b8b0a0;
+  flex: 1;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+}
+
+/* ─── Rodapé: elemento ──────────────────────────── */
+.cardFooter {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.18rem 0.3rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  flex-shrink: 0;
+  border-radius: 0 0 6px 6px;
+  overflow: hidden;
+}
+
+.elementIcon {
+  font-size: 0.72rem;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.7));
+}
+
+/* ─── In-deck highlight ─────────────────────────── */
+.inDeck {
+  border-color: #c8a951 !important;
+  box-shadow: 0 0 10px rgba(200, 169, 81, 0.35), 0 6px 20px rgba(0,0,0,0.8);
+}
+
+.inDeckOverlay {
+  position: absolute;
+  inset: 0;
+  border-radius: 6px;
+  pointer-events: none;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+  padding: 20px 4px 4px 4px;
+  background: rgba(200, 169, 81, 0.06);
+  z-index: 5;
+}
+
+.inDeckBadge {
+  background: rgba(200, 169, 81, 0.9);
+  color: #0a0800;
+  font-family: 'Cinzel', serif;
+  font-size: 0.4rem;
+  font-weight: 900;
+  padding: 1px 4px;
+  border-radius: 3px;
+  letter-spacing: 0.5px;
+}
+
+/* ─── Disabled ──────────────────────────────────── */
+.disabled {
+  opacity: 0.4;
+  filter: grayscale(0.6);
+  pointer-events: none;
+}
+
+/* ─── Responsive ────────────────────────────────── */
+@media (max-width: 768px) {
+  .container {
+    width: 240px;
+    min-height: 360px;
+    max-height: none;
+  }
+  .img { height: 160px; }
+  .cardArtIcon { font-size: 4rem; }
+  .name { font-size: 0.9rem; }
+  .description { font-size: 0.7rem; }
+}

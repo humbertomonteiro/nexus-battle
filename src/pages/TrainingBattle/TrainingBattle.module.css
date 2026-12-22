@@ -1,0 +1,603 @@
+/* TrainingBattle.module.css */
+
+.container {
+  min-height: 100vh;
+  height: 100vh;
+  padding: 20px;
+  background: linear-gradient(180deg, #050207 0%, #070309 50%, #060208 100%);
+  position: relative;
+  overflow: hidden;
+  font-family: 'Cinzel', serif;
+  display: flex;
+  flex-direction: column;
+}
+
+.backgroundEffects {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* Substitui battleArena + energyField por gradiente estático escuro */
+.battleArena {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 90% 35% at 50% 0%, rgba(140, 25, 25, 0.22) 0%, transparent 100%),
+    radial-gradient(ellipse 60% 50% at 50% 100%, rgba(6, 3, 20, 0.45) 0%, transparent 100%),
+    radial-gradient(ellipse 100% 100% at 50% 50%, transparent 40%, rgba(0,0,0,0.35) 100%);
+}
+
+.energyField {
+  display: none;
+}
+
+/* ─── Header ─────────────────────────────────────────── */
+.header {
+  text-align: center;
+  margin-bottom: 20px;
+  flex-shrink: 0;
+}
+
+.title {
+  font-family: 'Cinzel Decorative', serif;
+  font-size: 1.9rem;
+  font-weight: 700;
+  background: linear-gradient(135deg, #c8a951 0%, #a83230 60%, #e8c878 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  margin-bottom: 6px;
+}
+
+.subtitle {
+  color: rgba(220, 200, 160, 0.5);
+  font-family: 'IM Fell English', serif;
+  font-style: italic;
+  font-size: 0.95rem;
+}
+
+/* ─── Layout ─────────────────────────────────────────── */
+.battleLayout {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 20px;
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+  align-items: stretch;
+}
+
+.playerColumn,
+.opponentColumn {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* ─── Painéis ────────────────────────────────────────── */
+.playerCard,
+.opponentCard {
+  background: rgba(5, 2, 9, 0.88);
+  border-radius: 8px;
+  padding: 20px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  position: relative;
+  backdrop-filter: blur(4px);
+}
+
+.playerCard {
+  border: 1px solid rgba(200, 169, 81, 0.15);
+}
+
+.playerCard::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #c8a951, transparent);
+}
+
+.opponentCard {
+  border: 1px solid rgba(168, 50, 48, 0.2);
+}
+
+.opponentCard::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #a83230, transparent);
+}
+
+.columnTitle {
+  font-family: 'Cinzel Decorative', serif;
+  color: #c8a951;
+  font-size: 1rem;
+  font-weight: 700;
+  text-align: center;
+  margin-bottom: 18px;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  flex-shrink: 0;
+}
+
+/* ─── Navegação do Oponente ──────────────────────────── */
+.opponentNavigation {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+  padding: 0 6px;
+  flex-shrink: 0;
+}
+
+.navButton {
+  width: 38px;
+  height: 38px;
+  border-radius: 4px;
+  background: none;
+  border: 1px solid rgba(200, 169, 81, 0.15);
+  color: rgba(200, 169, 81, 0.5);
+  font-size: 1.4rem;
+  font-weight: bold;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.2s, color 0.2s, background 0.2s;
+}
+
+.navButton:hover {
+  background: rgba(200, 169, 81, 0.07);
+  border-color: rgba(200, 169, 81, 0.4);
+  color: #c8a951;
+  box-shadow: 0 0 8px rgba(200, 169, 81, 0.08);
+}
+
+.opponentCounter {
+  background: rgba(200, 169, 81, 0.04);
+  padding: 6px 14px;
+  border-radius: 4px;
+  border: 1px solid rgba(200, 169, 81, 0.12);
+}
+
+.counterText {
+  color: rgba(220, 200, 160, 0.55);
+  font-size: 0.82rem;
+  font-weight: 600;
+  font-family: 'Cinzel', serif;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+/* ─── Scroll Content ─────────────────────────────────── */
+.scrollContent {
+  flex: 1;
+  overflow-y: auto;
+  min-height: 0;
+  padding-right: 5px;
+}
+
+.scrollContent::-webkit-scrollbar { width: 4px; }
+.scrollContent::-webkit-scrollbar-track { background: rgba(200, 169, 81, 0.06); border-radius: 2px; }
+.scrollContent::-webkit-scrollbar-thumb { background: linear-gradient(135deg, #c8a951, #8a6a20); border-radius: 2px; }
+
+/* ─── Display do Nexian ──────────────────────────────── */
+.nexianDisplay {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  padding-bottom: 10px;
+}
+
+.nexianFrame {
+  position: relative;
+  padding: 8px;
+  border-radius: 6px;
+  background: rgba(200, 169, 81, 0.03);
+  border: 1px solid rgba(200, 169, 81, 0.15);
+  box-shadow: 0 0 0 1px rgba(0,0,0,0.8), 0 8px 28px rgba(0,0,0,0.85);
+  flex-shrink: 0;
+}
+
+.nexianImageContainer {
+  position: relative;
+  width: 180px;
+  height: 180px;
+  border-radius: 5px;
+  overflow: hidden;
+  border: 1px solid rgba(200, 169, 81, 0.2);
+}
+
+.nexianImage {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  filter: brightness(0.88) contrast(1.05);
+}
+
+/* Substitui playerGlow/opponentGlow por vignette estático */
+.playerGlow {
+  position: absolute;
+  inset: 0;
+  border-radius: 5px;
+  background:
+    radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,0.5) 100%),
+    linear-gradient(to bottom, transparent 60%, rgba(0,0,0,0.35) 100%);
+  pointer-events: none;
+}
+
+.opponentGlow {
+  position: absolute;
+  inset: 0;
+  border-radius: 5px;
+  background:
+    radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,0.5) 100%),
+    linear-gradient(to bottom, transparent 60%, rgba(0,0,0,0.35) 100%);
+  pointer-events: none;
+}
+
+.nexianInfo {
+  width: 100%;
+  text-align: center;
+}
+
+.nexianName {
+  font-family: 'Cinzel Decorative', serif;
+  font-size: 1.4rem;
+  font-weight: 700;
+  background: linear-gradient(135deg, #f0d890 0%, #c8a951 50%, #e8c878 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin-bottom: 12px;
+  filter: drop-shadow(0 0 10px rgba(200, 169, 81, 0.2));
+}
+
+.nexianMeta {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+/* ─── Tags (raça e elemento) ─────────────────────────── */
+.metaTag {
+  padding: 4px 12px;
+  border-radius: 3px;
+  font-family: 'Cinzel', serif;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+}
+
+.metaTag[data-type="race"] {
+  background: rgba(120, 20, 18, 0.5);
+  border: 1px solid rgba(168, 50, 48, 0.45);
+  color: #d88080;
+}
+
+.metaTag[data-type="element"][data-element="fire"] {
+  background: rgba(180, 40, 20, 0.25); border: 1px solid rgba(220, 60, 30, 0.45); color: #e07050;
+}
+.metaTag[data-type="element"][data-element="water"] {
+  background: rgba(20, 80, 180, 0.25); border: 1px solid rgba(40, 120, 220, 0.45); color: #6098d0;
+}
+.metaTag[data-type="element"][data-element="earth"] {
+  background: rgba(60, 100, 30, 0.25); border: 1px solid rgba(80, 140, 50, 0.45); color: #70a860;
+}
+.metaTag[data-type="element"][data-element="air"] {
+  background: rgba(30, 140, 140, 0.2); border: 1px solid rgba(60, 180, 180, 0.4); color: #60b8b8;
+}
+.metaTag[data-type="element"][data-element="light"] {
+  background: rgba(180, 160, 40, 0.2); border: 1px solid rgba(220, 200, 60, 0.4); color: #d0c060;
+}
+.metaTag[data-type="element"][data-element="shadow"] {
+  background: rgba(80, 30, 140, 0.25); border: 1px solid rgba(120, 60, 200, 0.4); color: #9870d0;
+}
+.metaTag[data-type="element"][data-element="electric"] {
+  background: rgba(160, 140, 10, 0.2); border: 1px solid rgba(220, 200, 30, 0.4); color: #c8b830;
+}
+.metaTag[data-type="element"][data-element="forest"] {
+  background: rgba(30, 120, 40, 0.25); border: 1px solid rgba(60, 180, 70, 0.4); color: #60b860;
+}
+.metaTag[data-type="element"][data-element="metal"] {
+  background: rgba(60, 80, 100, 0.25); border: 1px solid rgba(100, 130, 160, 0.4); color: #8898a8;
+}
+.metaTag[data-type="element"][data-element="ice"] {
+  background: rgba(40, 160, 200, 0.2); border: 1px solid rgba(80, 200, 240, 0.4); color: #60c0e0;
+}
+.metaTag[data-type="element"] {
+  background: rgba(80, 55, 5, 0.4); border: 1px solid rgba(200, 169, 81, 0.35); color: #c8a951;
+}
+
+/* ─── Badge de Dificuldade ───────────────────────────── */
+.difficultyBadge {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 12px;
+  background: rgba(200, 169, 81, 0.04);
+  border-radius: 4px;
+  border: 1px solid rgba(200, 169, 81, 0.12);
+  margin-bottom: 16px;
+}
+
+.difficultyLabel {
+  color: rgba(220, 200, 160, 0.55);
+  font-size: 0.78rem;
+  font-family: 'Cinzel', serif;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.difficultyValue {
+  font-size: 0.75rem;
+  font-family: 'Cinzel', serif;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 3px;
+}
+
+.difficultyValue[data-difficulty="easy"]   { background: rgba(0,180,120,0.18); color: #00c880; border: 1px solid rgba(0,180,120,0.35); }
+.difficultyValue[data-difficulty="medium"] { background: rgba(200,160,0,0.18); color: #c8a000; border: 1px solid rgba(200,160,0,0.35); }
+.difficultyValue[data-difficulty="hard"]   { background: rgba(168,50,48,0.18); color: #c87070; border: 1px solid rgba(168,50,48,0.35); }
+
+/* ─── Stats ──────────────────────────────────────────── */
+.statsGrid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 22px;
+}
+
+.statItem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  background: rgba(200, 169, 81, 0.04);
+  border-radius: 4px;
+  border: 1px solid rgba(200, 169, 81, 0.1);
+}
+
+.statLabel {
+  color: rgba(200, 169, 81, 0.65);
+  font-weight: 700;
+  font-family: 'Cinzel', serif;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  width: 42px;
+  flex-shrink: 0;
+}
+
+.statBar {
+  flex: 1;
+  height: 5px;
+  background: rgba(200, 169, 81, 0.08);
+  border-radius: 3px;
+  overflow: hidden;
+  min-width: 0;
+}
+
+.statFill {
+  height: 100%;
+  background: linear-gradient(90deg, #6a1e1c, #c8a951);
+  border-radius: 3px;
+  transition: width 0.5s ease;
+}
+
+.statValue {
+  color: #e8c878;
+  font-weight: 700;
+  font-size: 0.85rem;
+  width: 38px;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+/* ─── Habilidades ────────────────────────────────────── */
+.skillsSection {
+  width: 100%;
+}
+
+.skillsTitle {
+  color: #c8a951;
+  font-family: 'Cinzel Decorative', serif;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  margin-bottom: 12px;
+  text-align: center;
+}
+
+.skillsList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.skillItem {
+  padding: 10px 12px;
+  background: rgba(200, 169, 81, 0.04);
+  border-radius: 4px;
+  border: 1px solid rgba(200, 169, 81, 0.1);
+  transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+}
+
+.skillItem:hover {
+  border-color: rgba(200, 169, 81, 0.28);
+  background: rgba(200, 169, 81, 0.07);
+  box-shadow: 0 0 8px rgba(200, 169, 81, 0.06);
+}
+
+.skillHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 5px;
+}
+
+.skillName {
+  color: rgba(220, 200, 160, 0.85);
+  font-size: 0.82rem;
+  font-family: 'Cinzel', serif;
+  font-weight: 700;
+}
+
+.skillDamage {
+  color: #a83230;
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.skillDescription {
+  color: rgba(220, 200, 160, 0.5);
+  font-family: 'IM Fell English', serif;
+  font-style: italic;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  margin: 0;
+}
+
+/* ─── Centro da Arena ────────────────────────────────── */
+.centerArena {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  min-width: 265px;
+  flex-shrink: 0;
+}
+
+.arenaDisplay {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
+}
+
+.vsBadge {
+  background: linear-gradient(135deg, #3a0f0d, #2a1a08);
+  border: 1px solid rgba(200, 169, 81, 0.4);
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 20px rgba(200, 169, 81, 0.12), 0 0 40px rgba(168, 50, 48, 0.1);
+}
+
+.vsText {
+  color: #e8c878;
+  font-family: 'Cinzel Decorative', serif;
+  font-size: 1.3rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+}
+
+/* ─── Botão de Batalha ───────────────────────────────── */
+.battleButton {
+  position: relative;
+  padding: 16px 28px;
+  font-size: 0.95rem;
+  font-family: 'Cinzel Decorative', serif;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 3px;
+  background: linear-gradient(135deg, #6a1e1c 0%, #a83230 100%);
+  border: 1px solid rgba(200, 169, 81, 0.5);
+  border-radius: 4px;
+  color: #e8c878;
+  cursor: pointer;
+  min-width: 240px;
+  text-align: center;
+  transition: background 0.25s, box-shadow 0.25s;
+}
+
+.battleButton:hover {
+  background: linear-gradient(135deg, #a83230 0%, #6a1e1c 100%);
+  box-shadow: 0 0 20px rgba(168, 50, 48, 0.35), 0 0 8px rgba(200, 169, 81, 0.15);
+}
+
+.buttonGlow  { display: none; }
+.buttonText  { position: relative; z-index: 2; }
+.buttonPulse { display: none; }
+
+.loadingBattle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  position: relative;
+  z-index: 2;
+}
+
+.spinner {
+  width: 18px;
+  height: 18px;
+  border: 2px solid rgba(200, 169, 81, 0.25);
+  border-top: 2px solid #c8a951;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  0%   { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.tip {
+  background: rgba(200, 169, 81, 0.04);
+  padding: 10px 18px;
+  border-radius: 4px;
+  border: 1px solid rgba(200, 169, 81, 0.12);
+  color: rgba(220, 200, 160, 0.5);
+  font-family: 'IM Fell English', serif;
+  font-style: italic;
+  font-size: 0.85rem;
+  text-align: center;
+  max-width: 265px;
+}
+
+.loading {
+  color: #c8a951;
+  font-family: 'Cinzel Decorative', serif;
+  font-size: 1.1rem;
+  text-align: center;
+  margin: auto;
+}
+
+/* ─── Responsivo ─────────────────────────────────────── */
+@media (max-width: 1024px) {
+  .battleLayout  { gap: 15px; }
+  .title         { font-size: 1.6rem; }
+  .nexianImageContainer { width: 150px; height: 150px; }
+  .nexianName    { font-size: 1.2rem; }
+}
+
+@media (max-width: 768px) and (orientation: landscape) {
+  .container     { padding: 15px; overflow: hidden; }
+  .battleLayout  { gap: 10px; max-height: calc(100vh - 100px); }
+  .title         { font-size: 1.3rem; }
+  .playerCard, .opponentCard { padding: 15px; }
+  .nexianImageContainer { width: 120px; height: 120px; }
+  .nexianName    { font-size: 1rem; }
+}

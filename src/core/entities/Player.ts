@@ -1,0 +1,305 @@
+import type { NexianCard } from "../types/CardsTypes";
+import type { NexianProps } from "../types/NexianTypes";
+import type { ItemBag } from "../types/Types";
+import { Nexian } from "./Nexian";
+
+export interface PlayerProps {
+  id: string;
+  name: string;
+  nexianSquad: Nexian[];
+  deckBattle: NexianCard[];
+  mana: number;
+  bag: ItemBag[];
+  nexiansAcquired: NexianProps[];
+  cardsAcquired: NexianCard[];
+}
+
+export interface PlayerDTO {
+  id: string;
+  name: string;
+  nexianSquad: NexianProps[]; // DTO usa NexianProps
+  deckBattle: NexianCard[];
+  mana: number;
+  bag: ItemBag[];
+  nexiansAcquired: NexianProps[];
+  cardsAcquired: NexianCard[];
+}
+
+export class Player {
+  private nexians: Nexian[];
+  private activeNexianIndex: number = 0;
+
+  constructor(private props: PlayerProps) {
+    // Validações iniciais
+    if (!props.name) throw new Error("Nome do jogador é obrigatório");
+    if (
+      !props.nexianSquad ||
+      props.nexianSquad.length === 0 ||
+      props.nexianSquad.length > 3
+    ) {
+      throw new Error("O esquadrão deve ter entre 1 e 3 Nexians");
+    }
+    if (props.mana < 0) throw new Error("Mana não pode ser negativa");
+    if (props.mana > 10) throw new Error("Mana não pode ser maior que 10.");
+
+    // Inicializa nexians a partir de nexianSquad
+    this.nexians = props.nexianSquad.map((nexian) => {
+      if (nexian instanceof Nexian) {
+        return nexian;
+      }
+      return new Nexian(nexian);
+    });
+
+    // Inicializa nexiansAcquired com os Nexians do esquadrão, se não estiverem presentes
+    const nexianSquadProps = this.nexians.map((nexian) => nexian.toDTO());
+    const uniqueNexiansAcquired = [
+      ...new Map(
+        [...(props.nexiansAcquired ?? []), ...nexianSquadProps].map((item) => [
+          item.name,
+          item,
+        ])
+      ).values(),
+    ];
+
+    // Inicializa props com valores padrão
+    this.props = {
+      ...props,
+      bag: props.bag ?? [],
+      cardsAcquired: props.cardsAcquired ?? [],
+      deckBattle: props.deckBattle ?? [],
+      nexiansAcquired: uniqueNexiansAcquired,
+      mana: props.mana ?? 0,
+      name: props.name,
+    };
+
+    // Valida se todas as cartas em deckBattle estão em cardsAcquired
+    this.validateDeck();
+  }
+
+  // Getters
+  get id() {
+    return this.props.id;
+  }
+
+  get name() {
+    return this.props.name;
+  }
+
+  get nexianSquad() {
+    return [...this.nexians];
+  }
+
+  get activeNexian() {
+    return this.nexians[this.activeNexianIndex];
+  }
+
+  get mainNexian() {
+    return this.nexians[0];
+  }
+
+  get allNexians() {
+    return [...this.nexians];
+  }
+
+  get currentActiveNexianIndex() {
+    return this.activeNexianIndex;
+  }
+
+  get deckBattle() {
+    return [...this.props.deckBattle];
+  }
+
+  get cardsAcquired() {
+    return [...this.props.cardsAcquired];
+  }
+
+  get mana() {
+    return this.props.mana;
+  }
+
+  get bag() {
+    return [...this.props.bag];
+  }
+
+  get nexiansAcquired() {
+    return [...this.props.nexiansAcquired];
+  }
+
+  // Métodos de Inventário
+  hasItem(itemName: string): boolean {
+    return this.props.bag.some((item) => item.name === itemName);
+  }
+
+  getItemQuantity(itemName: string): number {
+    return this.props.bag.find((item) => item.name === itemName)?.quantity ?? 0;
+  }
+
+  addItem(itemName: string, quantity: number): void {
+    if (quantity <= 0 || !Number.isInteger(quantity)) {
+      throw new Error("Quantidade deve ser um inteiro positivo");
+    }
+
+    const existingItemIndex = this.props.bag.findIndex(
+      (item) => item.name === itemName
+    );
+    let newBag: ItemBag[];
+    if (existingItemIndex !== -1) {
+      newBag = [...this.props.bag];
+      newBag[existingItemIndex] = {
+        ...newBag[existingItemIndex],
+        quantity: newBag[existingItemIndex].quantity + quantity,
+      };
+    } else {
+      newBag = [...this.props.bag, { name: itemName, quantity }];
+    }
+    this.props.bag = newBag;
+  }
+
+  removeItem(itemName: string, quantity: number): void {
+    if (quantity <= 0 || !Number.isInteger(quantity)) {
+      throw new Error("Quantidade deve ser um inteiro positivo");
+    }
+
+    const itemIndex = this.props.bag.findIndex(
+      (item) => item.name === itemName
+    );
+    if (itemIndex === -1) {
+      throw new Error(`Item ${itemName} não encontrado`);
+    }
+
+    const newBag = [...this.props.bag];
+    const item = newBag[itemIndex];
+    if (item.quantity < quantity) {
+      throw new Error(`Quantidade insuficiente de ${itemName}`);
+    }
+
+    item.quantity -= quantity;
+    if (item.quantity === 0) {
+      newBag.splice(itemIndex, 1);
+    }
+    this.props.bag = newBag;
+  }
+
+  // Métodos de Mana
+  addMana(amount: number): void {
+    if (amount < 0) throw new Error("Quantidade de mana deve ser não negativa");
+    if (amount + this.props.mana > 10) {
+      this.props.mana = 10;
+    } else {
+      this.props.mana += amount;
+    }
+  }
+
+  consumeMana(amount: number): boolean {
+    if (amount < 0) throw new Error("Quantidade de mana deve ser não negativa");
+    if (this.props.mana >= amount) {
+      this.props.mana -= amount;
+      return true;
+    }
+    return false;
+  }
+
+  // Métodos de Cards
+  addCard(newCard: NexianCard): void {
+    if (!newCard || !newCard.name) throw new Error("Carta inválida");
+    this.props.cardsAcquired = [...this.props.cardsAcquired, newCard];
+  }
+
+  removeCard(cardName: string): void {
+    if (!cardName) throw new Error("Nome da carta inválido");
+    // Remove do deckBattle se estiver presente
+    this.props.deckBattle = this.props.deckBattle.filter(
+      (c) => c.name !== cardName
+    );
+    // Remove de cardsAcquired
+    this.props.cardsAcquired = this.props.cardsAcquired.filter(
+      (c) => c.name !== cardName
+    );
+  }
+
+  updateDeckBattle(newDeck: NexianCard[]): void {
+    if (!Array.isArray(newDeck)) throw new Error("O deck deve ser um array");
+    if (newDeck.some((card) => !card?.name))
+      throw new Error("Cartas inválidas no deck");
+    // Verifica se todas as cartas do novo deck estão em cardsAcquired
+    const cardNames = this.props.cardsAcquired.map((c) => c.name);
+    if (newDeck.some((card) => !cardNames.includes(card.name))) {
+      throw new Error("Algumas cartas do deck não estão em cardsAcquired");
+    }
+    this.props.deckBattle = newDeck;
+  }
+
+  // Métodos de Nexians
+  addNexian(nexianProps: NexianProps): void {
+    const nexian = new Nexian(nexianProps);
+    const newNexiansAcquired = [
+      ...new Map(
+        [...this.props.nexiansAcquired, nexianProps].map((item) => [
+          item.name,
+          item,
+        ])
+      ).values(),
+    ];
+    this.props.nexiansAcquired = newNexiansAcquired;
+
+    if (this.nexians.length < 3) {
+      this.nexians.push(nexian);
+    }
+  }
+
+  addNexianToSquad(nexianProps: NexianProps): void {
+    if (this.nexians.length >= 3) {
+      throw new Error("O esquadrão já possui o máximo de 3 Nexians");
+    }
+    const nexian = new Nexian(nexianProps);
+    this.nexians.push(nexian);
+    // Garante que o Nexian esteja em nexiansAcquired
+    if (!this.props.nexiansAcquired.some((n) => n.name === nexianProps.name)) {
+      this.props.nexiansAcquired = [...this.props.nexiansAcquired, nexianProps];
+    }
+  }
+
+  removeNexianFromSquad(nexianName: string): void {
+    const index = this.nexians.findIndex((n) => n.name === nexianName);
+    if (index === -1) {
+      throw new Error(`Nexian ${nexianName} não encontrado no esquadrão`);
+    }
+    if (this.nexians.length <= 1) {
+      throw new Error("O esquadrão deve ter pelo menos 1 Nexian");
+    }
+    this.nexians.splice(index, 1);
+    if (this.activeNexianIndex >= this.nexians.length) {
+      this.activeNexianIndex = 0;
+    }
+  }
+
+  setActiveNexian(nexianIndex: number): void {
+    if (nexianIndex < 0 || nexianIndex >= this.nexians.length) {
+      throw new Error("Índice de Nexian inválido");
+    }
+    this.activeNexianIndex = nexianIndex;
+  }
+
+  // Validação do deck
+  private validateDeck(): void {
+    const cardNames = this.props.cardsAcquired.map((c) => c.name);
+    if (this.props.deckBattle.some((card) => !cardNames.includes(card.name))) {
+      throw new Error(
+        "Algumas cartas do deckBattle não estão em cardsAcquired"
+      );
+    }
+  }
+
+  toDTO(): PlayerDTO {
+    return {
+      id: this.props.id,
+      name: this.props.name,
+      nexianSquad: this.nexians.map((n) => n.toDTO()),
+      deckBattle: [...this.props.deckBattle],
+      mana: this.props.mana,
+      bag: [...this.props.bag],
+      nexiansAcquired: [...this.props.nexiansAcquired],
+      cardsAcquired: [...this.props.cardsAcquired],
+    };
+  }
+}

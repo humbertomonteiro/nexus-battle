@@ -1,0 +1,347 @@
+/* Dashboard.module.css — layout, nav, header, right panel */
+
+.container {
+  min-height: 100vh;
+  height: 100vh;
+  padding: 20px;
+  background: linear-gradient(180deg, #050207 0%, #070309 50%, #060208 100%);
+  position: relative;
+  overflow: hidden;
+  font-family: 'Cinzel', serif;
+  display: flex;
+  flex-direction: column;
+}
+
+.backgroundEffects {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.particleField {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 90% 35% at 50% 0%, rgba(140, 25, 25, 0.25) 0%, transparent 100%),
+    radial-gradient(ellipse 60% 50% at 50% 100%, rgba(6, 3, 20, 0.5) 0%, transparent 100%),
+    radial-gradient(ellipse 100% 100% at 50% 50%, transparent 40%, rgba(0,0,0,0.4) 100%);
+}
+
+/* ─── Header ────────────────────────────────────────── */
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  padding: 0 20px;
+  flex-shrink: 0;
+}
+
+.title {
+  font-family: 'Cinzel Decorative', serif;
+  font-size: 2rem;
+  font-weight: 700;
+  background: linear-gradient(135deg, #c8a951 0%, #a83230 60%, #e8c878 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-transform: uppercase;
+  letter-spacing: 3px;
+}
+
+.playerInfo {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+}
+
+.playerName {
+  color: #c8a951;
+  font-weight: 600;
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.playerLevel {
+  background: linear-gradient(135deg, #6a1e1c, #a83230);
+  border: 1px solid rgba(200, 169, 81, 0.35);
+  padding: 5px 12px;
+  border-radius: 4px;
+  color: #e8c878;
+  font-weight: 700;
+  font-size: 0.8rem;
+}
+
+/* ─── Layout ─────────────────────────────────────────── */
+.layout {
+  display: grid;
+  grid-template-columns: 300px 1fr 300px;
+  gap: 20px;
+  flex: 1;
+  min-height: 0;
+  max-height: calc(100vh - 100px);
+}
+
+/* ─── Left Panel ─────────────────────────────────────── */
+.leftPanel {
+  background: rgba(5, 2, 9, 0.88);
+  border: 1px solid rgba(200, 169, 81, 0.1);
+  border-radius: 8px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+  overflow: auto;
+  backdrop-filter: blur(4px);
+}
+
+.navigation {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.navButton {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 15px;
+  background: rgba(200, 169, 81, 0.03);
+  border: 1px solid rgba(200, 169, 81, 0.1);
+  border-radius: 4px;
+  color: rgba(220, 200, 160, 0.6);
+  font-size: 0.82rem;
+  font-weight: 600;
+  font-family: 'Cinzel', serif;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.25s, background 0.25s, color 0.25s, box-shadow 0.25s;
+}
+
+.navButtonActive {
+  background: linear-gradient(135deg, #5a1816 0%, #8c2a28 100%);
+  border-color: rgba(168, 50, 48, 0.5);
+  color: #e8c878;
+  box-shadow: 0 0 16px rgba(168, 50, 48, 0.3), inset 0 1px 0 rgba(255, 180, 180, 0.07);
+}
+
+.navButton:hover {
+  background: rgba(200, 169, 81, 0.07);
+  border-color: rgba(200, 169, 81, 0.3);
+  color: #e8c878;
+  box-shadow: 0 0 10px rgba(200, 169, 81, 0.08), inset 0 0 8px rgba(200, 169, 81, 0.03);
+}
+
+.navIcon {
+  font-size: 1.1rem;
+  width: 22px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+/* ─── Center Panel ───────────────────────────────────── */
+.centerPanel {
+  background: rgba(3, 1, 7, 0.85);
+  border: 1px solid rgba(200, 169, 81, 0.1);
+  border-radius: 8px;
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: auto;
+  backdrop-filter: blur(4px);
+}
+
+.centerPanel::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #c8a951, #a83230, transparent);
+}
+
+.panelFill {
+  width: 100%;
+  height: 100%;
+  display: flex;
+}
+
+/* ─── Right Panel ────────────────────────────────────── */
+.rightPanel {
+  background: rgba(5, 2, 9, 0.88);
+  border: 1px solid rgba(200, 169, 81, 0.1);
+  border-radius: 8px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+  overflow: auto;
+  backdrop-filter: blur(4px);
+}
+
+.actionsSection {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.actionsTitle {
+  color: #c8a951;
+  font-family: 'Cinzel Decorative', serif;
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  margin-bottom: 8px;
+  text-align: center;
+}
+
+.actionButton {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px;
+  background: rgba(4, 2, 7, 0.7);
+  border: 1px solid rgba(200, 169, 81, 0.1);
+  border-radius: 4px;
+  color: rgba(220, 200, 160, 0.65);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.25s, background 0.25s, box-shadow 0.25s, color 0.25s;
+  position: relative;
+  font-family: 'Cinzel', serif;
+  width: 100%;
+}
+
+.actionButton a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  color: inherit;
+  text-decoration: none;
+}
+
+.actionButton:hover {
+  background: rgba(168, 50, 48, 0.12);
+  border-color: rgba(168, 50, 48, 0.55);
+  color: #e8c878;
+  box-shadow: 0 0 12px rgba(168, 50, 48, 0.15), inset 0 0 8px rgba(168, 50, 48, 0.04);
+}
+
+.actionIcon {
+  font-size: 1.3rem;
+  width: 26px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.actionContent {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.actionTitle {
+  font-weight: 700;
+  font-size: 0.83rem;
+  font-family: 'Cinzel', serif;
+}
+
+.actionDescription {
+  font-size: 0.72rem;
+  color: rgba(220, 200, 160, 0.5);
+  font-family: 'IM Fell English', serif;
+  font-style: italic;
+}
+
+.actionBadge {
+  background: linear-gradient(135deg, #6a1e1c, #a83230);
+  border: 1px solid rgba(200, 169, 81, 0.25);
+  padding: 3px 7px;
+  border-radius: 3px;
+  font-size: 0.6rem;
+  font-family: 'Cinzel', serif;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #e8c878;
+  white-space: nowrap;
+}
+
+.missionStatus {
+  background: rgba(4, 2, 7, 0.7);
+  border-radius: 6px;
+  padding: 15px;
+  border: 1px solid rgba(200, 169, 81, 0.1);
+}
+
+.missionTitle {
+  color: #c8a951;
+  font-family: 'Cinzel Decorative', serif;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  margin-bottom: 12px;
+  text-align: center;
+}
+
+.missionProgress {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.progressBar {
+  height: 5px;
+  background: rgba(200, 169, 81, 0.08);
+  border-radius: 3px;
+  overflow: hidden;
+  border: 1px solid rgba(200, 169, 81, 0.12);
+}
+
+.progressFill {
+  height: 100%;
+  background: linear-gradient(90deg, #a83230, #c8a951);
+  border-radius: 3px;
+}
+
+.progressText {
+  color: rgba(220, 200, 160, 0.5);
+  font-size: 0.78rem;
+  text-align: center;
+}
+
+.loading {
+  color: #c8a951;
+  font-family: 'Cinzel Decorative', serif;
+  font-size: 1.2rem;
+  text-align: center;
+  margin: auto;
+}
+
+/* ─── Responsivo ─────────────────────────────────────── */
+@media (max-width: 1024px) {
+  .layout { grid-template-columns: 250px 1fr 250px; gap: 15px; }
+  .title  { font-size: 1.6rem; }
+}
+
+@media (max-width: 768px) and (orientation: landscape) {
+  .container { padding: 10px; overflow: hidden; }
+  .layout    { grid-template-columns: 200px 1fr 200px; gap: 10px; max-height: calc(100vh - 80px); }
+  .header    { margin-bottom: 15px; padding: 0 10px; }
+  .title     { font-size: 1.3rem; }
+  .playerInfo { gap: 10px; }
+  .leftPanel, .centerPanel, .rightPanel { padding: 15px; }
+}
+
+@media (max-width: 768px) {
+  body { overflow: hidden; }
+  .container { overflow: hidden; }
+}

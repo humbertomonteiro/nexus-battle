@@ -1,0 +1,320 @@
+import { useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { Nexians } from "../../data/NexiansData";
+import type { Skill } from "../../core/types/NexianTypes";
+import type { PlayerProps } from "../../core/entities/Player";
+import styles from "./CreatePlayer.module.css";
+import { Nexian } from "../../core/entities/Nexian";
+import {
+  nexianCardsDamage,
+  nexianCardsEquipment,
+  nexianCardsHeal,
+} from "../../data/NexeainCards";
+
+export default function CreatePlayer({
+  onCreatePlayer,
+}: {
+  onCreatePlayer: (player: PlayerProps) => void;
+}) {
+  const [name, setName] = useState("");
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [error, setError] = useState("");
+
+  const selectedNexian = Nexians[currentIndex];
+
+  const handleNext = () => setCurrentIndex((i) => (i + 1) % Nexians.length);
+  const handlePrev = () => setCurrentIndex((i) => (i - 1 + Nexians.length) % Nexians.length);
+
+  const handleCreate = () => {
+    if (!name.trim()) { setError("Por favor, insira um nome para o guerreiro."); return; }
+    if (!selectedNexian) { setError("Por favor, selecione um Nexian."); return; }
+
+    const nexianProps = {
+      name: selectedNexian.name,
+      race: selectedNexian.race,
+      element: selectedNexian.element,
+      stats: { ...selectedNexian.stats },
+      skills: [...selectedNexian.skills],
+      uniqueSkill: { ...selectedNexian.uniqueSkill },
+      evolutionRequirements: [...selectedNexian.evolutionRequirements],
+      activeEffects: selectedNexian.activeEffects || [],
+      level: selectedNexian.level || 0,
+      exp: selectedNexian.exp || 0,
+      stage: selectedNexian.stage || 1,
+      synergy: selectedNexian.synergy || 0,
+      energyUniqueSkill: selectedNexian.energyUniqueSkill || 0,
+      energyUniqueSkillMax: selectedNexian.energyUniqueSkillMax || 6,
+    };
+
+    const starterCards = [
+      nexianCardsDamage[0],
+      nexianCardsEquipment[0],
+      nexianCardsHeal[0],
+      nexianCardsHeal[2],
+      nexianCardsHeal[3],
+    ];
+
+    const player: PlayerProps = {
+      id: crypto.randomUUID(),
+      name,
+      nexiansAcquired: [nexianProps],
+      nexianSquad: [new Nexian(nexianProps)],
+      mana: 1,
+      bag: [],
+      cardsAcquired: starterCards,
+      deckBattle: starterCards,
+    };
+
+    onCreatePlayer(player);
+    setError("");
+  };
+
+  return (
+    <motion.div
+      className={styles.container}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.6 }}
+    >
+      <div className={styles.backgroundEffects}>
+        <div className={styles.particleField} />
+      </div>
+
+      <motion.h1
+        className={styles.title}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 0.2, duration: 0.5 }}
+      >
+        INICIALIZAR NEXUS
+      </motion.h1>
+
+      <div className={styles.layout}>
+        {/* Coluna 1: Seleção do Nexian */}
+        <motion.div
+          className={styles.nexianColumn}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.3, duration: 0.5 }}
+        >
+          <h2 className={styles.columnTitle}>SELECIONAR NEXIAN</h2>
+
+          <div className={styles.nexianDisplay}>
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={currentIndex}
+                className={styles.nexianCard}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.25 }}
+              >
+                <div className={styles.imageFrame}>
+                  <div className={styles.imageContainer}>
+                    <img
+                      src={`/assets/${selectedNexian.name.toLowerCase()}.png`}
+                      alt={selectedNexian.name}
+                      className={styles.nexianImage}
+                    />
+                    <div className={styles.vignette} />
+                  </div>
+                </div>
+
+                <div className={styles.nexianInfo}>
+                  <h3 className={styles.nexianName}>{selectedNexian.name}</h3>
+                  <div className={styles.nexianTags}>
+                    <span className={styles.tag} data-type="race">
+                      {selectedNexian.race.toUpperCase()}
+                    </span>
+                    <span
+                      className={styles.tag}
+                      data-type="element"
+                      data-element={selectedNexian.element}
+                    >
+                      {selectedNexian.element.toUpperCase()}
+                    </span>
+                  </div>
+                </div>
+              </motion.div>
+            </AnimatePresence>
+          </div>
+
+          <button onClick={handlePrev} className={`${styles.navArrowBtn} ${styles.navLeft}`}>‹</button>
+          <button onClick={handleNext} className={`${styles.navArrowBtn} ${styles.navRight}`}>›</button>
+
+          <div className={styles.dots}>
+            {Nexians.map((_, i) => (
+              <button
+                key={i}
+                className={`${styles.dot} ${i === currentIndex ? styles.dotActive : ""}`}
+                onClick={() => setCurrentIndex(i)}
+              />
+            ))}
+          </div>
+        </motion.div>
+
+        {/* Coluna 2: Especificações */}
+        <motion.div
+          className={styles.detailsColumn}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.45, duration: 0.5 }}
+        >
+          <h2 className={styles.columnTitle}>ESPECIFICAÇÕES NEXIAN</h2>
+
+          <div className={styles.detailsContent}>
+            {/* Stats */}
+            <div className={styles.detailsSection}>
+              <div className={styles.statsGrid}>
+                {[
+                  { label: "HP",   value: selectedNexian.stats.hpMax,               max: 120 },
+                  { label: "ATK",  value: selectedNexian.stats.atk,                 max: 100 },
+                  { label: "DEF",  value: selectedNexian.stats.def,                 max: 100 },
+                  { label: "VEL",  value: selectedNexian.stats.vel,                 max: 100 },
+                  { label: "CRIT", value: selectedNexian.stats.critical,            max: 100 },
+                  { label: "AGIL", value: selectedNexian.stats.agility,             max: 100 },
+                  { label: "RES",  value: selectedNexian.stats.resistanceElemental, max: 100 },
+                ].map((stat, i) => (
+                  <div key={stat.label} className={styles.statItem}>
+                    <div className={styles.statHeader}>
+                      <span className={styles.statLabel}>{stat.label}</span>
+                      <span className={styles.statValue}>{stat.value}</span>
+                    </div>
+                    <div className={styles.statBar}>
+                      <motion.div
+                        className={styles.statFill}
+                        initial={{ width: 0 }}
+                        animate={{ width: `${(stat.value / stat.max) * 100}%` }}
+                        transition={{ delay: 0.6 + i * 0.07, duration: 0.5 }}
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Skills */}
+            <div className={styles.detailsSection}>
+              <h3 className={styles.sectionTitle}>
+                <span>🔮</span> HABILIDADES
+              </h3>
+              <div className={styles.skillsList}>
+                {selectedNexian.skills.map((skill: Skill, i: number) => (
+                  <motion.div
+                    key={skill.name}
+                    className={styles.skillItem}
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ delay: 0.8 + i * 0.08 }}
+                  >
+                    <div className={styles.skillHeader}>
+                      <span className={styles.skillName}>{skill.name}</span>
+                      <span className={styles.skillDamage}>{skill.damage}</span>
+                    </div>
+                    <div className={styles.skillMeta}>
+                      <span className={styles.skillElement} data-element={skill.element}>
+                        {skill.element === "any" ? "OMNI" : skill.element.toUpperCase()}
+                      </span>
+                    </div>
+                    <p className={styles.skillDescription}>
+                      {skill.effect.description || "Protocolo padrão de combate"}
+                    </p>
+                  </motion.div>
+                ))}
+
+                <motion.div
+                  className={`${styles.skillItem} ${styles.skillItemUnique}`}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ delay: 0.8 + selectedNexian.skills.length * 0.08 }}
+                >
+                  <div className={styles.skillHeader}>
+                    <span className={styles.skillName}>
+                      {selectedNexian.uniqueSkill.name}
+                      <span className={styles.uniqueBadge}>ÚNICA</span>
+                    </span>
+                    <span className={styles.skillDamage}>{selectedNexian.uniqueSkill.damage}</span>
+                  </div>
+                  <div className={styles.skillMeta}>
+                    <span className={styles.skillElement} data-element={selectedNexian.uniqueSkill.element}>
+                      {selectedNexian.uniqueSkill.element === "any" ? "OMNI" : selectedNexian.uniqueSkill.element.toUpperCase()}
+                    </span>
+                  </div>
+                  <p className={styles.skillDescription}>
+                    {selectedNexian.uniqueSkill.effect.description || "Protocolo padrão de combate"}
+                  </p>
+                </motion.div>
+              </div>
+            </div>
+          </div>
+        </motion.div>
+
+        {/* Coluna 3: Criar Jogador */}
+        <motion.div
+          className={styles.playerColumn}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.6, duration: 0.5 }}
+        >
+          <div className={styles.playerForm}>
+            <div className={styles.formGroup}>
+              <label className={styles.label}>
+                <span className={styles.labelText}>IDENTIFICAÇÃO DO GUERREIRO</span>
+                <div className={styles.inputContainer}>
+                  <input
+                    type="text"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    onKeyDown={(e) => e.key === "Enter" && handleCreate()}
+                    placeholder="DIGITE SEU CODINOME"
+                    className={styles.input}
+                  />
+                </div>
+              </label>
+            </div>
+
+            {/* Preview do nexian selecionado */}
+            <div className={styles.selectedPreview}>
+              <div className={styles.previewImageWrap}>
+                <img
+                  src={`/assets/${selectedNexian.name.toLowerCase()}.png`}
+                  alt={selectedNexian.name}
+                  className={styles.previewImage}
+                />
+              </div>
+              <div className={styles.previewInfo}>
+                <span className={styles.previewName}>{selectedNexian.name}</span>
+                <div className={styles.previewTags}>
+                  <span className={styles.tag} data-type="race">
+                    {selectedNexian.race.toUpperCase()}
+                  </span>
+                  <span
+                    className={styles.tag}
+                    data-type="element"
+                    data-element={selectedNexian.element}
+                  >
+                    {selectedNexian.element.toUpperCase()}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {error && (
+              <motion.p
+                className={styles.error}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+              >
+                ⚠️ {error}
+              </motion.p>
+            )}
+
+            <button className={styles.createButton} onClick={handleCreate}>
+              CONFIRMAR SELEÇÃO
+            </button>
+          </div>
+        </motion.div>
+      </div>
+    </motion.div>
+  );
+}
