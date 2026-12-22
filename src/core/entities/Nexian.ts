@@ -11,10 +11,6 @@ export class Nexian {
       stage: this.props.stage || 1,
       synergy: this.props.synergy || 0,
       activeEffects: this.props.activeEffects || [],
-      energyUniqueSkill: this.props.energyUniqueSkill || 0,
-      // Etapa 1 (provisório): unique com 4 de energia p/ acontecer na
-      // batalha; a unique sai na Etapa 2 (design v3).
-      energyUniqueSkillMax: Math.min(4, this.props.energyUniqueSkillMax || 4),
       stats: {
         ...this.props.stats,
         hpMax: this.props.stats.hpMax || this.props.stats.hp,
@@ -29,8 +25,11 @@ export class Nexian {
   get name() {
     return this.props.name;
   }
-  get race() {
-    return this.props.race;
+  get people() {
+    return this.props.people;
+  }
+  get secondaryElement() {
+    return this.props.secondaryElement;
   }
   get element() {
     return this.props.element;
@@ -48,21 +47,18 @@ export class Nexian {
     return this.props.temporaryStats || this.props.stats;
   }
   get skills() {
+    // Physical strike + techniques unlocked by stage (grade IV at III+).
     switch (this.stage) {
       case 1:
-        return this.props.skills.slice(0, 2);
-      case 2:
         return this.props.skills.slice(0, 3);
+      case 2:
+        return this.props.skills.slice(0, 4);
       case 3:
-        return this.props.skills;
       case 4:
-        return [...this.props.skills, this.uniqueSkill];
+        return this.props.skills;
       default:
         throw new Error("Invalid stage");
     }
-  }
-  get uniqueSkill() {
-    return this.props.uniqueSkill;
   }
   get synergy() {
     return this.props.synergy;
@@ -72,12 +68,6 @@ export class Nexian {
   }
   get activeEffects() {
     return this.props.activeEffects;
-  }
-  get energyUniqueSkill() {
-    return this.props.energyUniqueSkill;
-  }
-  get energyUniqueSkillMax() {
-    return this.props.energyUniqueSkillMax;
   }
 
   getEffectiveStat(stat: StatType): number {
@@ -90,7 +80,7 @@ export class Nexian {
 
     // Itera sobre os efeitos ativos
     for (const effect of this.props.activeEffects) {
-      if (effect.target === "self") {
+      {
         for (const change of effect.statsChanges) {
           if (change.stat === stat) {
             if (change.type === "percentage") {
@@ -163,18 +153,6 @@ export class Nexian {
       effect.remainingTurns -= 1;
       return effect.remainingTurns > 0;
     });
-  }
-
-  updateEnergyUniqueSkill(newEnergy: number, messages: string[] = []) {
-    const cappedEnergy = Math.min(
-      this.props.energyUniqueSkillMax!,
-      Math.max(0, newEnergy)
-    );
-    this.props.energyUniqueSkill = cappedEnergy;
-    messages.push(
-      `${this.name} energia atualizada para ${cappedEnergy}/${this.props.energyUniqueSkillMax}`
-    );
-    return cappedEnergy;
   }
 
   updateSynergy(newSynergy: number) {
@@ -264,12 +242,23 @@ export class Nexian {
   }
 
   private validation() {
-    if (!this.props.uniqueSkill) {
-      throw new Error("Unique skill is required");
+    if (this.props.skills.length !== 5) {
+      throw new Error(
+        "Nexian must have a physical strike plus techniques grades I-IV"
+      );
     }
 
-    if (this.props.skills.length !== 4) {
-      throw new Error("Nexian must have exactly 4 skills");
+    const allowedElements = new Set([
+      "physical",
+      this.props.element,
+      this.props.secondaryElement,
+    ]);
+    for (const skill of this.props.skills) {
+      if (!allowedElements.has(skill.element)) {
+        throw new Error(
+          `Skill ${skill.name} uses a third element (${skill.element})`
+        );
+      }
     }
 
     if (this.props.evolutionRequirements.length !== 3) {

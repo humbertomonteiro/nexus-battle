@@ -31,12 +31,14 @@ const skill: Skill = {
     target: "enemy",
   },
   turnCooldown: 0,
+  grade: 1,
+  category: "projection",
 };
 
 function makeNexianProps(name: string, vel: number): NexianProps {
   return {
     name,
-    race: "dragon",
+    people: "drakony",
     element: "fire",
     stats: { ...stats, vel },
     evolutionRequirements: [2, 3, 4].map((stage) => ({
@@ -46,15 +48,12 @@ function makeNexianProps(name: string, vel: number): NexianProps {
       newStats: { ...stats, vel },
       synergy: stage * 30,
     })),
-    skills: [skill, skill, skill, skill],
-    uniqueSkill: skill,
+    skills: [skill, skill, skill, skill, skill],
     level: 1,
     exp: 0,
     stage: 1,
     synergy: 0,
     activeEffects: [],
-    energyUniqueSkill: 0,
-    energyUniqueSkillMax: 6,
   };
 }
 

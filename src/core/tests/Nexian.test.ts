@@ -32,6 +32,8 @@ const mockSkill: Skill = {
     description: "Causa dano básico",
   },
   turnCooldown: 0,
+  grade: 1,
+  category: "projection",
 };
 
 const mockUniqueSkill: Skill = {
@@ -47,6 +49,8 @@ const mockUniqueSkill: Skill = {
     description: "Causa dano supremo",
   },
   turnCooldown: 0,
+  grade: 1,
+  category: "projection",
 };
 
 const mockEffect: ActiveEffect = {
@@ -105,19 +109,16 @@ const mockEvolutionRequirements: EvolutionRequirement[] = [
 
 const defaultNexianProps: NexianProps = {
   name: "Draco",
-  race: "dragon",
+  people: "drakony",
   element: "fire",
   stats: mockStats,
   evolutionRequirements: mockEvolutionRequirements,
-  skills: [mockSkill, mockSkill, mockSkill, mockSkill],
-  uniqueSkill: mockUniqueSkill,
+  skills: [mockSkill, mockSkill, mockSkill, mockSkill, mockSkill],
   level: 1,
   exp: 0,
   stage: 1,
   synergy: 0,
   activeEffects: [],
-  energyUniqueSkill: 0,
-  energyUniqueSkillMax: 4,
 };
 
 // Função auxiliar para criar um Nexian com configuração específica
@@ -138,14 +139,11 @@ describe("Nexian", () => {
     test("should create Nexian with valid props", () => {
       const nexian = new Nexian(defaultNexianProps);
       expect(nexian.name).toBe("Draco");
-      expect(nexian.race).toBe("dragon");
+      expect(nexian.people).toBe("drakony");
       expect(nexian.stage).toBe(1);
       expect(nexian.stats).toEqual(mockStats);
-      expect(nexian.skills).toHaveLength(2); // Estágio 1 retorna 2 habilidades
-      expect(nexian.uniqueSkill).toEqual(mockUniqueSkill);
+      expect(nexian.skills).toHaveLength(3); // físico + graus I-II
       expect(nexian.synergy).toBe(0);
-      expect(nexian.energyUniqueSkill).toBe(0);
-      expect(nexian.energyUniqueSkillMax).toBe(4); // Etapa 1: unique mais alcançável
       expect(nexian.activeEffects).toEqual([]);
     });
 
@@ -157,13 +155,13 @@ describe("Nexian", () => {
       expect(nexian.activeEffects).toEqual([mockEffect]);
     });
 
-    test("should throw error if skills length is not 4", () => {
+    test("should throw error if skills length is not 5", () => {
       const invalidProps = {
         ...defaultNexianProps,
         skills: [mockSkill, mockSkill],
       };
       expect(() => new Nexian(invalidProps)).toThrow(
-        "Nexian must have exactly 4 skills"
+        "Nexian must have a physical strike plus techniques grades I-IV"
       );
     });
 
@@ -278,39 +276,24 @@ describe("Nexian", () => {
   });
 
   describe("Skills by Stage", () => {
-    test("should return 2 skills for stage 1", () => {
+    test("should return physical + grades I-II for stage 1", () => {
       const nexian = new Nexian({ ...defaultNexianProps, stage: 1 });
-      expect(nexian.skills).toHaveLength(2);
-      expect(nexian.skills).toEqual([mockSkill, mockSkill]);
-    });
-
-    test("should return 3 skills for stage 2", () => {
-      const nexian = new Nexian({ ...defaultNexianProps, stage: 2 });
       expect(nexian.skills).toHaveLength(3);
-      expect(nexian.skills).toEqual([mockSkill, mockSkill, mockSkill]);
     });
 
-    test("should return 4 skills for stage 3", () => {
-      const nexian = new Nexian({ ...defaultNexianProps, stage: 3 });
+    test("should return 4 skills for stage 2", () => {
+      const nexian = new Nexian({ ...defaultNexianProps, stage: 2 });
       expect(nexian.skills).toHaveLength(4);
-      expect(nexian.skills).toEqual([
-        mockSkill,
-        mockSkill,
-        mockSkill,
-        mockSkill,
-      ]);
     });
 
-    test("should return 4 skills + uniqueSkill for stage 4", () => {
+    test("should return 5 skills for stage 3", () => {
+      const nexian = new Nexian({ ...defaultNexianProps, stage: 3 });
+      expect(nexian.skills).toHaveLength(5);
+    });
+
+    test("should return physical + grades I-IV for stage 4 (no unique)", () => {
       const nexian = new Nexian({ ...defaultNexianProps, stage: 4 });
       expect(nexian.skills).toHaveLength(5);
-      expect(nexian.skills).toEqual([
-        mockSkill,
-        mockSkill,
-        mockSkill,
-        mockSkill,
-        mockUniqueSkill,
-      ]);
     });
 
     test("should throw error for invalid stage", () => {
@@ -362,7 +345,7 @@ describe("Nexian", () => {
       expect(nexian.stage).toBe(2);
       expect(nexian.stats.hpMax).toBe(150);
       expect(nexian.stats.atk).toBe(15);
-      expect(nexian.skills).toHaveLength(3); // Estágio 2 retorna 3 habilidades
+      expect(nexian.skills).toHaveLength(4); // Estágio 2: físico + graus I-III
     });
 
     test("should not perform Nex evolution if synergy is insufficient", () => {
@@ -409,7 +392,7 @@ describe("Nexian", () => {
       nexian.revertNexEvolution();
       expect(nexian.stage).toBe(1);
       expect(nexian.stats.hpMax).toBe(100);
-      expect(nexian.skills).toHaveLength(2); // Estágio 1 retorna 2 habilidades
+      expect(nexian.skills).toHaveLength(3); // físico + graus I-II
       expect(nexian.activeEffects).toEqual([]);
     });
 
@@ -418,31 +401,6 @@ describe("Nexian", () => {
       nexian.revertNexEvolution();
       expect(nexian.stage).toBe(1);
       expect(nexian.stats.hpMax).toBe(100);
-    });
-  });
-
-  describe("updateEnergyUniqueSkill", () => {
-    test("should update energy within bounds", () => {
-      const nexian = new Nexian(defaultNexianProps);
-      const messages: string[] = [];
-      nexian.updateEnergyUniqueSkill(3, messages);
-      expect(nexian.energyUniqueSkill).toBe(3);
-      expect(messages).toContain("Draco energia atualizada para 3/4");
-    });
-
-    test("should cap energy at energyUniqueSkillMax", () => {
-      const nexian = new Nexian(defaultNexianProps);
-      nexian.updateEnergyUniqueSkill(10);
-      expect(nexian.energyUniqueSkill).toBe(4);
-    });
-
-    test("should reset energy to 0", () => {
-      const nexian = new Nexian({
-        ...defaultNexianProps,
-        energyUniqueSkill: 5,
-      });
-      nexian.updateEnergyUniqueSkill(0);
-      expect(nexian.energyUniqueSkill).toBe(0);
     });
   });
 

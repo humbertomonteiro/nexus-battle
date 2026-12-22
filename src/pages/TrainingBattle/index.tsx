@@ -12,6 +12,7 @@ import {
   opponentDeckForLevel,
   scaleNexianToLevel,
 } from "../../core/services/OpponentScaling";
+import { PEOPLE_LABELS, ELEMENT_LABELS } from "../../ui/labels";
 
 export default function TrainingBattle() {
   const { player } = usePlayer();
@@ -147,14 +148,14 @@ export default function TrainingBattle() {
 
                   <div className={styles.nexianMeta}>
                     <span className={styles.metaTag} data-type="race">
-                      {player.activeNexian.race}
+                      {PEOPLE_LABELS[player.activeNexian.people]}
                     </span>
                     <span
                       className={styles.metaTag}
                       data-type="element"
                       data-element={player.activeNexian.element}
                     >
-                      {player.activeNexian.element.toUpperCase()}
+                      {ELEMENT_LABELS[player.activeNexian.element]}
                     </span>
                   </div>
 
@@ -381,14 +382,14 @@ export default function TrainingBattle() {
 
                     <div className={styles.nexianMeta}>
                       <span className={styles.metaTag} data-type="race">
-                        {selectedOpponent.race}
+                        {PEOPLE_LABELS[selectedOpponent.people]}
                       </span>
                       <span
                         className={styles.metaTag}
                         data-type="element"
                         data-element={selectedOpponent.element}
                       >
-                        {selectedOpponent.element.toUpperCase()}
+                        {ELEMENT_LABELS[selectedOpponent.element]}
                       </span>
                     </div>
 

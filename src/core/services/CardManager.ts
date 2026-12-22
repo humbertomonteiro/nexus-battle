@@ -32,78 +32,32 @@ export class CardManager {
     return { canUse: true };
   }
 
-  useCard(card: NexianCard, target: Nexian): CardUseResult {
-    // 1. Validação
+  useCard(card: NexianCard, _target: Nexian): CardUseResult {
     const validation = this.canUseCard(card);
     if (!validation.canUse) {
       return this.createFailureResult(validation.reason!);
     }
 
-    const result: CardUseResult = {
-      success: false,
-      message: "",
-      healApplied: 0,
-      damageApplied: 0,
-      effectsApplied: [],
+    // Cards are stored equipment materialized on the partner; they
+    // never deal damage and never restore HP.
+    const applied = this.applyCardEffects(card, this.activeNexian);
+    if (!applied) {
+      return this.createFailureResult(
+        `${card.name} já está ativo em ${this.activeNexian.name}`
+      );
+    }
+
+    this.consumeCardResources(card);
+    return {
+      success: true,
+      message: `${this.player.name} materializou ${card.name} em ${this.activeNexian.name}!`,
+      effectsApplied: card.statsChanges,
       manaConsumed: card.manaCost,
     };
-
-    // 2. Verificar chance de sucesso (apenas para damage)
-    let actionSuccess = true;
-    if (card.type === "damage") {
-      actionSuccess = Math.random() * 100 < card.chance;
-    }
-
-    // 3. Aplicar dano/cura
-    if (actionSuccess) {
-      if (card.type === "damage") {
-        result.damageApplied = this.applyCardDamage(card, target);
-        result.message = `${this.player.name} usou o card ${
-          card.name
-        } e causou ${result.damageApplied.toFixed(2)} de dano em ${
-          target.name
-        }!`;
-      } else if (card.type === "heal") {
-        result.healApplied = this.applyCardHeal(card, this.activeNexian);
-        result.message = `${this.player.name} usou o card ${
-          card.name
-        } e curou ${result.healApplied.toFixed(2)} de HP em ${
-          this.activeNexian.name
-        }!`;
-      }
-      result.success = true;
-    } else {
-      result.message = `❌ ${card.name} falhou!`;
-    }
-
-    // 4. Aplicar efeitos de stats
-    const effectsApplied = this.applyCardEffects(card, this.activeNexian);
-    if (effectsApplied) {
-      result.effectsApplied = card.statsChanges;
-      result.success = true;
-      if (card.type === "equipment") {
-        result.message = `${this.player.name} usou o card ${card.name} e foi aplicado com sucesso em ${this.activeNexian.name}!`;
-      }
-    }
-
-    // 5. Consumir recursos apenas se a ação principal ou efeitos foram bem-sucedidos
-    if (result.success) {
-      this.consumeCardResources(card);
-    } else {
-      result.manaConsumed = 0; // Não consome mana se a carta falhou
-    }
-
-    return result;
   }
 
   private createFailureResult(reason: string): CardUseResult {
-    return {
-      success: false,
-      message: reason,
-      healApplied: 0,
-      damageApplied: 0,
-      effectsApplied: [],
-    };
+    return { success: false, message: reason, effectsApplied: [] };
   }
 
   private applyCardEffects(card: NexianCard, nexianPlayer: Nexian): boolean {
@@ -113,40 +67,14 @@ export class CardManager {
       name: `[Card] ${card.name}`,
       target: "self",
       // Duração da carta respeitada (antes nascia 1 e "5 turnos" durava ~1).
-      duration: card.turnCooldown,
+      duration: card.durationTurns,
       statsChanges: card.statsChanges,
-      remainingTurns: card.turnCooldown,
+      remainingTurns: card.durationTurns,
       description: "",
-      chance: card.chance,
+      chance: 100,
     };
 
     return this.effectManager.applyEffect(effectData, nexianPlayer).success;
-  }
-
-  private applyCardDamage(card: NexianCard, target: Nexian): number {
-    if (card.type !== "damage") return 0;
-
-    const damage = parseFloat(
-      (target.stats.hpMax * (card.value / 100)).toFixed(2)
-    );
-    target.stats.hp = Math.max(
-      0,
-      parseFloat((target.stats.hp - damage).toFixed(2))
-    );
-    return damage;
-  }
-
-  private applyCardHeal(card: NexianCard, nexianPlayer: Nexian): number {
-    if (card.type !== "heal") return 0;
-
-    const heal = parseFloat(
-      (nexianPlayer.stats.hpMax * (card.value / 100)).toFixed(2)
-    );
-    nexianPlayer.stats.hp = Math.min(
-      nexianPlayer.stats.hpMax,
-      parseFloat((nexianPlayer.stats.hp + heal).toFixed(2))
-    );
-    return heal;
   }
 
   private consumeCardResources(card: NexianCard): void {

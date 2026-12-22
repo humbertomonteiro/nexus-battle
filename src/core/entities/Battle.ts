@@ -69,7 +69,6 @@ export class Battle {
           ...dto,
           stats: { ...dto.stats, hp: dto.stats.hpMax },
           activeEffects: [],
-          energyUniqueSkill: 0,
           temporaryStage: undefined,
           temporaryStats: undefined,
         });
@@ -174,7 +173,7 @@ export class Battle {
       const newPlayer =
         this.currentTurn === "player1" ? this.player1 : this.player2;
 
-      const passiveRaceTurnStart = this.passiveManager.applyRacePassive(
+      const passiveRaceTurnStart = this.passiveManager.applyPeoplePassive(
         "turnStart",
         newPlayer.activeNexian
       );
@@ -291,18 +290,10 @@ export class Battle {
 
   getAvailableSkills(player: "player1" | "player2"): Skill[] {
     const currentPlayer = player === "player1" ? this.player1 : this.player2;
-
-    if (
-      currentPlayer.activeNexian.energyUniqueSkill ===
-      currentPlayer.activeNexian.energyUniqueSkillMax
-    ) {
-      return [
-        ...currentPlayer.activeNexian.skills,
-        currentPlayer.activeNexian.uniqueSkill,
-      ];
-    } else {
-      return currentPlayer.activeNexian.skills;
-    }
+    const cooldowns = player === "player1" ? this.p1Cooldowns : this.p2Cooldowns;
+    return currentPlayer.activeNexian.skills.filter(
+      (skill) => (cooldowns.get(skill.name) ?? 0) <= 0
+    );
   }
 
   getAvailableCards(player: "player1" | "player2"): NexianCard[] {
@@ -348,17 +339,29 @@ export class Battle {
       };
     }
 
-    if (attacker.uniqueSkill === skill) {
-      attacker.updateEnergyUniqueSkill(0);
-    }
+    const cooldowns = player === "player1" ? this.p1Cooldowns : this.p2Cooldowns;
+    cooldowns.set(skill.name, skill.turnCooldown);
 
     const battleResult = this.battleActor.attack(attacker, target, skill);
     messages.push(...battleResult.messages);
 
-    // A energia já foi somada pelo BattleActor (1 + extras); somar de novo
-    // aqui contava o bônus em dobro.
+    if (battleResult.drainMana) {
+      const opponentPlayer =
+        player === "player1" ? this.player2 : this.player1;
+      const ownPlayer = player === "player1" ? this.player1 : this.player2;
+      if (opponentPlayer.mana > 0) {
+        opponentPlayer.consumeMana(1);
+      } else {
+        const opponentKey = player === "player1" ? "player2" : "player1";
+        this.battleSynergy[opponentKey] = Math.max(
+          0,
+          this.battleSynergy[opponentKey] - 5
+        );
+      }
+      ownPlayer.addMana(1);
+    }
 
-    if (battleResult.finalDamage > 0) {
+    if (battleResult.finalDamage > 0 || battleResult.effectApplied) {
       this.addBattleSynergy(player, battleResult.synergyGain, messages);
     }
 
@@ -385,8 +388,6 @@ export class Battle {
       return { messages, success: false, target: player };
     }
 
-    const currentPlayer = player === "player1" ? this.player1 : this.player2;
-
     const target =
       player === "player1"
         ? this.player2.activeNexian
@@ -401,32 +402,13 @@ export class Battle {
       return { messages, success: false, target: targetPlayer };
     }
 
-    const resultCanAttack = this.canAttack(currentPlayer.activeNexian);
-
-    if (!resultCanAttack.success && card.type === "damage") {
-      messages.push(resultCanAttack.message);
-
-      return {
-        messages,
-        success: false,
-        target: player === "player1" ? "player2" : "player1",
-      };
-    } else {
-      const cardResult = cardManager.useCard(card, target);
-
-      messages.push(cardResult.message);
-
-      if (cardResult.success) {
-        // Etapa 1: carta de suporte é o coração da sinergia (+12).
-        this.addBattleSynergy(player, 12, messages);
-      }
-
-      return {
-        messages,
-        success: cardResult.success,
-        target: cardResult.healApplied ? player : targetPlayer,
-      };
+    const cardResult = cardManager.useCard(card, target);
+    messages.push(cardResult.message);
+    if (cardResult.success) {
+      // Design v3: materializing equipment on the partner is +10 synergy.
+      this.addBattleSynergy(player, 10, messages);
     }
+    return { messages, success: cardResult.success, target: player };
   }
 
   executePassAction(player: "player1" | "player2"): {
@@ -516,22 +498,7 @@ export class Battle {
 
   private initializeCooldowns(nexian: Nexian, cooldowns: Map<string, number>) {
     cooldowns.clear();
-    const stage = nexian.stage;
-    let skillsToInitialize: Skill[] = [];
-
-    if (stage === 1) {
-      skillsToInitialize = nexian.skills.slice(0, 3);
-    } else if (stage === 2) {
-      skillsToInitialize = nexian.skills.slice(0, 4);
-    } else {
-      skillsToInitialize = [...nexian.skills];
-    }
-
-    skillsToInitialize.forEach((skill) => {
-      cooldowns.set(skill.name, 0);
-    });
-
-    cooldowns.set(nexian.uniqueSkill.name, 0);
+    nexian.skills.forEach((skill) => cooldowns.set(skill.name, 0));
   }
 
   private addBattleSynergy(
@@ -574,7 +541,7 @@ export class Battle {
       const newSkillName =
         newSkills.length > prevSkillCount
           ? newSkills[newSkills.length - 1].name
-          : nexian.uniqueSkill.name;
+          : "nova técnica";
 
       messages.push(
         `✨ NEX EVOLUTION! ${nexian.name} evoluiu para o Estágio ${nextStage}!`
@@ -613,7 +580,7 @@ export class Battle {
       const newSkillName =
         newSkills.length > prevSkillCount
           ? newSkills[newSkills.length - 1].name
-          : nexian.uniqueSkill.name;
+          : "nova técnica";
       messages.push(
         `⚡ NEX EVOLUTION! ${nexian.name} evoluiu para o Estágio ${nextStage}!`
       );
@@ -624,21 +591,11 @@ export class Battle {
 
   private processTurnStart(nexian: Nexian): string[] {
     const messages: string[] = [];
-    const passiveRaceTurnStart = this.passiveManager.applyRacePassive(
-      "turnStart",
-      nexian,
-      undefined,
-      undefined,
-      messages
+    const passive = this.passiveManager.applyPeoplePassive(
+      "turnStart", nexian, undefined, undefined, messages
     );
-
-    if (passiveRaceTurnStart.effectApplied) {
-      messages.push(passiveRaceTurnStart.message);
-      const resultProccessActiveEffects =
-        this.effectManager.processActiveEffects(nexian);
-      messages.push(...resultProccessActiveEffects);
-    }
-
+    if (passive.effectApplied) messages.push(passive.message);
+    messages.push(...this.effectManager.processActiveEffects(nexian));
     return messages;
   }
 

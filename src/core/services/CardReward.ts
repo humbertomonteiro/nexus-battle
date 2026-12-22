@@ -1,10 +1,5 @@
 import type { NexianCard } from "../types/CardsTypes";
-import {
-  nexianCardsCorrupted,
-  nexianCardsDamage,
-  nexianCardsEquipment,
-  nexianCardsHeal,
-} from "../../data/NexeainCards";
+import { ALL_CARDS } from "../../data/NexianCards";
 
 /**
  * Recompensa de vitória (Etapa 1): ao vencer, o jogador escolhe 1 de 3
@@ -12,17 +7,10 @@ import {
  * cartas corrompidas entram como prêmio raro.
  */
 
-export const ALL_CARDS: NexianCard[] = [
-  ...nexianCardsEquipment,
-  ...nexianCardsHeal,
-  ...nexianCardsDamage,
-  ...nexianCardsCorrupted,
-];
-
-const CORRUPTED_NAMES = new Set(nexianCardsCorrupted.map((c) => c.name));
+export { ALL_CARDS };
 
 export function isCorruptedCard(card: NexianCard): boolean {
-  return CORRUPTED_NAMES.has(card.name);
+  return card.corrupted === true;
 }
 
 type RewardGroup = "common" | "rare" | "legendary" | "corrupted";

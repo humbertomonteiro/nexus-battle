@@ -1,31 +1,44 @@
 import type { StatsChanges } from "./EffectTypes";
-import type { StatType } from "./Types";
-import type { Element, TypeEffect } from "./Types";
 
 export type CardRarity = "common" | "rare" | "legendary";
+
+export type EquipmentSlot =
+  | "rightHand"
+  | "leftHand"
+  | "head"
+  | "chest"
+  | "arms"
+  | "legs"
+  | "protection";
+
+export type CardTarget = "partner" | "human" | "either";
 
 export interface CardUseResult {
   success: boolean;
   message: string;
   effect?: string;
-  healApplied?: number;
-  damageApplied?: number;
-  effectsApplied?: { stat: StatType; value: number }[];
+  effectsApplied?: StatsChanges[];
   manaConsumed?: number;
 }
 
+/**
+ * Cards are stored objects the human materializes: equipment/protection
+ * only. No elemental attack cards, no heal cards, no card element.
+ * Slot/substitution/reactive rules land in Etapa 2.2/2.3; the data
+ * already carries slot, duration and the new mana curve costs.
+ */
 export interface NexianCard {
   name: string;
   manaCost: number;
   rarity: CardRarity;
-  turnCooldown: number | "all";
+  durationTurns: number | "all";
   statsChanges: StatsChanges[];
-  value: number;
-  type: TypeEffect;
+  type: "equipment";
   description: string;
-  chance: number;
-  element?: Element;
-  effectsDebuff?: { stat: StatType; value: number }[];
+  slot: EquipmentSlot;
+  twoHanded?: boolean;
+  target: CardTarget;
+  reactive?: boolean;
   maximumUses?: number;
-  currupted?: boolean;
+  corrupted?: boolean;
 }

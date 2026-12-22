@@ -5,11 +5,8 @@ import type { Skill } from "../../core/types/NexianTypes";
 import type { PlayerProps } from "../../core/entities/Player";
 import styles from "./CreatePlayer.module.css";
 import { Nexian } from "../../core/entities/Nexian";
-import {
-  nexianCardsDamage,
-  nexianCardsEquipment,
-  nexianCardsHeal,
-} from "../../data/NexeainCards";
+import { starterCards } from "../../data/NexianCards";
+import { PEOPLE_LABELS, ELEMENT_LABELS, PASSIVE_LABELS } from "../../ui/labels";
 
 export default function CreatePlayer({
   onCreatePlayer,
@@ -31,28 +28,19 @@ export default function CreatePlayer({
 
     const nexianProps = {
       name: selectedNexian.name,
-      race: selectedNexian.race,
+      people: selectedNexian.people,
       element: selectedNexian.element,
+      secondaryElement: selectedNexian.secondaryElement,
       stats: { ...selectedNexian.stats },
       skills: [...selectedNexian.skills],
-      uniqueSkill: { ...selectedNexian.uniqueSkill },
       evolutionRequirements: [...selectedNexian.evolutionRequirements],
       activeEffects: selectedNexian.activeEffects || [],
       level: selectedNexian.level || 0,
       exp: selectedNexian.exp || 0,
       stage: selectedNexian.stage || 1,
       synergy: selectedNexian.synergy || 0,
-      energyUniqueSkill: selectedNexian.energyUniqueSkill || 0,
-      energyUniqueSkillMax: selectedNexian.energyUniqueSkillMax || 4,
     };
 
-    const starterCards = [
-      nexianCardsDamage[0],
-      nexianCardsEquipment[0],
-      nexianCardsHeal[0],
-      nexianCardsHeal[2],
-      nexianCardsHeal[3],
-    ];
 
     const player: PlayerProps = {
       id: crypto.randomUUID(),
@@ -125,14 +113,14 @@ export default function CreatePlayer({
                   <h3 className={styles.nexianName}>{selectedNexian.name}</h3>
                   <div className={styles.nexianTags}>
                     <span className={styles.tag} data-type="race">
-                      {selectedNexian.race.toUpperCase()}
+                      {PEOPLE_LABELS[selectedNexian.people]} · {PASSIVE_LABELS[selectedNexian.people]}
                     </span>
                     <span
                       className={styles.tag}
                       data-type="element"
                       data-element={selectedNexian.element}
                     >
-                      {selectedNexian.element.toUpperCase()}
+                      {ELEMENT_LABELS[selectedNexian.element]}{selectedNexian.secondaryElement ? ` + ${ELEMENT_LABELS[selectedNexian.secondaryElement]}` : ""}
                     </span>
                   </div>
                 </div>
@@ -214,7 +202,7 @@ export default function CreatePlayer({
                     </div>
                     <div className={styles.skillMeta}>
                       <span className={styles.skillElement} data-element={skill.element}>
-                        {skill.element === "any" ? "OMNI" : skill.element.toUpperCase()}
+                        {ELEMENT_LABELS[skill.element]}
                       </span>
                     </div>
                     <p className={styles.skillDescription}>
@@ -231,18 +219,18 @@ export default function CreatePlayer({
                 >
                   <div className={styles.skillHeader}>
                     <span className={styles.skillName}>
-                      {selectedNexian.uniqueSkill.name}
-                      <span className={styles.uniqueBadge}>ÚNICA</span>
+                      {selectedNexian.skills[selectedNexian.skills.length - 1].name}
+                      <span className={styles.uniqueBadge}>GRAU IV</span>
                     </span>
-                    <span className={styles.skillDamage}>{selectedNexian.uniqueSkill.damage}</span>
+                    <span className={styles.skillDamage}>{selectedNexian.skills[selectedNexian.skills.length - 1].damage}</span>
                   </div>
                   <div className={styles.skillMeta}>
-                    <span className={styles.skillElement} data-element={selectedNexian.uniqueSkill.element}>
-                      {selectedNexian.uniqueSkill.element === "any" ? "OMNI" : selectedNexian.uniqueSkill.element.toUpperCase()}
+                    <span className={styles.skillElement} data-element={selectedNexian.skills[selectedNexian.skills.length - 1].element}>
+                      {ELEMENT_LABELS[selectedNexian.skills[selectedNexian.skills.length - 1].element]}
                     </span>
                   </div>
                   <p className={styles.skillDescription}>
-                    {selectedNexian.uniqueSkill.effect.description || "Protocolo padrão de combate"}
+                    {selectedNexian.skills[selectedNexian.skills.length - 1].effect.description}
                   </p>
                 </motion.div>
               </div>
@@ -287,14 +275,14 @@ export default function CreatePlayer({
                 <span className={styles.previewName}>{selectedNexian.name}</span>
                 <div className={styles.previewTags}>
                   <span className={styles.tag} data-type="race">
-                    {selectedNexian.race.toUpperCase()}
+                    {PEOPLE_LABELS[selectedNexian.people]} · {PASSIVE_LABELS[selectedNexian.people]}
                   </span>
                   <span
                     className={styles.tag}
                     data-type="element"
                     data-element={selectedNexian.element}
                   >
-                    {selectedNexian.element.toUpperCase()}
+                    {ELEMENT_LABELS[selectedNexian.element]}{selectedNexian.secondaryElement ? ` + ${ELEMENT_LABELS[selectedNexian.secondaryElement]}` : ""}
                   </span>
                 </div>
               </div>
