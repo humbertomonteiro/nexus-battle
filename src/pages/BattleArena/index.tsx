@@ -3,7 +3,11 @@ import { motion, AnimatePresence } from "framer-motion";
 import styles from "./BattleArena.module.css";
 import { useBattle } from "../../hooks/useBattle";
 import type { Skill } from "../../core/types/NexianTypes";
-import type { NexianCard } from "../../core/types/CardsTypes";
+import type {
+  NexianCard,
+  EquipmentSlot,
+} from "../../core/types/CardsTypes";
+import { SLOT_LABELS } from "../../ui/labels";
 import type { Player, PlayerProps } from "../../core/entities/Player";
 import { usePlayer } from "../../contexts/PlayerContext";
 import Card from "../../components/Card";
@@ -56,6 +60,26 @@ function getEffectStyle(effect: ActiveEffect): string {
 
 const CARDS_PER_PAGE = 5;
 const MAX_MANA_DISPLAY = 10;
+
+/** Body slots on the Yu-Gi-Oh field, armor pieces first. */
+const SLOT_ORDER: EquipmentSlot[] = [
+  "head",
+  "chest",
+  "arms",
+  "legs",
+  "rightHand",
+  "leftHand",
+  "protection",
+];
+const SLOT_ICONS: Record<EquipmentSlot, string> = {
+  head: "⛑️",
+  chest: "🦺",
+  arms: "🧤",
+  legs: "🥾",
+  rightHand: "⚔️",
+  leftHand: "🛡️",
+  protection: "🔰",
+};
 
 interface BattleArenaProps {
   opponent: PlayerProps;
@@ -247,15 +271,13 @@ function BattleArenaInner({
   const isPlayerTurn =
     battleState.currentTurn === "player1" && !isAITThinking && !battleOver;
 
-  const canP1Evolve = (() => {
-    if (!isPlayerTurn) return false;
-    const nexian = p1.activeNexian;
-    if (nexian.stage >= 4) return false;
-    const req = nexian.evolutionRequirements.find(
-      (r) => r.stage === nexian.stage + 1
-    );
-    return !!req && battleState.battleSynergy["player1"] >= req.synergy;
-  })();
+  // Evolução: sinergia 100, 3 de mana, uma vez por batalha (difícil).
+  const canP1Evolve =
+    isPlayerTurn &&
+    !battleState.evolvedThisBattle.player1 &&
+    p1.activeNexian.stage < 4 &&
+    battleState.battleSynergy["player1"] >= 100 &&
+    p1.mana >= 3;
 
   const handleEvolution = () => {
     if (!canP1Evolve) return;
@@ -330,20 +352,80 @@ function BattleArenaInner({
     </div>
   );
 
-  // Mana droplets helper
-  const ManaDroplets = ({ mana }: { mana: number }) => (
+  // Mana droplets helper: current / round cap (rising curve)
+  const ManaDroplets = ({ mana, cap }: { mana: number; cap: number }) => (
     <div className={styles.manaRow}>
-      <span className={styles.manaLabel}>MANA</span>
+      <span className={styles.manaLabel}>
+        MANA {mana}/{cap}
+        {cap < MAX_MANA_DISPLAY ? ` (próximo round: ${cap + 1})` : ""}
+      </span>
       <div className={styles.manaDroplets}>
         {Array.from({ length: MAX_MANA_DISPLAY }).map((_, i) => (
           <span
             key={i}
-            className={i < mana ? styles.manaDropFilled : styles.manaDropEmpty}
+            className={
+              i < mana
+                ? styles.manaDropFilled
+                : i < cap
+                  ? styles.manaDropCap
+                  : styles.manaDropEmpty
+            }
           >
             💧
           </span>
         ))}
       </div>
+    </div>
+  );
+
+  // Yu-Gi-Oh field: one visible card per body slot, with duration counter.
+  const EquipmentSlots = ({
+    equipment,
+  }: {
+    equipment: ActiveEffect[];
+  }) => (
+    <div className={styles.equipmentSlots}>
+      {SLOT_ORDER.map((slot) => {
+        const item = equipment.find(
+          (e) =>
+            e.slot === slot ||
+            (e.twoHanded && (slot === "rightHand" || slot === "leftHand"))
+        );
+        const counter =
+          item?.remainingTurns === "all" ? "∞" : item?.remainingTurns;
+        return (
+          <div
+            key={slot}
+            className={`${styles.equipmentSlot} ${
+              item ? styles.equipmentSlotFilled : styles.equipmentSlotEmpty
+            }`}
+            title={
+              item
+                ? `${item.cardName} — ${SLOT_LABELS[slot]}${item.twoHanded ? " (duas mãos)" : ""}: ${item.description}`
+                : `${SLOT_LABELS[slot]} vazio`
+            }
+          >
+            <span className={styles.equipmentSlotIcon}>{SLOT_ICONS[slot]}</span>
+            <span className={styles.equipmentSlotName}>
+              {item ? item.cardName : SLOT_LABELS[slot]}
+            </span>
+            {item && (
+              <span
+                className={`${styles.equipmentCounter} ${
+                  counter === 1 ? styles.equipmentCounterLast : ""
+                }`}
+              >
+                {counter}
+              </span>
+            )}
+            {item?.barrier !== undefined && item.barrier > 0 && (
+              <span className={styles.equipmentBarrier}>
+                🔰{Math.round(item.barrier)}
+              </span>
+            )}
+          </div>
+        );
+      })}
     </div>
   );
 
@@ -704,17 +786,15 @@ function BattleArenaInner({
               }`}
             />
             {(() => {
-              const req = p1.activeNexian.evolutionRequirements.find(
-                (r) => r.stage === p1.activeNexian.stage + 1
-              );
               const synVal = battleState.battleSynergy["player1"];
-              const synMax = req?.synergy ?? 100;
-              const synFull = !req || synVal >= synMax;
+              const synFull = synVal >= 100;
+              const evolved = battleState.evolvedThisBattle.player1;
+              const active = battleState.evolutionActive.player1;
               return (
                 <StatBar
-                  label={`Sinergia${synFull ? " ✨" : ""}`}
+                  label={`Sinergia${active ? " ⚡ evoluído" : evolved ? " (evolução usada)" : synFull ? " ✨" : ""}`}
                   value={synVal}
-                  max={synMax}
+                  max={100}
                   icon="💜"
                   fillClass={`${styles.synergyBarFill} ${
                     synFull ? styles.synergyFull : ""
@@ -722,10 +802,13 @@ function BattleArenaInner({
                 />
               );
             })()}
-            <ManaDroplets mana={p1.mana} />
-            {p1.activeNexian.activeEffects.length > 0 && (
+            <ManaDroplets mana={p1.mana} cap={battleState.manaCap} />
+            <EquipmentSlots equipment={battleState.equipment.player1} />
+            {p1.activeNexian.activeEffects.some((e) => !e.slot) && (
               <div className={styles.effectsList}>
-                {p1.activeNexian.activeEffects.map((e) => (
+                {p1.activeNexian.activeEffects
+                  .filter((e) => !e.slot)
+                  .map((e) => (
                   <button
                     key={e.name}
                     className={`${styles.effectBadge} ${getEffectStyle(e)}`}
@@ -813,17 +896,15 @@ function BattleArenaInner({
               }`}
             />
             {(() => {
-              const req = p2.activeNexian.evolutionRequirements.find(
-                (r) => r.stage === p2.activeNexian.stage + 1
-              );
               const synVal = battleState.battleSynergy["player2"];
-              const synMax = req?.synergy ?? 100;
-              const synFull = !req || synVal >= synMax;
+              const synFull = synVal >= 100;
+              const evolved = battleState.evolvedThisBattle.player2;
+              const active = battleState.evolutionActive.player2;
               return (
                 <StatBar
-                  label={`Sinergia${synFull ? " ✨" : ""}`}
+                  label={`Sinergia${active ? " ⚡ evoluído" : evolved ? " (evolução usada)" : synFull ? " ✨" : ""}`}
                   value={synVal}
-                  max={synMax}
+                  max={100}
                   icon="💜"
                   fillClass={`${styles.synergyBarFill} ${
                     synFull ? styles.synergyFull : ""
@@ -831,9 +912,13 @@ function BattleArenaInner({
                 />
               );
             })()}
-            {p2.activeNexian.activeEffects.length > 0 && (
+            <ManaDroplets mana={p2.mana} cap={battleState.manaCap} />
+            <EquipmentSlots equipment={battleState.equipment.player2} />
+            {p2.activeNexian.activeEffects.some((e) => !e.slot) && (
               <div className={styles.effectsList}>
-                {p2.activeNexian.activeEffects.map((e) => (
+                {p2.activeNexian.activeEffects
+                  .filter((e) => !e.slot)
+                  .map((e) => (
                   <button
                     key={e.name}
                     className={`${styles.effectBadge} ${getEffectStyle(e)}`}
@@ -872,7 +957,11 @@ function BattleArenaInner({
               <div className={styles.cardsRow}>
                 <AnimatePresence mode="popLayout">
                   {visibleCards.map((card) => {
-                    const cardDisabled = !isPlayerTurn;
+                    const noMana = card.manaCost > p1.mana;
+                    const cardDisabled =
+                      !isPlayerTurn ||
+                      noMana ||
+                      battleState.materializedThisRound.player1;
                     return (
                       <motion.button
                         key={card.name}
@@ -883,8 +972,17 @@ function BattleArenaInner({
                         transition={{ duration: 0.32, ease: "easeOut" }}
                         whileTap={cardDisabled ? {} : { scale: 0.92 }}
                         onClick={() => handleCardClick(card)}
-                        className={styles.cardAction}
+                        className={`${styles.cardAction} ${
+                          noMana ? styles.cardNoMana : ""
+                        }`}
                         disabled={cardDisabled}
+                        title={
+                          noMana
+                            ? `Mana insuficiente: custa ${card.manaCost}, você tem ${p1.mana} (teto do round ${battleState.manaCap})`
+                            : battleState.materializedThisRound.player1
+                              ? "Você já materializou um equipamento neste round"
+                              : card.description
+                        }
                       >
                         <Card card={card} disabled={cardDisabled} />
                       </motion.button>
@@ -906,7 +1004,9 @@ function BattleArenaInner({
             </div>
 
             <div className={styles.cardsHint}>
-              Arraste ou clique em uma carta para usá-la.
+              {battleState.materializedThisRound.player1
+                ? "Equipamento materializado neste round — o próximo vem no round seguinte."
+                : `Mana ${p1.mana}/${battleState.manaCap}: monte a armadura peça a peça, 1 equipamento por round.`}
             </div>
           </div>
 
@@ -978,9 +1078,17 @@ function BattleArenaInner({
                 }}
                 transition={{ duration: 1.4, repeat: Infinity }}
               >
-                ⚡ NEX EVOLUTION!
+                ⚡ NEX EVOLUTION! (3 de mana)
               </motion.button>
             )}
+            {isPlayerTurn &&
+              !battleState.evolvedThisBattle.player1 &&
+              battleState.battleSynergy["player1"] >= 100 &&
+              p1.mana < 3 && (
+                <div className={styles.cardsHint}>
+                  Sinergia 100! A evolução custa 3 de mana — você tem {p1.mana}.
+                </div>
+              )}
 
             <div className={styles.passSection}>
               <div className={styles.passSectionTitle}>PASSAR TURNO</div>

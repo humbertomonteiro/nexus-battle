@@ -86,6 +86,42 @@ export class EffectManager {
     };
   }
 
+  /**
+   * Barrier pool (protection slot, Fortaleza): absorbs damage before HP,
+   * in equip order. A barrier that reaches 0 breaks and leaves its slot.
+   */
+  absorbBarrier(
+    nexian: Nexian,
+    damage: number
+  ): { absorbed: number; remaining: number; blockedAll: boolean; messages: string[] } {
+    const messages: string[] = [];
+    let remaining = damage;
+    let absorbed = 0;
+    for (const effect of [...nexian.activeEffects]) {
+      if (remaining <= 0) break;
+      if (!effect.barrier || effect.barrier <= 0) continue;
+      const taken = Math.min(effect.barrier, remaining);
+      effect.barrier -= taken;
+      remaining -= taken;
+      absorbed += taken;
+      const label = effect.cardName ?? effect.name;
+      if (effect.barrier <= 0) {
+        nexian.setEffects(nexian.activeEffects.filter((e) => e !== effect));
+        messages.push(`🔰 A barreira de ${label} absorveu ${Math.round(taken)} e quebrou!`);
+      } else {
+        messages.push(
+          `🔰 A barreira de ${label} absorveu ${Math.round(taken)} de dano (${Math.round(effect.barrier)} restantes).`
+        );
+      }
+    }
+    return {
+      absorbed,
+      remaining,
+      blockedAll: damage > 0 && remaining <= 0,
+      messages,
+    };
+  }
+
   removeEffect(effectName: string, nexian: Nexian): string[] {
     const messages: string[] = [];
     const effect = nexian.activeEffects.find((e) => e.name === effectName);

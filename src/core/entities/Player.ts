@@ -203,6 +203,11 @@ export class Player {
     }
   }
 
+  /** Sets the reserve directly (rising-mana refill), clamped to 0-10. */
+  setMana(amount: number): void {
+    this.props.mana = Math.max(0, Math.min(10, Math.floor(amount)));
+  }
+
   consumeMana(amount: number): boolean {
     if (amount < 0) throw new Error("Quantidade de mana deve ser não negativa");
     if (this.props.mana >= amount) {

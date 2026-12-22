@@ -340,7 +340,7 @@ describe("Nexian", () => {
 
   describe("evolutionNex", () => {
     test("should perform Nex evolution with sufficient synergy", () => {
-      const nexian = new Nexian({ ...defaultNexianProps, synergy: 20 });
+      const nexian = new Nexian({ ...defaultNexianProps, synergy: 90 });
       nexian.evolutionNex(2, 10);
       expect(nexian.stage).toBe(2);
       expect(nexian.stats.hpMax).toBe(150);
@@ -365,7 +365,7 @@ describe("Nexian", () => {
     test("should maintain HP percentage during Nex evolution", () => {
       const nexian = new Nexian({
         ...defaultNexianProps,
-        synergy: 20,
+        synergy: 90,
         stats: { ...mockStats, hp: 50 },
       });
       nexian.evolutionNex(2, 10);
@@ -375,7 +375,7 @@ describe("Nexian", () => {
     test("should not modify activeEffects during Nex evolution", () => {
       const nexian = new Nexian({
         ...defaultNexianProps,
-        synergy: 20,
+        synergy: 90,
         activeEffects: [mockEffect],
       });
       nexian.evolutionNex(2, 10);
@@ -385,7 +385,7 @@ describe("Nexian", () => {
 
   describe("revertNexEvolution", () => {
     test("should revert Nex evolution to original stage and stats", () => {
-      const nexian = new Nexian({ ...defaultNexianProps, synergy: 20 });
+      const nexian = new Nexian({ ...defaultNexianProps, synergy: 90 });
       nexian.evolutionNex(2, 10);
       expect(nexian.stage).toBe(2);
       expect(nexian.stats.hpMax).toBe(150);
