@@ -1,10 +1,9 @@
-import type { Nexian } from "../entities/Nexian";
-import type { ActiveEffect, Effect } from "../types/EffectTypes";
+import type { ActiveEffect, Effect, EffectBearer } from "../types/EffectTypes";
 
 export class EffectManager {
   applyEffect(
     effect: Effect,
-    target: Nexian
+    target: EffectBearer
   ): { success: boolean; messages: string[] } {
     const messages: string[] = [];
     const chance = effect.chance ?? 100;
@@ -91,13 +90,13 @@ export class EffectManager {
    * in equip order. A barrier that reaches 0 breaks and leaves its slot.
    */
   absorbBarrier(
-    nexian: Nexian,
+    bearer: EffectBearer,
     damage: number
   ): { absorbed: number; remaining: number; blockedAll: boolean; messages: string[] } {
     const messages: string[] = [];
     let remaining = damage;
     let absorbed = 0;
-    for (const effect of [...nexian.activeEffects]) {
+    for (const effect of [...bearer.activeEffects]) {
       if (remaining <= 0) break;
       if (!effect.barrier || effect.barrier <= 0) continue;
       const taken = Math.min(effect.barrier, remaining);
@@ -106,7 +105,7 @@ export class EffectManager {
       absorbed += taken;
       const label = effect.cardName ?? effect.name;
       if (effect.barrier <= 0) {
-        nexian.setEffects(nexian.activeEffects.filter((e) => e !== effect));
+        bearer.setEffects(bearer.activeEffects.filter((e) => e !== effect));
         messages.push(`🔰 A barreira de ${label} absorveu ${Math.round(taken)} e quebrou!`);
       } else {
         messages.push(
@@ -122,27 +121,27 @@ export class EffectManager {
     };
   }
 
-  removeEffect(effectName: string, nexian: Nexian): string[] {
+  removeEffect(effectName: string, bearer: EffectBearer): string[] {
     const messages: string[] = [];
-    const effect = nexian.activeEffects.find((e) => e.name === effectName);
+    const effect = bearer.activeEffects.find((e) => e.name === effectName);
 
     if (!effect) {
       messages.push(`Efeito ${effectName} não encontrado`);
       return messages;
     }
 
-    const newEffects = nexian.activeEffects.filter(
+    const newEffects = bearer.activeEffects.filter(
       (e) => e.name !== effectName
     );
-    nexian.setEffects(newEffects);
-    messages.push(`⏳ O efeito ${effect.name} em ${nexian.name} acabou!`);
+    bearer.setEffects(newEffects);
+    messages.push(`⏳ O efeito ${effect.name} em ${bearer.name} acabou!`);
 
     return messages;
   }
 
-  removeNegativeEffects(nexian: Nexian): string[] {
+  removeNegativeEffects(bearer: EffectBearer): string[] {
     const messages: string[] = [];
-    const newEffects = nexian.activeEffects.filter((effect) => {
+    const newEffects = bearer.activeEffects.filter((effect) => {
       const hasNegative = effect.statsChanges.some((e) => e.value < 0);
       const hasPositive = effect.statsChanges.some((e) => e.value > 0);
 
@@ -152,13 +151,13 @@ export class EffectManager {
       }
       return true;
     });
-    nexian.setEffects(newEffects);
+    bearer.setEffects(newEffects);
     return messages;
   }
 
-  processActiveEffects(nexian: Nexian): string[] {
+  processActiveEffects(bearer: EffectBearer): string[] {
     const messages: string[] = [];
-    for (const effect of [...nexian.activeEffects]) {
+    for (const effect of [...bearer.activeEffects]) {
 
       if (
         effect.hpPerTurn &&
@@ -184,24 +183,24 @@ export class EffectManager {
           Math.max(0.25, 1 + percentageTotal / 100)
         );
         const value =
-          nexian.stats.hpMax * multiplier + fixedTotal - nexian.stats.hpMax;
+          bearer.stats.hpMax * multiplier + fixedTotal - bearer.stats.hpMax;
 
         // Aplicar a mudança de HP diretamente
-        nexian.stats.hp = Math.min(
-          nexian.stats.hpMax,
-          Math.max(0, nexian.stats.hp + value)
+        bearer.stats.hp = Math.min(
+          bearer.stats.hpMax,
+          Math.max(0, bearer.stats.hp + value)
         );
         if (value > 0) {
           messages.push(
             `🌿 ${effect.name} curou ${value.toFixed(2)} de HP em ${
-              nexian.name
+              bearer.name
             }!`
           );
         } else {
           messages.push(
             `🔥 ${effect.name} causou ${Math.abs(value).toFixed(
               2
-            )} de dano em ${nexian.name}!`
+            )} de dano em ${bearer.name}!`
           );
         }
       }
@@ -216,7 +215,7 @@ export class EffectManager {
           );
         }
         if (effect.remainingTurns <= 0) {
-          const messagesRemovedEffect = this.removeEffect(effect.name, nexian);
+          const messagesRemovedEffect = this.removeEffect(effect.name, bearer);
           messages.push(...messagesRemovedEffect);
         }
       }

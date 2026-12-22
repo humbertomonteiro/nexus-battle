@@ -1497,3 +1497,131 @@
   font-weight: 700;
 }
 .cardNoMana { opacity: 0.45; filter: grayscale(0.7); cursor: not-allowed; }
+
+/* ─── Etapa 2.3: humano em campo, conta, janela de reação ─── */
+.humanPanel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 0.45rem 0.55rem;
+  margin-bottom: 0.35rem;
+  border: 1px solid rgba(94, 234, 212, 0.35);
+  border-radius: 8px;
+  background: rgba(94, 234, 212, 0.06);
+}
+.humanTitle {
+  font-size: 0.78rem;
+  font-family: "Cinzel", serif;
+  font-weight: 700;
+  color: #99f6e4;
+}
+.velAccount {
+  font-size: 0.66rem;
+  color: rgba(220, 200, 160, 0.65);
+}
+.velAccountOpen {
+  color: #fca5a5;
+  font-weight: 700;
+}
+.wearerToggle {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  justify-content: center;
+  font-size: 0.72rem;
+  color: rgba(220, 200, 160, 0.8);
+  margin-bottom: 0.35rem;
+  flex-wrap: wrap;
+}
+.wearerBtn {
+  padding: 0.3rem 0.7rem;
+  min-height: 36px;
+  border-radius: 8px;
+  border: 1px solid rgba(200, 169, 81, 0.45);
+  background: transparent;
+  color: #e8dcc0;
+  cursor: pointer;
+  font-size: 0.72rem;
+}
+.wearerBtnActive {
+  background: rgba(200, 169, 81, 0.25);
+  border-color: #c8a951;
+  font-weight: 700;
+}
+.targetHumanButton {
+  width: 100%;
+  min-height: 48px;
+  margin-bottom: 0.5rem;
+  padding: 0.6rem;
+  border-radius: 10px;
+  border: 2px solid #dc2626;
+  background: rgba(220, 38, 38, 0.16);
+  color: #fecaca;
+  font-weight: 800;
+  font-size: 0.9rem;
+  cursor: pointer;
+  animation: hpPulse 1.2s ease-in-out infinite;
+}
+.targetHumanActive {
+  background: rgba(220, 38, 38, 0.42);
+  color: #fff;
+}
+.reactionOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.62);
+  padding: 1rem;
+}
+.reactionCard {
+  max-width: 440px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 1.1rem;
+  border-radius: 14px;
+  border: 2px solid #dc2626;
+  background: #1a0f0a;
+  color: #f5e9d0;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.65);
+}
+.reactionTitle {
+  margin: 0;
+  font-family: "Cinzel", serif;
+  color: #fca5a5;
+}
+.reactionText {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+.reactionDefendBtn,
+.reactionCardBtn,
+.reactionPassBtn {
+  min-height: 48px;
+  padding: 0.6rem 0.8rem;
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  text-align: left;
+}
+.reactionDefendBtn {
+  border: 2px solid #a855f7;
+  background: rgba(168, 85, 247, 0.2);
+  color: #f3e8ff;
+  font-weight: 700;
+}
+.reactionCardBtn {
+  border: 1px solid rgba(94, 234, 212, 0.6);
+  background: rgba(94, 234, 212, 0.12);
+  color: #ccfbf1;
+}
+.reactionPassBtn {
+  border: 1px solid rgba(220, 200, 160, 0.4);
+  background: transparent;
+  color: rgba(220, 200, 160, 0.85);
+}

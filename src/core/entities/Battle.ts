@@ -11,11 +11,48 @@ export const EVOLUTION_SYNERGY = 100;
 export const EVOLUTION_MANA_COST = 3;
 export const EVOLUTION_DURATION_ROUNDS = 2;
 
+/**
+ * Human-target opportunity (design v3, section 3): simple speed
+ * account, no percentage test. The button exists only when the
+ * attacker's effective speed beats the guard partner's by this much.
+ * Single adjustable constant.
+ */
+export const HUMAN_ATTACK_SPEED_THRESHOLD = 6;
+
+export type BattleSide = "player1" | "player2";
+export type TargetKind = "nexian" | "human";
+
+export interface HumanTargetOpportunity {
+  /** Button visible: account closed, or partner down (common target). */
+  available: boolean;
+  /** Partner down: human is a common target, no account needed. */
+  exposed: boolean;
+  attackerVel: number;
+  defenderVel: number;
+  difference: number;
+  threshold: number;
+}
+
+export interface PendingReaction {
+  attacker: BattleSide;
+  defender: BattleSide;
+  skill: Skill;
+  targetKind: TargetKind;
+  estimatedDamage: number;
+  /** Bond partner can throw its body in front (human target only). */
+  canDefend: boolean;
+  /** Estimated HP the partner would take defending (x1.5). */
+  defendDamageEstimate: number;
+  /** Affordable reactive protection cards in the defender's hand. */
+  reactiveCards: NexianCard[];
+}
+
 /** Rising mana (design v3, section 5): round cap = round number, max 10. */
 export function manaCapForRound(round: number): number {
   return Math.max(1, Math.min(10, round));
 }
 import { Player, type PlayerProps } from "./Player";
+import { Human } from "./Human";
 import { Nexian } from "./Nexian";
 
 export interface BattleState {
@@ -57,6 +94,21 @@ export interface BattleState {
     player1: boolean;
     player2: boolean;
   };
+  /** Human alchemists in field (HP 60 trainable, no weapon/speed). */
+  humans: { player1: Human; player2: Human };
+  /** Active equipment on each human, for the field. */
+  humanEquipment: { player1: ActiveEffect[]; player2: ActiveEffect[] };
+  /** Opportunity for each side to strike the opposing human. */
+  humanTargetOpportunity: {
+    player1: HumanTargetOpportunity;
+    player2: HumanTargetOpportunity;
+  };
+  /** Declared attack awaiting the defender's reaction decision. */
+  pendingReaction: PendingReaction | null;
+  /** How many times each partner already defended its human. */
+  humanDefenses: { player1: number; player2: number };
+  /** Why the battle ended (human fell = bond broken), if it did. */
+  endReason: string | null;
 }
 
 export class Battle {
@@ -89,6 +141,15 @@ export class Battle {
   /** Mana spent on reactive cards since that player's last turn. */
   private reactiveSpent = { player1: 0, player2: 0 };
   private evolvedThisBattle = { player1: false, player2: false };
+  private humans: { player1: Human; player2: Human };
+  private defendedThisRound = { player1: false, player2: false };
+  private humanDefenses = { player1: 0, player2: 0 };
+  private pending: {
+    attacker: BattleSide;
+    skill: Skill;
+    targetKind: TargetKind;
+  } | null = null;
+  private endReason: string | null = null;
   private evolutionActivatedRound: {
     player1: number | null;
     player2: number | null;
@@ -104,6 +165,7 @@ export class Battle {
       nexiansAcquired: props.nexiansAcquired,
       deckBattle: [...props.deckBattle],
       battleWins: props.battleWins ?? 0,
+      humanLevel: props.humanLevel ?? 0,
       nexianSquad: props.nexianSquad.map((n) => {
         const dto = n instanceof Nexian ? n.toDTO() : n;
         return new Nexian({
@@ -120,6 +182,10 @@ export class Battle {
   constructor(p1Props: PlayerProps, p2Props: PlayerProps) {
     this.player1 = new Player(this.preparePlayerForBattle(p1Props));
     this.player2 = new Player(this.preparePlayerForBattle(p2Props));
+    this.humans = {
+      player1: new Human(this.player1.name, this.player1.humanLevel),
+      player2: new Human(this.player2.name, this.player2.humanLevel),
+    };
     this.currentTurn = "player1";
 
     this.effectManager = new EffectManager();
@@ -152,6 +218,113 @@ export class Battle {
 
   private getCardManager(player: "player1" | "player2"): CardManager {
     return player === "player1" ? this.cardManagerP1 : this.cardManagerP2;
+  }
+
+  private sidePlayer(side: BattleSide): Player {
+    return side === "player1" ? this.player1 : this.player2;
+  }
+
+  private otherSide(side: BattleSide): BattleSide {
+    return side === "player1" ? "player2" : "player1";
+  }
+
+  /**
+   * Guard speed in the human-target account: effective speed with all
+   * buffs/debuffs (gear, heavy armor, venom, Propulsão...), plus the
+   * Ferani Instinto reflex (+2, only in this account).
+   */
+  guardSpeed(nexian: Nexian): number {
+    return (
+      nexian.getEffectiveStat("vel") + (nexian.people === "ferani" ? 2 : 0)
+    );
+  }
+
+  /**
+   * The simple account, recomputed every turn: attacker effective
+   * speed minus guard partner speed >= threshold opens the button.
+   * Partner down = human exposed as a common target, no account.
+   */
+  humanTargetOpportunity(side: BattleSide): HumanTargetOpportunity {
+    const attacker = this.sidePlayer(side).activeNexian;
+    const defender = this.sidePlayer(this.otherSide(side)).activeNexian;
+    const attackerVel = attacker.getEffectiveStat("vel");
+    const defenderVel = this.guardSpeed(defender);
+    const difference = attackerVel - defenderVel;
+    const exposed = defender.stats.hp <= 0;
+    return {
+      available:
+        attacker.stats.hp > 0 &&
+        (exposed || difference >= HUMAN_ATTACK_SPEED_THRESHOLD),
+      exposed,
+      attackerVel,
+      defenderVel,
+      difference,
+      threshold: HUMAN_ATTACK_SPEED_THRESHOLD,
+    };
+  }
+
+  /** Only the bond partner defends its human, 1x per round. */
+  canDefendHuman(side: BattleSide): boolean {
+    const partner = this.sidePlayer(side).activeNexian;
+    return (
+      partner.stats.hp > 0 &&
+      this.humans[side].alive &&
+      !this.defendedThisRound[side] &&
+      !partner.activeEffects.some(
+        (e) => e.name === "freeze" || e.name === "paralyze"
+      )
+    );
+  }
+
+  private reactiveOptions(side: BattleSide, targetKind: TargetKind): NexianCard[] {
+    if (this.reactiveUsedThisRound[side]) return [];
+    const owner = this.sidePlayer(side);
+    return this.getAvailableCards(side).filter(
+      (card) =>
+        card.reactive &&
+        card.slot === "protection" &&
+        card.manaCost <= owner.mana &&
+        (card.target === "either" ||
+          (targetKind === "human" && card.target === "human") ||
+          (targetKind === "nexian" && card.target === "partner"))
+    );
+  }
+
+  private estimateFor(
+    attackerSide: BattleSide,
+    skill: Skill,
+    targetKind: TargetKind
+  ): number {
+    const attacker = this.sidePlayer(attackerSide).activeNexian;
+    const defenderSide = this.otherSide(attackerSide);
+    const def =
+      targetKind === "human"
+        ? this.humans[defenderSide].getEffectiveStat("def")
+        : this.sidePlayer(defenderSide).activeNexian.getEffectiveStat("def");
+    return this.battleActor.estimateDamage(attacker, skill, def);
+  }
+
+  getPendingReaction(): PendingReaction | null {
+    if (!this.pending) return null;
+    const defender = this.otherSide(this.pending.attacker);
+    return {
+      attacker: this.pending.attacker,
+      defender,
+      skill: this.pending.skill,
+      targetKind: this.pending.targetKind,
+      estimatedDamage: this.estimateFor(
+        this.pending.attacker,
+        this.pending.skill,
+        this.pending.targetKind
+      ),
+      canDefend:
+        this.pending.targetKind === "human" && this.canDefendHuman(defender),
+      defendDamageEstimate: Math.round(
+        this.estimateFor(this.pending.attacker, this.pending.skill, "nexian") *
+          1.5
+      ),
+      reactiveCards: this.reactiveOptions(defender, this.pending.targetKind),
+    };
   }
 
   private setStarter() {
@@ -201,8 +374,7 @@ export class Battle {
    * overload, and the AI evolves if it reached synergy 100.
    */
   private beginTurn(player: "player1" | "player2"): string[] {
-    const owner = player === "player1" ? this.player1 : this.player2;
-    const messages = this.processTurnStart(owner.activeNexian);
+    const messages = this.processTurnStart(player);
     this.refillMana(player);
     messages.push(...this.expireEvolutionIfDue(player));
     if (player === "player2" && this.canEvolve(player)) {
@@ -307,6 +479,7 @@ export class Battle {
     this.hasUsedSkillOrPassed = { player1: false, player2: false };
     this.materializedThisRound = { player1: false, player2: false };
     this.reactiveUsedThisRound = { player1: false, player2: false };
+    this.defendedThisRound = { player1: false, player2: false };
     this.updateCooldowns("player1");
     this.updateCooldowns("player2");
 
@@ -369,6 +542,18 @@ export class Battle {
         player1: this.evolutionActivatedRound.player1 !== null,
         player2: this.evolutionActivatedRound.player2 !== null,
       },
+      humans: this.humans,
+      humanEquipment: {
+        player1: this.cardManagerP1.getEquipped(this.humans.player1),
+        player2: this.cardManagerP2.getEquipped(this.humans.player2),
+      },
+      humanTargetOpportunity: {
+        player1: this.humanTargetOpportunity("player1"),
+        player2: this.humanTargetOpportunity("player2"),
+      },
+      pendingReaction: this.getPendingReaction(),
+      humanDefenses: { ...this.humanDefenses },
+      endReason: this.endReason,
     };
   }
 
@@ -378,6 +563,7 @@ export class Battle {
 
   getAvailableSkills(player: "player1" | "player2"): Skill[] {
     const currentPlayer = player === "player1" ? this.player1 : this.player2;
+    if (currentPlayer.activeNexian.stats.hp <= 0) return [];
     const cooldowns = player === "player1" ? this.p1Cooldowns : this.p2Cooldowns;
     return currentPlayer.activeNexian.skills.filter(
       (skill) => (cooldowns.get(skill.name) ?? 0) <= 0
@@ -390,60 +576,215 @@ export class Battle {
     // .filter((card) => card.manaCost <= currentPlayer.mana);
   }
 
+  /**
+   * Declare a technique. Aiming at the human needs the speed account
+   * open (or the partner down). A strong declared hit — or any hit on
+   * the human — opens the defender's reaction window first when the
+   * defender has a real choice (partner defense and/or reactive
+   * protection); resolution happens in resolveReaction.
+   */
   executeSkillAction(
     player: "player1" | "player2",
-    skill: Skill
-  ): { messages: string[]; success: boolean; target: "player1" | "player2" } {
+    skill: Skill,
+    targetKind: TargetKind = "nexian"
+  ): {
+    messages: string[];
+    success: boolean;
+    target: "player1" | "player2";
+    pendingReaction?: boolean;
+  } {
     const messages: string[] = [];
+    const targetPlayer = this.otherSide(player);
+    if (this.pending) {
+      messages.push("Aguardando a decisão de reação do defensor.");
+      this.messages = messages;
+      return { messages, success: false, target: targetPlayer, pendingReaction: true };
+    }
     if (this.currentTurn !== player) {
       messages.push(`Não é a vez do ${player}`);
       this.messages = messages;
       return { messages, success: false, target: player };
     }
+    if (this.isBattleOver()) {
+      messages.push("A batalha já acabou.");
+      this.messages = messages;
+      return { messages, success: false, target: targetPlayer };
+    }
 
-    const attacker =
-      player === "player1"
-        ? this.player1.activeNexian
-        : this.player2.activeNexian;
-    const target =
-      player === "player1"
-        ? this.player2.activeNexian
-        : this.player1.activeNexian;
-    const targetPlayer = player === "player1" ? "player2" : "player1";
+    const attacker = this.sidePlayer(player).activeNexian;
+    const defender = this.sidePlayer(targetPlayer).activeNexian;
+
+    if (attacker.stats.hp <= 0) {
+      messages.push(
+        `${attacker.name} caiu: o humano ficou sozinho, só pode dar suporte ou passar.`
+      );
+      this.messages = messages;
+      return { messages, success: false, target: targetPlayer };
+    }
+    if (skill.healPercent && targetKind === "human") {
+      messages.push("Técnica de cura elemental restaura o próprio nexian.");
+      this.messages = messages;
+      return { messages, success: false, target: targetPlayer };
+    }
+    if (targetKind === "nexian" && defender.stats.hp <= 0 && !skill.healPercent) {
+      messages.push(
+        `${defender.name} caiu: o humano oponente é alvo comum agora.`
+      );
+      this.messages = messages;
+      return { messages, success: false, target: targetPlayer };
+    }
+    if (targetKind === "human") {
+      const opportunity = this.humanTargetOpportunity(player);
+      if (!opportunity.available) {
+        messages.push(
+          `Sem oportunidade de atacar o humano: vel ${opportunity.attackerVel} − ${opportunity.defenderVel} = ${opportunity.difference >= 0 ? "+" : ""}${opportunity.difference} (precisa ≥ +${opportunity.threshold}).`
+        );
+        this.messages = messages;
+        return { messages, success: false, target: targetPlayer };
+      }
+    }
 
     const resultCanAttack = this.canAttack(attacker);
-
     if (!resultCanAttack.success) {
       this.hasUsedSkillOrPassed[player] = true;
-      this.messages = messages;
-      const turnMessages = this.switchTurn();
       messages.push(resultCanAttack.message);
-      messages.push(...turnMessages);
+      if (!this.isBattleOver()) messages.push(...this.switchTurn());
+      this.messages = messages;
+      return { messages, success: false, target: targetPlayer };
+    }
 
+    // Reaction window: human target always (when a choice exists);
+    // nexian target on a strong declared hit with a reactive option.
+    if (!skill.healPercent) {
+      const estimated = this.estimateFor(player, skill, targetKind);
+      const targetHpMax =
+        targetKind === "human"
+          ? this.humans[targetPlayer].stats.hpMax
+          : defender.stats.hpMax;
+      const strongHit = estimated >= targetHpMax * 0.25;
+      const hasChoice =
+        (targetKind === "human" && this.canDefendHuman(targetPlayer)) ||
+        this.reactiveOptions(targetPlayer, targetKind).length > 0;
+      if (hasChoice && (targetKind === "human" || strongHit)) {
+        this.pending = { attacker: player, skill, targetKind };
+        const opportunity = this.humanTargetOpportunity(player);
+        if (targetKind === "human" && !opportunity.exposed) {
+          messages.push(
+            `🎯 Oportunidade de atacar o humano: vel ${opportunity.attackerVel} − ${opportunity.defenderVel} = +${opportunity.difference} ≥ +${opportunity.threshold}!`
+          );
+        }
+        messages.push(
+          `⚠️ ${attacker.name} declarou ${skill.name} contra ${
+            targetKind === "human"
+              ? `o humano ${this.humans[targetPlayer].name}`
+              : defender.name
+          } (dano estimado ~${estimated}). Janela de reação!`
+        );
+        this.messages = messages;
+        return { messages, success: false, target: targetPlayer, pendingReaction: true };
+      }
+    }
+
+    return this.resolveSkill(player, skill, targetKind, false);
+  }
+
+  /**
+   * Defender's decision in the reaction window: play a reactive
+   * protection card (window stays open for defend/pass), defend the
+   * human with the bond partner (x1.5, +15 synergy), or let it land.
+   */
+  resolveReaction(
+    defender: BattleSide,
+    choice:
+      | { type: "reactive"; card: NexianCard; wearer?: TargetKind }
+      | { type: "defend" }
+      | { type: "pass" }
+  ): {
+    messages: string[];
+    success: boolean;
+    target: "player1" | "player2";
+    pendingReaction?: boolean;
+  } {
+    const messages: string[] = [];
+    if (!this.pending || this.otherSide(this.pending.attacker) !== defender) {
+      messages.push("Não há ataque aguardando reação.");
+      this.messages = messages;
+      return { messages, success: false, target: defender };
+    }
+    const { attacker, skill, targetKind } = this.pending;
+
+    if (choice.type === "reactive") {
+      const result = this.executeReactiveCardAction(
+        defender,
+        choice.card,
+        choice.wearer ?? targetKind
+      );
+      messages.push(...result.messages);
+      this.messages = messages;
       return {
         messages,
-        success: false,
-        target: targetPlayer,
+        success: result.success,
+        target: defender,
+        pendingReaction: true,
       };
     }
+
+    let defended = false;
+    if (choice.type === "defend") {
+      if (targetKind !== "human" || !this.canDefendHuman(defender)) {
+        messages.push("O parceiro não pode defender o humano agora.");
+        this.messages = messages;
+        return { messages, success: false, target: defender, pendingReaction: true };
+      }
+      defended = true;
+      this.defendedThisRound[defender] = true;
+      this.humanDefenses[defender] += 1;
+    }
+
+    this.pending = null;
+    const resolved = this.resolveSkill(attacker, skill, targetKind, defended);
+    return {
+      messages: [...messages, ...resolved.messages],
+      success: resolved.success,
+      target: resolved.target,
+    };
+  }
+
+  private resolveSkill(
+    player: BattleSide,
+    skill: Skill,
+    targetKind: TargetKind,
+    defendedByPartner: boolean
+  ): { messages: string[]; success: boolean; target: "player1" | "player2" } {
+    const messages: string[] = [];
+    const targetPlayer = this.otherSide(player);
+    const attacker = this.sidePlayer(player).activeNexian;
+    const defender = this.sidePlayer(targetPlayer).activeNexian;
 
     const cooldowns = player === "player1" ? this.p1Cooldowns : this.p2Cooldowns;
     cooldowns.set(skill.name, skill.turnCooldown);
 
-    const battleResult = this.battleActor.attack(attacker, target, skill);
+    const battleResult =
+      targetKind === "human"
+        ? this.battleActor.attackHuman(
+            attacker,
+            skill,
+            this.humans[targetPlayer],
+            defender,
+            defendedByPartner
+          )
+        : this.battleActor.attack(attacker, defender, skill);
     messages.push(...battleResult.messages);
 
     if (battleResult.drainMana) {
-      const opponentPlayer =
-        player === "player1" ? this.player2 : this.player1;
-      const ownPlayer = player === "player1" ? this.player1 : this.player2;
+      const opponentPlayer = this.sidePlayer(targetPlayer);
+      const ownPlayer = this.sidePlayer(player);
       if (opponentPlayer.mana > 0) {
         opponentPlayer.consumeMana(1);
       } else {
-        const opponentKey = player === "player1" ? "player2" : "player1";
-        this.battleSynergy[opponentKey] = Math.max(
+        this.battleSynergy[targetPlayer] = Math.max(
           0,
-          this.battleSynergy[opponentKey] - 5
+          this.battleSynergy[targetPlayer] - 5
         );
       }
       ownPlayer.addMana(1);
@@ -460,11 +801,37 @@ export class Battle {
       // Barrier absorbing a whole hit feeds the defender's synergy (+4).
       this.addBattleSynergy(targetPlayer, 4, messages);
     }
+    if (defendedByPartner) {
+      // Defending the bond human: +15 synergy, cost is the x1.5 damage.
+      this.addBattleSynergy(targetPlayer, 15, messages);
+      messages.push(
+        `💜 Defender o humano rendeu +15 de sinergia para a dupla de ${this.humans[targetPlayer].name}!`
+      );
+    }
+    if ((battleResult.humanDamage ?? 0) > 0) {
+      this.battleSynergy[targetPlayer] = Math.max(
+        0,
+        this.battleSynergy[targetPlayer] - 10
+      );
+      messages.push(
+        `💔 Humano atingido: a dupla de ${this.humans[targetPlayer].name} perdeu 10 de sinergia.`
+      );
+    }
+
+    if (this.humans[targetPlayer].stats.hp <= 0) {
+      this.endReason = `O humano ${this.humans[targetPlayer].name} caiu: vínculo rompido, a dupla sai da batalha.`;
+      messages.push(`☠️ ${this.endReason}`);
+    } else if (defender.stats.hp <= 0 && targetKind === "nexian") {
+      messages.push(
+        `☠️ ${defender.name} caiu! O humano ${this.humans[targetPlayer].name} ficou sem guarda: alvo comum.`
+      );
+    }
 
     this.hasUsedSkillOrPassed[player] = true;
     this.messages = messages;
-    const turnMessages = this.switchTurn();
-    messages.push(...turnMessages);
+    if (!this.isBattleOver()) {
+      messages.push(...this.switchTurn());
+    }
 
     return {
       messages,
@@ -475,7 +842,8 @@ export class Battle {
 
   executeCardAction(
     player: "player1" | "player2",
-    card: NexianCard
+    card: NexianCard,
+    wearerKind: TargetKind = "nexian"
   ): { messages: string[]; success: boolean; target: "player1" | "player2" } {
     const messages: string[] = [];
     if (this.currentTurn !== player) {
@@ -484,11 +852,20 @@ export class Battle {
       return { messages, success: false, target: player };
     }
 
-    const target =
-      player === "player1"
-        ? this.player2.activeNexian
-        : this.player1.activeNexian;
-    const targetPlayer = player === "player1" ? "player2" : "player1";
+    const targetPlayer = this.otherSide(player);
+
+    if (
+      (card.target === "partner" && wearerKind !== "nexian") ||
+      (card.target === "human" && wearerKind !== "human")
+    ) {
+      messages.push(
+        card.target === "human"
+          ? `${card.name} só pode ser materializado no humano.`
+          : `${card.name} só pode ser materializado no parceiro nexian.`
+      );
+      this.messages = messages;
+      return { messages, success: false, target: player };
+    }
 
     if (this.materializedThisRound[player]) {
       messages.push(
@@ -506,13 +883,17 @@ export class Battle {
       return { messages, success: false, target: targetPlayer };
     }
 
-    const cardResult = cardManager.useCard(card, target);
+    const wearer =
+      wearerKind === "human"
+        ? this.humans[player]
+        : this.sidePlayer(player).activeNexian;
+    const cardResult = cardManager.useCard(card, wearer);
     messages.push(cardResult.message);
     if (cardResult.success) {
       this.materializedThisRound[player] = true;
-      // Materializing equipment on the partner: +12 synergy (calibrated
-      // so 100 is hard: perfect rounds reach it ~round 6).
-      this.addBattleSynergy(player, 12, messages);
+      // Partner equipment +12 synergy (calibrated so 100 is hard);
+      // human protection +5 — emergency use, weaker cooperation.
+      this.addBattleSynergy(player, wearerKind === "human" ? 5 : 12, messages);
     }
     return { messages, success: cardResult.success, target: player };
   }
@@ -521,12 +902,12 @@ export class Battle {
    * Reactive protection card on the opponent's turn (design v3,
    * section 5): pays mana from the reserve now; that mana is deducted
    * from the refill at this player's next support phase. One per round,
-   * protection only. The decision window UI lands in Etapa 2.3; the
-   * core rule (and its mana discount) is live here.
+   * protection only, on the partner or on the human (Etapa 2.3 window).
    */
   executeReactiveCardAction(
     player: "player1" | "player2",
-    card: NexianCard
+    card: NexianCard,
+    wearerKind: TargetKind = "nexian"
   ): { messages: string[]; success: boolean; target: "player1" | "player2" } {
     const messages: string[] = [];
     if (this.currentTurn === player) {
@@ -551,11 +932,23 @@ export class Battle {
       this.messages = messages;
       return { messages, success: false, target: player };
     }
-    const ownNexian =
-      player === "player1"
-        ? this.player1.activeNexian
-        : this.player2.activeNexian;
-    const cardResult = cardManager.useCard(card, ownNexian);
+    if (
+      (card.target === "partner" && wearerKind !== "nexian") ||
+      (card.target === "human" && wearerKind !== "human")
+    ) {
+      messages.push(
+        card.target === "human"
+          ? `${card.name} só protege o humano.`
+          : `${card.name} só protege o parceiro nexian.`
+      );
+      this.messages = messages;
+      return { messages, success: false, target: player };
+    }
+    const wearer =
+      wearerKind === "human"
+        ? this.humans[player]
+        : this.sidePlayer(player).activeNexian;
+    const cardResult = cardManager.useCard(card, wearer);
     messages.push(cardResult.message);
     if (cardResult.success) {
       this.reactiveUsedThisRound[player] = true;
@@ -570,6 +963,11 @@ export class Battle {
     success: boolean;
   } {
     const messages: string[] = [];
+    if (this.pending) {
+      messages.push("Aguardando a decisão de reação do defensor.");
+      this.messages = messages;
+      return { messages, success: false };
+    }
     if (this.currentTurn !== player) {
       messages.push(`Não é a vez do ${player}`);
       this.messages = messages;
@@ -723,13 +1121,21 @@ export class Battle {
     return { messages };
   }
 
-  private processTurnStart(nexian: Nexian): string[] {
+  private processTurnStart(side: BattleSide): string[] {
     const messages: string[] = [];
-    const passive = this.passiveManager.applyPeoplePassive(
-      "turnStart", nexian, undefined, undefined, messages
+    const nexian = this.sidePlayer(side).activeNexian;
+    if (nexian.stats.hp > 0) {
+      const passive = this.passiveManager.applyPeoplePassive(
+        "turnStart", nexian, undefined, undefined, messages, this.humans[side]
+      );
+      if (passive.effectApplied) messages.push(passive.message);
+      messages.push(...this.effectManager.processActiveEffects(nexian));
+    }
+    // Human equipment counters tick too (the human has no turn of its
+    // own; the support phase rides on the partner's turn).
+    messages.push(
+      ...this.effectManager.processActiveEffects(this.humans[side])
     );
-    if (passive.effectApplied) messages.push(passive.message);
-    messages.push(...this.effectManager.processActiveEffects(nexian));
     return messages;
   }
 
@@ -742,18 +1148,18 @@ export class Battle {
     return false;
   }
 
+  /**
+   * Human at 0 HP = the pair is out, even with the nexian standing
+   * (bond broken). Nexian down alone does not end it: the human stays
+   * exposed as a common target until falling (design v3, section 3).
+   */
   isBattleOver(): boolean {
-    return (
-      this.player1.nexianSquad.every((n) => n.stats.hp <= 0) ||
-      this.player2.nexianSquad.every((n) => n.stats.hp <= 0)
-    );
+    return !this.humans.player1.alive || !this.humans.player2.alive;
   }
 
   getWinner(): "player1" | "player2" | null {
-    if (this.player1.nexianSquad.every((n) => n.stats.hp <= 0))
-      return "player2";
-    if (this.player2.nexianSquad.every((n) => n.stats.hp <= 0))
-      return "player1";
+    if (!this.humans.player1.alive) return "player2";
+    if (!this.humans.player2.alive) return "player1";
     return null;
   }
 }

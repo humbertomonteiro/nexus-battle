@@ -29,3 +29,14 @@ export interface StatsChanges {
 export interface ActiveEffect extends Effect {
   remainingTurns: number | "all";
 }
+
+/**
+ * Anything that can bear active effects/equipment: the nexian partner
+ * and the human alchemist (Etapa 2.3). Structural, so both satisfy it.
+ */
+export interface EffectBearer {
+  name: string;
+  stats: { hp: number; hpMax: number };
+  activeEffects: ActiveEffect[];
+  setEffects(effects: ActiveEffect[]): void;
+}

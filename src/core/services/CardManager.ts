@@ -5,7 +5,7 @@ import type {
   CardUseResult,
   EquipmentSlot,
 } from "../types/CardsTypes";
-import type { ActiveEffect } from "../types/EffectTypes";
+import type { ActiveEffect, EffectBearer } from "../types/EffectTypes";
 import type { EffectManager } from "./EffectManager";
 
 const HAND_SLOTS: EquipmentSlot[] = ["rightHand", "leftHand"];
@@ -41,17 +41,17 @@ export class CardManager {
     return this.player.activeNexian;
   }
 
-  /** Active equipment on the partner, one entry per occupied item. */
-  getEquipped(nexian: Nexian = this.nexian): ActiveEffect[] {
-    return nexian.activeEffects.filter((e) => e.slot);
+  /** Active equipment on a wearer (partner or human), one per item. */
+  getEquipped(wearer: EffectBearer = this.nexian): ActiveEffect[] {
+    return wearer.activeEffects.filter((e) => e.slot);
   }
 
   /** Equipment currently occupying a slot, if any. */
   equipmentInSlot(
     slot: EquipmentSlot,
-    nexian: Nexian = this.nexian
+    wearer: EffectBearer = this.nexian
   ): ActiveEffect | undefined {
-    return this.getEquipped(nexian).find((e) =>
+    return this.getEquipped(wearer).find((e) =>
       occupiedSlots(e).includes(slot)
     );
   }
@@ -75,18 +75,18 @@ export class CardManager {
     return { canUse: true };
   }
 
-  useCard(card: NexianCard, _target: Nexian): CardUseResult {
+  useCard(card: NexianCard, wearer: EffectBearer = this.nexian): CardUseResult {
     const validation = this.canUseCard(card);
     if (!validation.canUse) {
       return this.createFailureResult(validation.reason!);
     }
 
-    // Cards are stored equipment materialized on the partner; they
-    // never deal damage and never restore HP.
-    const applied = this.applyCardEffects(card, this.nexian);
+    // Cards are stored equipment materialized on the partner or on
+    // the human; they never deal damage and never restore HP.
+    const applied = this.applyCardEffects(card, wearer);
     if (!applied) {
       return this.createFailureResult(
-        `${card.name} já está ativo em ${this.nexian.name}`
+        `${card.name} já está ativo em ${wearer.name}`
       );
     }
 
@@ -95,7 +95,7 @@ export class CardManager {
     return {
       success: true,
       message:
-        `${this.player.name} materializou ${card.name} em ${this.nexian.name}!` +
+        `${this.player.name} materializou ${card.name} em ${wearer.name}!` +
         (discarded.length > 0
           ? ` ${discarded.join(" e ")} foi descartado.`
           : ""),
@@ -115,42 +115,42 @@ export class CardManager {
    */
   private resolvePlacement(
     card: NexianCard,
-    nexian: Nexian
+    wearer: EffectBearer
   ): { slot: EquipmentSlot; discarded: ActiveEffect[] } {
     if (card.twoHanded) {
-      const discarded = this.getEquipped(nexian).filter((e) =>
+      const discarded = this.getEquipped(wearer).filter((e) =>
         occupiedSlots(e).some((s) => HAND_SLOTS.includes(s))
       );
       return { slot: "rightHand", discarded };
     }
     if (HAND_SLOTS.includes(card.slot)) {
-      const occupant = this.equipmentInSlot(card.slot, nexian);
+      const occupant = this.equipmentInSlot(card.slot, wearer);
       if (!occupant) return { slot: card.slot, discarded: [] };
       const otherHand = HAND_SLOTS.find((s) => s !== card.slot)!;
-      if (!this.equipmentInSlot(otherHand, nexian)) {
+      if (!this.equipmentInSlot(otherHand, wearer)) {
         return { slot: otherHand, discarded: [] };
       }
       return { slot: card.slot, discarded: [occupant] };
     }
-    const occupant = this.equipmentInSlot(card.slot, nexian);
+    const occupant = this.equipmentInSlot(card.slot, wearer);
     return { slot: card.slot, discarded: occupant ? [occupant] : [] };
   }
 
   private applyCardEffects(
     card: NexianCard,
-    nexian: Nexian
+    wearer: EffectBearer
   ): { discardedNames: string[] } | null {
     if (card.statsChanges.length === 0 && !card.barrierPool) return null;
 
-    const { slot, discarded } = this.resolvePlacement(card, nexian);
+    const { slot, discarded } = this.resolvePlacement(card, wearer);
     // Re-materializing the same card replaces its own previous item.
-    const sameCard = this.getEquipped(nexian).filter(
+    const sameCard = this.getEquipped(wearer).filter(
       (e) => e.cardName === card.name && !discarded.includes(e)
     );
     const toDiscard = [...discarded, ...sameCard];
     if (toDiscard.length > 0) {
-      nexian.setEffects(
-        nexian.activeEffects.filter((e) => !toDiscard.includes(e))
+      wearer.setEffects(
+        wearer.activeEffects.filter((e) => !toDiscard.includes(e))
       );
     }
 
@@ -168,7 +168,7 @@ export class CardManager {
       barrier: card.barrierPool,
     };
 
-    const result = this.effectManager.applyEffect(effectData, nexian);
+    const result = this.effectManager.applyEffect(effectData, wearer);
     if (!result.success) return null;
     return {
       discardedNames: toDiscard.map((e) => e.cardName ?? e.name),

@@ -1,6 +1,6 @@
 // hooks/useBattle.tsx
 import { useState, useEffect, useCallback, useRef } from "react";
-import { Battle, type BattleState } from "../core/entities/Battle";
+import { Battle, type BattleState, type TargetKind } from "../core/entities/Battle";
 import type { Skill } from "../core/types/NexianTypes";
 import type { NexianCard } from "../core/types/CardsTypes";
 import type { PlayerProps } from "../core/entities/Player";
@@ -70,6 +70,8 @@ export const useBattle = (p1Props: PlayerProps, p2Props: PlayerProps) => {
       player: "player1" | "player2";
       skill?: Skill;
       card?: NexianCard;
+      targetKind?: TargetKind;
+      wearerKind?: TargetKind;
     }) => {
       if (!battle || !isBattleActive) return;
 
@@ -78,9 +80,36 @@ export const useBattle = (p1Props: PlayerProps, p2Props: PlayerProps) => {
       let result: any;
 
       if (action.type === "skill" && action.skill) {
-        result = battle.executeSkillAction(action.player, action.skill);
+        result = battle.executeSkillAction(
+          action.player,
+          action.skill,
+          action.targetKind ?? "nexian"
+        );
+        // Defender is the AI: it decides its reaction right away
+        // (defend the human / reactive barrier / let it land).
+        if (result?.pendingReaction && action.player === "player1") {
+          const messages = [...result.messages];
+          const decision = BattleAI.decideReaction(battle, "player2");
+          if (decision.reactiveCard) {
+            const reactive = battle.resolveReaction("player2", {
+              type: "reactive",
+              card: decision.reactiveCard,
+              wearer: decision.wearerKind,
+            });
+            messages.push(...reactive.messages);
+          }
+          const resolved = battle.resolveReaction("player2", {
+            type: decision.defend ? "defend" : "pass",
+          });
+          messages.push(...resolved.messages);
+          result = { ...resolved, messages };
+        }
       } else if (action.type === "card" && action.card) {
-        result = battle.executeCardAction(action.player, action.card);
+        result = battle.executeCardAction(
+          action.player,
+          action.card,
+          action.wearerKind ?? "nexian"
+        );
       } else if (action.type === "pass") {
         result = battle.executePassAction(action.player);
       }
@@ -118,9 +147,17 @@ export const useBattle = (p1Props: PlayerProps, p2Props: PlayerProps) => {
 
         let result: any;
         if (decision.type === "card" && decision.data) {
-          result = battle.executeCardAction("player2", decision.data as NexianCard);
+          result = battle.executeCardAction(
+            "player2",
+            decision.data as NexianCard,
+            decision.wearerKind ?? "nexian"
+          );
         } else if (decision.type === "skill" && decision.data) {
-          result = battle.executeSkillAction("player2", decision.data as Skill);
+          result = battle.executeSkillAction(
+            "player2",
+            decision.data as Skill,
+            decision.targetKind ?? "nexian"
+          );
         } else if (decision.type === "pass") {
           result = battle.executePassAction("player2");
         }
@@ -128,6 +165,9 @@ export const useBattle = (p1Props: PlayerProps, p2Props: PlayerProps) => {
         if (result?.messages) {
           allMessages.push(...result.messages);
         }
+        // Declared hit opened the player's reaction window: stop the
+        // AI turn here; resolution comes from the player's decision.
+        if (result?.pendingReaction) break;
       }
 
       // Todo o turno da IA vai num único log com o round correto
@@ -148,7 +188,8 @@ export const useBattle = (p1Props: PlayerProps, p2Props: PlayerProps) => {
       !battle ||
       !isBattleActive ||
       isAITThinking ||
-      battle.getCurrentTurnPlayer() !== "player2"
+      battle.getCurrentTurnPlayer() !== "player2" ||
+      battle.getPendingReaction()
     ) {
       return;
     }
@@ -206,6 +247,25 @@ export const useBattle = (p1Props: PlayerProps, p2Props: PlayerProps) => {
     updateBattleState();
   }, [battle, isBattleActive, addBattleLog, updateBattleState]);
 
+  // --- Janela de reação do jogador (defender humano / reativo / deixar) ---
+  const resolveReaction = useCallback(
+    (
+      choice:
+        | { type: "reactive"; card: NexianCard; wearer?: TargetKind }
+        | { type: "defend" }
+        | { type: "pass" }
+    ) => {
+      if (!battle || !isBattleActive) return;
+      const roundBefore = battle.getBattleState().round;
+      const result = battle.resolveReaction("player1", choice);
+      if (result.messages.length > 0) {
+        addBattleLog("player1", result.messages, roundBefore);
+      }
+      updateBattleState();
+    },
+    [battle, isBattleActive, addBattleLog, updateBattleState]
+  );
+
   // --- Alternar visão do histórico ---
   const toggleHistoryView = () => {
     setShowFullHistory((prev) => !prev);
@@ -222,6 +282,7 @@ export const useBattle = (p1Props: PlayerProps, p2Props: PlayerProps) => {
     isBattleOver,
     getWinner,
     triggerEvolution,
+    resolveReaction,
     battleLogs: battleLogs,
     showFullHistory,
     toggleHistoryView,

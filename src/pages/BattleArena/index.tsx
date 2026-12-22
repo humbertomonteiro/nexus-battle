@@ -114,6 +114,7 @@ function BattleArenaInner({
     isBattleOver,
     getWinner,
     triggerEvolution,
+    resolveReaction,
     battleLogs,
     clearLogs,
   } = useBattle(playerDTO, opponent);
@@ -130,6 +131,10 @@ function BattleArenaInner({
     newSkillName: string;
   } | null>(null);
   const [cardsOffset, setCardsOffset] = useState(0);
+  // Etapa 2.3: mira no humano (botão de oportunidade) e em quem
+  // materializar o equipamento (parceiro ou humano).
+  const [targetHuman, setTargetHuman] = useState(false);
+  const [wearerKind, setWearerKind] = useState<"nexian" | "human">("nexian");
   const [rewards, setRewards] = useState<{
     xp: number;
     drop: string | null;
@@ -250,16 +255,31 @@ function BattleArenaInner({
     });
   };
 
+  const opportunity = battleState.humanTargetOpportunity.player1;
+  const opponentOpportunity = battleState.humanTargetOpportunity.player2;
+  const pending = battleState.pendingReaction;
+  const pendingForPlayer = pending?.defender === "player1" ? pending : null;
+
   const handleSkillClick = (skill: Skill) => {
     if (battleState.currentTurn !== "player1" || isAITThinking || battleOver)
       return;
-    executeAction({ type: "skill", player: "player1", skill });
+    const aimHuman =
+      !skill.healPercent &&
+      ((targetHuman && opportunity.available) ||
+        p2.activeNexian.stats.hp <= 0);
+    executeAction({
+      type: "skill",
+      player: "player1",
+      skill,
+      targetKind: aimHuman ? "human" : "nexian",
+    });
+    setTargetHuman(false);
   };
 
   const handleCardClick = (card: NexianCard) => {
     if (battleState.currentTurn !== "player1" || isAITThinking || battleOver)
       return;
-    executeAction({ type: "card", player: "player1", card });
+    executeAction({ type: "card", player: "player1", card, wearerKind });
   };
 
   const handlePassClick = () => {
@@ -269,7 +289,10 @@ function BattleArenaInner({
   };
 
   const isPlayerTurn =
-    battleState.currentTurn === "player1" && !isAITThinking && !battleOver;
+    battleState.currentTurn === "player1" &&
+    !isAITThinking &&
+    !battleOver &&
+    !pending;
 
   // Evolução: sinergia 100, 3 de mana, uma vez por batalha (difícil).
   const canP1Evolve =
@@ -429,6 +452,51 @@ function BattleArenaInner({
     </div>
   );
 
+  // Humano em campo: HP, equipamento dele e a conta de velocidade.
+  const HumanPanel = ({ side }: { side: "player1" | "player2" }) => {
+    const human = battleState.humans[side];
+    const opp =
+      side === "player1" ? opportunity : opponentOpportunity;
+    const diffLabel = `${opp.difference >= 0 ? "+" : ""}${opp.difference}`;
+    return (
+      <div className={styles.humanPanel}>
+        <div className={styles.humanTitle}>
+          🧑 Humano · {human.name}
+          {human.stats.hp <= 0 ? " ☠️" : ""}
+        </div>
+        <StatBar
+          label="HP humano"
+          value={human.stats.hp}
+          max={human.stats.hpMax}
+          icon="❤️"
+          fillClass={`${styles.hpBarFill} ${
+            human.stats.hp / human.stats.hpMax < 0.25
+              ? styles.hpLow
+              : human.stats.hp / human.stats.hpMax < 0.5
+                ? styles.hpMid
+                : ""
+          }`}
+        />
+        <EquipmentSlots equipment={battleState.humanEquipment[side]} />
+        <div
+          className={`${styles.velAccount} ${
+            opp.available ? styles.velAccountOpen : ""
+          }`}
+        >
+          {opp.exposed
+            ? side === "player1"
+              ? "🎯 Parceiro oponente caiu: humano é alvo comum"
+              : "⚠️ Seu parceiro caiu: seu humano é alvo comum"
+            : side === "player1"
+              ? `vel ${opp.attackerVel} − ${opp.defenderVel} = ${diffLabel} p/ o humano (precisa ≥ +${opp.threshold})`
+              : opp.available
+                ? `⚠️ Conta aberta contra seu humano: vel ${opp.attackerVel} − ${opp.defenderVel} = ${diffLabel}`
+                : `Guarda do seu humano: vel ${opp.attackerVel} − ${opp.defenderVel} = ${diffLabel} (abre em +${opp.threshold})`}
+        </div>
+      </div>
+    );
+  };
+
   return (
     <div className={styles.arenaContainer}>
       {/* ── Overlays ─────────────────────────────── */}
@@ -524,6 +592,9 @@ function BattleArenaInner({
                   <h2 className={styles.victoryText}>EMPATE!</h2>
                   <p className={styles.resultSub}>Ambos caíram juntos!</p>
                 </>
+              )}
+              {battleState.endReason && (
+                <p className={styles.resultSub}>{battleState.endReason}</p>
               )}
               <div className={styles.resultStats}>
                 <span>Round final: {battleState.round}</span>
@@ -744,6 +815,7 @@ function BattleArenaInner({
         {/* ── Stats Row ── */}
         <div className={styles.statsRow}>
           <div className={styles.nexianStatsPanel}>
+            <HumanPanel side="player1" />
             <div className={styles.nexianElemRow}>
               <span
                 className={styles.nexianElemBadge}
@@ -854,6 +926,7 @@ function BattleArenaInner({
           </div>
 
           <div className={styles.nexianStatsPanel}>
+            <HumanPanel side="player2" />
             <div className={styles.nexianElemRow}>
               <span
                 className={styles.nexianElemBadge}
@@ -943,6 +1016,23 @@ function BattleArenaInner({
               <div className={styles.sectionDivider} />
             </div>
 
+            <div className={styles.wearerToggle}>
+              <span>Materializar em:</span>
+              <button
+                className={`${styles.wearerBtn} ${wearerKind === "nexian" ? styles.wearerBtnActive : ""}`}
+                onClick={() => setWearerKind("nexian")}
+              >
+                Parceiro
+              </button>
+              <button
+                className={`${styles.wearerBtn} ${wearerKind === "human" ? styles.wearerBtnActive : ""}`}
+                onClick={() => setWearerKind("human")}
+                title="Equipar o humano é uso de morte iminente: quase sempre vale mais equipar o parceiro."
+              >
+                Humano (emergência)
+              </button>
+            </div>
+
             <div className={styles.cardsContainer}>
               <button
                 className={styles.cardsNavBtn}
@@ -958,9 +1048,13 @@ function BattleArenaInner({
                 <AnimatePresence mode="popLayout">
                   {visibleCards.map((card) => {
                     const noMana = card.manaCost > p1.mana;
+                    const wrongWearer =
+                      (card.target === "partner" && wearerKind !== "nexian") ||
+                      (card.target === "human" && wearerKind !== "human");
                     const cardDisabled =
                       !isPlayerTurn ||
                       noMana ||
+                      wrongWearer ||
                       battleState.materializedThisRound.player1;
                     return (
                       <motion.button
@@ -977,7 +1071,11 @@ function BattleArenaInner({
                         }`}
                         disabled={cardDisabled}
                         title={
-                          noMana
+                          wrongWearer
+                            ? card.target === "human"
+                              ? "Só pode ser materializado no humano"
+                              : "Só pode ser materializado no parceiro"
+                            : noMana
                             ? `Mana insuficiente: custa ${card.manaCost}, você tem ${p1.mana} (teto do round ${battleState.manaCap})`
                             : battleState.materializedThisRound.player1
                               ? "Você já materializou um equipamento neste round"
@@ -1017,6 +1115,29 @@ function BattleArenaInner({
               <span className={styles.sectionTitle}>HABILIDADES</span>
               <div className={styles.sectionDivider} />
             </div>
+
+            {isPlayerTurn && opportunity.available && (
+              <button
+                className={`${styles.targetHumanButton} ${targetHuman ? styles.targetHumanActive : ""}`}
+                onClick={() => setTargetHuman((v) => !v)}
+              >
+                🎯 Atacar o humano
+                {opportunity.exposed
+                  ? " (sem guarda — alvo comum)"
+                  : ` (vel ${opportunity.attackerVel} − ${opportunity.defenderVel} = +${opportunity.difference} ≥ +${opportunity.threshold})`}
+                {targetHuman ? " — escolha a técnica" : ""}
+              </button>
+            )}
+            {isPlayerTurn && !opportunity.available && p1.activeNexian.stats.hp > 0 && (
+              <div className={styles.cardsHint}>
+                Sem oportunidade de atacar o humano: vel {opportunity.attackerVel} − {opportunity.defenderVel} = {opportunity.difference >= 0 ? "+" : ""}{opportunity.difference} (precisa ≥ +{opportunity.threshold}).
+              </div>
+            )}
+            {p1.activeNexian.stats.hp <= 0 && !battleOver && (
+              <div className={styles.cardsHint}>
+                Seu parceiro caiu: o humano ficou sozinho. Materialize proteção nele ou passe o turno.
+              </div>
+            )}
 
             <div className={styles.skillsList}>
               {getAvailableSkills("player1").map((skill) => {
@@ -1103,6 +1224,68 @@ function BattleArenaInner({
           </div>
         </div>
       </div>
+
+      {/* ── Janela de reação ─────────────────────── */}
+      <AnimatePresence>
+        {pendingForPlayer && !battleOver && (
+          <motion.div
+            className={styles.reactionOverlay}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+          >
+            <motion.div
+              className={styles.reactionCard}
+              initial={{ scale: 0.85, y: 24 }}
+              animate={{ scale: 1, y: 0 }}
+              exit={{ scale: 0.9, y: 16 }}
+              transition={{ type: "spring", stiffness: 300, damping: 24 }}
+            >
+              <h3 className={styles.reactionTitle}>⚠️ Janela de reação</h3>
+              <p className={styles.reactionText}>
+                {p2.activeNexian.name} declarou{" "}
+                <strong>{pendingForPlayer.skill.name}</strong> contra{" "}
+                {pendingForPlayer.targetKind === "human"
+                  ? `seu humano ${battleState.humans.player1.name} (HP ${Math.ceil(battleState.humans.player1.stats.hp)}/${battleState.humans.player1.stats.hpMax})`
+                  : `${p1.activeNexian.name} (HP ${Math.ceil(p1.activeNexian.stats.hp)}/${p1.activeNexian.stats.hpMax})`}
+                : dano estimado ~{pendingForPlayer.estimatedDamage}.
+              </p>
+              {pendingForPlayer.canDefend && (
+                <button
+                  className={styles.reactionDefendBtn}
+                  onClick={() => resolveReaction({ type: "defend" })}
+                >
+                  🛡️ {p1.activeNexian.name} defende o humano (recebe ~
+                  {pendingForPlayer.defendDamageEstimate} de dano ×1,5, +15 de
+                  sinergia)
+                </button>
+              )}
+              {pendingForPlayer.reactiveCards.map((card) => (
+                <button
+                  key={card.name}
+                  className={styles.reactionCardBtn}
+                  onClick={() =>
+                    resolveReaction({
+                      type: "reactive",
+                      card,
+                      wearer: pendingForPlayer.targetKind,
+                    })
+                  }
+                >
+                  🔰 {card.name} ({card.manaCost} de mana, desconta do próximo
+                  enchimento)
+                </button>
+              ))}
+              <button
+                className={styles.reactionPassBtn}
+                onClick={() => resolveReaction({ type: "pass" })}
+              >
+                Não reagir — deixar acertar
+              </button>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* ── History Sidebar ───────────────────────── */}
       <div className={styles.historyPanel}>

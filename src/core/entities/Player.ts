@@ -14,6 +14,8 @@ export interface PlayerProps {
   cardsAcquired: NexianCard[];
   /** Vitórias acumuladas (progresso p/ escalar o oponente). Opcional p/ saves antigos. */
   battleWins?: number;
+  /** Human training level: +5 max HP per level, cap 100 (Etapa 2.3). */
+  humanLevel?: number;
 }
 
 export interface PlayerDTO {
@@ -26,6 +28,7 @@ export interface PlayerDTO {
   nexiansAcquired: NexianProps[];
   cardsAcquired: NexianCard[];
   battleWins?: number;
+  humanLevel?: number;
 }
 
 export class Player {
@@ -73,6 +76,7 @@ export class Player {
       nexiansAcquired: uniqueNexiansAcquired,
       mana: props.mana ?? 0,
       battleWins: props.battleWins ?? 0,
+      humanLevel: props.humanLevel ?? 0,
       name: props.name,
     };
 
@@ -119,6 +123,10 @@ export class Player {
 
   get battleWins() {
     return this.props.battleWins ?? 0;
+  }
+
+  get humanLevel() {
+    return this.props.humanLevel ?? 0;
   }
 
   registerWin(): number {
@@ -319,6 +327,7 @@ export class Player {
       nexiansAcquired: [...this.props.nexiansAcquired],
       cardsAcquired: [...this.props.cardsAcquired],
       battleWins: this.battleWins,
+      humanLevel: this.humanLevel,
     };
   }
 }
