@@ -11,6 +11,7 @@ import type { ActiveEffect } from "../../core/types/EffectTypes";
 import type { NexianElement } from "../../core/types/Types";
 import { getWeaknesses } from "../../core/utils/elementChart";
 import { calcBattleXP, rollBattleDrop } from "../../data/BattleDrops";
+import { isCorruptedCard, rollCardRewards } from "../../core/services/CardReward";
 
 const ELEMENT_META: Record<
   NexianElement,
@@ -112,6 +113,8 @@ function BattleArenaInner({
     levelsGained: number;
     newLevel: number;
   } | null>(null);
+  const [cardChoices, setCardChoices] = useState<NexianCard[]>([]);
+  const [chosenCard, setChosenCard] = useState<string | null>(null);
   const prevHpRef = useRef<{ player1: number; player2: number } | null>(null);
   const prevStageRef = useRef<{ player1: number; player2: number } | null>(
     null
@@ -183,8 +186,10 @@ function BattleArenaInner({
 
     const { levelsGained, newLevel } = player.mainNexian.gainExp(xp);
     if (drop) player.addItem(drop, 1);
+    player.registerWin();
 
     setRewards({ xp, drop, levelsGained, newLevel });
+    setCardChoices(rollCardRewards(3));
 
     createPlayer({
       id: player.id,
@@ -195,6 +200,7 @@ function BattleArenaInner({
       bag: player.bag,
       nexiansAcquired: player.nexiansAcquired,
       cardsAcquired: player.cardsAcquired,
+      battleWins: player.battleWins,
     });
   }, [winner]);
 
@@ -204,6 +210,23 @@ function BattleArenaInner({
   const p2 = battleState.player2;
   const isHit1 = hitEffect.has("player1");
   const isHit2 = hitEffect.has("player2");
+
+  const handleChooseRewardCard = (card: NexianCard) => {
+    if (chosenCard) return;
+    player.addCard(card);
+    setChosenCard(card.name);
+    createPlayer({
+      id: player.id,
+      name: player.name,
+      nexianSquad: player.nexianSquad,
+      deckBattle: player.deckBattle,
+      mana: player.mana,
+      bag: player.bag,
+      nexiansAcquired: player.nexiansAcquired,
+      cardsAcquired: player.cardsAcquired,
+      battleWins: player.battleWins,
+    });
+  };
 
   const handleSkillClick = (skill: Skill) => {
     if (battleState.currentTurn !== "player1" || isAITThinking || battleOver)
@@ -371,6 +394,41 @@ function BattleArenaInner({
                       </div>
                     </motion.div>
                   )}
+                  {cardChoices.length > 0 && !chosenCard && (
+                    <div className={styles.cardRewardSection}>
+                      <h3 className={styles.rewardTitle}>
+                        ESCOLHA 1 CARTA PARA SUA COLEÇÃO
+                      </h3>
+                      <div className={styles.cardRewardChoices}>
+                        {cardChoices.map((card) => (
+                          <div key={card.name} className={styles.cardRewardOption}>
+                            <Card
+                              card={card}
+                              variant="collection"
+                              onClick={() => handleChooseRewardCard(card)}
+                            />
+                            {isCorruptedCard(card) && (
+                              <span className={styles.corruptedBadge}>
+                                ☠️ CORROMPIDA
+                              </span>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                      <button
+                        className={styles.skipRewardButton}
+                        onClick={() => setChosenCard("skipped")}
+                      >
+                        Pular recompensa
+                      </button>
+                    </div>
+                  )}
+                  {chosenCard && chosenCard !== "skipped" && (
+                    <p className={styles.chosenCardText}>
+                      🃏 {chosenCard} entrou para sua coleção! Monte o deck no
+                      painel de cartas.
+                    </p>
+                  )}
                 </>
               ) : winner === "player2" ? (
                 <>
@@ -391,12 +449,17 @@ function BattleArenaInner({
                 <span>Round final: {battleState.round}</span>
               </div>
               <div className={styles.battleEndActions}>
-                <button className={styles.rematchButton} onClick={onRematch}>
+                <button
+                  className={styles.rematchButton}
+                  onClick={onRematch}
+                  disabled={winner === "player1" && cardChoices.length > 0 && !chosenCard}
+                >
                   ⚔️ Revanche
                 </button>
                 <button
                   className={styles.chooseButton}
                   onClick={onChooseOpponent}
+                  disabled={winner === "player1" && cardChoices.length > 0 && !chosenCard}
                 >
                   ⚔️ Outro Oponente
                 </button>

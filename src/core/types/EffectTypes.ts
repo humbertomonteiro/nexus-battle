@@ -7,6 +7,8 @@ export interface Effect {
   duration: number | "all";
   chance: number;
   description: string;
+  /** HP aplicado a cada turno (DoT). Sem isso, HP aplica uma vez só. */
+  hpPerTurn?: boolean;
 }
 
 export interface StatsChanges {

@@ -27,9 +27,12 @@ export class EffectManager {
       };
     }
 
-    // Aplicar mudanças de HP imediatamente para target: "self"
+    // HP do efeito aplica UMA vez, na aplicação (cura/dano imediato).
+    // Antes aplicava aqui e de novo a cada turno em processActiveEffects
+    // (Fortaleza curava 2x; corrompida "permanente" drenava HP todo turno).
+    // DoT de verdade usa hpPerTurn e é tratado em processActiveEffects.
     if (
-      effect.target === "self" &&
+      !effect.hpPerTurn &&
       effect.statsChanges.some((change) => change.stat === "hp")
     ) {
       let percentageTotal = 0;
@@ -138,7 +141,10 @@ export class EffectManager {
         continue;
       }
 
-      if (effect.statsChanges.find((change) => change.stat === "hp")) {
+      if (
+        effect.hpPerTurn &&
+        effect.statsChanges.find((change) => change.stat === "hp")
+      ) {
         let percentageTotal = 0;
         let fixedTotal = 0;
 

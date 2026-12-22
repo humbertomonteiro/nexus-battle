@@ -104,7 +104,7 @@ export const Nexians: NexianProps[] = [
       {
         stage: 2,
         level: 20,
-        synergy: 30,
+        synergy: 20,
         drop: "Draconic Scale",
         newStats: {
           hp: 180,
@@ -120,7 +120,7 @@ export const Nexians: NexianProps[] = [
       {
         stage: 3,
         level: 50,
-        synergy: 70,
+        synergy: 45,
         drop: "Draconic Essence",
         newStats: {
           hp: 220,
@@ -136,7 +136,7 @@ export const Nexians: NexianProps[] = [
       {
         stage: 4,
         level: 80,
-        synergy: 95,
+        synergy: 70,
         drop: "Draconic Heart",
         newStats: {
           hp: 350,
@@ -261,7 +261,7 @@ export const Nexians: NexianProps[] = [
       {
         stage: 2,
         level: 20,
-        synergy: 30,
+        synergy: 20,
         drop: "Draconic Scale",
         newStats: {
           hp: 185,
@@ -277,7 +277,7 @@ export const Nexians: NexianProps[] = [
       {
         stage: 3,
         level: 50,
-        synergy: 70,
+        synergy: 45,
         drop: "Draconic Essence",
         newStats: {
           hp: 220,
@@ -293,7 +293,7 @@ export const Nexians: NexianProps[] = [
       {
         stage: 4,
         level: 80,
-        synergy: 95,
+        synergy: 70,
         drop: "Draconic Heart",
         newStats: {
           hp: 350,
@@ -420,7 +420,7 @@ export const Nexians: NexianProps[] = [
       {
         stage: 2,
         level: 20,
-        synergy: 30,
+        synergy: 20,
         drop: "Wild Root",
         newStats: {
           hp: 180,
@@ -436,7 +436,7 @@ export const Nexians: NexianProps[] = [
       {
         stage: 3,
         level: 50,
-        synergy: 70,
+        synergy: 45,
         drop: "Sylvan Essence",
         newStats: {
           hp: 215,
@@ -452,7 +452,7 @@ export const Nexians: NexianProps[] = [
       {
         stage: 4,
         level: 80,
-        synergy: 95,
+        synergy: 70,
         drop: "Heart of the Grove",
         newStats: {
           hp: 297,
@@ -567,7 +567,7 @@ export const Nexians: NexianProps[] = [
       {
         stage: 2,
         level: 20,
-        synergy: 30,
+        synergy: 20,
         drop: "Fairy Dust",
         newStats: {
           hp: 160,
@@ -583,7 +583,7 @@ export const Nexians: NexianProps[] = [
       {
         stage: 3,
         level: 50,
-        synergy: 70,
+        synergy: 45,
         drop: "Luminous Orb",
         newStats: {
           hp: 200,
@@ -599,7 +599,7 @@ export const Nexians: NexianProps[] = [
       {
         stage: 4,
         level: 80,
-        synergy: 95,
+        synergy: 70,
         drop: "Starheart",
         newStats: {
           hp: 280,
@@ -713,7 +713,7 @@ export const Nexians: NexianProps[] = [
       {
         stage: 2,
         level: 20,
-        synergy: 30,
+        synergy: 20,
         drop: "Steel Cog",
         newStats: {
           hp: 150,
@@ -729,7 +729,7 @@ export const Nexians: NexianProps[] = [
       {
         stage: 3,
         level: 50,
-        synergy: 70,
+        synergy: 45,
         drop: "Alloy Core",
         newStats: {
           hp: 250,
@@ -745,7 +745,7 @@ export const Nexians: NexianProps[] = [
       {
         stage: 4,
         level: 80,
-        synergy: 95,
+        synergy: 70,
         drop: "Adamantine Frame",
         newStats: {
           hp: 330,
@@ -861,7 +861,7 @@ export const Nexians: NexianProps[] = [
       {
         stage: 2,
         level: 20,
-        synergy: 30,
+        synergy: 20,
         drop: "Coral Shard",
         newStats: {
           hp: 230,
@@ -877,7 +877,7 @@ export const Nexians: NexianProps[] = [
       {
         stage: 3,
         level: 50,
-        synergy: 80,
+        synergy: 45,
         drop: "Pearl Essence",
         newStats: {
           hp: 260,
@@ -893,7 +893,7 @@ export const Nexians: NexianProps[] = [
       {
         stage: 4,
         level: 80,
-        synergy: 95,
+        synergy: 70,
         drop: "Abyssal Gem",
         newStats: {
           hp: 300,
@@ -1013,7 +1013,7 @@ export const Nexians: NexianProps[] = [
       {
         stage: 2,
         level: 20,
-        synergy: 0,
+        synergy: 20,
         drop: "Shadow Shard",
         newStats: {
           hp: 150,
@@ -1029,7 +1029,7 @@ export const Nexians: NexianProps[] = [
       {
         stage: 3,
         level: 50,
-        synergy: 80,
+        synergy: 45,
         drop: "Void Essence",
         newStats: {
           hp: 250,
@@ -1045,7 +1045,7 @@ export const Nexians: NexianProps[] = [
       {
         stage: 4,
         level: 80,
-        synergy: 95,
+        synergy: 70,
         drop: "Demon Heart",
         newStats: {
           hp: 345,
@@ -1169,7 +1169,7 @@ export const Nexians: NexianProps[] = [
       {
         stage: 2,
         level: 20,
-        synergy: 0,
+        synergy: 20,
         drop: "Shadow Shard",
         newStats: {
           hp: 150,
@@ -1185,7 +1185,7 @@ export const Nexians: NexianProps[] = [
       {
         stage: 3,
         level: 50,
-        synergy: 80,
+        synergy: 45,
         drop: "Void Essence",
         newStats: {
           hp: 250,
@@ -1201,7 +1201,7 @@ export const Nexians: NexianProps[] = [
       {
         stage: 4,
         level: 80,
-        synergy: 95,
+        synergy: 70,
         drop: "Demon Heart",
         newStats: {
           hp: 345,
@@ -1318,7 +1318,7 @@ export const Nexians: NexianProps[] = [
       {
         stage: 2,
         level: 20,
-        synergy: 0,
+        synergy: 20,
         drop: "Shadow Shard",
         newStats: {
           hp: 150,
@@ -1334,7 +1334,7 @@ export const Nexians: NexianProps[] = [
       {
         stage: 3,
         level: 50,
-        synergy: 80,
+        synergy: 45,
         drop: "Void Essence",
         newStats: {
           hp: 250,
@@ -1350,7 +1350,7 @@ export const Nexians: NexianProps[] = [
       {
         stage: 4,
         level: 80,
-        synergy: 95,
+        synergy: 70,
         drop: "Demon Heart",
         newStats: {
           hp: 345,
@@ -1474,7 +1474,7 @@ export const Nexians: NexianProps[] = [
       {
         stage: 2,
         level: 20,
-        synergy: 0,
+        synergy: 20,
         drop: "Shadow Shard",
         newStats: {
           hp: 150,
@@ -1490,7 +1490,7 @@ export const Nexians: NexianProps[] = [
       {
         stage: 3,
         level: 50,
-        synergy: 80,
+        synergy: 45,
         drop: "Void Essence",
         newStats: {
           hp: 250,
@@ -1506,7 +1506,7 @@ export const Nexians: NexianProps[] = [
       {
         stage: 4,
         level: 80,
-        synergy: 95,
+        synergy: 70,
         drop: "Demon Heart",
         newStats: {
           hp: 345,

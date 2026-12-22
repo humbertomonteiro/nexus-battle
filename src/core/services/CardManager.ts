@@ -112,7 +112,8 @@ export class CardManager {
     const effectData: ActiveEffect = {
       name: `[Card] ${card.name}`,
       target: "self",
-      duration: 1,
+      // Duração da carta respeitada (antes nascia 1 e "5 turnos" durava ~1).
+      duration: card.turnCooldown,
       statsChanges: card.statsChanges,
       remainingTurns: card.turnCooldown,
       description: "",

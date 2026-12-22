@@ -62,6 +62,7 @@ export class Battle {
       cardsAcquired: props.cardsAcquired,
       nexiansAcquired: props.nexiansAcquired,
       deckBattle: [...props.deckBattle],
+      battleWins: props.battleWins ?? 0,
       nexianSquad: props.nexianSquad.map((n) => {
         const dto = n instanceof Nexian ? n.toDTO() : n;
         return new Nexian({
@@ -354,13 +355,8 @@ export class Battle {
     const battleResult = this.battleActor.attack(attacker, target, skill);
     messages.push(...battleResult.messages);
 
-    if (battleResult.energy > 0) {
-      const energyMessages: string[] = [];
-      attacker.updateEnergyUniqueSkill(
-        attacker.energyUniqueSkill! + battleResult.energy,
-        energyMessages
-      );
-    }
+    // A energia já foi somada pelo BattleActor (1 + extras); somar de novo
+    // aqui contava o bônus em dobro.
 
     if (battleResult.finalDamage > 0) {
       this.addBattleSynergy(player, battleResult.synergyGain, messages);
@@ -421,7 +417,8 @@ export class Battle {
       messages.push(cardResult.message);
 
       if (cardResult.success) {
-        this.addBattleSynergy(player, 8, messages);
+        // Etapa 1: carta de suporte é o coração da sinergia (+12).
+        this.addBattleSynergy(player, 12, messages);
       }
 
       return {

@@ -12,6 +12,8 @@ export interface PlayerProps {
   bag: ItemBag[];
   nexiansAcquired: NexianProps[];
   cardsAcquired: NexianCard[];
+  /** Vitórias acumuladas (progresso p/ escalar o oponente). Opcional p/ saves antigos. */
+  battleWins?: number;
 }
 
 export interface PlayerDTO {
@@ -23,6 +25,7 @@ export interface PlayerDTO {
   bag: ItemBag[];
   nexiansAcquired: NexianProps[];
   cardsAcquired: NexianCard[];
+  battleWins?: number;
 }
 
 export class Player {
@@ -69,6 +72,7 @@ export class Player {
       deckBattle: props.deckBattle ?? [],
       nexiansAcquired: uniqueNexiansAcquired,
       mana: props.mana ?? 0,
+      battleWins: props.battleWins ?? 0,
       name: props.name,
     };
 
@@ -111,6 +115,15 @@ export class Player {
 
   get cardsAcquired() {
     return [...this.props.cardsAcquired];
+  }
+
+  get battleWins() {
+    return this.props.battleWins ?? 0;
+  }
+
+  registerWin(): number {
+    this.props.battleWins = this.battleWins + 1;
+    return this.props.battleWins;
   }
 
   get mana() {
@@ -300,6 +313,7 @@ export class Player {
       bag: [...this.props.bag],
       nexiansAcquired: [...this.props.nexiansAcquired],
       cardsAcquired: [...this.props.cardsAcquired],
+      battleWins: this.battleWins,
     };
   }
 }

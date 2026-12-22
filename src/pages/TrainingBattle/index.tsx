@@ -7,9 +7,11 @@ import styles from "./TrainingBattle.module.css";
 import type { PlayerProps } from "../../core/entities/Player";
 import { Nexian } from "../../core/entities/Nexian";
 import {
-  nexianCardsEquipment,
-  nexianCardsHeal,
-} from "../../data/NexeainCards";
+  calcOpponentLevel,
+  difficultyFor,
+  opponentDeckForLevel,
+  scaleNexianToLevel,
+} from "../../core/services/OpponentScaling";
 
 export default function TrainingBattle() {
   const { player } = usePlayer();
@@ -22,18 +24,18 @@ export default function TrainingBattle() {
 
   const handleChooseOpponent = () => setBattleStarted(false);
 
-  if (!player) {
-    return (
-      <div className={styles.container}>
-        <div className={styles.loading}>CARREGANDO DADOS DE TREINO...</div>
-      </div>
-    );
-  }
-
-  const availableOpponents = Nexians.filter(
-    (nexian) => nexian.name !== player.nexianSquad[0].name
-  );
+  // Hooks sempre antes de qualquer retorno condicional (o jogador carrega
+  // async do localStorage; retornar antes do useMemo quebrava a tela).
+  const availableOpponents = player
+    ? Nexians.filter((nexian) => nexian.name !== player.nexianSquad[0].name)
+    : [];
   const selectedOpponent = availableOpponents[selectedOpponentIndex];
+  const playerLevel = player?.mainNexian.level ?? 0;
+  const opponentLevel = calcOpponentLevel(playerLevel, player?.battleWins ?? 0);
+  const difficulty = difficultyFor(opponentLevel, playerLevel);
+  const scaledOpponent = selectedOpponent
+    ? scaleNexianToLevel(selectedOpponent, opponentLevel)
+    : null;
 
   const handleNextOpponent = () => {
     setSelectedOpponentIndex((prev) =>
@@ -63,26 +65,29 @@ export default function TrainingBattle() {
   // oponente novo na revanche.
   const opponentData: PlayerProps | null = useMemo(() => {
     if (!selectedOpponent) return null;
+    const scaled = scaleNexianToLevel(selectedOpponent, opponentLevel);
+    const deck = opponentDeckForLevel(opponentLevel);
     return {
       id: crypto.randomUUID(),
       bag: [],
       mana: 1,
       name: selectedOpponent.name,
-      nexianSquad: [new Nexian(selectedOpponent)],
-      nexiansAcquired: [new Nexian(selectedOpponent)],
-      cardsAcquired: [
-        nexianCardsEquipment[0],
-        nexianCardsHeal[0],
-        nexianCardsHeal[1],
-      ],
-      deckBattle: [
-        nexianCardsEquipment[0],
-        nexianCardsHeal[0],
-        nexianCardsHeal[1],
-      ],
+      nexianSquad: [new Nexian(scaled)],
+      nexiansAcquired: [scaled],
+      cardsAcquired: deck,
+      deckBattle: deck,
+      battleWins: 0,
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedOpponent, battleKey]);
+  }, [selectedOpponent, battleKey, opponentLevel]);
+
+  if (!player) {
+    return (
+      <div className={styles.container}>
+        <div className={styles.loading}>CARREGANDO DADOS DE TREINO...</div>
+      </div>
+    );
+  }
 
   // Se a batalha começou, mostra o BattleScene
   if (battleStarted && opponentData) {
@@ -390,21 +395,15 @@ export default function TrainingBattle() {
                     {/* Dificuldade */}
                     <div className={styles.difficultyBadge}>
                       <span className={styles.difficultyLabel}>
-                        DIFICULDADE:
+                        NÍVEL {opponentLevel} · DIFICULDADE:
                       </span>
                       <span
                         className={styles.difficultyValue}
-                        data-difficulty={
-                          selectedOpponent.stats.hpMax > 80
-                            ? "hard"
-                            : selectedOpponent.stats.hpMax > 60
-                            ? "medium"
-                            : "easy"
-                        }
+                        data-difficulty={difficulty}
                       >
-                        {selectedOpponent.stats.hpMax > 80
+                        {difficulty === "hard"
                           ? "ALTA"
-                          : selectedOpponent.stats.hpMax > 60
+                          : difficulty === "medium"
                           ? "MÉDIA"
                           : "BAIXA"}
                       </span>
@@ -419,13 +418,13 @@ export default function TrainingBattle() {
                             className={styles.statFill}
                             style={{
                               width: `${
-                                (selectedOpponent.stats.hpMax / 100) * 100
+                                ((scaledOpponent ?? selectedOpponent).stats.hpMax / 100) * 100
                               }%`,
                             }}
                           ></div>
                         </div>
                         <span className={styles.statValue}>
-                          {selectedOpponent.stats.hpMax}
+                          {(scaledOpponent ?? selectedOpponent).stats.hpMax}
                         </span>
                       </div>
 
@@ -436,13 +435,13 @@ export default function TrainingBattle() {
                             className={styles.statFill}
                             style={{
                               width: `${
-                                (selectedOpponent.stats.atk / 100) * 100
+                                ((scaledOpponent ?? selectedOpponent).stats.atk / 100) * 100
                               }%`,
                             }}
                           ></div>
                         </div>
                         <span className={styles.statValue}>
-                          {selectedOpponent.stats.atk}
+                          {(scaledOpponent ?? selectedOpponent).stats.atk}
                         </span>
                       </div>
 
@@ -453,13 +452,13 @@ export default function TrainingBattle() {
                             className={styles.statFill}
                             style={{
                               width: `${
-                                (selectedOpponent.stats.def / 100) * 100
+                                ((scaledOpponent ?? selectedOpponent).stats.def / 100) * 100
                               }%`,
                             }}
                           ></div>
                         </div>
                         <span className={styles.statValue}>
-                          {selectedOpponent.stats.def}
+                          {(scaledOpponent ?? selectedOpponent).stats.def}
                         </span>
                       </div>
 
@@ -470,13 +469,13 @@ export default function TrainingBattle() {
                             className={styles.statFill}
                             style={{
                               width: `${
-                                (selectedOpponent.stats.vel / 100) * 100
+                                ((scaledOpponent ?? selectedOpponent).stats.vel / 100) * 100
                               }%`,
                             }}
                           ></div>
                         </div>
                         <span className={styles.statValue}>
-                          {selectedOpponent.stats.vel}
+                          {(scaledOpponent ?? selectedOpponent).stats.vel}
                         </span>
                       </div>
 
@@ -486,12 +485,12 @@ export default function TrainingBattle() {
                           <div
                             className={styles.statFill}
                             style={{
-                              width: `${selectedOpponent.stats.critical}%`,
+                              width: `${(scaledOpponent ?? selectedOpponent).stats.critical}%`,
                             }}
                           ></div>
                         </div>
                         <span className={styles.statValue}>
-                          {selectedOpponent.stats.critical}%
+                          {(scaledOpponent ?? selectedOpponent).stats.critical}%
                         </span>
                       </div>
                     </div>
