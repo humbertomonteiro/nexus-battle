@@ -13,7 +13,7 @@ import type { ActiveEffect } from "../types/EffectTypes";
 const mockStats: Stats = {
   hp: 100,
   hpMax: 100,
-  atk: 10,
+  physicalAtk: 10, elementalAtk: 10,
   def: 10,
   vel: 10,
   agility: 10,
@@ -24,6 +24,7 @@ const mockStats: Stats = {
 
 const mockSkill: Skill = {
   name: "Ataque Básico",
+  animation: "projectile",
   damage: 10,
   element: "fire",
   effect: {
@@ -41,6 +42,7 @@ const mockSkill: Skill = {
 
 const mockUniqueSkill: Skill = {
   name: "Chama Suprema",
+  animation: "projectile",
   damage: 50,
   element: "fire",
   effect: {
@@ -71,21 +73,21 @@ const mockEvolutionRequirements: EvolutionRequirement[] = [
     stage: 2,
     level: 10,
     drop: "Cristal",
-    newStats: { ...mockStats, hpMax: 150, atk: 15 },
+    newStats: { ...mockStats, hpMax: 150, physicalAtk: 15, elementalAtk: 15 },
     synergy: 30,
   },
   {
     stage: 3,
     level: 20,
     drop: "Orbe",
-    newStats: { ...mockStats, hpMax: 200, atk: 20 },
+    newStats: { ...mockStats, hpMax: 200, physicalAtk: 20, elementalAtk: 20 },
     synergy: 70,
   },
   {
     stage: 4,
     level: 30,
     drop: "Essência",
-    newStats: { ...mockStats, hpMax: 250, atk: 25 },
+    newStats: { ...mockStats, hpMax: 250, physicalAtk: 25, elementalAtk: 25 },
     synergy: 95,
   },
 ];
@@ -111,7 +113,7 @@ const mockCard: NexianCard = {
   manaCost: 3,
   rarity: "common",
   durationTurns: 2,
-  statsChanges: [{ stat: "atk", type: "percentage", value: 20 }],
+  statsChanges: [{ stat: "physicalAtk", type: "percentage", value: 20 }],
   type: "equipment",
   family: "oneHandWeapon",
   art: "oneHandWeapon",

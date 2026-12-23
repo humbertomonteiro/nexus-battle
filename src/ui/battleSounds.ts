@@ -21,7 +21,11 @@ export type BattleSoundKind =
   | "defeat"
   | "draw"
   | "pass"
-  | "dodge";
+  | "dodge"
+  | "critical"
+  | "shield"
+  | "defensive"
+  | "construction";
 
 const MUTE_KEY = "nexus-battle-sound-muted";
 
@@ -367,6 +371,40 @@ export function playBattleSound(kind: BattleSoundKind): void {
         // Wind whoosh as the strike slips past — no impact.
         noise({ dur: 0.34, filterFrom: 600, filterTo: 3200, type: "bandpass", gain: 0.3, delay: 0.24, q: 2.6 });
         noise({ dur: 0.26, filterFrom: 3200, filterTo: 800, type: "bandpass", gain: 0.18, delay: 0.44, q: 2.6 });
+        break;
+      case "critical":
+        // Golden rupture: bright metallic ping over a heavier impact.
+        [1568, 2093, 2637].forEach((f) =>
+          tone({ from: f, dur: 0.62, type: "triangle", gain: 0.18, delay: 0.36 })
+        );
+        noise({ dur: 0.2, filterFrom: 5200, filterTo: 1400, type: "bandpass", gain: 0.28, delay: 0.34, q: 2 });
+        impact(0.38, 1.35);
+        tone({ from: 784, to: 392, dur: 0.5, type: "sine", gain: 0.28, delay: 0.4 });
+        break;
+      case "shield":
+        // Absorption: dull metal/energy thud, no flesh impact.
+        [392, 587, 880].forEach((f) =>
+          tone({ from: f, dur: 0.42, type: "triangle", gain: 0.14, delay: 0.34 })
+        );
+        noise({ dur: 0.26, filterFrom: 1100, filterTo: 260, gain: 0.34, delay: 0.34 });
+        tone({ from: 180, to: 82, dur: 0.36, type: "sine", gain: 0.55, delay: 0.34 });
+        break;
+      case "defensive":
+        // Guard rising: low stone/metal swell into a firm seal.
+        tone({ from: 98, to: 196, dur: 0.55, type: "triangle", gain: 0.32 });
+        noise({ dur: 0.5, filterFrom: 260, filterTo: 900, gain: 0.22 });
+        [523, 784].forEach((f) =>
+          tone({ from: f, dur: 0.5, type: "sine", gain: 0.16, delay: 0.36 })
+        );
+        break;
+      case "construction":
+        // Weapon condensing: particles gather, edge rings, then strikes.
+        crackle(9, 0, 0.34, 4200, 0.12);
+        [880, 1175, 1568].forEach((f, i) =>
+          tone({ from: f, dur: 0.45, type: "triangle", gain: 0.16, delay: i * 0.1 })
+        );
+        noise({ dur: 0.28, filterFrom: 3600, filterTo: 900, type: "bandpass", gain: 0.24, delay: 0.34, q: 2.2 });
+        impact(0.46, 0.95);
         break;
       case "pass":
         tone({ from: 440, to: 330, dur: 0.16, type: "triangle", gain: 0.12 });

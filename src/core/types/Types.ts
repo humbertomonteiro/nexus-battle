@@ -40,7 +40,8 @@ export interface PassiveResult {
 export interface Stats {
   hp: number;
   hpMax: number;
-  atk: number;
+  physicalAtk: number;
+  elementalAtk: number;
   def: number;
   vel: number;
   critical: number;
@@ -52,7 +53,8 @@ export interface Stats {
 
 export type StatType =
   | "hp"
-  | "atk"
+  | "physicalAtk"
+  | "elementalAtk"
   | "def"
   | "vel"
   | "critical"

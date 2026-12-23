@@ -85,7 +85,7 @@ describe("Etapa 1 — oponente que escala", () => {
     expect(scaled.level).toBe(5);
     expect(scaled.stats.hpMax).toBe(base.stats.hpMax + 10);
     expect(scaled.stats.hp).toBe(scaled.stats.hpMax);
-    expect(scaled.stats.atk).toBe(base.stats.atk + 5);
+    expect(scaled.stats.physicalAtk).toBe(base.stats.physicalAtk + 5);
     expect(base.level).toBe(0);
   });
 

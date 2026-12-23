@@ -4,7 +4,7 @@ import type { Element, ItemBag, People, StatType } from "../types/Types";
 
 export class Nexian {
   /**
-   * Synergy power (design v3, section 6; Etapa 2.4): +1% atk/def per
+   * Synergy power (design v3, section 6; Etapa 2.4): +1% atk físico/elemental/def per
    * 10 battle synergy, set by Battle whenever synergy changes.
    */
   private synergyPowerPercent = 0;
@@ -20,6 +20,16 @@ export class Nexian {
       stats: {
         ...this.props.stats,
         hpMax: this.props.stats.hpMax || this.props.stats.hp,
+        // Pre-split saves carried a single atk: it becomes both.
+        physicalAtk:
+          this.props.stats.physicalAtk ??
+          (this.props.stats as { atk?: number }).atk ??
+          0,
+        elementalAtk:
+          this.props.stats.elementalAtk ??
+          (this.props.stats as { atk?: number }).atk ??
+          this.props.stats.physicalAtk ??
+          0,
         accuracy: this.props.stats.accuracy ?? 100,
       },
       temporaryStage: this.props.temporaryStage,
@@ -90,9 +100,9 @@ export class Nexian {
     const base = this.stats[stat] || 0;
 
     // Calcula o total de modificadores percentuais e fixos.
-    // Sinergia da dupla vira poder: +1% atk/def a cada 10 (teto +10%).
+    // Sinergia da dupla vira poder: +1% atk físico/elemental/def a cada 10 (teto +10%).
     let percentageTotal =
-      stat === "atk" || stat === "def" ? this.synergyPowerPercent : 0;
+      stat === "physicalAtk" || stat === "elementalAtk" || stat === "def" ? this.synergyPowerPercent : 0;
     let fixedTotal = 0;
 
     // Itera sobre os efeitos ativos
@@ -178,7 +188,8 @@ export class Nexian {
   setEffects(effects: ActiveEffect[]) {
     const validStatTypes: StatType[] = [
       "hp",
-      "atk",
+      "physicalAtk",
+      "elementalAtk",
       "def",
       "vel",
       "agility",
@@ -373,7 +384,8 @@ export class Nexian {
         !req.newStats ||
         typeof req.newStats.hp !== "number" ||
         typeof req.newStats.hpMax !== "number" ||
-        typeof req.newStats.atk !== "number" ||
+        typeof req.newStats.physicalAtk !== "number" ||
+        typeof req.newStats.elementalAtk !== "number" ||
         typeof req.newStats.def !== "number" ||
         typeof req.newStats.vel !== "number" ||
         typeof req.newStats.agility !== "number" ||
@@ -396,7 +408,8 @@ export class Nexian {
       this.props.exp -= needed;
       this.props.level++;
       levelsGained++;
-      this.props.stats.atk += 1;
+      this.props.stats.physicalAtk += 1;
+      this.props.stats.elementalAtk += 1;
       this.props.stats.def += 1;
       this.props.stats.hpMax += 2;
       this.props.stats.vel += 1;

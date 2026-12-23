@@ -16,7 +16,7 @@ import { cardByName } from "../../data/NexianCards";
 const baseStats: Stats = {
   hp: 150,
   hpMax: 150,
-  atk: 20,
+  physicalAtk: 20, elementalAtk: 20,
   def: 10,
   vel: 15,
   agility: 0,
@@ -28,6 +28,7 @@ const baseStats: Stats = {
 function makeSkill(damage = 10): Skill {
   return {
     name: "Golpe de Teste",
+    animation: "projectile",
     damage,
     element: "fire",
     effect: {
@@ -382,7 +383,7 @@ describe("atacar o humano e defender com o parceiro", () => {
 });
 
 describe("janela de reação (sem cartas de humano)", () => {
-  test("barreira reativa no parceiro + defesa absorve; desconta a mana seguinte", () => {
+  test("usar reativo fecha a janela, parceiro interpõe e barreira absorve; desconta a mana seguinte", () => {
     const battle = new Battle(
       makePlayerProps("A", 18),
       makePlayerProps("B", 10, { deck: [reactiveCard] })
@@ -401,8 +402,8 @@ describe("janela de reação (sem cartas de humano)", () => {
       wearer: "nexian",
     });
     expect(reactive.success).toBe(true);
-    expect(reactive.pendingReaction).toBe(true); // janela segue p/ defender/passar
-    battle.resolveReaction("player2", { type: "defend" });
+    expect(reactive.pendingReaction).toBeUndefined(); // usar fecha a janela
+    expect(battle.getPendingReaction()).toBeNull();
 
     const state = battle.getBattleState();
     expect(state.humans.player2.stats.hp).toBe(60); // barreira absorveu os 27
@@ -411,7 +412,7 @@ describe("janela de reação (sem cartas de humano)", () => {
     expect(state.player2.mana).toBe(1);
   });
 
-  test("golpe forte no nexian também abre a janela; golpe fraco não", () => {
+  test("qualquer golpe abre a janela se há reativo pagável; sem mana, não", () => {
     const strong = new Battle(
       makePlayerProps("A", 18, { damage: 40 }),
       makePlayerProps("B", 10, { deck: [reactiveCard] })
@@ -435,7 +436,7 @@ describe("janela de reação (sem cartas de humano)", () => {
       weak.getAvailableSkills("player1")[0],
       "nexian"
     );
-    expect(weakDeclared.pendingReaction).toBeUndefined();
+    expect(weakDeclared.pendingReaction).toBe(true);
   });
 
   test("nenhuma carta equipa o humano; tudo vai no parceiro", () => {

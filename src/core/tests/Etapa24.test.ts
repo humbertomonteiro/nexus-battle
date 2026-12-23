@@ -16,7 +16,7 @@ import { cardByName } from "../../data/NexianCards";
 const baseStats: Stats = {
   hp: 150,
   hpMax: 150,
-  atk: 20,
+  physicalAtk: 20, elementalAtk: 20,
   def: 10,
   vel: 15,
   agility: 0,
@@ -28,6 +28,7 @@ const baseStats: Stats = {
 function makeSkill(damage = 10, healPercent?: number): Skill {
   return {
     name: healPercent ? "Cura de Teste" : "Golpe de Teste",
+    animation: healPercent ? "support" : "projectile",
     damage,
     element: "fire",
     healPercent,
@@ -237,7 +238,7 @@ describe("sinergia virando poder (seção 6)", () => {
     );
     const nexian = () => battle.getBattleState().player1.activeNexian;
     expect(battle.getBattleState().synergyPower.player1).toBe(0);
-    expect(nexian().getEffectiveStat("atk")).toBe(20);
+    expect(nexian().getEffectiveStat("physicalAtk")).toBe(20);
 
     // Equipar +12 e acertar +5 por round: 17, 34, 51...
     for (let round = 0; round < 3; round++) {
@@ -252,7 +253,7 @@ describe("sinergia virando poder (seção 6)", () => {
     expect(state.battleSynergy.player1).toBe(51);
     expect(state.synergyPower.player1).toBe(5);
     // atk 20 +5% = 21 (sem gear de atk nesses três itens).
-    expect(nexian().getEffectiveStat("atk")).toBe(21);
+    expect(nexian().getEffectiveStat("physicalAtk")).toBe(21);
   });
 });
 
@@ -301,8 +302,8 @@ describe("pendências baratas do design", () => {
     passCurrent(battle);
     passCurrent(battle); // round 2: 2 de mana
     battle.executeCardAction("player1", sincronia);
-    // Sinergia 0 ao materializar: barreira 15.
-    expect(battle.getBattleState().equipment.player1[0].barrier).toBe(15);
+    // Sinergia 0 ao materializar: resistência 18.
+    expect(battle.getBattleState().equipment.player1[0].barrier).toBe(18);
   });
 
   test("intenção do inimigo: provável, exata com Ferani", () => {

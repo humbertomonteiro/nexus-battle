@@ -10,7 +10,7 @@ import type { Stats } from "../types/Types";
 const stats: Stats = {
   hp: 150,
   hpMax: 150,
-  atk: 20,
+  physicalAtk: 20, elementalAtk: 20,
   def: 10,
   vel: 15,
   agility: 10,
@@ -21,6 +21,7 @@ const stats: Stats = {
 
 const skill: Skill = {
   name: "Golpe de Teste",
+  animation: "projectile",
   damage: 20,
   element: "fire",
   effect: {

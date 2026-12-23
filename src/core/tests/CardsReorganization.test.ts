@@ -45,7 +45,7 @@ describe("conjunto reorganizado (decisões de 22/12)", () => {
         expect(card.manaCost).toBe(0);
         expect(card.hpCostPercent).toBeGreaterThanOrEqual(25);
       }
-      expect(card.durationTurns).toBeGreaterThanOrEqual(2);
+      expect(card.durationTurns).toBeGreaterThanOrEqual(3);
       // Arte da família ou ilustração de equipamento específica (assets 23/12)
       expect(
         card.art === card.family || card.art.startsWith("equipment/")
@@ -87,9 +87,10 @@ describe("conjunto reorganizado (decisões de 22/12)", () => {
     expect(elements.size).toBe(9);
   });
 
-  test("debuffs existem (escudo pesado troca defesa por velocidade)", () => {
+  test("escudo é defesa absorvente, sem buff de atributo (23/12)", () => {
     const shield = cardByName("Escudo de Metal Pesado")!;
-    expect(shield.statsChanges.some((c) => c.stat === "def" && c.value > 0)).toBe(true);
+    expect(shield.barrierPool).toBe(48);
+    expect(shield.statsChanges.some((c) => c.value > 0)).toBe(false);
     expect(shield.statsChanges.some((c) => c.stat === "vel" && c.value < 0)).toBe(true);
     expect(shield.statsChanges.some((c) => c.stat === "accuracy" && c.value < 0)).toBe(true);
   });
@@ -228,7 +229,8 @@ describe("amplificadores em batalha", () => {
     const player = playerWith(deck, deck, nexian);
     const manager = new CardManager(player, nexian, new EffectManager());
     manager.useCard(deck[0], nexian);
-    expect(nexian.elementBoostPercent("fire")).toBe(20);
+    expect(nexian.elementBoostPercent("fire")).toBe(8);
+    expect(nexian.getEffectiveStat("elementalAtk")).toBeGreaterThan(nexian.stats.elementalAtk);
     expect(nexian.elementBoostPercent("water")).toBe(0);
   });
 });

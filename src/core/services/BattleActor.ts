@@ -15,6 +15,9 @@ interface BattleResult {
   drainSynergy?: number;
   barrierAbsorbed: number;
   barrierBlockedAll: boolean;
+  /** Extra defense-counter rounds lost to a powerful hit. */
+  defenseWear: number;
+  criticalMultiplier: number;
   /** HP damage that landed on the human (human-target attacks). */
   humanDamage?: number;
   /** HP damage the defending partner took at x1.5. */
@@ -24,6 +27,17 @@ interface BattleResult {
 }
 
 export class BattleActor {
+  /** Physical body strike scales with physical attack; every graded
+   *  elemental technique scales with elemental attack (23/12). */
+  static attackStatFor(skill: Skill): "physicalAtk" | "elementalAtk" {
+    return skill.grade === 0 ||
+      skill.element === "physical" ||
+      skill.category === "coating" ||
+      skill.category === "propulsion"
+      ? "physicalAtk"
+      : "elementalAtk";
+  }
+
   constructor(
     private effectManager: EffectManager,
     private passiveManager: PassiveManager
@@ -43,6 +57,8 @@ export class BattleActor {
       drainMana: false,
       barrierAbsorbed: 0,
       barrierBlockedAll: false,
+      defenseWear: 0,
+      criticalMultiplier: 1,
     };
 
     // Elemental healing technique (water/forest/light support): the
@@ -58,7 +74,8 @@ export class BattleActor {
       )[0];
       if (patient) {
         const heal = patient.stats.hpMax * (skill.healPercent / 100) *
-          (1 + attacker.healPowerPercent(skill.element) / 100);
+          (1 + attacker.healPowerPercent(skill.element) / 100) *
+          (1 + Math.max(0, attacker.getEffectiveStat("elementalAtk") - 20) / 200);
         const before = patient.stats.hp;
         patient.stats.hp = Math.min(
           patient.stats.hpMax,
@@ -111,7 +128,9 @@ export class BattleActor {
     }
 
     const checkedCritical = this.processCriticalHit(attacker);
-    const baseDamage = attacker.getEffectiveStat("atk") + skill.damage;
+    result.criticalMultiplier = checkedCritical.multiplier;
+    const baseDamage =
+      attacker.getEffectiveStat(BattleActor.attackStatFor(skill)) + skill.damage;
 
     const elementMatchup = getElementMultiplier(
       skill.element,
@@ -149,9 +168,12 @@ export class BattleActor {
       result.messages.push(passiveRaceResultOnReceiveDamage.message);
 
     // Barreira absorve antes do HP (slot protection / Fortaleza).
-    const barrier = this.effectManager.absorbBarrier(target, finalDamage);
+    const barrier = this.effectManager.absorbBarrier(target, finalDamage, {
+      criticalMultiplier: checkedCritical.multiplier,
+    });
     result.barrierAbsorbed = barrier.absorbed;
     result.barrierBlockedAll = barrier.blockedAll;
+    result.defenseWear = barrier.wear;
     result.messages.push(...barrier.messages);
     finalDamage = barrier.remaining;
 
@@ -227,7 +249,8 @@ export class BattleActor {
    */
   estimateDamage(attacker: Nexian, skill: Skill, targetDef: number): number {
     if (skill.healPercent || skill.damage <= 0) return 0;
-    const base = attacker.getEffectiveStat("atk") + skill.damage;
+    const base =
+      attacker.getEffectiveStat(BattleActor.attackStatFor(skill)) + skill.damage;
     const boost = 1 + attacker.elementBoostPercent(skill.element) / 100;
     return Math.max(1, Math.round(base * boost * (1 - targetDef / 100)));
   }
@@ -255,6 +278,8 @@ export class BattleActor {
       drainMana: false,
       barrierAbsorbed: 0,
       barrierBlockedAll: false,
+      defenseWear: 0,
+      criticalMultiplier: 1,
       humanDamage: 0,
       partnerDamage: 0,
     };
@@ -268,7 +293,9 @@ export class BattleActor {
     }
 
     const checkedCritical = this.processCriticalHit(attacker);
-    const baseDamage = attacker.getEffectiveStat("atk") + skill.damage;
+    result.criticalMultiplier = checkedCritical.multiplier;
+    const baseDamage =
+      attacker.getEffectiveStat(BattleActor.attackStatFor(skill)) + skill.damage;
 
     let damage: number;
     if (defendedByPartner) {
@@ -286,9 +313,12 @@ export class BattleActor {
           (1 + attacker.executeBonusPercent((defender.stats.hp / defender.stats.hpMax) * 100) / 100) *
           (1 - defender.getEffectiveStat("def") / 100)
       );
-      const barrier = this.effectManager.absorbBarrier(defender, damage);
+      const barrier = this.effectManager.absorbBarrier(defender, damage, {
+        criticalMultiplier: checkedCritical.multiplier,
+      });
       result.barrierAbsorbed = barrier.absorbed;
       result.barrierBlockedAll = barrier.blockedAll;
+    result.defenseWear = barrier.wear;
       result.messages.push(...barrier.messages);
       damage = barrier.remaining * 1.5;
       defender.stats.hp = Math.max(0, defender.stats.hp - damage);
@@ -306,9 +336,12 @@ export class BattleActor {
           (1 + attacker.executeBonusPercent((human.stats.hp / human.stats.hpMax) * 100) / 100) *
           (1 - human.getEffectiveStat("def") / 100)
       );
-      const barrier = this.effectManager.absorbBarrier(human, damage);
+      const barrier = this.effectManager.absorbBarrier(human, damage, {
+        criticalMultiplier: checkedCritical.multiplier,
+      });
       result.barrierAbsorbed = barrier.absorbed;
       result.barrierBlockedAll = barrier.blockedAll;
+    result.defenseWear = barrier.wear;
       result.messages.push(...barrier.messages);
       damage = barrier.remaining;
       human.stats.hp = Math.max(0, human.stats.hp - damage);

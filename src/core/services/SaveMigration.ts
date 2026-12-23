@@ -77,9 +77,16 @@ export function migrateNexian(raw: unknown): NexianProps {
     Nexians.find((n) => n.name === data.name) ??
     Nexians.find((n) => n.name === "Ignis")!;
   const stats = (data.stats as NexianProps["stats"]) ?? template.stats;
+  const legacyAtk = (stats as { atk?: number }).atk;
   return {
     ...template,
-    stats: { ...template.stats, ...stats, accuracy: stats.accuracy ?? 100 },
+    stats: {
+      ...template.stats,
+      ...stats,
+      physicalAtk: stats.physicalAtk ?? legacyAtk ?? template.stats.physicalAtk,
+      elementalAtk: stats.elementalAtk ?? legacyAtk ?? template.stats.elementalAtk,
+      accuracy: stats.accuracy ?? 100,
+    },
     level: typeof data.level === "number" ? data.level : 0,
     exp: typeof data.exp === "number" ? data.exp : 0,
     stage: typeof data.stage === "number" ? data.stage : 1,

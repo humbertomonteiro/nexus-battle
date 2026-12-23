@@ -13,8 +13,18 @@ export type TechniqueCategory =
   | "propulsion"
   | "support";
 
+export type SkillAnimationKind =
+  | "physical"
+  | "projectile"
+  | "defensive"
+  | "construction"
+  | "support";
+
 export interface Skill {
   name: string;
+  /** Field choreography: body displacement, projectile, guard stance,
+   *  condensed weapon/object construction, or support glow. */
+  animation: SkillAnimationKind;
   damage: number;
   element: Element;
   effect: Effect;

@@ -38,7 +38,7 @@ function marker(nexian: Nexian, name: string, turns: number) {
 export const peoplePassives: Record<People, PeoplePassive> = {
   drakony: {
     name: "Ímpeto",
-    description: "Ao ser atingido: +20% de atk por 2 turnos (1x a cada 3 rounds).",
+    description: "Ao ser atingido: +20% de atk físico/elemental por 2 turnos (1x a cada 3 rounds).",
     trigger: "onReceiveDamage",
     chance: 100,
     apply: (nexian) => {
@@ -48,11 +48,14 @@ export const peoplePassives: Record<People, PeoplePassive> = {
       const atkGain = Math.round(20 * boost);
       effectManager.applyEffect(
         { name: "Ímpeto", duration: 2, chance: 100, target: "self",
-          description: `+${atkGain}% de atk por 2 turnos.`,
-          statsChanges: [{ stat: "atk", value: atkGain, type: "percentage" }] },
+          description: `+${atkGain}% de atk físico/elemental por 2 turnos.`,
+          statsChanges: [
+            { stat: "physicalAtk", value: atkGain, type: "percentage" },
+            { stat: "elementalAtk", value: atkGain, type: "percentage" },
+          ] },
         nexian
       );
-      return { message: `[Ímpeto] 🔥 ${nexian.name} concentrou mana no corpo: +${atkGain}% de atk!`,
+      return { message: `[Ímpeto] 🔥 ${nexian.name} concentrou mana no corpo: +${atkGain}% de atk físico/elemental!`,
         effectApplied: true };
     },
   },

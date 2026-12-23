@@ -3231,3 +3231,351 @@
   pointer-events: none;
   filter: drop-shadow(0 24px 48px rgba(0,0,0,.92));
 }
+
+/* ── Mechanics round (Humberto, 23/12): split attack, absorbing
+   defenses with wear, small reaction popover, richer skill motion,
+   golden criticals. Essential motion always plays; reduced-motion
+   only softens shake/aggressive flash. ── */
+.plateAttackRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .18rem .55rem;
+  margin: .12rem 0 .28rem;
+  font-size: .72rem;
+  color: #d8c9a3;
+  text-shadow: 0 1px 3px #000;
+}
+.plateAttackRow span { display: inline-flex; align-items: center; gap: .22rem; white-space: nowrap; }
+.plateAttackRow strong { color: #ffe9b8; font-size: .8rem; }
+
+.cardReactionUsable {
+  outline: 2px solid rgba(255,214,140,.95);
+  outline-offset: 3px;
+  filter: drop-shadow(0 0 16px rgba(255,190,90,.75));
+  animation: reactionCardPulse 1.15s ease-in-out infinite alternate;
+}
+@keyframes reactionCardPulse {
+  from { translate: 0 0; }
+  to { translate: 0 -5px; }
+}
+.reactionPopover {
+  position: fixed;
+  left: 72px;
+  bottom: 190px;
+  z-index: 2400;
+  width: min(360px, calc(100vw - 16px));
+  max-height: min(46dvh, 360px);
+  overflow-y: auto;
+  padding: .62rem .7rem .66rem;
+  color: #f4e8cd;
+  background: linear-gradient(165deg, rgba(34,24,28,.97), rgba(8,6,9,.98));
+  border: 1.5px solid rgba(217,185,104,.9);
+  box-shadow: 0 18px 44px rgba(0,0,0,.88), 0 0 28px rgba(217,185,104,.34);
+  clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 12px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px);
+}
+.reactionPopover::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -9px;
+  width: 16px; height: 16px;
+  translate: -50% 0;
+  rotate: 45deg;
+  background: rgba(8,6,9,.98);
+  border-right: 1.5px solid rgba(217,185,104,.9);
+  border-bottom: 1.5px solid rgba(217,185,104,.9);
+}
+.reactionPopoverTitle {
+  display: flex; align-items: center; gap: .38rem;
+  font-family: var(--font-title);
+  font-size: .92rem; font-weight: 700; letter-spacing: .5px;
+  color: #ffe9b8;
+}
+.reactionPopoverText { margin: .28rem 0 .5rem; font-size: .8rem; line-height: 1.35; color: #e6d7b8; }
+.reactionPopoverOptions { display: grid; gap: .38rem; }
+.reactionOption {
+  display: grid;
+  grid-template-columns: 30px minmax(0,1fr) auto;
+  align-items: center;
+  gap: .45rem;
+  padding: .38rem .42rem;
+  background: rgba(255,233,184,.07);
+  border: 1px solid rgba(217,185,104,.34);
+}
+.reactionOptionIcon { display: grid; place-items: center; color: #ffe9b8; }
+.reactionOptionBody { min-width: 0; display: grid; gap: .08rem; }
+.reactionOptionBody strong { font-size: .82rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.reactionOptionBody small { font-size: .7rem; color: #cbbd98; line-height: 1.25; }
+.reactionUseBtn {
+  min-height: 44px;
+  padding: .42rem .72rem;
+  border: 1px solid rgba(255,214,140,.9);
+  background: linear-gradient(180deg, rgba(122,82,28,.95), rgba(62,38,16,.98));
+  color: #fff3da;
+  font-family: var(--font-title);
+  font-weight: 700;
+  cursor: pointer;
+}
+.reactionUseBtn:hover { filter: brightness(1.16); }
+.reactionPopover .reactionPassBtn {
+  width: 100%;
+  min-height: 40px;
+  margin-top: .45rem;
+  padding: .38rem .6rem;
+  border: 1px solid rgba(217,185,104,.42);
+  background: rgba(5,5,7,.72);
+  color: #e6d7b8;
+  cursor: pointer;
+}
+.reactionPopover .reactionPassBtn:hover { border-color: rgba(255,214,140,.85); color: #fff3da; }
+
+.guardStance { animation: guardStance .95s ease; z-index: 6; }
+@keyframes guardStance {
+  0%,100% { translate: 0 0; scale: 1; }
+  32%,72% { translate: 0 1.6%; scale: .985 1.015; }
+}
+.guardDome {
+  position: absolute; left: 50%; top: 43%; z-index: 7;
+  width: 72%; aspect-ratio: .82;
+  translate: -50% -50%;
+  border-radius: 50% 50% 46% 46%;
+  border: 3px solid var(--fx, #d9b968);
+  background: radial-gradient(ellipse at 50% 34%, rgba(255,248,236,.2), transparent 58%);
+  box-shadow: 0 0 38px var(--fx, rgba(217,185,104,.65)), inset 0 0 34px var(--fx, rgba(217,185,104,.35));
+  pointer-events: none;
+  animation: guardDomeRise .95s ease-out forwards;
+}
+.guardDome span {
+  position: absolute; bottom: 4%; width: 18%; height: 34%;
+  background: linear-gradient(180deg, rgba(255,248,236,.72), rgba(90,70,50,.82));
+  clip-path: polygon(50% 0,100% 22%,86% 100%,14% 100%,0 22%);
+  opacity: .82;
+}
+.guardDome span:nth-child(1) { left: 8%; rotate: -9deg; }
+.guardDome span:nth-child(2) { left: 41%; height: 42%; }
+.guardDome span:nth-child(3) { right: 8%; rotate: 9deg; }
+@keyframes guardDomeRise {
+  0% { opacity: 0; scale: .55; translate: -50% -34%; }
+  34% { opacity: 1; }
+  100% { opacity: .88; scale: 1.04; translate: -50% -50%; }
+}
+.constructionRight { animation: constructionRight .98s cubic-bezier(.3,.7,.3,1); z-index: 6; }
+.constructionLeft { animation: constructionLeft .98s cubic-bezier(.3,.7,.3,1); z-index: 6; }
+@keyframes constructionRight {
+  0%,100% { translate: 0 0; }
+  34% { translate: 4% -1%; }
+  58% { translate: 15% -2%; }
+  74% { translate: 12% -1%; }
+}
+@keyframes constructionLeft {
+  0%,100% { translate: 0 0; }
+  34% { translate: -4% -1%; }
+  58% { translate: -15% -2%; }
+  74% { translate: -12% -1%; }
+}
+.constructedWeapon {
+  position: absolute; top: 24%; z-index: 9;
+  display: grid; place-items: center;
+  width: 92px; height: 92px;
+  color: #fff3da;
+  filter: drop-shadow(0 0 18px var(--fx, #d9b968)) drop-shadow(0 0 42px var(--fx, #d9b968));
+  pointer-events: none;
+}
+.constructedWeaponRight { right: 2%; animation: constructRight .98s ease-out forwards; }
+.constructedWeaponLeft { left: 2%; animation: constructLeft .98s ease-out forwards; }
+.constructedWeapon span {
+  position: absolute; left: 50%; top: 50%;
+  width: 8px; height: 8px; border-radius: 50%;
+  background: radial-gradient(circle,#fff8ec,var(--fx,#d9b968) 65%,transparent);
+  box-shadow: 0 0 14px var(--fx,#d9b968);
+  animation: constructParticle .72s ease-out forwards;
+}
+.constructedWeapon span:nth-child(2) { --dx:-42px; --dy:-30px; }
+.constructedWeapon span:nth-child(3) { --dx:38px; --dy:-36px; animation-delay:.08s; }
+.constructedWeapon span:nth-child(4) { --dx:-34px; --dy:38px; animation-delay:.14s; }
+.constructedWeapon span:nth-child(5) { --dx:44px; --dy:30px; animation-delay:.2s; }
+@keyframes constructParticle {
+  0% { opacity: 0; translate: var(--dx) var(--dy); scale: .5; }
+  45% { opacity: 1; }
+  100% { opacity: 0; translate: 0 0; scale: 1.25; }
+}
+@keyframes constructRight {
+  0% { opacity: 0; scale: .35; rotate: -28deg; translate: -34px 22px; }
+  38% { opacity: 1; scale: 1.08; rotate: 8deg; translate: 0 0; }
+  62% { scale: 1; rotate: 34deg; translate: 54px -8px; }
+  100% { opacity: 0; scale: 1.18; rotate: 48deg; translate: 88px -4px; }
+}
+@keyframes constructLeft {
+  0% { opacity: 0; scale: .35; rotate: 28deg; translate: 34px 22px; }
+  38% { opacity: 1; scale: 1.08; rotate: -8deg; translate: 0 0; }
+  62% { scale: 1; rotate: -34deg; translate: -54px -8px; }
+  100% { opacity: 0; scale: 1.18; rotate: -48deg; translate: -88px -4px; }
+}
+.slashTrail {
+  position: absolute; top: 30%; z-index: 9; width: 52%;
+  pointer-events: none;
+}
+.slashTrailRight { right: -8%; }
+.slashTrailLeft { left: -8%; }
+.slashTrail span {
+  display: block; height: 7px; margin: 15px 0; border-radius: 999px;
+  background: linear-gradient(90deg,transparent,#fff3da,rgba(255,190,90,.9),transparent);
+  filter: drop-shadow(0 0 10px rgba(255,190,90,.9));
+  opacity: 0; rotate: -18deg;
+  animation: slashLine .62s ease-out .34s forwards;
+}
+.slashTrailLeft span { rotate: 18deg; }
+.slashTrail span:nth-child(2) { width: 78%; animation-delay: .4s; }
+.slashTrail span:nth-child(3) { width: 58%; animation-delay: .46s; }
+@keyframes slashLine {
+  0% { opacity: 0; translate: -28px 10px; scale: .45 1; }
+  42% { opacity: 1; }
+  100% { opacity: 0; translate: 34px -12px; scale: 1.2 1; }
+}
+.shieldWall {
+  position: absolute; left: 50%; top: 42%; z-index: 8;
+  width: 58%; aspect-ratio: .72;
+  translate: -50% -50%;
+  border: 3px solid rgba(190,225,255,.92);
+  border-radius: 48% 48% 52% 52% / 42% 42% 58% 58%;
+  background: radial-gradient(ellipse at 50% 36%,rgba(220,242,255,.28),rgba(70,130,190,.12) 62%,transparent);
+  box-shadow: 0 0 38px rgba(120,190,255,.72), inset 0 0 34px rgba(120,190,255,.42);
+  pointer-events: none;
+  animation: shieldWallHit .9s ease-out forwards;
+}
+.shieldWall span { position:absolute; inset:12% 18%; border-left:2px solid rgba(255,255,255,.0); }
+.shieldWallCracked span {
+  border-left-color: rgba(255,243,218,.9);
+  transform: skewX(-18deg);
+  filter: drop-shadow(0 0 5px rgba(255,214,140,.9));
+}
+.shieldWallCracked span:nth-child(2) { inset: 20% 34%; transform: skewX(24deg); }
+.shieldWallCracked span:nth-child(3) { inset: 30% 52%; transform: skewX(-34deg); }
+@keyframes shieldWallHit {
+  0% { opacity: 0; scale: .72; }
+  28% { opacity: 1; scale: 1.05; }
+  100% { opacity: .28; scale: 1.12; }
+}
+.criticalFlash {
+  position: absolute; left: 50%; top: 40%; z-index: 8;
+  width: 76%; aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  border: 5px solid rgba(255,214,90,.96);
+  background: radial-gradient(circle,rgba(255,248,210,.92),rgba(255,190,40,.5) 42%,transparent 70%);
+  box-shadow: 0 0 64px rgba(255,190,40,.92), inset 0 0 48px rgba(255,214,90,.72);
+  pointer-events: none;
+  opacity: 0;
+  animation: criticalFlash .92s ease-out .34s forwards;
+}
+@keyframes criticalFlash {
+  0% { opacity: 0; scale: .42; }
+  24% { opacity: 1; scale: 1.08; }
+  100% { opacity: 0; scale: 1.42; }
+}
+.impactBurstCritical span {
+  width: 14px; height: 14px;
+  background: radial-gradient(circle,#fffbe8,#ffd75e 58%,transparent);
+  box-shadow: 0 0 20px #ffbe28;
+}
+.criticalTarget .nexianImg {
+  filter: drop-shadow(0 22px 26px rgba(0,0,0,.85)) drop-shadow(0 0 42px rgba(255,190,40,.82)) brightness(1.18) saturate(1.18);
+}
+.floaterCritical {
+  font-family: var(--font-title);
+  font-size: clamp(1.55rem, 3.2vw, 2.35rem);
+  font-weight: 900;
+  letter-spacing: .5px;
+  color: #ffe36e;
+  -webkit-text-stroke: 1px rgba(92,52,0,.88);
+  text-shadow: 0 0 18px rgba(255,190,40,.95), 0 3px 4px #000;
+  white-space: nowrap;
+}
+.floaterAbsorbed {
+  font-family: var(--font-title);
+  font-size: 1.18rem; font-weight: 800;
+  color: #cfe8ff;
+  text-shadow: 0 0 14px rgba(100,180,255,.9), 0 2px 3px #000;
+  white-space: nowrap;
+}
+.floaterWear {
+  margin-top: 1.55rem;
+  font-family: var(--font-title);
+  font-size: .98rem; font-weight: 800;
+  color: #ffd28a;
+  text-shadow: 0 0 12px rgba(255,160,60,.82), 0 2px 3px #000;
+  white-space: nowrap;
+}
+.equipmentBarrierWorn { color: #ffd28a !important; }
+.popupDefense {
+  margin: .45rem 0;
+  padding: .42rem .55rem;
+  border: 1px solid rgba(150,205,255,.55);
+  background: rgba(40,90,140,.22);
+  color: #dff2ff;
+  font-weight: 700;
+}
+.flyingWeapon {
+  box-shadow: 0 18px 44px rgba(0,0,0,.9), 0 0 42px rgba(255,190,90,.82);
+}
+.flyingDefense {
+  box-shadow: 0 18px 44px rgba(0,0,0,.9), 0 0 42px rgba(120,190,255,.78);
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .plateAttackRow { font-size: .62rem; gap: .1rem .38rem; margin-bottom: .16rem; }
+  .plateAttackRow strong { font-size: .68rem; }
+  .reactionPopover { width: min(330px, calc(100vw - 16px)); max-height: 58dvh; padding: .48rem .56rem .52rem; }
+  .reactionPopoverTitle { font-size: .8rem; }
+  .reactionPopoverText { font-size: .7rem; margin-bottom: .36rem; }
+  .reactionOption { padding: .28rem .34rem; }
+  .reactionOptionBody strong { font-size: .74rem; }
+  .reactionOptionBody small { font-size: .62rem; }
+  .reactionUseBtn { min-height: 38px; padding: .32rem .58rem; }
+  .reactionPopover .reactionPassBtn { min-height: 34px; }
+  .constructedWeapon { width: 66px; height: 66px; }
+  .floaterCritical { font-size: 1.45rem; }
+  .floaterAbsorbed { font-size: .98rem; }
+  .floaterWear { font-size: .82rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fieldShake { animation: none !important; }
+  .criticalFlash { animation-duration: .92s !important; animation-iteration-count: 1 !important; opacity: 0; }
+  .guardStance, .constructionRight, .constructionLeft, .guardDome,
+  .constructedWeaponRight, .constructedWeaponLeft, .shieldWall,
+  .cardReactionUsable {
+    animation-duration: 1s !important;
+    animation-iteration-count: 1 !important;
+  }
+  .slashTrail span, .constructedWeapon span {
+    animation-duration: .72s !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+.floaterLayer { z-index: 12; }
+.guardDome span { opacity: .58; }
+.reactionPopover { width: min(330px, calc(100vw - 16px)); padding: .5rem .58rem .54rem; }
+.reactionPopoverText { margin: .18rem 0 .38rem; font-size: .76rem; }
+.reactionPopoverOptions { gap: .3rem; }
+.reactionOption { grid-template-columns: 26px minmax(0,1fr) auto; gap: .36rem; padding: .28rem .34rem; }
+.reactionUseBtn { min-height: 40px; padding: .34rem .62rem; }
+.reactionPopover .reactionPassBtn { min-height: 36px; margin-top: .36rem; }
+.floaterWear { margin-top: 0; }
+.constructedWeapon {
+  width: 112px; height: 112px;
+  background: radial-gradient(circle, rgba(255,248,236,.34), transparent 62%);
+  border-radius: 50%;
+}
+.constructedWeapon svg { width: 72px; height: 72px; stroke-width: 2.4; }
+.shieldWall {
+  border-width: 4px;
+  background: radial-gradient(ellipse at 50% 36%,rgba(220,242,255,.42),rgba(70,130,190,.2) 62%,transparent);
+}
+.shieldWallCracked span { inset: 16% 42%; }
+.shieldWallCracked span:nth-child(2) { inset: 24% 52%; }
+.shieldWallCracked span:nth-child(3) { inset: 34% 34%; }
+@media (max-height: 500px) and (orientation: landscape) {
+  .reactionPopover { width: min(306px, calc(100vw - 16px)); }
+  .constructedWeapon { width: 82px; height: 82px; }
+  .constructedWeapon svg { width: 52px; height: 52px; }
+}

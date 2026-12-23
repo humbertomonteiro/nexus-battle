@@ -79,11 +79,14 @@ export interface NexianCard {
   twoHanded?: boolean;
   /** Shield and barrier families can be played in the reaction window. */
   reactive?: boolean;
-  /** Barrier absorption pool (barrier family). */
+  /** Defense resistance pool: shield/barrier absorb this much damage
+   *  before HP. It is not a stat buff (Humberto, 23/12). */
   barrierPool?: number;
   /** Sincronia Vital: pool = 15 + 30% of current synergy. */
   barrierFromSynergy?: boolean;
   modifiers?: CardModifiers;
+  /** Which attack attribute this piece feeds, when it is a weapon. */
+  attackKind?: "physical" | "elemental";
   /** Family artwork key under public/assets/cards/. */
   art: string;
 }

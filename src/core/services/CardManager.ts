@@ -38,7 +38,7 @@ export class CardManager {
   /** Barrier pool a card materializes with right now. */
   barrierPoolFor(card: NexianCard): number | undefined {
     if (card.barrierFromSynergy) {
-      return 15 + Math.floor(this.synergyProvider() * 0.3);
+      return 18 + Math.floor(this.synergyProvider() * 0.35);
     }
     return card.barrierPool;
   }
@@ -200,6 +200,14 @@ export class CardManager {
       cardName: card.name,
       twoHanded: card.twoHanded ?? false,
       barrier: this.barrierPoolFor(card),
+      barrierMax: this.barrierPoolFor(card),
+      defenseWear: 0,
+      defenseKind:
+        card.family === "shield"
+          ? "shield"
+          : card.family === "barrier"
+            ? "barrier"
+            : undefined,
       modifiers: card.modifiers,
     };
 

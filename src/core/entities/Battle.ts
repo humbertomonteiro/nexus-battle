@@ -522,16 +522,17 @@ export class Battle {
         target: "self",
         duration: 1,
         statsChanges: [
-          { stat: "atk", value: -20, type: "percentage" },
+          { stat: "physicalAtk", value: -20, type: "percentage" },
+          { stat: "elementalAtk", value: -20, type: "percentage" },
           { stat: "def", value: -20, type: "percentage" },
         ],
-        description: "Sobrecarga pós-evolução: -20% de atk e def por 1 round.",
+        description: "Sobrecarga pós-evolução: -20% de atk físico/elemental e def por 1 round.",
         chance: 100,
       },
       nexian
     );
     return [
-      `⏳ A evolução de ${nexian.name} acabou: sobrecarga (-20% atk/def por 1 round), sinergia cai para 30.`,
+      `⏳ A evolução de ${nexian.name} acabou: sobrecarga (-20% atk físico/elemental/def por 1 round), sinergia cai para 30.`,
     ];
   }
 
@@ -709,6 +710,9 @@ export class Battle {
     target: "player1" | "player2";
     pendingReaction?: boolean;
     missed?: boolean;
+    criticalMultiplier?: number;
+    defenseAbsorbed?: number;
+    defenseWear?: number;
   } {
     const messages: string[] = [];
     const targetPlayer = this.otherSide(player);
@@ -761,19 +765,16 @@ export class Battle {
       return { messages, success: false, target: targetPlayer };
     }
 
-    // Reaction window: human target always (when a choice exists);
-    // nexian target on a strong declared hit with a reactive option.
-    if (!skill.healPercent) {
+    // Reaction window (Humberto, 23/12): whenever the defender holds
+    // a reactive card their mana can pay for, they are asked — on any
+    // damaging hit, not only strong ones. Human target also opens it
+    // for the bond-partner defense choice.
+    if (!skill.healPercent && skill.damage > 0) {
       const estimated = this.estimateFor(player, skill, targetKind);
-      const targetHpMax =
-        targetKind === "human"
-          ? this.humans[targetPlayer].stats.hpMax
-          : defender.stats.hpMax;
-      const strongHit = estimated >= targetHpMax * 0.25;
       const hasChoice =
         (targetKind === "human" && this.canDefendHuman(targetPlayer)) ||
         this.reactiveOptions(targetPlayer, targetKind).length > 0;
-      if (hasChoice && (targetKind === "human" || strongHit)) {
+      if (hasChoice) {
         this.pending = { attacker: player, skill, targetKind };
         const opportunity = this.humanTargetOpportunity(player);
         if (targetKind === "human") {
@@ -813,6 +814,9 @@ export class Battle {
     target: "player1" | "player2";
     pendingReaction?: boolean;
     missed?: boolean;
+    criticalMultiplier?: number;
+    defenseAbsorbed?: number;
+    defenseWear?: number;
   } {
     const messages: string[] = [];
     if (!this.pending || this.otherSide(this.pending.attacker) !== defender) {
@@ -829,12 +833,34 @@ export class Battle {
         choice.wearer ?? targetKind
       );
       messages.push(...result.messages);
-      this.messages = messages;
+      if (!result.success) {
+        this.messages = messages;
+        return {
+          messages,
+          success: false,
+          target: defender,
+          pendingReaction: true,
+        };
+      }
+      // Using the card closes the window and the declared hit lands
+      // against the raised defense (Humberto, 23/12). Against the
+      // human, raising the shield means the partner interposes.
+      const defended =
+        targetKind === "human" && this.canDefendHuman(defender);
+      if (defended) {
+        this.defendedThisRound[defender] = true;
+        this.humanDefenses[defender] += 1;
+      }
+      this.pending = null;
+      const resolved = this.resolveSkill(attacker, skill, targetKind, defended);
       return {
-        messages,
-        success: result.success,
-        target: defender,
-        pendingReaction: true,
+        messages: [...messages, ...resolved.messages],
+        success: resolved.success,
+        target: resolved.target,
+        missed: resolved.missed,
+        criticalMultiplier: resolved.criticalMultiplier,
+        defenseAbsorbed: resolved.defenseAbsorbed,
+        defenseWear: resolved.defenseWear,
       };
     }
 
@@ -857,6 +883,9 @@ export class Battle {
       success: resolved.success,
       target: resolved.target,
       missed: resolved.missed,
+      criticalMultiplier: resolved.criticalMultiplier,
+      defenseAbsorbed: resolved.defenseAbsorbed,
+      defenseWear: resolved.defenseWear,
     };
   }
 
@@ -870,6 +899,9 @@ export class Battle {
     success: boolean;
     target: "player1" | "player2";
     missed?: boolean;
+    criticalMultiplier?: number;
+    defenseAbsorbed?: number;
+    defenseWear?: number;
   } {
     const messages: string[] = [];
     const targetPlayer = this.otherSide(player);
@@ -967,9 +999,12 @@ export class Battle {
 
     return {
       messages,
-      success: battleResult.finalDamage > 0,
+      success: battleResult.finalDamage > 0 || battleResult.barrierAbsorbed > 0,
       target: targetPlayer,
       missed: battleResult.missed,
+      criticalMultiplier: battleResult.criticalMultiplier,
+      defenseAbsorbed: battleResult.barrierAbsorbed,
+      defenseWear: battleResult.defenseWear,
     };
   }
 

@@ -11,7 +11,8 @@ interface Props {
 
 const STATS = [
   { label: "HP",  key: "hpMax" as const },
-  { label: "ATK", key: "atk"  as const },
+  { label: "ATK F", key: "physicalAtk" as const },
+  { label: "ATK E", key: "elementalAtk" as const },
   { label: "DEF", key: "def"  as const },
   { label: "VEL", key: "vel"  as const },
   { label: "RES", key: "resistanceElemental" as const },

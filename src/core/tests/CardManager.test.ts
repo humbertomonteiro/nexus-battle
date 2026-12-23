@@ -11,7 +11,7 @@ import type { Stats } from "../types/Types";
 const mockStats: Stats = {
   hp: 100,
   hpMax: 100,
-  atk: 10,
+  physicalAtk: 10, elementalAtk: 10,
   def: 10,
   vel: 10,
   agility: 10,
@@ -22,6 +22,7 @@ const mockStats: Stats = {
 
 const mockSkill: Skill = {
   name: "Ataque Básico",
+  animation: "projectile",
   damage: 10,
   element: "fire",
   effect: {
@@ -83,7 +84,7 @@ const mockCards: NexianCard[] = [
     art: "oneHandWeapon",
     slot: "rightHand",
     manaCost: 10,
-    statsChanges: [{ stat: "atk", type: "percentage", value: 20 }],
+    statsChanges: [{ stat: "physicalAtk", type: "percentage", value: 20 }],
     durationTurns: 1,
     description: "",
     rarity: "common",

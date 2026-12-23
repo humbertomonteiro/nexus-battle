@@ -197,19 +197,36 @@ export default function TrainingBattle() {
                     </div>
 
                     <div className={styles.statItem}>
-                      <span className={styles.statLabel}>ATK</span>
+                      <span className={styles.statLabel}>ATK FÍSICO</span>
                       <div className={styles.statBar}>
                         <div
                           className={styles.statFill}
                           style={{
                             width: `${
-                              (player.activeNexian.stats.atk / 100) * 100
+                              (player.activeNexian.stats.physicalAtk / 100) * 100
                             }%`,
                           }}
                         ></div>
                       </div>
                       <span className={styles.statValue}>
-                        {player.activeNexian.stats.atk}
+                        {player.activeNexian.stats.physicalAtk}
+                      </span>
+                    </div>
+
+                    <div className={styles.statItem}>
+                      <span className={styles.statLabel}>ATK ELEMENTAL</span>
+                      <div className={styles.statBar}>
+                        <div
+                          className={styles.statFill}
+                          style={{
+                            width: `${
+                              (player.activeNexian.stats.elementalAtk / 100) * 100
+                            }%`,
+                          }}
+                        ></div>
+                      </div>
+                      <span className={styles.statValue}>
+                        {player.activeNexian.stats.elementalAtk}
                       </span>
                     </div>
 
@@ -449,19 +466,36 @@ export default function TrainingBattle() {
                       </div>
 
                       <div className={styles.statItem}>
-                        <span className={styles.statLabel}>ATK</span>
+                        <span className={styles.statLabel}>ATK FÍSICO</span>
                         <div className={styles.statBar}>
                           <div
                             className={styles.statFill}
                             style={{
                               width: `${
-                                ((scaledOpponent ?? selectedOpponent).stats.atk / 100) * 100
+                                ((scaledOpponent ?? selectedOpponent).stats.physicalAtk / 100) * 100
                               }%`,
                             }}
                           ></div>
                         </div>
                         <span className={styles.statValue}>
-                          {(scaledOpponent ?? selectedOpponent).stats.atk}
+                          {(scaledOpponent ?? selectedOpponent).stats.physicalAtk}
+                        </span>
+                      </div>
+
+                      <div className={styles.statItem}>
+                        <span className={styles.statLabel}>ATK ELEMENTAL</span>
+                        <div className={styles.statBar}>
+                          <div
+                            className={styles.statFill}
+                            style={{
+                              width: `${
+                                ((scaledOpponent ?? selectedOpponent).stats.elementalAtk / 100) * 100
+                              }%`,
+                            }}
+                          ></div>
+                        </div>
+                        <span className={styles.statValue}>
+                          {(scaledOpponent ?? selectedOpponent).stats.elementalAtk}
                         </span>
                       </div>
 

@@ -36,7 +36,7 @@ export function difficultyFor(opponentLevel: number, playerLevel: number): Diffi
 
 /**
  * Aplica o nível aos stats na mesma curva do gainExp do jogador
- * (+2 hpMax, +1 atk/def/vel por nível), sem mutar o dado original.
+ * (+2 hpMax, +1 atk físico/elemental/def/vel por nível), sem mutar o dado original.
  */
 export function scaleNexianToLevel(base: NexianProps, level: number): NexianProps {
   const levels = Math.max(0, level);
@@ -53,7 +53,8 @@ export function scaleNexianToLevel(base: NexianProps, level: number): NexianProp
       ...base.stats,
       hp: hpMax,
       hpMax,
-      atk: base.stats.atk + levels,
+      physicalAtk: base.stats.physicalAtk + levels,
+      elementalAtk: base.stats.elementalAtk + levels,
       def: base.stats.def + levels,
       vel: base.stats.vel + levels,
     },

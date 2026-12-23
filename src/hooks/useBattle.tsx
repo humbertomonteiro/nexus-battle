@@ -1,7 +1,7 @@
 // hooks/useBattle.tsx
 import { useState, useEffect, useCallback, useRef } from "react";
 import { Battle, type BattleState, type TargetKind } from "../core/entities/Battle";
-import type { Skill } from "../core/types/NexianTypes";
+import type { Skill, SkillAnimationKind } from "../core/types/NexianTypes";
 import type { NexianCard, CardFamily } from "../core/types/CardsTypes";
 import type { Element } from "../core/types/Types";
 import type { PlayerProps } from "../core/entities/Player";
@@ -21,10 +21,16 @@ export interface BattleActionEvent {
   element?: Element;
   /** 0 = physical body strike; I+ = elemental technique. */
   grade?: number;
+  animation?: SkillAnimationKind;
+  category?: Skill["category"];
+  criticalMultiplier?: number;
+  defenseAbsorbed?: number;
+  defenseWear?: number;
   heal?: boolean;
   targetKind?: TargetKind;
   cardName?: string;
   cardFamily?: CardFamily;
+  reactiveCardFamily?: CardFamily;
   /** Bond partner stepped in front of the human (x1.5). */
   defended?: boolean;
   /** Reactive shield/barrier materialized in the reaction window. */
@@ -139,19 +145,17 @@ export const useBattle = (p1Props: PlayerProps, p2Props: PlayerProps) => {
         if (result?.pendingReaction && action.player === "player1") {
           const messages = [...result.messages];
           const decision = BattleAI.decideReaction(battle, "player2");
-          defended = decision.defend;
+          defended = decision.defend || Boolean(decision.reactiveCard && battle.getPendingReaction()?.targetKind === "human");
           reactiveCardName = decision.reactiveCard?.name;
-          if (decision.reactiveCard) {
-            const reactive = battle.resolveReaction("player2", {
-              type: "reactive",
-              card: decision.reactiveCard,
-              wearer: decision.wearerKind,
-            });
-            messages.push(...reactive.messages);
-          }
-          const resolved = battle.resolveReaction("player2", {
-            type: decision.defend ? "defend" : "pass",
-          });
+          const resolved = decision.reactiveCard
+            ? battle.resolveReaction("player2", {
+                type: "reactive",
+                card: decision.reactiveCard,
+                wearer: decision.wearerKind,
+              })
+            : battle.resolveReaction("player2", {
+                type: decision.defend ? "defend" : "pass",
+              });
           messages.push(...resolved.messages);
           result = { ...resolved, messages };
         }
@@ -175,6 +179,11 @@ export const useBattle = (p1Props: PlayerProps, p2Props: PlayerProps) => {
           skillName: action.skill.name,
           element: action.skill.element,
           grade: action.skill.grade,
+          animation: action.skill.animation,
+          category: action.skill.category,
+          criticalMultiplier: result?.criticalMultiplier,
+          defenseAbsorbed: result?.defenseAbsorbed,
+          defenseWear: result?.defenseWear,
           heal: Boolean(action.skill.healPercent),
           targetKind: action.targetKind ?? "nexian",
           defended,
@@ -251,6 +260,11 @@ export const useBattle = (p1Props: PlayerProps, p2Props: PlayerProps) => {
             skillName: skill.name,
             element: skill.element,
             grade: skill.grade,
+            animation: skill.animation,
+            category: skill.category,
+            criticalMultiplier: result?.criticalMultiplier,
+            defenseAbsorbed: result?.defenseAbsorbed,
+            defenseWear: result?.defenseWear,
             heal: Boolean(skill.healPercent),
             targetKind: decision.targetKind ?? "nexian",
             declared: Boolean(result?.pendingReaction),
@@ -350,7 +364,8 @@ export const useBattle = (p1Props: PlayerProps, p2Props: PlayerProps) => {
     ) => {
       if (!battle || !isBattleActive || battle.isBattleOver()) return;
       const roundBefore = battle.getBattleState().round;
-      const pendingSkill = battle.getPendingReaction()?.skill;
+      const pending = battle.getPendingReaction();
+      const pendingSkill = pending?.skill;
       const result = battle.resolveReaction("player1", choice);
       if (result.messages.length > 0) {
         addBattleLog("player1", result.messages, roundBefore);
@@ -361,9 +376,17 @@ export const useBattle = (p1Props: PlayerProps, p2Props: PlayerProps) => {
         skillName: pendingSkill?.name,
         element: pendingSkill?.element,
         grade: pendingSkill?.grade,
-        defended: choice.type === "defend",
+        animation: pendingSkill?.animation,
+        category: pendingSkill?.category,
+        criticalMultiplier: result.criticalMultiplier,
+        defenseAbsorbed: result.defenseAbsorbed,
+        defenseWear: result.defenseWear,
+        targetKind: pending?.targetKind,
+        defended: choice.type === "defend" || (choice.type === "reactive" && pending?.targetKind === "human"),
         reactiveCardName:
           choice.type === "reactive" ? choice.card.name : undefined,
+        reactiveCardFamily:
+          choice.type === "reactive" ? choice.card.family : undefined,
         missed: Boolean(result.missed),
       });
       updateBattleState();

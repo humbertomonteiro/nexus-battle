@@ -7,7 +7,7 @@ import type {
   NexianCard,
   EquipmentSlot,
 } from "../../core/types/CardsTypes";
-import { SLOT_LABELS, PEOPLE_LABELS, PASSIVE_LABELS, FAMILY_LABELS, RARITY_LABELS } from "../../ui/labels";
+import { SLOT_LABELS, PEOPLE_LABELS, PASSIVE_LABELS } from "../../ui/labels";
 import { nexianArt, handleNexianArtError, shouldFlipArt } from "../../ui/nexianArt";
 import {
   SlotIcon,
@@ -196,7 +196,7 @@ function BattleArenaInner({
     {
       id: number;
       side: "player1" | "player2";
-      kind: "damage" | "heal" | "materialize" | "humanDamage" | "dodge";
+      kind: "damage" | "heal" | "materialize" | "humanDamage" | "dodge" | "critical" | "absorbed" | "wear";
       text: string;
     }[]
   >([]);
@@ -210,6 +210,7 @@ function BattleArenaInner({
   const [anim, setAnim] = useState<typeof lastAction>(null);
   const [showEnd, setShowEnd] = useState(false);
   const [showReaction, setShowReaction] = useState(false);
+  const [reactionAnchor, setReactionAnchor] = useState<{ left: number; bottom: number } | null>(null);
   const [feedLogId, setFeedLogId] = useState<string | null>(null);
   const floaterIdRef = useRef(0);
   // Reduced motion only softens aggressive effects (screen shake).
@@ -294,11 +295,15 @@ function BattleArenaInner({
             ? battleState.player1.activeNexian.stats.hpMax
             : battleState.player2.activeNexian.stats.hpMax;
         if (-delta >= hpMax * 0.16) heavyHit = true;
+        const isCritical =
+          (lastAction?.criticalMultiplier ?? 1) > 1 &&
+          lastAction?.actor !== side;
+        if (isCritical) heavyHit = true;
         newFloaters.push({
           id: ++floaterIdRef.current,
           side,
-          kind: "damage",
-          text: `${delta}`,
+          kind: isCritical ? "critical" : "damage",
+          text: isCritical ? `CRÍTICO ${delta}` : `${delta}`,
         });
       } else if (delta > 0) {
         newFloaters.push({
@@ -391,29 +396,76 @@ function BattleArenaInner({
       () => setFloaters((cur) => cur.filter((f) => f.id !== id)),
       2100
     );
-    return () => {
-      clearTimeout(t);
-      clearTimeout(clear);
-    };
+    void clear;
+    return () => clearTimeout(t);
+  }, [lastAction]);
+
+  // Defense absorption/wear read in the scene, not only in the log.
+  useEffect(() => {
+    if (!lastAction?.defenseAbsorbed || lastAction.declared) return;
+    const side: "player1" | "player2" = lastAction.actor === "player1" ? "player2" : "player1";
+    const absorbedId = ++floaterIdRef.current;
+    const wearId = ++floaterIdRef.current;
+    const t = setTimeout(() => {
+      setFloaters((cur) => [
+        ...cur.slice(-6),
+        {
+          id: absorbedId,
+          side,
+          kind: "absorbed" as const,
+          text: `−${Math.round(lastAction.defenseAbsorbed ?? 0)} absorvido`,
+        },
+        ...((lastAction.defenseWear ?? 0) > 0
+          ? [{
+              id: wearId,
+              side,
+              kind: "wear" as const,
+              text: `defesa rachou −${lastAction.defenseWear}t`,
+            }]
+          : []),
+      ]);
+    }, 500);
+    const clear = setTimeout(
+      () => setFloaters((cur) => cur.filter((f) => f.id !== absorbedId && f.id !== wearId)),
+      1650
+    );
+    void clear;
+    return () => clearTimeout(t);
   }, [lastAction]);
 
   // Sound follows the choreography: what moves, sounds (23/12).
   useEffect(() => {
     if (!lastAction) return;
-    if (lastAction.kind === "card") playBattleSound("card");
-    else if (lastAction.kind === "evolution") playBattleSound("evolution");
+    if (lastAction.kind === "card") {
+      playBattleSound(
+        lastAction.cardFamily === "oneHandWeapon" ||
+          lastAction.cardFamily === "twoHandWeapon"
+          ? "construction"
+          : "card"
+      );
+    } else if (lastAction.kind === "evolution") playBattleSound("evolution");
     else if (lastAction.kind === "pass") playBattleSound("pass");
+    else if (lastAction.declared) playBattleSound("click");
     else if (lastAction.missed) playBattleSound("dodge");
     else if (lastAction.heal) playBattleSound("heal");
-    else if (lastAction.defended) playBattleSound("defend");
-    else if (lastAction.reactiveCardName) playBattleSound("card");
-    else if (
-      lastAction.element &&
-      lastAction.element !== "physical" &&
-      (lastAction.grade ?? 0) > 0
-    )
-      playElementSound(lastAction.element, lastAction.grade ?? 1);
-    else playBattleSound("physical");
+    else {
+      if (lastAction.reactiveCardName) playBattleSound("defensive");
+      if (lastAction.animation === "defensive") playBattleSound("defensive");
+      else if (lastAction.animation === "construction")
+        playBattleSound("construction");
+      else if (
+        lastAction.element &&
+        lastAction.element !== "physical" &&
+        (lastAction.grade ?? 0) > 0 &&
+        lastAction.animation !== "physical"
+      )
+        playElementSound(lastAction.element, lastAction.grade ?? 1);
+      else playBattleSound("physical");
+      if (lastAction.defended) playBattleSound("defend");
+      if ((lastAction.defenseAbsorbed ?? 0) > 0) playBattleSound("shield");
+      if ((lastAction.criticalMultiplier ?? 1) > 1)
+        playBattleSound("critical");
+    }
   }, [lastAction]);
 
   // Result sting when the victory/defeat card lands.
@@ -454,6 +506,25 @@ function BattleArenaInner({
     const t = setTimeout(() => setShowReaction(true), 780);
     return () => clearTimeout(t);
   }, [pendingKey, reducedMotion]);
+
+  // Anchor the small reaction popover just above the usable card.
+  useEffect(() => {
+    if (!showReaction || !battleState?.pendingReaction?.reactiveCards.length) {
+      setReactionAnchor(null);
+      return;
+    }
+    const first = battleState.pendingReaction.reactiveCards[0];
+    const el = document.querySelector<HTMLElement>(
+      `[data-card-name="${CSS.escape(first.name)}"]`
+    );
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const width = Math.min(360, window.innerWidth - 16);
+    setReactionAnchor({
+      left: Math.min(Math.max(rect.left + rect.width / 2 - width / 2, 8), window.innerWidth - width - 8),
+      bottom: Math.max(8, window.innerHeight - rect.top + 10),
+    });
+  }, [showReaction, battleState?.pendingReaction]);
 
   // Discreet feed line: last outcome, fades on its own.
   const lastLog = battleLogs[battleLogs.length - 1] ?? null;
@@ -612,8 +683,14 @@ function BattleArenaInner({
       : 0;
   const canAfford = (card: NexianCard) =>
     card.manaCost <= p1.mana && p1.activeNexian.stats.hp > hpCostOf(card);
+  const reactiveNames = new Set(
+    pendingForPlayer?.reactiveCards.map((c) => c.name) ?? []
+  );
   const allCards = [...getAvailableCards("player1")].sort(
-    (a, b) => Number(canAfford(b)) - Number(canAfford(a)) || a.manaCost - b.manaCost
+    (a, b) =>
+      Number(reactiveNames.has(b.name)) - Number(reactiveNames.has(a.name)) ||
+      Number(canAfford(b)) - Number(canAfford(a)) ||
+      a.manaCost - b.manaCost
   );
   const availableSkillNames = new Set(
     getAvailableSkills("player1").map((s) => s.name)
@@ -637,14 +714,12 @@ function BattleArenaInner({
         ? "player2"
         : "player1"
     : null;
-  const animPhysical =
-    anim?.kind === "skill" || anim?.kind === "reaction"
-      ? (anim.grade ?? 0) === 0 || anim.element === "physical"
-      : false;
-  const animElemental =
-    (anim?.kind === "skill" || anim?.kind === "reaction") &&
-    !animPhysical &&
-    !anim?.heal;
+  const animSkill = anim?.kind === "skill" || anim?.kind === "reaction";
+  const animPhysical = animSkill && anim?.animation === "physical";
+  const animProjectile = animSkill && anim?.animation === "projectile" && !anim?.heal;
+  const animDefensive = animSkill && anim?.animation === "defensive";
+  const animConstruction = animSkill && anim?.animation === "construction";
+  const animElemental = animProjectile;
   const animColor =
     anim?.element && anim.element !== "physical"
       ? ELEMENT_META[anim.element].color
@@ -652,7 +727,7 @@ function BattleArenaInner({
   const feedMessages = (() => {
     if (!lastLog || feedLogId !== lastLog.id) return [];
     const interesting = lastLog.messages.filter((m) =>
-      /dano|curou|defendeu|errou|desviou|ilusão|crítico|barreira|materializ|evoluiu|evolução|declarou|passou a vez|caiu/i.test(
+      /dano|curou|defendeu|errou|desviou|ilusão|crítico|barreira|absorv|rach|resistência|materializ|evoluiu|evolução|declarou|passou a vez|caiu/i.test(
         m
       )
     );
@@ -764,6 +839,12 @@ function BattleArenaInner({
                 : synFull
                   ? " · sinergia cheia"
                   : ""}
+          </div>
+          <div className={styles.plateAttackRow} aria-label={`Ataque físico ${nexian.getEffectiveStat("physicalAtk")}, ataque elemental ${nexian.getEffectiveStat("elementalAtk")}`}>
+            <span><SwordsIcon size={12} /> Físico <strong>{nexian.getEffectiveStat("physicalAtk")}</strong></span>
+            <span><SparkIcon size={12} /> Elemental <strong>{nexian.getEffectiveStat("elementalAtk")}</strong></span>
+            <span>Def <strong>{nexian.getEffectiveStat("def")}</strong></span>
+            <span>Vel <strong>{nexian.getEffectiveStat("vel")}</strong></span>
           </div>
           <PlateBar
             label="HP"
@@ -977,9 +1058,13 @@ function BattleArenaInner({
               ELEMENT_META.fire;
             const isPhysical = skill.grade === 0;
             const onCooldown = !availableSkillNames.has(skill.name);
+            const attackKind =
+              skill.grade === 0 || skill.category === "coating" || skill.category === "propulsion"
+                ? "físico"
+                : "elemental";
             const detail = skill.healPercent
               ? `Cura ${skill.healPercent}%`
-              : `${skill.damage} dano`;
+              : `${skill.damage} dano ${attackKind}`;
             return (
               <button
                 key={skill.name}
@@ -1016,7 +1101,7 @@ function BattleArenaInner({
                       : `${detail}${
                           skill.grade > 0
                             ? ` · Grau ${["", "I", "II", "III", "IV"][skill.grade]}`
-                            : " · Físico"
+                            : ""
                         }${skill.turnCooldown > 0 ? ` · CD ${skill.turnCooldown}` : ""}`}
                   </span>
                 </span>
@@ -1066,9 +1151,13 @@ function BattleArenaInner({
             const meta =
               ELEMENT_META[skill.element as NexianElement] ??
               ELEMENT_META.fire;
+            const attackKind =
+              skill.grade === 0 || skill.category === "coating" || skill.category === "propulsion"
+                ? "físico"
+                : "elemental";
             const detail = skill.healPercent
               ? `Cura ${skill.healPercent}%`
-              : `${skill.damage} dano`;
+              : `${skill.damage} dano ${attackKind}`;
             return (
               <div key={skill.name} className={styles.opponentSkillRow}>
                 <span
@@ -1094,7 +1183,7 @@ function BattleArenaInner({
                     {detail}
                     {skill.grade > 0
                       ? ` · Grau ${["", "I", "II", "III", "IV"][skill.grade]}`
-                      : " · Físico"}
+                      : ""}
                     {skill.turnCooldown > 0
                       ? ` · CD ${skill.turnCooldown}`
                       : ""}
@@ -1179,8 +1268,9 @@ function BattleArenaInner({
                 </span>
               )}
               {item?.barrier !== undefined && item.barrier > 0 && (
-                <span className={styles.equipmentBarrier}>
-                  <SlotIcon slot="protection" size={11} /> {Math.round(item.barrier)}
+                <span className={`${styles.equipmentBarrier} ${(item.defenseWear ?? 0) > 0 ? styles.equipmentBarrierWorn : ""}`}>
+                  <SlotIcon slot="protection" size={11} /> {Math.round(item.barrier)}/{Math.round(item.barrierMax ?? item.barrier)}
+                  {(item.defenseWear ?? 0) > 0 ? ` rachado −${item.defenseWear}t` : ""}
                 </span>
               )}
             </button>
@@ -1334,6 +1424,14 @@ function BattleArenaInner({
                   ? "Permanente"
                   : `${selectedEffect.remainingTurns} turno(s) restante(s)`}
               </div>
+              {selectedEffect.barrier !== undefined && (
+                <div className={styles.popupDefense}>
+                  Resistência da defesa: {Math.round(selectedEffect.barrier)}/{Math.round(selectedEffect.barrierMax ?? selectedEffect.barrier)}
+                  {(selectedEffect.defenseWear ?? 0) > 0
+                    ? ` · desgaste −${selectedEffect.defenseWear} turno(s)`
+                    : ""}
+                </div>
+              )}
               {selectedEffect.statsChanges.length > 0 ? (
                 <div className={styles.popupStats}>
                   <span className={styles.popupStatsTitle}>
@@ -1346,7 +1444,18 @@ function BattleArenaInner({
                         change.value > 0 ? styles.statPos : styles.statNeg
                       }
                     >
-                      {change.stat}: {change.value > 0 ? "+" : ""}
+                      {{
+                        physicalAtk: "Ataque físico",
+                        elementalAtk: "Ataque elemental",
+                        def: "Defesa",
+                        vel: "Velocidade",
+                        agility: "Agilidade",
+                        critical: "Crítico",
+                        resistanceElemental: "Resistência elemental",
+                        accuracy: "Precisão",
+                        hp: "HP",
+                        hpMax: "HP máximo",
+                      }[change.stat] ?? change.stat}: {change.value > 0 ? "+" : ""}
                       {change.value}
                       {change.type === "percentage" ? "%" : ""}
                     </div>
@@ -1567,6 +1676,23 @@ function BattleArenaInner({
                   ? styles.castPulse
                   : ""
               } ${
+                anim && anim.actor === side && animDefensive
+                  ? styles.guardStance
+                  : ""
+              } ${
+                anim && anim.actor === side && animConstruction
+                  ? side === "player1"
+                    ? styles.constructionRight
+                    : styles.constructionLeft
+                  : ""
+              } ${
+                anim &&
+                animTargetSide === side &&
+                (anim.criticalMultiplier ?? 1) > 1 &&
+                !anim.declared
+                  ? styles.criticalTarget
+                  : ""
+              } ${
                 anim?.defended && animTargetSide === side
                   ? side === "player1"
                     ? styles.defendRight
@@ -1617,7 +1743,7 @@ function BattleArenaInner({
                 (
                   <div
                     key={`burst-${anim.id}`}
-                    className={styles.impactBurst}
+                    className={`${styles.impactBurst} ${(anim.criticalMultiplier ?? 1) > 1 ? styles.impactBurstCritical : ""}`}
                     style={{ "--fx": animColor } as CSSProperties}
                     aria-hidden="true"
                   >
@@ -1665,6 +1791,24 @@ function BattleArenaInner({
               {anim?.defended && animTargetSide === side && (
                 <div className={styles.defendRing} aria-hidden="true" />
               )}
+              {anim && anim.actor === side && animPhysical && !anim.declared && (
+                <div key={`slash-${anim.id}`} className={`${styles.slashTrail} ${side === "player1" ? styles.slashTrailRight : styles.slashTrailLeft}`} aria-hidden="true"><span /><span /><span /></div>
+              )}
+              {anim && anim.actor === side && animDefensive && (
+                <div key={`guard-${anim.id}`} className={styles.guardDome} style={{ "--fx": animColor } as CSSProperties} aria-hidden="true"><span /><span /><span /></div>
+              )}
+              {anim && anim.actor === side && animConstruction && (
+                <div key={`construct-${anim.id}`} className={`${styles.constructedWeapon} ${side === "player1" ? styles.constructedWeaponRight : styles.constructedWeaponLeft}`} style={{ "--fx": animColor } as CSSProperties} aria-hidden="true">
+                  <SwordsIcon size={54} />
+                  <span /><span /><span /><span />
+                </div>
+              )}
+              {anim && animTargetSide === side && (anim.defenseAbsorbed ?? 0) > 0 && !anim.declared && (
+                <div key={`shield-${anim.id}`} className={`${styles.shieldWall} ${(anim.defenseWear ?? 0) > 0 ? styles.shieldWallCracked : ""}`} aria-hidden="true"><span /><span /><span /></div>
+              )}
+              {anim && animTargetSide === side && (anim.criticalMultiplier ?? 1) > 1 && !anim.declared && !anim.missed && (
+                <div key={`crit-${anim.id}`} className={styles.criticalFlash} aria-hidden="true" />
+              )}
               {anim &&
                 anim.actor === side &&
                 anim.skillName &&
@@ -1709,7 +1853,13 @@ function BattleArenaInner({
                                 ? styles.floaterHuman
                                 : f.kind === "dodge"
                                   ? styles.floaterDodge
-                                  : styles.floaterMaterialize
+                                  : f.kind === "critical"
+                                    ? styles.floaterCritical
+                                    : f.kind === "absorbed"
+                                      ? styles.floaterAbsorbed
+                                      : f.kind === "wear"
+                                        ? styles.floaterWear
+                                        : styles.floaterMaterialize
                         }`}
                         initial={{ opacity: 0, y: 14, scale: 0.85 }}
                         animate={{ opacity: 1, y: -34, scale: 1 }}
@@ -1717,7 +1867,7 @@ function BattleArenaInner({
                         transition={{
                           duration: 0.9,
                           delay:
-                            f.kind === "damage" || f.kind === "humanDamage"
+                            f.kind === "damage" || f.kind === "humanDamage" || f.kind === "critical"
                               ? 0.5
                               : 0.05,
                           ease: "easeOut",
@@ -1808,6 +1958,13 @@ function BattleArenaInner({
               anim.actor === "player1"
                 ? styles.flyingCardPlayer
                 : styles.flyingCardOpponent
+            } ${
+              anim.cardFamily === "oneHandWeapon" ||
+              anim.cardFamily === "twoHandWeapon"
+                ? styles.flyingWeapon
+                : anim.cardFamily === "shield" || anim.cardFamily === "barrier"
+                  ? styles.flyingDefense
+                  : ""
             }`}
             aria-hidden="true"
           >
@@ -1885,6 +2042,7 @@ function BattleArenaInner({
                   className={styles.handCardWrap}
                 >
                   <button
+                    data-card-name={card.name}
                     onMouseEnter={(e) => {
                       if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
                       const rect = e.currentTarget.getBoundingClientRect();
@@ -1917,7 +2075,9 @@ function BattleArenaInner({
                     }}
                     className={`${styles.cardAction} ${
                       noMana || noHp ? styles.cardNoMana : ""
-                    } ${playable ? styles.cardPlayable : ""}`}
+                    } ${playable ? styles.cardPlayable : ""} ${
+                      reactiveNames.has(card.name) ? styles.cardReactionUsable : ""
+                    }`}
                     aria-disabled={cardDisabled}
                     aria-label={`${card.name}, ${card.family === "corrupted" ? `custo ${card.hpCostPercent}% de HP` : `custo ${card.manaCost} de mana`}${reason ? `. ${reason}` : ""}`}
                   >
@@ -1967,65 +2127,70 @@ function BattleArenaInner({
         </div>
       </section>
 
-      {/* ── Reaction window ──────────────────────── */}
+      {/* ── Reaction popover: small, above the usable card, field visible ── */}
       <AnimatePresence>
         {pendingForPlayer && !battleOver && showReaction && (
           <motion.div
-            className={styles.overlay}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
+            className={styles.reactionPopover}
+            style={reactionAnchor ? { left: reactionAnchor.left, bottom: reactionAnchor.bottom } : undefined}
+            initial={{ opacity: 0, y: 12, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 8, scale: 0.97 }}
+            transition={{ type: "spring", stiffness: 360, damping: 28 }}
+            role="dialog"
+            aria-label="Janela de reação"
           >
-            <motion.div
-              className={styles.reactionCard}
-              initial={{ scale: 0.85, y: 24 }}
-              animate={{ scale: 1, y: 0 }}
-              exit={{ scale: 0.9, y: 16 }}
-              transition={{ type: "spring", stiffness: 300, damping: 24 }}
-            >
-              <h3 className={styles.reactionTitle}><WarningIcon size={18} /> Janela de reação</h3>
-              <p className={styles.reactionText}>
-                {p2.activeNexian.name} declarou{" "}
-                <strong>{pendingForPlayer.skill.name}</strong> contra{" "}
-                {pendingForPlayer.targetKind === "human"
-                  ? `seu humano ${battleState.humans.player1.name} (HP ${Math.ceil(battleState.humans.player1.stats.hp)}/${battleState.humans.player1.stats.hpMax})`
-                  : `${p1.activeNexian.name} (HP ${Math.ceil(p1.activeNexian.stats.hp)}/${p1.activeNexian.stats.hpMax})`}
-                : dano estimado ~{pendingForPlayer.estimatedDamage}.
-              </p>
-              <div className={styles.reactionOptions}>
-                {pendingForPlayer.canDefend && (
-                  <button
-                    className={styles.reactionDefendBtn}
-                    onClick={() => resolveReaction({ type: "defend" })}
-                  >
-                    <SlotIcon slot="leftHand" size={16} /> {p1.activeNexian.name} defende o humano (recebe ~
-                    {pendingForPlayer.defendDamageEstimate} de dano ×1,5, +15
-                    de sinergia)
+            <div className={styles.reactionPopoverTitle}>
+              <WarningIcon size={15} /> Usar reação?
+            </div>
+            <p className={styles.reactionPopoverText}>
+              {p2.activeNexian.name} usa <strong>{pendingForPlayer.skill.name}</strong> em{" "}
+              {pendingForPlayer.targetKind === "human" ? "seu humano" : p1.activeNexian.name}
+              {" "}· ~{pendingForPlayer.estimatedDamage} de dano
+            </p>
+            <div className={styles.reactionPopoverOptions}>
+              {pendingForPlayer.reactiveCards.map((card) => {
+                const resistance =
+                  card.name === "Sincronia Vital"
+                    ? 18 + Math.floor(battleState.battleSynergy.player1 * 0.35)
+                    : card.barrierPool ?? 0;
+                return (
+                  <div key={card.name} className={styles.reactionOption}>
+                    <span className={styles.reactionOptionIcon}>
+                      <FamilyIcon family={card.family} size={18} />
+                    </span>
+                    <span className={styles.reactionOptionBody}>
+                      <strong>{card.name}</strong>
+                      <small>
+                        resistência {resistance} · {card.manaCost} mana · {card.durationTurns} rounds
+                        {pendingForPlayer.targetKind === "human" ? " · parceiro interpõe" : ""}
+                      </small>
+                    </span>
+                    <button
+                      className={styles.reactionUseBtn}
+                      onClick={() => resolveReaction({ type: "reactive", card, wearer: "nexian" })}
+                    >
+                      Usar
+                    </button>
+                  </div>
+                );
+              })}
+              {pendingForPlayer.canDefend && (
+                <div className={styles.reactionOption}>
+                  <span className={styles.reactionOptionIcon}><SlotIcon slot="leftHand" size={18} /></span>
+                  <span className={styles.reactionOptionBody}>
+                    <strong>{p1.activeNexian.name} defende</strong>
+                    <small>recebe ~{pendingForPlayer.defendDamageEstimate} ×1,5 · +15 sinergia</small>
+                  </span>
+                  <button className={styles.reactionUseBtn} onClick={() => resolveReaction({ type: "defend" })}>
+                    Defender
                   </button>
-                )}
-                {pendingForPlayer.reactiveCards.map((card) => (
-                  <button
-                    key={card.name}
-                    className={styles.reactionCardBtn}
-                    onClick={() =>
-                      resolveReaction({
-                        type: "reactive",
-                        card,
-                        wearer: "nexian",
-                      })
-                    }
-                  >
-                    <FamilyIcon family={card.family} size={15} /> {card.name} — {FAMILY_LABELS[card.family]} · {RARITY_LABELS[card.rarity]} · {card.manaCost} de mana · {card.durationTurns} rounds (desconta do próximo enchimento). {card.description}
-                  </button>
-                ))}
-                <button
-                  className={styles.reactionPassBtn}
-                  onClick={() => resolveReaction({ type: "pass" })}
-                >
-                  Não reagir — deixar acertar
-                </button>
-              </div>
-            </motion.div>
+                </div>
+              )}
+            </div>
+            <button className={styles.reactionPassBtn} onClick={() => resolveReaction({ type: "pass" })}>
+              Não usar — deixar acertar
+            </button>
           </motion.div>
         )}
       </AnimatePresence>

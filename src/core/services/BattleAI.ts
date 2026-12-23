@@ -3,6 +3,7 @@ import { type Player } from "../entities/Player";
 import { type NexianCard } from "../types/CardsTypes";
 import { type Skill } from "../types/NexianTypes";
 import { occupiedSlots } from "./CardManager";
+import { BattleActor } from "./BattleActor";
 import type { ActiveEffect } from "../types/EffectTypes";
 
 /**
@@ -135,8 +136,11 @@ export class BattleAI {
     }
 
     if (availableSkills.length > 0) {
+      const skillPower = (skill: Skill) =>
+        activeNexian.getEffectiveStat(BattleActor.attackStatFor(skill)) +
+        skill.damage;
       const bestSkill = availableSkills.reduce((best, skill) =>
-        skill.damage > best.damage ? skill : best
+        skillPower(skill) > skillPower(best) ? skill : best
       );
       actions.push({
         type: "skill",
@@ -174,7 +178,7 @@ export class BattleAI {
     const estimated = Math.max(
       1,
       Math.round(
-        (state[playerId].activeNexian.getEffectiveStat("atk") + skill.damage) *
+        (state[playerId].activeNexian.getEffectiveStat(BattleActor.attackStatFor(skill)) + skill.damage) *
           (1 - human.getEffectiveStat("def") / 100)
       )
     );
@@ -221,16 +225,13 @@ export class BattleAI {
     let reactiveCard: NexianCard | undefined;
     if (
       !defend &&
-      pending.estimatedDamage >= targetHpMax * 0.25 &&
+      pending.estimatedDamage >= targetHpMax * 0.18 &&
       pending.reactiveCards.length > 0
     ) {
       // Barrier pool first, then the strongest shield defense.
       reactiveCard = [...pending.reactiveCards].sort((a, b) => {
         const score = (c: NexianCard) =>
-          (c.barrierPool ?? (c.barrierFromSynergy ? 30 : 0)) +
-          c.statsChanges
-            .filter((ch) => ch.stat === "def")
-            .reduce((sum, ch) => sum + ch.value, 0);
+          c.barrierPool ?? (c.barrierFromSynergy ? 30 : 0);
         return score(b) - score(a);
       })[0];
     }

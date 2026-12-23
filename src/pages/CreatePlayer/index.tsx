@@ -160,7 +160,8 @@ export default function CreatePlayer({
               <div className={styles.statsGrid}>
                 {[
                   { label: "HP",   value: selectedNexian.stats.hpMax,               max: 120 },
-                  { label: "ATK",  value: selectedNexian.stats.atk,                 max: 100 },
+                  { label: "ATK FÍSICO", value: selectedNexian.stats.physicalAtk, max: 100 },
+                  { label: "ATK ELEMENTAL", value: selectedNexian.stats.elementalAtk, max: 100 },
                   { label: "DEF",  value: selectedNexian.stats.def,                 max: 100 },
                   { label: "VEL",  value: selectedNexian.stats.vel,                 max: 100 },
                   { label: "CRIT", value: selectedNexian.stats.critical,            max: 100 },

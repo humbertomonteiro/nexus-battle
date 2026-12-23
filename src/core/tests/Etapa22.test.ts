@@ -17,7 +17,7 @@ import { cardByName } from "../../data/NexianCards";
 const baseStats: Stats = {
   hp: 150,
   hpMax: 150,
-  atk: 20,
+  physicalAtk: 20, elementalAtk: 20,
   def: 10,
   vel: 15,
   agility: 0,
@@ -28,6 +28,7 @@ const baseStats: Stats = {
 
 const skill: Skill = {
   name: "Golpe de Teste",
+  animation: "projectile",
   damage: 10,
   element: "fire",
   effect: {
@@ -193,10 +194,10 @@ describe("mana crescente (curva do round)", () => {
     const reactive = battle.executeReactiveCardAction("player1", sincronia);
     expect(reactive.success).toBe(true);
     expect(battle.getBattleState().player1.mana).toBe(0);
-    // Sincronia Vital proporcional: sinergia 0 -> barreira 15 (2.4).
+    // Sincronia Vital proporcional: sinergia 0 -> resistência 18.
     expect(
       battle.getBattleState().equipment.player1[0].barrier
-    ).toBe(15);
+    ).toBe(18);
 
     // Um reativo por round; proteção é a única família reativa.
     const casulo = cardByName("Casulo de Emergência")!;
@@ -313,7 +314,7 @@ describe("slots do corpo e substituição com descarte", () => {
 });
 
 describe("duração e contador", () => {
-  test("peitoral de 3 rounds conta 3-2-1 e expira no round 4", () => {
+  test("peitoral de 4 rounds conta 4-3-2-1 e expira no round 5", () => {
     const battle = new Battle(
       makePlayerProps("A", 18, ["Peitoral Leve"]),
       makePlayerProps("B", 10)
@@ -321,13 +322,15 @@ describe("duração e contador", () => {
     battle.executeCardAction("player1", cardByName("Peitoral Leve")!);
     const counter = () =>
       battle.getBattleState().equipment.player1[0]?.remainingTurns;
-    expect(counter()).toBe(3);
+    expect(counter()).toBe(4);
 
     passBoth(battle); // round 2
-    expect(counter()).toBe(2);
+    expect(counter()).toBe(3);
     passBoth(battle); // round 3
+    expect(counter()).toBe(2);
+    passBoth(battle); // round 4
     expect(counter()).toBe(1);
-    passBoth(battle); // round 4: expirou e saiu do slot
+    passBoth(battle); // round 5: expirou e saiu do slot
     expect(battle.getBattleState().equipment.player1).toHaveLength(0);
   });
 });
@@ -345,11 +348,11 @@ describe("barreira (slot protection)", () => {
     expect(partial.absorbed).toBe(20);
     expect(partial.remaining).toBe(0);
     expect(partial.blockedAll).toBe(true);
-    expect(manager.getEquipped()[0].barrier).toBe(10);
+    expect(manager.getEquipped()[0].barrier).toBe(15);
 
     const breaking = effects.absorbBarrier(player.activeNexian, 25);
-    expect(breaking.absorbed).toBe(10);
-    expect(breaking.remaining).toBe(15);
+    expect(breaking.absorbed).toBe(15);
+    expect(breaking.remaining).toBe(10);
     expect(breaking.blockedAll).toBe(false);
     expect(manager.getEquipped()).toHaveLength(0);
   });
@@ -496,7 +499,7 @@ describe("evolução única e difícil (correção do Humberto)", () => {
     );
     expect(overload).toBeDefined();
     // Sobrecarga -20% com sinergia 30 (+3% de poder, Etapa 2.4).
-    expect(state.player1.activeNexian.getEffectiveStat("atk")).toBe(
+    expect(state.player1.activeNexian.getEffectiveStat("physicalAtk")).toBe(
       Math.round(20 * 0.83)
     );
 
