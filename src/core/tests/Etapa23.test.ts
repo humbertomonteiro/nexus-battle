@@ -98,18 +98,18 @@ function passBoth(battle: Battle) {
 }
 
 const reactiveCard: NexianCard = {
-  name: "Barreira de Teste",
+  name: "Escudo de Teste",
   manaCost: 1,
   rarity: "common",
   durationTurns: 3,
   statsChanges: [],
   type: "equipment",
-  description: "Barreira de 30.",
-  slot: "protection",
-  family: "barrier",
-  art: "barrier",
+  description: "Escudo de 30.",
+  slot: "leftHand",
+  family: "shield",
+  art: "shield",
   reactive: true,
-  barrierPool: 30,
+  resistancePool: 30,
 };
 
 describe("humano em campo", () => {
@@ -383,7 +383,7 @@ describe("atacar o humano e defender com o parceiro", () => {
 });
 
 describe("janela de reação (sem cartas de humano)", () => {
-  test("usar reativo fecha a janela, parceiro interpõe e barreira absorve; desconta a mana seguinte", () => {
+  test("usar reativo fecha a janela, parceiro interpõe e escudo absorve; desconta a mana seguinte", () => {
     const battle = new Battle(
       makePlayerProps("A", 18),
       makePlayerProps("B", 10, { deck: [reactiveCard] })
@@ -406,7 +406,7 @@ describe("janela de reação (sem cartas de humano)", () => {
     expect(battle.getPendingReaction()).toBeNull();
 
     const state = battle.getBattleState();
-    expect(state.humans.player2.stats.hp).toBe(60); // barreira absorveu os 27
+    expect(state.humans.player2.stats.hp).toBe(60); // escudo absorveu os 27
     // Turno de B começou: teto do round 2 é 2, menos 1 do reativo = 1.
     expect(state.currentTurn).toBe("player2");
     expect(state.player2.mana).toBe(1);
@@ -508,7 +508,7 @@ describe("IA na Etapa 2.3", () => {
     expect(BattleAI.decideReaction(battle, "player2").defend).toBe(true);
   });
 
-  test("IA reage com barreira a golpe forte no nexian", () => {
+  test("IA reage com escudo a golpe forte no nexian", () => {
     const battle = new Battle(
       makePlayerProps("A", 18, { damage: 40 }),
       makePlayerProps("B", 10, { deck: [reactiveCard] })
@@ -520,17 +520,17 @@ describe("IA na Etapa 2.3", () => {
       "nexian"
     );
     const decision = BattleAI.decideReaction(battle, "player2");
-    expect(decision.reactiveCard?.name).toBe("Barreira de Teste");
+    expect(decision.reactiveCard?.name).toBe("Escudo de Teste");
     expect(decision.wearerKind).toBe("nexian");
   });
 
-  test("guarda aberta contra a IA: ela equipa velocidade/escudo/barreira no parceiro", () => {
+  test("guarda aberta contra a IA: ela equipa velocidade/escudo no parceiro", () => {
     const botas = cardByName("Botas de Impulso")!;
     const battle = new Battle(
       makePlayerProps("A", 18),
       makePlayerProps("B", 10, { deck: [botas, reactiveCard] })
     );
-    // Turno da IA começa (mana 1): barreira no parceiro cabe, botas não.
+    // Turno da IA começa (mana 1): escudo no parceiro cabe, botas não.
     battle.executePassAction("player1");
     const actions = BattleAI.chooseActions(battle, "player2");
     const cardAction = actions.find((a) => a.type === "card");

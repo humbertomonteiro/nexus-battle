@@ -803,7 +803,7 @@
   color: #fff;
   animation: torchFlicker .8s infinite;
 }
-.equipmentBarrier { font-size: .66rem; font-weight: 700; color: #9fd8ff; }
+.equipmentResistance { font-size: .66rem; font-weight: 700; color: #9fd8ff; }
 
 .endTurnButton {
   align-self: center;
@@ -1354,7 +1354,7 @@
   .equipmentSlotIcon { font-size: .95rem; }
   .equipmentSlotName { font-size: .48rem; -webkit-line-clamp: 1; }
   .equipmentCounter { min-width: 19px; height: 19px; font-size: .68rem; }
-  .equipmentBarrier { font-size: .58rem; }
+  .equipmentResistance { font-size: .58rem; }
   .endTurnButton {
     grid-area: end;
     min-width: 0;
@@ -1456,7 +1456,7 @@
 .skillOrb { color: var(--gold-light); background: radial-gradient(circle at 35% 32%, rgba(217,185,104,.16), rgba(0,0,0,.92) 70%); }
 .equipmentSlotIcon { color: #c8a95c; display: grid; place-items: center; }
 .equipmentSlotEmpty .equipmentSlotIcon { color: rgba(184,168,128,.45); }
-.equipmentBarrier { display: inline-flex; align-items: center; gap: .2rem; color: #a9c6d4; }
+.equipmentResistance { display: inline-flex; align-items: center; gap: .2rem; color: #a9c6d4; }
 .turnHourglass { color: var(--gold-light); display: grid; place-items: center; }
 .deckCardFace { color: #c8a95c; }
 .resultIcon { color: var(--gold-light); display: grid; place-items: center; }
@@ -3513,7 +3513,7 @@
   text-shadow: 0 0 12px rgba(255,160,60,.82), 0 2px 3px #000;
   white-space: nowrap;
 }
-.equipmentBarrierWorn { color: #ffd28a !important; }
+.equipmentResistanceWorn { color: #ffd28a !important; }
 .popupDefense {
   margin: .45rem 0;
   padding: .42rem .55rem;
@@ -3628,3 +3628,114 @@
 .manaCrystalsVertical .manaCrystalSpent { opacity: .58; }
 .opponentSkills .manaCrystalFuture { opacity: .3; }
 .opponentSkills .manaCrystalSpent { opacity: .5; }
+
+/* ── Synergy glow tiers + reaction timer (Humberto, 23/12) ────────
+   >30: light violet glow on the character. >60: strong aura with
+   rising particles. 100 evolves automatically. The glow is essential
+   game information, so under prefers-reduced-motion it stays fully
+   visible — only the pulsing/rising motion calms down. */
+.synergyGlowLight .nexianImg {
+  filter: drop-shadow(0 0 14px rgba(199, 125, 255, .55))
+    drop-shadow(0 0 34px rgba(123, 44, 191, .35));
+}
+.synergyGlowStrong .nexianImg {
+  filter: drop-shadow(0 0 20px rgba(224, 170, 255, .9))
+    drop-shadow(0 0 52px rgba(157, 78, 221, .65))
+    drop-shadow(0 0 90px rgba(123, 44, 191, .45));
+}
+.synergyAura {
+  position: absolute;
+  inset: 12% 9% 2%;
+  pointer-events: none;
+  z-index: 1;
+  border-radius: 50%;
+}
+.synergyAuraLight {
+  background: radial-gradient(ellipse at 50% 62%,
+    rgba(199, 125, 255, .20), rgba(123, 44, 191, .08) 55%, transparent 74%);
+  box-shadow: inset 0 0 50px rgba(157, 78, 221, .22);
+  animation: synergyAuraPulse 2.6s ease-in-out infinite;
+}
+.synergyAuraStrong {
+  background: radial-gradient(ellipse at 50% 62%,
+    rgba(224, 170, 255, .36), rgba(157, 78, 221, .18) 52%, transparent 76%);
+  box-shadow: inset 0 0 64px rgba(157, 78, 221, .38),
+    0 0 34px rgba(157, 78, 221, .25);
+  animation: synergyAuraPulse 1.7s ease-in-out infinite;
+}
+.synergyAuraStrong span {
+  position: absolute;
+  bottom: 8%;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 0%, #e0aaff 45%, transparent 72%);
+  box-shadow: 0 0 10px rgba(224, 170, 255, .95);
+  opacity: 0;
+  animation: synergyParticleRise 2.4s ease-in infinite;
+}
+@keyframes synergyAuraPulse {
+  0%, 100% { opacity: .72; scale: 1; }
+  50% { opacity: 1; scale: 1.045; }
+}
+@keyframes synergyParticleRise {
+  0% { translate: 0 0; opacity: 0; }
+  18% { opacity: .95; }
+  100% { translate: 0 -46vh; opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  /* Essential glow never disappears: static, clearly visible aura;
+     particles rest as lit motes instead of rising. */
+  .synergyAuraLight, .synergyAuraStrong {
+    animation: none !important;
+    opacity: 1 !important;
+  }
+  .synergyAuraStrong span {
+    animation: none !important;
+    opacity: .85 !important;
+    translate: 0 -18vh;
+  }
+  .synergyGlowLight .nexianImg {
+    filter: drop-shadow(0 0 16px rgba(199, 125, 255, .75));
+  }
+  .synergyGlowStrong .nexianImg {
+    filter: drop-shadow(0 0 24px rgba(224, 170, 255, 1))
+      drop-shadow(0 0 60px rgba(157, 78, 221, .8));
+  }
+}
+
+/* Reaction countdown: draining bar + seconds, fair on mobile. */
+.reactionCountdown {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  margin: .1rem 0 .45rem;
+}
+.reactionCountdownTrack {
+  flex: 1;
+  height: 9px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, .55);
+  border: 1px solid rgba(255, 214, 140, .45);
+  overflow: hidden;
+}
+.reactionCountdownFill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ffd28a, #ffb347);
+  box-shadow: 0 0 10px rgba(255, 179, 71, .8);
+  transition: width .05s linear;
+}
+.reactionCountdownUrgent {
+  background: linear-gradient(90deg, #ff8a5c, #e63946);
+  box-shadow: 0 0 12px rgba(230, 57, 70, .9);
+}
+.reactionCountdownText {
+  min-width: 2.6em;
+  text-align: right;
+  font-weight: 800;
+  font-size: .82rem;
+  color: #ffe9b8;
+  text-shadow: 0 1px 3px #000;
+  font-variant-numeric: tabular-nums;
+}

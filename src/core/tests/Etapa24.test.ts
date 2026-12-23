@@ -11,7 +11,7 @@ import { cardByName } from "../../data/NexianCards";
 // Etapa 2.4: ordem por velocidade efetiva com desempates, ação extra
 // no dobro (teto 1, segunda passagem, sinergia metade), sinergia
 // virando poder (+1% atk/def a cada 10), cura elemental da dupla e
-// Sincronia Vital proporcional (design v3, seções 4, 6 e 7).
+// Carta gera sinergia, nunca consome (design v3, seções 4, 6 e 7).
 
 const baseStats: Stats = {
   hp: 150,
@@ -293,18 +293,19 @@ describe("cura elemental da dupla (seção 6)", () => {
 });
 
 describe("pendências baratas do design", () => {
-  test("Sincronia Vital com resistência fixa, sem usar sinergia", () => {
-    const sincronia = cardByName("Sincronia Vital")!;
+  test("Passos Sincronizados gera sinergia, sem usar sinergia", () => {
+    const passos = cardByName("Passos Sincronizados")!;
     const battle = new Battle(
-      makePlayerProps("A", 18, { deck: [sincronia] }),
+      makePlayerProps("A", 18, { deck: [passos] }),
       makePlayerProps("B", 12)
     );
     passCurrent(battle);
     passCurrent(battle); // round 2: 2 de mana
-    battle.executeCardAction("player1", sincronia);
-    // Resistência fixa 30 (carta não usa sinergia; ela gera: comum
-    // de 2 de mana = +13).
-    expect(battle.getBattleState().equipment.player1[0].barrier).toBe(30);
+    battle.executeCardAction("player1", passos);
+    // Carta não usa sinergia; ela gera: comum de 2 de mana = +13.
+    expect(battle.getBattleState().equipment.player1[0].cardName).toBe(
+      "Passos Sincronizados"
+    );
     expect(battle.getBattleState().battleSynergy.player1).toBe(13);
   });
 

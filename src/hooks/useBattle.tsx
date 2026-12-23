@@ -33,12 +33,14 @@ export interface BattleActionEvent {
   reactiveCardFamily?: CardFamily;
   /** Bond partner stepped in front of the human (x1.5). */
   defended?: boolean;
-  /** Reactive shield/barrier materialized in the reaction window. */
+  /** Reactive shield materialized in the reaction window. */
   reactiveCardName?: string;
   /** Hit declared, waiting on the defender's reaction decision. */
   declared?: boolean;
   /** Attack missed (evasion/Ilusão): target dodges on the field. */
   missed?: boolean;
+  /** Side whose nexian auto-evolved during this action (synergy 100). */
+  evolvedSide?: "player1" | "player2";
 }
 
 export interface BattleLog {
@@ -67,6 +69,20 @@ export const useBattle = (p1Props: PlayerProps, p2Props: PlayerProps) => {
     []
   );
   const [showFullHistory, setShowFullHistory] = useState(false);
+  /** Stages before an action, to spot the automatic evolution. */
+  const stagesOf = (b: Battle) => ({
+    player1: b.getBattleState().player1.activeNexian.stage,
+    player2: b.getBattleState().player2.activeNexian.stage,
+  });
+  const evolvedSideSince = (
+    b: Battle,
+    before: { player1: number; player2: number }
+  ): "player1" | "player2" | undefined => {
+    const after = stagesOf(b);
+    if (after.player1 > before.player1) return "player1";
+    if (after.player2 > before.player2) return "player2";
+    return undefined;
+  };
 
   // Props mais recentes em refs: a identidade de p1Props/p2Props muda a cada
   // render do pai (ex.: recompensa de vitória troca o player no contexto) e
@@ -130,6 +146,7 @@ export const useBattle = (p1Props: PlayerProps, p2Props: PlayerProps) => {
 
       // Captura o round ANTES de executar — skills podem disparar endRound()
       const roundBeforeAction = battle.getBattleState().round;
+      const stagesBefore = stagesOf(battle);
       let result: any;
       let defended = false;
       let reactiveCardName: string | undefined;
@@ -141,7 +158,7 @@ export const useBattle = (p1Props: PlayerProps, p2Props: PlayerProps) => {
           action.targetKind ?? "nexian"
         );
         // Defender is the AI: it decides its reaction right away
-        // (defend the human / reactive barrier / let it land).
+        // (defend the human / reactive shield / let it land).
         if (result?.pendingReaction && action.player === "player1") {
           const messages = [...result.messages];
           const decision = BattleAI.decideReaction(battle, "player2");
@@ -190,6 +207,7 @@ export const useBattle = (p1Props: PlayerProps, p2Props: PlayerProps) => {
           reactiveCardName,
           declared: Boolean(result?.pendingReaction),
           missed: Boolean(result?.missed),
+          evolvedSide: evolvedSideSince(battle, stagesBefore),
         });
       } else if (action.type === "card" && action.card) {
         emitAction({
@@ -197,6 +215,7 @@ export const useBattle = (p1Props: PlayerProps, p2Props: PlayerProps) => {
           kind: "card",
           cardName: action.card.name,
           cardFamily: action.card.family,
+          evolvedSide: evolvedSideSince(battle, stagesBefore),
         });
       } else if (action.type === "pass") {
         emitAction({ actor: action.player, kind: "pass" });
@@ -233,6 +252,7 @@ export const useBattle = (p1Props: PlayerProps, p2Props: PlayerProps) => {
       for (const decision of aiDecisions) {
         if (!alive()) break;
         const roundBefore = battle.getBattleState().round;
+        const stagesBefore = stagesOf(battle);
         let result: any;
         if (decision.type === "card" && decision.data) {
           const card = decision.data as NexianCard;
@@ -246,6 +266,7 @@ export const useBattle = (p1Props: PlayerProps, p2Props: PlayerProps) => {
             kind: "card",
             cardName: card.name,
             cardFamily: card.family,
+            evolvedSide: evolvedSideSince(battle, stagesBefore),
           });
         } else if (decision.type === "skill" && decision.data) {
           const skill = decision.data as Skill;
@@ -269,6 +290,7 @@ export const useBattle = (p1Props: PlayerProps, p2Props: PlayerProps) => {
             targetKind: decision.targetKind ?? "nexian",
             declared: Boolean(result?.pendingReaction),
             missed: Boolean(result?.missed),
+            evolvedSide: evolvedSideSince(battle, stagesBefore),
           });
         } else if (decision.type === "pass") {
           result = battle.executePassAction("player2");
@@ -342,18 +364,6 @@ export const useBattle = (p1Props: PlayerProps, p2Props: PlayerProps) => {
   //   );
   // }, [battleLogs, battleState]);
 
-  // --- NEX EVOLUTION manual (player1) ---
-  const triggerEvolution = useCallback(() => {
-    if (!battle || !isBattleActive || battle.isBattleOver()) return;
-    const roundBefore = battle.getBattleState().round;
-    const result = battle.executeEvolution("player1");
-    if (result.messages.length > 0) {
-      addBattleLog("player1", result.messages, roundBefore);
-    }
-    emitAction({ actor: "player1", kind: "evolution" });
-    updateBattleState();
-  }, [battle, isBattleActive, addBattleLog, updateBattleState, emitAction]);
-
   // --- Janela de reação do jogador (defender humano / reativo / deixar) ---
   const resolveReaction = useCallback(
     (
@@ -364,6 +374,7 @@ export const useBattle = (p1Props: PlayerProps, p2Props: PlayerProps) => {
     ) => {
       if (!battle || !isBattleActive || battle.isBattleOver()) return;
       const roundBefore = battle.getBattleState().round;
+      const stagesBefore = stagesOf(battle);
       const pending = battle.getPendingReaction();
       const pendingSkill = pending?.skill;
       const result = battle.resolveReaction("player1", choice);
@@ -388,6 +399,7 @@ export const useBattle = (p1Props: PlayerProps, p2Props: PlayerProps) => {
         reactiveCardFamily:
           choice.type === "reactive" ? choice.card.family : undefined,
         missed: Boolean(result.missed),
+        evolvedSide: evolvedSideSince(battle, stagesBefore),
       });
       updateBattleState();
     },
@@ -409,7 +421,6 @@ export const useBattle = (p1Props: PlayerProps, p2Props: PlayerProps) => {
     isAITThinking,
     isBattleOver,
     getWinner,
-    triggerEvolution,
     resolveReaction,
     battleLogs: battleLogs,
     lastAction,

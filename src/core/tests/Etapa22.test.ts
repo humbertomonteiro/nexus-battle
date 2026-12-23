@@ -12,7 +12,7 @@ import type { Stats } from "../types/Types";
 import { cardByName } from "../../data/NexianCards";
 
 // Etapa 2.2: equipamento, slots do corpo, duração/contador, mana
-// crescente, barreira e IA dentro das mesmas regras (design v3, seção 5).
+// crescente, escudo e IA dentro das mesmas regras (design v3, seção 5).
 
 const baseStats: Stats = {
   hp: 150,
@@ -183,25 +183,25 @@ describe("mana crescente (curva do round)", () => {
 
   test("gasto reativo desconta do enchimento seguinte", () => {
     const battle = new Battle(
-      makePlayerProps("A", 18, ["Sincronia Vital", "Casulo de Emergência"]),
+      makePlayerProps("A", 18, ["Escudo Leve", "Escudo de Basalto"]),
       makePlayerProps("B", 10)
     );
     passBoth(battle); // round 2, A com 2 de mana
     expect(battle.getBattleState().player1.mana).toBe(2);
     battle.executePassAction("player1"); // guarda a mana; turno de B
 
-    const sincronia = cardByName("Sincronia Vital")!;
-    const reactive = battle.executeReactiveCardAction("player1", sincronia);
+    const escudoLeve = cardByName("Escudo Leve")!;
+    const reactive = battle.executeReactiveCardAction("player1", escudoLeve);
     expect(reactive.success).toBe(true);
     expect(battle.getBattleState().player1.mana).toBe(0);
-    // Sincronia Vital: resistência fixa 30, sem escalar com sinergia.
+    // Escudo Leve: resistência fixa 20, sem escalar com sinergia.
     expect(
-      battle.getBattleState().equipment.player1[0].barrier
-    ).toBe(30);
+      battle.getBattleState().equipment.player1[0].resistance
+    ).toBe(20);
 
-    // Um reativo por round; proteção é a única família reativa.
-    const casulo = cardByName("Casulo de Emergência")!;
-    expect(battle.executeReactiveCardAction("player1", casulo).success).toBe(
+    // Um reativo por round; só escudo reage.
+    const basalto = cardByName("Escudo de Basalto")!;
+    expect(battle.executeReactiveCardAction("player1", basalto).success).toBe(
       false
     );
 
@@ -212,13 +212,13 @@ describe("mana crescente (curva do round)", () => {
     expect(state.player1.mana).toBe(1);
   });
 
-  test("reativo fora do turno do oponente ou sem ser proteção é recusado", () => {
+  test("reativo fora do turno do oponente ou sem ser escudo é recusado", () => {
     const battle = new Battle(
-      makePlayerProps("A", 18, ["Sincronia Vital", "Peitoral Leve"]),
+      makePlayerProps("A", 18, ["Escudo Leve", "Peitoral Leve"]),
       makePlayerProps("B", 10)
     );
-    const sincronia = cardByName("Sincronia Vital")!;
-    expect(battle.executeReactiveCardAction("player1", sincronia).success).toBe(
+    const escudoLeve = cardByName("Escudo Leve")!;
+    expect(battle.executeReactiveCardAction("player1", escudoLeve).success).toBe(
       false
     );
     battle.executePassAction("player1");
@@ -335,44 +335,44 @@ describe("duração e contador", () => {
   });
 });
 
-describe("barreira (slot protection)", () => {
+describe("escudo (mão esquerda, reação)", () => {
   test("absorve antes do HP, quebra ao zerar e bloqueia golpe inteiro", () => {
-    const props = makePlayerProps("A", 15, ["Sincronia Vital"]);
+    const props = makePlayerProps("A", 15, ["Escudo de Ferro"]);
     props.mana = 10;
     const player = new Player(props);
     const effects = new EffectManager();
     const manager = new CardManager(player, player.activeNexian, effects);
-    manager.useCard(cardByName("Sincronia Vital")!, player.activeNexian);
+    manager.useCard(cardByName("Escudo de Ferro")!, player.activeNexian);
 
-    const partial = effects.absorbBarrier(player.activeNexian, 20);
+    const partial = effects.absorbDefense(player.activeNexian, 20);
     expect(partial.absorbed).toBe(20);
     expect(partial.remaining).toBe(0);
     expect(partial.blockedAll).toBe(true);
-    expect(manager.getEquipped()[0].barrier).toBe(10);
+    expect(manager.getEquipped()[0].resistance).toBe(4);
 
-    const breaking = effects.absorbBarrier(player.activeNexian, 25);
-    expect(breaking.absorbed).toBe(10);
-    expect(breaking.remaining).toBe(15);
+    const breaking = effects.absorbDefense(player.activeNexian, 25);
+    expect(breaking.absorbed).toBe(4);
+    expect(breaking.remaining).toBe(21);
     expect(breaking.blockedAll).toBe(false);
     expect(manager.getEquipped()).toHaveLength(0);
   });
 
-  test("BattleActor aplica barreira antes do HP", () => {
+  test("BattleActor aplica escudo antes do HP", () => {
     jest.spyOn(Math, "random").mockReturnValue(0.99);
     const attacker = new Nexian(makeNexianProps("Atacante", 15));
     const target = new Nexian(makeNexianProps("Alvo", 15));
     const effects = new EffectManager();
     effects.applyEffect(
       {
-        name: "[Card] Sincronia Vital",
+        name: "[Card] Escudo de Ferro",
         target: "self",
         duration: 3,
         statsChanges: [],
         description: "",
         chance: 100,
-        slot: "protection",
-        cardName: "Sincronia Vital",
-        barrier: 30,
+        slot: "leftHand",
+        cardName: "Escudo de Ferro",
+        resistance: 30,
       },
       target
     );
@@ -384,8 +384,8 @@ describe("barreira (slot protection)", () => {
     };
     const result = actor.attack(attacker, target, plainSkill);
     // (atk 20 + dano 10) * (1 - def 10/100) = 27, todo absorvido.
-    expect(result.barrierAbsorbed).toBeCloseTo(27);
-    expect(result.barrierBlockedAll).toBe(true);
+    expect(result.defenseAbsorbed).toBeCloseTo(27);
+    expect(result.defenseBlockedAll).toBe(true);
     expect(result.finalDamage).toBe(0);
     expect(target.stats.hp).toBe(hpBefore);
     jest.restoreAllMocks();
@@ -435,8 +435,8 @@ describe("IA dentro das mesmas regras", () => {
   });
 });
 
-describe("evolução única e difícil (correção do Humberto)", () => {
-  test("100 de sinergia, custo 3 de mana, 2 rounds, sobrecarga, uma vez só", () => {
+describe("evolução automática e única (correção do Humberto)", () => {
+  test("sinergia 100 evolui na hora, sem mana nem pergunta; 2 rounds, sobrecarga, uma vez só", () => {
     jest.spyOn(Math, "random").mockReturnValue(0.99);
     const battle = new Battle(
       makePlayerProps(
@@ -448,7 +448,7 @@ describe("evolução única e difícil (correção do Humberto)", () => {
           "Lente de Mira",
           "Espada Curta",
           "Manoplas de Ferro",
-          "Sincronia Vital",
+          "Passos Sincronizados",
         ],
         999
       ),
@@ -457,24 +457,22 @@ describe("evolução única e difícil (correção do Humberto)", () => {
     const deck = battle.getBattleState().player1.deckBattle;
 
     // Jogo perfeito: equipar (comuns +11/+13) e acertar (+5) todo
-    // round: 70 das cartas + 30 dos acertos = 100 no round 7.
+    // round: 70 das cartas + 30 dos acertos = 100 no golpe do round 6,
+    // e a evolução acontece NA HORA, sem custar mana nem perguntar.
+    let lastMessages: string[] = [];
     for (let round = 1; round <= 6; round++) {
-      expect(battle.canEvolve("player1")).toBe(false);
       const card = deck[round - 1];
       expect(battle.executeCardAction("player1", card).success).toBe(true);
-      battle.executeSkillAction("player1", skill);
+      const hit = battle.executeSkillAction("player1", skill);
+      lastMessages = hit.messages;
+      if (round < 6) {
+        expect(battle.getBattleState().player1.activeNexian.stage).toBe(1);
+      }
       battle.executePassAction("player2");
     }
-    // Round 7 começa com sinergia 100 e mana cheia do round.
+    expect(lastMessages.join(" ")).toContain("NEX EVOLUTION");
     let state = battle.getBattleState();
     expect(state.battleSynergy.player1).toBe(100);
-    expect(battle.canEvolve("player1")).toBe(true);
-
-    const manaBefore = state.player1.mana;
-    const evolved = battle.executeEvolution("player1");
-    expect(evolved.messages.join(" ")).toContain("NEX EVOLUTION");
-    state = battle.getBattleState();
-    expect(state.player1.mana).toBe(manaBefore - 3);
     expect(state.player1.activeNexian.stage).toBe(2);
     expect(state.evolvedThisBattle.player1).toBe(true);
     expect(state.evolutionActive.player1).toBe(true);
@@ -482,15 +480,15 @@ describe("evolução única e difícil (correção do Humberto)", () => {
     expect(battle.canEvolve("player1")).toBe(false);
     expect(battle.executeEvolution("player1").messages).toEqual([]);
 
-    // Dura 2 rounds: round seguinte ainda evoluído...
-    battle.executePassAction("player1");
-    battle.executePassAction("player2");
-    state = battle.getBattleState();
+    // Dura 2 rounds (ativou no round 6): round 7 ainda evoluído...
+    expect(state.round).toBe(7);
     expect(state.player1.activeNexian.stage).toBe(2);
 
-    // ...no outro, reverte com sobrecarga e sinergia cai para 30.
-    battle.executePassAction("player1");
-    battle.executePassAction("player2");
+    // ...no round 8, reverte com sobrecarga e sinergia cai para 30.
+    // (A pode ter ação extra por velocidade dobrada: passa quem for.)
+    while (battle.getBattleState().round < 8) {
+      battle.executePassAction(battle.getCurrentTurnPlayer());
+    }
     state = battle.getBattleState();
     expect(state.player1.activeNexian.stage).toBe(1);
     expect(state.evolutionActive.player1).toBe(false);
@@ -499,14 +497,17 @@ describe("evolução única e difícil (correção do Humberto)", () => {
       (e) => e.name === "Sobrecarga"
     );
     expect(overload).toBeDefined();
-    // Sobrecarga -20% com sinergia 30 (+3% de poder, Etapa 2.4).
-    expect(state.player1.activeNexian.getEffectiveStat("physicalAtk")).toBe(
-      Math.round(20 * 0.83)
-    );
+    // Sobrecarga -20% morde mesmo com equipamento ainda ativo.
+    expect(overload!.statsChanges).toContainEqual({
+      stat: "physicalAtk",
+      value: -20,
+      type: "percentage",
+    });
 
     // Sobrecarga dura 1 round.
-    battle.executePassAction("player1");
-    battle.executePassAction("player2");
+    while (battle.getBattleState().round < 10) {
+      battle.executePassAction(battle.getCurrentTurnPlayer());
+    }
     state = battle.getBattleState();
     expect(
       state.player1.activeNexian.activeEffects.find(
@@ -515,9 +516,12 @@ describe("evolução única e difícil (correção do Humberto)", () => {
     ).toBeUndefined();
 
     // Mesmo voltando a 100 de sinergia, não evolui de novo na batalha.
-    for (let i = 0; i < 20 && battle.getBattleState().battleSynergy.player1 < 100; i++) {
-      battle.executeSkillAction("player1", skill);
-      battle.executePassAction("player2");
+    for (let i = 0; i < 40 && battle.getBattleState().battleSynergy.player1 < 100; i++) {
+      if (battle.getCurrentTurnPlayer() === "player1") {
+        battle.executeSkillAction("player1", skill);
+      } else {
+        battle.executePassAction("player2");
+      }
     }
     expect(battle.getBattleState().battleSynergy.player1).toBe(100);
     expect(battle.canEvolve("player1")).toBe(false);

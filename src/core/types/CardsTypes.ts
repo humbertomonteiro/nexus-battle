@@ -1,27 +1,33 @@
 import type { StatsChanges } from "./EffectTypes";
 import type { Element, People } from "./Types";
 
-/** Rarity is tied to cost: common 1-2, rare 3-4, legendary 5-8. */
+/**
+ * Rarity is mostly tied to cost (common 1-2, rare 3-4, legendary
+ * 5-7), with a conscious cheap band (Humberto, 23/12): some rare and
+ * legendary pieces cost little mana (rare 2, legendary 3-4) and pay
+ * for it with a short duration (2-3 rounds) instead of the usual 4+.
+ */
 export type CardRarity = "common" | "rare" | "legendary" | "corrupted";
 
-/** The seven card families Humberto approved; each has its own color/symbol. */
+/** The six card families; each has its own color/symbol. The old
+ *  ward family was removed (23/12): it was a shield without the
+ *  hand-slot cost that makes the shield a decision. */
 export type CardFamily =
   | "oneHandWeapon"
   | "twoHandWeapon"
   | "shield"
   | "armor"
   | "movement"
-  | "barrier"
   | "corrupted";
 
+/** Six body slots: helmet, chestplate, gauntlets, greaves, both hands. */
 export type EquipmentSlot =
   | "rightHand"
   | "leftHand"
   | "head"
   | "chest"
   | "arms"
-  | "legs"
-  | "protection";
+  | "legs";
 
 export interface CardUseResult {
   success: boolean;
@@ -59,7 +65,7 @@ export interface CardModifiers {
 
 /**
  * Cards are stored objects the human materializes on the partner nexian
- * only (no human cards). Equipment/protection only: no elemental attack
+ * only (no human cards). Equipment only: no elemental attack
  * cards, no heal cards. Corrupted cards pay a high HP cost instead of
  * mana and last their rounds like any other card (never self-destruct).
  */
@@ -77,11 +83,11 @@ export interface NexianCard {
   description: string;
   slot: EquipmentSlot;
   twoHanded?: boolean;
-  /** Shield and barrier families can be played in the reaction window. */
+  /** Shields can be played in the reaction window (only shields react). */
   reactive?: boolean;
-  /** Defense resistance pool: shield/barrier absorb this much damage
+  /** Defense resistance pool: a shield absorbs this much damage
    *  before HP. It is not a stat buff (Humberto, 23/12). */
-  barrierPool?: number;
+  resistancePool?: number;
   modifiers?: CardModifiers;
   /** Which attack attribute this piece feeds, when it is a weapon. */
   attackKind?: "physical" | "elemental";

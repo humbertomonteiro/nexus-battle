@@ -6,15 +6,15 @@ import type { PassiveManager } from "./PassiveManager";
 import { getElementMultiplier } from "../utils/elementChart";
 
 interface BattleResult {
-  /** Damage that reached HP (after barrier absorption). */
+  /** Damage that reached HP (after shield absorption). */
   finalDamage: number;
   messages: string[];
   effectApplied: boolean;
   synergyGain: number;
   drainMana: boolean;
   drainSynergy?: number;
-  barrierAbsorbed: number;
-  barrierBlockedAll: boolean;
+  defenseAbsorbed: number;
+  defenseBlockedAll: boolean;
   /** Extra defense-counter rounds lost to a powerful hit. */
   defenseWear: number;
   criticalMultiplier: number;
@@ -55,8 +55,8 @@ export class BattleActor {
       effectApplied: false,
       synergyGain: 0,
       drainMana: false,
-      barrierAbsorbed: 0,
-      barrierBlockedAll: false,
+      defenseAbsorbed: 0,
+      defenseBlockedAll: false,
       defenseWear: 0,
       criticalMultiplier: 1,
     };
@@ -167,15 +167,15 @@ export class BattleActor {
     if (passiveRaceResultOnReceiveDamage.effectApplied)
       result.messages.push(passiveRaceResultOnReceiveDamage.message);
 
-    // Barreira absorve antes do HP (slot protection / Fortaleza).
-    const barrier = this.effectManager.absorbBarrier(target, finalDamage, {
+    // Escudo absorve antes do HP.
+    const resistance = this.effectManager.absorbDefense(target, finalDamage, {
       criticalMultiplier: checkedCritical.multiplier,
     });
-    result.barrierAbsorbed = barrier.absorbed;
-    result.barrierBlockedAll = barrier.blockedAll;
-    result.defenseWear = barrier.wear;
-    result.messages.push(...barrier.messages);
-    finalDamage = barrier.remaining;
+    result.defenseAbsorbed = resistance.absorbed;
+    result.defenseBlockedAll = resistance.blockedAll;
+    result.defenseWear = resistance.wear;
+    result.messages.push(...resistance.messages);
+    finalDamage = resistance.remaining;
 
     // Aplicar dano ao alvo
     target.stats.hp = Math.max(0, target.stats.hp - finalDamage);
@@ -257,9 +257,9 @@ export class BattleActor {
 
   /**
    * Strike aimed at the human (design v3, section 3). The human is
-   * stationary: no evasion, low flat defense, own barrier pool. The
+   * stationary: no evasion, low flat defense, own shield pool. The
    * bond partner may throw its body in front: damage is computed
-   * against the partner's defense/barrier and what reaches HP is
+   * against the partner's shield and what reaches HP is
    * multiplied by 1.5. Etheren Ilusão can make the strike miss the
    * pair entirely (15%).
    */
@@ -276,8 +276,8 @@ export class BattleActor {
       effectApplied: false,
       synergyGain: 0,
       drainMana: false,
-      barrierAbsorbed: 0,
-      barrierBlockedAll: false,
+      defenseAbsorbed: 0,
+      defenseBlockedAll: false,
       defenseWear: 0,
       criticalMultiplier: 1,
       humanDamage: 0,
@@ -313,14 +313,14 @@ export class BattleActor {
           (1 + attacker.executeBonusPercent((defender.stats.hp / defender.stats.hpMax) * 100) / 100) *
           (1 - defender.getEffectiveStat("def") / 100)
       );
-      const barrier = this.effectManager.absorbBarrier(defender, damage, {
+      const resistance = this.effectManager.absorbDefense(defender, damage, {
         criticalMultiplier: checkedCritical.multiplier,
       });
-      result.barrierAbsorbed = barrier.absorbed;
-      result.barrierBlockedAll = barrier.blockedAll;
-    result.defenseWear = barrier.wear;
-      result.messages.push(...barrier.messages);
-      damage = barrier.remaining * 1.5;
+      result.defenseAbsorbed = resistance.absorbed;
+      result.defenseBlockedAll = resistance.blockedAll;
+    result.defenseWear = resistance.wear;
+      result.messages.push(...resistance.messages);
+      damage = resistance.remaining * 1.5;
       defender.stats.hp = Math.max(0, defender.stats.hp - damage);
       result.partnerDamage = damage;
       result.messages.push(
@@ -336,14 +336,14 @@ export class BattleActor {
           (1 + attacker.executeBonusPercent((human.stats.hp / human.stats.hpMax) * 100) / 100) *
           (1 - human.getEffectiveStat("def") / 100)
       );
-      const barrier = this.effectManager.absorbBarrier(human, damage, {
+      const resistance = this.effectManager.absorbDefense(human, damage, {
         criticalMultiplier: checkedCritical.multiplier,
       });
-      result.barrierAbsorbed = barrier.absorbed;
-      result.barrierBlockedAll = barrier.blockedAll;
-    result.defenseWear = barrier.wear;
-      result.messages.push(...barrier.messages);
-      damage = barrier.remaining;
+      result.defenseAbsorbed = resistance.absorbed;
+      result.defenseBlockedAll = resistance.blockedAll;
+    result.defenseWear = resistance.wear;
+      result.messages.push(...resistance.messages);
+      damage = resistance.remaining;
       human.stats.hp = Math.max(0, human.stats.hp - damage);
       result.humanDamage = damage;
       result.messages.push(
@@ -386,7 +386,7 @@ export class BattleActor {
       result.messages.push(...applied.messages);
     }
 
-    if (damage > 0 || result.barrierAbsorbed > 0) {
+    if (damage > 0 || result.defenseAbsorbed > 0) {
       result.synergyGain = 5 + (checkedCritical.multiplier > 1 ? 3 : 0);
     }
     return result;

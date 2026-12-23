@@ -6,10 +6,28 @@ import type { Skill } from "../types/NexianTypes";
 import type { NexianCard } from "../types/CardsTypes";
 import type { ActiveEffect } from "../types/EffectTypes";
 
-/** Evolution (design v3, section 6): synergy 100, once per battle. */
+/**
+ * Evolution (design v3, section 6; Humberto, 23/12): the moment
+ * synergy reaches 100 the nexian evolves AUTOMATICALLY — no prompt,
+ * no mana cost — once per battle, for 2 rounds, then overload.
+ */
 export const EVOLUTION_SYNERGY = 100;
-export const EVOLUTION_MANA_COST = 3;
 export const EVOLUTION_DURATION_ROUNDS = 2;
+
+/** Reaction window length: ~5s to decide, then the hit lands. */
+export const REACTION_WINDOW_MS = 5000;
+
+/**
+ * Synergy glow tiers on the character (Humberto, 23/12):
+ * 0 = up to 30, 1 = light glow above 30, 2 = strong aura/particles
+ * above 60 (100 evolves on the spot).
+ */
+export type SynergyGlowTier = 0 | 1 | 2;
+export function synergyGlowTier(synergy: number): SynergyGlowTier {
+  if (synergy > 60) return 2;
+  if (synergy > 30) return 1;
+  return 0;
+}
 
 /**
  * Human-target opportunity (design v3, section 3): simple speed
@@ -47,6 +65,10 @@ export interface TurnQueueEntry {
 export type EnemyIntent = "nexian" | "human" | "heal";
 
 export interface PendingReaction {
+  /** Unique per declared hit: the UI timer keys on it, never leaks. */
+  id: number;
+  /** How long the defender has to decide before the hit lands. */
+  windowMs: number;
   attacker: BattleSide;
   defender: BattleSide;
   skill: Skill;
@@ -56,7 +78,7 @@ export interface PendingReaction {
   canDefend: boolean;
   /** Estimated HP the partner would take defending (x1.5). */
   defendDamageEstimate: number;
-  /** Affordable reactive protection cards in the defender's hand. */
+  /** Affordable reactive shields in the defender's hand. */
   reactiveCards: NexianCard[];
 }
 
@@ -125,6 +147,8 @@ export interface BattleState {
   isExtraActionTurn: boolean;
   /** Synergy power bonus: +1% atk/def per 10 synergy (max +10%). */
   synergyPower: { player1: number; player2: number };
+  /** Character glow tier from synergy: >30 light, >60 strong aura. */
+  synergyGlow: { player1: SynergyGlowTier; player2: SynergyGlowTier };
   /** Probable enemy target this round (exact with Ferani Instinto). */
   enemyIntent: EnemyIntent;
   enemyIntentExact: boolean;
@@ -163,10 +187,12 @@ export class Battle {
   private defendedThisRound = { player1: false, player2: false };
   private humanDefenses = { player1: 0, player2: 0 };
   private pending: {
+    id: number;
     attacker: BattleSide;
     skill: Skill;
     targetKind: TargetKind;
   } | null = null;
+  private pendingSeq = 0;
   private endReason: string | null = null;
   private turnQueue: { side: BattleSide; extra: boolean }[] = [];
   private queueIndex = 0;
@@ -416,13 +442,13 @@ export class Battle {
     if (this.reactiveUsedThisRound[side]) return [];
     const owner = this.sidePlayer(side);
     void targetKind;
-    // Shield and barrier families react, always on the partner nexian
-    // (no human cards). When the human is targeted, a shield/barrier on
-    // the partner only pays off if the partner defends with its body.
+    // Only shields react, always on the partner nexian (no human
+    // cards). When the human is targeted, a shield on the partner
+    // only pays off if the partner defends with its body.
     return this.getAvailableCards(side).filter(
       (card) =>
         card.reactive &&
-        (card.family === "shield" || card.family === "barrier") &&
+        card.family === "shield" &&
         card.manaCost <= owner.mana
     );
   }
@@ -445,6 +471,8 @@ export class Battle {
     if (!this.pending) return null;
     const defender = this.otherSide(this.pending.attacker);
     return {
+      id: this.pending.id,
+      windowMs: REACTION_WINDOW_MS,
       attacker: this.pending.attacker,
       defender,
       skill: this.pending.skill,
@@ -478,27 +506,20 @@ export class Battle {
 
   /**
    * Start of a player's turn: effects/passives tick, mana refills to the
-   * round cap (minus reactive spend), an expired evolution reverts into
-   * overload, and the AI evolves if it reached synergy 100.
+   * round cap (minus reactive spend) and an expired evolution reverts
+   * into overload. Evolution is automatic at synergy 100, both sides.
    */
   private beginTurn(player: "player1" | "player2"): string[] {
     if (this.isExtraActionTurn) {
       // Second pass: no support phase, no mana refill, no effect tick
       // again — just the extra technique, synergy generated halved.
-      const messages = [
+      return [
         `⚡ Ação extra de ${this.sidePlayer(player).activeNexian.name} (velocidade dobrada; sinergia gerada pela metade)!`,
       ];
-      if (player === "player2" && this.canEvolve(player)) {
-        messages.push(...this.executeEvolution(player).messages);
-      }
-      return messages;
     }
     const messages = this.processTurnStart(player);
     this.refillMana(player);
     messages.push(...this.expireEvolutionIfDue(player));
-    if (player === "player2" && this.canEvolve(player)) {
-      messages.push(...this.executeEvolution(player).messages);
-    }
     return messages;
   }
 
@@ -667,6 +688,10 @@ export class Battle {
         player1: this.synergyPowerPercent("player1"),
         player2: this.synergyPowerPercent("player2"),
       },
+      synergyGlow: {
+        player1: synergyGlowTier(this.battleSynergy.player1),
+        player2: synergyGlowTier(this.battleSynergy.player2),
+      },
       enemyIntent: this.enemyIntent(),
       enemyIntentExact: this.player1.activeNexian.people === "ferani",
     };
@@ -695,8 +720,8 @@ export class Battle {
    * Declare a technique. Aiming at the human needs the speed account
    * open while its partner is still standing. A strong declared hit — or any hit on
    * the human — opens the defender's reaction window first when the
-   * defender has a real choice (partner defense and/or reactive
-   * protection); resolution happens in resolveReaction.
+   * defender has a real choice (partner defense and/or a reactive
+   * shield); resolution happens in resolveReaction.
    */
   executeSkillAction(
     player: "player1" | "player2",
@@ -773,7 +798,7 @@ export class Battle {
         (targetKind === "human" && this.canDefendHuman(targetPlayer)) ||
         this.reactiveOptions(targetPlayer, targetKind).length > 0;
       if (hasChoice) {
-        this.pending = { attacker: player, skill, targetKind };
+        this.pending = { id: ++this.pendingSeq, attacker: player, skill, targetKind };
         const opportunity = this.humanTargetOpportunity(player);
         if (targetKind === "human") {
           messages.push(
@@ -797,8 +822,9 @@ export class Battle {
 
   /**
    * Defender's decision in the reaction window: play a reactive
-   * protection card (window stays open for defend/pass), defend the
-   * human with the bond partner (x1.5, +15 synergy), or let it land.
+   * shield (using it closes the window and the hit lands against
+   * it), defend the human with the bond partner (x1.5, +15
+   * synergy), or let it land — also what the 5s timer expiring does.
    */
   resolveReaction(
     defender: BattleSide,
@@ -954,7 +980,7 @@ export class Battle {
     if (
       battleResult.finalDamage > 0 ||
       battleResult.effectApplied ||
-      battleResult.barrierAbsorbed > 0
+      battleResult.defenseAbsorbed > 0
     ) {
       // Speed is not cooperation: extra action generates half synergy.
       const gain = this.isExtraActionTurn
@@ -962,8 +988,8 @@ export class Battle {
         : battleResult.synergyGain;
       this.addBattleSynergy(player, gain, messages);
     }
-    if (battleResult.barrierBlockedAll) {
-      // Barrier absorbing a whole hit feeds the defender's synergy (+4).
+    if (battleResult.defenseBlockedAll) {
+      // A shield absorbing a whole hit feeds the defender's synergy (+4).
       this.addBattleSynergy(targetPlayer, 4, messages);
     }
     if (defendedByPartner) {
@@ -997,11 +1023,11 @@ export class Battle {
 
     return {
       messages,
-      success: battleResult.finalDamage > 0 || battleResult.barrierAbsorbed > 0,
+      success: battleResult.finalDamage > 0 || battleResult.defenseAbsorbed > 0,
       target: targetPlayer,
       missed: battleResult.missed,
       criticalMultiplier: battleResult.criticalMultiplier,
-      defenseAbsorbed: battleResult.barrierAbsorbed,
+      defenseAbsorbed: battleResult.defenseAbsorbed,
       defenseWear: battleResult.defenseWear,
     };
   }
@@ -1064,10 +1090,10 @@ export class Battle {
   }
 
   /**
-   * Reactive protection card on the opponent's turn (design v3,
-   * section 5): pays mana from the reserve now; that mana is deducted
-   * from the refill at this player's next support phase. One per round,
-   * protection only, on the partner or on the human (Etapa 2.3 window).
+   * Reactive shield on the opponent's turn (design v3, section 5):
+   * pays mana from the reserve now; that mana is deducted from the
+   * refill at this player's next support phase. One per round,
+   * shields only, always on the partner nexian.
    */
   executeReactiveCardAction(
     player: "player1" | "player2",
@@ -1085,11 +1111,8 @@ export class Battle {
       this.messages = messages;
       return { messages, success: false, target: player };
     }
-    if (
-      !card.reactive ||
-      (card.family !== "shield" && card.family !== "barrier")
-    ) {
-      messages.push("Só escudo ou barreira pode ser materializado em reação.");
+    if (!card.reactive || card.family !== "shield") {
+      messages.push("Só escudo pode ser materializado em reação.");
       this.messages = messages;
       return { messages, success: false, target: player };
     }
@@ -1234,15 +1257,11 @@ export class Battle {
       this.battleSynergy[player] + gain
     );
     this.syncSynergyPower();
-    const currentSynergy = this.battleSynergy[player];
-    if (
-      currentSynergy >= EVOLUTION_SYNERGY &&
-      !this.evolvedThisBattle[player] &&
-      nexian.stage < 4
-    ) {
-      messages.push(
-        `⚡ Sinergia 100! ${nexian.name} pode evoluir (custa ${EVOLUTION_MANA_COST} de mana, uma vez por batalha)!`
-      );
+    void nexian;
+    // Synergy 100 evolves on the spot (Humberto, 23/12): automatic,
+    // no prompt and no mana gate, once per battle.
+    if (this.canEvolve(player)) {
+      messages.push(...this.executeEvolution(player).messages);
     }
   }
 
@@ -1254,8 +1273,8 @@ export class Battle {
       !this.evolvedThisBattle[player] &&
       this.evolutionActivatedRound[player] === null &&
       nexian.stage < 4 &&
-      this.battleSynergy[player] >= EVOLUTION_SYNERGY &&
-      owner.mana >= EVOLUTION_MANA_COST
+      nexian.stats.hp > 0 &&
+      this.battleSynergy[player] >= EVOLUTION_SYNERGY
     );
   }
 
@@ -1267,7 +1286,7 @@ export class Battle {
     const nextStage = nexian.stage + 1;
     const prevSkillCount = nexian.skills.length;
 
-    owner.consumeMana(EVOLUTION_MANA_COST);
+    // No mana cost: reaching synergy 100 is the whole price.
     nexian.evolutionNex(nextStage, this.battleSynergy[player]);
 
     const messages: string[] = [];
@@ -1283,8 +1302,6 @@ export class Battle {
         `⚡ NEX EVOLUTION! ${nexian.name} evoluiu para o Estágio ${nextStage} por ${EVOLUTION_DURATION_ROUNDS} rounds!`
       );
       messages.push(`🌟 Nova habilidade desbloqueada: ${newSkillName}!`);
-    } else {
-      owner.addMana(EVOLUTION_MANA_COST);
     }
     return { messages };
   }

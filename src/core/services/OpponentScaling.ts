@@ -61,15 +61,38 @@ export function scaleNexianToLevel(base: NexianProps, level: number): NexianProp
   };
 }
 
-/** Opponent deck by level band: valid new-set cards, better pieces later. */
+/**
+ * Opponent deck by level band (23/12): training starts with a
+ * 10-card deck equivalent in strength to the player's starter
+ * (same cost curve: five 1s / five 2s, one rare touch), so the
+ * first battles are fair; higher bands swap in stronger pieces.
+ */
 export function opponentDeckForLevel(level: number): NexianCard[] {
   const pick = (...names: string[]) =>
     names.map((name) => cardByName(name)!).filter(Boolean);
   if (level <= 2)
-    return pick("Peitoral Leve", "Escudo de Ferro", "Sincronia Vital");
+    return pick(
+      "Espada Curta", "Escudo Leve", "Peitoral Leve", "Lente de Mira",
+      "Elmo de Ferro", "Garra Dilaceradora", "Escudo de Ferro",
+      "Manoplas de Ferro", "Passos Sincronizados", "Espada Sombria"
+    );
   if (level <= 5)
-    return pick("Peitoral Leve", "Escudo de Ferro", "Garra Dilaceradora", "Sincronia Vital");
+    return pick(
+      "Garra Dilaceradora", "Escudo Leve", "Peitoral Leve", "Lente de Mira",
+      "Elmo de Ferro", "Lâmina Envenenada", "Escudo de Basalto",
+      "Manoplas de Ferro", "Botas de Impulso", "Espada Sombria"
+    );
   if (level <= 9)
-    return pick("Escudo Leve", "Espada Sombria", "Botas de Impulso", "Barreira de Pedra", "Lente de Mira");
-  return pick("Escudo de Metal Pesado", "Machado de Guerra", "Botas de Impulso", "Casulo de Emergência", "Alma Corrompida", "Colete Elemental");
+    return pick(
+      "Maça de Impacto", "Escudo de Metal Pesado", "Peitoral de Raízes",
+      "Coroa de Guerra", "Manoplas de Ferro", "Botas de Impulso",
+      "Espada Sombria", "Lâminas Gêmeas", "Escudo de Basalto",
+      "Colete Elemental", "Lente de Mira", "Passos Sincronizados"
+    );
+  return pick(
+    "Lâmina de Forja", "Égide do Castelo", "Armadura Casulo",
+    "Coroa de Guerra", "Catalisador Ígneo", "Propulsor Sônico",
+    "Espada Colossal", "Escudo de Metal Pesado", "Botas de Impulso",
+    "Alma Corrompida", "Colete Elemental", "Lança Etérea"
+  );
 }

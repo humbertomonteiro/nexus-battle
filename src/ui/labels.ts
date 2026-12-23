@@ -40,7 +40,6 @@ export const SLOT_LABELS: Record<EquipmentSlot, string> = {
   chest: "Peitoral",
   arms: "Manoplas",
   legs: "Perneiras",
-  protection: "Proteção",
 };
 
 export const RARITY_LABELS: Record<CardRarity, string> = {
@@ -56,6 +55,5 @@ export const FAMILY_LABELS: Record<CardFamily, string> = {
   shield: "Escudo",
   armor: "Armadura",
   movement: "Movimento/Percepção",
-  barrier: "Barreira",
   corrupted: "Corrompido",
 };

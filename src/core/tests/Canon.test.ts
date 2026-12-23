@@ -47,7 +47,7 @@ describe("Canon data (Etapa 2.1)", () => {
     expect(getElementMultiplier("physical", "water").multiplier).toBe(1);
   });
 
-  test("cards are equipment/protection only, with slot and curve costs", () => {
+  test("cards are equipment only, with slot and curve costs", () => {
     for (const card of ALL_CARDS) {
       expect(card.type).toBe("equipment");
       expect(card.slot).toBeTruthy();
@@ -58,14 +58,16 @@ describe("Canon data (Etapa 2.1)", () => {
         .toBe(false);
     }
     const names = ALL_CARDS.map((c) => c.name);
-    expect(names).toContain("Casulo de Emergência");
+    expect(names).toContain("Armadura Casulo");
+    expect(names).not.toContain("Casulo de Emergência");
     expect(names).toContain("Lâmina de Forja");
     expect(names).not.toContain("Elixir da Vida Eterna");
     expect(names).not.toContain("Raio Laser");
   });
 
-  test("starter deck follows the curve: three cost 1, two cost 2", () => {
-    expect(starterCards.map((c) => c.manaCost)).toEqual([1, 1, 1, 2, 2]);
+  test("starter deck: 10 cards, five cost 1 and five cost 2", () => {
+    expect(starterCards).toHaveLength(10);
+    expect(starterCards.map((c) => c.manaCost)).toEqual([1, 1, 1, 1, 1, 2, 2, 2, 2, 2]);
   });
 
   test("the 6 biological passives exist with guide names", () => {
@@ -130,12 +132,13 @@ describe("Canon data (Etapa 2.1)", () => {
     const migrated = migrateSavedPlayer(oldSave);
     expect(migrated.nexianSquad[0].name).toBe("Ignis");
     expect(migrated.nexianSquad[0].level).toBe(7);
-    expect(migrated.cardsAcquired.map((c) => c.name)).toEqual([
-      "Casulo de Emergência",
-      "Lente de Mira",
-      "Escudo de Ferro",
-    ]);
-    expect(migrated.deckBattle).toHaveLength(2);
+    // Elixir -> Casulo -> Armadura Casulo (transformada); coleção
+    // antiga é completada com o inicial de 10.
+    expect(migrated.cardsAcquired.map((c) => c.name)).toContain("Armadura Casulo");
+    expect(migrated.cardsAcquired.map((c) => c.name)).toContain("Lente de Mira");
+    expect(migrated.cardsAcquired.map((c) => c.name)).toContain("Escudo de Ferro");
+    expect(migrated.cardsAcquired.length).toBeGreaterThanOrEqual(10);
+    expect(migrated.deckBattle).toHaveLength(10);
     const player = new Player({
       ...(migrated as unknown as ConstructorParameters<typeof Player>[0]),
       nexianSquad: migrated.nexianSquad.map((n) => new Nexian(n)),

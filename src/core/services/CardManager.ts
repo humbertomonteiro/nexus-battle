@@ -14,12 +14,12 @@ const HAND_SLOTS: EquipmentSlot[] = ["rightHand", "leftHand"];
  * Synergy a materialized card generates (Humberto, 23/12): cards never
  * consume or scale with synergy — materializing feeds the pair, more
  * for rarer cards and more mana spent. Common 9 + 2/mana (11-13),
- * rare 11 + 2/mana (17-19), legendary 13 + 2/mana (23-27). Corrupted
- * pays HP instead of mana: 8 + 1 per full 5% of HP paid (13-15) —
- * the pact feeds synergy too, between common and rare. Calibrated so
- * synergy 100 (evolution, once per battle) stays hard but reachable:
- * perfect play with cheap gear gets there around round 7; investing
- * in rare/legendary pieces brings it earlier, at real mana cost.
+ * rare 11 + 2/mana (15-19, the cheap band at 15), legendary 13 +
+ * 2/mana (19-27, cheap band 19-21). Corrupted pays HP instead of
+ * mana: 8 + 1 per full 5% of HP paid (13-15) — the pact feeds
+ * synergy too, between common and rare. With the 10-card starter,
+ * synergy 100 (automatic evolution, once per battle) is reachable in
+ * a well-played battle around rounds 5-7.
  */
 export function cardSynergyGain(card: NexianCard): number {
   if (card.family === "corrupted") {
@@ -49,11 +49,11 @@ export function occupiedSlots(effect: ActiveEffect): EquipmentSlot[] {
 export class CardManager {
   private usedCardIndices: Set<number> = new Set();
 
-  /** Barrier pool a card materializes with (fixed by rarity, never
+  /** Resistance pool a card materializes with (fixed by rarity, never
    *  scaled by synergy — Humberto, 23/12: cards do not use synergy,
    *  they generate it). */
-  barrierPoolFor(card: NexianCard): number | undefined {
-    return card.barrierPool;
+  resistancePoolFor(card: NexianCard): number | undefined {
+    return card.resistancePool;
   }
 
   constructor(
@@ -185,7 +185,7 @@ export class CardManager {
     if (
       card.statsChanges.length === 0 &&
       !card.modifiers &&
-      !this.barrierPoolFor(card)
+      !this.resistancePoolFor(card)
     )
       return null;
 
@@ -212,15 +212,9 @@ export class CardManager {
       slot,
       cardName: card.name,
       twoHanded: card.twoHanded ?? false,
-      barrier: this.barrierPoolFor(card),
-      barrierMax: this.barrierPoolFor(card),
+      resistance: this.resistancePoolFor(card),
+      resistanceMax: this.resistancePoolFor(card),
       defenseWear: 0,
-      defenseKind:
-        card.family === "shield"
-          ? "shield"
-          : card.family === "barrier"
-            ? "barrier"
-            : undefined,
       modifiers: card.modifiers,
     };
 

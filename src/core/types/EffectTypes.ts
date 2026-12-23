@@ -16,14 +16,12 @@ export interface Effect {
   cardName?: string;
   /** Two-handed weapon: occupies rightHand + leftHand. */
   twoHanded?: boolean;
-  /** Remaining shield/barrier resistance; damage hits this before HP. */
-  barrier?: number;
+  /** Remaining shield resistance; damage hits this before HP. */
+  resistance?: number;
   /** Resistance when materialized, for wear/crack display. */
-  barrierMax?: number;
+  resistanceMax?: number;
   /** Extra duration counters already lost to powerful hits. */
   defenseWear?: number;
-  /** Shield (hand) vs barrier (protection) presentation. */
-  defenseKind?: "shield" | "barrier";
   /** Card identity modifiers carried by equipped items. */
   modifiers?: CardModifiers;
 }

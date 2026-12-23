@@ -7,12 +7,15 @@ import type { StatsChanges } from "../core/types/EffectTypes";
 import type { Element, People } from "../core/types/Types";
 
 /**
- * Organized card set (Humberto, 22/12): seven families, rarity tied to
- * cost (common 1-2, rare 3-4, legendary 5-8), corrupted pays high HP
- * instead of mana and never self-destructs, no human cards, every slot
- * has at least 3 options, and each name promises an effect that exists:
- * biological-passive amplifiers, elemental catalysts, build pieces with
- * real debuffs (heavy gear costs speed/agility/accuracy).
+ * Organized card set (Humberto, 22-23/12): six families (the old
+ * ward family is gone — its three cards were transformed into
+ * movement/shield/armor pieces with their own names and effects),
+ * rarity mostly tied to cost with a cheap rare/legendary band paid
+ * for in short duration (2-3 rounds), corrupted pays high HP instead
+ * of mana and never self-destructs, no human cards, every slot has
+ * at least 3 options, and each name promises an effect that exists:
+ * biological-passive amplifiers, elemental catalysts, build pieces
+ * with real debuffs (heavy gear costs speed/agility/accuracy).
  */
 
 const pct = (stat: StatsChanges["stat"], value: number): StatsChanges => ({
@@ -66,10 +69,10 @@ export const ALL_CARDS: NexianCard[] = [
     statsChanges: [pct("physicalAtk", 16), pct("critical", 3)],
     description: "+16% de atk físico e +3% de crítico por 4 rounds." }),
   card({ name: "Espada Sombria", family: "oneHandWeapon", slot: "leftHand",
-    rarity: "rare", manaCost: 3, durationTurns: 4,
+    rarity: "rare", manaCost: 2, durationTurns: 3,
     statsChanges: [pct("elementalAtk", 18)],
     modifiers: { executeBonus: { hpThresholdPercent: 50, percent: 20 } },
-    description: "+18% de atk elemental e +20% de dano extra contra inimigos com menos de 50% de HP, por 4 rounds." }),
+    description: "+18% de atk elemental e +20% de dano extra contra inimigos com menos de 50% de HP, por 3 rounds." }),
   card({ name: "Maça de Impacto", art: "equipment/mace", family: "oneHandWeapon", slot: "rightHand",
     rarity: "rare", manaCost: 4, durationTurns: 4,
     statsChanges: [pct("physicalAtk", 20), flat("accuracy", -5)],
@@ -79,19 +82,19 @@ export const ALL_CARDS: NexianCard[] = [
       description: "Impacto: -15% de velocidade e agilidade." } },
     description: "+20% de atk físico e -5 de precisão; ao acertar, 25% de atordoar o passo (-15% de velocidade/agilidade por 2 rounds)." }),
   card({ name: "Lâmina de Forja", family: "oneHandWeapon", slot: "rightHand",
-    rarity: "legendary", manaCost: 6, durationTurns: 3,
+    rarity: "legendary", manaCost: 3, durationTurns: 2,
     statsChanges: [pct("elementalAtk", 28), flat("accuracy", -5)],
     modifiers: { onHit: { chance: 40, effectName: "Queimadura da forja",
       duration: 2, hpPerTurn: true,
       statsChanges: [pct("hp", -3)],
       description: "Queimadura: -3% de HP por round." } },
-    description: "+28% de atk elemental e -5 de precisão; ao acertar, 40% de queimar (-3% de HP/round por 3 rounds)." }),
+    description: "+28% de atk elemental e -5 de precisão; ao acertar, 40% de queimar (-3% de HP/round), por 2 rounds." }),
 
   // ── Arma de duas mãos (rightHand + leftHand) ─────────────────────
   card({ name: "Lâminas Gêmeas", family: "twoHandWeapon", slot: "rightHand",
-    twoHanded: true, rarity: "rare", manaCost: 3, durationTurns: 4,
+    twoHanded: true, rarity: "rare", manaCost: 2, durationTurns: 3,
     statsChanges: [pct("physicalAtk", 15), pct("agility", 10), flat("accuracy", 6)],
-    description: "Duas mãos: +15% de atk físico, +10% de agilidade e +6 de precisão por 4 rounds." }),
+    description: "Duas mãos: +15% de atk físico, +10% de agilidade e +6 de precisão por 3 rounds." }),
   card({ name: "Machado de Guerra", art: "equipment/axe", family: "twoHandWeapon", slot: "rightHand",
     twoHanded: true, rarity: "rare", manaCost: 4, durationTurns: 4,
     statsChanges: [pct("physicalAtk", 26), pct("vel", -10), flat("accuracy", -8)],
@@ -102,32 +105,37 @@ export const ALL_CARDS: NexianCard[] = [
       flat("accuracy", 10)],
     description: "Duas mãos: +22% de atk elemental, +15% de agilidade, +10% de crítico e +10 de precisão por 4 rounds." }),
   card({ name: "Espada Colossal", family: "twoHandWeapon", slot: "rightHand",
-    twoHanded: true, rarity: "legendary", manaCost: 7, durationTurns: 3,
+    twoHanded: true, rarity: "legendary", manaCost: 4, durationTurns: 2,
     statsChanges: [pct("physicalAtk", 38), pct("vel", -15), pct("agility", -10),
       flat("accuracy", -10)],
-    description: "Duas mãos: +38% de atk físico, -15% de velocidade, -10% de agilidade e -10 de precisão por 3 rounds." }),
+    description: "Duas mãos: +38% de atk físico, -15% de velocidade, -10% de agilidade e -10 de precisão por 2 rounds." }),
 
   // ── Escudo de uma mão (leftHand, também reação) ──────────────────
   card({ name: "Escudo de Ferro", family: "shield", slot: "leftHand",
     reactive: true, rarity: "common", manaCost: 1, durationTurns: 4,
-    barrierPool: 24,
+    resistancePool: 24,
     statsChanges: [pct("vel", -10), pct("agility", -10)],
     description: "Reação: escudo com resistência 24 — absorve o dano antes do HP; peso: -10% de velocidade/agilidade, por 4 rounds." }),
   card({ name: "Escudo Leve", family: "shield", slot: "leftHand",
     reactive: true, rarity: "common", manaCost: 2, durationTurns: 5,
-    barrierPool: 20,
+    resistancePool: 20,
     statsChanges: [pct("vel", -5)],
     description: "Reação: escudo leve com resistência 20 — absorve o dano antes do HP; peso mínimo: -5% de velocidade, por 5 rounds." }),
   card({ name: "Escudo de Metal Pesado", family: "shield", slot: "leftHand",
     reactive: true, rarity: "rare", manaCost: 3, durationTurns: 4,
-    barrierPool: 48,
+    resistancePool: 48,
     statsChanges: [pct("vel", -20), pct("agility", -15), flat("accuracy", -8)],
     description: "Reação: escudo pesado com resistência 48 — absorve o dano antes do HP; peso: -20% de velocidade, -15% de agilidade e -8 de precisão, por 4 rounds." }),
+  card({ name: "Escudo de Basalto", family: "shield", slot: "leftHand",
+    reactive: true, rarity: "rare", manaCost: 2, durationTurns: 3,
+    resistancePool: 44,
+    statsChanges: [pct("vel", -15), pct("agility", -10), flat("accuracy", -5)],
+    description: "Reação: escudo de pedra vulcânica com resistência 44 — absorve o dano antes do HP; peso: -15% de velocidade, -10% de agilidade e -5 de precisão, por 3 rounds." }),
   card({ name: "Égide do Castelo", family: "shield", slot: "leftHand",
-    reactive: true, rarity: "legendary", manaCost: 5, durationTurns: 5,
-    barrierPool: 72,
+    reactive: true, rarity: "legendary", manaCost: 3, durationTurns: 3,
+    resistancePool: 72,
     statsChanges: [pct("vel", -10), pct("agility", -5)],
-    description: "Reação: égide com resistência 72 — absorve o dano antes do HP; peso: -10% de velocidade e -5% de agilidade, por 5 rounds." }),
+    description: "Reação: égide com resistência 72 — absorve o dano antes do HP; peso: -10% de velocidade e -5% de agilidade, por 3 rounds." }),
 
   // ── Armadura (elmo, peitoral, manoplas, perneiras) ───────────────
   card({ name: "Elmo de Ferro", art: "equipment/helmet", family: "armor", slot: "head",
@@ -157,6 +165,12 @@ export const ALL_CARDS: NexianCard[] = [
       flat("accuracy", -5)],
     modifiers: { guardSpeedBonus: 3 },
     description: "Âncora: +45% de def e +3 de guarda do humano, mas -20% de velocidade, -10% de agilidade e -5 de precisão por 4 rounds." }),
+  card({ name: "Armadura Casulo", family: "armor", slot: "chest",
+    rarity: "legendary", manaCost: 3, durationTurns: 2,
+    statsChanges: [pct("def", 55), pct("resistanceElemental", 25),
+      pct("vel", -25), pct("agility", -15), flat("accuracy", -5)],
+    modifiers: { guardSpeedBonus: 2 },
+    description: "Casulo de guerra: +55% de def, +25% de resistência e +2 de guarda do humano, mas -25% de velocidade, -15% de agilidade e -5 de precisão por 2 rounds." }),
   card({ name: "Manoplas de Ferro", art: "equipment/gauntlets", family: "armor", slot: "arms",
     rarity: "common", manaCost: 2, durationTurns: 4,
     statsChanges: [pct("physicalAtk", 10), pct("def", 10), pct("agility", -5)],
@@ -205,10 +219,15 @@ export const ALL_CARDS: NexianCard[] = [
     statsChanges: [pct("agility", 10), pct("def", -10)],
     modifiers: passive("etheren"),
     description: "Etheren: Ilusão 50% mais frequente, +10% de agilidade e -10% de def por 4 rounds." }),
+  card({ name: "Passos Sincronizados", art: "equipment/greaves", family: "movement", slot: "legs",
+    rarity: "common", manaCost: 2, durationTurns: 4,
+    statsChanges: [pct("vel", 12), pct("agility", 8)],
+    modifiers: { guardSpeedBonus: 2 },
+    description: "A dupla se move como um só: +12% de velocidade, +8% de agilidade e +2 de guarda do humano por 4 rounds." }),
   card({ name: "Botas de Impulso", art: "equipment/greaves", family: "movement", slot: "legs",
-    rarity: "rare", manaCost: 3, durationTurns: 4,
+    rarity: "rare", manaCost: 2, durationTurns: 3,
     statsChanges: [pct("vel", 20), pct("agility", 10)],
-    description: "+20% de velocidade e +10% de agilidade por 4 rounds." }),
+    description: "+20% de velocidade e +10% de agilidade por 3 rounds." }),
   card({ name: "Grevas do Instinto", art: "equipment/greaves", family: "movement", slot: "legs",
     rarity: "rare", manaCost: 3, durationTurns: 4,
     statsChanges: [pct("agility", 10)], modifiers: passive("ferani"),
@@ -218,20 +237,6 @@ export const ALL_CARDS: NexianCard[] = [
     statsChanges: [pct("vel", 25), pct("agility", 15), pct("def", -10),
       flat("accuracy", -5)],
     description: "Build de velocidade: +25% de velocidade e +15% de agilidade, -10% de def e -5 de precisão, por 4 rounds." }),
-
-  // ── Barreira (protection, reação) ────────────────────────────────
-  card({ name: "Sincronia Vital", family: "barrier", slot: "protection",
-    reactive: true, rarity: "common", manaCost: 2, durationTurns: 4,
-    barrierPool: 30, statsChanges: [],
-    description: "Reação: barreira com resistência fixa 30 — absorve o dano antes do HP por 4 rounds. Não restaura HP." }),
-  card({ name: "Barreira de Pedra", family: "barrier", slot: "protection",
-    reactive: true, rarity: "rare", manaCost: 3, durationTurns: 4,
-    barrierPool: 55, statsChanges: [],
-    description: "Reação: barreira com resistência 55 — absorve o dano antes do HP por 4 rounds. Não restaura HP." }),
-  card({ name: "Casulo de Emergência", family: "barrier", slot: "protection",
-    reactive: true, rarity: "legendary", manaCost: 6, durationTurns: 3,
-    barrierPool: 92, statsChanges: [],
-    description: "Reação: casulo com resistência 92 — absorve o dano antes do HP por 3 rounds. Não devolve HP." }),
 
   // ── Corrompido (paga HP alto, não se destrói) ────────────────────
   card({ name: "Alma Corrompida", art: "equipment/gauntlets", family: "corrupted", slot: "arms",
@@ -265,16 +270,27 @@ export function cardByName(name: string): NexianCard | undefined {
   return ALL_CARDS.find((c) => c.name === name);
 }
 
-/** Starter deck for the rising-mana curve: three cost 1, two cost 2. */
+/**
+ * Starter deck/collection: 10 cards from the first battle (Humberto,
+ * 23/12) — five cost 1, five cost 2, every body slot covered, a
+ * reaction shield, movement, and one rare touch (Espada Sombria,
+ * cheap band) so the first battles already teach real mana choices:
+ * round 1 picks one piece, round 2 already combos.
+ */
 export const starterCards: NexianCard[] = [
-  "Peitoral Leve",
+  "Espada Curta",
   "Escudo de Ferro",
+  "Peitoral Leve",
   "Lente de Mira",
+  "Elmo de Ferro",
   "Garra Dilaceradora",
-  "Sincronia Vital",
+  "Escudo Leve",
+  "Manoplas de Ferro",
+  "Passos Sincronizados",
+  "Espada Sombria",
 ].map((name) => cardByName(name)!);
 
 export const FAMILY_ORDER: CardFamily[] = [
   "oneHandWeapon", "twoHandWeapon", "shield", "armor",
-  "movement", "barrier", "corrupted",
+  "movement", "corrupted",
 ];

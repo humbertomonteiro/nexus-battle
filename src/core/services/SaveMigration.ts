@@ -1,5 +1,5 @@
 import { Nexians } from "../../data/NexiansData";
-import { ALL_CARDS, cardByName } from "../../data/NexianCards";
+import { ALL_CARDS, cardByName, starterCards } from "../../data/NexianCards";
 import { MAX_DECK_CARDS } from "../entities/Player";
 import type { NexianCard } from "../types/CardsTypes";
 import type { NexianProps } from "../types/NexianTypes";
@@ -41,9 +41,15 @@ const CARD_NAME_MAP: Record<string, string> = {
   "Maça de Impacto Armazenada": "Maça de Impacto",
   "Núcleo de Sobrecarga": "Alma Corrompida",
   "Fortaleza Armazenada": "Égide do Castelo",
-  // Human cards were removed: they become partner protection/armor.
+  // Human cards were removed: they become partner equipment.
   "Peitoral de Emergência": "Peitoral Leve",
   "Barreira Pessoal": "Barreira de Pedra",
+  // Ward family removed (23/12): its three cards were transformed
+  // into new pieces of existing families; owners receive the
+  // transformed card in collection and deck.
+  "Sincronia Vital": "Passos Sincronizados",
+  "Barreira de Pedra": "Escudo de Basalto",
+  "Casulo de Emergência": "Armadura Casulo",
 };
 
 export function migrateCard(raw: unknown): NexianCard | null {
@@ -123,6 +129,20 @@ export function migrateSavedPlayer(parsed: Record<string, unknown>) {
       return true;
     })
     .slice(0, MAX_DECK_CARDS);
+  // Starter is 10 cards now (23/12): a save from the 5-card era (or
+  // any collection below 10) is completed with the missing starter
+  // pieces, in the collection and in the deck up to 10.
+  if (cardsAcquired.length < starterCards.length) {
+    const owned = new Set(cardsAcquired.map((c) => c.name));
+    for (const starter of starterCards) {
+      if (!owned.has(starter.name)) cardsAcquired.push(starter);
+    }
+    const inDeck = new Set(deckBattle.map((c) => c.name));
+    for (const starter of starterCards) {
+      if (deckBattle.length >= starterCards.length) break;
+      if (!inDeck.has(starter.name)) deckBattle.push(starter);
+    }
+  }
   return {
     ...parsed,
     nexianSquad: squad.length > 0 ? squad : [migrateNexian({ name: "Ignis" })],

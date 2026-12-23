@@ -71,9 +71,6 @@
 .family_movement {
   background: linear-gradient(170deg, #14423e, #04140f 72%);
 }
-.family_barrier {
-  background: linear-gradient(170deg, #3a2163, #0d051e 72%);
-}
 .family_corrupted {
   background: linear-gradient(170deg, #471663, #10031d 72%);
 }

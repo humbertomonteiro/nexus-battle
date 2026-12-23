@@ -91,13 +91,6 @@ export function SlotIcon({
           <path d="M12 7v9" />
         </Base>
       );
-    case "protection": // ward / barrier rune
-      return (
-        <Base size={size} className={className}>
-          <circle cx="12" cy="12" r="8.5" />
-          <path d="M12 7v10M8 9.5 12 12l4-2.5M8 14.5 12 12l4 2.5" />
-        </Base>
-      );
   }
 }
 
@@ -144,13 +137,6 @@ export function FamilyIcon({
           <path d="M9 3v10l-3 4a2 2 0 0 0 1.6 3.2H19v-3h-6V3" />
           <path d="M13 6c2.5-2 5.5-2.5 8-2-1 2.8-3.2 4.5-6 5" />
           <path d="M13 10c2-.8 4-.8 6 0" />
-        </Base>
-      );
-    case "barrier": // ward dome
-      return (
-        <Base size={size} className={className}>
-          <path d="M4 19a8 8 0 0 1 16 0" />
-          <path d="M2.5 19h19M12 6v13M7 9.5 12 12l5-2.5" />
         </Base>
       );
     case "corrupted":

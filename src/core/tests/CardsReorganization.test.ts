@@ -28,24 +28,29 @@ function playerWith(cards: NexianCard[], deck: NexianCard[], nexian = freshNexia
 }
 
 describe("conjunto reorganizado (decisões de 22/12)", () => {
-  test("sete famílias, todas presentes; raridade amarrada ao custo", () => {
+  test("seis famílias, todas presentes; raridade amarrada ao custo (com faixa barata curta)", () => {
     for (const family of FAMILY_ORDER) {
       expect(ALL_CARDS.some((c) => c.family === family)).toBe(true);
     }
     for (const card of ALL_CARDS) {
       if (card.rarity === "common") expect(card.manaCost).toBeLessThanOrEqual(2);
       if (card.rarity === "rare") {
-        expect(card.manaCost).toBeGreaterThanOrEqual(3);
+        expect(card.manaCost).toBeGreaterThanOrEqual(2);
         expect(card.manaCost).toBeLessThanOrEqual(4);
+        // Faixa barata rara (2 de mana) paga com duração curta.
+        if (card.manaCost === 2) expect(card.durationTurns).toBeLessThanOrEqual(3);
       }
-      if (card.rarity === "legendary")
-        expect(card.manaCost).toBeGreaterThanOrEqual(5);
+      if (card.rarity === "legendary") {
+        expect(card.manaCost).toBeGreaterThanOrEqual(3);
+        // Faixa barata lendária (3-4 de mana) paga com duração curta.
+        if (card.manaCost <= 4) expect(card.durationTurns).toBeLessThanOrEqual(3);
+      }
       if (card.family === "corrupted") {
         expect(card.rarity).toBe("corrupted");
         expect(card.manaCost).toBe(0);
         expect(card.hpCostPercent).toBeGreaterThanOrEqual(25);
       }
-      expect(card.durationTurns).toBeGreaterThanOrEqual(3);
+      expect(card.durationTurns).toBeGreaterThanOrEqual(2);
       // Arte da família ou ilustração de equipamento específica (assets 23/12)
       expect(
         card.art === card.family || card.art.startsWith("equipment/")
@@ -54,17 +59,17 @@ describe("conjunto reorganizado (decisões de 22/12)", () => {
   });
 
   test("mínimo de 3 opções por slot do corpo", () => {
-    const slots = ["head", "chest", "arms", "legs", "rightHand", "leftHand", "protection"] as const;
+    const slots = ["head", "chest", "arms", "legs", "rightHand", "leftHand"] as const;
     for (const slot of slots) {
       expect(ALL_CARDS.filter((c) => c.slot === slot).length).toBeGreaterThanOrEqual(3);
     }
   });
 
-  test("sem cartas de humano; escudo e barreira são reação", () => {
+  test("sem cartas de humano; só escudo é reação", () => {
     for (const card of ALL_CARDS) {
       expect((card as unknown as Record<string, unknown>).target).toBeUndefined();
-      if (card.family === "shield" || card.family === "barrier")
-        expect(card.reactive).toBe(true);
+      if (card.family === "shield") expect(card.reactive).toBe(true);
+      else expect(card.reactive).toBeFalsy();
       if (card.family === "twoHandWeapon") expect(card.twoHanded).toBe(true);
     }
   });
@@ -89,7 +94,7 @@ describe("conjunto reorganizado (decisões de 22/12)", () => {
 
   test("escudo é defesa absorvente, sem buff de atributo (23/12)", () => {
     const shield = cardByName("Escudo de Metal Pesado")!;
-    expect(shield.barrierPool).toBe(48);
+    expect(shield.resistancePool).toBe(48);
     expect(shield.statsChanges.some((c) => c.value > 0)).toBe(false);
     expect(shield.statsChanges.some((c) => c.stat === "vel" && c.value < 0)).toBe(true);
     expect(shield.statsChanges.some((c) => c.stat === "accuracy" && c.value < 0)).toBe(true);
@@ -162,7 +167,7 @@ describe("deck de no máximo 14", () => {
     });
     expect(migrated.cardsAcquired).toHaveLength(19);
     expect(migrated.deckBattle).toHaveLength(MAX_DECK_CARDS);
-    // Carta de humano virou proteção do parceiro.
+    // Carta de humano virou equipamento do parceiro.
     expect(migrated.cardsAcquired.map((c) => c.name)).toContain("Peitoral Leve");
   });
 });

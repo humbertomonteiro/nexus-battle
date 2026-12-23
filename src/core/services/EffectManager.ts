@@ -86,14 +86,14 @@ export class EffectManager {
   }
 
   /**
-   * Shield/barrier resistance (Humberto, 23/12): the defense itself
+   * Shield resistance (Humberto, 23/12): the shield itself
    * absorbs damage before HP — it grants no attributes. A powerful
    * hit also wears the defense counter down faster: pressure at or
    * above 75% of the original resistance costs 1 extra round, at or
    * above 150% (or a critical at 100%+) costs 2. A defense whose
    * counter reaches zero cracks and leaves, even with pool left.
    */
-  absorbBarrier(
+  absorbDefense(
     bearer: EffectBearer,
     damage: number,
     options: { criticalMultiplier?: number } = {}
@@ -110,15 +110,14 @@ export class EffectManager {
     let wear = 0;
     for (const effect of [...bearer.activeEffects]) {
       if (remaining <= 0) break;
-      if (!effect.barrier || effect.barrier <= 0) continue;
+      if (!effect.resistance || effect.resistance <= 0) continue;
       const incoming = remaining;
-      const taken = Math.min(effect.barrier, remaining);
-      effect.barrier -= taken;
+      const taken = Math.min(effect.resistance, remaining);
+      effect.resistance -= taken;
       remaining -= taken;
       absorbed += taken;
       const label = effect.cardName ?? effect.name;
-      const kindLabel = effect.defenseKind === "shield" ? "escudo" : "barreira";
-      const maxPool = effect.barrierMax ?? Math.max(effect.barrier + taken, taken);
+      const maxPool = effect.resistanceMax ?? Math.max(effect.resistance + taken, taken);
       const pressure = incoming / Math.max(1, maxPool);
       const extraWear =
         pressure >= 1.5 || ((options.criticalMultiplier ?? 1) > 1 && pressure >= 1)
@@ -131,19 +130,19 @@ export class EffectManager {
         effect.remainingTurns = Math.max(0, effect.remainingTurns - extraWear);
         wear += extraWear;
       }
-      if (effect.barrier <= 0) {
+      if (effect.resistance <= 0) {
         bearer.setEffects(bearer.activeEffects.filter((e) => e !== effect));
         messages.push(
-          `🛡️ ${label} (${kindLabel}) absorveu ${Math.round(taken)} e quebrou!`
+          `🛡️ ${label} (escudo) absorveu ${Math.round(taken)} e quebrou!`
         );
       } else if (effect.remainingTurns !== "all" && effect.remainingTurns <= 0) {
         bearer.setEffects(bearer.activeEffects.filter((e) => e !== effect));
         messages.push(
-          `🛡️ ${label} (${kindLabel}) absorveu ${Math.round(taken)}, mas rachou com a força do golpe e caiu!`
+          `🛡️ ${label} (escudo) absorveu ${Math.round(taken)}, mas rachou com a força do golpe e caiu!`
         );
       } else {
         messages.push(
-          `🛡️ ${label} (${kindLabel}) absorveu ${Math.round(taken)} de dano (${Math.round(effect.barrier)}/${Math.round(maxPool)} de resistência${
+          `🛡️ ${label} (escudo) absorveu ${Math.round(taken)} de dano (${Math.round(effect.resistance)}/${Math.round(maxPool)} de resistência${
             extraWear > 0
               ? `; golpe forte desgastou −${extraWear} round${extraWear > 1 ? "s" : ""}, restam ${effect.remainingTurns}`
               : ""

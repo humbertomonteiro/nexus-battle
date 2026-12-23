@@ -28,6 +28,7 @@ import {
   FamilyIcon,
 } from "../../ui/icons";
 import { stripEmoji } from "../../ui/logText";
+import ReactionCountdown from "../../ui/ReactionCountdown";
 import {
   playBattleSound,
   playElementSound,
@@ -112,7 +113,6 @@ const SLOT_ORDER: EquipmentSlot[] = [
   "legs",
   "rightHand",
   "leftHand",
-  "protection",
 ];
 interface BattleArenaProps {
   opponent: PlayerProps;
@@ -149,7 +149,6 @@ function BattleArenaInner({
     getAvailableCards,
     isBattleOver,
     getWinner,
-    triggerEvolution,
     resolveReaction,
     battleLogs,
     clearLogs,
@@ -455,7 +454,8 @@ function BattleArenaInner({
           ? "construction"
           : "card"
       );
-    } else if (lastAction.kind === "evolution") playBattleSound("evolution");
+    } else if (lastAction.kind === "evolution" || lastAction.evolvedSide)
+      playBattleSound("evolution");
     else if (lastAction.kind === "pass") playBattleSound("pass");
     else if (lastAction.declared) playBattleSound("click");
     else if (lastAction.missed) playBattleSound("dodge");
@@ -508,7 +508,7 @@ function BattleArenaInner({
 
   // Reaction prompt waits for the declared strike to travel.
   const pendingKey = battleState?.pendingReaction
-    ? `${battleState.pendingReaction.attacker}-${battleState.pendingReaction.skill.name}-${battleState.round}`
+    ? `reaction-${battleState.pendingReaction.id}`
     : null;
   useEffect(() => {
     if (!pendingKey) {
@@ -548,22 +548,31 @@ function BattleArenaInner({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lastLog?.id]);
 
+  // Automatic evolution banner, whichever side hit synergy 100.
   useEffect(() => {
     if (!battleState) return;
-    const s2 = battleState.player2.activeNexian.stage;
-    if (prevStageRef.current && s2 > prevStageRef.current.player2) {
-      const skills = battleState.player2.activeNexian.skills;
-      setNexEvoDisplay({
-        nexianName: battleState.player2.activeNexian.name,
-        newStage: s2,
-        newSkillName:
-          skills[skills.length - 1]?.name ?? "nova técnica",
-      });
-    }
-    prevStageRef.current = {
+    const stages = {
       player1: battleState.player1.activeNexian.stage,
-      player2: s2,
+      player2: battleState.player2.activeNexian.stage,
     };
+    if (prevStageRef.current) {
+      for (const side of ["player1", "player2"] as const) {
+        if (stages[side] > prevStageRef.current[side]) {
+          const nexian =
+            side === "player1"
+              ? battleState.player1.activeNexian
+              : battleState.player2.activeNexian;
+          setNexEvoDisplay({
+            nexianName: nexian.name,
+            newStage: stages[side],
+            newSkillName:
+              nexian.skills[nexian.skills.length - 1]?.name ??
+              "nova técnica",
+          });
+        }
+      }
+    }
+    prevStageRef.current = stages;
   }, [battleState]);
 
   useEffect(() => {
@@ -668,27 +677,6 @@ function BattleArenaInner({
     !pending &&
     !animating;
 
-  const canP1Evolve =
-    isPlayerTurn &&
-    !battleState.evolvedThisBattle.player1 &&
-    p1.activeNexian.stage < 4 &&
-    battleState.battleSynergy["player1"] >= 100 &&
-    p1.mana >= 3;
-
-  const handleEvolution = () => {
-    if (!canP1Evolve) return;
-    const nexian = p1.activeNexian;
-    const nextStage = nexian.stage + 1;
-    const skills = nexian.skills;
-    triggerEvolution();
-    setNexEvoDisplay({
-      nexianName: nexian.name,
-      newStage: nextStage,
-      newSkillName:
-        skills[skills.length - 1]?.name ?? "nova técnica",
-    });
-  };
-
   const hpCostOf = (card: NexianCard) =>
     card.hpCostPercent
       ? Math.ceil((p1.activeNexian.stats.hpMax * card.hpCostPercent) / 100)
@@ -739,7 +727,7 @@ function BattleArenaInner({
   const feedMessages = (() => {
     if (!lastLog || feedLogId !== lastLog.id) return [];
     const interesting = lastLog.messages.filter((m) =>
-      /dano|curou|defendeu|errou|desviou|ilusão|crítico|barreira|absorv|rach|resistência|materializ|evoluiu|evolução|declarou|passou a vez|caiu/i.test(
+      /dano|curou|defendeu|errou|desviou|ilusão|crítico|escudo|absorv|rach|resistência|materializ|evoluiu|evolução|declarou|passou a vez|caiu/i.test(
         m
       )
     );
@@ -1282,9 +1270,9 @@ function BattleArenaInner({
                   {counter}
                 </span>
               )}
-              {item?.barrier !== undefined && item.barrier > 0 && (
-                <span className={`${styles.equipmentBarrier} ${(item.defenseWear ?? 0) > 0 ? styles.equipmentBarrierWorn : ""}`}>
-                  <SlotIcon slot="protection" size={11} /> {Math.round(item.barrier)}/{Math.round(item.barrierMax ?? item.barrier)}
+              {item?.resistance !== undefined && item.resistance > 0 && (
+                <span className={`${styles.equipmentResistance} ${(item.defenseWear ?? 0) > 0 ? styles.equipmentResistanceWorn : ""}`}>
+                  <SlotIcon slot="leftHand" size={11} /> {Math.round(item.resistance)}/{Math.round(item.resistanceMax ?? item.resistance)}
                   {(item.defenseWear ?? 0) > 0 ? ` rachado −${item.defenseWear}t` : ""}
                 </span>
               )}
@@ -1439,9 +1427,9 @@ function BattleArenaInner({
                   ? "Permanente"
                   : `${selectedEffect.remainingTurns} turno(s) restante(s)`}
               </div>
-              {selectedEffect.barrier !== undefined && (
+              {selectedEffect.resistance !== undefined && (
                 <div className={styles.popupDefense}>
-                  Resistência da defesa: {Math.round(selectedEffect.barrier)}/{Math.round(selectedEffect.barrierMax ?? selectedEffect.barrier)}
+                  Resistência da defesa: {Math.round(selectedEffect.resistance)}/{Math.round(selectedEffect.resistanceMax ?? selectedEffect.resistance)}
                   {(selectedEffect.defenseWear ?? 0) > 0
                     ? ` · desgaste −${selectedEffect.defenseWear} turno(s)`
                     : ""}
@@ -1676,7 +1664,14 @@ function BattleArenaInner({
           return (
             <div
               key={side}
+              data-synergy-glow={battleState.synergyGlow[side]}
               className={`${styles.nexianFigure} ${
+                battleState.synergyGlow[side] === 2
+                  ? styles.synergyGlowStrong
+                  : battleState.synergyGlow[side] === 1
+                    ? styles.synergyGlowLight
+                    : ""
+              } ${
                 side === "player1"
                   ? styles.figurePlayer
                   : styles.figureOpponent
@@ -1722,7 +1717,8 @@ function BattleArenaInner({
               } ${
                 anim?.heal && anim.actor === side ? styles.healGlow : ""
               } ${
-                anim?.kind === "evolution" && anim.actor === side
+                (anim?.kind === "evolution" && anim.actor === side) ||
+                anim?.evolvedSide === side
                   ? styles.evoGlow
                   : ""
               } ${nexian.stats.hp <= 0 ? styles.figureFallen : ""} ${
@@ -1794,15 +1790,37 @@ function BattleArenaInner({
                   ))}
                 </div>
               )}
-              {anim?.kind === "evolution" &&
-                anim.actor === side &&
-                (
-                  <div
-                    key={`evo-${anim.id}`}
-                    className={styles.evoRing}
-                    aria-hidden="true"
-                  />
-                )}
+              {((anim?.kind === "evolution" && anim.actor === side) ||
+                anim?.evolvedSide === side) && (
+                <div
+                  key={`evo-${anim.id}`}
+                  className={styles.evoRing}
+                  aria-hidden="true"
+                />
+              )}
+              {battleState.synergyGlow[side] > 0 && (
+                <div
+                  className={`${styles.synergyAura} ${
+                    battleState.synergyGlow[side] === 2
+                      ? styles.synergyAuraStrong
+                      : styles.synergyAuraLight
+                  }`}
+                  aria-hidden="true"
+                >
+                  {battleState.synergyGlow[side] === 2 &&
+                    Array.from({ length: 10 }).map((_, i) => (
+                      <span
+                        key={i}
+                        style={
+                          {
+                            left: `${12 + (i % 5) * 19}%`,
+                            animationDelay: `${(i % 5) * 0.35}s`,
+                          } as CSSProperties
+                        }
+                      />
+                    ))}
+                </div>
+              )}
               {anim?.defended && animTargetSide === side && (
                 <div className={styles.defendRing} aria-hidden="true" />
               )}
@@ -1909,7 +1927,7 @@ function BattleArenaInner({
         <FieldSlots side="player1" />
         <FieldSlots side="player2" />
 
-        {/* Center prompts: human target / evolution / hints */}
+        {/* Center prompt: human target (evolution is automatic) */}
         <div className={styles.centerPrompts}>
           {isPlayerTurn && opportunity.available && (
             <button
@@ -1923,30 +1941,6 @@ function BattleArenaInner({
               {targetHuman ? " — escolha a técnica" : ""}
             </button>
           )}
-          {canP1Evolve && (
-            <motion.button
-              className={styles.nexEvoButton}
-              onClick={handleEvolution}
-              animate={{
-                boxShadow: [
-                  "0 0 10px #a855f7, 0 0 20px #7c3aed",
-                  "0 0 22px #ffd700, 0 0 40px #a855f7",
-                  "0 0 10px #a855f7, 0 0 20px #7c3aed",
-                ],
-              }}
-              transition={{ duration: 1.4, repeat: Infinity }}
-            >
-              <SparkIcon size={16} /> NEX EVOLUTION! (3 de mana)
-            </motion.button>
-          )}
-          {isPlayerTurn &&
-            !battleState.evolvedThisBattle.player1 &&
-            battleState.battleSynergy["player1"] >= 100 &&
-            p1.mana < 3 && (
-              <div className={styles.centerHint}>
-                Sinergia 100! A evolução custa 3 de mana — você tem {p1.mana}.
-              </div>
-            )}
         </div>
 
         {/* Elemental projectile travelling to the target. */}
@@ -1979,7 +1973,7 @@ function BattleArenaInner({
               anim.cardFamily === "oneHandWeapon" ||
               anim.cardFamily === "twoHandWeapon"
                 ? styles.flyingWeapon
-                : anim.cardFamily === "shield" || anim.cardFamily === "barrier"
+                : anim.cardFamily === "shield"
                   ? styles.flyingDefense
                   : ""
             }`}
@@ -2160,6 +2154,11 @@ function BattleArenaInner({
             <div className={styles.reactionPopoverTitle}>
               <WarningIcon size={15} /> Usar reação?
             </div>
+            <ReactionCountdown
+              key={pendingForPlayer.id}
+              windowMs={pendingForPlayer.windowMs}
+              onExpire={() => resolveReaction({ type: "pass" })}
+            />
             <p className={styles.reactionPopoverText}>
               {p2.activeNexian.name} usa <strong>{pendingForPlayer.skill.name}</strong> em{" "}
               {pendingForPlayer.targetKind === "human" ? "seu humano" : p1.activeNexian.name}
@@ -2167,7 +2166,7 @@ function BattleArenaInner({
             </p>
             <div className={styles.reactionPopoverOptions}>
               {pendingForPlayer.reactiveCards.map((card) => {
-                const resistance = card.barrierPool ?? 0;
+                const resistance = card.resistancePool ?? 0;
                 return (
                   <div key={card.name} className={styles.reactionOption}>
                     <span className={styles.reactionOptionIcon}>

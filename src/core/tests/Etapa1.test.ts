@@ -90,8 +90,9 @@ describe("Etapa 1 — oponente que escala", () => {
   });
 
   test("deck do oponente melhora por faixa de nível", () => {
-    expect(opponentDeckForLevel(1)).toHaveLength(3);
-    expect(opponentDeckForLevel(5).length).toBeGreaterThan(3);
+    // Treino começa com 10 cartas, equivalente ao inicial do jogador.
+    expect(opponentDeckForLevel(1)).toHaveLength(10);
+    expect(opponentDeckForLevel(5)).toHaveLength(10);
     expect(opponentDeckForLevel(12).length).toBeGreaterThan(
       opponentDeckForLevel(5).length
     );

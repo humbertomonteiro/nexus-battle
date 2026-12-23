@@ -92,7 +92,7 @@ export class BattleAI {
               )
               .sort((a, b) => b.manaCost - a.manaCost)[0] ??
             pool
-              .filter((c) => c.family === "shield" || c.family === "barrier")
+              .filter((c) => c.family === "shield")
               .sort((a, b) => b.manaCost - a.manaCost)[0];
           guardHandled = true;
         }
@@ -185,14 +185,14 @@ export class BattleAI {
     const killsHuman = estimated >= human.stats.hp;
     if (state.humanDefenses[opponentId] > 0 && !killsHuman) return "nexian";
 
-    const partnerBarrier = state.equipment[opponentId].reduce(
-      (sum, e) => sum + (e.barrier ?? 0),
+    const partnerShield = state.equipment[opponentId].reduce(
+      (sum, e) => sum + (e.resistance ?? 0),
       0
     );
     const worthIt =
       human.stats.hp <= 40 ||
       state.battleSynergy[opponentId] >= 70 ||
-      partnerBarrier >= 30 ||
+      partnerShield >= 30 ||
       partner.getEffectiveStat("def") >= 30;
     return worthIt ? "human" : "nexian";
   }
@@ -200,7 +200,7 @@ export class BattleAI {
   /**
    * Reaction decision under the same rules as the player: defend the
    * human when the hit kills or leaves it critical (unless the
-   * partner is about to fall), reactive barrier on a strong hit.
+   * partner is about to fall), reactive resistance on a strong hit.
    */
   static decideReaction(
     battle: Battle,
@@ -228,10 +228,10 @@ export class BattleAI {
       pending.estimatedDamage >= targetHpMax * 0.18 &&
       pending.reactiveCards.length > 0
     ) {
-      // Barrier pool first, then the strongest shield defense.
+      // Strongest shield resistance first.
       reactiveCard = [...pending.reactiveCards].sort((a, b) => {
         const score = (c: NexianCard) =>
-          c.barrierPool ?? 0;
+          c.resistancePool ?? 0;
         return score(b) - score(a);
       })[0];
     }
@@ -275,18 +275,18 @@ export class BattleAI {
       .sort((a, b) => b.manaCost - a.manaCost)[0];
     if (buildCard && healthPercentage >= 45) return buildCard;
 
-    // Hurt: barrier/shield first (cards never heal; healing is elemental).
+    // Hurt: resistance/shield first (cards never heal; healing is elemental).
     if (healthPercentage < 60) {
-      const protection = affordable
-        .filter((card) => card.family === "barrier" || card.family === "shield")
-        .sort((a, b) => (b.barrierPool ?? 0) - (a.barrierPool ?? 0))[0];
-      if (protection) return protection;
+      const shield = affordable
+        .filter((card) => card.family === "shield")
+        .sort((a, b) => (b.resistancePool ?? 0) - (a.resistancePool ?? 0))[0];
+      if (shield) return shield;
     }
 
     // Assemble piece by piece: strongest affordable piece for an empty
     // slot; only substitute when the new piece is clearly pricier.
     const emptySlotCards = affordable
-      .filter((card) => card.slot !== "protection" && isEmptySlot(card))
+      .filter((card) => isEmptySlot(card))
       .sort((a, b) => b.manaCost - a.manaCost);
     if (emptySlotCards.length > 0) return emptySlotCards[0];
 
@@ -294,9 +294,8 @@ export class BattleAI {
     const upgrade = affordable
       .filter(
         (card) =>
-          card.slot !== "protection" &&
           !equippedNames.has(card.name) &&
-          card.manaCost >= 4
+          (card.manaCost >= 4 || card.rarity === "legendary")
       )
       .sort((a, b) => b.manaCost - a.manaCost)[0];
     return upgrade;

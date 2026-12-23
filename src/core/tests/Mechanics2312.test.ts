@@ -70,25 +70,26 @@ function battleProps(name: string, vel: number, deck: NexianCard[] = []): Player
 }
 
 describe("mecânicas 23/12", () => {
-  test("duração mínima 4; só absurdas ficam em 3", () => {
-    const short = ALL_CARDS.filter((c) => c.durationTurns < 4).map((c) => c.name).sort();
-    expect(short).toEqual([
-      "Alma Corrompida",
-      "Casulo de Emergência",
-      "Espada Colossal",
-      "Lâmina de Forja",
-    ]);
-    expect(ALL_CARDS.every((c) => c.durationTurns >= 3)).toBe(true);
+  test("duração mínima 4, exceto faixa barata rara/lendária e absurdas (2-3)", () => {
+    const short = ALL_CARDS.filter((c) => c.durationTurns < 4);
+    for (const card of short) {
+      expect(card.durationTurns).toBeGreaterThanOrEqual(2);
+      const cheapBand =
+        (card.rarity === "rare" && card.manaCost === 2) ||
+        (card.rarity === "legendary" && card.manaCost <= 4);
+      expect(cheapBand || card.rarity === "corrupted").toBe(true);
+    }
+    expect(short.length).toBeGreaterThanOrEqual(6);
   });
 
-  test("escudo/barreira absorvem por resistência, sem buff positivo", () => {
-    for (const card of ALL_CARDS.filter((c) => c.family === "shield" || c.family === "barrier")) {
+  test("escudo absorve por resistência, sem buff positivo", () => {
+    for (const card of ALL_CARDS.filter((c) => c.family === "shield")) {
       expect(card.statsChanges.some((c) => c.value > 0)).toBe(false);
-      expect(card.barrierPool).toBeGreaterThan(0);
+      expect(card.resistancePool).toBeGreaterThan(0);
     }
-    expect(cardByName("Escudo de Ferro")!.barrierPool).toBe(24);
-    expect(cardByName("Escudo de Metal Pesado")!.barrierPool).toBe(48);
-    expect(cardByName("Égide do Castelo")!.barrierPool).toBe(72);
+    expect(cardByName("Escudo de Ferro")!.resistancePool).toBe(24);
+    expect(cardByName("Escudo de Metal Pesado")!.resistancePool).toBe(48);
+    expect(cardByName("Égide do Castelo")!.resistancePool).toBe(72);
 
     const nexian = freshNexian();
     const defBefore = nexian.getEffectiveStat("def");
@@ -96,8 +97,8 @@ describe("mecânicas 23/12", () => {
     const manager = new CardManager(playerWith(shield, nexian), nexian, new EffectManager());
     manager.useCard(shield, nexian);
     expect(nexian.getEffectiveStat("def")).toBe(defBefore);
-    expect(manager.getEquipped()[0].barrier).toBe(24);
-    expect(manager.getEquipped()[0].barrierMax).toBe(24);
+    expect(manager.getEquipped()[0].resistance).toBe(24);
+    expect(manager.getEquipped()[0].resistanceMax).toBe(24);
   });
 
   test("atk físico e elemental escalam habilidades e mãos separadas", () => {
@@ -124,7 +125,7 @@ describe("mecânicas 23/12", () => {
     const shield = cardByName("Escudo de Metal Pesado")!;
     const weakManager = new CardManager(playerWith(shield, weakNexian), weakNexian, weakEffects);
     weakManager.useCard(shield, weakNexian);
-    const weak = weakEffects.absorbBarrier(weakNexian, 10);
+    const weak = weakEffects.absorbDefense(weakNexian, 10);
     expect(weak.absorbed).toBe(10);
     expect(weak.wear).toBe(0);
     expect(weakManager.getEquipped()[0].remainingTurns).toBe(4);
@@ -133,7 +134,7 @@ describe("mecânicas 23/12", () => {
     const strongEffects = new EffectManager();
     const strongManager = new CardManager(playerWith(shield, strongNexian), strongNexian, strongEffects);
     strongManager.useCard(shield, strongNexian);
-    const strong = strongEffects.absorbBarrier(strongNexian, 40, { criticalMultiplier: 1.5 });
+    const strong = strongEffects.absorbDefense(strongNexian, 40, { criticalMultiplier: 1.5 });
     expect(strong.absorbed).toBe(40);
     expect(strong.wear).toBe(1);
     expect(strongManager.getEquipped()[0].remainingTurns).toBe(3);
@@ -165,11 +166,11 @@ describe("mecânicas 23/12", () => {
 
   test("carta gera sinergia por raridade e mana; corrompida pelo HP", () => {
     expect(cardSynergyGain(cardByName("Peitoral Leve")!)).toBe(11); // comum 1
-    expect(cardSynergyGain(cardByName("Sincronia Vital")!)).toBe(13); // comum 2
-    expect(cardSynergyGain(cardByName("Espada Sombria")!)).toBe(17); // rara 3
+    expect(cardSynergyGain(cardByName("Passos Sincronizados")!)).toBe(13); // comum 2
+    expect(cardSynergyGain(cardByName("Espada Sombria")!)).toBe(15); // rara barata 2
     expect(cardSynergyGain(cardByName("Maça de Impacto")!)).toBe(19); // rara 4
-    expect(cardSynergyGain(cardByName("Égide do Castelo")!)).toBe(23); // lendária 5
-    expect(cardSynergyGain(cardByName("Espada Colossal")!)).toBe(27); // lendária 7
+    expect(cardSynergyGain(cardByName("Égide do Castelo")!)).toBe(19); // lendária barata 3
+    expect(cardSynergyGain(cardByName("Espada Colossal")!)).toBe(21); // lendária barata 4
     expect(cardSynergyGain(cardByName("Alma Corrompida")!)).toBe(13); // 25% HP
     expect(cardSynergyGain(cardByName("Vínculo Maligno")!)).toBe(15); // 35% HP
     // Nenhuma carta consome ou escala com sinergia.
@@ -177,7 +178,7 @@ describe("mecânicas 23/12", () => {
       expect(card.description.toLowerCase()).not.toContain("proporcional à sinergia");
       expect(cardSynergyGain(card)).toBeGreaterThan(0);
     }
-    expect(cardByName("Sincronia Vital")!.barrierPool).toBe(30);
+    expect(cardByName("Escudo de Basalto")!.resistancePool).toBe(44);
   });
 
   test("materializar soma a sinergia da carta na dupla", () => {
