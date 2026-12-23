@@ -1,92 +1,126 @@
-/* Card — Humberto's reference: art top, family symbol center over the
-   rarity medallion, name, effects, cost bottom-left, rounds bottom-right.
-   Family sets the background color; rarity colors the symbol medallion. */
+/* Card composed from assets (Humberto, 23/12): family texture PNG body,
+   equipment illustration, gothic frame PNG (real alpha) over the edges,
+   rarity medallion + family symbol, nameplate SVG, effects, cost
+   bottom-left, rounds bottom-right — his Espada Sombria reference. */
 .container {
-  width: 138px; height: 198px; border-radius: 11px; position: relative;
+  width: 142px; height: 204px; border-radius: 12px; position: relative;
   overflow: hidden; font-family: var(--font-title); color: #f0e6d6;
-  border: 2px solid rgba(217,185,104,.55);
-  box-shadow: 0 8px 22px rgba(0,0,0,.82), inset 0 1px 0 rgba(255,230,170,.22);
+  background: #12060a;
+  box-shadow: 0 10px 26px rgba(0,0,0,.88), inset 0 0 34px rgba(0,0,0,.75);
   display: flex; flex-direction: column; cursor: pointer; user-select: none;
   transition: transform .18s ease, box-shadow .18s ease;
-}
-.container::before {
-  content: ""; position: absolute; inset: 3px; border-radius: 8px;
-  border: 1px solid rgba(217,185,104,.3); pointer-events: none; z-index: 3;
+  isolation: isolate;
 }
 @media (hover:hover) and (pointer:fine) {
-  .container:hover { transform: translateY(-46px) scale(1.32); box-shadow: 0 22px 52px rgba(0,0,0,.95); z-index: 1000; }
-  .container:hover .name { white-space: normal; overflow: visible; }
+  .container:hover { transform: translateY(-46px) scale(1.34); box-shadow: 0 24px 56px rgba(0,0,0,.96); z-index: 1000; }
+  .container:hover .name { white-space: normal; }
   .container:hover .description { -webkit-line-clamp: unset; display: block; overflow: visible; }
-  .collection.container:hover { transform: scale(1.5); transform-origin: center; }
+  .collection.container:hover { transform: scale(1.52); transform-origin: center; }
 }
-/* Family backgrounds */
+
+/* Family texture PNG, tinted per family, under everything */
+.texture { position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; z-index: 0; pointer-events: none; }
+.container::after { content: ""; position: absolute; inset: 0; z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(120% 90% at 50% 0%, transparent 40%, rgba(0,0,0,.55) 100%); }
+/* Family tint wash over the texture (keeps identity if texture fails) */
 .family_oneHandWeapon { background: linear-gradient(170deg,#4a0f14,#16040a 72%); }
 .family_twoHandWeapon { background: linear-gradient(170deg,#5c0d10,#10030a 72%); }
 .family_shield { background: linear-gradient(170deg,#1d2c42,#05080f 72%); }
 .family_armor { background: linear-gradient(170deg,#3d2c17,#120b04 72%); }
 .family_movement { background: linear-gradient(170deg,#0f3330,#03100f 72%); }
 .family_barrier { background: linear-gradient(170deg,#2e1a4d,#0a0418 72%); }
-.family_corrupted { background: linear-gradient(170deg,#38104d,#0d0218 72%); border-color: rgba(168,85,247,.65); }
+.family_corrupted { background: linear-gradient(170deg,#38104d,#0d0218 72%); }
 
+/* Equipment illustration window, inset inside the frame */
 .art { height: 72px; position: relative; overflow: hidden; flex-shrink: 0;
-  border-bottom: 1px solid rgba(217,185,104,.35); background: #0c0a08; }
-.art img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.art::after { content: ""; position: absolute; inset: 0;
-  background: linear-gradient(180deg, transparent 55%, rgba(0,0,0,.55)); }
+  margin: 9px 11px 0; border-radius: 4px; z-index: 2;
+  border: 1px solid rgba(217,185,104,.5);
+  box-shadow: inset 0 0 18px rgba(0,0,0,.8), 0 1px 0 rgba(255,230,170,.18);
+  background: #0c0a08; }
+.art img { width: 100%; height: 100%; object-fit: cover; display: block;
+  position: relative; z-index: 1; }
+.art::after { content: ""; position: absolute; inset: 0; z-index: 2;
+  background: linear-gradient(180deg, transparent 52%, rgba(0,0,0,.62)); }
 .artFallback { position: absolute; inset: 0; display: grid; place-items: center;
   color: #c8a95c; z-index: 0; }
-.art img { position: relative; z-index: 1; }
 
+/* Rarity medallion: spiked ring + rarity-colored disc + family symbol */
 .medallion {
-  width: 34px; height: 34px; border-radius: 50%; margin: -17px auto 0;
-  position: relative; z-index: 4; display: grid; place-items: center;
-  border: 2px solid rgba(240,220,170,.8);
-  box-shadow: 0 3px 10px rgba(0,0,0,.85), inset 0 1px 0 rgba(255,255,255,.35);
+  width: 38px; height: 38px; flex-shrink: 0; border-radius: 50%; margin: -19px auto 0;
+  position: relative; z-index: 6; display: grid; place-items: center;
+  border: 2px solid rgba(240,220,170,.9);
+  outline: 1px solid rgba(0,0,0,.85); outline-offset: 2px;
+  box-shadow: 0 4px 12px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.4),
+    inset 0 -6px 10px rgba(0,0,0,.45);
 }
-/* Rarity = medallion background (gold = legendary) */
-.rarity_common { background: radial-gradient(circle at 35% 30%, #8a7f6d, #453d31 70%); color: #f3e9d2; }
-.rarity_rare { background: radial-gradient(circle at 35% 30%, #b84a5e, #5e1220 70%); color: #ffe9ec; }
-.rarity_legendary { background: radial-gradient(circle at 35% 30%, #ffe9a3, #c9920e 70%); color: #2a1a00; }
-.rarity_corrupted { background: radial-gradient(circle at 35% 30%, #7e22ce, #2e1065 72%); color: #f3e8ff; }
+.rarity_common { background: radial-gradient(circle at 35% 28%, #a99a80, #574c3a 68%, #2c251b); color: #f3e9d2; }
+.rarity_rare { background: radial-gradient(circle at 35% 28%, #e0657e, #8e1830 62%, #42060f); color: #ffe9ec; }
+.rarity_legendary { background: radial-gradient(circle at 35% 28%, #fff3b8, #e0aa1e 58%, #7a5203); color: #2a1a00;
+  box-shadow: 0 0 14px rgba(232,200,120,.55), 0 4px 12px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.5); }
+.rarity_corrupted { background: radial-gradient(circle at 35% 28%, #b06ee8, #5b21b6 62%, #1e0845); color: #f3e8ff;
+  box-shadow: 0 0 14px rgba(168,85,247,.5), 0 4px 12px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.35); }
 
-.name { font-size: .74rem; font-weight: 700; color: #f3dfae; text-align: center;
-  padding: .18rem .4rem 0; line-height: 1.15; white-space: nowrap;
-  overflow: hidden; text-overflow: ellipsis; }
-.familyLine { font-size: .5rem; letter-spacing: .35px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-transform: uppercase;
-  color: rgba(240,220,175,.72); text-align: center; padding: .08rem .3rem 0; }
-.description { font-family: var(--font-body); font-size: .68rem; line-height: 1.3;
-  color: #e6d7b8; text-align: center; padding: .22rem .5rem .1rem; flex: 1;
-  overflow: hidden; display: -webkit-box; -webkit-line-clamp: 4;
-  -webkit-box-orient: vertical; }
+/* Nameplate SVG behind the name */
+.nameplate { position: relative; z-index: 4; margin: 3px 7px 0; height: 27px; flex-shrink: 0;
+  display: grid; place-items: center; }
+.nameplate img { position: absolute; inset: 0; width: 100%; height: 100%;
+  pointer-events: none; filter: drop-shadow(0 3px 6px rgba(0,0,0,.8)); }
+.name { position: relative; z-index: 1; font-size: .66rem; font-weight: 700;
+  color: #f6e3b4; text-align: center; line-height: 1.1; padding: 0 .55rem;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
+  text-shadow: 0 1px 3px rgba(0,0,0,.95); }
+.familyLine { position: relative; z-index: 4; font-size: .5rem; letter-spacing: .4px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  text-transform: uppercase; color: rgba(240,220,175,.78);
+  text-align: center; padding: .16rem .8rem 0; text-shadow: 0 1px 2px #000; }
+.description { position: relative; z-index: 4; min-height: 2.6em; font-family: var(--font-body);
+  font-size: .67rem; line-height: 1.32; color: #ecdcba; text-align: center;
+  padding: .24rem .95rem .1rem; flex: 1; overflow: hidden; display: -webkit-box;
+  -webkit-line-clamp: 4; -webkit-box-orient: vertical;
+  text-shadow: 0 1px 3px rgba(0,0,0,.95); }
 
-.corners { display: flex; align-items: flex-end; justify-content: space-between;
-  padding: .25rem .45rem .45rem; flex-shrink: 0; }
+/* Cost / rounds orbs in the bottom corners, inside the frame sockets */
+.corners { position: relative; z-index: 6; display: flex; align-items: flex-end;
+  justify-content: space-between; padding: .2rem .7rem .62rem; flex-shrink: 0; }
 .cost, .rounds {
-  min-width: 30px; height: 30px; border-radius: 50%; display: inline-flex;
+  min-width: 32px; height: 32px; border-radius: 50%; display: inline-flex;
   align-items: center; justify-content: center; gap: .15rem; padding: 0 .3rem;
-  font-size: .8rem; font-weight: 900; line-height: 1;
-  border: 2px solid rgba(240,220,170,.75);
-  box-shadow: 0 3px 10px rgba(0,0,0,.8), inset 0 1px 0 rgba(255,255,255,.35);
+  font-size: .84rem; font-weight: 900; line-height: 1;
+  border: 2px solid rgba(240,220,170,.9);
+  outline: 1px solid rgba(0,0,0,.85); outline-offset: 1px;
+  box-shadow: 0 4px 12px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.45),
+    inset 0 -6px 10px rgba(0,0,0,.5);
+  text-shadow: 0 1px 2px rgba(0,0,0,.8);
 }
-.manaCost { background: radial-gradient(circle at 32% 28%, #93c5fd, #2563eb 55%, #172554); color: #fff; }
-.hpCost { background: radial-gradient(circle at 32% 28%, #fca5a5, #b91c1c 55%, #450a0a); color: #fff; font-size: .66rem; }
-.rounds { background: radial-gradient(circle at 35% 30%, #3a2f1d, #171006 72%); color: #f2c14e; }
+.manaCost { background: radial-gradient(circle at 32% 26%, #bfe0ff, #2f7df6 52%, #122a63); color: #fff; }
+.hpCost { background: radial-gradient(circle at 32% 26%, #fecaca, #dc2626 52%, #450a0a); color: #fff; font-size: .68rem; }
+.rounds { background: radial-gradient(circle at 35% 28%, #5a4826, #241a0a 72%); color: #f2c14e; }
 
-.inDeck { border-color: #e8c878 !important; box-shadow: 0 0 14px rgba(217,185,104,.5), 0 8px 22px rgba(0,0,0,.8); }
-.inDeckOverlay { position: absolute; inset: 0; border-radius: 9px; pointer-events: none;
+/* Gothic frame PNG over the edges (real alpha, empty center) */
+.frame { position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: fill; z-index: 5; pointer-events: none;
+  filter: drop-shadow(0 2px 5px rgba(0,0,0,.85)); }
+
+.inDeck { box-shadow: 0 0 16px rgba(217,185,104,.55), 0 10px 26px rgba(0,0,0,.88); }
+.inDeckOverlay { position: absolute; inset: 0; border-radius: 12px; pointer-events: none;
   display: flex; align-items: flex-start; justify-content: flex-start;
-  padding: 6px; background: rgba(217,185,104,.07); z-index: 5; }
-.inDeckBadge { background: rgba(217,185,104,.95); color: #1a0f00; font-size: .54rem;
-  font-weight: 900; padding: 2px 6px; border-radius: 4px; letter-spacing: .6px; }
-.disabled { opacity: .48; filter: grayscale(.55); }
+  padding: 8px; background: rgba(217,185,104,.06); z-index: 7; }
+.inDeckBadge { background: rgba(217,185,104,.96); color: #1a0f00; font-size: .54rem;
+  font-weight: 900; padding: 2px 6px; border-radius: 4px; letter-spacing: .6px;
+  box-shadow: 0 2px 6px rgba(0,0,0,.8); }
+.disabled { opacity: .5; filter: grayscale(.55); }
 
-@media (min-width:761px) { .container { width: 128px; height: 184px; } .art { height: 64px; } }
+@media (min-width:761px) { .container { width: 132px; height: 192px; } .art { height: 62px; } }
 @media (max-width:760px) {
-  .container { width: 106px; height: 154px; border-radius: 10px; }
-  .art { height: 48px; }
-  .medallion { width: 28px; height: 28px; margin-top: -14px; }
-  .name { font-size: .66rem; }
-  .description { font-size: .62rem; -webkit-line-clamp: 3; }
-  .cost, .rounds { min-width: 25px; height: 25px; font-size: .72rem; }
-  .hpCost { font-size: .58rem; }
+  .container { width: 112px; height: 170px; border-radius: 10px; }
+  .art { height: 56px; margin: 7px 9px 0; }
+  .medallion { width: 32px; height: 32px; margin-top: -16px; }
+  .nameplate { height: 23px; margin: 2px 5px 0; }
+  .name { font-size: .63rem; padding: 0 .7rem; }
+  .description { font-size: .58rem; line-height: 1.25; -webkit-line-clamp: 3; padding: .2rem .8rem .05rem; }
+  .corners { padding: .15rem .55rem .5rem; }
+  .cost, .rounds { min-width: 27px; height: 27px; font-size: .74rem; }
+  .hpCost { font-size: .6rem; }
 }

@@ -46,7 +46,10 @@ describe("conjunto reorganizado (decisões de 22/12)", () => {
         expect(card.hpCostPercent).toBeGreaterThanOrEqual(25);
       }
       expect(card.durationTurns).toBeGreaterThanOrEqual(2);
-      expect(card.art).toBe(card.family);
+      // Arte da família ou ilustração de equipamento específica (assets 23/12)
+      expect(
+        card.art === card.family || card.art.startsWith("equipment/")
+      ).toBe(true);
     }
   });
 
