@@ -44,7 +44,6 @@ export default function Card({ card, disabled, variant, inDeck, onClick }: CardP
       onClick={onClick}
       role={onClick ? "button" : undefined}
       aria-label={`${card.name} — ${FAMILY_LABELS[card.family]}, ${RARITY_LABELS[card.rarity]}, ${SLOT_LABELS[card.slot]}`}
-      title={`${FAMILY_LABELS[card.family]} · ${RARITY_LABELS[card.rarity]} · ${SLOT_LABELS[card.slot]}${card.twoHanded ? " · duas mãos" : ""}${card.reactive ? " · reação" : ""}`}
     >
       {/* muted family tint inside the card, behind the frame texture */}
       <div className={`${styles.innerTint} ${styles[`family_${card.family}`]}`} />

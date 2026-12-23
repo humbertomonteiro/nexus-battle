@@ -177,6 +177,15 @@ function BattleArenaInner({
     reason: string | null;
   } | null>(null);
   const [leaveConfirmOpen, setLeaveConfirmOpen] = useState(false);
+  /** Hover preview: enlarged card rendered FIXED and clamped inside
+   *  the viewport — scaling inside the hand strip got eaten by its
+   *  overflow (Humberto, 23/12: "Card está sendo comido"). */
+  const [hoverCard, setHoverCard] = useState<{
+    card: NexianCard;
+    disabled: boolean;
+    left: number;
+    width: number;
+  } | null>(null);
   const [rotateHintDismissed, setRotateHintDismissed] = useState(
     () =>
       typeof window !== "undefined" &&
@@ -1876,7 +1885,23 @@ function BattleArenaInner({
                   className={styles.handCardWrap}
                 >
                   <button
+                    onMouseEnter={(e) => {
+                      if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+                      const rect = e.currentTarget.getBoundingClientRect();
+                      const width = Math.min(
+                        232,
+                        window.innerWidth - 16,
+                        (window.innerHeight - 16) * (1011 / 1600)
+                      );
+                      const left = Math.min(
+                        Math.max(rect.left + rect.width / 2 - width / 2, 8),
+                        window.innerWidth - width - 8
+                      );
+                      setHoverCard({ card, disabled: cardDisabled, left, width });
+                    }}
+                    onMouseLeave={() => setHoverCard(null)}
                     onClick={() => {
+                      setHoverCard(null);
                       // Touch: first tap enlarges to read, Jogar
                       // confirms. Mouse hover already previews, so
                       // click plays directly.
@@ -1886,15 +1911,14 @@ function BattleArenaInner({
                           disabled: cardDisabled,
                           reason,
                         });
-                      } else {
+                      } else if (!cardDisabled) {
                         handleCardClick(card);
                       }
                     }}
                     className={`${styles.cardAction} ${
                       noMana || noHp ? styles.cardNoMana : ""
                     } ${playable ? styles.cardPlayable : ""}`}
-                    disabled={cardDisabled}
-                    title={reason ?? card.description}
+                    aria-disabled={cardDisabled}
                     aria-label={`${card.name}, ${card.family === "corrupted" ? `custo ${card.hpCostPercent}% de HP` : `custo ${card.manaCost} de mana`}${reason ? `. ${reason}` : ""}`}
                   >
                     <Card card={card} disabled={cardDisabled} variant="hand" />
@@ -2005,6 +2029,19 @@ function BattleArenaInner({
           </motion.div>
         )}
       </AnimatePresence>
+
+      {/* ── Hover preview: whole card, fixed + clamped, never eaten ── */}
+      {hoverCard && (
+        <div
+          className={styles.hoverCardPreview}
+          style={{ left: hoverCard.left, width: hoverCard.width, height: hoverCard.width * (1600 / 1011) }}
+          aria-hidden="true"
+        >
+          <div style={{ transform: `scale(${hoverCard.width / 140})`, transformOrigin: "top left" }}>
+            <Card card={hoverCard.card} disabled={hoverCard.disabled} variant="plain" />
+          </div>
+        </div>
+      )}
 
       {/* ── Card preview (touch): enlarged, Jogar confirms ── */}
       <AnimatePresence>

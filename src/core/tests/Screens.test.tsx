@@ -88,6 +88,7 @@ describe("telas principais", () => {
     expect(text).not.toContain("BATALHA PVP");
     expect(text).not.toContain("65%");
     expect(text).toContain("TREINO");
+    expect(text).not.toContain("MONTAR DECK");
     expect(text).toContain("SEU PROGRESSO");
     expect(text).toContain("Vitórias");
     expect(text).toContain("7");
@@ -115,19 +116,44 @@ describe("telas principais", () => {
       search.dispatchEvent(new Event("input", { bubbles: true }));
     });
     expect(container.textContent).toContain(target.name);
-    // Only the searched card remains in the grid (one "+ Pôr" button).
+    // Quick filters live behind one funnel icon, not chip rows.
+    expect(container.textContent).not.toContain("Todos os tipos");
+    const filterBtn = container.querySelector<HTMLButtonElement>(
+      'button[aria-label^="Filtros"]'
+    )!;
+    expect(filterBtn).toBeTruthy();
+    await act(async () => {
+      filterBtn.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    });
+    expect(container.textContent).toContain("Raridade");
+    const closeFilters = container.querySelector<HTMLButtonElement>(
+      'button[aria-label="Fechar filtros"]'
+    )!;
+    await act(async () => {
+      closeFilters.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    });
+
+    // Only the searched card remains in the grid (one icon-only "+").
     const addButtons = [...container.querySelectorAll("button")].filter((b) =>
-      b.textContent?.includes("+ Pôr")
+      b.getAttribute("aria-label")?.startsWith("Pôr ")
     );
     expect(addButtons).toHaveLength(1);
+    expect(addButtons[0].textContent?.trim()).toBe("");
 
-    // Add it with the explicit button.
-    await clickByText("+ Pôr");
+    // Add it with the icon button.
+    await act(async () => {
+      addButtons[0].dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    });
     expect(container.textContent).toContain("SEU DECK (6/14)");
     expect(container.textContent).toContain("1/1 no deck");
 
-    // Remove it again.
-    await clickByText("− Tirar");
+    // Remove it again with the icon-only "−" in the grid.
+    const removeBtn = [...container.querySelectorAll("button")].find((b) =>
+      b.getAttribute("aria-label")?.startsWith("Tirar ")
+    )!;
+    await act(async () => {
+      removeBtn.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    });
     expect(container.textContent).toContain("SEU DECK (5/14)");
   });
 

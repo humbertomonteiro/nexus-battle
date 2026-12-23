@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import type { NexianCard } from "../../../../core/types/CardsTypes";
 import { MAX_DECK_CARDS } from "../../../../core/entities/Player";
 import styles from "./CardsPanel.module.css";
-import { FamilyIcon, SwordsIcon } from "../../../../ui/icons";
+import { FamilyIcon, MinusIcon, SwordsIcon } from "../../../../ui/icons";
 import { FAMILY_LABELS } from "../../../../ui/labels";
 import { FAMILY_ORDER } from "../../../../data/NexianCards";
 
@@ -82,7 +82,7 @@ export default function DeckBuilder({
       </div>
       <p className={missing === 0 ? styles.deckFullMsg : styles.deckMissingMsg}>
         {deck.length === 0
-          ? "Deck vazio: ponha cartas da coleção com o botão + Pôr."
+          ? "Deck vazio: ponha cartas da coleção com o botão +."
           : missing === 0
             ? "Deck completo! Pronto para batalhar."
             : `Faltam ${missing} carta(s) para completar o deck.`}
@@ -117,8 +117,9 @@ export default function DeckBuilder({
               className={styles.deckItemRemove}
               onClick={() => onRemove(card)}
               aria-label={`Remover uma cópia de ${card.name} do deck`}
+              title="Tirar do deck"
             >
-              − Tirar
+              <MinusIcon size={18} />
             </button>
           </div>
         ))}

@@ -2183,7 +2183,7 @@
 
 /* Hand: smaller cards, top room so hover growth shows the whole card. */
 .handSheet { max-height: 88dvh; }
-.handCards { padding: 6.9rem 1.1rem .9rem; }
+.handCards { padding: .55rem 1.1rem .55rem; }
 .handCardWrap { position: relative; }
 .handCardWrap:hover { z-index: 5; }
 
@@ -3220,4 +3220,14 @@
     animation-duration: .7s !important;
     animation-iteration-count: 1 !important;
   }
+}
+
+/* Hover preview: enlarged card FIXED above everything, clamped
+   inside the viewport by JS — whole card, never eaten. */
+.hoverCardPreview {
+  position: fixed;
+  bottom: 10px;
+  z-index: 3000;
+  pointer-events: none;
+  filter: drop-shadow(0 24px 48px rgba(0,0,0,.92));
 }

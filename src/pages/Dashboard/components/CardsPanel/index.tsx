@@ -8,6 +8,7 @@ import Card from "../../../../components/Card";
 import CardCollection from "./CardCollection";
 import DeckBuilder from "./DeckBuilder";
 import styles from "./CardsPanel.module.css";
+import { MinusIcon, PlusIcon } from "../../../../ui/icons";
 
 interface Props {
   player: Player;
@@ -152,8 +153,10 @@ export default function CardsPanel({ player, createPlayer }: Props) {
                   className={styles.removeBtn}
                   onClick={() => removeOne(preview)}
                   disabled={previewInDeck === 0}
+                  aria-label={`Tirar ${preview.name} do deck`}
+                  title="Tirar do deck"
                 >
-                  − Tirar do deck
+                  <MinusIcon size={22} />
                 </button>
                 <button
                   className={styles.addBtn}
@@ -161,8 +164,10 @@ export default function CardsPanel({ player, createPlayer }: Props) {
                   disabled={
                     previewInDeck >= previewOwned || deck.length >= MAX_DECK_CARDS
                   }
+                  aria-label={`Pôr ${preview.name} no deck`}
+                  title="Pôr no deck"
                 >
-                  + Pôr no deck
+                  <PlusIcon size={22} />
                 </button>
               </div>
               {notice && (

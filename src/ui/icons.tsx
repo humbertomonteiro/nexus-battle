@@ -383,3 +383,28 @@ export function SoundMutedIcon({ size, className }: IconProps) {
     </Base>
   );
 }
+
+/** Filter funnel, monochrome (quick filters live in a popup). */
+export function FilterIcon({ size, className }: IconProps) {
+  return (
+    <Base size={size} className={className}>
+      <path d="M4 5h16l-6.2 7.2V19l-3.6 1.8v-8.6L4 5Z" />
+    </Base>
+  );
+}
+
+export function PlusIcon({ size, className }: IconProps) {
+  return (
+    <Base size={size} className={className}>
+      <path d="M12 5v14M5 12h14" />
+    </Base>
+  );
+}
+
+export function MinusIcon({ size, className }: IconProps) {
+  return (
+    <Base size={size} className={className}>
+      <path d="M5 12h14" />
+    </Base>
+  );
+}

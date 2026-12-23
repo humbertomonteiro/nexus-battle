@@ -7,7 +7,7 @@ import type {
 } from "../../../../core/types/CardsTypes";
 import { FAMILY_ORDER } from "../../../../data/NexianCards";
 import { FAMILY_LABELS, RARITY_LABELS } from "../../../../ui/labels";
-import { FamilyIcon, ScrollIcon } from "../../../../ui/icons";
+import { FamilyIcon, FilterIcon, MinusIcon, PlusIcon, ScrollIcon } from "../../../../ui/icons";
 import styles from "./CardsPanel.module.css";
 
 interface Props {
@@ -42,6 +42,9 @@ export default function CardCollection({
   const [rarityFilter, setRarityFilter] = useState<CardRarity | "all">("all");
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState<SortMode>("family");
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const activeFilters =
+    (familyFilter !== "all" ? 1 : 0) + (rarityFilter !== "all" ? 1 : 0);
 
   const unique = useMemo(() => {
     const byName = new Map<string, { card: NexianCard; copies: number }>();
@@ -92,7 +95,7 @@ export default function CardCollection({
         <ScrollIcon size={16} /> SUA COLEÇÃO ({cards.length} cartas)
       </h3>
       <p className={styles.hint}>
-        Toque numa carta para ver grande. Use + para pôr no deck e − para tirar.
+        Toque numa carta para ver grande. O + põe no deck, o − tira.
       </p>
 
       <div className={styles.toolbar}>
@@ -104,6 +107,21 @@ export default function CardCollection({
           placeholder="Buscar carta pelo nome…"
           aria-label="Buscar carta pelo nome"
         />
+        <button
+          className={styles.filterIconBtn}
+          onClick={() => setFiltersOpen(true)}
+          aria-label={
+            activeFilters > 0
+              ? `Filtros (${activeFilters} ativo${activeFilters > 1 ? "s" : ""})`
+              : "Filtros"
+          }
+          title="Filtros"
+        >
+          <FilterIcon size={20} />
+          {activeFilters > 0 && (
+            <span className={styles.filterBadge}>{activeFilters}</span>
+          )}
+        </button>
         <label className={styles.sortLabel}>
           Ordenar
           <select
@@ -120,41 +138,87 @@ export default function CardCollection({
         </label>
       </div>
 
-      <div className={styles.filters} role="group" aria-label="Filtrar por tipo">
-        <button
-          className={familyFilter === "all" ? styles.filterActive : styles.filterBtn}
-          onClick={() => setFamilyFilter("all")}
+      {filtersOpen && (
+        <div
+          className={styles.filterBackdrop}
+          onClick={() => setFiltersOpen(false)}
         >
-          Todos os tipos
-        </button>
-        {FAMILY_ORDER.map((family) => (
-          <button
-            key={family}
-            className={familyFilter === family ? styles.filterActive : styles.filterBtn}
-            onClick={() => setFamilyFilter(family)}
+          <div
+            className={styles.filterPopup}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Filtros da coleção"
+            onClick={(e) => e.stopPropagation()}
           >
-            <FamilyIcon family={family} size={15} /> {FAMILY_LABELS[family]}
-          </button>
-        ))}
-      </div>
-      <div className={styles.filters} role="group" aria-label="Filtrar por raridade">
-        <button
-          className={rarityFilter === "all" ? styles.filterActive : styles.filterBtn}
-          onClick={() => setRarityFilter("all")}
-        >
-          Todas as raridades
-        </button>
-        {RARITY_ORDER.map((rarity) => (
-          <button
-            key={rarity}
-            className={rarityFilter === rarity ? styles.filterActive : styles.filterBtn}
-            onClick={() => setRarityFilter(rarity)}
-          >
-            <span className={`${styles.rarityDot} ${styles[`dot_${rarity}`]}`} />
-            {RARITY_LABELS[rarity]}
-          </button>
-        ))}
-      </div>
+            <div className={styles.filterPopupHead}>
+              <span className={styles.filterPopupTitle}>
+                <FilterIcon size={16} /> Filtros
+              </span>
+              <button
+                className={styles.filterClose}
+                onClick={() => setFiltersOpen(false)}
+                aria-label="Fechar filtros"
+              >
+                ✕
+              </button>
+            </div>
+            <p className={styles.filterGroupLabel}>Tipo</p>
+            <div className={styles.filters} role="group" aria-label="Filtrar por tipo">
+              <button
+                className={familyFilter === "all" ? styles.filterActive : styles.filterBtn}
+                onClick={() => setFamilyFilter("all")}
+              >
+                Todos
+              </button>
+              {FAMILY_ORDER.map((family) => (
+                <button
+                  key={family}
+                  className={familyFilter === family ? styles.filterActive : styles.filterBtn}
+                  onClick={() => setFamilyFilter(family)}
+                >
+                  <FamilyIcon family={family} size={15} /> {FAMILY_LABELS[family]}
+                </button>
+              ))}
+            </div>
+            <p className={styles.filterGroupLabel}>Raridade</p>
+            <div className={styles.filters} role="group" aria-label="Filtrar por raridade">
+              <button
+                className={rarityFilter === "all" ? styles.filterActive : styles.filterBtn}
+                onClick={() => setRarityFilter("all")}
+              >
+                Todas
+              </button>
+              {RARITY_ORDER.map((rarity) => (
+                <button
+                  key={rarity}
+                  className={rarityFilter === rarity ? styles.filterActive : styles.filterBtn}
+                  onClick={() => setRarityFilter(rarity)}
+                >
+                  <span className={`${styles.rarityDot} ${styles[`dot_${rarity}`]}`} />
+                  {RARITY_LABELS[rarity]}
+                </button>
+              ))}
+            </div>
+            <div className={styles.filterPopupActions}>
+              <button
+                className={styles.filterClear}
+                onClick={() => {
+                  setFamilyFilter("all");
+                  setRarityFilter("all");
+                }}
+              >
+                Limpar
+              </button>
+              <button
+                className={styles.filterApply}
+                onClick={() => setFiltersOpen(false)}
+              >
+                Ver cartas
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       <div className={styles.scrollArea}>
         <div className={styles.grid}>
@@ -180,8 +244,9 @@ export default function CardCollection({
                     onClick={() => onRemove(card)}
                     disabled={inDeckCount === 0}
                     aria-label={`Tirar ${card.name} do deck`}
+                    title="Tirar do deck"
                   >
-                    − Tirar
+                    <MinusIcon size={20} />
                   </button>
                   <button
                     className={styles.addBtn}
@@ -196,7 +261,7 @@ export default function CardCollection({
                           : undefined
                     }
                   >
-                    + Pôr
+                    <PlusIcon size={20} />
                   </button>
                 </div>
               </div>

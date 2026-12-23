@@ -131,22 +131,6 @@ export default function Dashboard() {
                 </span>
               </span>
             </Link>
-
-            <button
-              className={styles.actionButton}
-              onClick={() => setActivePanel("cards")}
-            >
-              <span className={styles.actionIcon}><ScrollIcon size={22} /></span>
-              <span className={styles.actionContent}>
-                <span className={styles.actionTitle}>MONTAR DECK</span>
-                <span className={styles.actionDescription}>
-                  Veja suas cartas e monte o deck de batalha
-                </span>
-              </span>
-              <span className={styles.actionBadge}>
-                {player.deckBattle.length}/{MAX_DECK_CARDS}
-              </span>
-            </button>
           </div>
 
           <div className={styles.missionStatus}>
