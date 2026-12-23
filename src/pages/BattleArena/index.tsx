@@ -191,6 +191,10 @@ function BattleArenaInner({
   const [showReaction, setShowReaction] = useState(false);
   const [feedLogId, setFeedLogId] = useState<string | null>(null);
   const floaterIdRef = useRef(0);
+  // Reduced motion only softens aggressive effects (screen shake).
+  // Essential game motion (strike, projectile, flying card, heal)
+  // always plays — with Windows animation effects off, the battle
+  // must not look frozen (Humberto, 23/12: "não vi animação nenhuma").
   const reducedMotion = useMemo(
     () =>
       typeof window !== "undefined" &&
@@ -338,9 +342,8 @@ function BattleArenaInner({
   useEffect(() => {
     if (!lastAction) return;
     setAnim(lastAction);
-    const duration = reducedMotion
-      ? 200
-      : lastAction.kind === "evolution"
+    const duration =
+      lastAction.kind === "evolution"
         ? 1650
         : lastAction.kind === "pass"
           ? 320
@@ -357,7 +360,7 @@ function BattleArenaInner({
       setShowEnd(false);
       return;
     }
-    const t = setTimeout(() => setShowEnd(true), reducedMotion ? 150 : 1350);
+    const t = setTimeout(() => setShowEnd(true), 1350);
     return () => clearTimeout(t);
   }, [battleOver, reducedMotion]);
 
@@ -370,7 +373,7 @@ function BattleArenaInner({
       setShowReaction(false);
       return;
     }
-    const t = setTimeout(() => setShowReaction(true), reducedMotion ? 0 : 780);
+    const t = setTimeout(() => setShowReaction(true), 780);
     return () => clearTimeout(t);
   }, [pendingKey, reducedMotion]);
 
@@ -1418,7 +1421,7 @@ function BattleArenaInner({
                 }`}
               />
               <div className={styles.groundShadow} aria-hidden="true" />
-              {isHit && !reducedMotion && (
+              {isHit && (
                 <div
                   className={styles.impactFlash}
                   style={{ "--fx": animColor } as CSSProperties}
@@ -1430,7 +1433,7 @@ function BattleArenaInner({
                 (anim.kind === "skill" || anim.kind === "reaction") &&
                 !anim.heal &&
                 !anim.declared &&
-                !reducedMotion && (
+                (
                   <div
                     key={`burst-${anim.id}`}
                     className={styles.impactBurst}
@@ -1450,7 +1453,7 @@ function BattleArenaInner({
                     ))}
                   </div>
                 )}
-              {anim?.heal && anim.actor === side && !reducedMotion && (
+              {anim?.heal && anim.actor === side && (
                 <div
                   key={`heal-${anim.id}`}
                   className={styles.healSparkles}
@@ -1471,7 +1474,7 @@ function BattleArenaInner({
               )}
               {anim?.kind === "evolution" &&
                 anim.actor === side &&
-                !reducedMotion && (
+                (
                   <div
                     key={`evo-${anim.id}`}
                     className={styles.evoRing}
@@ -1510,18 +1513,13 @@ function BattleArenaInner({
                                 ? styles.floaterHuman
                                 : styles.floaterMaterialize
                         }`}
-                        initial={
-                          reducedMotion
-                            ? { opacity: 0 }
-                            : { opacity: 0, y: 14, scale: 0.85 }
-                        }
+                        initial={{ opacity: 0, y: 14, scale: 0.85 }}
                         animate={{ opacity: 1, y: -34, scale: 1 }}
                         exit={{ opacity: 0, y: -52 }}
                         transition={{
-                          duration: reducedMotion ? 0.15 : 0.9,
-                          delay: reducedMotion
-                            ? 0
-                            : f.kind === "damage" || f.kind === "humanDamage"
+                          duration: 0.9,
+                          delay:
+                            f.kind === "damage" || f.kind === "humanDamage"
                               ? 0.5
                               : 0.15,
                           ease: "easeOut",
@@ -1588,7 +1586,7 @@ function BattleArenaInner({
         </div>
 
         {/* Elemental projectile travelling to the target. */}
-        {anim && animElemental && !reducedMotion && (
+        {anim && animElemental && (
           <div
             key={`proj-${anim.id}`}
             className={`${styles.projectile} ${
@@ -1606,7 +1604,7 @@ function BattleArenaInner({
         )}
 
         {/* Card flying from the deck and condensing on the nexian. */}
-        {anim?.kind === "card" && !reducedMotion && (
+        {anim?.kind === "card" && (
           <div
             key={`card-${anim.id}`}
             className={`${styles.flyingCard} ${
@@ -1676,9 +1674,7 @@ function BattleArenaInner({
           className={`${styles.deckButton} ${
             handOpen ? styles.deckButtonOpen : ""
           } ${!isPlayerTurn && !pendingForPlayer ? styles.deckButtonDim : ""} ${
-            isPlayerTurn &&
-            !battleState.materializedThisRound.player1 &&
-            playableCount > 0
+            isPlayerTurn && playableCount > 0
               ? styles.deckButtonGlow
               : ""
           }`}
@@ -1699,9 +1695,6 @@ function BattleArenaInner({
             <strong>Baralho</strong>
             <small>
               {allCards.length} cartas · mana {p1.mana}/{battleState.manaCap}
-              {battleState.materializedThisRound.player1
-                ? " · já materializou"
-                : ""}
               {battleOver
                 ? ""
                 : pendingForPlayer
@@ -1762,18 +1755,12 @@ function BattleArenaInner({
                   {allCards.map((card, cardIndex) => {
                     const noMana = card.manaCost > p1.mana;
                     const noHp = p1.activeNexian.stats.hp <= hpCostOf(card);
-                    const cardDisabled =
-                      !isPlayerTurn ||
-                      noMana ||
-                      noHp ||
-                      battleState.materializedThisRound.player1;
+                    const cardDisabled = !isPlayerTurn || noMana || noHp;
                     const reason = noHp
                       ? `HP insuficiente p/ o pacto (${hpCostOf(card)})`
                       : noMana
                         ? `Falta mana (${card.manaCost})`
-                        : battleState.materializedThisRound.player1
-                          ? "Já materializou neste round"
-                          : !isPlayerTurn
+                        : !isPlayerTurn
                             ? "Aguarde seu turno"
                             : null;
                     return (
@@ -1818,9 +1805,8 @@ function BattleArenaInner({
                 </div>
               </div>
               <p className={styles.handHint}>
-                {battleState.materializedThisRound.player1
-                  ? "Equipamento materializado neste round — o próximo vem no round seguinte."
-                  : "Toque numa carta para ver maior e materializar. Role para o lado para ver todas."}
+                Materialize quantas cartas a mana permitir. Toque numa
+                carta para ver maior. Role para o lado para ver todas.
               </p>
             </motion.section>
           </>

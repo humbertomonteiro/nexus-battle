@@ -121,7 +121,7 @@ describe("mana crescente (curva do round)", () => {
       battle.getBattleState().equipment.player1.map((e) => e.cardName)
     ).toEqual(["Peitoral Leve"]);
 
-    // Uma materialização por round.
+    // Sem mana, a próxima carta bloqueia (não há limite por round).
     const garras = cardByName("Manoplas de Ferro")!;
     expect(battle.executeCardAction("player1", garras).success).toBe(false);
 
@@ -138,6 +138,34 @@ describe("mana crescente (curva do round)", () => {
         .equipment.player1.map((e) => e.slot)
         .sort()
     ).toEqual(["arms", "chest"]);
+  });
+
+  test("materializa várias cartas no mesmo turno enquanto houver mana (23/12)", () => {
+    const battle = new Battle(
+      makePlayerProps("A", 15, ["Peitoral Leve", "Elmo de Ferro", "Manoplas de Ferro"]),
+      makePlayerProps("B", 15)
+    );
+    // Avança até o round 3 (mana 3) sem gastar.
+    while (
+      battle.getBattleState().round < 3 ||
+      battle.getCurrentTurnPlayer() !== "player1"
+    ) {
+      battle.executePassAction(battle.getCurrentTurnPlayer());
+    }
+    expect(battle.getBattleState().round).toBe(3);
+    expect(battle.getBattleState().player1.mana).toBe(3);
+    const peitoral = cardByName("Peitoral Leve")!; // custo 1
+    const elmo = cardByName("Elmo de Ferro")!; // custo 1
+    const garras = cardByName("Manoplas de Ferro")!; // custo 2
+    expect(battle.executeCardAction("player1", peitoral).success).toBe(true);
+    // Segunda carta no MESMO turno: permitido.
+    expect(battle.executeCardAction("player1", elmo).success).toBe(true);
+    expect(battle.getBattleState().player1.mana).toBe(1);
+    // Sem mana suficiente (1 < 2): bloqueia.
+    expect(battle.executeCardAction("player1", garras).success).toBe(false);
+    expect(
+      battle.getBattleState().equipment.player1.map((e) => e.slot).sort()
+    ).toEqual(["chest", "head"]);
   });
 
   test("mana não passa do teto 10 em rounds altos", () => {
@@ -362,7 +390,7 @@ describe("barreira (slot protection)", () => {
 });
 
 describe("IA dentro das mesmas regras", () => {
-  test("IA equipa no máximo 1 carta por round e nunca acima da mana", () => {
+  test("IA materializa quantas cartas a mana permitir, nunca acima da mana", () => {
     const opponentProps = makePlayerProps("IA", 10, [], 999);
     opponentProps.deckBattle = opponentDeckForLevel(10);
     opponentProps.cardsAcquired = opponentProps.deckBattle;
@@ -376,11 +404,11 @@ describe("IA dentro das mesmas regras", () => {
       const manaBefore = battle.getBattleState().player2.mana;
       const decisions = BattleAI.chooseActions(battle, "player2");
       const cardDecisions = decisions.filter((d) => d.type === "card");
-      expect(cardDecisions.length).toBeLessThanOrEqual(1);
-      for (const decision of cardDecisions) {
-        const card = decision.data as { manaCost: number };
-        expect(card.manaCost).toBeLessThanOrEqual(manaBefore);
-      }
+      const plannedCost = cardDecisions.reduce(
+        (sum, d) => sum + (d.data as { manaCost: number }).manaCost,
+        0
+      );
+      expect(plannedCost).toBeLessThanOrEqual(manaBefore);
       for (const decision of decisions) {
         if (decision.type === "card") {
           battle.executeCardAction(

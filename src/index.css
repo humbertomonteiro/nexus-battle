@@ -81,6 +81,11 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   outline-offset: 2px;
 }
 img { -webkit-user-drag: none; user-select: none; }
+/* Reduced motion softens decorative UI motion only. It must NOT
+   kill battle animation: with Windows animation effects off this
+   query matches, and a frozen battle reads as a bug (23/12). The
+   arena restores its essential motion in BattleArena.module.css;
+   only screen shake / strong flash stay reduced there. */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

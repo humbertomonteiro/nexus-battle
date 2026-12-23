@@ -1664,9 +1664,14 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .lungeRight, .lungeLeft, .hitEffect, .impactFlash,
-  .turnMine .turnHourglass, .targetHumanButton, .deckButtonGlow,
+  /* Only aggressive/decorative effects reduce; essential battle
+     motion is restored below with real durations. */
+  .impactFlash, .turnMine .turnHourglass, .deckButtonGlow,
   .equipmentCounterLast, .hpLow, .feedAIThinking { animation: none !important; }
+  .lungeRight, .lungeLeft, .hitEffect, .targetHumanButton {
+    animation-duration: 0.9s !important;
+    animation-iteration-count: 1 !important;
+  }
 }
 
 /* ── Turn without the big plate (Humberto, 2026-12-22) ───────────
@@ -2598,12 +2603,23 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .nexianImg, .strikeRight, .strikeLeft, .castPulse,
-  .defendRight, .defendLeft, .defendRing, .projectile,
-  .impactBurst span, .castName, .healSparkles span,
-  .flyingCard, .slotFlash, .evoRing, .figureFallen, .fieldShake {
-    animation: none !important;
+  /* Essential game motion ALWAYS plays (strike, projectile, card,
+     heal, defend, evolution, fall) — only screen shake reduces.
+     Durations restated with !important to beat the global
+     reduced-motion kill in index.css. */
+  .fieldShake { animation: none !important; }
+  .nexianImg { animation-duration: 3.2s !important; animation-iteration-count: infinite !important; }
+  .strikeRight, .strikeLeft { animation-duration: 0.95s !important; animation-iteration-count: 1 !important; }
+  .castPulse, .defendRight, .defendLeft, .defendRing, .castName,
+  .slotFlash, .evoRing, .figureFallen {
+    animation-duration: 1s !important; animation-iteration-count: 1 !important;
   }
+  .projectileRight, .projectileLeft { animation-duration: 0.62s !important; animation-iteration-count: 1 !important; }
+  .impactBurst span, .healSparkles span {
+    animation-duration: 0.8s !important; animation-iteration-count: 1 !important;
+  }
+  .flyingCardPlayer, .flyingCardOpponent { animation-duration: 1.02s !important; animation-iteration-count: 1 !important; }
+  .plateBarTrack > div, .humanHpFill { transition-duration: 0.85s !important; }
 }
 
 

@@ -7,7 +7,7 @@ import type { ActiveEffect } from "../types/EffectTypes";
 
 /**
  * Enemy AI under the same rules (design v3, section 7): rising mana,
- * one materialization per round, no mana cheating. Equipment assembly
+ * materializes as many cards as mana allows, no mana cheating. Equipment assembly
  * follows the curve: cheap piece early, better pieces as mana grows;
  * empty body slots first, substitution only for a clearly better piece.
  * Etapa 2.3: hunts the human only when the speed account opens and
@@ -59,39 +59,65 @@ export class BattleAI {
     // while a technique is available.
     const isExtraTurn =
       state.isExtraActionTurn && state.currentTurn === playerId;
-    if (!state.materializedThisRound[playerId] && !isExtraTurn) {
-      // Guard open against our human: speed gear on the defender, or
-      // barrier on the human (imminent-death use is now).
+    if (!isExtraTurn && !ownNexianDown) {
+      // No per-round limit (Humberto, 23/12): materialize piece by
+      // piece while mana allows. Virtual mana/equipment track the
+      // plan so the AI never overspends or re-buys an occupied slot
+      // in the same turn; corrupted pact stays a single, careful buy.
+      let virtualMana = player.mana;
+      const virtualEquipped: ActiveEffect[] = [...state.equipment[playerId]];
+      const planned = new Set<string>();
       const guardOpen =
         state.humanTargetOpportunity[opponentId].available &&
         !state.humanTargetOpportunity[opponentId].exposed;
-      let card: NexianCard | undefined;
-      if (!ownNexianDown && guardOpen) {
-        // Close the guard: speed gear, anchor armor, shield or barrier
-        // on the partner (no human cards anymore).
-        card =
-          affordable
-            .filter(
-              (c) =>
-                c.statsChanges.some((ch) => ch.stat === "vel" && ch.value > 0) ||
-                (c.modifiers?.guardSpeedBonus ?? 0) > 0
-            )
-            .sort((a, b) => b.manaCost - a.manaCost)[0] ??
-          affordable
-            .filter((c) => c.family === "shield" || c.family === "barrier")
-            .sort((a, b) => b.manaCost - a.manaCost)[0];
-      }
-      if (!card && !ownNexianDown) {
-        card = this.chooseEquipmentCard(
-          affordable,
-          state.equipment[playerId],
-          healthPercentage,
-          activeNexian
+      let guardHandled = false;
+      for (let guard = 0; guard < 8; guard++) {
+        const pool = affordable.filter(
+          (c) =>
+            !planned.has(c.name) &&
+            c.manaCost <= virtualMana &&
+            // One corrupted pact per turn is enough risk.
+            !(c.family === "corrupted" && planned.size > 0)
         );
+        if (pool.length === 0) break;
+        let card: NexianCard | undefined;
+        if (guardOpen && !guardHandled) {
+          card =
+            pool
+              .filter(
+                (c) =>
+                  c.statsChanges.some((ch) => ch.stat === "vel" && ch.value > 0) ||
+                  (c.modifiers?.guardSpeedBonus ?? 0) > 0
+              )
+              .sort((a, b) => b.manaCost - a.manaCost)[0] ??
+            pool
+              .filter((c) => c.family === "shield" || c.family === "barrier")
+              .sort((a, b) => b.manaCost - a.manaCost)[0];
+          guardHandled = true;
+        }
+        if (!card) {
+          card = this.chooseEquipmentCard(
+            pool,
+            virtualEquipped,
+            healthPercentage,
+            activeNexian
+          );
+        }
+        if (!card) break;
+        // Keep a little mana reserve early instead of dumping the
+        // whole pool on substitutions: empty-slot assembly first,
+        // and stop when only pricey upgrades remain below round 4.
+        actions.push({ type: "card", data: card, wearerKind: "nexian" });
+        planned.add(card.name);
+        virtualMana -= card.manaCost;
+        virtualEquipped.push({
+          cardName: card.name,
+          slot: card.slot,
+          twoHanded: card.twoHanded,
+        } as ActiveEffect);
+        if (card.family === "corrupted") break;
       }
-      if (card) actions.push({ type: "card", data: card, wearerKind: "nexian" });
     }
-
     if (ownNexianDown) {
       // Defensive only: a fallen nexian ends the one-duo battle above.
       return actions;

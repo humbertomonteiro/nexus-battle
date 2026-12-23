@@ -93,11 +93,6 @@ export interface BattleState {
     player1: ActiveEffect[];
     player2: ActiveEffect[];
   };
-  /** One materialization per round per human. */
-  materializedThisRound: {
-    player1: boolean;
-    player2: boolean;
-  };
   /** Temporary evolution already used this battle (max one per nexian). */
   evolvedThisBattle: {
     player1: boolean;
@@ -160,7 +155,6 @@ export class Battle {
     player1: 0,
     player2: 0,
   };
-  private materializedThisRound = { player1: false, player2: false };
   private reactiveUsedThisRound = { player1: false, player2: false };
   /** Mana spent on reactive cards since that player's last turn. */
   private reactiveSpent = { player1: 0, player2: 0 };
@@ -616,7 +610,6 @@ export class Battle {
   private endRound(messages: string[]): void {
     this.round++;
     this.hasUsedSkillOrPassed = { player1: false, player2: false };
-    this.materializedThisRound = { player1: false, player2: false };
     this.reactiveUsedThisRound = { player1: false, player2: false };
     this.defendedThisRound = { player1: false, player2: false };
     this.updateCooldowns("player1");
@@ -648,7 +641,6 @@ export class Battle {
         player1: this.cardManagerP1.getEquipped(),
         player2: this.cardManagerP2.getEquipped(),
       },
-      materializedThisRound: { ...this.materializedThisRound },
       evolvedThisBattle: { ...this.evolvedThisBattle },
       evolutionActive: {
         player1: this.evolutionActivatedRound.player1 !== null,
@@ -1005,13 +997,8 @@ export class Battle {
     }
 
     void wearerKind;
-    if (this.materializedThisRound[player]) {
-      messages.push(
-        "O humano já materializou um equipamento neste round."
-      );
-      this.messages = messages;
-      return { messages, success: false, target: player };
-    }
+    // No per-round materialization limit (Humberto, 23/12): the human
+    // materializes whenever they want, as long as mana allows.
 
     const cardManager = this.getCardManager(player);
     const validation = cardManager.canUseCard(card);
@@ -1025,7 +1012,6 @@ export class Battle {
     const cardResult = cardManager.useCard(card, wearer);
     messages.push(cardResult.message);
     if (cardResult.success) {
-      this.materializedThisRound[player] = true;
       // Partner equipment +12 synergy (calibrated so 100 is hard).
       this.addBattleSynergy(player, 12, messages);
     }
