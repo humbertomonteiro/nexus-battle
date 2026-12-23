@@ -38,18 +38,36 @@
   box-sizing: border-box;
 }
 
+/* Scrollbars in the medieval dark style everywhere (Humberto,
+   23/12): thin aged-gold thumb on near-black stone track — never
+   the default light bar breaking the theme. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #8a6d2f #0a0806;
+}
+
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 8px;
+  height: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: rgba(0, 0, 0, 0.5);
+  background: linear-gradient(180deg, #0d0a08, #060505);
+  border-left: 1px solid rgba(176, 141, 62, 0.18);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: linear-gradient(135deg, #6e551f, #3a2c10);
-  border-radius: 3px;
+  background: linear-gradient(180deg, #a8842f, #6e551f 55%, #46350f);
+  border: 2px solid #0a0806;
+  border-radius: 5px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #d9b968, #8a6d2f 55%, #5c4716);
+}
+
+::-webkit-scrollbar-corner {
+  background: #060505;
 }
 
 @keyframes runeGlow {

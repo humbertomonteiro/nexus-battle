@@ -164,6 +164,17 @@ describe("campo de batalha (captura anotada 23/12)", () => {
     expect(
       container.querySelector('[aria-label^="Mana do oponente "]')
     ).not.toBeNull();
+
+    // Refinements (23/12): his crystals are a vertical column, the
+    // "Seu turno" label is gone, skills sit in a two-row grid.
+    const mana = hand!.querySelector('[aria-label^="Sua mana "]');
+    expect(mana!.className).toContain("manaCrystalsVertical");
+    expect(hand!.textContent).not.toContain("Seu turno");
+    const skillGrid = hand!.querySelector<HTMLElement>(
+      '[aria-label="Suas habilidades elementais"] .skillBarSkills'
+    );
+    expect(skillGrid).not.toBeNull();
+    expect(skillGrid!.style.gridTemplateColumns).toContain("repeat(");
   });
 
   test("ação anima no campo sem diálogo gigante e o jogo flui", async () => {

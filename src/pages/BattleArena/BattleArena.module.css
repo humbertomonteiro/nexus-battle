@@ -3045,3 +3045,93 @@
   .skillZone .skillPlaqueDetail { display: none; }
   .skillZone .endTurnButton { flex-basis: 92px; min-height: 52px; font-size: .74rem; }
 }
+
+/* ── Field refinements (Humberto, 23/12, after the reorganization):
+   mana crystals VERTICAL beside the cards, no "Seu turno" label
+   (the turn reads from lit skills/cards), skills in a two-row grid
+   with as many columns as needed, duelists a little smaller so
+   they are seen whole. Scrollbars live in index.css (medieval). */
+
+/* Duelists a little smaller, pair still centered a touch left. */
+.nexianFigure { width: min(29vw, 440px); height: 86%; bottom: 0; }
+
+/* Hand info: vertical title + vertical crystal column + count.
+   Crystals fill from the bottom and grow upward round by round. */
+.handZone .handStripInfo {
+  flex-direction: row;
+  align-items: flex-end;
+  min-width: 56px;
+  gap: .3rem;
+  padding-bottom: .12rem;
+}
+.handZone .handStripTitle {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-size: .78rem;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+}
+.manaCrystalsVertical {
+  flex-direction: column;
+  align-items: center;
+  gap: .14rem;
+  margin-top: 0;
+}
+.manaCrystalsVertical .manaCrystals {
+  flex-direction: column-reverse;
+  align-items: center;
+  gap: 1.5px;
+}
+.handZone .manaCrystal { width: 8.5px; height: 11px; }
+.manaCrystalsVertical .manaCrystalCount { line-height: 1; }
+
+/* Skills: two rows, columns as needed; effects stay above. */
+.skillZone .skillBarSkills {
+  display: grid;
+  grid-template-rows: repeat(2, minmax(48px, auto));
+  gap: .34rem;
+}
+.skillZone .skillPlaque { height: 100%; min-height: 48px; }
+.skillZone .endTurnButton {
+  flex: none;
+  width: auto;
+  height: 100%;
+  min-height: 48px;
+}
+
+/* Phone landscape (844×390): same layout, compact, no arena scroll. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .nexianFigure { width: min(25vw, 320px); height: 92%; }
+  .figurePlayer { left: 5%; }
+  .figureOpponent { right: 11%; }
+  .handZone .handStripInfo { min-width: 48px; gap: .24rem; }
+  .handZone .handStripTitle { font-size: .62rem; }
+  .handZone .manaCrystal { width: 7.5px; height: 10px; }
+  .manaCrystalsVertical .manaCrystals { gap: 1px; }
+  .skillZone .skillBarSkills {
+    grid-template-rows: repeat(2, minmax(44px, auto));
+    gap: .28rem;
+  }
+  .skillZone .skillPlaque { min-height: 44px; }
+  .skillZone .skillOrb { width: 26px; height: 26px; }
+  .skillZone .endTurnButton { min-height: 44px; }
+}
+
+/* Phone portrait: smaller duelists, grid and column hold. */
+@media (max-width: 760px) and (orientation: portrait) {
+  .nexianFigure { width: 46vw; height: 60%; }
+  .handZone .handStripInfo { min-width: 50px; }
+  .handZone .manaCrystal { width: 8px; height: 11px; }
+  .skillZone .skillPlaque { min-height: 48px; }
+  .skillZone .endTurnButton { min-height: 48px; }
+}
+
+/* Vertical column must read even when most crystals are still
+   future/spent; mobile grid plaques fill their column and the
+   duelists sit below the corner plates. */
+.manaCrystalsVertical .manaCrystalFuture { opacity: .24; }
+.manaCrystalsVertical .manaCrystalSpent { opacity: .45; }
+@media (max-height: 500px) and (orientation: landscape) {
+  .nexianFigure { height: 80%; }
+  .skillZone .skillPlaque { width: 100%; }
+}

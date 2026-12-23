@@ -787,11 +787,19 @@ function BattleArenaInner({
    * bottom-left hand zone; the opponent's stays near him, under his
    * plate, next to his active effects.
    */
-  const ManaCrystals = ({ side }: { side: "player1" | "player2" }) => {
+  const ManaCrystals = ({
+    side,
+    vertical = false,
+  }: {
+    side: "player1" | "player2";
+    vertical?: boolean;
+  }) => {
     const owner = side === "player1" ? p1 : p2;
     return (
       <div
-        className={styles.manaCrystalsRow}
+        className={`${styles.manaCrystalsRow} ${
+          vertical ? styles.manaCrystalsVertical : ""
+        }`}
         role="img"
         aria-label={
           side === "player1"
@@ -917,15 +925,20 @@ function BattleArenaInner({
             <>
               <HourglassIcon size={13} /> Reaja!
             </>
-          ) : isPlayerTurn ? (
-            <>
-              <HourglassIcon size={13} /> Seu turno
-            </>
           ) : (
             "Habilidades"
           )}
         </div>
-        <div className={styles.skillBarSkills}>
+        {/* Two rows, as many columns as the skills need (23/12):
+            reading order left-to-right, Finalizar turno last. */}
+        <div
+          className={styles.skillBarSkills}
+          style={{
+            gridTemplateColumns: `repeat(${Math.ceil(
+              (skills.length + 1) / 2
+            )}, minmax(0, 1fr))`,
+          }}
+        >
           {skills.map((skill) => {
             const meta =
               ELEMENT_META[skill.element as NexianElement] ??
@@ -1796,16 +1809,7 @@ function BattleArenaInner({
           <span className={styles.handStripTitle}>
             <SparkIcon size={14} /> Sua mão
           </span>
-          <ManaCrystals side="player1" />
-          <span className={styles.handStripTurn}>
-            {battleOver
-              ? "Batalha encerrada"
-              : pendingForPlayer
-                ? "Reaja!"
-                : isPlayerTurn
-                  ? "Seu turno"
-                  : "Turno do oponente"}
-          </span>
+          <ManaCrystals side="player1" vertical />
         </div>
 
         <div className={styles.handScroll}>
