@@ -14,15 +14,16 @@ interface CardProps {
 }
 
 /**
- * One blank frame asset, filled by code (Humberto, 23/12): the gothic
- * frame (card-frame.webp) already carries the illustration window
- * (≥50% of the card), the type orb integrated into the nameplate, the
- * nameplate, the effects panel and the two corner orbs (cost left,
- * rounds right) drawn at minimum size. Real transparency in the art
- * window, the orb center and the corner orbs lets code fill behind the
- * frame: equipment illustration, rarity-colored background behind the
- * type symbol, mana/HP and rounds discs. Name and effects are text
- * over the asset. Every layer degrades gracefully without the asset.
+ * One blank frame asset per rarity, filled by code (Humberto, 23/12):
+ * card-frame-<rarity>.webp already carries the spiky dark border, the
+ * illustration window (≥50% of the card), the type orb integrated into
+ * the nameplate ALREADY PAINTED in the rarity color (four assets, only
+ * the orb changes), the nameplate, the effects panel and the corner
+ * orbs painted in the asset (blue mana left, brown rounds right --
+ * code only puts the number on top; corrupted pays HP% over the blue
+ * orb). The interior is neutral texture, so the muted family tint
+ * colors the card from inside via CSS. The type symbol identifies the
+ * family (no family line). Degrades gracefully without the asset.
  */
 export default function Card({ card, disabled, variant, inDeck, onClick }: CardProps) {
   const corrupted = card.family === "corrupted";
@@ -36,7 +37,6 @@ export default function Card({ card, disabled, variant, inDeck, onClick }: CardP
     <div
       className={[
         styles.container,
-        styles[`family_${card.family}`],
         disabled ? styles.disabled : "",
         variant === "collection" ? styles.collection : "",
         inDeck ? styles.inDeck : "",
@@ -46,6 +46,9 @@ export default function Card({ card, disabled, variant, inDeck, onClick }: CardP
       aria-label={`${card.name} — ${FAMILY_LABELS[card.family]}, ${RARITY_LABELS[card.rarity]}, ${SLOT_LABELS[card.slot]}`}
       title={`${FAMILY_LABELS[card.family]} · ${RARITY_LABELS[card.rarity]} · ${SLOT_LABELS[card.slot]}${card.twoHanded ? " · duas mãos" : ""}${card.reactive ? " · reação" : ""}`}
     >
+      {/* muted family tint inside the card, behind the frame texture */}
+      <div className={`${styles.innerTint} ${styles[`family_${card.family}`]}`} />
+
       {/* illustration behind the frame window (≥50% of the card) */}
       <div className={styles.art}>
         <span className={styles.artFallback}>
@@ -60,16 +63,10 @@ export default function Card({ card, disabled, variant, inDeck, onClick }: CardP
         />
       </div>
 
-      {/* rarity background showing through the transparent orb center */}
-      <div className={`${styles.orbDisc} ${styles[`rarity_${card.rarity}`]}`} />
-      {/* cost / rounds discs showing through the corner orbs */}
-      <div className={`${styles.costDisc} ${corrupted ? styles.hpDisc : styles.manaDisc}`} />
-      <div className={styles.roundsDisc} />
-
-      {/* the single blank frame asset over everything */}
+      {/* the rarity frame asset over everything (orbs painted in it) */}
       <img
         className={styles.frame}
-        src="/assets/cards/frame/card-frame.webp"
+        src={`/assets/cards/frame/card-frame-${card.rarity}.webp`}
         alt=""
         draggable={false}
         onError={hideOnError}
@@ -81,10 +78,6 @@ export default function Card({ card, disabled, variant, inDeck, onClick }: CardP
       </div>
 
       <div className={styles.name}>{card.name}</div>
-      <div className={styles.familyLine}>
-        {FAMILY_LABELS[card.family]}
-        {card.reactive ? " · reação" : ""}
-      </div>
       {/* duration already lives in the rounds orb — drop the suffix */}
       <div className={styles.description}>
         {card.description.replace(/,? por \d+ rounds\.?$/i, ".")}

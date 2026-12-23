@@ -1,113 +1,276 @@
-/* Card = one blank frame asset filled by code (Humberto, 23/12).
-   card-frame.webp (1011×1600) already carries the illustration window
-   (50.6% of the height), type orb integrated into the nameplate,
-   effects panel and the corner orbs at minimum size. Transparency in
-   the window/orb/corner orbs lets code fill behind the frame; name,
-   effects, symbol, cost and rounds are positioned by % over it.
+/* Card = one blank frame asset per rarity, filled by code (Humberto, 23/12).
+   card-frame-<rarity>.webp (640×1013) already carries the spiky dark
+   border, the illustration window (50.6% of the height), the type orb
+   integrated into the nameplate ALREADY PAINTED in the rarity color
+   (stone/red/gold/purple -- four assets, only the orb changes), the
+   nameplate, the effects panel and the corner orbs painted in the asset
+   (blue mana left, brown rounds right; code only puts the number on
+   top). The interior is neutral semi-transparent texture, so the muted
+   family tint (.innerTint) colors the card from INSIDE via CSS.
    Font sizes in cqw scale with the card width at any size. */
 .container {
-  width: 148px; aspect-ratio: 1011 / 1600; position: relative;
+  width: 148px;
+  aspect-ratio: 1011 / 1600;
+  position: relative;
   container-type: inline-size;
-  font-family: var(--font-title); color: #f0e6d6;
-  background: #12060a; border-radius: 10px;
-  box-shadow: 0 10px 26px rgba(0,0,0,.88);
-  cursor: pointer; user-select: none; flex-shrink: 0;
-  transition: transform .18s ease, box-shadow .18s ease;
+  font-family: var(--font-title);
+  color: #f0e6d6;
+  background: #0d0508;
+  border-radius: 10px;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.88);
+  cursor: pointer;
+  user-select: none;
+  flex-shrink: 0;
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.18s ease;
   isolation: isolate;
 }
-@media (hover:hover) and (pointer:fine) {
-  .container:hover { transform: translateY(-46px) scale(1.34); z-index: 1000;
-    box-shadow: 0 24px 56px rgba(0,0,0,.96); }
-  .container:hover .name { white-space: normal; }
-  .container:hover .description { -webkit-line-clamp: unset; }
-  .collection.container:hover { transform: scale(1.52); transform-origin: center; }
+@media (hover: hover) and (pointer: fine) {
+  .container:hover {
+    transform: translateY(-46px) scale(1.34);
+    z-index: 1000;
+    box-shadow: 0 24px 56px rgba(0, 0, 0, 0.96);
+  }
+  .container:hover .name {
+    white-space: normal;
+  }
+  .container:hover .description {
+    -webkit-line-clamp: unset;
+  }
+  .collection.container:hover {
+    transform: scale(1.52);
+    transform-origin: center;
+  }
 }
 
-/* Family tint behind the frame (identity + fallback without asset) */
-.family_oneHandWeapon { background: linear-gradient(170deg,#4a0f14,#16040a 72%); }
-.family_twoHandWeapon { background: linear-gradient(170deg,#5c0d10,#10030a 72%); }
-.family_shield { background: linear-gradient(170deg,#1d2c42,#05080f 72%); }
-.family_armor { background: linear-gradient(170deg,#3d2c17,#120b04 72%); }
-.family_movement { background: linear-gradient(170deg,#0f3330,#03100f 72%); }
-.family_barrier { background: linear-gradient(170deg,#2e1a4d,#0a0418 72%); }
-.family_corrupted { background: linear-gradient(170deg,#38104d,#0d0218 72%); }
+/* Muted family tint INSIDE the card (behind the frame's interior
+   texture, never outside the border) */
+.innerTint {
+  position: absolute;
+  inset: 3.2% 4.5%;
+  z-index: 0;
+  border-radius: 6px;
+}
+.family_oneHandWeapon {
+  background: linear-gradient(170deg, #57141b, #1c050b 72%);
+}
+.family_twoHandWeapon {
+  background: linear-gradient(170deg, #6b1114, #16040c 72%);
+}
+.family_shield {
+  background: linear-gradient(170deg, #24395a, #070c16 72%);
+}
+.family_armor {
+  background: linear-gradient(170deg, #4d381c, #180e05 72%);
+}
+.family_movement {
+  background: linear-gradient(170deg, #14423e, #04140f 72%);
+}
+.family_barrier {
+  background: linear-gradient(170deg, #3a2163, #0d051e 72%);
+}
+.family_corrupted {
+  background: linear-gradient(170deg, #471663, #10031d 72%);
+}
 
 /* Illustration window: 50.6% of the card height, behind the frame */
-.art { position: absolute; left: 10.9%; top: 8.7%; width: 78.3%; height: 50.1%;
-  overflow: hidden; z-index: 1; background: #0c0a08; }
-.art img { width: 100%; height: 100%; object-fit: cover; display: block;
-  position: relative; z-index: 1; }
-.art::after { content: ""; position: absolute; inset: 0; z-index: 2;
-  background: linear-gradient(180deg, transparent 58%, rgba(0,0,0,.55)); }
-.artFallback { position: absolute; inset: 0; display: grid; place-items: center;
-  color: #c8a95c; z-index: 0; }
+.art {
+  position: absolute;
+  left: 10.9%;
+  top: 8.7%;
+  width: 78.3%;
+  height: 50.1%;
+  overflow: hidden;
+  z-index: 1;
+  background: #0c0a08;
+}
+.art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  position: relative;
+  z-index: 1;
+}
+.art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: linear-gradient(180deg, transparent 58%, rgba(0, 0, 0, 0.55));
+}
+.artFallback {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #c8a95c;
+  z-index: 0;
+}
 
-/* Discs behind the transparent orb centers (rarity / cost / rounds) */
-.orbDisc, .costDisc, .roundsDisc { position: absolute; z-index: 1;
-  border-radius: 50%; transform: translate(-50%,-50%); }
-.orbDisc { left: 50%; top: 57.8%; width: 14.8%; aspect-ratio: 1; }
-.costDisc { left: 11%; top: 87.8%; width: 15.2%; aspect-ratio: 1; }
-.roundsDisc { left: 89.1%; top: 87.8%; width: 15.2%; aspect-ratio: 1;
-  background: radial-gradient(circle at 35% 28%, #6b5327, #241a0a 72%); }
-.rarity_common { background: radial-gradient(circle at 35% 28%, #a99a80, #574c3a 68%, #2c251b); }
-.rarity_rare { background: radial-gradient(circle at 35% 28%, #e0657e, #8e1830 62%, #42060f); }
-.rarity_legendary { background: radial-gradient(circle at 35% 28%, #fff3b8, #e0aa1e 58%, #7a5203); }
-.rarity_corrupted { background: radial-gradient(circle at 35% 28%, #b06ee8, #5b21b6 62%, #1e0845); }
-.manaDisc { background: radial-gradient(circle at 32% 26%, #bfe0ff, #2f7df6 52%, #122a63); }
-.hpDisc { background: radial-gradient(circle at 32% 26%, #fecaca, #dc2626 52%, #450a0a); }
+/* The rarity frame asset (orb + corner orbs already painted in it) */
+.frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 3;
+  pointer-events: none;
+}
 
-/* The single blank frame asset */
-.frame { position: absolute; inset: 0; width: 100%; height: 100%;
-  z-index: 3; pointer-events: none; }
+/* Type symbol over the painted rarity orb (symbol identifies the type;
+   no family line -- Humberto, 23/12) */
+.orbSymbol {
+  position: absolute;
+  left: 50%;
+  top: 57.8%;
+  z-index: 4;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.85));
+}
+.orbSymbol svg {
+  width: 9cqw;
+  height: 9cqw;
+}
+.rarityText_common {
+  color: #f3e9d2;
+}
+.rarityText_rare {
+  color: #ffe9ec;
+}
+.rarityText_legendary {
+  color: #2a1a00;
+}
+.rarityText_corrupted {
+  color: #f3e8ff;
+}
 
-/* Type symbol over the rarity orb */
-.orbSymbol { position: absolute; left: 50%; top: 57.8%; z-index: 4;
-  transform: translate(-50%,-50%); display: grid; place-items: center;
-  filter: drop-shadow(0 1px 2px rgba(0,0,0,.85)); }
-.orbSymbol svg { width: 9cqw; height: 9cqw; }
-.rarityText_common { color: #f3e9d2; }
-.rarityText_rare { color: #ffe9ec; }
-.rarityText_legendary { color: #2a1a00; }
-.rarityText_corrupted { color: #f3e8ff; }
-
-/* Name over the asset nameplate */
-.name { position: absolute; left: 13%; top: 63.2%; width: 74%; height: 5.8%;
-  z-index: 4; display: grid; place-items: center; text-align: center;
-  font-size: 7cqw; font-weight: 700; line-height: 1.05; color: #f6e3b4;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  text-shadow: 0 1px 3px rgba(0,0,0,.95); }
-.familyLine { position: absolute; left: 13%; top: 70.1%; width: 74%; z-index: 4;
-  font-size: 4.4cqw; letter-spacing: .12em; text-transform: uppercase;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  color: rgba(240,220,175,.75); text-align: center; text-shadow: 0 1px 2px #000; }
+/* Name over the asset nameplate (texture only; tint shows through) */
+.name {
+  position: absolute;
+  left: 13%;
+  top: 64.5%;
+  width: 74%;
+  height: 5.8%;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  font-size: 6.5cqw;
+  font-weight: 700;
+  line-height: 1.05;
+  color: #c0b391;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
+}
 /* Effects text inside the asset panel, room to breathe */
-.description { position: absolute; left: 12%; top: 73%; width: 76%; height: 13%;
-  z-index: 4; font-family: var(--font-body); font-size: 5.7cqw; line-height: 1.22;
-  color: #ecdcba; text-align: center; overflow: hidden; display: -webkit-box;
-  -webkit-line-clamp: 4; -webkit-box-orient: vertical;
-  text-shadow: 0 1px 3px rgba(0,0,0,.95); }
+.description {
+  position: absolute;
+  left: 12%;
+  top: 75%;
+  width: 76%;
+  height: 13%;
+  z-index: 4;
+  font-family: var(--font-body);
+  font-size: 5.2cqw;
+  line-height: 1.22;
+  color: #ecdcba;
+  text-align: center;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
+}
 
-/* Cost / rounds numbers inside the asset corner orbs */
-.cost, .rounds { position: absolute; top: 87.8%; z-index: 4;
-  transform: translate(-50%,-50%); display: inline-flex; align-items: center;
-  gap: .4cqw; font-size: 8.6cqw; font-weight: 900; line-height: 1; color: #fff;
-  text-shadow: 0 1px 3px rgba(0,0,0,.9); }
-.cost { left: 11%; }
-.hpCost { font-size: 5.4cqw; }
-.rounds { left: 89.1%; color: #f2c14e; }
-.rounds svg { width: 5.4cqw; height: 5.4cqw; }
+/* Cost / rounds numbers over the orbs painted in the asset */
+.cost,
+.rounds {
+  position: absolute;
+  top: 87.8%;
+  z-index: 4;
+  transform: translate(-50%, -50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4cqw;
+  font-size: 8.6cqw;
+  font-weight: 900;
+  line-height: 1;
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+}
+.cost {
+  left: 11%;
+}
+.hpCost {
+  font-size: 5.4cqw;
+}
+.rounds {
+  left: 89.1%;
+  color: #f2c14e;
+}
+.rounds svg {
+  width: 5.4cqw;
+  height: 5.4cqw;
+}
 
-.reactiveBadge { position: absolute; top: 9.6%; right: 12%; z-index: 5;
-  font-size: 4.2cqw; font-weight: 900; letter-spacing: .14em; color: #ffe9b0;
-  background: rgba(60,8,12,.88); border: 1px solid rgba(217,185,104,.75);
-  padding: .6cqw 1.6cqw; border-radius: 3px; text-shadow: 0 1px 2px #000; }
-.inDeck { box-shadow: 0 0 16px rgba(217,185,104,.55), 0 10px 26px rgba(0,0,0,.88); }
-.inDeckOverlay { position: absolute; inset: 0; pointer-events: none; z-index: 6;
-  display: flex; align-items: flex-start; justify-content: flex-start; padding: 6%; }
-.inDeckBadge { background: rgba(217,185,104,.96); color: #1a0f00; font-size: 4.6cqw;
-  font-weight: 900; padding: 2px 6px; border-radius: 4px; letter-spacing: .6px;
-  box-shadow: 0 2px 6px rgba(0,0,0,.8); }
-.disabled { opacity: .5; filter: grayscale(.55); }
+.reactiveBadge {
+  position: absolute;
+  top: 9.6%;
+  right: 12%;
+  z-index: 5;
+  font-size: 4.2cqw;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  color: #ffe9b0;
+  background: rgba(60, 8, 12, 0.88);
+  border: 1px solid rgba(217, 185, 104, 0.75);
+  padding: 0.6cqw 1.6cqw;
+  border-radius: 3px;
+  text-shadow: 0 1px 2px #000;
+}
+.inDeck {
+  box-shadow:
+    0 0 16px rgba(217, 185, 104, 0.55),
+    0 10px 26px rgba(0, 0, 0, 0.88);
+}
+.inDeckOverlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 6;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+  padding: 6%;
+}
+.inDeckBadge {
+  background: rgba(217, 185, 104, 0.96);
+  color: #1a0f00;
+  font-size: 4.6cqw;
+  font-weight: 900;
+  padding: 2px 6px;
+  border-radius: 4px;
+  letter-spacing: 0.6px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.8);
+}
+.disabled {
+  opacity: 0.5;
+  filter: grayscale(0.55);
+}
 
-@media (min-width:761px) { .container { width: 140px; } }
-@media (max-width:760px) { .container { width: 124px; } }
+@media (min-width: 761px) {
+  .container {
+    width: 140px;
+  }
+}
+@media (max-width: 760px) {
+  .container {
+    width: 124px;
+  }
+}
