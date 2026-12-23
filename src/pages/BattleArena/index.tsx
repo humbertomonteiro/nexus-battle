@@ -23,9 +23,18 @@ import {
   WarningIcon,
   ExitIcon,
   RotateIcon,
+  SoundIcon,
+  SoundMutedIcon,
   FamilyIcon,
 } from "../../ui/icons";
 import { stripEmoji } from "../../ui/logText";
+import {
+  playBattleSound,
+  playElementSound,
+  isSoundMuted,
+  setSoundMuted,
+  unlockAudio,
+} from "../../ui/battleSounds";
 import type { Player, PlayerProps } from "../../core/entities/Player";
 import { usePlayer } from "../../contexts/PlayerContext";
 import Card from "../../components/Card";
@@ -39,9 +48,10 @@ import { rollVictoryCardDrop } from "../../core/services/CardReward";
  * BattleArena — medieval dark layout from Humberto's reference:
  * gothic castle + blood moon full-screen, duelists face to face,
  * ornate corner plates (portrait, name, level, HP/synergy/mana bars),
- * VS crest top-center, elemental skills on the side rails, cards hidden
- * in a deck at the left that opens the hand, equipment strip at the
- * bottom, hourglass turn indicator and red end-turn button.
+ * VS crest top-center, his skills bottom-left (the player nexian
+ * stands clear of them), hand ALWAYS visible along the bottom,
+ * mana as crystals on the plates, tiny leave button bottom-right,
+ * synthesized WebAudio sound effects with a remembered mute.
  * Mechanics untouched — presentation and UX only.
  */
 
@@ -155,7 +165,8 @@ function BattleArenaInner({
     newSkillName: string;
   } | null>(null);
   const [targetHuman, setTargetHuman] = useState(false);
-  const [handOpen, setHandOpen] = useState(false);
+  /** Sound mute, remembered across battles (23/12). */
+  const [soundMuted, setSoundMutedState] = useState(() => isSoundMuted());
   /** Opponent skills stay hidden until he taps to peek (23/12). */
   const [opponentSkillsOpen, setOpponentSkillsOpen] = useState(false);
   /** Touch preview: tap enlarges the card, Jogar confirms (23/12). */
@@ -354,6 +365,40 @@ function BattleArenaInner({
     return () => clearTimeout(t);
   }, [lastAction, reducedMotion]);
 
+  // Sound follows the choreography: what moves, sounds (23/12).
+  useEffect(() => {
+    if (!lastAction) return;
+    if (lastAction.kind === "card") playBattleSound("card");
+    else if (lastAction.kind === "evolution") playBattleSound("evolution");
+    else if (lastAction.kind === "pass") playBattleSound("pass");
+    else if (lastAction.heal) playBattleSound("heal");
+    else if (lastAction.defended) playBattleSound("defend");
+    else if (lastAction.reactiveCardName) playBattleSound("card");
+    else if (
+      lastAction.element &&
+      lastAction.element !== "physical" &&
+      (lastAction.grade ?? 0) > 0
+    )
+      playElementSound(lastAction.element);
+    else playBattleSound("physical");
+  }, [lastAction]);
+
+  // Result sting when the victory/defeat card lands.
+  useEffect(() => {
+    if (!showEnd || !winner) return;
+    playBattleSound(
+      winner === "player1" ? "victory" : winner === "player2" ? "defeat" : "draw"
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [showEnd]);
+
+  // First pointer interaction unlocks WebAudio (browser policy).
+  useEffect(() => {
+    const unlock = () => unlockAudio();
+    window.addEventListener("pointerdown", unlock, { once: true });
+    return () => window.removeEventListener("pointerdown", unlock);
+  }, []);
+
   // Victory/defeat card waits for the fall to be seen.
   useEffect(() => {
     if (!battleOver) {
@@ -416,17 +461,10 @@ function BattleArenaInner({
       historyEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [battleLogs, historyOpen]);
 
-  // Close the hand when it stops being the player's turn.
-  useEffect(() => {
-    if (battleState && battleState.currentTurn !== "player1")
-      setHandOpen(false);
-  }, [battleState?.currentTurn]);
-
   // A declared winner closes every combat prompt immediately.
   useEffect(() => {
     if (!battleOver) return;
     setTargetHuman(false);
-    setHandOpen(false);
     setOpponentSkillsOpen(false);
     setCardPreview(null);
     setLeaveConfirmOpen(false);
@@ -497,7 +535,6 @@ function BattleArenaInner({
     if (battleState.currentTurn !== "player1" || isAITThinking || battleOver)
       return;
     executeAction({ type: "card", player: "player1", card });
-    setHandOpen(false);
     setCardPreview(null);
   };
 
@@ -545,7 +582,6 @@ function BattleArenaInner({
   const allCards = [...getAvailableCards("player1")].sort(
     (a, b) => Number(canAfford(b)) - Number(canAfford(a)) || a.manaCost - b.manaCost
   );
-  const playableCount = allCards.filter(canAfford).length;
   const availableSkillNames = new Set(
     getAvailableSkills("player1").map((s) => s.name)
   );
@@ -711,17 +747,55 @@ function BattleArenaInner({
             text={`${Math.floor(synVal)}/100 · +${Math.floor(synVal / 10)}%`}
             fillClass={`${styles.synergyFill} ${synFull ? styles.synergyFull : ""}`}
           />
-          <PlateBar
-            label="MP"
-            value={owner.mana}
-            max={MAX_MANA_DISPLAY}
-            text={`${owner.mana}/${battleState.manaCap}${
+          <div
+            className={styles.manaCrystalsRow}
+            role="img"
+            aria-label={`Mana ${owner.mana} de ${battleState.manaCap}`}
+            title={`Mana ${owner.mana}/${battleState.manaCap}${
               battleState.manaCap < MAX_MANA_DISPLAY
-                ? ` · próx ${battleState.manaCap + 1}`
+                ? ` · próximo round ${battleState.manaCap + 1}`
                 : ""
             }`}
-            fillClass={styles.manaFill}
-          />
+          >
+            <span className={styles.plateBarLabel}>MP</span>
+            <span className={styles.manaCrystals} aria-hidden="true">
+              {Array.from({ length: MAX_MANA_DISPLAY }).map((_, i) => (
+                <svg
+                  key={i}
+                  viewBox="0 0 20 28"
+                  className={`${styles.manaCrystal} ${
+                    i < owner.mana
+                      ? styles.manaCrystalFull
+                      : i < battleState.manaCap
+                        ? styles.manaCrystalSpent
+                        : styles.manaCrystalFuture
+                  }`}
+                >
+                  <defs>
+                    <linearGradient
+                      id={`mana-crystal-${side}`}
+                      x1="0"
+                      y1="0"
+                      x2="1"
+                      y2="1"
+                    >
+                      <stop offset="0%" stopColor="#dff2ff" />
+                      <stop offset="45%" stopColor="#57b6ff" />
+                      <stop offset="100%" stopColor="#1450c8" />
+                    </linearGradient>
+                  </defs>
+                  <path
+                    d="M10 1 17 10 13.5 27 6.5 27 3 10Z"
+                    fill={`url(#mana-crystal-${side})`}
+                  />
+                  <path d="M10 1 13.5 27M3 10h14" fill="none" />
+                </svg>
+              ))}
+            </span>
+            <span className={styles.manaCrystalCount}>
+              {owner.mana}/{battleState.manaCap}
+            </span>
+          </div>
           <div className={styles.humanRow}>
             <span className={styles.humanName}>
               <HumanIcon size={14} /> {human.name}
@@ -1658,160 +1732,111 @@ function BattleArenaInner({
         </div>
       </div>
 
-      {/* ── Bottom bar: deck · equipment (turn reads from lit skills + deck) ── */}
-      <div className={styles.bottomBar}>
-        {!battleOver && (
-          <button
-            className={styles.leaveButton}
-            onClick={() => setLeaveConfirmOpen(true)}
-            aria-label="Sair da partida"
-          >
-            <ExitIcon size={19} />
-            <span>Sair</span>
-          </button>
-        )}
-        <button
-          className={`${styles.deckButton} ${
-            handOpen ? styles.deckButtonOpen : ""
-          } ${!isPlayerTurn && !pendingForPlayer ? styles.deckButtonDim : ""} ${
-            isPlayerTurn && playableCount > 0
-              ? styles.deckButtonGlow
-              : ""
-          }`}
-          onClick={() => setHandOpen((v) => !v)}
-          aria-expanded={handOpen}
-          aria-label={
-            handOpen
-              ? "Fechar a mão de cartas"
-              : `Abrir o baralho: ${allCards.length} cartas, mana ${p1.mana} de ${battleState.manaCap}`
-          }
-        >
-          <span className={styles.deckStack} aria-hidden="true">
-            <span className={styles.deckCardBack} />
-            <span className={styles.deckCardBack} />
-            <span className={styles.deckCardFace}><SparkIcon size={24} /></span>
+      {/* ── Hand always visible along the bottom (23/12): no deck
+          button to open it — the space was already there. Playable
+          cards glow, unaffordable ones dim, hover/tap preview reads
+          the whole card. Tiny leave + sound controls bottom-right. ── */}
+      <section className={styles.handStrip} aria-label="Sua mão de cartas">
+        <div className={styles.handStripInfo}>
+          <span className={styles.handStripTitle}>
+            <SparkIcon size={14} /> Sua mão
           </span>
-          <span className={styles.deckButtonText}>
-            <strong>Baralho</strong>
-            <small>
-              {allCards.length} cartas · mana {p1.mana}/{battleState.manaCap}
-              {battleOver
-                ? ""
-                : pendingForPlayer
-                  ? " · reaja!"
-                  : isPlayerTurn
-                    ? " · seu turno"
-                    : " · turno do oponente"}
-            </small>
+          <span className={styles.handMana}>
+            Mana {p1.mana}/{battleState.manaCap}
+            {battleState.manaCap < MAX_MANA_DISPLAY
+              ? ` · próx. round ${battleState.manaCap + 1}`
+              : ""}
           </span>
-          <span className={styles.deckChevron} aria-hidden="true">
-            {handOpen ? "▾" : "▴"}
+          <span className={styles.handStripTurn}>
+            {battleOver
+              ? "Batalha encerrada"
+              : pendingForPlayer
+                ? "Reaja!"
+                : isPlayerTurn
+                  ? "Seu turno"
+                  : "Turno do oponente"}
           </span>
-        </button>
+        </div>
 
-      </div>
-
-      {/* ── Hand sheet (cards hidden in the deck) ── */}
-      <AnimatePresence>
-        {handOpen && (
-          <>
-            <motion.div
-              className={styles.handBackdrop}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setHandOpen(false)}
-            />
-            <motion.section
-              className={styles.handSheet}
-              initial={{ y: "105%" }}
-              animate={{ y: 0 }}
-              exit={{ y: "105%" }}
-              transition={{ type: "spring", stiffness: 320, damping: 32 }}
-              aria-label="Sua mão de cartas"
-            >
-              <div className={styles.handHeader}>
-                <div className={styles.handTitleBlock}>
-                  <h3 className={styles.handTitle}><SparkIcon size={17} /> Sua mão</h3>
-                  <span className={styles.handMana}>
-                    Mana {p1.mana}/{battleState.manaCap}
-                    {battleState.manaCap < MAX_MANA_DISPLAY
-                      ? ` · próx. round ${battleState.manaCap + 1}`
-                      : ""}{" "}
-                    · 1 equipamento por round
-                  </span>
-                </div>
-                <button
-                  className={styles.handClose}
-                  onClick={() => setHandOpen(false)}
-                  aria-label="Fechar a mão"
+        <div className={styles.handScroll}>
+          <div className={styles.handCards}>
+            {allCards.map((card, cardIndex) => {
+              const noMana = card.manaCost > p1.mana;
+              const noHp = p1.activeNexian.stats.hp <= hpCostOf(card);
+              const cardDisabled = !isPlayerTurn || noMana || noHp;
+              const playable = isPlayerTurn && !noMana && !noHp;
+              const reason = noHp
+                ? `HP insuficiente p/ o pacto (${hpCostOf(card)})`
+                : noMana
+                  ? `Falta mana (${card.manaCost})`
+                  : !isPlayerTurn
+                    ? "Aguarde seu turno"
+                    : null;
+              return (
+                <div
+                  key={`${card.name}-${cardIndex}`}
+                  className={styles.handCardWrap}
                 >
-                  ✕ Fechar
-                </button>
-              </div>
-
-              <div className={styles.handScroll}>
-                <div className={styles.handCards}>
-                  {allCards.map((card, cardIndex) => {
-                    const noMana = card.manaCost > p1.mana;
-                    const noHp = p1.activeNexian.stats.hp <= hpCostOf(card);
-                    const cardDisabled = !isPlayerTurn || noMana || noHp;
-                    const reason = noHp
-                      ? `HP insuficiente p/ o pacto (${hpCostOf(card)})`
-                      : noMana
-                        ? `Falta mana (${card.manaCost})`
-                        : !isPlayerTurn
-                            ? "Aguarde seu turno"
-                            : null;
-                    return (
-                      <div key={`${card.name}-${cardIndex}`} className={styles.handCardWrap}>
-                        <button
-                          onClick={() => {
-                            // Touch: first tap enlarges to read,
-                            // Jogar confirms. Mouse hover already
-                            // previews, so click plays directly.
-                            if (
-                              window.matchMedia("(hover: none)").matches
-                            ) {
-                              setCardPreview({
-                                card,
-                                disabled: cardDisabled,
-                                reason,
-                              });
-                            } else {
-                              handleCardClick(card);
-                            }
-                          }}
-                          className={`${styles.cardAction} ${
-                            noMana ? styles.cardNoMana : ""
-                          }`}
-                          disabled={cardDisabled}
-                          title={reason ?? card.description}
-                          aria-label={`${card.name}, ${card.family === "corrupted" ? `custo ${card.hpCostPercent}% de HP` : `custo ${card.manaCost} de mana`}${reason ? `. ${reason}` : ""}`}
-                        >
-                          <Card card={card} disabled={cardDisabled} variant="hand" />
-                        </button>
-                        {reason && (
-                          <span className={styles.cardReason}>{reason}</span>
-                        )}
-                      </div>
-                    );
-                  })}
-                  {allCards.length === 0 && (
-                    <div className={styles.noCards}>
-                      Nenhuma carta disponível
-                    </div>
-                  )}
+                  <button
+                    onClick={() => {
+                      // Touch: first tap enlarges to read, Jogar
+                      // confirms. Mouse hover already previews, so
+                      // click plays directly.
+                      if (window.matchMedia("(hover: none)").matches) {
+                        setCardPreview({
+                          card,
+                          disabled: cardDisabled,
+                          reason,
+                        });
+                      } else {
+                        handleCardClick(card);
+                      }
+                    }}
+                    className={`${styles.cardAction} ${
+                      noMana || noHp ? styles.cardNoMana : ""
+                    } ${playable ? styles.cardPlayable : ""}`}
+                    disabled={cardDisabled}
+                    title={reason ?? card.description}
+                    aria-label={`${card.name}, ${card.family === "corrupted" ? `custo ${card.hpCostPercent}% de HP` : `custo ${card.manaCost} de mana`}${reason ? `. ${reason}` : ""}`}
+                  >
+                    <Card card={card} disabled={cardDisabled} variant="hand" />
+                  </button>
                 </div>
-              </div>
-              <p className={styles.handHint}>
-                Materialize quantas cartas a mana permitir. Toque numa
-                carta para ver maior. Role para o lado para ver todas.
-              </p>
-            </motion.section>
-          </>
-        )}
-      </AnimatePresence>
+              );
+            })}
+            {allCards.length === 0 && (
+              <div className={styles.noCards}>Nenhuma carta disponível</div>
+            )}
+          </div>
+        </div>
+
+        <div className={styles.handStripControls}>
+          <button
+            className={styles.soundButton}
+            onClick={() => {
+              const next = !soundMuted;
+              setSoundMuted(next);
+              setSoundMutedState(next);
+              if (!next) playBattleSound("click");
+            }}
+            aria-label={soundMuted ? "Ligar o som" : "Desligar o som"}
+            aria-pressed={soundMuted}
+            title={soundMuted ? "Som desligado" : "Som ligado"}
+          >
+            {soundMuted ? <SoundMutedIcon size={16} /> : <SoundIcon size={16} />}
+          </button>
+          {!battleOver && (
+            <button
+              className={styles.leaveButton}
+              onClick={() => setLeaveConfirmOpen(true)}
+              aria-label="Sair da partida"
+            >
+              <ExitIcon size={13} />
+              <span>Sair</span>
+            </button>
+          )}
+        </div>
+      </section>
 
       {/* ── Reaction window ──────────────────────── */}
       <AnimatePresence>

@@ -2696,3 +2696,185 @@
 @media (max-height: 500px) and (orientation: landscape) {
   .castName { top: 34%; }
 }
+
+/* ── Field adjustments (Humberto, 23/12, after approving the
+   animation): hand always visible along the bottom (no deck
+   button), tiny leave bottom-right, mana crystals on the plates,
+   player nexian clear of his skill bar, sound toggle. ── */
+
+/* Player figure starts after the skill bar (212px + margin) so the
+   skills never cover him; opponent keeps the right corner. */
+.nexianFigure { width: min(33vw, 500px); }
+.figurePlayer { left: 17.6%; }
+.figureOpponent { right: 1.2%; }
+
+/* Mana crystals: full = available, hollow = spent this round,
+   faint = not yet gained (the row grows round by round). */
+.manaCrystalsRow {
+  display: flex;
+  align-items: center;
+  gap: .38rem;
+  margin-top: .22rem;
+}
+.manaCrystals { display: inline-flex; gap: 2px; align-items: flex-end; }
+.manaCrystal { width: 13px; height: 18px; flex-shrink: 0; }
+.manaCrystal path:last-child { stroke: rgba(220,242,255,.75); stroke-width: 1; }
+.manaCrystalFull {
+  filter: drop-shadow(0 0 5px rgba(87,182,255,.95)) drop-shadow(0 2px 3px rgba(0,0,0,.8));
+}
+.manaCrystalSpent { opacity: .32; filter: grayscale(.85) brightness(.75); }
+.manaCrystalFuture { opacity: .13; filter: grayscale(1); }
+.manaCrystalCount {
+  font-size: .66rem;
+  font-weight: 700;
+  color: #9fd8ff;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 3px #000;
+}
+
+/* Hand strip: fixed along the bottom, cards always visible.
+   The scroll area reaches up over the field (negative margin) so
+   the hover growth shows the whole card; only the cards capture
+   the pointer in that overhang. */
+.handStrip {
+  position: relative;
+  z-index: 14;
+  flex-shrink: 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: end;
+  gap: .6rem;
+  padding: .4rem .7rem calc(.45rem + env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, rgba(5,5,7,.62), rgba(5,5,7,.96) 34%);
+  border-top: 1px solid rgba(217,185,104,.32);
+}
+.handStripInfo {
+  display: flex;
+  flex-direction: column;
+  gap: .14rem;
+  padding-bottom: .3rem;
+  min-width: 92px;
+}
+.handStripTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  font-family: var(--font-title);
+  font-size: .92rem;
+  font-weight: 700;
+  letter-spacing: .8px;
+  color: #f2e7cd;
+  text-shadow: 0 1px 4px #000;
+}
+.handStripTurn {
+  font-size: .74rem;
+  font-weight: 700;
+  letter-spacing: .6px;
+  color: var(--gold-light);
+  text-transform: uppercase;
+}
+.handStrip .handScroll {
+  overflow-x: auto;
+  overflow-y: hidden;
+  margin-top: -132px;
+  padding-top: 132px;
+  pointer-events: none;
+  scrollbar-width: thin;
+}
+.handStrip .handCards {
+  padding: .15rem .4rem .1rem;
+  gap: .55rem;
+  align-items: flex-end;
+}
+.handStrip .handCardWrap { pointer-events: auto; }
+.handStrip .cardReason {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 4px);
+  translate: -50% 0;
+  white-space: nowrap;
+  z-index: 6;
+  pointer-events: none;
+}
+.cardPlayable {
+  border-radius: 10px;
+  box-shadow: 0 0 0 1.5px rgba(240,214,140,.9), 0 0 18px rgba(217,185,104,.55);
+}
+.handStripControls {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: .35rem;
+  padding-bottom: .15rem;
+}
+.soundButton {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  color: #d8c9a3;
+  background: linear-gradient(165deg, rgba(24,20,22,.9), rgba(8,6,9,.94));
+  border: 1px solid rgba(217,185,104,.4);
+  clip-path: polygon(9px 0, calc(100% - 9px) 0, 100% 50%, calc(100% - 9px) 100%, 9px 100%, 0 50%);
+}
+.soundButton:hover { color: var(--gold-light); border-color: var(--gold-light); }
+/* Leave: very small, bottom-right corner, confirmation on tap. */
+.handStrip .leaveButton {
+  min-width: 0;
+  min-height: 36px;
+  padding: .3rem .65rem;
+  gap: .3rem;
+  font-size: .74rem;
+  opacity: .82;
+}
+.handStrip .leaveButton:hover { opacity: 1; transform: none; }
+
+/* Phone landscape: slim strip, figure clear of the skill row. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .nexianFigure { width: min(29vw, 360px); }
+  .figurePlayer { left: 7%; }
+  .figureOpponent { right: 0; }
+  .handStrip { gap: .4rem; padding: .3rem .45rem calc(.35rem + env(safe-area-inset-bottom)); }
+  .handStripInfo { min-width: 74px; padding-bottom: .15rem; }
+  .handStripTitle { font-size: .74rem; }
+  .handStrip .handMana { font-size: .66rem; }
+  .handStripTurn { font-size: .6rem; }
+  .handStrip .handScroll { margin-top: -70px; padding-top: 70px; }
+  .handStrip .handCards { gap: .4rem; padding: .1rem .3rem .05rem; }
+  .handStrip .cardReason { font-size: .62rem; }
+  .soundButton { width: 40px; height: 40px; }
+  .handStrip .leaveButton { min-height: 34px; padding: .24rem .55rem; font-size: .68rem; }
+  .manaCrystal { width: 10px; height: 14px; }
+  .skillBar { bottom: 3.95rem; }
+}
+
+/* Phone portrait: strip stays, figure clear of the skill column. */
+@media (max-width: 760px) and (orientation: portrait) {
+  .nexianFigure { width: 52vw; }
+  .figurePlayer { left: 4%; }
+  .figureOpponent { right: -6%; }
+  .handStripInfo { min-width: 70px; }
+  .handStripTitle { font-size: .78rem; }
+  .handStrip .handScroll { margin-top: -96px; padding-top: 96px; }
+  .manaCrystal { width: 10px; height: 14px; }
+}
+
+/* Phone landscape compaction so the always-visible hand does not
+   squeeze the duelists out: slimmer plates, slots and skill row. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .cornerPlate { padding: .3rem .45rem .36rem; }
+  .portraitFrame { width: 40px; height: 50px; }
+  .plateSub, .velAccount { display: none; }
+  .plateName { font-size: .82rem; }
+  .plateBarTrack { height: 10px; }
+  .humanRow { margin-top: .18rem; }
+  .topCenter { top: 5.35rem; }
+  .fieldSlotsLabel { display: none; }
+  .fieldSlots .equipmentSlot { min-height: 40px; }
+  .skillBar { bottom: 3.15rem; }
+  .skillBar .skillPlaque { width: 90px; min-height: 44px; }
+  .skillBar .endTurnButton { width: 76px; min-height: 44px; }
+  .opponentSkills { top: 6.2rem; }
+  .nexianFigure { height: 100%; bottom: 0; }
+}

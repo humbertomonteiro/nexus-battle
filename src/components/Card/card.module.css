@@ -279,12 +279,16 @@
   }
 }
 
-/* Hand variant: smaller in the sheet, hover grows it whole for
-   reading (the sheet reserves top room for the growth). */
-.hand { width: 106px; }
+/* Hand variant: always visible along the bottom strip (23/12),
+   small at rest, hover grows it whole for reading — the strip
+   reserves the overhang room above so the top is never eaten. */
+.hand { width: 88px; }
 @media (hover: hover) and (pointer: fine) {
-  .hand:hover { transform: scale(1.62); transform-origin: bottom center; }
+  .hand:hover { transform: scale(1.9); transform-origin: bottom center; }
 }
-@media (max-width: 760px) {
-  .hand { width: 94px; }
+@media (max-height: 500px) and (orientation: landscape) {
+  .hand { width: 58px; }
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  .hand { width: 76px; }
 }

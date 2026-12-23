@@ -112,6 +112,34 @@ describe("campo de batalha (captura anotada 23/12)", () => {
     ).not.toBeNull();
   });
 
+  test("mão sempre visível embaixo, sem botão Baralho; cristais de mana e Sair pequeno", async () => {
+    await renderArena();
+
+    // Hand fixed along the bottom — no deck button to open it.
+    expect(
+      container.querySelector('[aria-label="Sua mão de cartas"]')
+    ).not.toBeNull();
+    expect(container.textContent).not.toContain("Baralho");
+
+    // Mana crystals on the plate, growing round by round.
+    expect(container.querySelector('[aria-label^="Mana "]')).not.toBeNull();
+
+    // Tiny leave bottom-right + sound toggle remembered.
+    expect(
+      container.querySelector('button[aria-label="Sair da partida"]')
+    ).not.toBeNull();
+    const sound = container.querySelector<HTMLButtonElement>(
+      'button[aria-label="Desligar o som"], button[aria-label="Ligar o som"]'
+    );
+    expect(sound).not.toBeNull();
+    const before = sound!.getAttribute("aria-label");
+    await act(async () => sound!.click());
+    expect(sound!.getAttribute("aria-label")).not.toBe(before);
+    expect(window.localStorage.getItem("nexus-battle-sound-muted")).toMatch(
+      /^[01]$/
+    );
+  });
+
   test("ação anima no campo sem diálogo gigante e o jogo flui", async () => {
     await renderArena();
 
