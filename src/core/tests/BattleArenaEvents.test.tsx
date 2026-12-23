@@ -140,6 +140,32 @@ describe("campo de batalha (captura anotada 23/12)", () => {
     );
   });
 
+  test("campo reorganizado: cristais com a mão, habilidades à direita, placas sem mana/efeitos", async () => {
+    await renderArena();
+
+    const hand = container.querySelector('[aria-label="Sua mão de cartas"]');
+    expect(hand).not.toBeNull();
+    // His mana crystals live with the hand (bottom-left).
+    expect(hand!.querySelector('[aria-label^="Sua mana "]')).not.toBeNull();
+    // His skills + active effects live in the same bottom strip (right).
+    expect(
+      hand!.querySelector('[aria-label="Suas habilidades elementais"]')
+    ).not.toBeNull();
+    expect(
+      hand!.querySelector('[aria-label="Efeitos ativos do seu nexian"]')
+    ).not.toBeNull();
+    // Corner plates are lean: no mana crystals inside them.
+    for (const label of ["Sua dupla", "Dupla oponente"]) {
+      const plate = container.querySelector(`[aria-label="${label}"]`);
+      expect(plate).not.toBeNull();
+      expect(plate!.querySelector('[aria-label*="mana"]')).toBeNull();
+    }
+    // Opponent mana stays near the opponent, outside his plate.
+    expect(
+      container.querySelector('[aria-label^="Mana do oponente "]')
+    ).not.toBeNull();
+  });
+
   test("ação anima no campo sem diálogo gigante e o jogo flui", async () => {
     await renderArena();
 

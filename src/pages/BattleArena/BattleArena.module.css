@@ -2878,3 +2878,170 @@
   .opponentSkills { top: 6.2rem; }
   .nexianFigure { height: 100%; bottom: 0; }
 }
+
+/* ── Annotated field reorganization (Humberto, 23/12) ─────────────
+   Lean corner plates (no mana, no effects inside). Bottom-left
+   (yellow): hand always visible + mana crystals together.
+   Bottom-right (red): his skills, his active effects above them.
+   Opponent effects + mana under the opponent plate. Duelists more
+   centered, the pair shifted a little left, protagonists. */
+
+/* Duelists centered as a pair, shifted left, clear of the plates. */
+.nexianFigure { width: min(34vw, 520px); }
+.figurePlayer { left: 7%; }
+.figureOpponent { right: 13%; }
+
+/* Opponent effects + mana + skills toggle under his plate. */
+.opponentSkills { top: 6.7rem; gap: .32rem; }
+.opponentSkills .manaCrystalsRow {
+  margin-top: 0;
+  padding: .18rem .55rem;
+  background: rgba(5,5,7,.78);
+  border: 1px solid rgba(87,182,255,.35);
+  clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+}
+.opponentSkills .manaCrystal { width: 10px; height: 14px; }
+
+/* Active effects rows (his above his skills; opponent's near him). */
+.activeEffects {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .3rem;
+  min-height: 36px;
+}
+.activeEffectsOpponent { justify-content: flex-end; max-width: min(360px, 42vw); }
+.activeEffectsLabel {
+  font-family: var(--font-title);
+  font-size: .66rem;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: var(--gold-light);
+  text-shadow: 0 1px 4px #000;
+  white-space: nowrap;
+}
+.activeEffectsEmpty { font-size: .72rem; font-style: italic; color: var(--ink-dim); }
+.activeEffects .effectBadge {
+  min-height: 36px;
+  max-width: 200px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: .72rem;
+  padding: .14rem .55rem;
+}
+
+/* Bottom strip split: hand+mana left, effects+skills right. */
+.handStrip {
+  grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr) auto;
+  align-items: end;
+}
+.handZone {
+  display: flex;
+  align-items: flex-end;
+  gap: .55rem;
+  min-width: 0;
+}
+.handZone .handStripInfo { min-width: 158px; gap: .22rem; }
+.handZone .manaCrystalsRow { margin-top: 0; }
+.handZone .plateBarLabel { display: none; }
+.handZone .manaCrystal { width: 12px; height: 17px; }
+.handZone .handScroll { flex: 1; min-width: 0; }
+.handZone .handCards { justify-content: flex-start; }
+
+.skillZone {
+  display: flex;
+  flex-direction: column;
+  gap: .3rem;
+  min-width: 0;
+  padding-bottom: .15rem;
+}
+.skillZone .skillBar {
+  position: static;
+  width: auto;
+  gap: 0;
+}
+.skillZone .skillBarTitle { display: none; }
+.skillZone .skillBarSkills {
+  flex-direction: row;
+  align-items: stretch;
+  gap: .38rem;
+}
+.skillZone .skillPlaque {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 58px;
+  gap: .45rem;
+  padding: .32rem .55rem .32rem .35rem;
+}
+.skillZone .skillPlaque:hover:not(:disabled) { transform: translateY(-3px); }
+.skillZone .skillOrb { width: 38px; height: 38px; }
+.skillZone .skillPlaqueName {
+  font-size: .72rem;
+  white-space: normal;
+  line-height: 1.14;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.skillZone .skillPlaqueDetail { font-size: .66rem; }
+.skillZone .endTurnButton {
+  flex: 0 0 122px;
+  min-width: 0;
+  min-height: 58px;
+  padding: .45rem .7rem;
+  font-size: .86rem;
+  line-height: 1.15;
+}
+
+/* Phone landscape (844×390): hand left, skills right, no scroll. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .nexianFigure { width: min(30vw, 380px); }
+  .figurePlayer { left: 4%; }
+  .figureOpponent { right: 12%; }
+  .opponentSkills { top: 4.35rem; gap: .22rem; }
+  .opponentSkills .manaCrystal { width: 8px; height: 11px; }
+  .activeEffects { min-height: 28px; gap: .22rem; }
+  .activeEffectsLabel { font-size: .56rem; letter-spacing: 1px; }
+  .activeEffects .effectBadge { min-height: 28px; max-width: 150px; font-size: .62rem; padding: .08rem .42rem; }
+  .handStrip {
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr) auto;
+    gap: .45rem;
+  }
+  .handZone { gap: .4rem; }
+  .handZone .handStripInfo { min-width: 112px; }
+  .handZone .manaCrystal { width: 9px; height: 13px; }
+  .skillZone { gap: .22rem; padding-bottom: .05rem; }
+  .skillZone .skillBarSkills { gap: .28rem; }
+  .skillZone .skillPlaque {
+    min-height: 48px;
+    gap: .32rem;
+    padding: .24rem .4rem .24rem .26rem;
+  }
+  .skillZone .skillOrb { width: 28px; height: 28px; }
+  .skillZone .skillPlaqueName { font-size: .6rem; }
+  .skillZone .skillPlaqueDetail { display: none; }
+  .skillZone .endTurnButton {
+    flex-basis: 74px;
+    min-height: 48px;
+    font-size: .66rem;
+    padding: .3rem .4rem;
+  }
+}
+
+/* Phone portrait: hand row, then skills row — still playable. */
+@media (max-width: 760px) and (orientation: portrait) {
+  .nexianFigure { width: 52vw; }
+  .figurePlayer { left: 0; }
+  .figureOpponent { right: 2%; }
+  .opponentSkills { top: 7.6rem; }
+  .handStrip { grid-template-columns: minmax(0, 1fr) auto; }
+  .handZone .handStripInfo { min-width: 118px; }
+  .handZone .manaCrystal { width: 10px; height: 14px; }
+  .skillZone { grid-column: 1 / -1; }
+  .skillZone .skillPlaque { min-height: 52px; }
+  .skillZone .skillPlaqueDetail { display: none; }
+  .skillZone .endTurnButton { flex-basis: 92px; min-height: 52px; font-size: .74rem; }
+}

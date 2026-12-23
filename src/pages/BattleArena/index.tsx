@@ -47,10 +47,11 @@ import { rollVictoryCardDrop } from "../../core/services/CardReward";
 /**
  * BattleArena — medieval dark layout from Humberto's reference:
  * gothic castle + blood moon full-screen, duelists face to face,
- * ornate corner plates (portrait, name, level, HP/synergy/mana bars),
- * VS crest top-center, his skills bottom-left (the player nexian
- * stands clear of them), hand ALWAYS visible along the bottom,
- * mana as crystals on the plates, tiny leave button bottom-right,
+ * lean corner plates (portrait, name, level, HP/synergy, human),
+ * VS crest top-center, hand + mana crystals bottom-left, his skills
+ * with active effects above them bottom-right, opponent effects and
+ * mana under the opponent plate, duelists centered a touch left,
+ * tiny leave button bottom-right,
  * synthesized WebAudio sound effects with a remembered mute.
  * Mechanics untouched — presentation and UX only.
  */
@@ -747,55 +748,6 @@ function BattleArenaInner({
             text={`${Math.floor(synVal)}/100 · +${Math.floor(synVal / 10)}%`}
             fillClass={`${styles.synergyFill} ${synFull ? styles.synergyFull : ""}`}
           />
-          <div
-            className={styles.manaCrystalsRow}
-            role="img"
-            aria-label={`Mana ${owner.mana} de ${battleState.manaCap}`}
-            title={`Mana ${owner.mana}/${battleState.manaCap}${
-              battleState.manaCap < MAX_MANA_DISPLAY
-                ? ` · próximo round ${battleState.manaCap + 1}`
-                : ""
-            }`}
-          >
-            <span className={styles.plateBarLabel}>MP</span>
-            <span className={styles.manaCrystals} aria-hidden="true">
-              {Array.from({ length: MAX_MANA_DISPLAY }).map((_, i) => (
-                <svg
-                  key={i}
-                  viewBox="0 0 20 28"
-                  className={`${styles.manaCrystal} ${
-                    i < owner.mana
-                      ? styles.manaCrystalFull
-                      : i < battleState.manaCap
-                        ? styles.manaCrystalSpent
-                        : styles.manaCrystalFuture
-                  }`}
-                >
-                  <defs>
-                    <linearGradient
-                      id={`mana-crystal-${side}`}
-                      x1="0"
-                      y1="0"
-                      x2="1"
-                      y2="1"
-                    >
-                      <stop offset="0%" stopColor="#dff2ff" />
-                      <stop offset="45%" stopColor="#57b6ff" />
-                      <stop offset="100%" stopColor="#1450c8" />
-                    </linearGradient>
-                  </defs>
-                  <path
-                    d="M10 1 17 10 13.5 27 6.5 27 3 10Z"
-                    fill={`url(#mana-crystal-${side})`}
-                  />
-                  <path d="M10 1 13.5 27M3 10h14" fill="none" />
-                </svg>
-              ))}
-            </span>
-            <span className={styles.manaCrystalCount}>
-              {owner.mana}/{battleState.manaCap}
-            </span>
-          </div>
           <div className={styles.humanRow}>
             <span className={styles.humanName}>
               <HumanIcon size={14} /> {human.name}
@@ -823,32 +775,133 @@ function BattleArenaInner({
                 : `Conta aberta contra seu humano: ${diffLabel}`}
             </div>
           )}
-          {nexian.activeEffects.some((e) => !e.slot) && (
-            <div className={styles.effectsList}>
-              {nexian.activeEffects
-                .filter((e) => !e.slot)
-                .map((e) => (
-                  <button
-                    key={e.name}
-                    className={`${styles.effectBadge} ${getEffectStyle(e)}`}
-                    onClick={() => setSelectedEffect(e)}
-                  >
-                    <EffectGlyph name={e.name} />{" "}
-                    {e.remainingTurns === "all" ? "∞" : `${e.remainingTurns}t`}
-                  </button>
-                ))}
-            </div>
-          )}
         </div>
       </section>
     );
   };
 
   /**
-   * His elemental skills as a compact bar bottom-left, above his
-   * equipment slots -- the side rails are gone so the nexians own the
-   * corners (Humberto's annotated capture, 23/12). Turn reads from
-   * the lit bar + deck, as before.
+   * Mana crystals live with the cards (Humberto's annotated capture,
+   * 23/12): full = available, hollow = spent this round, faint = not
+   * yet gained — the row grows round by round. His row sits in the
+   * bottom-left hand zone; the opponent's stays near him, under his
+   * plate, next to his active effects.
+   */
+  const ManaCrystals = ({ side }: { side: "player1" | "player2" }) => {
+    const owner = side === "player1" ? p1 : p2;
+    return (
+      <div
+        className={styles.manaCrystalsRow}
+        role="img"
+        aria-label={
+          side === "player1"
+            ? `Sua mana ${owner.mana} de ${battleState.manaCap}`
+            : `Mana do oponente ${owner.mana} de ${battleState.manaCap}`
+        }
+        title={`Mana ${owner.mana}/${battleState.manaCap}${
+          battleState.manaCap < MAX_MANA_DISPLAY
+            ? ` · próximo round ${battleState.manaCap + 1}`
+            : ""
+        }`}
+      >
+        <span className={styles.plateBarLabel}>MP</span>
+        <span className={styles.manaCrystals} aria-hidden="true">
+          {Array.from({ length: MAX_MANA_DISPLAY }).map((_, i) => (
+            <svg
+              key={i}
+              viewBox="0 0 20 28"
+              className={`${styles.manaCrystal} ${
+                i < owner.mana
+                  ? styles.manaCrystalFull
+                  : i < battleState.manaCap
+                    ? styles.manaCrystalSpent
+                    : styles.manaCrystalFuture
+              }`}
+            >
+              <defs>
+                <linearGradient
+                  id={`mana-crystal-${side}`}
+                  x1="0"
+                  y1="0"
+                  x2="1"
+                  y2="1"
+                >
+                  <stop offset="0%" stopColor="#dff2ff" />
+                  <stop offset="45%" stopColor="#57b6ff" />
+                  <stop offset="100%" stopColor="#1450c8" />
+                </linearGradient>
+              </defs>
+              <path
+                d="M10 1 17 10 13.5 27 6.5 27 3 10Z"
+                fill={`url(#mana-crystal-${side})`}
+              />
+              <path d="M10 1 13.5 27M3 10h14" fill="none" />
+            </svg>
+          ))}
+        </span>
+        <span className={styles.manaCrystalCount}>
+          {owner.mana}/{battleState.manaCap}
+        </span>
+      </div>
+    );
+  };
+
+  /**
+   * Active effects (buffs/debuffs with duration) out of the corner
+   * plates (23/12): his above his skills in the bottom-right zone,
+   * the opponent's under the opponent plate. Tapping a badge opens
+   * the effect detail, as before.
+   */
+  const ActiveEffects = ({
+    side,
+    showEmpty = false,
+  }: {
+    side: "player1" | "player2";
+    showEmpty?: boolean;
+  }) => {
+    const nexian = side === "player1" ? p1.activeNexian : p2.activeNexian;
+    const effects = nexian.activeEffects.filter((e) => !e.slot);
+    if (effects.length === 0 && !showEmpty) return null;
+    return (
+      <div
+        className={`${styles.activeEffects} ${
+          side === "player1"
+            ? styles.activeEffectsPlayer
+            : styles.activeEffectsOpponent
+        }`}
+        aria-label={
+          side === "player1"
+            ? "Efeitos ativos do seu nexian"
+            : "Efeitos ativos do oponente"
+        }
+      >
+        <span className={styles.activeEffectsLabel}>
+          {side === "player1" ? "Efeitos ativos" : `Efeitos · ${nexian.name}`}
+        </span>
+        {effects.length === 0 ? (
+          <span className={styles.activeEffectsEmpty}>nenhum</span>
+        ) : (
+          effects.map((e) => (
+            <button
+              key={e.name}
+              className={`${styles.effectBadge} ${getEffectStyle(e)}`}
+              onClick={() => setSelectedEffect(e)}
+              title={`${e.name} — ${e.description}`}
+            >
+              <EffectGlyph name={e.name} /> {e.name}{" "}
+              {e.remainingTurns === "all" ? "∞" : `${e.remainingTurns}t`}
+            </button>
+          ))
+        )}
+      </div>
+    );
+  };
+
+  /**
+   * His elemental skills in the bottom-right zone (red in Humberto's
+   * annotated capture, 23/12), with his active effects above them;
+   * hand + mana crystals own the bottom-left. Turn reads from the
+   * lit bar, as before.
    */
   const PlayerSkillBar = () => {
     const skills = p1.activeNexian.skills;
@@ -944,6 +997,8 @@ function BattleArenaInner({
    */
   const OpponentSkills = () => (
     <div className={styles.opponentSkills}>
+      <ActiveEffects side="player2" />
+      <ManaCrystals side="player2" />
       <button
         className={styles.opponentSkillsToggle}
         onClick={() => setOpponentSkillsOpen((v) => !v)}
@@ -1614,7 +1669,6 @@ function BattleArenaInner({
           );
         })}
 
-        <PlayerSkillBar />
         <OpponentSkills />
         <FieldSlots side="player1" />
         <FieldSlots side="player2" />
@@ -1737,16 +1791,12 @@ function BattleArenaInner({
           cards glow, unaffordable ones dim, hover/tap preview reads
           the whole card. Tiny leave + sound controls bottom-right. ── */}
       <section className={styles.handStrip} aria-label="Sua mão de cartas">
+        <div className={styles.handZone}>
         <div className={styles.handStripInfo}>
           <span className={styles.handStripTitle}>
             <SparkIcon size={14} /> Sua mão
           </span>
-          <span className={styles.handMana}>
-            Mana {p1.mana}/{battleState.manaCap}
-            {battleState.manaCap < MAX_MANA_DISPLAY
-              ? ` · próx. round ${battleState.manaCap + 1}`
-              : ""}
-          </span>
+          <ManaCrystals side="player1" />
           <span className={styles.handStripTurn}>
             {battleOver
               ? "Batalha encerrada"
@@ -1808,6 +1858,13 @@ function BattleArenaInner({
               <div className={styles.noCards}>Nenhuma carta disponível</div>
             )}
           </div>
+        </div>
+
+        </div>
+
+        <div className={styles.skillZone}>
+          <ActiveEffects side="player1" showEmpty />
+          <PlayerSkillBar />
         </div>
 
         <div className={styles.handStripControls}>
