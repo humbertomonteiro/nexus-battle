@@ -120,6 +120,8 @@ describe("campo de batalha (captura anotada 23/12)", () => {
       container.querySelector('[aria-label="Sua mão de cartas"]')
     ).not.toBeNull();
     expect(container.textContent).not.toContain("Baralho");
+    // Vertical "Sua mão" title removed too (23/12) — crystals/cards stay.
+    expect(container.textContent).not.toContain("Sua mão");
 
     // Mana crystals on the plate, growing round by round.
     expect(container.querySelector('[aria-label^="Mana "]')).not.toBeNull();

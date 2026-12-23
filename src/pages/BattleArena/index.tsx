@@ -187,7 +187,7 @@ function BattleArenaInner({
     {
       id: number;
       side: "player1" | "player2";
-      kind: "damage" | "heal" | "materialize" | "humanDamage";
+      kind: "damage" | "heal" | "materialize" | "humanDamage" | "dodge";
       text: string;
     }[]
   >([]);
@@ -336,11 +336,11 @@ function BattleArenaInner({
     if (newFloaters.length > 0) {
       const ids = new Set(newFloaters.map((f) => f.id));
       setFloaters((cur) => [...cur.slice(-6), ...newFloaters]);
-      timers.push(
-        setTimeout(
-          () => setFloaters((cur) => cur.filter((f) => !ids.has(f.id))),
-          1900
-        )
+      // Not in `timers`: the cleanup below runs on the next state
+      // change and would cancel the removal, stacking numbers forever.
+      setTimeout(
+        () => setFloaters((cur) => cur.filter((f) => !ids.has(f.id))),
+        1900
       );
     }
     return () => timers.forEach(clearTimeout);
@@ -366,12 +366,35 @@ function BattleArenaInner({
     return () => clearTimeout(t);
   }, [lastAction, reducedMotion]);
 
+  // Dodge feedback (Humberto, 23/12): a missed attack reads on the
+  // field — target slips aside, "Desviou!" floats, no impact.
+  useEffect(() => {
+    if (!lastAction?.missed) return;
+    const side = lastAction.actor === "player1" ? "player2" : "player1";
+    const id = ++floaterIdRef.current;
+    const t = setTimeout(() => {
+      setFloaters((cur) => [
+        ...cur.slice(-6),
+        { id, side, kind: "dodge" as const, text: "Desviou!" },
+      ]);
+    }, 430);
+    const clear = setTimeout(
+      () => setFloaters((cur) => cur.filter((f) => f.id !== id)),
+      2100
+    );
+    return () => {
+      clearTimeout(t);
+      clearTimeout(clear);
+    };
+  }, [lastAction]);
+
   // Sound follows the choreography: what moves, sounds (23/12).
   useEffect(() => {
     if (!lastAction) return;
     if (lastAction.kind === "card") playBattleSound("card");
     else if (lastAction.kind === "evolution") playBattleSound("evolution");
     else if (lastAction.kind === "pass") playBattleSound("pass");
+    else if (lastAction.missed) playBattleSound("dodge");
     else if (lastAction.heal) playBattleSound("heal");
     else if (lastAction.defended) playBattleSound("defend");
     else if (lastAction.reactiveCardName) playBattleSound("card");
@@ -620,7 +643,7 @@ function BattleArenaInner({
   const feedMessages = (() => {
     if (!lastLog || feedLogId !== lastLog.id) return [];
     const interesting = lastLog.messages.filter((m) =>
-      /dano|curou|defendeu|errou|crítico|barreira|materializ|evoluiu|evolução|declarou|passou a vez|caiu/i.test(
+      /dano|curou|defendeu|errou|desviou|ilusão|crítico|barreira|materializ|evoluiu|evolução|declarou|passou a vez|caiu/i.test(
         m
       )
     );
@@ -1541,6 +1564,12 @@ function BattleArenaInner({
                     : styles.defendLeft
                   : ""
               } ${
+                anim?.missed && animTargetSide === side && !anim.declared
+                  ? side === "player1"
+                    ? styles.dodgeLeft
+                    : styles.dodgeRight
+                  : ""
+              } ${
                 anim?.heal && anim.actor === side ? styles.healGlow : ""
               } ${
                 anim?.kind === "evolution" && anim.actor === side
@@ -1574,6 +1603,7 @@ function BattleArenaInner({
                 animTargetSide === side &&
                 (anim.kind === "skill" || anim.kind === "reaction") &&
                 !anim.heal &&
+                !anim.missed &&
                 !anim.declared &&
                 (
                   <div
@@ -1639,6 +1669,21 @@ function BattleArenaInner({
                     {anim.skillName}
                   </div>
                 )}
+              {anim?.missed && animTargetSide === side && !anim.declared && (
+                <div
+                  key={`dodge-trail-${anim.id}`}
+                  className={`${styles.dodgeTrail} ${
+                    side === "player1"
+                      ? styles.dodgeTrailLeft
+                      : styles.dodgeTrailRight
+                  }`}
+                  aria-hidden="true"
+                >
+                  <span />
+                  <span />
+                  <span />
+                </div>
+              )}
               <div className={styles.floaterLayer} aria-hidden="true">
                 <AnimatePresence>
                   {floaters
@@ -1653,7 +1698,9 @@ function BattleArenaInner({
                               ? styles.floaterHeal
                               : f.kind === "humanDamage"
                                 ? styles.floaterHuman
-                                : styles.floaterMaterialize
+                                : f.kind === "dodge"
+                                  ? styles.floaterDodge
+                                  : styles.floaterMaterialize
                         }`}
                         initial={{ opacity: 0, y: 14, scale: 0.85 }}
                         animate={{ opacity: 1, y: -34, scale: 1 }}
@@ -1663,7 +1710,7 @@ function BattleArenaInner({
                           delay:
                             f.kind === "damage" || f.kind === "humanDamage"
                               ? 0.5
-                              : 0.15,
+                              : 0.05,
                           ease: "easeOut",
                         }}
                       >
@@ -1734,7 +1781,7 @@ function BattleArenaInner({
               anim.actor === "player1"
                 ? styles.projectileRight
                 : styles.projectileLeft
-            }`}
+            } ${anim.missed ? styles.projectileMiss : ""}`}
             style={{ "--fx": animColor } as CSSProperties}
             aria-hidden="true"
           >
@@ -1806,9 +1853,6 @@ function BattleArenaInner({
       <section className={styles.handStrip} aria-label="Sua mão de cartas">
         <div className={styles.handZone}>
         <div className={styles.handStripInfo}>
-          <span className={styles.handStripTitle}>
-            <SparkIcon size={14} /> Sua mão
-          </span>
           <ManaCrystals side="player1" vertical />
         </div>
 

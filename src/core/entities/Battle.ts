@@ -708,6 +708,7 @@ export class Battle {
     success: boolean;
     target: "player1" | "player2";
     pendingReaction?: boolean;
+    missed?: boolean;
   } {
     const messages: string[] = [];
     const targetPlayer = this.otherSide(player);
@@ -811,6 +812,7 @@ export class Battle {
     success: boolean;
     target: "player1" | "player2";
     pendingReaction?: boolean;
+    missed?: boolean;
   } {
     const messages: string[] = [];
     if (!this.pending || this.otherSide(this.pending.attacker) !== defender) {
@@ -854,6 +856,7 @@ export class Battle {
       messages: [...messages, ...resolved.messages],
       success: resolved.success,
       target: resolved.target,
+      missed: resolved.missed,
     };
   }
 
@@ -862,7 +865,12 @@ export class Battle {
     skill: Skill,
     targetKind: TargetKind,
     defendedByPartner: boolean
-  ): { messages: string[]; success: boolean; target: "player1" | "player2" } {
+  ): {
+    messages: string[];
+    success: boolean;
+    target: "player1" | "player2";
+    missed?: boolean;
+  } {
     const messages: string[] = [];
     const targetPlayer = this.otherSide(player);
     const attacker = this.sidePlayer(player).activeNexian;
@@ -961,6 +969,7 @@ export class Battle {
       messages,
       success: battleResult.finalDamage > 0,
       target: targetPlayer,
+      missed: battleResult.missed,
     };
   }
 

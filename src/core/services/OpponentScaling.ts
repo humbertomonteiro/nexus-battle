@@ -12,19 +12,25 @@ import { cardByName } from "../../data/NexianCards";
 export type DifficultyLabel = "easy" | "medium" | "hard";
 
 /**
- * Nível do oponente: base no nível do jogador, +1 a cada 2 vitórias,
- * sempre pelo menos 1 e no máximo 5 acima do jogador (treino justo).
+ * Nível do oponente (rebalanceado 23/12 — Humberto enfrentava
+ * oponentes dois/três níveis acima e estava muito difícil vencer):
+ * mesmo nível do jogador, no máximo +1 depois de 10 vitórias
+ * acumuladas. A escalada antiga (+1 a cada 2 vitórias, teto +5)
+ * corria na frente do XP do jogador (nível pede 100+50×nível de XP,
+ * ~80-100 por vitória): no nível 3 o oponente já vinha nível 6.
+ * Dificuldade agora vem do deck por faixa e da IA, não de nível
+ * inflado.
  */
 export function calcOpponentLevel(playerLevel: number, battleWins: number): number {
-  const fromWins = Math.floor(Math.max(0, battleWins) / 2);
-  const level = Math.max(1, playerLevel + fromWins);
-  return Math.min(level, playerLevel + 5);
+  const bonus = battleWins >= 10 ? 1 : 0;
+  return Math.max(1, playerLevel + bonus);
 }
 
 export function difficultyFor(opponentLevel: number, playerLevel: number): DifficultyLabel {
   const diff = opponentLevel - playerLevel;
-  if (diff <= 0) return "easy";
-  if (diff <= 2) return "medium";
+  if (diff < 0) return "easy";
+  // Lv0 vs Lv1 is the floor of the scale, not a hard fight.
+  if (diff === 0 || playerLevel === 0) return "medium";
   return "hard";
 }
 

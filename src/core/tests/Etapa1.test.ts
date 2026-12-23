@@ -62,19 +62,21 @@ describe("recompensa — drop ocasional por raridade (22/12)", () => {
 });
 
 describe("Etapa 1 — oponente que escala", () => {
-  test("nível sobe com nível e vitórias do jogador, com teto justo", () => {
+  test("mesmo nível do jogador, no máximo +1 (rebalanceado 23/12)", () => {
+    // Antes: +1 a cada 2 vitórias, teto +5 — no nível 3 o oponente
+    // vinha nível 6 e estava muito difícil vencer.
     expect(calcOpponentLevel(0, 0)).toBe(1);
-    expect(calcOpponentLevel(0, 4)).toBe(2);
-    expect(calcOpponentLevel(5, 0)).toBe(5);
-    expect(calcOpponentLevel(5, 10)).toBe(10);
-    expect(calcOpponentLevel(5, 100)).toBe(10); // teto: jogador + 5
+    expect(calcOpponentLevel(3, 6)).toBe(3);
+    expect(calcOpponentLevel(3, 9)).toBe(3);
+    expect(calcOpponentLevel(3, 10)).toBe(4); // +1 só após 10 vitórias
+    expect(calcOpponentLevel(5, 100)).toBe(6); // teto: jogador + 1
+    expect(calcOpponentLevel(20, 100)).toBe(21);
   });
 
   test("dificuldade relativa ao jogador", () => {
     expect(difficultyFor(1, 3)).toBe("easy");
-    expect(difficultyFor(5, 5)).toBe("easy");
-    expect(difficultyFor(7, 5)).toBe("medium");
-    expect(difficultyFor(10, 5)).toBe("hard");
+    expect(difficultyFor(5, 5)).toBe("medium");
+    expect(difficultyFor(6, 5)).toBe("hard");
   });
 
   test("stats escalam na curva do gainExp sem mutar o original", () => {

@@ -191,6 +191,23 @@ describe("precisão (accuracy)", () => {
     attacker.stats.accuracy = 10;
     expect(actor.missChance(attacker, defender)).toBeLessThanOrEqual(50);
   });
+
+  test("ataque que erra marca missed para a arena animar o desvio", () => {
+    const attacker = freshNexian(0);
+    const defender = freshNexian(1);
+    const actor = new BattleActor(new EffectManager(), new PassiveManager());
+    const hpBefore = defender.stats.hp;
+    const random = jest.spyOn(Math, "random").mockReturnValue(0);
+    try {
+      const result = actor.attack(attacker, defender, attacker.skills[0]);
+      expect(result.missed).toBe(true);
+      expect(result.finalDamage).toBe(0);
+      expect(defender.stats.hp).toBe(hpBefore);
+      expect(result.messages.join(" ")).toMatch(/desviou/);
+    } finally {
+      random.mockRestore();
+    }
+  });
 });
 
 describe("amplificadores em batalha", () => {

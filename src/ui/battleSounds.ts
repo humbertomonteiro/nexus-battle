@@ -20,7 +20,8 @@ export type BattleSoundKind =
   | "victory"
   | "defeat"
   | "draw"
-  | "pass";
+  | "pass"
+  | "dodge";
 
 const MUTE_KEY = "nexus-battle-sound-muted";
 
@@ -262,6 +263,11 @@ export function playBattleSound(kind: BattleSoundKind): void {
         [330, 330].forEach((f, i) =>
           tone({ from: f, dur: 0.6, type: "triangle", gain: 0.28, delay: i * 0.28 })
         );
+        break;
+      case "dodge":
+        // Wind whoosh as the strike slips past — no impact.
+        noise({ dur: 0.34, filterFrom: 600, filterTo: 3200, type: "bandpass", gain: 0.3, delay: 0.24, q: 2.6 });
+        noise({ dur: 0.26, filterFrom: 3200, filterTo: 800, type: "bandpass", gain: 0.18, delay: 0.44, q: 2.6 });
         break;
       case "pass":
         tone({ from: 440, to: 330, dur: 0.16, type: "triangle", gain: 0.12 });

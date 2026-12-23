@@ -19,6 +19,8 @@ interface BattleResult {
   humanDamage?: number;
   /** HP damage the defending partner took at x1.5. */
   partnerDamage?: number;
+  /** Attack missed entirely (evasion / Ilusão) — arena dodges. */
+  missed?: boolean;
 }
 
 export class BattleActor {
@@ -73,6 +75,19 @@ export class BattleActor {
       return result;
     }
 
+    // Ilusão ativa: o golpe acerta a ilusão e erra o corpo.
+    if (target.activeEffects.find((e) => e.name === "Ilusão")) {
+      return {
+        ...result,
+        messages: [
+          ...result.messages,
+          `✨ ${target.name} desviou do ataque: atingiu a ilusão!`,
+        ],
+        finalDamage: 0,
+        missed: true,
+      };
+    }
+
     // Verificar evasão
     if (this.checkEvasion(attacker, target)) {
       return {
@@ -82,6 +97,7 @@ export class BattleActor {
           `💨 ${target.name} desviou do ataque ${skill.name}!`,
         ],
         finalDamage: 0,
+        missed: true,
       };
     }
 
@@ -131,13 +147,6 @@ export class BattleActor {
 
     if (passiveRaceResultOnReceiveDamage.effectApplied)
       result.messages.push(passiveRaceResultOnReceiveDamage.message);
-
-    if (target.activeEffects.find((e) => e.name === "Ilusão")) {
-      finalDamage = 0;
-      result.messages.push(
-        `✨ ${target.name} desviou do ataque: atingiu a ilusão!`
-      );
-    }
 
     // Barreira absorve antes do HP (slot protection / Fortaleza).
     const barrier = this.effectManager.absorbBarrier(target, finalDamage);
@@ -254,6 +263,7 @@ export class BattleActor {
       result.messages.push(
         `✨ ${attacker.name} mirou no humano, mas atingiu a ilusão de ${defender.name}!`
       );
+      result.missed = true;
       return result;
     }
 

@@ -31,6 +31,8 @@ export interface BattleActionEvent {
   reactiveCardName?: string;
   /** Hit declared, waiting on the defender's reaction decision. */
   declared?: boolean;
+  /** Attack missed (evasion/Ilusão): target dodges on the field. */
+  missed?: boolean;
 }
 
 export interface BattleLog {
@@ -178,6 +180,7 @@ export const useBattle = (p1Props: PlayerProps, p2Props: PlayerProps) => {
           defended,
           reactiveCardName,
           declared: Boolean(result?.pendingReaction),
+          missed: Boolean(result?.missed),
         });
       } else if (action.type === "card" && action.card) {
         emitAction({
@@ -251,6 +254,7 @@ export const useBattle = (p1Props: PlayerProps, p2Props: PlayerProps) => {
             heal: Boolean(skill.healPercent),
             targetKind: decision.targetKind ?? "nexian",
             declared: Boolean(result?.pendingReaction),
+            missed: Boolean(result?.missed),
           });
         } else if (decision.type === "pass") {
           result = battle.executePassAction("player2");
@@ -360,6 +364,7 @@ export const useBattle = (p1Props: PlayerProps, p2Props: PlayerProps) => {
         defended: choice.type === "defend",
         reactiveCardName:
           choice.type === "reactive" ? choice.card.name : undefined,
+        missed: Boolean(result.missed),
       });
       updateBattleState();
     },

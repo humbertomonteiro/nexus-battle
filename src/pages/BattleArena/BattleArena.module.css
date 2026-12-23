@@ -3135,3 +3135,89 @@
   .nexianFigure { height: 80%; }
   .skillZone .skillPlaque { width: 100%; }
 }
+
+/* ── Dodge (Humberto, 23/12): a missed attack slips past — the
+   target darts aside with a wind trail, the projectile passes
+   beside it, "Desviou!" floats, and there is no impact burst.
+   Essential motion: plays even under reduced-motion. ── */
+.dodgeLeft { animation: dodgeLeft .82s cubic-bezier(.25,.8,.3,1); z-index: 6; }
+.dodgeRight { animation: dodgeRight .82s cubic-bezier(.25,.8,.3,1); z-index: 6; }
+@keyframes dodgeLeft {
+  0%, 100% { translate: 0 0; rotate: 0deg; }
+  34% { translate: 0 0; rotate: 0deg; }
+  52% { translate: -13% 2.5%; rotate: -2.4deg; }
+  72% { translate: -10% 1.6%; rotate: -1.4deg; }
+}
+@keyframes dodgeRight {
+  0%, 100% { translate: 0 0; rotate: 0deg; }
+  34% { translate: 0 0; rotate: 0deg; }
+  52% { translate: 13% 2.5%; rotate: 2.4deg; }
+  72% { translate: 10% 1.6%; rotate: 1.4deg; }
+}
+.dodgeLeft .nexianImg, .dodgeRight .nexianImg {
+  filter: drop-shadow(0 22px 26px rgba(0,0,0,.85)) drop-shadow(0 0 26px rgba(190,225,255,.45)) brightness(1.08);
+}
+.dodgeTrail {
+  position: absolute;
+  top: 34%;
+  z-index: 7;
+  width: 46%;
+  pointer-events: none;
+}
+.dodgeTrailLeft { left: 46%; }
+.dodgeTrailRight { right: 46%; }
+.dodgeTrail span {
+  display: block;
+  height: 5px;
+  margin: 13px 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, rgba(205,232,255,.85), transparent);
+  filter: blur(1px);
+  opacity: 0;
+  animation: dodgeTrailLine .62s ease-out .34s forwards;
+}
+.dodgeTrail span:nth-child(2) { animation-delay: .4s; width: 78%; }
+.dodgeTrail span:nth-child(3) { animation-delay: .46s; width: 58%; }
+@keyframes dodgeTrailLine {
+  0% { opacity: 0; translate: 0 0; scale: .5 1; }
+  35% { opacity: .95; }
+  100% { opacity: 0; translate: 0 6px; scale: 1.25 1; }
+}
+.floaterDodge {
+  font-family: var(--font-title);
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: .6px;
+  color: #cfe8ff;
+  text-shadow: 0 2px 10px rgba(70,140,220,.75), 0 2px 3px #000;
+}
+/* Missed projectile overshoots past the target instead of landing. */
+.projectileMiss { filter: drop-shadow(0 0 14px var(--fx, #ffb59d)); }
+.projectileRight.projectileMiss { animation: projectileMissRight .7s cubic-bezier(.45,.05,.6,1) forwards; }
+.projectileLeft.projectileMiss { animation: projectileMissLeft .7s cubic-bezier(.45,.05,.6,1) forwards; }
+@keyframes projectileMissRight {
+  0% { left: 25%; top: 42%; scale: .85; opacity: 0; }
+  16% { opacity: 1; }
+  62% { left: 63%; top: 30%; scale: 1.15; opacity: 1; }
+  100% { left: 82%; top: 24%; scale: 1.05; opacity: 0; }
+}
+@keyframes projectileMissLeft {
+  0% { left: 67%; top: 42%; scale: .85; opacity: 0; }
+  16% { opacity: 1; }
+  62% { left: 29%; top: 30%; scale: 1.15; opacity: 1; }
+  100% { left: 10%; top: 24%; scale: 1.05; opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dodgeLeft, .dodgeRight {
+    animation-duration: .95s !important;
+    animation-iteration-count: 1 !important;
+  }
+  .dodgeTrail span {
+    animation-duration: .62s !important;
+    animation-iteration-count: 1 !important;
+  }
+  .projectileRight.projectileMiss, .projectileLeft.projectileMiss {
+    animation-duration: .7s !important;
+    animation-iteration-count: 1 !important;
+  }
+}
