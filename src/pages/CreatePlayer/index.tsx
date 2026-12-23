@@ -5,7 +5,7 @@ import type { Skill } from "../../core/types/NexianTypes";
 import type { PlayerProps } from "../../core/entities/Player";
 import styles from "./CreatePlayer.module.css";
 import { SparkIcon } from "../../ui/icons";
-import { nexianArt, handleNexianArtError } from "../../ui/nexianArt";
+import NexianFigure from "../../ui/NexianFigure";
 import { Nexian } from "../../core/entities/Nexian";
 import { starterCards } from "../../data/NexianCards";
 import { PEOPLE_LABELS, ELEMENT_LABELS, PASSIVE_LABELS } from "../../ui/labels";
@@ -100,17 +100,12 @@ export default function CreatePlayer({
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.25 }}
               >
-                <div className={styles.imageFrame}>
-                  <div className={styles.imageContainer}>
-                    <img
-                      src={nexianArt(selectedNexian.name, selectedNexian.stage)}
-                      onError={(e) => handleNexianArtError(e, selectedNexian.name)}
-                      alt={selectedNexian.name}
-                      className={styles.nexianImage}
-                    />
-                    <div className={styles.vignette} />
-                  </div>
-                </div>
+                <NexianFigure
+                  name={selectedNexian.name}
+                  stage={selectedNexian.stage}
+                  element={selectedNexian.element}
+                  className={styles.figure}
+                />
 
                 <div className={styles.nexianInfo}>
                   <h3 className={styles.nexianName}>{selectedNexian.name}</h3>
@@ -268,14 +263,12 @@ export default function CreatePlayer({
 
             {/* Preview do nexian selecionado */}
             <div className={styles.selectedPreview}>
-              <div className={styles.previewImageWrap}>
-                <img
-                  src={nexianArt(selectedNexian.name, selectedNexian.stage)}
-                      onError={(e) => handleNexianArtError(e, selectedNexian.name)}
-                  alt={selectedNexian.name}
-                  className={styles.previewImage}
-                />
-              </div>
+              <NexianFigure
+                name={selectedNexian.name}
+                stage={selectedNexian.stage}
+                element={selectedNexian.element}
+                className={styles.previewFigure}
+              />
               <div className={styles.previewInfo}>
                 <span className={styles.previewName}>{selectedNexian.name}</span>
                 <div className={styles.previewTags}>

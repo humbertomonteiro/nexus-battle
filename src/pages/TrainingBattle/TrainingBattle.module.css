@@ -641,3 +641,25 @@
 .backButton:hover{border-color:#d9b968;background:rgba(58,10,14,.92)}
 .header{padding-top:2.6rem}
 @media (max-width:900px){.backButton{top:10px;left:10px;min-height:48px}.header{padding-top:3.4rem}}
+
+/* ── Cutout scene (23/12): rivals stand face to face in the castle
+   dark, no framed box. Painted JPG opponents dissolve at the edges
+   via NexianFigure's mask until their cutout art exists. ── */
+.playerCard,.opponentCard{background:linear-gradient(180deg,rgba(10,5,8,.55),rgba(6,3,6,.82));border-color:rgba(176,141,62,.14);backdrop-filter:none}
+.figure{width:min(320px,80vw);height:min(400px,46dvh);flex-shrink:0}
+.metaTag{background:rgba(12,7,9,.82)!important;border:1px solid rgba(176,141,62,.42)!important;color:#e8d5a8!important;box-shadow:inset 0 1px 0 rgba(240,216,144,.12),0 4px 12px rgba(0,0,0,.45)}
+.metaTag[data-type="element"]{color:#f0d890!important}
+.battleButton{background:linear-gradient(180deg,#3d0a10,#1c0407);border:1px solid rgba(217,185,104,.65);color:#ffe9a3;clip-path:polygon(14px 0,calc(100% - 14px) 0,100% 50%,calc(100% - 14px) 100%,14px 100%,0 50%);box-shadow:0 10px 26px rgba(0,0,0,.65),inset 0 1px 0 rgba(240,216,144,.18)}
+.battleButton:hover{background:linear-gradient(180deg,#57101a,#2a0508);box-shadow:0 12px 30px rgba(0,0,0,.7),0 0 18px rgba(163,22,33,.35)}
+.navButton{width:48px;height:48px;min-width:48px}
+.vsBadge{background:radial-gradient(circle at 50% 38%,#4d0a10,#16040a 78%);border-color:rgba(217,185,104,.6)}
+@media (max-width:900px){
+  .figure{width:min(300px,78vw);height:min(360px,42dvh)}
+  .centerArena{min-width:0}
+  .battleButton{min-width:0}
+}
+@media (max-height:500px) and (orientation:landscape){
+  .figure{height:44dvh}
+  .header{margin-bottom:8px}
+  .title{font-size:1.25rem}
+}

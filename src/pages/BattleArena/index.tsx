@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, useRef, type CSSProperties } from "react";
+import { useCallback, useEffect, useMemo, useState, useRef, type CSSProperties } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import styles from "./BattleArena.module.css";
 import { useBattle } from "../../hooks/useBattle";
@@ -194,6 +194,58 @@ function BattleArenaInner({
     left: number;
     width: number;
   } | null>(null);
+  /** Hand scroll (Humberto, 23/12: "Não to conseguindo scrollar os
+   *  cards"): the scroller used to be pointer-events:none, so wheel
+   *  and drag never reached it. Wheel turns horizontal, mouse drag
+   *  pans, touch keeps native pan-x, arrows show when more cards
+   *  hide on a side. A real drag suppresses the click so panning
+   *  never plays a card. */
+  const handScrollRef = useRef<HTMLDivElement>(null);
+  const handDragRef = useRef<{ startX: number; startScroll: number; dragged: boolean } | null>(null);
+  const [handScrollEdges, setHandScrollEdges] = useState({ left: false, right: false });
+  const syncHandScrollEdges = useCallback(() => {
+    const el = handScrollRef.current;
+    if (!el) return;
+    const next = {
+      left: el.scrollLeft > 4,
+      right: el.scrollLeft < el.scrollWidth - el.clientWidth - 4,
+    };
+    setHandScrollEdges((prev) =>
+      prev.left === next.left && prev.right === next.right ? prev : next
+    );
+  }, []);
+  // Callback ref: the hand mounts after the loading state, so an
+  // effect-on-mount would find no element and wheel would never bind.
+  const handScrollCleanupRef = useRef<(() => void) | null>(null);
+  const setHandScrollRef = useCallback((el: HTMLDivElement | null) => {
+    handScrollCleanupRef.current?.();
+    handScrollCleanupRef.current = null;
+    handScrollRef.current = el;
+    if (!el) return;
+    const onWheel = (e: WheelEvent) => {
+      const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+      if (!delta) return;
+      e.preventDefault();
+      el.scrollLeft += delta;
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    const ro =
+      typeof ResizeObserver !== "undefined"
+        ? new ResizeObserver(syncHandScrollEdges)
+        : null;
+    ro?.observe(el);
+    syncHandScrollEdges();
+    handScrollCleanupRef.current = () => {
+      el.removeEventListener("wheel", onWheel);
+      ro?.disconnect();
+    };
+  }, [syncHandScrollEdges]);
+  const scrollHandBy = (dir: 1 | -1) => {
+    const el = handScrollRef.current;
+    if (!el) return;
+    el.scrollBy({ left: dir * Math.max(180, el.clientWidth * 0.7), behavior: "smooth" });
+  };
+
   const [rotateHintDismissed, setRotateHintDismissed] = useState(
     () =>
       typeof window !== "undefined" &&
@@ -2128,7 +2180,48 @@ function BattleArenaInner({
           <ManaCrystals side="player1" vertical />
         </div>
 
-        <div className={styles.handScroll}>
+        <div className={styles.handScrollWrap}>
+          {handScrollEdges.left && (
+            <button type="button" className={`${styles.handArrow} ${styles.handArrowLeft}`} onClick={() => scrollHandBy(-1)} aria-label="Ver cartas anteriores">‹</button>
+          )}
+          {handScrollEdges.right && (
+            <button type="button" className={`${styles.handArrow} ${styles.handArrowRight}`} onClick={() => scrollHandBy(1)} aria-label="Ver mais cartas">›</button>
+          )}
+        <div
+          className={styles.handScroll}
+          ref={setHandScrollRef}
+          onScroll={syncHandScrollEdges}
+          onPointerDown={(e) => {
+            if (e.pointerType !== "mouse") return;
+            const el = handScrollRef.current;
+            if (!el) return;
+            handDragRef.current = { startX: e.clientX, startScroll: el.scrollLeft, dragged: false };
+            el.setPointerCapture(e.pointerId);
+          }}
+          onPointerMove={(e) => {
+            const drag = handDragRef.current;
+            const el = handScrollRef.current;
+            if (!drag || !el || e.pointerType !== "mouse") return;
+            const dx = e.clientX - drag.startX;
+            if (Math.abs(dx) > 6) {
+              drag.dragged = true;
+              setHoverCard(null);
+            }
+            if (drag.dragged) el.scrollLeft = drag.startScroll - dx;
+          }}
+          onPointerUp={() => {
+            // Keep the flag until the click that follows pointerup.
+            setTimeout(() => { handDragRef.current = null; }, 0);
+          }}
+          onPointerLeave={() => { handDragRef.current = null; }}
+          onClickCapture={(e) => {
+            if (handDragRef.current?.dragged) {
+              e.preventDefault();
+              e.stopPropagation();
+              handDragRef.current = null;
+            }
+          }}
+        >
           <div className={styles.handCards}>
             {allCards.map((card, cardIndex) => {
               const noMana = card.manaCost > p1.mana;
@@ -2196,6 +2289,7 @@ function BattleArenaInner({
               <div className={styles.noCards}>Nenhuma carta disponível</div>
             )}
           </div>
+        </div>
         </div>
 
         </div>

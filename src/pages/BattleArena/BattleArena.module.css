@@ -4028,3 +4028,46 @@
 @media (prefers-reduced-motion: reduce) {
   .nexianFigure { transition: none; }
 }
+
+/* ── Hand scroll fix (Humberto, 23/12: "Não to conseguindo scrollar
+   os cards"): the scroller was pointer-events:none with a tall
+   overhang, so wheel/drag never reached it. Hover preview is a
+   fixed overlay now, so the overhang is gone and the strip itself
+   owns wheel (horizontal), mouse drag, touch pan-x and a visible
+   medieval scrollbar. ── */
+.handScrollWrap{position:relative;flex:1;min-width:0;display:flex}
+.handStrip .handScroll{
+  flex:1;min-width:0;
+  margin-top:0;padding-top:0;
+  pointer-events:auto;
+  overflow-x:auto;overflow-y:hidden;
+  touch-action:pan-x;
+  cursor:grab;
+  scrollbar-width:thin;
+  scrollbar-color:#b08d3e rgba(20,12,8,.9);
+  scroll-behavior:smooth;
+}
+.handStrip .handScroll:active{cursor:grabbing}
+.handStrip .handScroll::-webkit-scrollbar{height:8px}
+.handStrip .handScroll::-webkit-scrollbar-track{background:rgba(20,12,8,.9);border-radius:4px}
+.handStrip .handScroll::-webkit-scrollbar-thumb{background:linear-gradient(90deg,#8a6a20,#d9b968,#8a6a20);border-radius:4px;border:1px solid rgba(0,0,0,.6)}
+.handArrow{
+  position:absolute;top:50%;translate:0 -50%;z-index:8;
+  width:44px;height:64px;min-width:44px;
+  display:grid;place-items:center;
+  font-size:1.7rem;line-height:1;cursor:pointer;
+  color:#ffe9a3;background:linear-gradient(180deg,rgba(58,10,14,.94),rgba(16,4,7,.96));
+  border:1px solid rgba(217,185,104,.65);
+  clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,10px 100%,0 50%);
+  box-shadow:0 8px 20px rgba(0,0,0,.7);
+}
+.handArrow:hover{border-color:#ffe9a3;color:#fff3cf}
+.handArrowLeft{left:-6px}
+.handArrowRight{right:-6px}
+@media (max-height:500px) and (orientation:landscape){
+  .handStrip .handScroll{margin-top:0;padding-top:0}
+  .handArrow{height:52px}
+}
+@media (max-width:760px) and (orientation:portrait){
+  .handStrip .handScroll{margin-top:0;padding-top:0}
+}

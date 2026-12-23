@@ -692,3 +692,9 @@
     var(--arena-bg) center 30% / cover no-repeat fixed,
     #050505;
 }
+
+/* Cutout scene (23/12): selected nexian stands free, no framed box */
+.figure{width:min(320px,78vw);height:min(420px,50dvh)}
+.previewFigure{width:64px;height:76px;flex-shrink:0}
+.tag{background:rgba(12,7,9,.82)!important;border:1px solid rgba(176,141,62,.42)!important;color:#e8d5a8!important}
+@media (max-width:900px){.figure{width:min(300px,82vw);height:min(380px,46dvh)}}

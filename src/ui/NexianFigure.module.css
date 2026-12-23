@@ -1,0 +1,106 @@
+/* Nexian standing in the scene: element aura behind, contact shadow
+   on the ground, no framed box. Cutout art stands free; painted JPG
+   portraits dissolve at the edges through a soft mask. */
+
+.stage {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  isolation: isolate;
+  --aura: rgba(176, 141, 62, 0.32);
+}
+
+.stage[data-element="fire"] { --aura: rgba(214, 64, 28, 0.42); }
+.stage[data-element="water"] { --aura: rgba(36, 104, 196, 0.4); }
+.stage[data-element="earth"] { --aura: rgba(122, 92, 44, 0.42); }
+.stage[data-element="wind"] { --aura: rgba(64, 178, 168, 0.36); }
+.stage[data-element="ice"] { --aura: rgba(96, 196, 236, 0.38); }
+.stage[data-element="lightning"] { --aura: rgba(232, 196, 48, 0.38); }
+.stage[data-element="forest"] { --aura: rgba(52, 160, 72, 0.38); }
+.stage[data-element="light"] { --aura: rgba(240, 214, 120, 0.42); }
+.stage[data-element="darkness"] { --aura: rgba(124, 64, 196, 0.44); }
+
+.aura {
+  position: absolute;
+  inset: 4% -6% 6%;
+  z-index: 0;
+  background:
+    radial-gradient(ellipse 58% 62% at 50% 58%, var(--aura), transparent 72%),
+    radial-gradient(ellipse 34% 40% at 50% 66%, rgba(255, 236, 190, 0.1), transparent 70%);
+  filter: blur(6px);
+  pointer-events: none;
+}
+
+.ground {
+  position: absolute;
+  left: 50%;
+  bottom: 1.5%;
+  z-index: 0;
+  width: 72%;
+  height: 7%;
+  transform: translateX(-50%);
+  background: radial-gradient(
+    ellipse at center,
+    rgba(0, 0, 0, 0.78) 0%,
+    rgba(0, 0, 0, 0.42) 52%,
+    transparent 76%
+  );
+  filter: blur(3px);
+  pointer-events: none;
+}
+
+.figure {
+  position: relative;
+  z-index: 1;
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  user-select: none;
+  animation: figureBreath 4.6s ease-in-out infinite;
+  transform-origin: 50% 100%;
+}
+
+.cutout {
+  width: auto;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+  filter: drop-shadow(0 14px 18px rgba(0, 0, 0, 0.62));
+}
+
+.painted {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 14%;
+  filter: brightness(0.92) contrast(1.05);
+  -webkit-mask-image:
+    radial-gradient(ellipse 66% 76% at 50% 42%, #000 44%, transparent 88%),
+    linear-gradient(to bottom, #000 78%, transparent 99%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    radial-gradient(ellipse 66% 76% at 50% 42%, #000 44%, transparent 88%),
+    linear-gradient(to bottom, #000 78%, transparent 99%);
+  mask-composite: intersect;
+}
+
+.flip {
+  scale: -1 1;
+}
+
+@keyframes figureBreath {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-0.7%) scale(1.008);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .figure {
+    animation: none;
+  }
+}

@@ -4,7 +4,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useMemo, useState } from "react";
 import BattleArena from "../BattleArena";
 import styles from "./TrainingBattle.module.css";
-import { nexianArt, handleNexianArtError } from "../../ui/nexianArt";
+import NexianFigure from "../../ui/NexianFigure";
+import { shouldFlipArt } from "../../ui/nexianArt";
 import type { PlayerProps } from "../../core/entities/Player";
 import { Nexian } from "../../core/entities/Nexian";
 import {
@@ -147,17 +148,13 @@ export default function TrainingBattle() {
 
             <div className={styles.scrollContent}>
               <div className={styles.nexianDisplay}>
-                <div className={styles.nexianFrame}>
-                  <div className={styles.nexianImageContainer}>
-                    <img
-                      src={nexianArt(player.activeNexian.name, player.activeNexian.stage)}
-                      onError={(e) => handleNexianArtError(e, player.activeNexian.name)}
-                      alt={player.activeNexian.name}
-                      className={styles.nexianImage}
-                    />
-                    <div className={styles.playerGlow}></div>
-                  </div>
-                </div>
+                <NexianFigure
+                  name={player.activeNexian.name}
+                  stage={player.activeNexian.stage}
+                  element={player.activeNexian.element}
+                  flip={shouldFlipArt(player.activeNexian.name, "player1")}
+                  className={styles.figure}
+                />
 
                 <div className={styles.nexianInfo}>
                   <h3 className={styles.nexianName}>
@@ -400,16 +397,13 @@ export default function TrainingBattle() {
                   exit={{ opacity: 0, x: -50 }}
                   transition={{ duration: 0.3 }}
                 >
-                  <div className={styles.nexianFrame}>
-                    <div className={styles.nexianImageContainer}>
-                      <img
-                        src={nexianArt(selectedOpponent.name, selectedOpponent.stage)}
-                        onError={(e) => handleNexianArtError(e, selectedOpponent.name)}
-                        alt={selectedOpponent.name}
-                        className={styles.nexianImage}
-                      />
-                    </div>
-                  </div>
+                  <NexianFigure
+                    name={selectedOpponent.name}
+                    stage={selectedOpponent.stage}
+                    element={selectedOpponent.element}
+                    flip={shouldFlipArt(selectedOpponent.name, "player2")}
+                    className={styles.figure}
+                  />
 
                   <div className={styles.nexianInfo}>
                     <h3 className={styles.nexianName}>
