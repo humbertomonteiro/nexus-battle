@@ -344,11 +344,26 @@ export function playBattleSound(kind: BattleSoundKind): void {
         impact(0.28, 0.9);
         break;
       case "evolution":
-        [196, 262, 330, 392, 523].forEach((f, i) =>
-          tone({ from: f, dur: 0.85, type: "triangle", gain: 0.3, delay: i * 0.13 })
-        );
-        tone({ from: 98, to: 196, dur: 1.1, type: "sine", gain: 0.5 });
-        noise({ dur: 1, filterFrom: 600, filterTo: 3600, type: "bandpass", gain: 0.12, q: 2 });
+        // Epic moment in three beats (~2.4s, following the field):
+        // aura rising in a spiral, a held tension, then the burst —
+        // deep impact, bells and choir as the new stage lands.
+        tone({ from: 65, to: 130, dur: 1.25, type: "sine", gain: 0.55 }); // sub swell
+        [196, 262, 330, 392, 494, 587].forEach((f, i) =>
+          tone({ from: f, dur: 0.9, type: "triangle", gain: 0.22, delay: i * 0.16 })
+        ); // rising choir steps
+        noise({ dur: 1.2, filterFrom: 500, filterTo: 4200, type: "bandpass", gain: 0.14, q: 2.2 }); // spiral rush
+        crackle(14, 0.15, 0.95, 3600, 0.1); // energy motes gathering
+        tone({ from: 1175, to: 1568, dur: 0.5, type: "sine", gain: 0.12, delay: 0.95 }); // tension held
+        impact(1.28, 1.25); // the burst
+        noise({ dur: 0.7, filterFrom: 5200, filterTo: 700, type: "bandpass", gain: 0.26, delay: 1.28, q: 1.6 }); // shockwave
+        [523, 659, 784, 1047].forEach((f, i) =>
+          tone({ from: f, dur: 1.05, type: "sine", gain: 0.24, delay: 1.3 + i * 0.09 })
+        ); // bells landing
+        [1319, 1568, 2093].forEach((f) =>
+          tone({ from: f, dur: 0.9, type: "sine", gain: 0.09, delay: 1.42 })
+        ); // choir shimmer over embers
+        tone({ from: 98, dur: 1.1, type: "sine", gain: 0.4, delay: 1.3 }); // grounded sub
+        crackle(10, 1.45, 0.7, 2800, 0.08); // falling embers
         break;
       case "victory":
         [392, 523, 659, 784].forEach((f, i) =>

@@ -242,8 +242,10 @@ export const useBattle = (p1Props: PlayerProps, p2Props: PlayerProps) => {
       new Promise<void>((resolve) => setTimeout(resolve, ms));
 
     void (async () => {
-      // A beat of "opponent thinking" before the first move.
-      await wait(850);
+      // A beat of "opponent thinking" before the first move. If the
+      // player's last action auto-evolved a nexian, the epic moment
+      // (~2.4s) finishes before the AI moves — never overlap it.
+      await wait(lastAction?.evolvedSide ? 2550 : 850);
       if (!alive()) {
         if (aiGenerationRef.current === generation) setIsAITThinking(false);
         return;
@@ -303,12 +305,15 @@ export const useBattle = (p1Props: PlayerProps, p2Props: PlayerProps) => {
         // Declared hit opened the player's reaction window: stop here;
         // resolution comes from the player's decision.
         if (result?.pendingReaction) break;
-        // Let the action animate before the next one.
-        await wait(1200);
+        // Let the action animate before the next one; an automatic
+        // evolution is an epic ~2.4s moment, never cut short.
+        await wait(
+          evolvedSideSince(battle, stagesBefore) ? 2500 : 1200
+        );
       }
       if (aiGenerationRef.current === generation) setIsAITThinking(false);
     })();
-  }, [battle, isBattleActive, addBattleLog, updateBattleState, emitAction]);
+  }, [battle, isBattleActive, addBattleLog, updateBattleState, emitAction, lastAction]);
 
   // --- Verifica turno da IA ---
   useEffect(() => {

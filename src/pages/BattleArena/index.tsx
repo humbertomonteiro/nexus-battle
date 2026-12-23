@@ -162,7 +162,9 @@ function BattleArenaInner({
     null
   );
   const [nexEvoDisplay, setNexEvoDisplay] = useState<{
+    side: "player1" | "player2";
     nexianName: string;
+    oldStage: number;
     newStage: number;
     newSkillName: string;
   } | null>(null);
@@ -380,8 +382,8 @@ function BattleArenaInner({
     if (!lastAction) return;
     setAnim(lastAction);
     const duration =
-      lastAction.kind === "evolution"
-        ? 1650
+      lastAction.kind === "evolution" || lastAction.evolvedSide
+        ? 2450
         : lastAction.kind === "pass"
           ? 320
           : lastAction.kind === "card"
@@ -563,7 +565,9 @@ function BattleArenaInner({
               ? battleState.player1.activeNexian
               : battleState.player2.activeNexian;
           setNexEvoDisplay({
+            side,
             nexianName: nexian.name,
+            oldStage: prevStageRef.current[side],
             newStage: stages[side],
             newSkillName:
               nexian.skills[nexian.skills.length - 1]?.name ??
@@ -577,7 +581,7 @@ function BattleArenaInner({
 
   useEffect(() => {
     if (!nexEvoDisplay) return;
-    const t = setTimeout(() => setNexEvoDisplay(null), 2000);
+    const t = setTimeout(() => setNexEvoDisplay(null), 2450);
     return () => clearTimeout(t);
   }, [nexEvoDisplay]);
 
@@ -1474,36 +1478,6 @@ function BattleArenaInner({
         )}
       </AnimatePresence>
 
-      {/* ── Evolution banner (non-blocking; the field glows) ── */}
-      <AnimatePresence>
-        {nexEvoDisplay && (
-          <motion.div
-            className={styles.evoBanner}
-            initial={{ opacity: 0, y: -18, scale: 0.92 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -12 }}
-            transition={{ type: "spring", stiffness: 300, damping: 24 }}
-            role="status"
-          >
-            <img
-              src={nexianArt(nexEvoDisplay.nexianName, nexEvoDisplay.newStage)}
-              onError={(e) =>
-                handleNexianArtError(e, nexEvoDisplay.nexianName)
-              }
-              alt=""
-              className={styles.evoBannerArt}
-            />
-            <span>
-              <strong>
-                <SparkIcon size={15} /> NEX EVOLUTION!{" "}
-                {nexEvoDisplay.nexianName} — Estágio {nexEvoDisplay.newStage}
-              </strong>
-              <small>Nova habilidade: {nexEvoDisplay.newSkillName}</small>
-            </span>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
       {/* ── Leave battle confirmation ────────────── */}
       <AnimatePresence>
         {leaveConfirmOpen && !battleOver && (
@@ -1556,6 +1530,98 @@ function BattleArenaInner({
 
       {/* ── Field ────────────────────────────────── */}
       <div className={`${styles.field} ${fieldShake ? styles.fieldShake : ""}`}>
+        {/* ── Epic evolution moment (Humberto, 23/12): the field
+            darkens around the evolving nexian, aura spirals up, the
+            old form burns into light, tension, then the new stage
+            bursts out larger with a shockwave and falling embers.
+            ~2.4s, input waits only for the animation. ── */}
+        <AnimatePresence>
+          {nexEvoDisplay && (
+            <motion.div
+              key={`evo-epic-${nexEvoDisplay.side}-${nexEvoDisplay.newStage}`}
+              data-testid="evolution-epic"
+              data-side={nexEvoDisplay.side}
+              className={`${styles.evoEpic} ${
+                nexEvoDisplay.side === "player1"
+                  ? styles.evoEpicPlayer
+                  : styles.evoEpicOpponent
+              }`}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.25 }}
+              role="status"
+              aria-label={`${nexEvoDisplay.nexianName} evoluiu para o estágio ${nexEvoDisplay.newStage}`}
+            >
+              <div className={styles.evoEpicShade} aria-hidden="true" />
+              <div className={styles.evoEpicFigure} aria-hidden="true">
+                <div className={styles.evoEpicAura} />
+                <div className={styles.evoEpicRings}>
+                  <span /><span /><span />
+                </div>
+                <div className={styles.evoEpicSpiral}>
+                  {Array.from({ length: 18 }).map((_, i) => (
+                    <span
+                      key={i}
+                      style={
+                        {
+                          "--angle": `${i * 40}deg`,
+                          animationDelay: `${(i % 6) * 0.14}s`,
+                        } as CSSProperties
+                      }
+                    />
+                  ))}
+                </div>
+                <img
+                  src={nexianArt(nexEvoDisplay.nexianName, nexEvoDisplay.oldStage)}
+                  onError={(e) => handleNexianArtError(e, nexEvoDisplay.nexianName)}
+                  alt=""
+                  className={`${styles.evoEpicArt} ${styles.evoEpicArtOld} ${
+                    shouldFlipArt(nexEvoDisplay.nexianName, nexEvoDisplay.side)
+                      ? styles.nexianImgFlipped
+                      : ""
+                  }`}
+                />
+                <div className={styles.evoEpicFlash} />
+                <img
+                  src={nexianArt(nexEvoDisplay.nexianName, nexEvoDisplay.newStage)}
+                  onError={(e) => handleNexianArtError(e, nexEvoDisplay.nexianName)}
+                  alt=""
+                  className={`${styles.evoEpicArt} ${styles.evoEpicArtNew} ${
+                    shouldFlipArt(nexEvoDisplay.nexianName, nexEvoDisplay.side)
+                      ? styles.nexianImgFlipped
+                      : ""
+                  }`}
+                />
+                <div className={styles.evoEpicShockwave} />
+                <div className={styles.evoEpicEmbers}>
+                  {Array.from({ length: 16 }).map((_, i) => (
+                    <span
+                      key={i}
+                      style={
+                        {
+                          left: `${8 + ((i * 53) % 84)}%`,
+                          "--ember-delay": `${(i % 5) * 0.09}s`,
+                        } as CSSProperties
+                      }
+                    />
+                  ))}
+                </div>
+              </div>
+              <div className={styles.evoEpicPlate}>
+                <strong>
+                  {nexEvoDisplay.nexianName.toUpperCase()} — ESTÁGIO{" "}
+                  {["", "I", "II", "III", "IV"][nexEvoDisplay.newStage] ??
+                    nexEvoDisplay.newStage}
+                </strong>
+                <small>
+                  <SparkIcon size={13} /> NEX EVOLUTION · nova habilidade:{" "}
+                  {nexEvoDisplay.newSkillName}
+                </small>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
         {!rotateHintDismissed && !battleOver && (
           <div className={styles.rotateHint} role="note">
             <RotateIcon size={20} />

@@ -3739,3 +3739,259 @@
   text-shadow: 0 1px 3px #000;
   font-variant-numeric: tabular-nums;
 }
+
+/* ── Epic evolution moment (Humberto, 23/12) ───────────────────
+   Synergy 100 is a MOMENT, ~2.4s: the field darkens around the
+   evolving nexian, violet/gold aura spirals up with ground rings,
+   the old form burns into light, a held tension, then the new
+   stage bursts out larger — shockwave, falling embers, name plate.
+   Both sides; input waits only for the animation. */
+.evoEpic {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  overflow: hidden;
+}
+.evoEpicPlayer { --evo-x: 21.5%; }
+.evoEpicOpponent { --evo-x: 72.5%; }
+.evoEpicShade {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 34% 62% at var(--evo-x) 46%, rgba(196,140,255,.16) 0%, transparent 55%),
+    radial-gradient(ellipse 120% 105% at var(--evo-x) 46%, transparent 26%, rgba(2,0,8,.88) 78%);
+  animation: evoEpicShade 2.45s ease forwards;
+}
+@keyframes evoEpicShade {
+  0% { opacity: 0; }
+  14%, 84% { opacity: 1; }
+  100% { opacity: 0; }
+}
+.evoEpicFigure {
+  position: absolute;
+  bottom: 0;
+  width: min(29vw, 440px);
+  height: 86%;
+}
+.evoEpicPlayer .evoEpicFigure { left: 7%; }
+.evoEpicOpponent .evoEpicFigure { right: 13%; }
+.evoEpicAura {
+  position: absolute;
+  left: 50%; bottom: -4%;
+  width: 118%; height: 104%;
+  translate: -50% 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse 46% 58% at 50% 62%, rgba(255,214,140,.5) 0%, rgba(196,120,255,.42) 42%, rgba(124,58,237,.18) 66%, transparent 78%);
+  filter: blur(6px);
+  animation: evoEpicAura 2.45s ease forwards;
+}
+@keyframes evoEpicAura {
+  0% { opacity: 0; scale: .55 .7; }
+  38% { opacity: 1; scale: 1 1.06; }
+  52% { opacity: 1; scale: 1.08 1.14; }
+  62% { opacity: .95; scale: 1.35 1.3; }
+  100% { opacity: 0; scale: 1.5 1.42; }
+}
+.evoEpicRings span {
+  position: absolute;
+  left: 50%; bottom: 2.5%;
+  width: 78%; aspect-ratio: 3.4;
+  translate: -50% 0;
+  border-radius: 50%;
+  border: 3px solid rgba(230,190,255,.85);
+  box-shadow: 0 0 34px rgba(168,85,247,.75), inset 0 0 26px rgba(255,214,140,.4);
+  opacity: 0;
+  animation: evoEpicRing 1.5s ease-out forwards;
+}
+.evoEpicRings span:nth-child(2) { animation-delay: .38s; border-color: rgba(255,214,140,.85); }
+.evoEpicRings span:nth-child(3) { animation-delay: .76s; }
+@keyframes evoEpicRing {
+  0% { opacity: 0; scale: .35; }
+  22% { opacity: 1; }
+  100% { opacity: 0; scale: 1.9; }
+}
+.evoEpicSpiral span {
+  position: absolute;
+  left: 50%; bottom: 9%;
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff7e0 0%, #ffd28a 45%, rgba(196,120,255,.9) 100%);
+  box-shadow: 0 0 12px rgba(255,205,120,.95), 0 0 22px rgba(168,85,247,.8);
+  opacity: 0;
+  animation: evoEpicSpiral 1.3s ease-in forwards;
+}
+@keyframes evoEpicSpiral {
+  0% { opacity: 0; transform: rotate(var(--angle)) translateX(96px) translateY(0) scale(.7); }
+  18% { opacity: 1; }
+  82% { opacity: 1; }
+  100% { opacity: 0; transform: rotate(calc(var(--angle) + 300deg)) translateX(20px) translateY(-52vh) scale(1.25); }
+}
+.evoEpicArt {
+  position: absolute;
+  inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover;
+  object-position: center 14%;
+  -webkit-mask-image: radial-gradient(ellipse 68% 76% at 50% 44%, #000 48%, transparent 92%);
+  mask-image: radial-gradient(ellipse 68% 76% at 50% 44%, #000 48%, transparent 92%);
+}
+.evoEpicArtOld {
+  filter: drop-shadow(0 0 34px rgba(196,120,255,.8)) saturate(1.25);
+  animation: evoEpicOldForm 2.45s ease forwards;
+}
+@keyframes evoEpicOldForm {
+  0% { opacity: 1; scale: 1; filter: drop-shadow(0 0 18px rgba(196,120,255,.55)) saturate(1.15) brightness(1.05); }
+  34% { opacity: 1; scale: 1.03; filter: drop-shadow(0 0 46px rgba(230,190,255,.95)) saturate(1.4) brightness(1.45); }
+  48% { opacity: .96; scale: 1.05; filter: drop-shadow(0 0 70px rgba(255,230,170,1)) saturate(.4) brightness(2.6) blur(1px); }
+  54%, 100% { opacity: 0; scale: 1.09; filter: brightness(3.4) blur(3px); }
+}
+.evoEpicFlash {
+  position: absolute;
+  left: 50%; top: 42%;
+  width: 150%; aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,252,240,.98) 0%, rgba(255,224,160,.75) 34%, rgba(196,120,255,.4) 58%, transparent 74%);
+  opacity: 0;
+  animation: evoEpicFlash 2.45s ease forwards;
+}
+@keyframes evoEpicFlash {
+  0%, 47% { opacity: 0; scale: .4; }
+  54% { opacity: 1; scale: 1; }
+  68% { opacity: .28; scale: 1.35; }
+  82%, 100% { opacity: 0; scale: 1.6; }
+}
+.evoEpicArtNew {
+  opacity: 0;
+  filter: drop-shadow(0 24px 30px rgba(0,0,0,.85)) drop-shadow(0 0 54px rgba(255,205,120,.85)) saturate(1.18);
+  animation: evoEpicNewForm 2.45s ease forwards;
+}
+@keyframes evoEpicNewForm {
+  0%, 50% { opacity: 0; scale: .8; filter: brightness(2.8) saturate(.5) drop-shadow(0 0 70px rgba(255,230,170,1)); }
+  60% { opacity: 1; scale: 1.1; filter: brightness(1.5) saturate(1.25) drop-shadow(0 0 60px rgba(255,205,120,.95)); }
+  72% { opacity: 1; scale: 1.045; }
+  94% { opacity: 1; scale: 1.05; }
+  100% { opacity: 0; scale: 1.05; }
+}
+.evoEpicShockwave {
+  position: absolute;
+  left: 50%; top: 48%;
+  width: 90%; aspect-ratio: 2.1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  border: 4px solid rgba(255,224,160,.9);
+  box-shadow: 0 0 44px rgba(255,190,90,.7), inset 0 0 34px rgba(196,120,255,.55);
+  opacity: 0;
+  animation: evoEpicShockwave 2.45s ease-out forwards;
+}
+@keyframes evoEpicShockwave {
+  0%, 52% { opacity: 0; scale: .3; }
+  58% { opacity: 1; }
+  84%, 100% { opacity: 0; scale: 3.4; }
+}
+.evoEpicEmbers span {
+  position: absolute;
+  top: 4%;
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff3cf 0%, #ffb347 55%, rgba(196,120,255,.85) 100%);
+  box-shadow: 0 0 10px rgba(255,190,90,.9);
+  opacity: 0;
+  animation: evoEpicEmber 1.05s ease-in forwards;
+  animation-delay: calc(1.35s + var(--ember-delay, 0s));
+}
+@keyframes evoEpicEmber {
+  0% { opacity: 0; translate: 0 0; }
+  16% { opacity: 1; }
+  100% { opacity: 0; translate: 14px 52vh; }
+}
+.evoEpicPlate {
+  position: absolute;
+  left: 50%; bottom: 5.5%;
+  translate: -50% 0;
+  text-align: center;
+  padding: .7rem 1.6rem .62rem;
+  color: #fff6e3;
+  background: linear-gradient(165deg, rgba(46,22,74,.92), rgba(10,4,22,.94));
+  border: 1.5px solid rgba(255,214,140,.85);
+  box-shadow: 0 18px 48px rgba(0,0,0,.9), 0 0 40px rgba(168,85,247,.6);
+  clip-path: polygon(16px 0, calc(100% - 16px) 0, 100% 16px, 100% calc(100% - 16px), calc(100% - 16px) 100%, 16px 100%, 0 calc(100% - 16px), 0 16px);
+  opacity: 0;
+  animation: evoEpicPlate 2.45s ease forwards;
+  max-width: 92%;
+}
+.evoEpicPlate strong {
+  display: block;
+  font-family: var(--font-title);
+  font-size: clamp(1.15rem, 3.4vw, 2rem);
+  letter-spacing: 2.5px;
+  text-shadow: 0 0 22px rgba(255,205,120,.75), 0 2px 6px #000;
+  white-space: nowrap;
+}
+.evoEpicPlate small {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .35rem;
+  margin-top: .18rem;
+  color: #e6d4ff;
+  font-size: .84rem;
+  letter-spacing: .6px;
+}
+@keyframes evoEpicPlate {
+  0%, 56% { opacity: 0; translate: -50% 26px; scale: .92; }
+  66% { opacity: 1; translate: -50% 0; scale: 1.03; }
+  74%, 94% { opacity: 1; translate: -50% 0; scale: 1; }
+  100% { opacity: 0; translate: -50% 10px; scale: .98; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .evoEpicPlayer { --evo-x: 17.5%; }
+  .evoEpicOpponent { --evo-x: 76.5%; }
+  .evoEpicFigure { width: min(25vw, 320px); height: 92%; }
+  .evoEpicPlayer .evoEpicFigure { left: 5%; }
+  .evoEpicOpponent .evoEpicFigure { right: 11%; }
+  .evoEpicPlate { bottom: 3.5%; padding: .42rem 1.1rem .38rem; }
+  .evoEpicPlate strong { font-size: 1.05rem; letter-spacing: 1.6px; }
+  .evoEpicPlate small { font-size: .68rem; }
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  .evoEpicPlayer { --evo-x: 26%; }
+  .evoEpicOpponent { --evo-x: 74%; }
+  .evoEpicFigure { width: 52vw; height: 64%; bottom: 6%; }
+  .evoEpicPlayer .evoEpicFigure { left: 0; }
+  .evoEpicOpponent .evoEpicFigure { right: 2%; }
+  .evoEpicPlate strong { font-size: 1.05rem; white-space: normal; }
+}
+@media (prefers-reduced-motion: reduce) {
+  /* The epic moment stays visible and legible — only the aggressive
+     flash softens. Durations restated to beat the global kill. */
+  .evoEpicShade, .evoEpicAura, .evoEpicArtOld, .evoEpicArtNew,
+  .evoEpicShockwave, .evoEpicPlate {
+    animation-duration: 2.45s !important;
+    animation-iteration-count: 1 !important;
+  }
+  .evoEpicFlash {
+    animation-name: evoEpicFlashSoft !important;
+    animation-duration: 2.45s !important;
+    animation-iteration-count: 1 !important;
+  }
+  .evoEpicRings span {
+    animation-duration: 1.5s !important;
+    animation-iteration-count: 1 !important;
+  }
+  .evoEpicSpiral span {
+    animation-duration: 1.3s !important;
+    animation-iteration-count: 1 !important;
+  }
+  .evoEpicEmbers span {
+    animation-duration: 1.05s !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+@keyframes evoEpicFlashSoft {
+  0%, 47% { opacity: 0; scale: .5; }
+  56% { opacity: .38; scale: 1; }
+  76%, 100% { opacity: 0; scale: 1.4; }
+}
