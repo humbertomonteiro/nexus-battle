@@ -6,7 +6,9 @@ import type { SyntheticEvent } from "react";
  * stage II art until dedicated art exists.
  *
  * Ignis is the style test for the new art direction (Humberto, 23/12):
- * transparent cutout WebP, Digimon-inspired medieval illustration, and
+ * transparent cutout WebP in the angular, faceted design language of
+ * his reference — red, winged, cloth scarf/sash and NATURAL scale
+ * plates only, never forged armor (real armor comes from cards) — and
  * a stage II with a genuinely altered structure. The other nexians
  * keep the painted JPG portraits until he approves the style. Without
  * the binary patch the cutout 404s and falls back to the old JPG.
