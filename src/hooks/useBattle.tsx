@@ -2,9 +2,36 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { Battle, type BattleState, type TargetKind } from "../core/entities/Battle";
 import type { Skill } from "../core/types/NexianTypes";
-import type { NexianCard } from "../core/types/CardsTypes";
+import type { NexianCard, CardFamily } from "../core/types/CardsTypes";
+import type { Element } from "../core/types/Types";
 import type { PlayerProps } from "../core/entities/Player";
 import { BattleAI } from "../core/services/BattleAI";
+
+/**
+ * What just happened on the field, for the arena choreography
+ * (Humberto, 23/12: no giant event dialog — show it moving instead).
+ * The arena animates from this descriptor + HP/gear deltas; the log
+ * stays as a discreet line + history.
+ */
+export interface BattleActionEvent {
+  id: number;
+  actor: "player1" | "player2";
+  kind: "skill" | "card" | "pass" | "evolution" | "reaction";
+  skillName?: string;
+  element?: Element;
+  /** 0 = physical body strike; I+ = elemental technique. */
+  grade?: number;
+  heal?: boolean;
+  targetKind?: TargetKind;
+  cardName?: string;
+  cardFamily?: CardFamily;
+  /** Bond partner stepped in front of the human (x1.5). */
+  defended?: boolean;
+  /** Reactive shield/barrier materialized in the reaction window. */
+  reactiveCardName?: string;
+  /** Hit declared, waiting on the defender's reaction decision. */
+  declared?: boolean;
+}
 
 export interface BattleLog {
   id: string;
@@ -20,10 +47,17 @@ export const useBattle = (p1Props: PlayerProps, p2Props: PlayerProps) => {
   const [isBattleActive, setIsBattleActive] = useState(false);
   const [isAITThinking, setIsAITThinking] = useState(false);
   const [battleLogs, setBattleLogs] = useState<BattleLog[]>([]);
-  // Event dialog queue (Humberto, 23/12): every action's outcome is
-  // explained in a dialog and the next player only acts after he reads
-  // and confirms. While the queue is non-empty the AI turn is held.
-  const [eventQueue, setEventQueue] = useState<BattleLog[]>([]);
+  // Last action on the field, for the 2D choreography. No dialog
+  // holds the next player anymore (Humberto, 23/12).
+  const [lastAction, setLastAction] = useState<BattleActionEvent | null>(null);
+  const actionSeqRef = useRef(0);
+  const emitAction = useCallback(
+    (event: Omit<BattleActionEvent, "id">) => {
+      actionSeqRef.current += 1;
+      setLastAction({ ...event, id: actionSeqRef.current });
+    },
+    []
+  );
   const [showFullHistory, setShowFullHistory] = useState(false);
 
   // Props mais recentes em refs: a identidade de p1Props/p2Props muda a cada
@@ -31,6 +65,7 @@ export const useBattle = (p1Props: PlayerProps, p2Props: PlayerProps) => {
   // isso NÃO pode reiniciar a batalha. startBattle é estável; revanche
   // remonta o componente via key.
   const aiTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const aiGenerationRef = useRef(0);
   const p1Ref = useRef(p1Props);
   const p2Ref = useRef(p2Props);
   p1Ref.current = p1Props;
@@ -38,6 +73,7 @@ export const useBattle = (p1Props: PlayerProps, p2Props: PlayerProps) => {
 
   // --- Inicializa a batalha ---
   const startBattle = useCallback(() => {
+    aiGenerationRef.current += 1;
     if (aiTimeoutRef.current) clearTimeout(aiTimeoutRef.current);
     aiTimeoutRef.current = null;
     setIsAITThinking(false);
@@ -46,7 +82,7 @@ export const useBattle = (p1Props: PlayerProps, p2Props: PlayerProps) => {
     setBattleState(newBattle.getBattleState());
     setIsBattleActive(true);
     setBattleLogs([]); // Limpa logs ao iniciar nova batalha
-    setEventQueue([]);
+    setLastAction(null);
   }, []);
 
   // --- Adiciona log ao histórico ---
@@ -61,8 +97,6 @@ export const useBattle = (p1Props: PlayerProps, p2Props: PlayerProps) => {
       };
 
       setBattleLogs((prev) => [...prev, newLog]);
-      if (newLog.messages.length > 0)
-        setEventQueue((prev) => [...prev, newLog]);
     },
     []
   );
@@ -89,6 +123,8 @@ export const useBattle = (p1Props: PlayerProps, p2Props: PlayerProps) => {
       // Captura o round ANTES de executar — skills podem disparar endRound()
       const roundBeforeAction = battle.getBattleState().round;
       let result: any;
+      let defended = false;
+      let reactiveCardName: string | undefined;
 
       if (action.type === "skill" && action.skill) {
         result = battle.executeSkillAction(
@@ -101,6 +137,8 @@ export const useBattle = (p1Props: PlayerProps, p2Props: PlayerProps) => {
         if (result?.pendingReaction && action.player === "player1") {
           const messages = [...result.messages];
           const decision = BattleAI.decideReaction(battle, "player2");
+          defended = decision.defend;
+          reactiveCardName = decision.reactiveCard?.name;
           if (decision.reactiveCard) {
             const reactive = battle.resolveReaction("player2", {
               type: "reactive",
@@ -128,79 +166,109 @@ export const useBattle = (p1Props: PlayerProps, p2Props: PlayerProps) => {
       if (result?.messages) {
         addBattleLog(action.player, result.messages, roundBeforeAction);
       }
+      if (action.type === "skill" && action.skill) {
+        emitAction({
+          actor: action.player,
+          kind: "skill",
+          skillName: action.skill.name,
+          element: action.skill.element,
+          grade: action.skill.grade,
+          heal: Boolean(action.skill.healPercent),
+          targetKind: action.targetKind ?? "nexian",
+          defended,
+          reactiveCardName,
+          declared: Boolean(result?.pendingReaction),
+        });
+      } else if (action.type === "card" && action.card) {
+        emitAction({
+          actor: action.player,
+          kind: "card",
+          cardName: action.card.name,
+          cardFamily: action.card.family,
+        });
+      } else if (action.type === "pass") {
+        emitAction({ actor: action.player, kind: "pass" });
+      }
 
       updateBattleState();
     },
-    [battle, isBattleActive, updateBattleState, addBattleLog]
+    [battle, isBattleActive, updateBattleState, addBattleLog, emitAction]
   );
 
   // --- Turno da IA ---
+  // Sequenced one decision at a time (Humberto, 23/12): each AI action
+  // lands on the field, animates, then the next one comes — no dialog
+  // to confirm, no whole turn resolving in a single frame.
   const handleAITurn = useCallback(() => {
     if (!battle || !isBattleActive || battle.isBattleOver()) return;
-
     if (battle.getCurrentTurnPlayer() !== "player2") return;
 
     setIsAITThinking(true);
+    const generation = ++aiGenerationRef.current;
+    const alive = () =>
+      aiGenerationRef.current === generation && !battle.isBattleOver();
+    const wait = (ms: number) =>
+      new Promise<void>((resolve) => setTimeout(resolve, ms));
 
-    if (aiTimeoutRef.current) clearTimeout(aiTimeoutRef.current);
-    aiTimeoutRef.current = setTimeout(() => {
-      if (!battle || battle.isBattleOver()) {
-        setIsAITThinking(false);
+    void (async () => {
+      // A beat of "opponent thinking" before the first move.
+      await wait(850);
+      if (!alive()) {
+        if (aiGenerationRef.current === generation) setIsAITThinking(false);
         return;
       }
-
       const aiDecisions = BattleAI.chooseActions(battle, "player2");
-      const allMessages: string[] = [];
-      // Captura o round antes de qualquer ação da IA
-      const roundBeforeAI = battle.getBattleState().round;
-
       for (const decision of aiDecisions) {
-        if (!battle || battle.isBattleOver()) break;
-
+        if (!alive()) break;
+        const roundBefore = battle.getBattleState().round;
         let result: any;
         if (decision.type === "card" && decision.data) {
+          const card = decision.data as NexianCard;
           result = battle.executeCardAction(
             "player2",
-            decision.data as NexianCard,
+            card,
             decision.wearerKind ?? "nexian"
           );
+          emitAction({
+            actor: "player2",
+            kind: "card",
+            cardName: card.name,
+            cardFamily: card.family,
+          });
         } else if (decision.type === "skill" && decision.data) {
+          const skill = decision.data as Skill;
           result = battle.executeSkillAction(
             "player2",
-            decision.data as Skill,
+            skill,
             decision.targetKind ?? "nexian"
           );
+          emitAction({
+            actor: "player2",
+            kind: "skill",
+            skillName: skill.name,
+            element: skill.element,
+            grade: skill.grade,
+            heal: Boolean(skill.healPercent),
+            targetKind: decision.targetKind ?? "nexian",
+            declared: Boolean(result?.pendingReaction),
+          });
         } else if (decision.type === "pass") {
           result = battle.executePassAction("player2");
+          emitAction({ actor: "player2", kind: "pass" });
         }
-
-        if (result?.messages) {
-          allMessages.push(...result.messages);
+        if (result?.messages?.length) {
+          addBattleLog("player2", result.messages, roundBefore);
         }
-        // Declared hit opened the player's reaction window: stop the
-        // AI turn here; resolution comes from the player's decision.
+        updateBattleState();
+        // Declared hit opened the player's reaction window: stop here;
+        // resolution comes from the player's decision.
         if (result?.pendingReaction) break;
+        // Let the action animate before the next one.
+        await wait(1200);
       }
-
-      // Todo o turno da IA vai num único log com o round correto
-      if (allMessages.length > 0) {
-        addBattleLog("player2", allMessages, roundBeforeAI);
-      }
-
-      updateBattleState();
-      setIsAITThinking(false);
-      aiTimeoutRef.current = null;
-    }, 1500);
-  }, [battle, isBattleActive, addBattleLog, updateBattleState]);
-
-  // Leaving/unmounting cancels a pending AI turn; ordinary state
-  // changes (including isAITThinking itself) must not cancel it.
-  useEffect(
-    () => () => {
-      if (aiTimeoutRef.current) clearTimeout(aiTimeoutRef.current);
-    },
-    []
-  );
+      if (aiGenerationRef.current === generation) setIsAITThinking(false);
+    })();
+  }, [battle, isBattleActive, addBattleLog, updateBattleState, emitAction]);
 
   // --- Verifica turno da IA ---
   useEffect(() => {
@@ -209,13 +277,12 @@ export const useBattle = (p1Props: PlayerProps, p2Props: PlayerProps) => {
       !isBattleActive ||
       isAITThinking ||
       battle.getCurrentTurnPlayer() !== "player2" ||
-      battle.getPendingReaction() ||
-      eventQueue.length > 0
+      battle.getPendingReaction()
     ) {
       return;
     }
     handleAITurn();
-  }, [battle, isBattleActive, isAITThinking, battleState, handleAITurn, eventQueue.length]);
+  }, [battle, isBattleActive, isAITThinking, battleState, handleAITurn]);
 
   // --- Métodos auxiliares ---
   const getAvailableSkills = useCallback(
@@ -265,8 +332,9 @@ export const useBattle = (p1Props: PlayerProps, p2Props: PlayerProps) => {
     if (result.messages.length > 0) {
       addBattleLog("player1", result.messages, roundBefore);
     }
+    emitAction({ actor: "player1", kind: "evolution" });
     updateBattleState();
-  }, [battle, isBattleActive, addBattleLog, updateBattleState]);
+  }, [battle, isBattleActive, addBattleLog, updateBattleState, emitAction]);
 
   // --- Janela de reação do jogador (defender humano / reativo / deixar) ---
   const resolveReaction = useCallback(
@@ -278,13 +346,24 @@ export const useBattle = (p1Props: PlayerProps, p2Props: PlayerProps) => {
     ) => {
       if (!battle || !isBattleActive || battle.isBattleOver()) return;
       const roundBefore = battle.getBattleState().round;
+      const pendingSkill = battle.getPendingReaction()?.skill;
       const result = battle.resolveReaction("player1", choice);
       if (result.messages.length > 0) {
         addBattleLog("player1", result.messages, roundBefore);
       }
+      emitAction({
+        actor: "player2",
+        kind: "reaction",
+        skillName: pendingSkill?.name,
+        element: pendingSkill?.element,
+        grade: pendingSkill?.grade,
+        defended: choice.type === "defend",
+        reactiveCardName:
+          choice.type === "reactive" ? choice.card.name : undefined,
+      });
       updateBattleState();
     },
-    [battle, isBattleActive, addBattleLog, updateBattleState]
+    [battle, isBattleActive, addBattleLog, updateBattleState, emitAction]
   );
 
   // --- Alternar visão do histórico ---
@@ -305,8 +384,7 @@ export const useBattle = (p1Props: PlayerProps, p2Props: PlayerProps) => {
     triggerEvolution,
     resolveReaction,
     battleLogs: battleLogs,
-    eventQueue,
-    acknowledgeEvent: () => setEventQueue((prev) => prev.slice(1)),
+    lastAction,
     showFullHistory,
     toggleHistoryView,
     clearLogs: () => setBattleLogs([]),

@@ -5,10 +5,11 @@ import { Nexian } from "../entities/Nexian";
 import { PlayerContext } from "../../contexts/PlayerContext";
 import { Nexians } from "../../data/NexiansData";
 
-// UI test for Humberto's annotated-capture adjustments (23/12):
-// opponent skills hidden behind a toggle, equipment slots visible on
-// both bottom corners, and every action explained in an event dialog
-// that must be confirmed before play passes to the next player.
+// UI test for Humberto's annotated-capture adjustments (23/12) and
+// his follow-up the same day: opponent skills hidden behind a toggle,
+// equipment slots visible on both bottom corners, and NO giant event
+// dialog — the field animates the action and a discreet feed line
+// names the outcome while play flows to the next player.
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT =
   true;
@@ -111,7 +112,7 @@ describe("campo de batalha (captura anotada 23/12)", () => {
     ).not.toBeNull();
   });
 
-  test("ação abre diálogo explicando o que aconteceu e só avança no Continuar", async () => {
+  test("ação anima no campo sem diálogo gigante e o jogo flui", async () => {
     await renderArena();
 
     const skillButton = Array.from(
@@ -124,27 +125,17 @@ describe("campo de batalha (captura anotada 23/12)", () => {
 
     await act(async () => skillButton!.click());
 
-    // Event dialog explains the outcome before the next player acts.
-    const dialog = container.querySelector(
-      '[aria-label="O que aconteceu na batalha"]'
-    );
-    expect(dialog).not.toBeNull();
-    expect(dialog!.textContent).toContain("Sua ação");
-    expect(dialog!.textContent).toMatch(/dano|errou|crítico/i);
+    // No event dialog, no Continuar holding the next player.
+    expect(
+      container.querySelector('[aria-label="O que aconteceu na batalha"]')
+    ).toBeNull();
+    expect(
+      Array.from(container.querySelectorAll("button")).find(
+        (button) => button.textContent?.trim() === "Continuar"
+      )
+    ).toBeUndefined();
 
-    const continueButton = Array.from(
-      container.querySelectorAll<HTMLButtonElement>("button")
-    ).find((button) => button.textContent?.trim() === "Continuar");
-    expect(continueButton).toBeDefined();
-    await act(async () => continueButton!.click());
-    // Let the exit animation finish, then the dialog is gone (or the
-    // next queued event took its place -- never the same one twice).
-    await act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 450));
-    });
-    const after = container.querySelector(
-      '[aria-label="O que aconteceu na batalha"]'
-    );
-    expect(after?.textContent ?? "").not.toContain("Sua ação");
+    // The discreet feed line names the outcome instead.
+    expect(container.textContent).toMatch(/dano|errou|crítico/i);
   });
 });

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, useRef } from "react";
+import { useEffect, useMemo, useState, useRef, type CSSProperties } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import styles from "./BattleArena.module.css";
 import { useBattle } from "../../hooks/useBattle";
@@ -140,8 +140,7 @@ function BattleArenaInner({
     resolveReaction,
     battleLogs,
     clearLogs,
-    eventQueue,
-    acknowledgeEvent,
+    lastAction,
   } = useBattle(playerDTO, opponent);
 
   const [hitEffect, setHitEffect] = useState<Set<"player1" | "player2">>(
@@ -180,9 +179,17 @@ function BattleArenaInner({
       text: string;
     }[]
   >([]);
-  const [lungeSide, setLungeSide] = useState<"player1" | "player2" | null>(
-    null
-  );
+  /** Screen shake on heavy hits; slot flash when gear materializes. */
+  const [fieldShake, setFieldShake] = useState(false);
+  const [recentGear, setRecentGear] = useState<{
+    side: "player1" | "player2";
+    name: string;
+  } | null>(null);
+  /** Choreography of the last action (no dialog: show it moving). */
+  const [anim, setAnim] = useState<typeof lastAction>(null);
+  const [showEnd, setShowEnd] = useState(false);
+  const [showReaction, setShowReaction] = useState(false);
+  const [feedLogId, setFeedLogId] = useState<string | null>(null);
   const floaterIdRef = useRef(0);
   const reducedMotion = useMemo(
     () =>
@@ -249,13 +256,19 @@ function BattleArenaInner({
     const timers: ReturnType<typeof setTimeout>[] = [];
     const newFloaters: typeof floaters = [];
     const newHit = new Set<"player1" | "player2">();
-    let lunger: "player1" | "player2" | null = null;
+    let heavyHit = false;
+    let gearFlash: { side: "player1" | "player2"; name: string } | null =
+      null;
 
     (["player1", "player2"] as const).forEach((side) => {
       const delta = Math.round(snap.hp[side] - prev.hp[side]);
       if (delta < 0) {
         newHit.add(side);
-        lunger = side === "player1" ? "player2" : "player1";
+        const hpMax =
+          side === "player1"
+            ? battleState.player1.activeNexian.stats.hpMax
+            : battleState.player2.activeNexian.stats.hpMax;
+        if (-delta >= hpMax * 0.16) heavyHit = true;
         newFloaters.push({
           id: ++floaterIdRef.current,
           side,
@@ -281,6 +294,7 @@ function BattleArenaInner({
       }
       snap.gear[side].forEach((name) => {
         if (!prev.gear[side].has(name)) {
+          gearFlash = { side, name };
           newFloaters.push({
             id: ++floaterIdRef.current,
             side,
@@ -295,9 +309,13 @@ function BattleArenaInner({
       setHitEffect(newHit);
       timers.push(setTimeout(() => setHitEffect(new Set()), 600));
     }
-    if (lunger && !reducedMotion) {
-      setLungeSide(lunger);
-      timers.push(setTimeout(() => setLungeSide(null), 520));
+    if (heavyHit && !reducedMotion) {
+      setFieldShake(true);
+      timers.push(setTimeout(() => setFieldShake(false), 480));
+    }
+    if (gearFlash) {
+      setRecentGear(gearFlash);
+      timers.push(setTimeout(() => setRecentGear(null), 1400));
     }
     if (newFloaters.length > 0) {
       const ids = new Set(newFloaters.map((f) => f.id));
@@ -305,13 +323,66 @@ function BattleArenaInner({
       timers.push(
         setTimeout(
           () => setFloaters((cur) => cur.filter((f) => !ids.has(f.id))),
-          1500
+          1900
         )
       );
     }
     return () => timers.forEach(clearTimeout);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [battleState]);
+
+  /**
+   * Choreography pacing: each action animates ~0.9-1.6s on the field
+   * and input waits only for that motion — never for a dialog.
+   */
+  useEffect(() => {
+    if (!lastAction) return;
+    setAnim(lastAction);
+    const duration = reducedMotion
+      ? 200
+      : lastAction.kind === "evolution"
+        ? 1650
+        : lastAction.kind === "pass"
+          ? 320
+          : lastAction.kind === "card"
+            ? 1050
+            : 1180;
+    const t = setTimeout(() => setAnim(null), duration);
+    return () => clearTimeout(t);
+  }, [lastAction, reducedMotion]);
+
+  // Victory/defeat card waits for the fall to be seen.
+  useEffect(() => {
+    if (!battleOver) {
+      setShowEnd(false);
+      return;
+    }
+    const t = setTimeout(() => setShowEnd(true), reducedMotion ? 150 : 1350);
+    return () => clearTimeout(t);
+  }, [battleOver, reducedMotion]);
+
+  // Reaction prompt waits for the declared strike to travel.
+  const pendingKey = battleState?.pendingReaction
+    ? `${battleState.pendingReaction.attacker}-${battleState.pendingReaction.skill.name}-${battleState.round}`
+    : null;
+  useEffect(() => {
+    if (!pendingKey) {
+      setShowReaction(false);
+      return;
+    }
+    const t = setTimeout(() => setShowReaction(true), reducedMotion ? 0 : 780);
+    return () => clearTimeout(t);
+  }, [pendingKey, reducedMotion]);
+
+  // Discreet feed line: last outcome, fades on its own.
+  const lastLog = battleLogs[battleLogs.length - 1] ?? null;
+  useEffect(() => {
+    if (!lastLog) return;
+    setFeedLogId(lastLog.id);
+    const t = setTimeout(() => setFeedLogId(null), 4600);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lastLog?.id]);
 
   useEffect(() => {
     if (!battleState) return;
@@ -333,7 +404,7 @@ function BattleArenaInner({
 
   useEffect(() => {
     if (!nexEvoDisplay) return;
-    const t = setTimeout(() => setNexEvoDisplay(null), 3200);
+    const t = setTimeout(() => setNexEvoDisplay(null), 2000);
     return () => clearTimeout(t);
   }, [nexEvoDisplay]);
 
@@ -433,12 +504,13 @@ function BattleArenaInner({
     executeAction({ type: "pass", player: "player1" });
   };
 
+  const animating = anim !== null;
   const isPlayerTurn =
     battleState.currentTurn === "player1" &&
     !isAITThinking &&
     !battleOver &&
     !pending &&
-    eventQueue.length === 0;
+    !animating;
 
   const canP1Evolve =
     isPlayerTurn &&
@@ -484,6 +556,36 @@ function BattleArenaInner({
     else acc.push({ round: log.round, logs: [log] });
     return acc;
   }, []);
+
+  // ── Choreography derived from the last action ──────────────────
+  const animTargetSide: "player1" | "player2" | null = anim
+    ? anim.heal || anim.kind === "card" || anim.kind === "evolution"
+      ? anim.actor
+      : anim.actor === "player1"
+        ? "player2"
+        : "player1"
+    : null;
+  const animPhysical =
+    anim?.kind === "skill" || anim?.kind === "reaction"
+      ? (anim.grade ?? 0) === 0 || anim.element === "physical"
+      : false;
+  const animElemental =
+    (anim?.kind === "skill" || anim?.kind === "reaction") &&
+    !animPhysical &&
+    !anim?.heal;
+  const animColor =
+    anim?.element && anim.element !== "physical"
+      ? ELEMENT_META[anim.element].color
+      : "#ffb59d";
+  const feedMessages = (() => {
+    if (!lastLog || feedLogId !== lastLog.id) return [];
+    const interesting = lastLog.messages.filter((m) =>
+      /dano|curou|defendeu|errou|crítico|barreira|materializ|evoluiu|evolução|declarou|passou a vez|caiu/i.test(
+        m
+      )
+    );
+    return (interesting.length ? interesting : lastLog.messages).slice(-2);
+  })();
 
   /** Angled bar like the reference HP/MP plates, value inside. */
   const PlateBar = ({
@@ -864,6 +966,12 @@ function BattleArenaInner({
               key={slot}
               className={`${styles.equipmentSlot} ${
                 item ? styles.equipmentSlotFilled : styles.equipmentSlotEmpty
+              } ${
+                item &&
+                recentGear?.side === side &&
+                recentGear.name === item.cardName
+                  ? styles.slotFlash
+                  : ""
               }`}
               onClick={() => item && setSelectedEffect(item)}
               disabled={!item}
@@ -909,7 +1017,7 @@ function BattleArenaInner({
     <div className={styles.arenaContainer}>
       {/* ── Battle end / rewards ─────────────────── */}
       <AnimatePresence>
-        {battleOver && eventQueue.length === 0 && !nexEvoDisplay && (
+        {battleOver && showEnd && (
           <motion.div
             className={styles.overlay}
             initial={{ opacity: 0 }}
@@ -1077,46 +1185,32 @@ function BattleArenaInner({
         )}
       </AnimatePresence>
 
-      {/* ── Evolution ────────────────────────────── */}
+      {/* ── Evolution banner (non-blocking; the field glows) ── */}
       <AnimatePresence>
         {nexEvoDisplay && (
           <motion.div
-            className={styles.overlay}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.35 }}
+            className={styles.evoBanner}
+            initial={{ opacity: 0, y: -18, scale: 0.92 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -12 }}
+            transition={{ type: "spring", stiffness: 300, damping: 24 }}
+            role="status"
           >
-            <motion.div
-              className={styles.nexEvoCard}
-              initial={{ scale: 0.3, y: 80, rotate: -4 }}
-              animate={{ scale: 1, y: 0, rotate: 0 }}
-              exit={{ scale: 0.85, y: -40, opacity: 0 }}
-              transition={{ type: "spring", stiffness: 280, damping: 22 }}
-            >
-              <img
-                src={nexianArt(
-                  nexEvoDisplay.nexianName,
-                  nexEvoDisplay.newStage
-                )}
-                onError={(e) =>
-                  handleNexianArtError(e, nexEvoDisplay.nexianName)
-                }
-                alt={nexEvoDisplay.nexianName}
-                className={styles.nexEvoArt}
-              />
-              <div className={styles.nexEvoTitle}><SparkIcon size={20} /> NEX EVOLUTION! <SparkIcon size={20} /></div>
-              <div className={styles.nexEvoNexianName}>
-                {nexEvoDisplay.nexianName}
-              </div>
-              <div className={styles.nexEvoStage}>
-                Estágio {nexEvoDisplay.newStage}
-              </div>
-              <div className={styles.nexEvoNewSkill}>
-                Nova habilidade:{" "}
-                <strong>{nexEvoDisplay.newSkillName}</strong>
-              </div>
-            </motion.div>
+            <img
+              src={nexianArt(nexEvoDisplay.nexianName, nexEvoDisplay.newStage)}
+              onError={(e) =>
+                handleNexianArtError(e, nexEvoDisplay.nexianName)
+              }
+              alt=""
+              className={styles.evoBannerArt}
+            />
+            <span>
+              <strong>
+                <SparkIcon size={15} /> NEX EVOLUTION!{" "}
+                {nexEvoDisplay.nexianName} — Estágio {nexEvoDisplay.newStage}
+              </strong>
+              <small>Nova habilidade: {nexEvoDisplay.newSkillName}</small>
+            </span>
           </motion.div>
         )}
       </AnimatePresence>
@@ -1172,7 +1266,7 @@ function BattleArenaInner({
       </AnimatePresence>
 
       {/* ── Field ────────────────────────────────── */}
-      <div className={styles.field}>
+      <div className={`${styles.field} ${fieldShake ? styles.fieldShake : ""}`}>
         {!rotateHintDismissed && !battleOver && (
           <div className={styles.rotateHint} role="note">
             <RotateIcon size={20} />
@@ -1286,12 +1380,28 @@ function BattleArenaInner({
                   ? styles.figurePlayer
                   : styles.figureOpponent
               } ${isHit ? styles.hitEffect : ""} ${
-                lungeSide === side
+                anim && anim.actor === side && animPhysical
                   ? side === "player1"
-                    ? styles.lungeRight
-                    : styles.lungeLeft
+                    ? styles.strikeRight
+                    : styles.strikeLeft
                   : ""
               } ${
+                anim && anim.actor === side && animElemental
+                  ? styles.castPulse
+                  : ""
+              } ${
+                anim?.defended && animTargetSide === side
+                  ? side === "player1"
+                    ? styles.defendRight
+                    : styles.defendLeft
+                  : ""
+              } ${
+                anim?.heal && anim.actor === side ? styles.healGlow : ""
+              } ${
+                anim?.kind === "evolution" && anim.actor === side
+                  ? styles.evoGlow
+                  : ""
+              } ${nexian.stats.hp <= 0 ? styles.figureFallen : ""} ${
                 battleState.currentTurn === side && !battleOver
                   ? styles.figureActive
                   : ""
@@ -1309,8 +1419,81 @@ function BattleArenaInner({
               />
               <div className={styles.groundShadow} aria-hidden="true" />
               {isHit && !reducedMotion && (
-                <div className={styles.impactFlash} aria-hidden="true" />
+                <div
+                  className={styles.impactFlash}
+                  style={{ "--fx": animColor } as CSSProperties}
+                  aria-hidden="true"
+                />
               )}
+              {anim &&
+                animTargetSide === side &&
+                (anim.kind === "skill" || anim.kind === "reaction") &&
+                !anim.heal &&
+                !anim.declared &&
+                !reducedMotion && (
+                  <div
+                    key={`burst-${anim.id}`}
+                    className={styles.impactBurst}
+                    style={{ "--fx": animColor } as CSSProperties}
+                    aria-hidden="true"
+                  >
+                    {Array.from({ length: 14 }).map((_, i) => (
+                      <span
+                        key={i}
+                        style={
+                          {
+                            "--angle": `${(360 / 14) * i + (i % 3) * 9}deg`,
+                            "--dist": `${54 + (i % 4) * 22}px`,
+                          } as CSSProperties
+                        }
+                      />
+                    ))}
+                  </div>
+                )}
+              {anim?.heal && anim.actor === side && !reducedMotion && (
+                <div
+                  key={`heal-${anim.id}`}
+                  className={styles.healSparkles}
+                  aria-hidden="true"
+                >
+                  {Array.from({ length: 12 }).map((_, i) => (
+                    <span
+                      key={i}
+                      style={
+                        {
+                          left: `${18 + (i % 6) * 13}%`,
+                          animationDelay: `${(i % 4) * 0.12}s`,
+                        } as CSSProperties
+                      }
+                    />
+                  ))}
+                </div>
+              )}
+              {anim?.kind === "evolution" &&
+                anim.actor === side &&
+                !reducedMotion && (
+                  <div
+                    key={`evo-${anim.id}`}
+                    className={styles.evoRing}
+                    aria-hidden="true"
+                  />
+                )}
+              {anim?.defended && animTargetSide === side && (
+                <div className={styles.defendRing} aria-hidden="true" />
+              )}
+              {anim &&
+                anim.actor === side &&
+                anim.skillName &&
+                (anim.kind === "skill" || anim.kind === "reaction") && (
+                  <div
+                    key={`cast-${anim.id}`}
+                    className={styles.castName}
+                    style={{ "--fx": animColor } as CSSProperties}
+                    aria-hidden="true"
+                  >
+                    {anim.skillName}
+                  </div>
+                )}
               <div className={styles.floaterLayer} aria-hidden="true">
                 <AnimatePresence>
                   {floaters
@@ -1334,7 +1517,15 @@ function BattleArenaInner({
                         }
                         animate={{ opacity: 1, y: -34, scale: 1 }}
                         exit={{ opacity: 0, y: -52 }}
-                        transition={{ duration: reducedMotion ? 0.15 : 0.85, ease: "easeOut" }}
+                        transition={{
+                          duration: reducedMotion ? 0.15 : 0.9,
+                          delay: reducedMotion
+                            ? 0
+                            : f.kind === "damage" || f.kind === "humanDamage"
+                              ? 0.5
+                              : 0.15,
+                          ease: "easeOut",
+                        }}
                       >
                         {f.kind === "materialize" ? (
                           <>
@@ -1396,10 +1587,64 @@ function BattleArenaInner({
             )}
         </div>
 
-        {/* AI thinking over the field; outcomes go to the event dialog */}
+        {/* Elemental projectile travelling to the target. */}
+        {anim && animElemental && !reducedMotion && (
+          <div
+            key={`proj-${anim.id}`}
+            className={`${styles.projectile} ${
+              anim.actor === "player1"
+                ? styles.projectileRight
+                : styles.projectileLeft
+            }`}
+            style={{ "--fx": animColor } as CSSProperties}
+            aria-hidden="true"
+          >
+            {anim.element && anim.element !== "physical" && (
+              <ElementIcon element={anim.element} size={26} />
+            )}
+          </div>
+        )}
+
+        {/* Card flying from the deck and condensing on the nexian. */}
+        {anim?.kind === "card" && !reducedMotion && (
+          <div
+            key={`card-${anim.id}`}
+            className={`${styles.flyingCard} ${
+              anim.actor === "player1"
+                ? styles.flyingCardPlayer
+                : styles.flyingCardOpponent
+            }`}
+            aria-hidden="true"
+          >
+            {anim.cardFamily && (
+              <FamilyIcon family={anim.cardFamily} size={22} />
+            )}
+            <span>{anim.cardName}</span>
+          </div>
+        )}
+
+        {/* Discreet outcome line — the field shows it, this just names
+            it briefly; history keeps the full record. */}
         <div className={styles.fieldFeed} aria-live="polite">
-          <AnimatePresence initial={false}>
-            {isAITThinking && (
+          <AnimatePresence initial={false} mode="wait">
+            {feedMessages.length > 0 ? (
+              <motion.div
+                key={lastLog?.id}
+                className={`${styles.feedMsg} ${
+                  lastLog?.turn === "player1"
+                    ? styles.feedMsgPlayer
+                    : styles.feedMsgAI
+                }`}
+                initial={{ opacity: 0, y: -6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.22 }}
+              >
+                {feedMessages.map((msg, i) => (
+                  <div key={i}>{stripEmoji(msg)}</div>
+                ))}
+              </motion.div>
+            ) : isAITThinking ? (
               <motion.div
                 key="ai-thinking"
                 className={styles.feedAIThinking}
@@ -1410,7 +1655,7 @@ function BattleArenaInner({
               >
                 Oponente pensando...
               </motion.div>
-            )}
+            ) : null}
           </AnimatePresence>
         </div>
       </div>
@@ -1584,7 +1829,7 @@ function BattleArenaInner({
 
       {/* ── Reaction window ──────────────────────── */}
       <AnimatePresence>
-        {pendingForPlayer && !battleOver && eventQueue.length === 0 && (
+        {pendingForPlayer && !battleOver && showReaction && (
           <motion.div
             className={styles.overlay}
             initial={{ opacity: 0 }}
@@ -1641,65 +1886,6 @@ function BattleArenaInner({
                 </button>
               </div>
             </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* ── Event dialog: what happened, before the next player ── */}
-      <AnimatePresence>
-        {eventQueue.length > 0 && !nexEvoDisplay && (
-          <motion.div
-            className={styles.eventBackdrop}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={acknowledgeEvent}
-          >
-            <motion.section
-              className={styles.eventDialog}
-              role="dialog"
-              aria-modal="true"
-              aria-label="O que aconteceu na batalha"
-              initial={{ y: 36, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              exit={{ y: 24, opacity: 0 }}
-              transition={{ type: "spring", stiffness: 320, damping: 30 }}
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div className={styles.eventHeader}>
-                <span className={styles.eventTitle}>
-                  {eventQueue[0].turn === "player1" ? (
-                    <>
-                      <SwordsIcon size={16} /> Sua ação
-                    </>
-                  ) : (
-                    <>
-                      <WarningIcon size={16} /> Ação do oponente
-                    </>
-                  )}
-                </span>
-                <span className={styles.eventRound}>
-                  Round {eventQueue[0].round}
-                  {eventQueue.length > 1
-                    ? ` · ${eventQueue.length} acontecimentos`
-                    : ""}
-                </span>
-              </div>
-              <div className={styles.eventMessages}>
-                {eventQueue[0].messages.map((msg, i) => (
-                  <p key={i} className={styles.eventMessage}>
-                    {stripEmoji(msg)}
-                  </p>
-                ))}
-              </div>
-              <button
-                className={styles.eventContinue}
-                onClick={acknowledgeEvent}
-                autoFocus
-              >
-                Continuar
-              </button>
-            </motion.section>
           </motion.div>
         )}
       </AnimatePresence>

@@ -169,7 +169,7 @@
 }
 .plateBarTrack > div {
   height: 100%;
-  transition: width .45s ease;
+  transition: width .85s ease;
 }
 .plateBarText {
   position: absolute;
@@ -218,7 +218,7 @@
   display: block;
   height: 100%;
   background: linear-gradient(180deg, #ff8fa3, #a31621 70%);
-  transition: width .45s ease;
+  transition: width .85s ease;
 }
 .humanHpText {
   font-family: var(--font-title);
@@ -2059,8 +2059,7 @@
    Nexians own the corners; side skill rails are gone. His skills are
    a compact bar bottom-left above his equipment slots; opponent
    skills hidden behind a toggle under his plate; equipment slots
-   visible bottom-left (his) and bottom-right (opponent's); every
-   action outcome explained in an event dialog before play passes. */
+   visible bottom-left (his) and bottom-right (opponent's). */
 
 .nexianFigure { width: min(37vw, 560px); height: 97%; bottom: -2%; }
 .figurePlayer { left: .5%; }
@@ -2183,81 +2182,6 @@
 .handCardWrap { position: relative; }
 .handCardWrap:hover { z-index: 5; }
 
-/* Event dialog: the outcome, explained, before the next player. */
-.eventBackdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 70;
-  display: grid;
-  place-items: end center;
-  padding: 1rem;
-  background: rgba(0,0,0,.48);
-}
-.eventDialog {
-  width: min(660px, 96vw);
-  max-height: 82dvh;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding: 1rem 1.15rem 1.05rem;
-  background: linear-gradient(165deg, rgba(26,20,24,.98), rgba(7,6,8,.99));
-  border: 1.5px solid var(--gold);
-  box-shadow: 0 26px 70px rgba(0,0,0,.92), inset 0 1px 0 rgba(217,185,104,.25);
-  color: var(--ink);
-  clip-path: polygon(18px 0, calc(100% - 18px) 0, 100% 18px, 100% calc(100% - 18px), calc(100% - 18px) 100%, 18px 100%, 0 calc(100% - 18px), 0 18px);
-}
-.eventHeader {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: .8rem;
-  padding-bottom: .55rem;
-  border-bottom: 1px solid rgba(217,185,104,.32);
-}
-.eventTitle {
-  display: inline-flex;
-  align-items: center;
-  gap: .45rem;
-  font-family: var(--font-display);
-  font-size: 1.08rem;
-  font-weight: 900;
-  letter-spacing: 1px;
-  color: #f2e7cd;
-}
-.eventRound {
-  font-family: var(--font-title);
-  font-size: .72rem;
-  font-weight: 700;
-  letter-spacing: 1.5px;
-  color: var(--gold-light);
-  white-space: nowrap;
-}
-.eventMessages {
-  display: flex;
-  flex-direction: column;
-  gap: .42rem;
-  padding: .75rem 0 .9rem;
-}
-.eventMessage {
-  font-size: 1.02rem;
-  line-height: 1.5;
-  color: var(--ink);
-  margin: 0;
-}
-.eventContinue {
-  width: 100%;
-  min-height: 54px;
-  cursor: pointer;
-  font-family: var(--font-title);
-  font-size: .98rem;
-  font-weight: 900;
-  letter-spacing: 1.2px;
-  color: #1c1405;
-  background: linear-gradient(180deg, var(--gold-light), var(--gold));
-  border: 1px solid #6e551f;
-  clip-path: polygon(13px 0, calc(100% - 13px) 0, 100% 50%, calc(100% - 13px) 100%, 13px 100%, 0 50%);
-}
-.eventContinue:hover { filter: brightness(1.08); }
-
 /* Touch card preview: enlarged whole card + Jogar/Voltar. */
 .cardPreviewBox {
   display: flex;
@@ -2310,10 +2234,6 @@
   .fieldSlots .equipmentSlot { min-height: 44px; padding: .16rem .08rem; }
   .fieldSlots .equipmentSlotName { display: none; }
   .handCards { padding-top: 1.2rem; }
-  .eventBackdrop { padding: .6rem; }
-  .eventDialog { max-height: 90dvh; padding: .75rem .9rem .8rem; }
-  .eventMessage { font-size: .94rem; line-height: 1.42; }
-  .eventContinue { min-height: 48px; }
   .cardPreviewCard { transform: scale(1.08); margin: 1rem 0; }
 }
 
@@ -2338,7 +2258,6 @@
   .fieldSlots .equipmentSlot { min-height: 44px; }
   .fieldSlots .equipmentSlotName { display: none; }
   .handCards { padding-top: 1.4rem; }
-  .eventMessage { font-size: .96rem; }
 }
 
 /* Landscape skill bar as one compact row above his slots: the column
@@ -2358,4 +2277,406 @@
   .skillBar .skillPlaqueBody { align-items: flex-start; }
   .skillBar .skillPlaqueName { text-align: left; font-size: .6rem; }
   .skillBar .endTurnButton { width: 82px; min-height: 48px; font-size: .64rem; line-height: 1.15; }
+}
+
+/* ── Rich 2D battle choreography (Humberto, 23/12) ────────────────
+   No giant event dialog: the field itself shows what happened —
+   strike lunge, elemental projectile, impact particles, card flying
+   and condensing, heal sparkles, partner interposing, evolution
+   glow, the fallen dropping. A discreet feed line names the outcome. */
+
+/* Idle breathing so the scene is never dead (translate/scale compose
+   with the flipped-art transform). */
+.nexianImg { animation: idleBreath 3.8s ease-in-out infinite alternate; }
+.figureOpponent .nexianImg { animation-delay: -1.9s; }
+@keyframes idleBreath {
+  from { translate: 0 0; scale: 1; }
+  to { translate: 0 -1.1%; scale: 1.012; }
+}
+
+/* Physical strike: real advance toward the rival, hold, return. */
+.strikeRight { animation: strikeRight .78s cubic-bezier(.3,.7,.3,1); z-index: 6; }
+.strikeLeft { animation: strikeLeft .78s cubic-bezier(.3,.7,.3,1); z-index: 6; }
+@keyframes strikeRight {
+  0%, 100% { translate: 0 0; }
+  30% { translate: -3% 1%; }
+  48% { translate: 17% -2.5%; }
+  62% { translate: 15% -1.5%; }
+}
+@keyframes strikeLeft {
+  0%, 100% { translate: 0 0; }
+  30% { translate: 3% 1%; }
+  48% { translate: -17% -2.5%; }
+  62% { translate: -15% -1.5%; }
+}
+
+/* Elemental cast: gather glow + small step, projectile does the rest. */
+.castPulse { animation: castPulse .8s ease; }
+.castPulse .nexianImg {
+  filter: drop-shadow(0 22px 26px rgba(0,0,0,.85)) drop-shadow(0 0 34px rgba(255,190,90,.55)) saturate(1.2) brightness(1.12);
+}
+@keyframes castPulse {
+  0%, 100% { translate: 0 0; scale: 1; }
+  35% { translate: 0 -1.6%; scale: 1.025; }
+  55% { scale: 1.04; }
+}
+
+/* Partner interposing in front of the human. */
+.defendRight { animation: defendRight .95s ease; z-index: 6; }
+.defendLeft { animation: defendLeft .95s ease; z-index: 6; }
+@keyframes defendRight {
+  0%, 100% { translate: 0 0; }
+  35%, 70% { translate: 11% -1%; }
+}
+@keyframes defendLeft {
+  0%, 100% { translate: 0 0; }
+  35%, 70% { translate: -11% -1%; }
+}
+.defendRing {
+  position: absolute;
+  left: 50%; top: 42%;
+  width: 58%; aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  border: 3px solid rgba(255,214,140,.85);
+  box-shadow: 0 0 34px rgba(255,190,90,.55), inset 0 0 34px rgba(255,190,90,.35);
+  pointer-events: none;
+  animation: defendRingPulse .95s ease-out forwards;
+}
+@keyframes defendRingPulse {
+  0% { opacity: 0; scale: .6; }
+  30% { opacity: 1; }
+  100% { opacity: .25; scale: 1.08; }
+}
+
+/* Elemental projectile travelling across the field. */
+.projectile {
+  position: absolute;
+  top: 40%;
+  z-index: 8;
+  width: 58px; height: 58px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #fff8ec;
+  pointer-events: none;
+  background: radial-gradient(circle at 38% 34%, #fff8ec 0%, var(--fx, #ffb59d) 42%, transparent 72%);
+  filter: drop-shadow(0 0 18px var(--fx, #ffb59d)) drop-shadow(0 0 42px var(--fx, #ffb59d));
+}
+.projectileRight { animation: projectileRight .62s cubic-bezier(.45,.05,.6,1) forwards; }
+.projectileLeft { animation: projectileLeft .62s cubic-bezier(.45,.05,.6,1) forwards; }
+@keyframes projectileRight {
+  0% { left: 24%; top: 42%; scale: .55; opacity: 0; }
+  18% { opacity: 1; }
+  100% { left: 66%; top: 38%; scale: 1.25; opacity: 0; }
+}
+@keyframes projectileLeft {
+  0% { left: 68%; top: 42%; scale: .55; opacity: 0; }
+  18% { opacity: 1; }
+  100% { left: 26%; top: 38%; scale: 1.25; opacity: 0; }
+}
+
+/* Impact burst particles, colored by element. */
+.impactBurst {
+  position: absolute;
+  left: 50%; top: 40%;
+  z-index: 7;
+  pointer-events: none;
+}
+.impactBurst span {
+  position: absolute;
+  left: 0; top: 0;
+  width: 9px; height: 9px;
+  margin: -4px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff8ec, var(--fx, #ffb59d) 65%, transparent);
+  box-shadow: 0 0 12px var(--fx, #ffb59d);
+  opacity: 0;
+  animation: burstParticle .72s ease-out .36s forwards;
+}
+@keyframes burstParticle {
+  0% { opacity: 1; transform: rotate(var(--angle)) translateX(6px) scale(1.15); }
+  100% { opacity: 0; transform: rotate(var(--angle)) translateX(var(--dist)) scale(.35); }
+}
+.impactFlash {
+  background: radial-gradient(circle, rgba(255,248,236,.92), var(--fx, rgba(215,38,61,.5)) 44%, transparent 70%);
+  animation-delay: .3s;
+}
+
+/* Skill name plaque over the attacker while it acts. */
+.castName {
+  position: absolute;
+  left: 50%; top: 6%;
+  translate: -50% 0;
+  z-index: 9;
+  padding: .32rem 1rem;
+  font-family: var(--font-title);
+  font-size: .92rem;
+  font-weight: 700;
+  letter-spacing: .8px;
+  white-space: nowrap;
+  color: #fff3da;
+  text-shadow: 0 2px 6px #000;
+  background: linear-gradient(90deg, transparent, rgba(5,5,7,.88) 22%, rgba(5,5,7,.88) 78%, transparent);
+  border-top: 1px solid var(--fx, #d9b968);
+  border-bottom: 1px solid var(--fx, #d9b968);
+  pointer-events: none;
+  animation: castNameIn 1.18s ease forwards;
+}
+@keyframes castNameIn {
+  0% { opacity: 0; translate: -50% 10px; }
+  16%, 78% { opacity: 1; translate: -50% 0; }
+  100% { opacity: 0; translate: -50% -8px; }
+}
+
+/* Heal: green glow + rising sparkles. */
+.healGlow .nexianImg {
+  filter: drop-shadow(0 22px 26px rgba(0,0,0,.85)) drop-shadow(0 0 36px rgba(120,220,120,.6)) saturate(1.15) brightness(1.1);
+}
+.healSparkles {
+  position: absolute;
+  inset: 12% 8% 4%;
+  z-index: 7;
+  pointer-events: none;
+}
+.healSparkles span {
+  position: absolute;
+  bottom: 6%;
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #eaffea, #7ed37e 60%, transparent);
+  box-shadow: 0 0 14px rgba(126,211,126,.9);
+  opacity: 0;
+  animation: healRise 1.05s ease-out forwards;
+}
+@keyframes healRise {
+  0% { opacity: 0; translate: 0 0; scale: .6; }
+  25% { opacity: 1; }
+  100% { opacity: 0; translate: 0 -190px; scale: 1.15; }
+}
+
+/* Card flying from the deck and condensing on the nexian. */
+.flyingCard {
+  position: absolute;
+  bottom: 6%;
+  z-index: 12;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .25rem;
+  width: 96px;
+  padding: .65rem .4rem .55rem;
+  text-align: center;
+  font-family: var(--font-title);
+  font-size: .68rem;
+  font-weight: 700;
+  color: #ffe9b8;
+  background: linear-gradient(165deg, rgba(38,26,30,.97), rgba(10,6,8,.98));
+  border: 1.5px solid rgba(217,185,104,.85);
+  box-shadow: 0 18px 44px rgba(0,0,0,.9), 0 0 30px rgba(217,185,104,.5);
+  clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 14px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px);
+  pointer-events: none;
+}
+.flyingCardPlayer { left: 46%; animation: flyToPlayer 1.02s cubic-bezier(.4,.6,.3,1) forwards; }
+.flyingCardOpponent { left: 46%; animation: flyToOpponent 1.02s cubic-bezier(.4,.6,.3,1) forwards; }
+@keyframes flyToPlayer {
+  0% { translate: 0 60px; rotate: -7deg; scale: .8; opacity: 0; }
+  16% { opacity: 1; }
+  72% { translate: -30vw -34vh; rotate: 3deg; scale: .92; opacity: 1; }
+  100% { translate: -31vw -36vh; scale: 1.5; opacity: 0; filter: brightness(2.2); }
+}
+@keyframes flyToOpponent {
+  0% { translate: 0 60px; rotate: 7deg; scale: .8; opacity: 0; }
+  16% { opacity: 1; }
+  72% { translate: 30vw -34vh; rotate: -3deg; scale: .92; opacity: 1; }
+  100% { translate: 31vw -36vh; scale: 1.5; opacity: 0; filter: brightness(2.2); }
+}
+.slotFlash {
+  animation: slotFlash 1.3s ease;
+  border-color: var(--gold-light) !important;
+}
+@keyframes slotFlash {
+  0%, 100% { box-shadow: none; }
+  25%, 60% { box-shadow: 0 0 22px rgba(255,214,140,.95), inset 0 0 14px rgba(255,214,140,.6); }
+}
+
+/* Evolution glow + expanding ring (art swaps to the new stage). */
+.evoGlow .nexianImg {
+  filter: drop-shadow(0 22px 26px rgba(0,0,0,.85)) drop-shadow(0 0 48px rgba(196,120,255,.85)) saturate(1.3) brightness(1.22);
+}
+.evoRing {
+  position: absolute;
+  left: 50%; top: 46%;
+  width: 62%; aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  border: 4px solid rgba(230,190,255,.9);
+  box-shadow: 0 0 54px rgba(168,85,247,.8), inset 0 0 54px rgba(168,85,247,.55);
+  pointer-events: none;
+  animation: evoRingExpand 1.55s ease-out forwards;
+}
+@keyframes evoRingExpand {
+  0% { opacity: 0; scale: .35; }
+  28% { opacity: 1; }
+  100% { opacity: 0; scale: 1.55; }
+}
+.evoBanner {
+  position: fixed;
+  top: max(.8rem, env(safe-area-inset-top));
+  left: 50%;
+  translate: -50% 0;
+  z-index: 65;
+  display: flex;
+  align-items: center;
+  gap: .8rem;
+  max-width: 94vw;
+  padding: .55rem 1.1rem .55rem .6rem;
+  color: #f3e8ff;
+  background: linear-gradient(165deg, rgba(46,22,74,.96), rgba(12,5,24,.97));
+  border: 1.5px solid rgba(196,140,255,.8);
+  box-shadow: 0 18px 48px rgba(0,0,0,.9), 0 0 34px rgba(168,85,247,.55);
+  clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 14px, 100% calc(100% - 14px), calc(100% - 14px) 100%, 14px 100%, 0 calc(100% - 14px), 0 14px);
+  pointer-events: none;
+}
+.evoBannerArt {
+  width: 52px; height: 64px;
+  object-fit: cover;
+  object-position: center 14%;
+  border: 1px solid rgba(217,185,104,.7);
+}
+.evoBanner strong {
+  display: block;
+  font-family: var(--font-title);
+  font-size: .98rem;
+  letter-spacing: .6px;
+}
+.evoBanner small { display: block; margin-top: .12rem; color: #d9c6ff; font-size: .8rem; }
+
+/* The fallen drop; the victory card comes after. */
+.figureFallen {
+  animation: figureFall 1.15s ease forwards;
+  z-index: 2;
+}
+.figureFallen .nexianImg { animation: none; filter: grayscale(.75) brightness(.62); }
+@keyframes figureFall {
+  0% { translate: 0 0; rotate: 0deg; opacity: 1; }
+  100% { translate: 0 7%; rotate: -4deg; opacity: .5; }
+}
+
+/* Heavy-hit screen shake. */
+.fieldShake { animation: fieldShake .46s ease; }
+@keyframes fieldShake {
+  0%, 100% { translate: 0 0; }
+  20% { translate: -7px 3px; }
+  45% { translate: 6px -3px; }
+  70% { translate: -4px 2px; }
+}
+
+/* Discreet outcome feed under the top center — names it, never blocks. */
+.fieldFeed {
+  top: 10.4rem;
+  bottom: auto;
+  width: min(540px, 74vw);
+  z-index: 12;
+}
+.feedMsg { font-size: .84rem; padding: .34rem .8rem; }
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .fieldFeed { top: 6.4rem; width: min(460px, 62vw); }
+  .feedMsg { font-size: .72rem; padding: .24rem .6rem; }
+  .castName { font-size: .72rem; top: 2%; }
+  .projectile { width: 42px; height: 42px; }
+  .flyingCard { width: 76px; font-size: .58rem; padding: .45rem .3rem .4rem; }
+  .evoBannerArt { width: 38px; height: 46px; }
+  .evoBanner strong { font-size: .8rem; }
+  .evoBanner small { font-size: .68rem; }
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  .fieldFeed { top: 9.6rem; width: 86vw; }
+  .feedMsg { font-size: .76rem; }
+  .castName { font-size: .72rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nexianImg, .strikeRight, .strikeLeft, .castPulse,
+  .defendRight, .defendLeft, .defendRing, .projectile,
+  .impactBurst span, .castName, .healSparkles span,
+  .flyingCard, .slotFlash, .evoRing, .figureFallen, .fieldShake {
+    animation: none !important;
+  }
+}
+
+
+/* Choreography tuning from the first screenshots: smaller flash,
+   bigger strike/projectile, feed as a translucent pill, cast name
+   below the corner plates. */
+.impactFlash { width: 34%; }
+@keyframes impactPulse {
+  0% { opacity: 0; scale: .45; }
+  30% { opacity: .78; }
+  100% { opacity: 0; scale: 1.2; }
+}
+@keyframes strikeRight {
+  0%, 100% { translate: 0 0; }
+  30% { translate: -3% 1%; }
+  48% { translate: 24% -2.5%; }
+  62% { translate: 21% -1.5%; }
+}
+@keyframes strikeLeft {
+  0%, 100% { translate: 0 0; }
+  30% { translate: 3% 1%; }
+  48% { translate: -24% -2.5%; }
+  62% { translate: -21% -1.5%; }
+}
+.projectile { width: 74px; height: 74px; }
+.projectile::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 130px; height: 26px;
+  translate: 0 -50%;
+  border-radius: 50%;
+  background: linear-gradient(90deg, transparent, var(--fx, #ffb59d));
+  opacity: .55;
+  filter: blur(6px);
+}
+.projectileRight::before { right: 55%; }
+.projectileLeft::before {
+  left: 55%;
+  background: linear-gradient(270deg, transparent, var(--fx, #ffb59d));
+}
+@keyframes projectileRight {
+  0% { left: 25%; top: 42%; scale: .85; opacity: 0; }
+  16% { opacity: 1; }
+  100% { left: 65%; top: 38%; scale: 1.3; opacity: 0; }
+}
+@keyframes projectileLeft {
+  0% { left: 67%; top: 42%; scale: .85; opacity: 0; }
+  16% { opacity: 1; }
+  100% { left: 27%; top: 38%; scale: 1.3; opacity: 0; }
+}
+.castName { top: 15%; }
+.floaterLayer { top: 23%; }
+.fieldFeed { width: fit-content; max-width: min(560px, 62vw); }
+.feedMsg {
+  background: rgba(5,5,7,.74);
+  border-width: 1px;
+  padding: .3rem .95rem;
+  font-size: .82rem;
+  box-shadow: 0 6px 18px rgba(0,0,0,.5);
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .fieldFeed { top: 6.1rem; max-width: 54vw; }
+  .feedMsg { font-size: .68rem; padding: .22rem .7rem; }
+  .castName { top: 31%; }
+  .projectile { width: 54px; height: 54px; }
+  .projectile::before { width: 84px; height: 18px; }
+}
+
+/* Impact lands when the projectile arrives, not before. */
+.impactFlash { animation-delay: .42s; }
+.impactBurst span { animation-delay: .48s; }
+.castName { top: 21%; }
+@media (max-height: 500px) and (orientation: landscape) {
+  .castName { top: 34%; }
 }
