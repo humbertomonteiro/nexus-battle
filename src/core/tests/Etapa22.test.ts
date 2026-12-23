@@ -194,10 +194,10 @@ describe("mana crescente (curva do round)", () => {
     const reactive = battle.executeReactiveCardAction("player1", sincronia);
     expect(reactive.success).toBe(true);
     expect(battle.getBattleState().player1.mana).toBe(0);
-    // Sincronia Vital proporcional: sinergia 0 -> resistência 18.
+    // Sincronia Vital: resistência fixa 30, sem escalar com sinergia.
     expect(
       battle.getBattleState().equipment.player1[0].barrier
-    ).toBe(18);
+    ).toBe(30);
 
     // Um reativo por round; proteção é a única família reativa.
     const casulo = cardByName("Casulo de Emergência")!;
@@ -348,11 +348,11 @@ describe("barreira (slot protection)", () => {
     expect(partial.absorbed).toBe(20);
     expect(partial.remaining).toBe(0);
     expect(partial.blockedAll).toBe(true);
-    expect(manager.getEquipped()[0].barrier).toBe(15);
+    expect(manager.getEquipped()[0].barrier).toBe(10);
 
     const breaking = effects.absorbBarrier(player.activeNexian, 25);
-    expect(breaking.absorbed).toBe(15);
-    expect(breaking.remaining).toBe(10);
+    expect(breaking.absorbed).toBe(10);
+    expect(breaking.remaining).toBe(15);
     expect(breaking.blockedAll).toBe(false);
     expect(manager.getEquipped()).toHaveLength(0);
   });
@@ -456,7 +456,8 @@ describe("evolução única e difícil (correção do Humberto)", () => {
     );
     const deck = battle.getBattleState().player1.deckBattle;
 
-    // Jogo perfeito: equipar (+12) e acertar (+5) todo round = +17/round.
+    // Jogo perfeito: equipar (comuns +11/+13) e acertar (+5) todo
+    // round: 70 das cartas + 30 dos acertos = 100 no round 7.
     for (let round = 1; round <= 6; round++) {
       expect(battle.canEvolve("player1")).toBe(false);
       const card = deck[round - 1];
@@ -464,7 +465,7 @@ describe("evolução única e difícil (correção do Humberto)", () => {
       battle.executeSkillAction("player1", skill);
       battle.executePassAction("player2");
     }
-    // Round 7 começa com sinergia 100 (102 com teto) e mana cheia do round.
+    // Round 7 começa com sinergia 100 e mana cheia do round.
     let state = battle.getBattleState();
     expect(state.battleSynergy.player1).toBe(100);
     expect(battle.canEvolve("player1")).toBe(true);

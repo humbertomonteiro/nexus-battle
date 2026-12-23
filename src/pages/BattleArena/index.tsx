@@ -43,6 +43,8 @@ import type { NexianElement } from "../../core/types/Types";
 import { getWeaknesses } from "../../core/utils/elementChart";
 import { calcBattleXP, rollBattleDrop } from "../../data/BattleDrops";
 import { rollVictoryCardDrop } from "../../core/services/CardReward";
+import { cardSynergyGain } from "../../core/services/CardManager";
+import { cardByName } from "../../data/NexianCards";
 
 /**
  * BattleArena — medieval dark layout from Humberto's reference:
@@ -196,7 +198,7 @@ function BattleArenaInner({
     {
       id: number;
       side: "player1" | "player2";
-      kind: "damage" | "heal" | "materialize" | "humanDamage" | "dodge" | "critical" | "absorbed" | "wear";
+      kind: "damage" | "heal" | "materialize" | "humanDamage" | "dodge" | "critical" | "absorbed" | "wear" | "synergy";
       text: string;
     }[]
   >([]);
@@ -331,6 +333,16 @@ function BattleArenaInner({
             kind: "materialize",
             text: name,
           });
+          // Materializing feeds synergy (rarity + mana): show the gain.
+          const materialized = cardByName(name);
+          if (materialized) {
+            newFloaters.push({
+              id: ++floaterIdRef.current,
+              side,
+              kind: "synergy",
+              text: `+${cardSynergyGain(materialized)} sinergia`,
+            });
+          }
         }
       });
     });
@@ -930,7 +942,7 @@ function BattleArenaInner({
           {Array.from({ length: MAX_MANA_DISPLAY }).map((_, i) => (
             <svg
               key={i}
-              viewBox="0 0 20 28"
+              viewBox="0 0 24 24"
               className={`${styles.manaCrystal} ${
                 i < owner.mana
                   ? styles.manaCrystalFull
@@ -953,10 +965,13 @@ function BattleArenaInner({
                 </linearGradient>
               </defs>
               <path
-                d="M10 1 17 10 13.5 27 6.5 27 3 10Z"
+                d="M12 1.2 21.5 8.2 17.8 22.8 6.2 22.8 2.5 8.2Z"
                 fill={`url(#mana-crystal-${side})`}
+                stroke="rgba(190,230,255,.85)"
+                strokeWidth="1.1"
+                strokeLinejoin="round"
               />
-              <path d="M10 1 13.5 27M3 10h14" fill="none" />
+              <path d="M12 1.2 15.5 22.8M2.5 8.2h19M12 1.2 8.5 22.8" fill="none" />
             </svg>
           ))}
         </span>
@@ -1859,7 +1874,9 @@ function BattleArenaInner({
                                       ? styles.floaterAbsorbed
                                       : f.kind === "wear"
                                         ? styles.floaterWear
-                                        : styles.floaterMaterialize
+                                        : f.kind === "synergy"
+                                          ? styles.floaterSynergy
+                                          : styles.floaterMaterialize
                         }`}
                         initial={{ opacity: 0, y: 14, scale: 0.85 }}
                         animate={{ opacity: 1, y: -34, scale: 1 }}
@@ -2150,10 +2167,7 @@ function BattleArenaInner({
             </p>
             <div className={styles.reactionPopoverOptions}>
               {pendingForPlayer.reactiveCards.map((card) => {
-                const resistance =
-                  card.name === "Sincronia Vital"
-                    ? 18 + Math.floor(battleState.battleSynergy.player1 * 0.35)
-                    : card.barrierPool ?? 0;
+                const resistance = card.barrierPool ?? 0;
                 return (
                   <div key={card.name} className={styles.reactionOption}>
                     <span className={styles.reactionOptionIcon}>

@@ -214,11 +214,11 @@ describe("atacar o humano e defender com o parceiro", () => {
       makePlayerProps("A", 18),
       makePlayerProps("B", 10, { deck: [cardByName("Peitoral Leve")!] })
     );
-    // B equipa no parceiro (+12 sinergia) antes de apanhar no humano.
+    // B equipa no parceiro (comum de 1 de mana: +11 sinergia).
     battle.executePassAction("player1");
     battle.executeCardAction("player2", cardByName("Peitoral Leve")!);
     battle.executePassAction("player2");
-    expect(battle.getBattleState().battleSynergy.player2).toBe(12);
+    expect(battle.getBattleState().battleSynergy.player2).toBe(11);
 
     battle.executeSkillAction(
       "player1",
@@ -228,7 +228,7 @@ describe("atacar o humano e defender com o parceiro", () => {
     battle.resolveReaction("player2", { type: "pass" });
     const state = battle.getBattleState();
     expect(state.humans.player2.stats.hp).toBeCloseTo(60 - 27);
-    expect(state.battleSynergy.player2).toBe(2);
+    expect(state.battleSynergy.player2).toBe(1);
   });
 
   test("humano a 0 perde mesmo com o nexian de pé", () => {
@@ -454,7 +454,7 @@ describe("janela de reação (sem cartas de humano)", () => {
     expect(state.equipment.player1.map((e) => e.cardName)).toEqual([
       "Peitoral Leve",
     ]);
-    expect(state.battleSynergy.player1).toBe(12);
+    expect(state.battleSynergy.player1).toBe(11);
   });
 
   test("Cura do Thalassai trata o mais ferido da dupla, humano incluído", () => {

@@ -231,7 +231,7 @@ export class BattleAI {
       // Barrier pool first, then the strongest shield defense.
       reactiveCard = [...pending.reactiveCards].sort((a, b) => {
         const score = (c: NexianCard) =>
-          c.barrierPool ?? (c.barrierFromSynergy ? 30 : 0);
+          c.barrierPool ?? 0;
         return score(b) - score(a);
       })[0];
     }

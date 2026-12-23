@@ -115,7 +115,7 @@ describe("ordem de turno por velocidade (seção 4)", () => {
     );
     expect(agility.getBattleState().currentTurn).toBe("player2");
 
-    // Sinergia desempata no round seguinte: A equipa (+12) e passa na frente.
+    // Sinergia desempata no round seguinte: A equipa (+11) e passa na frente.
     const peitoral = cardByName("Peitoral Leve")!;
     const battle = new Battle(
       makePlayerProps("A", 15, { deck: [peitoral] }),
@@ -131,7 +131,7 @@ describe("ordem de turno por velocidade (seção 4)", () => {
     }
     const state = battle.getBattleState();
     expect(state.round).toBe(2);
-    expect(state.battleSynergy.player1).toBe(12);
+    expect(state.battleSynergy.player1).toBe(11);
     expect(state.currentTurn).toBe("player1");
   });
 
@@ -240,7 +240,7 @@ describe("sinergia virando poder (seção 6)", () => {
     expect(battle.getBattleState().synergyPower.player1).toBe(0);
     expect(nexian().getEffectiveStat("physicalAtk")).toBe(20);
 
-    // Equipar +12 e acertar +5 por round: 17, 34, 51...
+    // Equipar comum de 1 de mana (+11) e acertar (+5): 16, 32, 48...
     for (let round = 0; round < 3; round++) {
       battle.executeCardAction("player1", deck[round]);
       battle.executeSkillAction(
@@ -250,9 +250,9 @@ describe("sinergia virando poder (seção 6)", () => {
       battle.executePassAction("player2");
     }
     const state = battle.getBattleState();
-    expect(state.battleSynergy.player1).toBe(51);
-    expect(state.synergyPower.player1).toBe(5);
-    // atk 20 +5% = 21 (sem gear de atk nesses três itens).
+    expect(state.battleSynergy.player1).toBe(48);
+    expect(state.synergyPower.player1).toBe(4);
+    // atk 20 +4% = 21 (sem gear de atk nesses três itens).
     expect(nexian().getEffectiveStat("physicalAtk")).toBe(21);
   });
 });
@@ -293,7 +293,7 @@ describe("cura elemental da dupla (seção 6)", () => {
 });
 
 describe("pendências baratas do design", () => {
-  test("Sincronia Vital proporcional à sinergia", () => {
+  test("Sincronia Vital com resistência fixa, sem usar sinergia", () => {
     const sincronia = cardByName("Sincronia Vital")!;
     const battle = new Battle(
       makePlayerProps("A", 18, { deck: [sincronia] }),
@@ -302,8 +302,10 @@ describe("pendências baratas do design", () => {
     passCurrent(battle);
     passCurrent(battle); // round 2: 2 de mana
     battle.executeCardAction("player1", sincronia);
-    // Sinergia 0 ao materializar: resistência 18.
-    expect(battle.getBattleState().equipment.player1[0].barrier).toBe(18);
+    // Resistência fixa 30 (carta não usa sinergia; ela gera: comum
+    // de 2 de mana = +13).
+    expect(battle.getBattleState().equipment.player1[0].barrier).toBe(30);
+    expect(battle.getBattleState().battleSynergy.player1).toBe(13);
   });
 
   test("intenção do inimigo: provável, exata com Ferani", () => {

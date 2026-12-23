@@ -1,7 +1,7 @@
 import { BattleActor } from "../services/BattleActor";
 import { EffectManager } from "../services/EffectManager";
 import { PassiveManager } from "../services/PassiveManager";
-import { CardManager } from "../services/CardManager";
+import { CardManager, cardSynergyGain } from "../services/CardManager";
 import type { Skill } from "../types/NexianTypes";
 import type { NexianCard } from "../types/CardsTypes";
 import type { ActiveEffect } from "../types/EffectTypes";
@@ -224,8 +224,6 @@ export class Battle {
       this.effectManager
     );
 
-    this.cardManagerP1.setSynergyProvider(() => this.battleSynergy.player1);
-    this.cardManagerP2.setSynergyProvider(() => this.battleSynergy.player2);
     this.syncSynergyPower();
 
     this.initializeCooldowns(this.player1.activeNexian, this.p1Cooldowns);
@@ -1056,8 +1054,11 @@ export class Battle {
     const cardResult = cardManager.useCard(card, wearer);
     messages.push(cardResult.message);
     if (cardResult.success) {
-      // Partner equipment +12 synergy (calibrated so 100 is hard).
-      this.addBattleSynergy(player, 12, messages);
+      // Materializing feeds synergy by rarity + mana spent
+      // (Humberto, 23/12); cards never consume synergy.
+      const gain = cardSynergyGain(card);
+      this.addBattleSynergy(player, gain, messages);
+      messages.push(`💜 +${gain} de sinergia da dupla.`);
     }
     return { messages, success: cardResult.success, target: player };
   }
@@ -1111,7 +1112,9 @@ export class Battle {
     if (cardResult.success) {
       this.reactiveUsedThisRound[player] = true;
       this.reactiveSpent[player] += card.manaCost;
-      this.addBattleSynergy(player, 5, messages);
+      const gain = cardSynergyGain(card);
+      this.addBattleSynergy(player, gain, messages);
+      messages.push(`💜 +${gain} de sinergia da dupla.`);
     }
     return { messages, success: cardResult.success, target: player };
   }

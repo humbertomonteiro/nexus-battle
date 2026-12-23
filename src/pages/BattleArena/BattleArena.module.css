@@ -1556,6 +1556,13 @@
   box-shadow: 0 0 22px rgba(217,185,104,.45);
 }
 
+.floaterSynergy {
+  font-size: 1.02rem;
+  letter-spacing: .4px;
+  color: #d8b4fe;
+  text-shadow: 0 2px 6px #000, 0 0 16px rgba(168,85,247,.75);
+}
+
 /* Bottom bar without the permanent equipment strip. */
 .bottomBar { grid-template-columns: auto auto minmax(0, 1fr) auto; }
 .equipmentToggle {
@@ -3579,3 +3586,45 @@
   .constructedWeapon { width: 82px; height: 82px; }
   .constructedWeapon svg { width: 52px; height: 52px; }
 }
+
+/* ── Chunky pentagon mana crystals (Humberto, 23/12: "pentagramas
+   gordinhos", centered in their reserved space). Wider than tall,
+   real presence; full/empty/future stay readable. ── */
+.manaCrystal { width: 18px; height: 15px; }
+.manaCrystal path:last-child { stroke: rgba(220,242,255,.55); stroke-width: .9; }
+.opponentSkills .manaCrystal { width: 16px; height: 14px; }
+.handZone .handStripInfo {
+  min-width: 44px;
+  justify-content: center;
+  align-items: center;
+}
+.manaCrystalsVertical {
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 34px;
+}
+.manaCrystalsVertical .manaCrystals {
+  align-items: center;
+  justify-content: center;
+  gap: 1.5px;
+}
+.handZone .manaCrystal { width: 21px; height: 14.5px; }
+.manaCrystalsVertical .manaCrystalCount {
+  font-size: .74rem;
+  text-align: center;
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .opponentSkills .manaCrystal { width: 13px; height: 11px; }
+  .handZone .handStripInfo { min-width: 38px; }
+  .manaCrystalsVertical { min-width: 30px; }
+  .handZone .manaCrystal { width: 17px; height: 12px; }
+  .manaCrystalsVertical .manaCrystals { gap: 1px; }
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  .handZone .manaCrystal { width: 18px; height: 13px; }
+}
+
+.manaCrystalsVertical .manaCrystalFuture { opacity: .4; }
+.manaCrystalsVertical .manaCrystalSpent { opacity: .58; }
+.opponentSkills .manaCrystalFuture { opacity: .3; }
+.opponentSkills .manaCrystalSpent { opacity: .5; }

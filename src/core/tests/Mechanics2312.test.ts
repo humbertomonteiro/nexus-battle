@@ -5,7 +5,7 @@ import { Nexian } from "../entities/Nexian";
 import { Player } from "../entities/Player";
 import type { PlayerProps } from "../entities/Player";
 import { BattleActor } from "../services/BattleActor";
-import { CardManager } from "../services/CardManager";
+import { CardManager, cardSynergyGain } from "../services/CardManager";
 import { EffectManager } from "../services/EffectManager";
 import { PassiveManager } from "../services/PassiveManager";
 import type { NexianCard } from "../types/CardsTypes";
@@ -84,7 +84,7 @@ describe("mecânicas 23/12", () => {
   test("escudo/barreira absorvem por resistência, sem buff positivo", () => {
     for (const card of ALL_CARDS.filter((c) => c.family === "shield" || c.family === "barrier")) {
       expect(card.statsChanges.some((c) => c.value > 0)).toBe(false);
-      if (card.name !== "Sincronia Vital") expect(card.barrierPool).toBeGreaterThan(0);
+      expect(card.barrierPool).toBeGreaterThan(0);
     }
     expect(cardByName("Escudo de Ferro")!.barrierPool).toBe(24);
     expect(cardByName("Escudo de Metal Pesado")!.barrierPool).toBe(48);
@@ -161,5 +161,34 @@ describe("mecânicas 23/12", () => {
     expect(battle.getPendingReaction()).toBeNull();
     expect(resolved.defenseAbsorbed).toBeGreaterThan(0);
     expect(battle.getBattleState().player2.activeNexian.stats.hp).toBe(hpBefore);
+  });
+
+  test("carta gera sinergia por raridade e mana; corrompida pelo HP", () => {
+    expect(cardSynergyGain(cardByName("Peitoral Leve")!)).toBe(11); // comum 1
+    expect(cardSynergyGain(cardByName("Sincronia Vital")!)).toBe(13); // comum 2
+    expect(cardSynergyGain(cardByName("Espada Sombria")!)).toBe(17); // rara 3
+    expect(cardSynergyGain(cardByName("Maça de Impacto")!)).toBe(19); // rara 4
+    expect(cardSynergyGain(cardByName("Égide do Castelo")!)).toBe(23); // lendária 5
+    expect(cardSynergyGain(cardByName("Espada Colossal")!)).toBe(27); // lendária 7
+    expect(cardSynergyGain(cardByName("Alma Corrompida")!)).toBe(13); // 25% HP
+    expect(cardSynergyGain(cardByName("Vínculo Maligno")!)).toBe(15); // 35% HP
+    // Nenhuma carta consome ou escala com sinergia.
+    for (const card of ALL_CARDS) {
+      expect(card.description.toLowerCase()).not.toContain("proporcional à sinergia");
+      expect(cardSynergyGain(card)).toBeGreaterThan(0);
+    }
+    expect(cardByName("Sincronia Vital")!.barrierPool).toBe(30);
+  });
+
+  test("materializar soma a sinergia da carta na dupla", () => {
+    const peitoral = cardByName("Peitoral Leve")!;
+    const battle = new Battle(
+      battleProps("A", 18, [peitoral]),
+      battleProps("B", 10)
+    );
+    const result = battle.executeCardAction("player1", peitoral);
+    expect(result.success).toBe(true);
+    expect(result.messages.join(" ")).toContain("+11 de sinergia");
+    expect(battle.getBattleState().battleSynergy.player1).toBe(11);
   });
 });

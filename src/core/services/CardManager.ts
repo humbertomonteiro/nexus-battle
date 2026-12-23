@@ -10,6 +10,26 @@ import type { EffectManager } from "./EffectManager";
 
 const HAND_SLOTS: EquipmentSlot[] = ["rightHand", "leftHand"];
 
+/**
+ * Synergy a materialized card generates (Humberto, 23/12): cards never
+ * consume or scale with synergy — materializing feeds the pair, more
+ * for rarer cards and more mana spent. Common 9 + 2/mana (11-13),
+ * rare 11 + 2/mana (17-19), legendary 13 + 2/mana (23-27). Corrupted
+ * pays HP instead of mana: 8 + 1 per full 5% of HP paid (13-15) —
+ * the pact feeds synergy too, between common and rare. Calibrated so
+ * synergy 100 (evolution, once per battle) stays hard but reachable:
+ * perfect play with cheap gear gets there around round 7; investing
+ * in rare/legendary pieces brings it earlier, at real mana cost.
+ */
+export function cardSynergyGain(card: NexianCard): number {
+  if (card.family === "corrupted") {
+    return 8 + Math.floor((card.hpCostPercent ?? 0) / 5);
+  }
+  const base =
+    card.rarity === "legendary" ? 13 : card.rarity === "rare" ? 11 : 9;
+  return base + 2 * card.manaCost;
+}
+
 /** Slots an active equipment effect occupies (two-handed = both hands). */
 export function occupiedSlots(effect: ActiveEffect): EquipmentSlot[] {
   if (!effect.slot) return [];
@@ -28,18 +48,11 @@ export function occupiedSlots(effect: ActiveEffect): EquipmentSlot[] {
  */
 export class CardManager {
   private usedCardIndices: Set<number> = new Set();
-  /** Battle synergy source for synergy-scaled barriers (Sincronia Vital). */
-  private synergyProvider: () => number = () => 50;
 
-  setSynergyProvider(provider: () => number): void {
-    this.synergyProvider = provider;
-  }
-
-  /** Barrier pool a card materializes with right now. */
+  /** Barrier pool a card materializes with (fixed by rarity, never
+   *  scaled by synergy — Humberto, 23/12: cards do not use synergy,
+   *  they generate it). */
   barrierPoolFor(card: NexianCard): number | undefined {
-    if (card.barrierFromSynergy) {
-      return 18 + Math.floor(this.synergyProvider() * 0.35);
-    }
     return card.barrierPool;
   }
 
