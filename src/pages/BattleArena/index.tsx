@@ -1809,6 +1809,10 @@ function BattleArenaInner({
                   ? styles.evoGlow
                   : ""
               } ${evoShowcaseSide === side ? styles.evoShowcase : ""} ${
+                hasCutoutArt(nexian.name) && nexian.stage <= 1
+                  ? styles.stageYoung
+                  : ""
+              } ${
                 nexian.stats.hp <= 0 ? styles.figureFallen : ""
               } ${
                 battleState.currentTurn === side && !battleOver

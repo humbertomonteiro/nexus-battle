@@ -4010,6 +4010,12 @@
   object-position: center bottom !important;
   background: radial-gradient(ellipse at 50% 88%, rgba(255,140,40,.28), rgba(10,4,8,.9) 72%);
 }
+/* Stage I cutout stands visibly smaller/younger in the field, so the
+   evolution truly grows (Humberto 23/12). */
+.stageYoung {
+  scale: .84;
+  transform-origin: center bottom;
+}
 /* Post-evolution showcase: new form stays enlarged a beat longer. */
 .nexianFigure { transition: scale .55s ease; }
 .evoShowcase {
