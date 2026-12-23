@@ -1,0 +1,214 @@
+import { ALL_CARDS, cardByName, FAMILY_ORDER } from "../../data/NexianCards";
+import { Nexians } from "../../data/NexiansData";
+import { Nexian } from "../entities/Nexian";
+import { Player, MAX_DECK_CARDS } from "../entities/Player";
+import { CardManager } from "../services/CardManager";
+import { EffectManager } from "../services/EffectManager";
+import { PassiveManager } from "../services/PassiveManager";
+import { BattleActor } from "../services/BattleActor";
+import { migrateSavedPlayer } from "../services/SaveMigration";
+import { opponentDeckForLevel } from "../services/OpponentScaling";
+import type { NexianCard } from "../types/CardsTypes";
+
+function freshNexian(index = 0): Nexian {
+  return new Nexian(JSON.parse(JSON.stringify(Nexians[index])));
+}
+
+function playerWith(cards: NexianCard[], deck: NexianCard[], nexian = freshNexian()): Player {
+  return new Player({
+    id: "p1",
+    name: "Teste",
+    nexianSquad: [nexian],
+    deckBattle: deck,
+    cardsAcquired: cards,
+    nexiansAcquired: [],
+    bag: [],
+    mana: 10,
+  });
+}
+
+describe("conjunto reorganizado (decisões de 22/12)", () => {
+  test("sete famílias, todas presentes; raridade amarrada ao custo", () => {
+    for (const family of FAMILY_ORDER) {
+      expect(ALL_CARDS.some((c) => c.family === family)).toBe(true);
+    }
+    for (const card of ALL_CARDS) {
+      if (card.rarity === "common") expect(card.manaCost).toBeLessThanOrEqual(2);
+      if (card.rarity === "rare") {
+        expect(card.manaCost).toBeGreaterThanOrEqual(3);
+        expect(card.manaCost).toBeLessThanOrEqual(4);
+      }
+      if (card.rarity === "legendary")
+        expect(card.manaCost).toBeGreaterThanOrEqual(5);
+      if (card.family === "corrupted") {
+        expect(card.rarity).toBe("corrupted");
+        expect(card.manaCost).toBe(0);
+        expect(card.hpCostPercent).toBeGreaterThanOrEqual(25);
+      }
+      expect(card.durationTurns).toBeGreaterThanOrEqual(2);
+      expect(card.art).toBe(card.family);
+    }
+  });
+
+  test("mínimo de 3 opções por slot do corpo", () => {
+    const slots = ["head", "chest", "arms", "legs", "rightHand", "leftHand", "protection"] as const;
+    for (const slot of slots) {
+      expect(ALL_CARDS.filter((c) => c.slot === slot).length).toBeGreaterThanOrEqual(3);
+    }
+  });
+
+  test("sem cartas de humano; escudo e barreira são reação", () => {
+    for (const card of ALL_CARDS) {
+      expect((card as unknown as Record<string, unknown>).target).toBeUndefined();
+      if (card.family === "shield" || card.family === "barrier")
+        expect(card.reactive).toBe(true);
+      if (card.family === "twoHandWeapon") expect(card.twoHanded).toBe(true);
+    }
+  });
+
+  test("nome promete o efeito: envenenada envenena, forja queima, âncora ancora", () => {
+    expect(cardByName("Lâmina Envenenada")?.modifiers?.onHit?.effectName).toMatch(/Veneno/);
+    expect(cardByName("Lâmina de Forja")?.modifiers?.onHit?.effectName).toMatch(/Queimadura/);
+    expect(cardByName("Armadura de Âncora")?.modifiers?.guardSpeedBonus).toBeGreaterThan(0);
+    expect(cardByName("Espada Sombria")?.modifiers?.executeBonus?.percent).toBe(20);
+  });
+
+  test("builds: amplificadores de passiva e catalisadores elementais existem", () => {
+    const peoples = new Set(
+      ALL_CARDS.map((c) => c.modifiers?.passiveBoost?.people).filter(Boolean)
+    );
+    expect(peoples.size).toBe(6);
+    const elements = new Set(
+      ALL_CARDS.flatMap((c) => c.modifiers?.elementBoost?.elements ?? [])
+    );
+    expect(elements.size).toBe(9);
+  });
+
+  test("debuffs existem (escudo pesado troca defesa por velocidade)", () => {
+    const shield = cardByName("Escudo de Metal Pesado")!;
+    expect(shield.statsChanges.some((c) => c.stat === "def" && c.value > 0)).toBe(true);
+    expect(shield.statsChanges.some((c) => c.stat === "vel" && c.value < 0)).toBe(true);
+    expect(shield.statsChanges.some((c) => c.stat === "accuracy" && c.value < 0)).toBe(true);
+  });
+
+  test("decks do oponente só usam cartas válidas do novo conjunto", () => {
+    for (const level of [1, 3, 5, 7, 10]) {
+      for (const card of opponentDeckForLevel(level)) {
+        expect(cardByName(card.name)).toBeDefined();
+      }
+      expect(opponentDeckForLevel(level).length).toBeLessThanOrEqual(MAX_DECK_CARDS);
+    }
+  });
+});
+
+describe("corrompida: HP em vez de mana, sem se destruir", () => {
+  test("paga HP alto, não gasta mana e continua no deck", () => {
+    const card = cardByName("Alma Corrompida")!;
+    const nexian = freshNexian();
+    const player = playerWith([card], [card], nexian);
+    const manager = new CardManager(player, nexian, new EffectManager());
+    const hpBefore = nexian.stats.hp;
+    const manaBefore = player.mana;
+
+    const result = manager.useCard(card, nexian);
+
+    expect(result.success).toBe(true);
+    expect(result.hpConsumed).toBe(manager.hpCostFor(card));
+    expect(nexian.stats.hp).toBe(hpBefore - manager.hpCostFor(card));
+    expect(player.mana).toBe(manaBefore);
+    // Não se destrói: continua no deck para a próxima batalha.
+    expect(player.deckBattle.map((c) => c.name)).toContain("Alma Corrompida");
+    expect(
+      nexian.activeEffects.some((e) => e.cardName === "Alma Corrompida")
+    ).toBe(true);
+  });
+
+  test("pacto não mata o próprio parceiro", () => {
+    const card = cardByName("Vínculo Maligno")!;
+    const nexian = freshNexian();
+    nexian.stats.hp = Math.ceil((nexian.stats.hpMax * (card.hpCostPercent ?? 0)) / 100); // HP == custo
+    const player = playerWith([card], [card], nexian);
+    const manager = new CardManager(player, nexian, new EffectManager());
+    expect(manager.canUseCard(card).canUse).toBe(false);
+    expect(manager.useCard(card, nexian).success).toBe(false);
+  });
+});
+
+describe("deck de no máximo 14", () => {
+  test("Player recusa deck acima de 14 e cópias além da coleção", () => {
+    const fifteen = ALL_CARDS.slice(0, 15);
+    expect(() => playerWith(fifteen, fifteen)).toThrow(/14/);
+    const one = [ALL_CARDS[0]];
+    expect(() => playerWith(one, [ALL_CARDS[0], ALL_CARDS[0]])).toThrow();
+    const fourteen = ALL_CARDS.slice(0, 14);
+    expect(playerWith(fourteen, fourteen).deckBattle).toHaveLength(14);
+  });
+
+  test("save antigo: deck grande é aparado, coleção não perde cartas", () => {
+    const names = ALL_CARDS.slice(0, 18).map((c) => ({ name: c.name }));
+    const migrated = migrateSavedPlayer({
+      id: "old",
+      name: "Humberto",
+      mana: 1,
+      bag: [],
+      nexianSquad: [JSON.parse(JSON.stringify(Nexians[0]))],
+      nexiansAcquired: [],
+      cardsAcquired: [...names, { name: "Peitoral de Emergência" }],
+      deckBattle: names,
+    });
+    expect(migrated.cardsAcquired).toHaveLength(19);
+    expect(migrated.deckBattle).toHaveLength(MAX_DECK_CARDS);
+    // Carta de humano virou proteção do parceiro.
+    expect(migrated.cardsAcquired.map((c) => c.name)).toContain("Peitoral Leve");
+  });
+});
+
+describe("precisão (accuracy)", () => {
+  test("base 100; lente sobe, arma pesada desce", () => {
+    const nexian = freshNexian();
+    expect(nexian.getEffectiveStat("accuracy")).toBe(100);
+    const deck = [cardByName("Lente de Mira")!, cardByName("Espada Colossal")!];
+    const player = playerWith(deck, deck, nexian);
+    const manager = new CardManager(player, nexian, new EffectManager());
+    manager.useCard(deck[0], nexian);
+    expect(nexian.getEffectiveStat("accuracy")).toBe(110);
+    manager.useCard(deck[1], nexian);
+    expect(nexian.getEffectiveStat("accuracy")).toBe(100);
+  });
+
+  test("precisão baixa aumenta a chance de errar; alta reduz", () => {
+    const attacker = freshNexian(0);
+    const defender = freshNexian(1);
+    const actor = new BattleActor(new EffectManager(), new PassiveManager());
+    const base = actor.missChance(attacker, defender);
+    attacker.stats.accuracy = 70;
+    expect(actor.missChance(attacker, defender)).toBeGreaterThan(base);
+    attacker.stats.accuracy = 130;
+    expect(actor.missChance(attacker, defender)).toBeLessThan(base);
+    attacker.stats.accuracy = 10;
+    expect(actor.missChance(attacker, defender)).toBeLessThanOrEqual(50);
+  });
+});
+
+describe("amplificadores em batalha", () => {
+  test("Manoplas do Ímpeto fortalecem a passiva do Drakony", () => {
+    const nexian = freshNexian(0); // Ignis, Drakony
+    expect(nexian.people).toBe("drakony");
+    expect(nexian.passiveBoostPercent("drakony")).toBe(0);
+    const deck = [cardByName("Manoplas do Ímpeto")!];
+    const player = playerWith(deck, deck, nexian);
+    const manager = new CardManager(player, nexian, new EffectManager());
+    manager.useCard(deck[0], nexian);
+    expect(nexian.passiveBoostPercent("drakony")).toBe(50);
+  });
+
+  test("catalisador fortalece só os elementos dele", () => {
+    const nexian = freshNexian(0); // Ignis, fogo
+    const deck = [cardByName("Catalisador Ígneo")!];
+    const player = playerWith(deck, deck, nexian);
+    const manager = new CardManager(player, nexian, new EffectManager());
+    manager.useCard(deck[0], nexian);
+    expect(nexian.elementBoostPercent("fire")).toBe(20);
+    expect(nexian.elementBoostPercent("water")).toBe(0);
+  });
+});

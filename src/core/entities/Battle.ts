@@ -373,9 +373,11 @@ export class Battle {
    * Ferani Instinto reflex (+2, only in this account).
    */
   guardSpeed(nexian: Nexian): number {
-    return (
-      nexian.getEffectiveStat("vel") + (nexian.people === "ferani" ? 2 : 0)
-    );
+    const instinto =
+      nexian.people === "ferani"
+        ? 2 + Math.floor(nexian.passiveBoostPercent() / 25)
+        : 0;
+    return nexian.getEffectiveStat("vel") + instinto + nexian.guardSpeedBonus();
   }
 
   /**
@@ -421,14 +423,15 @@ export class Battle {
   private reactiveOptions(side: BattleSide, targetKind: TargetKind): NexianCard[] {
     if (this.reactiveUsedThisRound[side]) return [];
     const owner = this.sidePlayer(side);
+    void targetKind;
+    // Shield and barrier families react, always on the partner nexian
+    // (no human cards). When the human is targeted, a shield/barrier on
+    // the partner only pays off if the partner defends with its body.
     return this.getAvailableCards(side).filter(
       (card) =>
         card.reactive &&
-        card.slot === "protection" &&
-        card.manaCost <= owner.mana &&
-        (card.target === "either" ||
-          (targetKind === "human" && card.target === "human") ||
-          (targetKind === "nexian" && card.target === "partner"))
+        (card.family === "shield" || card.family === "barrier") &&
+        card.manaCost <= owner.mana
     );
   }
 
@@ -652,10 +655,8 @@ export class Battle {
         player2: this.evolutionActivatedRound.player2 !== null,
       },
       humans: this.humans,
-      humanEquipment: {
-        player1: this.cardManagerP1.getEquipped(this.humans.player1),
-        player2: this.cardManagerP2.getEquipped(this.humans.player2),
-      },
+      // No human cards anymore; kept empty for state compatibility.
+      humanEquipment: { player1: [], player2: [] },
       humanTargetOpportunity: {
         player1: this.humanTargetOpportunity("player1"),
         player2: this.humanTargetOpportunity("player2"),
@@ -908,6 +909,16 @@ export class Battle {
         this.syncSynergyPower();
       }
       ownPlayer.addMana(1);
+      if (battleResult.drainSynergy) {
+        this.battleSynergy[targetPlayer] = Math.max(
+          0,
+          this.battleSynergy[targetPlayer] - battleResult.drainSynergy
+        );
+        this.syncSynergyPower();
+        messages.push(
+          `🌑 Dreno amplificado roubou ${battleResult.drainSynergy} de sinergia da dupla oponente.`
+        );
+      }
     }
 
     if (
@@ -967,6 +978,11 @@ export class Battle {
     wearerKind: TargetKind = "nexian"
   ): { messages: string[]; success: boolean; target: "player1" | "player2" } {
     const messages: string[] = [];
+    if (wearerKind === "human") {
+      messages.push("Não há cartas para o humano: equipamento vai no parceiro.");
+      this.messages = messages;
+      return { messages, success: false, target: player };
+    }
     if (this.isBattleOver()) {
       messages.push("A batalha já acabou.");
       this.messages = messages;
@@ -988,19 +1004,7 @@ export class Battle {
       return { messages, success: false, target: player };
     }
 
-    if (
-      (card.target === "partner" && wearerKind !== "nexian") ||
-      (card.target === "human" && wearerKind !== "human")
-    ) {
-      messages.push(
-        card.target === "human"
-          ? `${card.name} só pode ser materializado no humano.`
-          : `${card.name} só pode ser materializado no parceiro nexian.`
-      );
-      this.messages = messages;
-      return { messages, success: false, target: player };
-    }
-
+    void wearerKind;
     if (this.materializedThisRound[player]) {
       messages.push(
         "O humano já materializou um equipamento neste round."
@@ -1017,17 +1021,13 @@ export class Battle {
       return { messages, success: false, target: targetPlayer };
     }
 
-    const wearer =
-      wearerKind === "human"
-        ? this.humans[player]
-        : this.sidePlayer(player).activeNexian;
+    const wearer = this.sidePlayer(player).activeNexian;
     const cardResult = cardManager.useCard(card, wearer);
     messages.push(cardResult.message);
     if (cardResult.success) {
       this.materializedThisRound[player] = true;
-      // Partner equipment +12 synergy (calibrated so 100 is hard);
-      // human protection +5 — emergency use, weaker cooperation.
-      this.addBattleSynergy(player, wearerKind === "human" ? 5 : 12, messages);
+      // Partner equipment +12 synergy (calibrated so 100 is hard).
+      this.addBattleSynergy(player, 12, messages);
     }
     return { messages, success: cardResult.success, target: player };
   }
@@ -1054,8 +1054,11 @@ export class Battle {
       this.messages = messages;
       return { messages, success: false, target: player };
     }
-    if (!card.reactive || card.slot !== "protection") {
-      messages.push("Só proteção pode ser materializada em reação.");
+    if (
+      !card.reactive ||
+      (card.family !== "shield" && card.family !== "barrier")
+    ) {
+      messages.push("Só escudo ou barreira pode ser materializado em reação.");
       this.messages = messages;
       return { messages, success: false, target: player };
     }
@@ -1071,22 +1074,8 @@ export class Battle {
       this.messages = messages;
       return { messages, success: false, target: player };
     }
-    if (
-      (card.target === "partner" && wearerKind !== "nexian") ||
-      (card.target === "human" && wearerKind !== "human")
-    ) {
-      messages.push(
-        card.target === "human"
-          ? `${card.name} só protege o humano.`
-          : `${card.name} só protege o parceiro nexian.`
-      );
-      this.messages = messages;
-      return { messages, success: false, target: player };
-    }
-    const wearer =
-      wearerKind === "human"
-        ? this.humans[player]
-        : this.sidePlayer(player).activeNexian;
+    void wearerKind;
+    const wearer = this.sidePlayer(player).activeNexian;
     const cardResult = cardManager.useCard(card, wearer);
     messages.push(cardResult.message);
     if (cardResult.success) {

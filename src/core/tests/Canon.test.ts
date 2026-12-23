@@ -53,7 +53,7 @@ describe("Canon data (Etapa 2.1)", () => {
       expect(card.slot).toBeTruthy();
       expect(card.manaCost).toBeGreaterThanOrEqual(0);
       expect(card.manaCost).toBeLessThanOrEqual(9);
-      expect(card.description.toLowerCase()).not.toContain("cura ");
+      expect(card.description.toLowerCase()).not.toMatch(/cura \d+ de hp/);
       expect(card.statsChanges.some((c) => c.stat === "hp" && c.value > 0))
         .toBe(false);
     }
@@ -132,7 +132,7 @@ describe("Canon data (Etapa 2.1)", () => {
     expect(migrated.nexianSquad[0].level).toBe(7);
     expect(migrated.cardsAcquired.map((c) => c.name)).toEqual([
       "Casulo de Emergência",
-      "Lente de Mira Armazenada",
+      "Lente de Mira",
       "Escudo de Ferro",
     ]);
     expect(migrated.deckBattle).toHaveLength(2);

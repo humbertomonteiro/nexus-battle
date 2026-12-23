@@ -44,13 +44,15 @@ export const peoplePassives: Record<People, PeoplePassive> = {
     apply: (nexian) => {
       if (nexian.hasEffect("Ímpeto: recarga")) return none;
       marker(nexian, "Ímpeto: recarga", 3);
+      const boost = 1 + nexian.passiveBoostPercent() / 100;
+      const atkGain = Math.round(20 * boost);
       effectManager.applyEffect(
         { name: "Ímpeto", duration: 2, chance: 100, target: "self",
-          description: "+20% de atk por 2 turnos.",
-          statsChanges: [{ stat: "atk", value: 20, type: "percentage" }] },
+          description: `+${atkGain}% de atk por 2 turnos.`,
+          statsChanges: [{ stat: "atk", value: atkGain, type: "percentage" }] },
         nexian
       );
-      return { message: `[Ímpeto] 🔥 ${nexian.name} concentrou mana no corpo: +20% de atk!`,
+      return { message: `[Ímpeto] 🔥 ${nexian.name} concentrou mana no corpo: +${atkGain}% de atk!`,
         effectApplied: true };
     },
   },
@@ -59,11 +61,16 @@ export const peoplePassives: Record<People, PeoplePassive> = {
     description: "Ao acertar: rouba 1 de mana do humano oponente (ou 5 de sinergia).",
     trigger: "onHit",
     chance: 100,
-    apply: (nexian) => ({
-      message: `[Dreno] 🌑 ${nexian.name} drenou a mana do alquimista oponente!`,
-      effectApplied: true,
-      drainMana: true,
-    }),
+    apply: (nexian) => {
+      const boost = nexian.passiveBoostPercent();
+      const drainSynergy = boost > 0 ? Math.round(10 * (boost / 50)) : 0;
+      return {
+        message: `[Dreno] 🌑 ${nexian.name} drenou a mana do alquimista oponente!`,
+        effectApplied: true,
+        drainMana: true,
+        drainSynergy,
+      };
+    },
   },
   kheprid: {
     name: "Veneno",
@@ -74,14 +81,17 @@ export const peoplePassives: Record<People, PeoplePassive> = {
       if (!target || nexian.hasEffect("Veneno: recarga")) return none;
       if (target.hasEffect("Veneno")) return none;
       marker(nexian, "Veneno: recarga", 2);
+      const boost = 1 + nexian.passiveBoostPercent() / 100;
+      const hpTick = Math.round(3 * boost * 10) / 10;
+      const slow = Math.round(15 * boost);
       effectManager.applyEffect(
         { name: "Veneno", duration: 3, chance: 100, target: "enemy",
           hpPerTurn: true,
-          description: "-3% de HP por turno e -15% de velocidade e agilidade.",
+          description: `-${hpTick}% de HP por turno e -${slow}% de velocidade e agilidade.`,
           statsChanges: [
-            { stat: "hp", value: -3, type: "percentage" },
-            { stat: "vel", value: -15, type: "percentage" },
-            { stat: "agility", value: -15, type: "percentage" },
+            { stat: "hp", value: -hpTick, type: "percentage" },
+            { stat: "vel", value: -slow, type: "percentage" },
+            { stat: "agility", value: -slow, type: "percentage" },
           ] },
         target
       );
@@ -96,10 +106,11 @@ export const peoplePassives: Record<People, PeoplePassive> = {
     chance: 100,
     apply: (nexian) => {
       if (nexian.hasEffect("Instinto")) return none;
+      const agilityGain = Math.round(15 * (1 + nexian.passiveBoostPercent() / 100));
       effectManager.applyEffect(
         { name: "Instinto", duration: 2, chance: 100, target: "self",
-          description: "+15% de agilidade.",
-          statsChanges: [{ stat: "agility", value: 15, type: "percentage" }] },
+          description: `+${agilityGain}% de agilidade.`,
+          statsChanges: [{ stat: "agility", value: agilityGain, type: "percentage" }] },
         nexian
       );
       return { message: `[Instinto] 🐾 Os sentidos de ${nexian.name} estão afiados!`,
@@ -124,7 +135,7 @@ export const peoplePassives: Record<People, PeoplePassive> = {
             ? nexian
             : null;
       if (!patient) return none;
-      const heal = patient.stats.hpMax * 0.02;
+      const heal = patient.stats.hpMax * 0.02 * (1 + nexian.passiveBoostPercent() / 100);
       patient.stats.hp = Math.min(
         patient.stats.hpMax,
         patient.stats.hp + heal

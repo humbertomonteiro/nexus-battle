@@ -22,6 +22,7 @@ const baseStats: Stats = {
   agility: 0,
   critical: 0,
   resistanceElemental: 0,
+  accuracy: 100,
 };
 
 function makeSkill(damage = 10): Skill {
@@ -104,7 +105,8 @@ const reactiveCard: NexianCard = {
   type: "equipment",
   description: "Barreira de 30.",
   slot: "protection",
-  target: "either",
+  family: "barrier",
+  art: "barrier",
   reactive: true,
   barrierPool: 30,
 };
@@ -379,8 +381,8 @@ describe("atacar o humano e defender com o parceiro", () => {
   });
 });
 
-describe("janela de reação e equipamento no humano", () => {
-  test("reativo no humano absorve, desconta a mana do enchimento seguinte", () => {
+describe("janela de reação (sem cartas de humano)", () => {
+  test("barreira reativa no parceiro + defesa absorve; desconta a mana seguinte", () => {
     const battle = new Battle(
       makePlayerProps("A", 18),
       makePlayerProps("B", 10, { deck: [reactiveCard] })
@@ -396,11 +398,11 @@ describe("janela de reação e equipamento no humano", () => {
     const reactive = battle.resolveReaction("player2", {
       type: "reactive",
       card: reactiveCard,
-      wearer: "human",
+      wearer: "nexian",
     });
     expect(reactive.success).toBe(true);
     expect(reactive.pendingReaction).toBe(true); // janela segue p/ defender/passar
-    battle.resolveReaction("player2", { type: "pass" });
+    battle.resolveReaction("player2", { type: "defend" });
 
     const state = battle.getBattleState();
     expect(state.humans.player2.stats.hp).toBe(60); // barreira absorveu os 27
@@ -436,28 +438,22 @@ describe("janela de reação e equipamento no humano", () => {
     expect(weakDeclared.pendingReaction).toBeUndefined();
   });
 
-  test("card target human só no humano; card de parceiro não vai no humano", () => {
-    const emergencia = cardByName("Peitoral de Emergência")!;
+  test("nenhuma carta equipa o humano; tudo vai no parceiro", () => {
     const peitoral = cardByName("Peitoral Leve")!;
     const battle = new Battle(
-      makePlayerProps("A", 18, { deck: [emergencia, peitoral] }),
+      makePlayerProps("A", 18, { deck: [peitoral] }),
       makePlayerProps("B", 10)
     );
     passBoth(battle); // round 2: 2 de mana
-    expect(battle.executeCardAction("player1", emergencia, "nexian").success).toBe(false);
     expect(battle.executeCardAction("player1", peitoral, "human").success).toBe(false);
-    const equipped = battle.executeCardAction("player1", emergencia, "human");
+    const equipped = battle.executeCardAction("player1", peitoral, "nexian");
     expect(equipped.success).toBe(true);
     const state = battle.getBattleState();
-    expect(state.humanEquipment.player1.map((e) => e.cardName)).toEqual([
-      "Peitoral de Emergência",
+    expect(state.humanEquipment.player1).toEqual([]);
+    expect(state.equipment.player1.map((e) => e.cardName)).toEqual([
+      "Peitoral Leve",
     ]);
-    expect(state.battleSynergy.player1).toBe(5);
-    // Duração conta e expira (3 rounds).
-    passBoth(battle);
-    passBoth(battle);
-    passBoth(battle);
-    expect(battle.getBattleState().humanEquipment.player1).toEqual([]);
+    expect(state.battleSynergy.player1).toBe(12);
   });
 
   test("Cura do Thalassai trata o mais ferido da dupla, humano incluído", () => {
@@ -527,16 +523,16 @@ describe("IA na Etapa 2.3", () => {
     expect(decision.wearerKind).toBe("nexian");
   });
 
-  test("guarda aberta contra a IA: ela equipa velocidade ou barreira no humano", () => {
+  test("guarda aberta contra a IA: ela equipa velocidade/escudo/barreira no parceiro", () => {
     const botas = cardByName("Botas de Impulso")!;
     const battle = new Battle(
       makePlayerProps("A", 18),
       makePlayerProps("B", 10, { deck: [botas, reactiveCard] })
     );
-    // Turno da IA começa (mana 1): barreira no humano cabe, botas não.
+    // Turno da IA começa (mana 1): barreira no parceiro cabe, botas não.
     battle.executePassAction("player1");
     const actions = BattleAI.chooseActions(battle, "player2");
     const cardAction = actions.find((a) => a.type === "card");
-    expect(cardAction?.wearerKind).toBe("human");
+    expect(cardAction?.wearerKind).toBe("nexian");
   });
 });

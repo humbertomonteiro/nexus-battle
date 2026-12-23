@@ -54,15 +54,15 @@ export function scaleNexianToLevel(base: NexianProps, level: number): NexianProp
   };
 }
 
-/** Opponent deck by level band: equipment only, better pieces later. */
+/** Opponent deck by level band: valid new-set cards, better pieces later. */
 export function opponentDeckForLevel(level: number): NexianCard[] {
   const pick = (...names: string[]) =>
     names.map((name) => cardByName(name)!).filter(Boolean);
   if (level <= 2)
     return pick("Peitoral Leve", "Escudo de Ferro", "Sincronia Vital");
   if (level <= 5)
-    return pick("Peitoral Leve", "Escudo de Ferro", "Garras Armazenadas", "Sincronia Vital");
+    return pick("Peitoral Leve", "Escudo de Ferro", "Garra Dilaceradora", "Sincronia Vital");
   if (level <= 9)
-    return pick("Escudo de Ferro", "Amplificador de Impacto", "Garras Armazenadas", "Botas de Impulso", "Sincronia Vital");
-  return pick("Escudo de Ferro", "Amplificador de Impacto", "Manoplas de Ataque", "Botas de Impulso", "Lâmina de Forja", "Casulo de Emergência");
+    return pick("Escudo Leve", "Espada Sombria", "Botas de Impulso", "Barreira de Pedra", "Lente de Mira");
+  return pick("Escudo de Metal Pesado", "Machado de Guerra", "Botas de Impulso", "Casulo de Emergência", "Alma Corrompida", "Colete Elemental");
 }

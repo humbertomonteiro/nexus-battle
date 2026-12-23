@@ -16,6 +16,7 @@ const stats: Stats = {
   agility: 10,
   critical: 10,
   resistanceElemental: 0,
+  accuracy: 100,
 };
 
 const skill: Skill = {

@@ -70,7 +70,20 @@ export class CardManager {
     );
   }
 
+  /** HP a corrupted card charges the partner (0 for normal cards). */
+  hpCostFor(card: NexianCard): number {
+    if (!card.hpCostPercent) return 0;
+    return Math.ceil((this.nexian.stats.hpMax * card.hpCostPercent) / 100);
+  }
+
   canUseCard(card: NexianCard): { canUse: boolean; reason?: string } {
+    const hpCost = this.hpCostFor(card);
+    if (hpCost > 0 && this.nexian.stats.hp <= hpCost) {
+      return {
+        canUse: false,
+        reason: `HP insuficiente para o pacto! Custa ${hpCost} de HP, ${this.nexian.name} tem ${Math.floor(this.nexian.stats.hp)}.`,
+      };
+    }
     if (card.manaCost > this.player.mana) {
       return {
         canUse: false,
@@ -104,17 +117,19 @@ export class CardManager {
       );
     }
 
-    this.consumeCardResources(card);
+    const hpConsumed = this.consumeCardResources(card);
     const discarded = applied.discardedNames;
     return {
       success: true,
       message:
         `${this.player.name} materializou ${card.name} em ${wearer.name}!` +
+        (hpConsumed > 0 ? ` O pacto cobrou ${hpConsumed} de HP.` : "") +
         (discarded.length > 0
           ? ` ${discarded.join(" e ")} foi descartado.`
           : ""),
       effectsApplied: card.statsChanges,
       manaConsumed: card.manaCost,
+      hpConsumed,
     };
   }
 
@@ -154,7 +169,12 @@ export class CardManager {
     card: NexianCard,
     wearer: EffectBearer
   ): { discardedNames: string[] } | null {
-    if (card.statsChanges.length === 0 && !this.barrierPoolFor(card)) return null;
+    if (
+      card.statsChanges.length === 0 &&
+      !card.modifiers &&
+      !this.barrierPoolFor(card)
+    )
+      return null;
 
     const { slot, discarded } = this.resolvePlacement(card, wearer);
     // Re-materializing the same card replaces its own previous item.
@@ -180,6 +200,7 @@ export class CardManager {
       cardName: card.name,
       twoHanded: card.twoHanded ?? false,
       barrier: this.barrierPoolFor(card),
+      modifiers: card.modifiers,
     };
 
     const result = this.effectManager.applyEffect(effectData, wearer);
@@ -189,31 +210,24 @@ export class CardManager {
     };
   }
 
-  private consumeCardResources(card: NexianCard): void {
+  private consumeCardResources(card: NexianCard): number {
     if (card.manaCost > 0) {
       this.player.consumeMana(card.manaCost);
     }
+    // Corrupted cards pay high HP instead of mana and stay in the deck
+    // for the next battle (they only expire by duration, like any card).
+    const hpCost = this.hpCostFor(card);
+    if (hpCost > 0) {
+      this.nexian.stats.hp = Math.max(1, this.nexian.stats.hp - hpCost);
+    }
     this.markCardAsUsed(card);
+    return hpCost;
   }
 
   markCardAsUsed(card: NexianCard): void {
     const cardIndex = this.player.deckBattle.indexOf(card);
     if (cardIndex !== -1) {
       this.usedCardIndices.add(cardIndex);
-    }
-    // Remover permanentemente se maximumUses for 1
-    if (card.maximumUses === 1) {
-      const idx = this.player.deckBattle.indexOf(card);
-      if (idx !== -1) {
-        const newCards = [...this.player.deckBattle];
-        newCards.splice(idx, 1);
-        this.player.updateDeckBattle(newCards);
-        this.usedCardIndices = new Set(
-          [...this.usedCardIndices]
-            .filter((i) => i !== idx)
-            .map((i) => (i > idx ? i - 1 : i))
-        );
-      }
     }
   }
 

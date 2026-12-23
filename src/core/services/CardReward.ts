@@ -1,78 +1,55 @@
-import type { NexianCard } from "../types/CardsTypes";
+import type { CardRarity, NexianCard } from "../types/CardsTypes";
 import { ALL_CARDS } from "../../data/NexianCards";
 
 /**
- * Recompensa de vitória (Etapa 1): ao vencer, o jogador escolhe 1 de 3
- * cartas novas para a coleção. O sorteio é ponderado por raridade e as
- * cartas corrompidas entram como prêmio raro.
+ * Victory reward (Humberto, 22/12): no card choice every win. The
+ * simple reward is XP + material drop (BattleDrops); a card only
+ * drops occasionally, with the chance set by rarity — common drops
+ * most, legendary/corrupted are rare events.
  */
 
 export { ALL_CARDS };
 
 export function isCorruptedCard(card: NexianCard): boolean {
-  return card.corrupted === true;
+  return card.family === "corrupted";
 }
 
-type RewardGroup = "common" | "rare" | "legendary" | "corrupted";
-
-/** Pesos do sorteio por grupo (somam 100). Corrompida é o prêmio raro. */
-export const REWARD_GROUP_WEIGHTS: Record<RewardGroup, number> = {
-  common: 55,
-  rare: 30,
-  legendary: 10,
-  corrupted: 5,
+/** Chance (%) that a victory drops a card of each rarity. Total 26%. */
+export const CARD_DROP_CHANCES: Record<CardRarity, number> = {
+  common: 18,
+  rare: 6,
+  legendary: 1.5,
+  corrupted: 0.5,
 };
 
-function groupOf(card: NexianCard): RewardGroup {
-  if (isCorruptedCard(card)) return "corrupted";
-  return card.rarity;
-}
-
-function pickGroup(rng: () => number): RewardGroup {
-  const roll = rng() * 100;
-  let acc = 0;
-  for (const group of Object.keys(REWARD_GROUP_WEIGHTS) as RewardGroup[]) {
-    acc += REWARD_GROUP_WEIGHTS[group];
-    if (roll < acc) return group;
-  }
-  return "common";
-}
+export const CARD_DROP_TOTAL_CHANCE = Object.values(CARD_DROP_CHANCES).reduce(
+  (sum, chance) => sum + chance,
+  0
+);
 
 /**
- * Sorteia `count` cartas distintas para a escolha de recompensa.
- * Cartas já possuídas podem aparecer (cópia extra), mas as 3 opções
- * são sempre diferentes entre si. `rng` é injetável para testes.
+ * Rolls the occasional card drop for a victory. Returns null on most
+ * wins (simple reward only). Prefers a card the player does not own
+ * yet when one exists in the rolled rarity. `rng` is injectable.
  */
-export function rollCardRewards(
-  count = 3,
+export function rollVictoryCardDrop(
+  ownedNames: string[] = [],
   rng: () => number = Math.random
-): NexianCard[] {
-  const chosen: NexianCard[] = [];
-  const chosenNames = new Set<string>();
-
-  let guard = 0;
-  while (chosen.length < count && guard < 200) {
-    guard++;
-    const group = pickGroup(rng);
-    const pool = ALL_CARDS.filter(
-      (card) => groupOf(card) === group && !chosenNames.has(card.name)
-    );
-    if (pool.length === 0) continue;
-    const card = pool[Math.floor(rng() * pool.length)];
-    chosen.push(card);
-    chosenNames.add(card.name);
-  }
-
-  // Fallback improvável: completa com qualquer carta ainda não escolhida.
-  if (chosen.length < count) {
-    for (const card of ALL_CARDS) {
-      if (chosen.length >= count) break;
-      if (!chosenNames.has(card.name)) {
-        chosen.push(card);
-        chosenNames.add(card.name);
-      }
+): NexianCard | null {
+  const roll = rng() * 100;
+  let acc = 0;
+  let rarity: CardRarity | null = null;
+  for (const key of Object.keys(CARD_DROP_CHANCES) as CardRarity[]) {
+    acc += CARD_DROP_CHANCES[key];
+    if (roll < acc) {
+      rarity = key;
+      break;
     }
   }
-
-  return chosen;
+  if (!rarity) return null;
+  const pool = ALL_CARDS.filter((card) => card.rarity === rarity);
+  if (pool.length === 0) return null;
+  const fresh = pool.filter((card) => !ownedNames.includes(card.name));
+  const choices = fresh.length > 0 ? fresh : pool;
+  return choices[Math.floor(rng() * choices.length)];
 }

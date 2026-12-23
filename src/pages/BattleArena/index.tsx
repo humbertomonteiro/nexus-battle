@@ -7,7 +7,7 @@ import type {
   NexianCard,
   EquipmentSlot,
 } from "../../core/types/CardsTypes";
-import { SLOT_LABELS, PEOPLE_LABELS, PASSIVE_LABELS } from "../../ui/labels";
+import { SLOT_LABELS, PEOPLE_LABELS, PASSIVE_LABELS, FAMILY_LABELS, RARITY_LABELS } from "../../ui/labels";
 import { nexianArt, handleNexianArtError, shouldFlipArt } from "../../ui/nexianArt";
 import {
   SlotIcon,
@@ -23,6 +23,7 @@ import {
   WarningIcon,
   ExitIcon,
   RotateIcon,
+  FamilyIcon,
 } from "../../ui/icons";
 import { stripEmoji } from "../../ui/logText";
 import type { Player, PlayerProps } from "../../core/entities/Player";
@@ -32,7 +33,7 @@ import type { ActiveEffect } from "../../core/types/EffectTypes";
 import type { NexianElement } from "../../core/types/Types";
 import { getWeaknesses } from "../../core/utils/elementChart";
 import { calcBattleXP, rollBattleDrop } from "../../data/BattleDrops";
-import { isCorruptedCard, rollCardRewards } from "../../core/services/CardReward";
+import { rollVictoryCardDrop } from "../../core/services/CardReward";
 
 /**
  * BattleArena — medieval dark layout from Humberto's reference:
@@ -153,7 +154,6 @@ function BattleArenaInner({
     newSkillName: string;
   } | null>(null);
   const [targetHuman, setTargetHuman] = useState(false);
-  const [wearerKind, setWearerKind] = useState<"nexian" | "human">("nexian");
   const [handOpen, setHandOpen] = useState(false);
   const [equipmentOpen, setEquipmentOpen] = useState(false);
   const [leaveConfirmOpen, setLeaveConfirmOpen] = useState(false);
@@ -188,8 +188,7 @@ function BattleArenaInner({
     levelsGained: number;
     newLevel: number;
   } | null>(null);
-  const [cardChoices, setCardChoices] = useState<NexianCard[]>([]);
-  const [chosenCard, setChosenCard] = useState<string | null>(null);
+  const [cardDrop, setCardDrop] = useState<NexianCard | null>(null);
   const prevStageRef = useRef<{ player1: number; player2: number } | null>(
     null
   );
@@ -359,9 +358,14 @@ function BattleArenaInner({
     const { levelsGained, newLevel } = player.mainNexian.gainExp(xp);
     if (drop) player.addItem(drop, 1);
     player.registerWin();
+    // Simple reward most wins; a card only drops occasionally.
+    const droppedCard = rollVictoryCardDrop(
+      player.cardsAcquired.map((c) => c.name)
+    );
+    if (droppedCard) player.addCard(droppedCard);
 
     setRewards({ xp, drop, levelsGained, newLevel });
-    setCardChoices(rollCardRewards(3));
+    setCardDrop(droppedCard);
 
     createPlayer({
       id: player.id,
@@ -373,6 +377,7 @@ function BattleArenaInner({
       nexiansAcquired: player.nexiansAcquired,
       cardsAcquired: player.cardsAcquired,
       battleWins: player.battleWins,
+      humanLevel: player.humanLevel,
     });
   }, [winner]);
 
@@ -384,22 +389,6 @@ function BattleArenaInner({
   const isHit1 = hitEffect.has("player1");
   const isHit2 = hitEffect.has("player2");
 
-  const handleChooseRewardCard = (card: NexianCard) => {
-    if (chosenCard) return;
-    player.addCard(card);
-    setChosenCard(card.name);
-    createPlayer({
-      id: player.id,
-      name: player.name,
-      nexianSquad: player.nexianSquad,
-      deckBattle: player.deckBattle,
-      mana: player.mana,
-      bag: player.bag,
-      nexiansAcquired: player.nexiansAcquired,
-      cardsAcquired: player.cardsAcquired,
-      battleWins: player.battleWins,
-    });
-  };
 
   const opportunity = battleState.humanTargetOpportunity.player1;
   const opponentOpportunity = battleState.humanTargetOpportunity.player2;
@@ -423,7 +412,7 @@ function BattleArenaInner({
   const handleCardClick = (card: NexianCard) => {
     if (battleState.currentTurn !== "player1" || isAITThinking || battleOver)
       return;
-    executeAction({ type: "card", player: "player1", card, wearerKind });
+    executeAction({ type: "card", player: "player1", card });
     setHandOpen(false);
   };
 
@@ -460,10 +449,16 @@ function BattleArenaInner({
     });
   };
 
-  const allCards = getAvailableCards("player1");
-  const playableCount = allCards.filter(
-    (c) => c.manaCost <= p1.mana
-  ).length;
+  const hpCostOf = (card: NexianCard) =>
+    card.hpCostPercent
+      ? Math.ceil((p1.activeNexian.stats.hpMax * card.hpCostPercent) / 100)
+      : 0;
+  const canAfford = (card: NexianCard) =>
+    card.manaCost <= p1.mana && p1.activeNexian.stats.hp > hpCostOf(card);
+  const allCards = [...getAvailableCards("player1")].sort(
+    (a, b) => Number(canAfford(b)) - Number(canAfford(a)) || a.manaCost - b.manaCost
+  );
+  const playableCount = allCards.filter(canAfford).length;
   const availableSkillNames = new Set(
     getAvailableSkills("player1").map((s) => s.name)
   );
@@ -585,6 +580,7 @@ function BattleArenaInner({
             {nexian.secondaryElement
               ? ` + ${ELEMENT_META[nexian.secondaryElement]?.label}`
               : ""}
+            {` · precisão ${nexian.getEffectiveStat("accuracy")}`}
             {active
               ? " · evoluído"
               : evolved
@@ -639,16 +635,6 @@ function BattleArenaInner({
               {Math.ceil(human.stats.hp)}/{human.stats.hpMax}
             </span>
           </div>
-          {battleState.humanEquipment[side].length > 0 && (
-            <div className={styles.humanGear}>
-              {battleState.humanEquipment[side].map((item) => (
-                <span key={item.cardName} className={styles.humanGearChip}>
-                  <SlotIcon slot={item.slot ?? "protection"} size={13} /> {item.cardName} ·{" "}
-                  {item.remainingTurns === "all" ? "∞" : item.remainingTurns}
-                </span>
-              ))}
-            </div>
-          )}
           {opp.available && (
             <div className={`${styles.velAccount} ${styles.velAccountOpen}`}>
               {side === "player1"
@@ -893,43 +879,18 @@ function BattleArenaInner({
                       </div>
                     </motion.div>
                   )}
-                  {cardChoices.length > 0 && !chosenCard && (
+                  {cardDrop && (
                     <div className={styles.cardRewardSection}>
                       <h3 className={styles.rewardTitle}>
-                        ESCOLHA 1 CARTA PARA SUA COLEÇÃO
+                        DROP RARO — {cardDrop.name} entrou para sua coleção!
                       </h3>
                       <div className={styles.cardRewardChoices}>
-                        {cardChoices.map((card) => (
-                          <div
-                            key={card.name}
-                            className={styles.cardRewardOption}
-                          >
-                            <Card
-                              card={card}
-                              variant="collection"
-                              onClick={() => handleChooseRewardCard(card)}
-                            />
-                            {isCorruptedCard(card) && (
-                              <span className={styles.corruptedBadge}>
-                                CORROMPIDA
-                              </span>
-                            )}
-                          </div>
-                        ))}
+                        <Card card={cardDrop} variant="collection" />
                       </div>
-                      <button
-                        className={styles.ghostButton}
-                        onClick={() => setChosenCard("skipped")}
-                      >
-                        Pular recompensa
-                      </button>
+                      <p className={styles.chosenCardText}>
+                        Monte o deck no painel de cartas (máx. 14).
+                      </p>
                     </div>
-                  )}
-                  {chosenCard && chosenCard !== "skipped" && (
-                    <p className={styles.chosenCardText}>
-                      {chosenCard} entrou para sua coleção! Monte o deck no
-                      painel de cartas.
-                    </p>
                   )}
                 </>
               ) : winner === "player2" ? (
@@ -957,22 +918,12 @@ function BattleArenaInner({
                 <button
                   className={styles.rematchButton}
                   onClick={onRematch}
-                  disabled={
-                    winner === "player1" &&
-                    cardChoices.length > 0 &&
-                    !chosenCard
-                  }
                 >
                   <SwordsIcon size={16} /> Revanche
                 </button>
                 <button
                   className={styles.ghostButton}
                   onClick={onChooseOpponent}
-                  disabled={
-                    winner === "player1" &&
-                    cardChoices.length > 0 &&
-                    !chosenCard
-                  }
                 >
                   <SwordsIcon size={16} /> Outro Oponente
                 </button>
@@ -1473,11 +1424,8 @@ function BattleArenaInner({
           <span className={styles.equipmentToggleText}>
             <strong>Equipamentos</strong>
             <small>
-              {battleState.equipment.player1.length +
-                battleState.humanEquipment.player1.length}{" "}
-              seus ·{" "}
-              {battleState.equipment.player2.length +
-                battleState.humanEquipment.player2.length}{" "}
+              {battleState.equipment.player1.length} seus ·{" "}
+              {battleState.equipment.player2.length}{" "}
               do oponente
             </small>
           </span>
@@ -1527,25 +1475,6 @@ function BattleArenaInner({
               <div className={styles.equipmentSheetBody}>
                 <EquipmentRow side="player2" label={p2.activeNexian.name} />
                 <EquipmentRow side="player1" label={p1.activeNexian.name} />
-                {(["player1", "player2"] as const).map(
-                  (side) =>
-                    battleState.humanEquipment[side].length > 0 && (
-                      <div key={side} className={styles.humanGearSheet}>
-                        <span className={styles.equipmentRowLabel}>
-                          {battleState.humans[side].name}
-                        </span>
-                        {battleState.humanEquipment[side].map((item) => (
-                          <span key={item.cardName} className={styles.humanGearChip}>
-                            <SlotIcon slot={item.slot ?? "protection"} size={13} />{" "}
-                            {item.cardName} ·{" "}
-                            {item.remainingTurns === "all"
-                              ? "∞"
-                              : item.remainingTurns}
-                          </span>
-                        ))}
-                      </div>
-                    )
-                )}
               </div>
             </motion.section>
           </>
@@ -1582,26 +1511,6 @@ function BattleArenaInner({
                     · 1 equipamento por round
                   </span>
                 </div>
-                <div className={styles.wearerToggle}>
-                  <span>Materializar em:</span>
-                  <button
-                    className={`${styles.wearerBtn} ${
-                      wearerKind === "nexian" ? styles.wearerBtnActive : ""
-                    }`}
-                    onClick={() => setWearerKind("nexian")}
-                  >
-                    Parceiro
-                  </button>
-                  <button
-                    className={`${styles.wearerBtn} ${
-                      wearerKind === "human" ? styles.wearerBtnActive : ""
-                    }`}
-                    onClick={() => setWearerKind("human")}
-                    title="Equipar o humano é uso de morte iminente: quase sempre vale mais equipar o parceiro."
-                  >
-                    Humano (emergência)
-                  </button>
-                </div>
                 <button
                   className={styles.handClose}
                   onClick={() => setHandOpen(false)}
@@ -1613,20 +1522,16 @@ function BattleArenaInner({
 
               <div className={styles.handScroll}>
                 <div className={styles.handCards}>
-                  {allCards.map((card) => {
+                  {allCards.map((card, cardIndex) => {
                     const noMana = card.manaCost > p1.mana;
-                    const wrongWearer =
-                      (card.target === "partner" && wearerKind !== "nexian") ||
-                      (card.target === "human" && wearerKind !== "human");
+                    const noHp = p1.activeNexian.stats.hp <= hpCostOf(card);
                     const cardDisabled =
                       !isPlayerTurn ||
                       noMana ||
-                      wrongWearer ||
+                      noHp ||
                       battleState.materializedThisRound.player1;
-                    const reason = wrongWearer
-                      ? card.target === "human"
-                        ? "Só no humano"
-                        : "Só no parceiro"
+                    const reason = noHp
+                      ? `HP insuficiente p/ o pacto (${hpCostOf(card)})`
                       : noMana
                         ? `Falta mana (${card.manaCost})`
                         : battleState.materializedThisRound.player1
@@ -1635,7 +1540,7 @@ function BattleArenaInner({
                             ? "Aguarde seu turno"
                             : null;
                     return (
-                      <div key={card.name} className={styles.handCardWrap}>
+                      <div key={`${card.name}-${cardIndex}`} className={styles.handCardWrap}>
                         <button
                           onClick={() => handleCardClick(card)}
                           className={`${styles.cardAction} ${
@@ -1643,7 +1548,7 @@ function BattleArenaInner({
                           }`}
                           disabled={cardDisabled}
                           title={reason ?? card.description}
-                          aria-label={`${card.name}, custo ${card.manaCost} de mana${reason ? `. ${reason}` : ""}`}
+                          aria-label={`${card.name}, ${card.family === "corrupted" ? `custo ${card.hpCostPercent}% de HP` : `custo ${card.manaCost} de mana`}${reason ? `. ${reason}` : ""}`}
                         >
                           <Card card={card} disabled={cardDisabled} />
                         </button>
@@ -1714,12 +1619,11 @@ function BattleArenaInner({
                       resolveReaction({
                         type: "reactive",
                         card,
-                        wearer: pendingForPlayer.targetKind,
+                        wearer: "nexian",
                       })
                     }
                   >
-                    <SlotIcon slot="protection" size={15} /> {card.name} ({card.manaCost} de mana, desconta do
-                    próximo enchimento)
+                    <FamilyIcon family={card.family} size={15} /> {card.name} — {FAMILY_LABELS[card.family]} · {RARITY_LABELS[card.rarity]} · {card.manaCost} de mana · {card.durationTurns} rounds (desconta do próximo enchimento). {card.description}
                   </button>
                 ))}
                 <button

@@ -1,5 +1,5 @@
 import type { Element, People } from "../core/types/Types";
-import type { EquipmentSlot } from "../core/types/CardsTypes";
+import type { CardFamily, CardRarity, EquipmentSlot } from "../core/types/CardsTypes";
 
 /** Front labels (pt-BR). Code identifiers stay in English. */
 export const PEOPLE_LABELS: Record<People, string> = {
@@ -43,8 +43,19 @@ export const SLOT_LABELS: Record<EquipmentSlot, string> = {
   protection: "Proteção",
 };
 
-export const RARITY_LABELS: Record<string, string> = {
+export const RARITY_LABELS: Record<CardRarity, string> = {
   common: "COMUM",
   rare: "RARA",
   legendary: "LENDÁRIA",
+  corrupted: "CORROMPIDA",
+};
+
+export const FAMILY_LABELS: Record<CardFamily, string> = {
+  oneHandWeapon: "Arma de uma mão",
+  twoHandWeapon: "Arma de duas mãos",
+  shield: "Escudo",
+  armor: "Armadura",
+  movement: "Movimento/Percepção",
+  barrier: "Barreira",
+  corrupted: "Corrompido",
 };

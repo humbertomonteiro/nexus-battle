@@ -12,6 +12,7 @@ interface BattleResult {
   effectApplied: boolean;
   synergyGain: number;
   drainMana: boolean;
+  drainSynergy?: number;
   barrierAbsorbed: number;
   barrierBlockedAll: boolean;
   /** HP damage that landed on the human (human-target attacks). */
@@ -54,7 +55,8 @@ export class BattleActor {
         (a, b) => a.stats.hp / a.stats.hpMax - b.stats.hp / b.stats.hpMax
       )[0];
       if (patient) {
-        const heal = patient.stats.hpMax * (skill.healPercent / 100);
+        const heal = patient.stats.hpMax * (skill.healPercent / 100) *
+          (1 + attacker.healPowerPercent(skill.element) / 100);
         const before = patient.stats.hp;
         patient.stats.hp = Math.min(
           patient.stats.hpMax,
@@ -72,7 +74,7 @@ export class BattleActor {
     }
 
     // Verificar evasão
-    if (this.checkEvasion(target)) {
+    if (this.checkEvasion(attacker, target)) {
       return {
         ...result,
         messages: [
@@ -101,11 +103,16 @@ export class BattleActor {
       target.getEffectiveStat("resistanceElemental")
     );
 
+    const elementBoost = 1 + attacker.elementBoostPercent(skill.element) / 100;
+    const executeBoost =
+      1 + attacker.executeBonusPercent((target.stats.hp / target.stats.hpMax) * 100) / 100;
     let finalDamage = Math.max(
       1,
       baseDamage *
         checkedCritical.multiplier *
         elementMatchup.multiplier *
+        elementBoost *
+        executeBoost *
         (1 - target.getEffectiveStat("def") / 100)
     );
 
@@ -156,6 +163,10 @@ export class BattleActor {
     if (passiveResultOnHit.effectApplied)
       result.messages.push(passiveResultOnHit.message);
     result.drainMana = passiveResultOnHit.drainMana ?? false;
+    result.drainSynergy = passiveResultOnHit.drainSynergy ?? 0;
+    if (finalDamage > 0) {
+      result.messages.push(...this.applyOnHitRiders(attacker, target));
+    }
 
     if (checkedCritical.multiplier > 1) {
       result.messages.push(checkedCritical.message);
@@ -208,7 +219,8 @@ export class BattleActor {
   estimateDamage(attacker: Nexian, skill: Skill, targetDef: number): number {
     if (skill.healPercent || skill.damage <= 0) return 0;
     const base = attacker.getEffectiveStat("atk") + skill.damage;
-    return Math.max(1, Math.round(base * (1 - targetDef / 100)));
+    const boost = 1 + attacker.elementBoostPercent(skill.element) / 100;
+    return Math.max(1, Math.round(base * boost * (1 - targetDef / 100)));
   }
 
   /**
@@ -260,6 +272,8 @@ export class BattleActor {
         baseDamage *
           checkedCritical.multiplier *
           elementMatchup.multiplier *
+          (1 + attacker.elementBoostPercent(skill.element) / 100) *
+          (1 + attacker.executeBonusPercent((defender.stats.hp / defender.stats.hpMax) * 100) / 100) *
           (1 - defender.getEffectiveStat("def") / 100)
       );
       const barrier = this.effectManager.absorbBarrier(defender, damage);
@@ -278,6 +292,8 @@ export class BattleActor {
         1,
         baseDamage *
           checkedCritical.multiplier *
+          (1 + attacker.elementBoostPercent(skill.element) / 100) *
+          (1 + attacker.executeBonusPercent((human.stats.hp / human.stats.hpMax) * 100) / 100) *
           (1 - human.getEffectiveStat("def") / 100)
       );
       const barrier = this.effectManager.absorbBarrier(human, damage);
@@ -305,6 +321,8 @@ export class BattleActor {
       );
       if (passiveOnHit.effectApplied) result.messages.push(passiveOnHit.message);
       result.drainMana = passiveOnHit.drainMana ?? false;
+      result.drainSynergy = passiveOnHit.drainSynergy ?? 0;
+      if (damage > 0) result.messages.push(...this.applyOnHitRiders(attacker, defender));
     } else if (attacker.people === "nharuk") {
       result.drainMana = true;
       result.messages.push(
@@ -362,14 +380,46 @@ export class BattleActor {
     }
   }
 
-  private checkEvasion(target: Nexian): boolean {
-    const dodgeChance = Math.min(
-      75,
+  /**
+   * Accuracy vs evasion: base accuracy 100 keeps the old dodge feel;
+   * accuracy buffs/debuffs shift the miss chance by 0.7pp per point,
+   * clamped so hits never become guaranteed or hopeless.
+   */
+  missChance(attacker: Nexian, target: Nexian): number {
+    const dodgeChance =
       (0.4 * target.getEffectiveStat("agility") +
         0.2 * target.getEffectiveStat("vel")) *
-        (1 + target.level / 100)
-    );
-    return Math.random() * 100 < dodgeChance;
+      (1 + target.level / 100);
+    const accuracyShift = (100 - attacker.getEffectiveStat("accuracy")) * 0.7;
+    return Math.max(0, Math.min(50, dodgeChance + accuracyShift));
+  }
+
+  private checkEvasion(attacker: Nexian, target: Nexian): boolean {
+    return Math.random() * 100 < this.missChance(attacker, target);
+  }
+
+  private applyOnHitRiders(attacker: Nexian, target: Nexian): string[] {
+    const messages: string[] = [];
+    for (const rider of attacker.onHitRiders()) {
+      if (target.hasEffect(rider.effectName)) continue;
+      if (Math.random() * 100 >= rider.chance) continue;
+      const applied = this.effectManager.applyEffect(
+        {
+          name: rider.effectName,
+          target: "enemy",
+          duration: rider.duration,
+          chance: 100,
+          hpPerTurn: rider.hpPerTurn,
+          statsChanges: rider.statsChanges,
+          description: rider.description,
+        },
+        target
+      );
+      if (applied.success) {
+        messages.push(`✦ ${rider.effectName} atingiu ${target.name}!`);
+      }
+    }
+    return messages;
   }
 
   private checkedSuperDamage(

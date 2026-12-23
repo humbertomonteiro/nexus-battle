@@ -33,6 +33,8 @@ export interface PassiveResult {
   effectApplied: boolean;
   /** Nharuk drain: Battle moves mana/synergy between the pairs. */
   drainMana?: boolean;
+  /** Extra synergy stolen by an amplified Nharuk drain. */
+  drainSynergy?: number;
 }
 
 export interface Stats {
@@ -44,6 +46,8 @@ export interface Stats {
   critical: number;
   agility: number;
   resistanceElemental: number;
+  /** Hit chance points; 100 is the untrained baseline. */
+  accuracy: number;
 }
 
 export type StatType =
@@ -53,4 +57,5 @@ export type StatType =
   | "vel"
   | "critical"
   | "agility"
-  | "resistanceElemental";
+  | "resistanceElemental"
+  | "accuracy";

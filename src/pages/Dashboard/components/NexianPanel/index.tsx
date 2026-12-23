@@ -16,6 +16,7 @@ const STATS = [
   { label: "VEL", key: "vel"  as const },
   { label: "RES", key: "resistanceElemental" as const },
   { label: "CRI", key: "critical" as const },
+  { label: "PRE", key: "accuracy" as const },
 ];
 
 export default function NexianPanel({ player }: Props) {

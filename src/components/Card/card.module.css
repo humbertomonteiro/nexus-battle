@@ -1,40 +1,92 @@
-/* Card — medieval equipment card: mana gem, rarity, slot art, duration. */
-.container{width:138px;height:198px;border-radius:11px;padding:0;position:relative;overflow:visible;font-family:var(--font-title);color:#f0e6d6;box-shadow:0 8px 22px rgba(0,0,0,.82),inset 0 1px 0 rgba(255,230,170,.22);border:2px solid;display:flex;flex-direction:column;cursor:pointer;user-select:none;background:linear-gradient(170deg,#1c191d,#070607 72%);transition:transform .18s ease,box-shadow .18s ease}
-.container::before{content:"";position:absolute;inset:3px;border-radius:8px;border:1px solid rgba(217,185,104,.28);pointer-events:none;z-index:1}
-@media (hover:hover) and (pointer:fine){
-.container:hover{transform:translateY(-46px) scale(1.32);box-shadow:0 22px 52px rgba(0,0,0,.95);z-index:1000}
-.container:hover .info{overflow-y:auto}
-.container:hover .name{white-space:normal;overflow:visible}
-.container:hover .description{-webkit-line-clamp:unset;display:block;overflow:visible}
-.collection.container:hover{transform:scale(1.5);transform-origin:center}
+/* Card — Humberto's reference: art top, family symbol center over the
+   rarity medallion, name, effects, cost bottom-left, rounds bottom-right.
+   Family sets the background color; rarity colors the symbol medallion. */
+.container {
+  width: 138px; height: 198px; border-radius: 11px; position: relative;
+  overflow: hidden; font-family: var(--font-title); color: #f0e6d6;
+  border: 2px solid rgba(217,185,104,.55);
+  box-shadow: 0 8px 22px rgba(0,0,0,.82), inset 0 1px 0 rgba(255,230,170,.22);
+  display: flex; flex-direction: column; cursor: pointer; user-select: none;
+  transition: transform .18s ease, box-shadow .18s ease;
 }
-.common{border-color:#5c5348}.rare{border-color:#7a1f2b}.legendary{border-color:#d29a26;box-shadow:0 8px 24px rgba(0,0,0,.85),0 0 18px rgba(215,38,61,.45)}
-.manaCost{position:absolute;top:-11px;left:-9px;z-index:10;background:radial-gradient(circle at 32% 28%,#93c5fd,#2563eb 55%,#172554);width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:.92rem;font-weight:900;color:#fff;border:2px solid rgba(191,219,254,.9);box-shadow:0 3px 12px rgba(37,99,235,.8),inset 0 1px 0 rgba(255,255,255,.4);line-height:1}
-.cardTopRarity{display:flex;justify-content:flex-end;align-items:center;padding:5px 8px 3px;border-bottom:1px solid rgba(217,185,104,.16);flex-shrink:0;border-radius:9px 9px 0 0;overflow:hidden;background:rgba(0,0,0,.35)}
-.rarityLabel{font-size:.56rem;font-weight:700;letter-spacing:1px;text-transform:uppercase}
-.rarity_common{color:#c9b18a}.rarity_rare{color:#e88a97}.rarity_legendary{color:#f2c14e}
-.img{height:74px;position:relative;overflow:hidden;flex-shrink:0;display:grid;place-items:center;border-bottom:1px solid rgba(217,185,104,.2);background:radial-gradient(ellipse at 50% 30%,#2a241c,#0c0a08 72%)}
-.img::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 88%,rgba(255,170,60,.28),transparent 62%)}
-.cardArtIcon{color:#c8a95c;filter:drop-shadow(0 3px 10px rgba(0,0,0,.95));z-index:2;line-height:1;position:relative;display:grid;place-items:center}
-.info{padding:.34rem .45rem .15rem;flex:1;display:flex;flex-direction:column;overflow:hidden;background:linear-gradient(180deg,rgba(240,220,175,.1),rgba(0,0,0,.22))}
-.name{font-size:.72rem;font-weight:700;color:#f3dfae;text-align:center;margin-bottom:.18rem;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.description{font-family:var(--font-body);font-size:.72rem;line-height:1.32;color:#e6d7b8;flex:1;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
-.cardFooter{display:flex;align-items:center;justify-content:space-between;gap:.3rem;padding:.3rem .45rem;border-top:1px solid rgba(217,185,104,.2);flex-shrink:0;border-radius:0 0 9px 9px;overflow:hidden;background:rgba(0,0,0,.42)}
-.elementIcon{display:inline-flex;align-items:center;gap:.28rem;color:#b7a67f;font-size:.64rem;font-weight:700;letter-spacing:.3px;color:var(--ink-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.durationBadge{display:inline-flex;align-items:center;gap:.24rem;flex-shrink:0;font-size:.66rem;font-weight:900;color:#241503;background:linear-gradient(180deg,var(--gold-light),var(--gold));border-radius:999px;padding:.08rem .42rem}
-.inDeck{border-color:#e8c878!important;box-shadow:0 0 14px rgba(217,185,104,.5),0 8px 22px rgba(0,0,0,.8)}
-.inDeckOverlay{position:absolute;inset:0;border-radius:9px;pointer-events:none;display:flex;align-items:flex-start;justify-content:flex-start;padding:22px 5px 5px;background:rgba(217,185,104,.07);z-index:5}
-.inDeckBadge{background:rgba(217,185,104,.95);color:#1a0f00;font-size:.54rem;font-weight:900;padding:2px 6px;border-radius:4px;letter-spacing:.6px}
-.disabled{opacity:.48;filter:grayscale(.55)}
-@media (max-width:760px){
-.container{width:118px;height:172px;border-radius:10px}
-.img{height:58px}.cardArtIcon{font-size:2.2rem}
-.name{font-size:.66rem}.description{font-size:.66rem;-webkit-line-clamp:3}
-.manaCost{width:29px;height:29px;font-size:.85rem}
+.container::before {
+  content: ""; position: absolute; inset: 3px; border-radius: 8px;
+  border: 1px solid rgba(217,185,104,.3); pointer-events: none; z-index: 3;
 }
-@media (max-width:760px){
-  .container{width:106px;height:154px}
-  .img{height:48px}.cardArtIcon{font-size:1.9rem}
-  .description{-webkit-line-clamp:2}
+@media (hover:hover) and (pointer:fine) {
+  .container:hover { transform: translateY(-46px) scale(1.32); box-shadow: 0 22px 52px rgba(0,0,0,.95); z-index: 1000; }
+  .container:hover .name { white-space: normal; overflow: visible; }
+  .container:hover .description { -webkit-line-clamp: unset; display: block; overflow: visible; }
+  .collection.container:hover { transform: scale(1.5); transform-origin: center; }
 }
-@media (min-width:761px){.container{width:128px;height:184px}.img{height:64px}}
+/* Family backgrounds */
+.family_oneHandWeapon { background: linear-gradient(170deg,#4a0f14,#16040a 72%); }
+.family_twoHandWeapon { background: linear-gradient(170deg,#5c0d10,#10030a 72%); }
+.family_shield { background: linear-gradient(170deg,#1d2c42,#05080f 72%); }
+.family_armor { background: linear-gradient(170deg,#3d2c17,#120b04 72%); }
+.family_movement { background: linear-gradient(170deg,#0f3330,#03100f 72%); }
+.family_barrier { background: linear-gradient(170deg,#2e1a4d,#0a0418 72%); }
+.family_corrupted { background: linear-gradient(170deg,#38104d,#0d0218 72%); border-color: rgba(168,85,247,.65); }
+
+.art { height: 72px; position: relative; overflow: hidden; flex-shrink: 0;
+  border-bottom: 1px solid rgba(217,185,104,.35); background: #0c0a08; }
+.art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.art::after { content: ""; position: absolute; inset: 0;
+  background: linear-gradient(180deg, transparent 55%, rgba(0,0,0,.55)); }
+.artFallback { position: absolute; inset: 0; display: grid; place-items: center;
+  color: #c8a95c; z-index: 0; }
+.art img { position: relative; z-index: 1; }
+
+.medallion {
+  width: 34px; height: 34px; border-radius: 50%; margin: -17px auto 0;
+  position: relative; z-index: 4; display: grid; place-items: center;
+  border: 2px solid rgba(240,220,170,.8);
+  box-shadow: 0 3px 10px rgba(0,0,0,.85), inset 0 1px 0 rgba(255,255,255,.35);
+}
+/* Rarity = medallion background (gold = legendary) */
+.rarity_common { background: radial-gradient(circle at 35% 30%, #8a7f6d, #453d31 70%); color: #f3e9d2; }
+.rarity_rare { background: radial-gradient(circle at 35% 30%, #b84a5e, #5e1220 70%); color: #ffe9ec; }
+.rarity_legendary { background: radial-gradient(circle at 35% 30%, #ffe9a3, #c9920e 70%); color: #2a1a00; }
+.rarity_corrupted { background: radial-gradient(circle at 35% 30%, #7e22ce, #2e1065 72%); color: #f3e8ff; }
+
+.name { font-size: .74rem; font-weight: 700; color: #f3dfae; text-align: center;
+  padding: .18rem .4rem 0; line-height: 1.15; white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis; }
+.familyLine { font-size: .5rem; letter-spacing: .35px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-transform: uppercase;
+  color: rgba(240,220,175,.72); text-align: center; padding: .08rem .3rem 0; }
+.description { font-family: var(--font-body); font-size: .68rem; line-height: 1.3;
+  color: #e6d7b8; text-align: center; padding: .22rem .5rem .1rem; flex: 1;
+  overflow: hidden; display: -webkit-box; -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical; }
+
+.corners { display: flex; align-items: flex-end; justify-content: space-between;
+  padding: .25rem .45rem .45rem; flex-shrink: 0; }
+.cost, .rounds {
+  min-width: 30px; height: 30px; border-radius: 50%; display: inline-flex;
+  align-items: center; justify-content: center; gap: .15rem; padding: 0 .3rem;
+  font-size: .8rem; font-weight: 900; line-height: 1;
+  border: 2px solid rgba(240,220,170,.75);
+  box-shadow: 0 3px 10px rgba(0,0,0,.8), inset 0 1px 0 rgba(255,255,255,.35);
+}
+.manaCost { background: radial-gradient(circle at 32% 28%, #93c5fd, #2563eb 55%, #172554); color: #fff; }
+.hpCost { background: radial-gradient(circle at 32% 28%, #fca5a5, #b91c1c 55%, #450a0a); color: #fff; font-size: .66rem; }
+.rounds { background: radial-gradient(circle at 35% 30%, #3a2f1d, #171006 72%); color: #f2c14e; }
+
+.inDeck { border-color: #e8c878 !important; box-shadow: 0 0 14px rgba(217,185,104,.5), 0 8px 22px rgba(0,0,0,.8); }
+.inDeckOverlay { position: absolute; inset: 0; border-radius: 9px; pointer-events: none;
+  display: flex; align-items: flex-start; justify-content: flex-start;
+  padding: 6px; background: rgba(217,185,104,.07); z-index: 5; }
+.inDeckBadge { background: rgba(217,185,104,.95); color: #1a0f00; font-size: .54rem;
+  font-weight: 900; padding: 2px 6px; border-radius: 4px; letter-spacing: .6px; }
+.disabled { opacity: .48; filter: grayscale(.55); }
+
+@media (min-width:761px) { .container { width: 128px; height: 184px; } .art { height: 64px; } }
+@media (max-width:760px) {
+  .container { width: 106px; height: 154px; border-radius: 10px; }
+  .art { height: 48px; }
+  .medallion { width: 28px; height: 28px; margin-top: -14px; }
+  .name { font-size: .66rem; }
+  .description { font-size: .62rem; -webkit-line-clamp: 3; }
+  .cost, .rounds { min-width: 25px; height: 25px; font-size: .72rem; }
+  .hpCost { font-size: .58rem; }
+}

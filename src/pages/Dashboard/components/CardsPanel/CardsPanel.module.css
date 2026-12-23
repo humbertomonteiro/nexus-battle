@@ -174,3 +174,17 @@
 /* Monochrome gold glyphs (2026-12-22 photo feedback) */
 .deckItemIcon { color: #c8a95c; display: grid; place-items: center; }
 .sectionTitle { display: flex; align-items: center; gap: .45rem; }
+
+/* Organized collection: family/rarity filters and groups (22/12) */
+.filters{display:flex;flex-wrap:wrap;gap:.35rem;margin-bottom:.4rem;flex-shrink:0}
+.filterBtn,.filterActive{display:inline-flex;align-items:center;gap:.3rem;min-height:36px;padding:.3rem .55rem;border-radius:999px;border:1px solid rgba(176,141,62,.35);background:rgba(0,0,0,.45);color:#dcc88a;font-family:'Cinzel',serif;font-size:.6rem;font-weight:700;letter-spacing:.4px;cursor:pointer}
+.filterActive{background:linear-gradient(135deg,#3a2a08,#5c430f);border-color:#d9b968;color:#ffe9a3}
+.familySection{margin-bottom:1rem}
+.familyTitle{display:flex;align-items:center;gap:.45rem;font-family:'Cinzel Decorative',serif;font-size:.72rem;color:#e8c878;letter-spacing:1px;margin:.4rem 0 .3rem}
+.rarityTitle{display:flex;align-items:center;gap:.4rem;font-family:'Cinzel',serif;font-size:.6rem;font-weight:700;letter-spacing:1.2px;color:rgba(220,200,160,.75);margin:.45rem 0 .35rem}
+.rarityDot{width:11px;height:11px;border-radius:50%;border:1px solid rgba(240,220,170,.7);display:inline-block;flex-shrink:0}
+.dot_common{background:#6b5f4c}.dot_rare{background:#8e1f30}.dot_legendary{background:#d9a514}.dot_corrupted{background:#6d28d9}
+.collectionItem{position:relative;display:flex;flex-direction:column;align-items:center;gap:.25rem}
+.copiesBadge{font-size:.58rem;font-weight:800;color:#ffe9a3;background:rgba(0,0,0,.65);border:1px solid rgba(217,185,104,.5);border-radius:999px;padding:.08rem .45rem}
+.deckNotice{font-size:.66rem;line-height:1.4;color:#fca5a5;background:rgba(69,10,10,.55);border:1px solid rgba(185,28,28,.55);border-radius:6px;padding:.45rem .55rem;margin:0}
+.deckItemCost{font-size:.55rem;color:rgba(220,200,160,.75);white-space:nowrap}

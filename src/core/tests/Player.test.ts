@@ -19,6 +19,7 @@ const mockStats: Stats = {
   agility: 10,
   critical: 10,
   resistanceElemental: 0,
+  accuracy: 100,
 };
 
 const mockSkill: Skill = {
@@ -112,8 +113,9 @@ const mockCard: NexianCard = {
   durationTurns: 2,
   statsChanges: [{ stat: "atk", type: "percentage", value: 20 }],
   type: "equipment",
+  family: "oneHandWeapon",
+  art: "oneHandWeapon",
   slot: "rightHand",
-  target: "partner",
   description: "+20% de atk por 2 turnos",
 };
 

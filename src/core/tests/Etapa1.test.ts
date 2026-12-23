@@ -1,4 +1,8 @@
-import { isCorruptedCard, rollCardRewards } from "../services/CardReward";
+import {
+  CARD_DROP_CHANCES,
+  isCorruptedCard,
+  rollVictoryCardDrop,
+} from "../services/CardReward";
 import {
   calcOpponentLevel,
   difficultyFor,
@@ -21,26 +25,39 @@ function seededRng(seed: number): () => number {
   };
 }
 
-describe("Etapa 1 — recompensa de cartas", () => {
-  test("sorteia 3 cartas distintas", () => {
-    for (let seed = 1; seed <= 50; seed++) {
-      const rewards = rollCardRewards(3, seededRng(seed));
-      expect(rewards).toHaveLength(3);
-      expect(new Set(rewards.map((c) => c.name)).size).toBe(3);
+describe("recompensa — drop ocasional por raridade (22/12)", () => {
+  test("maioria das vitórias não dropa carta", () => {
+    let drops = 0;
+    const trials = 2000;
+    for (let seed = 1; seed <= trials; seed++) {
+      if (rollVictoryCardDrop([], seededRng(seed))) drops++;
     }
+    const rate = drops / trials;
+    expect(rate).toBeGreaterThan(0.15);
+    expect(rate).toBeLessThan(0.4); // ~26% esperado
   });
 
-  test("corrompida é prêmio raro (aparece, mas pouco)", () => {
-    let corruptedSeen = 0;
-    let total = 0;
-    for (let seed = 1; seed <= 400; seed++) {
-      for (const card of rollCardRewards(3, seededRng(seed * 7))) {
-        total++;
-        if (isCorruptedCard(card)) corruptedSeen++;
-      }
+  test("comum dropa muito mais que lendária e corrompida", () => {
+    const counts = { common: 0, rare: 0, legendary: 0, corrupted: 0 };
+    for (let seed = 1; seed <= 4000; seed++) {
+      const card = rollVictoryCardDrop([], seededRng(seed * 3));
+      if (card) counts[card.rarity]++;
     }
-    expect(corruptedSeen).toBeGreaterThan(0);
-    expect(corruptedSeen / total).toBeLessThan(0.12);
+    expect(counts.common).toBeGreaterThan(counts.rare * 2);
+    expect(counts.rare).toBeGreaterThan(counts.legendary * 2);
+    expect(counts.legendary).toBeGreaterThan(counts.corrupted);
+    expect(CARD_DROP_CHANCES.common).toBeGreaterThan(CARD_DROP_CHANCES.rare);
+  });
+
+  test("prefere carta que o jogador ainda não tem", () => {
+    const allButOne = ["Espada Curta"];
+    // rng fixo caindo na faixa comum várias vezes: nunca repete a possuída
+    // enquanto houver comum nova.
+    for (let seed = 1; seed <= 200; seed++) {
+      const card = rollVictoryCardDrop(allButOne, seededRng(seed));
+      if (card?.rarity === "common") expect(card.name).not.toBe("Espada Curta");
+    }
+    expect(isCorruptedCard({ family: "corrupted" } as never)).toBe(true);
   });
 });
 
@@ -82,7 +99,7 @@ describe("Etapa 1 — oponente que escala", () => {
 describe("Etapa 1 — duração de equipamento e HP de efeito", () => {
   function makePlayerAndNexian() {
     const nexian = new Nexian(JSON.parse(JSON.stringify(Nexians[0])));
-    const card = cardByName("Manoplas de Ataque")!; // 5 turnos
+    const card = cardByName("Manoplas de Ferro")!; // 5 turnos
     const player = new Player({
       id: "p1",
       name: "Teste",

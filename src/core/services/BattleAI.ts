@@ -32,9 +32,17 @@ export class BattleAI {
       (activeNexian.stats.hp / activeNexian.stats.hpMax) * 100;
 
     const availableSkills = battle.getAvailableSkills(playerId);
-    const affordable = battle
-      .getAvailableCards(playerId)
-      .filter((card) => player.mana >= card.manaCost && !card.corrupted);
+    const affordable = battle.getAvailableCards(playerId).filter((card) => {
+      if (player.mana < card.manaCost) return false;
+      if (card.family === "corrupted") {
+        // Pact only from a healthy body: pay the HP and keep a reserve.
+        const hpCost = Math.ceil(
+          (activeNexian.stats.hpMax * (card.hpCostPercent ?? 0)) / 100
+        );
+        return healthPercentage > 65 && activeNexian.stats.hp > hpCost + 25;
+      }
+      return true;
+    });
 
     const actions: {
       type: "skill" | "card" | "pass";
@@ -58,37 +66,30 @@ export class BattleAI {
         state.humanTargetOpportunity[opponentId].available &&
         !state.humanTargetOpportunity[opponentId].exposed;
       let card: NexianCard | undefined;
-      let wearerKind: TargetKind = "nexian";
-      if (ownNexianDown || guardOpen) {
-        const speedGear = affordable
-          .filter(
-            (c) =>
-              c.target !== "human" &&
-              c.statsChanges.some((ch) => ch.stat === "vel" && ch.value > 0)
-          )
-          .sort((a, b) => b.manaCost - a.manaCost)[0];
-        const humanBarrier = affordable
-          .filter(
-            (c) =>
-              c.slot === "protection" &&
-              (c.target === "human" || c.target === "either")
-          )
-          .sort((a, b) => (b.barrierPool ?? 0) - (a.barrierPool ?? 0))[0];
-        if (!ownNexianDown && speedGear) {
-          card = speedGear;
-        } else if (humanBarrier) {
-          card = humanBarrier;
-          wearerKind = "human";
-        }
+      if (!ownNexianDown && guardOpen) {
+        // Close the guard: speed gear, anchor armor, shield or barrier
+        // on the partner (no human cards anymore).
+        card =
+          affordable
+            .filter(
+              (c) =>
+                c.statsChanges.some((ch) => ch.stat === "vel" && ch.value > 0) ||
+                (c.modifiers?.guardSpeedBonus ?? 0) > 0
+            )
+            .sort((a, b) => b.manaCost - a.manaCost)[0] ??
+          affordable
+            .filter((c) => c.family === "shield" || c.family === "barrier")
+            .sort((a, b) => b.manaCost - a.manaCost)[0];
       }
       if (!card && !ownNexianDown) {
         card = this.chooseEquipmentCard(
-          affordable.filter((c) => c.target !== "human"),
+          affordable,
           state.equipment[playerId],
-          healthPercentage
+          healthPercentage,
+          activeNexian
         );
       }
-      if (card) actions.push({ type: "card", data: card, wearerKind });
+      if (card) actions.push({ type: "card", data: card, wearerKind: "nexian" });
     }
 
     if (ownNexianDown) {
@@ -197,17 +198,24 @@ export class BattleAI {
       pending.estimatedDamage >= targetHpMax * 0.25 &&
       pending.reactiveCards.length > 0
     ) {
-      reactiveCard = [...pending.reactiveCards].sort(
-        (a, b) => (b.barrierPool ?? 0) - (a.barrierPool ?? 0)
-      )[0];
+      // Barrier pool first, then the strongest shield defense.
+      reactiveCard = [...pending.reactiveCards].sort((a, b) => {
+        const score = (c: NexianCard) =>
+          (c.barrierPool ?? (c.barrierFromSynergy ? 30 : 0)) +
+          c.statsChanges
+            .filter((ch) => ch.stat === "def")
+            .reduce((sum, ch) => sum + ch.value, 0);
+        return score(b) - score(a);
+      })[0];
     }
-    return { defend, reactiveCard, wearerKind: pending.targetKind };
+    return { defend, reactiveCard, wearerKind: "nexian" };
   }
 
   private static chooseEquipmentCard(
     affordable: NexianCard[],
     equipped: ActiveEffect[],
-    healthPercentage: number
+    healthPercentage: number,
+    nexian?: { people: string; element: string; secondaryElement?: string }
   ): NexianCard | undefined {
     if (affordable.length === 0) return undefined;
 
@@ -223,10 +231,27 @@ export class BattleAI {
           ((card.slot === "rightHand" || card.slot === "leftHand") &&
             (!occupied.has("rightHand") || !occupied.has("leftHand")));
 
-    // Hurt: barrier first (cards never heal; healing is elemental).
+    // Build identity first: passive amplifier / elemental catalyst
+    // that actually matches this nexian beats a generic piece.
+    const buildCard = affordable
+      .filter((card) => {
+        const m = card.modifiers;
+        if (!m || !nexian) return false;
+        if (m.passiveBoost?.people === nexian.people) return true;
+        return Boolean(
+          m.elementBoost?.elements.some(
+            (e) => e === nexian.element || e === nexian.secondaryElement
+          )
+        );
+      })
+      .filter((card) => isEmptySlot(card))
+      .sort((a, b) => b.manaCost - a.manaCost)[0];
+    if (buildCard && healthPercentage >= 45) return buildCard;
+
+    // Hurt: barrier/shield first (cards never heal; healing is elemental).
     if (healthPercentage < 60) {
       const protection = affordable
-        .filter((card) => card.slot === "protection")
+        .filter((card) => card.family === "barrier" || card.family === "shield")
         .sort((a, b) => (b.barrierPool ?? 0) - (a.barrierPool ?? 0))[0];
       if (protection) return protection;
     }

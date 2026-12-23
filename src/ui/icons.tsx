@@ -5,7 +5,7 @@
  * aged gold / stone gray by default; color only where it communicates
  * state (element orb glow, HP/mana bars).
  */
-import type { EquipmentSlot } from "../core/types/CardsTypes";
+import type { CardFamily, EquipmentSlot } from "../core/types/CardsTypes";
 import type { NexianElement } from "../core/types/Types";
 
 interface IconProps {
@@ -98,6 +98,63 @@ export function SlotIcon({
           <path d="M12 7v10M8 9.5 12 12l4-2.5M8 14.5 12 12l4 2.5" />
         </Base>
       );
+  }
+}
+
+/** Card-family symbols (Humberto's card reference): one glyph per family. */
+export function FamilyIcon({
+  family,
+  size,
+  className,
+}: { family: CardFamily } & IconProps) {
+  switch (family) {
+    case "oneHandWeapon": // single sword
+      return (
+        <Base size={size} className={className}>
+          <path d="M5 19 17 7" />
+          <path d="M14 4l6-1-1 6-3 3-5-5 3-3Z" />
+          <path d="m13 11 2 2M4 16l4 4" />
+        </Base>
+      );
+    case "twoHandWeapon": // greatsword, wider guard
+      return (
+        <Base size={size} className={className}>
+          <path d="M12 2.5v13" />
+          <path d="m9 5 3-2.5L15 5l-1 9h-4L9 5Z" />
+          <path d="M5 15.5h14M12 15.5V20M9.5 21.5h5" />
+        </Base>
+      );
+    case "shield":
+      return (
+        <Base size={size} className={className}>
+          <path d="M12 3 5 5.5v6c0 4.4 3 7.4 7 9.5 4-2.1 7-5.1 7-9.5v-6L12 3Z" />
+          <path d="M12 7v9M8.5 10h7" />
+        </Base>
+      );
+    case "armor": // breastplate
+      return (
+        <Base size={size} className={className}>
+          <path d="M7 4 4 7l2 3v10h12V10l2-3-3-3a5 5 0 0 1-10 0Z" />
+          <path d="M12 9v11M7 14h10" />
+        </Base>
+      );
+    case "movement": // winged boot
+      return (
+        <Base size={size} className={className}>
+          <path d="M9 3v10l-3 4a2 2 0 0 0 1.6 3.2H19v-3h-6V3" />
+          <path d="M13 6c2.5-2 5.5-2.5 8-2-1 2.8-3.2 4.5-6 5" />
+          <path d="M13 10c2-.8 4-.8 6 0" />
+        </Base>
+      );
+    case "barrier": // ward dome
+      return (
+        <Base size={size} className={className}>
+          <path d="M4 19a8 8 0 0 1 16 0" />
+          <path d="M2.5 19h19M12 6v13M7 9.5 12 12l5-2.5" />
+        </Base>
+      );
+    case "corrupted":
+      return <SkullIcon size={size} className={className} />;
   }
 }
 

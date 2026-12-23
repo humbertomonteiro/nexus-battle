@@ -1,5 +1,5 @@
 import type { StatType, Target } from "./Types";
-import type { EquipmentSlot } from "./CardsTypes";
+import type { CardModifiers, EquipmentSlot } from "./CardsTypes";
 
 export interface Effect {
   name: string;
@@ -18,6 +18,8 @@ export interface Effect {
   twoHanded?: boolean;
   /** Remaining barrier absorption pool; damage hits this before HP. */
   barrier?: number;
+  /** Card identity modifiers carried by equipped items. */
+  modifiers?: CardModifiers;
 }
 
 export interface StatsChanges {

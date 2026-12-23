@@ -14,7 +14,7 @@ function stats(
   hp: number, atk: number, def: number, vel: number,
   critical: number, resistanceElemental: number, agility: number
 ): Stats {
-  return { hp, hpMax: hp, atk, def, vel, critical, resistanceElemental, agility };
+  return { hp, hpMax: hp, atk, def, vel, critical, resistanceElemental, agility, accuracy: 100 };
 }
 
 interface SkillSpec {
@@ -83,6 +83,7 @@ function evolution(people: People, base: Stats) {
     critical: base.critical + 2,
     resistanceElemental: base.resistanceElemental + 2,
     agility: base.agility + 2,
+    accuracy: (base.accuracy ?? 100) + 1,
   });
   return [
     { stage: 2, level: 20, synergy: 100, drop: drops[0],

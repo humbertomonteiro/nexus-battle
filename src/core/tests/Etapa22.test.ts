@@ -23,6 +23,7 @@ const baseStats: Stats = {
   agility: 0,
   critical: 0,
   resistanceElemental: 0,
+  accuracy: 100,
 };
 
 const skill: Skill = {
@@ -105,7 +106,7 @@ describe("mana crescente (curva do round)", () => {
 
   test("round 1 com 1 de mana equipa peitoral; round 2 com 2 equipa outra peça", () => {
     const battle = new Battle(
-      makePlayerProps("A", 18, ["Peitoral Leve", "Garras Armazenadas"]),
+      makePlayerProps("A", 18, ["Peitoral Leve", "Manoplas de Ferro"]),
       makePlayerProps("B", 10)
     );
     const state1 = battle.getBattleState();
@@ -121,7 +122,7 @@ describe("mana crescente (curva do round)", () => {
     ).toEqual(["Peitoral Leve"]);
 
     // Uma materialização por round.
-    const garras = cardByName("Garras Armazenadas")!;
+    const garras = cardByName("Manoplas de Ferro")!;
     expect(battle.executeCardAction("player1", garras).success).toBe(false);
 
     passBoth(battle);
@@ -234,10 +235,10 @@ describe("slots do corpo e substituição com descarte", () => {
   test("duas armas de uma mão ocupam as duas mãos", () => {
     const { manager, nexian } = managerWith([
       "Garra Dilaceradora",
-      "Lâmina Envenenada Armazenada",
+      "Lâmina Envenenada",
     ]);
     manager.useCard(cardByName("Garra Dilaceradora")!, nexian);
-    manager.useCard(cardByName("Lâmina Envenenada Armazenada")!, nexian);
+    manager.useCard(cardByName("Lâmina Envenenada")!, nexian);
     const slots = manager
       .getEquipped()
       .map((e) => e.slot)
@@ -249,23 +250,23 @@ describe("slots do corpo e substituição com descarte", () => {
     const { manager, nexian } = managerWith([
       "Escudo de Ferro",
       "Garra Dilaceradora",
-      "Lâmina de Forja",
+      "Espada Colossal",
     ]);
     manager.useCard(cardByName("Escudo de Ferro")!, nexian);
     manager.useCard(cardByName("Garra Dilaceradora")!, nexian);
     expect(manager.getEquipped()).toHaveLength(2);
 
-    const result = manager.useCard(cardByName("Lâmina de Forja")!, nexian);
+    const result = manager.useCard(cardByName("Espada Colossal")!, nexian);
     expect(result.success).toBe(true);
     const equipped = manager.getEquipped();
     expect(equipped).toHaveLength(1);
-    expect(equipped[0].cardName).toBe("Lâmina de Forja");
+    expect(equipped[0].cardName).toBe("Espada Colossal");
     expect(equipped[0].twoHanded).toBe(true);
     expect(manager.equipmentInSlot("rightHand")?.cardName).toBe(
-      "Lâmina de Forja"
+      "Espada Colossal"
     );
     expect(manager.equipmentInSlot("leftHand")?.cardName).toBe(
-      "Lâmina de Forja"
+      "Espada Colossal"
     );
   });
 
@@ -413,9 +414,9 @@ describe("evolução única e difícil (correção do Humberto)", () => {
         [
           "Peitoral Leve",
           "Escudo de Ferro",
-          "Lente de Mira Armazenada",
-          "Núcleo de Massa",
-          "Garras Armazenadas",
+          "Lente de Mira",
+          "Espada Curta",
+          "Manoplas de Ferro",
           "Sincronia Vital",
         ],
         999

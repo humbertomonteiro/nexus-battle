@@ -3,6 +3,9 @@ import type { NexianProps } from "../types/NexianTypes";
 import type { ItemBag } from "../types/Types";
 import { Nexian } from "./Nexian";
 
+/** Deck limit (Humberto, 22/12): collection can grow, deck cannot. */
+export const MAX_DECK_CARDS = 14;
+
 export interface PlayerProps {
   id: string;
   name: string;
@@ -247,9 +250,10 @@ export class Player {
     if (!Array.isArray(newDeck)) throw new Error("O deck deve ser um array");
     if (newDeck.some((card) => !card?.name))
       throw new Error("Cartas inválidas no deck");
+    if (newDeck.length > MAX_DECK_CARDS)
+      throw new Error(`O deck pode ter no máximo ${MAX_DECK_CARDS} cartas`);
     // Verifica se todas as cartas do novo deck estão em cardsAcquired
-    const cardNames = this.props.cardsAcquired.map((c) => c.name);
-    if (newDeck.some((card) => !cardNames.includes(card.name))) {
+    if (!this.deckFitsCollection(newDeck)) {
       throw new Error("Algumas cartas do deck não estão em cardsAcquired");
     }
     this.props.deckBattle = newDeck;
@@ -307,9 +311,27 @@ export class Player {
   }
 
   // Validação do deck
+  private deckFitsCollection(deck: NexianCard[]): boolean {
+    const owned = new Map<string, number>();
+    for (const card of this.props.cardsAcquired) {
+      owned.set(card.name, (owned.get(card.name) ?? 0) + 1);
+    }
+    const used = new Map<string, number>();
+    for (const card of deck) {
+      const count = (used.get(card.name) ?? 0) + 1;
+      if (count > (owned.get(card.name) ?? 0)) return false;
+      used.set(card.name, count);
+    }
+    return true;
+  }
+
   private validateDeck(): void {
-    const cardNames = this.props.cardsAcquired.map((c) => c.name);
-    if (this.props.deckBattle.some((card) => !cardNames.includes(card.name))) {
+    if (this.props.deckBattle.length > MAX_DECK_CARDS) {
+      throw new Error(
+        `O deck pode ter no máximo ${MAX_DECK_CARDS} cartas`
+      );
+    }
+    if (!this.deckFitsCollection(this.props.deckBattle)) {
       throw new Error(
         "Algumas cartas do deckBattle não estão em cardsAcquired"
       );

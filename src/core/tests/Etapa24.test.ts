@@ -22,6 +22,7 @@ const baseStats: Stats = {
   agility: 0,
   critical: 0,
   resistanceElemental: 0,
+  accuracy: 100,
 };
 
 function makeSkill(damage = 10, healPercent?: number): Skill {
@@ -228,7 +229,7 @@ describe("ação extra no dobro da velocidade (seção 4)", () => {
 describe("sinergia virando poder (seção 6)", () => {
   test("+1% atk/def a cada 10 de sinergia, teto +10%", () => {
     jest.spyOn(Math, "random").mockReturnValue(0.99);
-    const deck = ["Peitoral Leve", "Escudo de Ferro", "Lente de Mira Armazenada"]
+    const deck = ["Peitoral Leve", "Escudo de Ferro", "Lente de Mira"]
       .map((name) => cardByName(name)!);
     const battle = new Battle(
       makePlayerProps("A", 18, { deck }),

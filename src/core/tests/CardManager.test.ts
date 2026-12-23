@@ -17,6 +17,7 @@ const mockStats: Stats = {
   agility: 10,
   critical: 10,
   resistanceElemental: 0,
+  accuracy: 100,
 };
 
 const mockSkill: Skill = {
@@ -78,8 +79,9 @@ const mockCards: NexianCard[] = [
   {
     name: "Fireball",
     type: "equipment",
+    family: "oneHandWeapon",
+    art: "oneHandWeapon",
     slot: "rightHand",
-    target: "partner",
     manaCost: 10,
     statsChanges: [{ stat: "atk", type: "percentage", value: 20 }],
     durationTurns: 1,

@@ -1,6 +1,6 @@
 import type { ActiveEffect } from "../types/EffectTypes";
 import { type NexianProps } from "../types/NexianTypes";
-import type { ItemBag, StatType } from "../types/Types";
+import type { Element, ItemBag, People, StatType } from "../types/Types";
 
 export class Nexian {
   /**
@@ -20,6 +20,7 @@ export class Nexian {
       stats: {
         ...this.props.stats,
         hpMax: this.props.stats.hpMax || this.props.stats.hp,
+        accuracy: this.props.stats.accuracy ?? 100,
       },
       temporaryStage: this.props.temporaryStage,
       temporaryStats: this.props.temporaryStats,
@@ -119,6 +120,61 @@ export class Nexian {
     return Math.max(1, Math.round(effectiveValue));
   }
 
+  /** Sum of equipped passive amplifiers for this nexian's people. */
+  passiveBoostPercent(people: People = this.props.people): number {
+    return this.props.activeEffects.reduce(
+      (sum, e) =>
+        sum +
+        (e.modifiers?.passiveBoost?.people === people
+          ? e.modifiers.passiveBoost.percent
+          : 0),
+      0
+    );
+  }
+
+  /** Elemental technique power % from catalysts/colete (damage + heal). */
+  elementBoostPercent(element: Element): number {
+    return this.props.activeEffects.reduce((sum, e) => {
+      const m = e.modifiers;
+      if (!m) return sum;
+      let add = m.elementalPowerPercent ?? 0;
+      if (m.elementBoost?.elements.includes(element)) {
+        add += m.elementBoost.percent;
+      }
+      return sum + add;
+    }, 0);
+  }
+
+  healPowerPercent(element: Element): number {
+    const extra = this.props.activeEffects.reduce(
+      (sum, e) => sum + (e.modifiers?.healPowerPercent ?? 0),
+      0
+    );
+    return this.elementBoostPercent(element) + extra;
+  }
+
+  /** On-hit riders from equipped weapons. */
+  onHitRiders() {
+    return this.props.activeEffects
+      .map((e) => e.modifiers?.onHit)
+      .filter((r): r is NonNullable<typeof r> => Boolean(r));
+  }
+
+  executeBonusPercent(targetHpPercent: number): number {
+    return this.props.activeEffects.reduce((sum, e) => {
+      const b = e.modifiers?.executeBonus;
+      return sum + (b && targetHpPercent < b.hpThresholdPercent ? b.percent : 0);
+    }, 0);
+  }
+
+  guardSpeedBonus(): number {
+    return this.props.activeEffects.reduce(
+      (sum, e) => sum + (e.modifiers?.guardSpeedBonus ?? 0),
+      0
+    );
+  }
+
+
   setEffects(effects: ActiveEffect[]) {
     const validStatTypes: StatType[] = [
       "hp",
@@ -128,6 +184,7 @@ export class Nexian {
       "agility",
       "critical",
       "resistanceElemental",
+      "accuracy",
     ];
 
     effects.forEach((effect) => {
@@ -321,7 +378,8 @@ export class Nexian {
         typeof req.newStats.vel !== "number" ||
         typeof req.newStats.agility !== "number" ||
         typeof req.newStats.critical !== "number" ||
-        typeof req.newStats.resistanceElemental !== "number"
+        typeof req.newStats.resistanceElemental !== "number" ||
+        typeof (req.newStats.accuracy ?? 100) !== "number"
       ) {
         throw new Error(`Invalid stats for stage ${req.stage}`);
       }
