@@ -412,7 +412,7 @@ function BattleArenaInner({
       lastAction.element !== "physical" &&
       (lastAction.grade ?? 0) > 0
     )
-      playElementSound(lastAction.element);
+      playElementSound(lastAction.element, lastAction.grade ?? 1);
     else playBattleSound("physical");
   }, [lastAction]);
 

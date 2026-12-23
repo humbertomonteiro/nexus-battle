@@ -58,7 +58,15 @@ export function unlockAudio(): void {
       ctx = new AC();
       master = ctx.createGain();
       master.gain.value = 0.32; // contained volume
-      master.connect(ctx.destination);
+      // Glue compressor: layered elemental sounds stay even in volume —
+      // no element bursts louder than the others (Humberto, 23/12).
+      const glue = ctx.createDynamicsCompressor();
+      glue.threshold.value = -18;
+      glue.knee.value = 18;
+      glue.ratio.value = 6;
+      glue.attack.value = 0.004;
+      glue.release.value = 0.18;
+      master.connect(glue).connect(ctx.destination);
       const len = ctx.sampleRate;
       noiseBuffer = ctx.createBuffer(1, len, ctx.sampleRate);
       const data = noiseBuffer.getChannelData(0);
@@ -144,65 +152,156 @@ function impact(delay = 0, weight = 1) {
   noise({ dur: 0.18, filterFrom: 900, filterTo: 180, gain: 0.5 * weight, delay });
 }
 
-const ELEMENT_SOUNDS: Record<NexianElement, () => void> = {
-  fire: () => {
-    noise({ dur: 0.55, filterFrom: 2400, filterTo: 320, gain: 0.42 });
-    noise({ dur: 0.3, filterFrom: 3800, filterTo: 900, type: "bandpass", gain: 0.22, delay: 0.08, q: 2 });
-    impact(0.34, 0.8);
+/**
+ * Elemental technique sounds (Humberto, 23/12: "queria que os sons
+ * das habilidades fossem especificas para cada elemento"). Each of
+ * the 9 elements has its own unmistakable synthesized identity in
+ * three beats that follow the choreography: cast (~0s, on the
+ * attacker), travel (the projectile crossing the field) and impact
+ * (~0.42s, when it lands). Technique grade fattens the sound:
+ * Grade I is lean, II adds body and a second layer, III+ adds a sub
+ * layer and a longer tail. Everything is synthesized — no files.
+ */
+
+/** Random short bursts: fire crackle, ice shards, stone chips. */
+function crackle(count: number, delay: number, spread: number, freq: number, gain: number) {
+  for (let i = 0; i < count; i++) {
+    noise({
+      dur: 0.03 + Math.random() * 0.05,
+      filterFrom: freq * (0.7 + Math.random() * 0.8),
+      type: "bandpass",
+      gain: gain * (0.6 + Math.random() * 0.7),
+      delay: delay + Math.random() * spread,
+      q: 4,
+    });
+  }
+}
+
+/** Pitch-bending blips: water bubbles, forest droplets. */
+function blips(count: number, delay: number, base: number, gain: number, rising = true) {
+  for (let i = 0; i < count; i++) {
+    const f = base * (0.8 + Math.random() * 0.7);
+    tone({
+      from: f,
+      to: rising ? f * 1.9 : f * 0.55,
+      dur: 0.09 + Math.random() * 0.06,
+      type: "sine",
+      gain,
+      delay: delay + i * 0.055 + Math.random() * 0.03,
+    });
+  }
+}
+
+type ElementVoice = (power: number, grade: number) => void;
+
+const ELEMENT_SOUNDS: Record<NexianElement, ElementVoice> = {
+  // FIRE — ignition snap, crackling flame whoosh, deep crack impact.
+  fire: (p, g) => {
+    noise({ dur: 0.1, filterFrom: 900, filterTo: 3200, type: "bandpass", gain: 0.2 * p, q: 1.6 }); // ignite
+    crackle(7 + g * 4, 0.03, 0.4, 2600, 0.16 * p); // crackling embers
+    noise({ dur: 0.55, filterFrom: 2600, filterTo: 300, gain: 0.4 * p, delay: 0.05 }); // flame whoosh
+    noise({ dur: 0.34, filterFrom: 4200, filterTo: 900, type: "bandpass", gain: 0.2 * p, delay: 0.1, q: 2 });
+    crackle(5 + g * 3, 0.42, 0.22, 1900, 0.2 * p); // impact crackle
+    impact(0.42, 0.85 * p);
+    if (g >= 2) tone({ from: 98, to: 49, dur: 0.55, type: "sine", gain: 0.5 * p, delay: 0.42 });
   },
-  water: () => {
-    tone({ from: 620, to: 210, dur: 0.42, type: "sine", gain: 0.34 });
-    noise({ dur: 0.5, filterFrom: 1600, filterTo: 420, type: "bandpass", gain: 0.3, q: 1.4 });
-    impact(0.36, 0.6);
+  // WATER — bubbling gather, jet/ wave rush, wet splash impact.
+  water: (p, g) => {
+    blips(4 + g * 2, 0, 480, 0.16 * p); // bubbles gathering
+    tone({ from: 700, to: 240, dur: 0.46, type: "sine", gain: 0.3 * p, delay: 0.05 }); // jet bend
+    noise({ dur: 0.52, filterFrom: 1800, filterTo: 380, type: "bandpass", gain: 0.32 * p, delay: 0.05, q: 1.3 }); // wave rush
+    blips(5 + g * 2, 0.4, 620, 0.14 * p, false); // splash droplets
+    noise({ dur: 0.3, filterFrom: 2400, filterTo: 500, type: "bandpass", gain: 0.3 * p, delay: 0.42, q: 1 }); // wet slap
+    impact(0.42, 0.55 * p);
+    if (g >= 2) noise({ dur: 0.5, filterFrom: 900, filterTo: 240, gain: 0.28 * p, delay: 0.46 });
   },
-  earth: () => {
-    tone({ from: 92, to: 36, dur: 0.5, type: "sine", gain: 1 });
-    noise({ dur: 0.42, filterFrom: 520, filterTo: 110, gain: 0.55, delay: 0.03 });
-    noise({ dur: 0.2, filterFrom: 240, filterTo: 90, gain: 0.4, delay: 0.22 });
+  // EARTH — sub rumble rising, stones grinding, heavy thud + chips.
+  earth: (p, g) => {
+    tone({ from: 58, to: 92, dur: 0.4, type: "sine", gain: 0.7 * p }); // rumble rise
+    noise({ dur: 0.44, filterFrom: 300, filterTo: 520, gain: 0.4 * p }); // grinding rock
+    crackle(4 + g * 2, 0.08, 0.3, 700, 0.18 * p); // stone chips
+    tone({ from: 96, to: 34, dur: 0.58, type: "sine", gain: 1 * p, delay: 0.4 }); // heavy thud
+    noise({ dur: 0.36, filterFrom: 640, filterTo: 100, gain: 0.55 * p, delay: 0.4 });
+    crackle(6 + g * 3, 0.42, 0.3, 900, 0.16 * p); // debris settling
+    if (g >= 2) tone({ from: 72, to: 30, dur: 0.7, type: "sine", gain: 0.7 * p, delay: 0.52 });
   },
-  wind: () => {
-    noise({ dur: 0.55, filterFrom: 500, filterTo: 2600, type: "bandpass", gain: 0.34, q: 3 });
-    noise({ dur: 0.4, filterFrom: 2400, filterTo: 700, type: "bandpass", gain: 0.24, delay: 0.18, q: 3 });
-    impact(0.4, 0.55);
+  // WIND — rising cutting whistle, gust sweep, airy burst impact.
+  wind: (p, g) => {
+    noise({ dur: 0.5, filterFrom: 420, filterTo: 3400, type: "bandpass", gain: 0.36 * p, q: 4 }); // whistle up
+    tone({ from: 1180, to: 2360, dur: 0.42, type: "sine", gain: 0.07 * p, delay: 0.06 }); // blade edge
+    noise({ dur: 0.42, filterFrom: 3400, filterTo: 650, type: "bandpass", gain: 0.28 * p, delay: 0.22, q: 3.4 }); // gust sweep
+    noise({ dur: 0.26, filterFrom: 1600, filterTo: 420, gain: 0.34 * p, delay: 0.44 }); // burst
+    impact(0.44, 0.5 * p);
+    if (g >= 2) noise({ dur: 0.5, filterFrom: 600, filterTo: 4200, type: "bandpass", gain: 0.22 * p, delay: 0.12, q: 4 });
   },
-  ice: () => {
-    [1568, 2093, 2637].forEach((f, i) =>
-      tone({ from: f, dur: 0.34, type: "triangle", gain: 0.2, delay: i * 0.07 })
-    );
-    noise({ dur: 0.3, filterFrom: 5200, filterTo: 2400, type: "highpass", gain: 0.16, delay: 0.05 });
-    impact(0.36, 0.6);
+  // ICE — crystal chimes gathering, freezing crack, shard shatter.
+  ice: (p, g) => {
+    [1568, 2093, 2637, 3136].slice(0, 2 + g).forEach((f, i) =>
+      tone({ from: f, dur: 0.42, type: "triangle", gain: 0.18 * p, delay: i * 0.06 })
+    ); // chimes
+    noise({ dur: 0.4, filterFrom: 6400, filterTo: 3000, type: "highpass", gain: 0.13 * p, delay: 0.04 }); // frost hiss
+    crackle(6 + g * 3, 0.3, 0.16, 5200, 0.17 * p); // freezing crack
+    crackle(8 + g * 4, 0.44, 0.26, 6000, 0.18 * p); // shards shattering
+    tone({ from: 1245, dur: 0.5, type: "triangle", gain: 0.16 * p, delay: 0.44 });
+    impact(0.44, 0.55 * p);
   },
-  lightning: () => {
-    tone({ from: 1900, to: 140, dur: 0.28, type: "sawtooth", gain: 0.2 });
-    noise({ dur: 0.32, filterFrom: 6000, filterTo: 900, type: "highpass", gain: 0.34 });
-    impact(0.3, 0.85);
+  // LIGHTNING — static charge, electric discharge, short thunder.
+  lightning: (p, g) => {
+    crackle(8 + g * 4, 0, 0.2, 7000, 0.13 * p); // static charge
+    tone({ from: 2400, to: 160, dur: 0.3, type: "sawtooth", gain: 0.18 * p, delay: 0.14 }); // discharge zap
+    noise({ dur: 0.3, filterFrom: 8000, filterTo: 1100, type: "highpass", gain: 0.36 * p, delay: 0.14 }); // crack
+    crackle(6 + g * 3, 0.16, 0.2, 6500, 0.15 * p); // arc sputter
+    noise({ dur: 0.55, filterFrom: 480, filterTo: 90, gain: 0.5 * p, delay: 0.4 }); // thunder roll
+    impact(0.42, 0.8 * p);
+    if (g >= 2) tone({ from: 3200, to: 220, dur: 0.24, type: "square", gain: 0.08 * p, delay: 0.3 });
   },
-  forest: () => {
-    [392, 523, 659].forEach((f, i) =>
-      tone({ from: f, dur: 0.4, type: "triangle", gain: 0.26, delay: i * 0.09 })
-    );
-    noise({ dur: 0.45, filterFrom: 900, filterTo: 380, type: "bandpass", gain: 0.14, q: 1.2 });
-    impact(0.38, 0.5);
+  // FOREST — vine whip snap, leaves rustling, organic thump.
+  forest: (p, g) => {
+    noise({ dur: 0.34, filterFrom: 700, filterTo: 3800, type: "bandpass", gain: 0.3 * p, q: 2.2 }); // vine whip
+    noise({ dur: 0.08, filterFrom: 3000, type: "highpass", gain: 0.26 * p, delay: 0.3 }); // snap
+    noise({ dur: 0.5, filterFrom: 2400, filterTo: 900, type: "bandpass", gain: 0.16 * p, delay: 0.08, q: 0.9 }); // leaves
+    [392, 494, 587].slice(0, 1 + g).forEach((f, i) =>
+      tone({ from: f, dur: 0.38, type: "triangle", gain: 0.2 * p, delay: 0.1 + i * 0.08 })
+    ); // wooden notes
+    blips(3 + g, 0.42, 540, 0.1 * p, false); // sap droplets
+    impact(0.42, 0.55 * p);
+    if (g >= 2) crackle(5, 0.44, 0.24, 1300, 0.14 * p); // thorns tearing
   },
-  light: () => {
-    [880, 1320, 1760].forEach((f, i) =>
-      tone({ from: f, dur: 0.6, type: "sine", gain: 0.2, delay: i * 0.06 })
-    );
-    impact(0.38, 0.55);
+  // LIGHT — bright bell/choir rising, shimmering beam, radiant ring.
+  light: (p, g) => {
+    [880, 1109, 1319, 1760].slice(0, 2 + g).forEach((f, i) =>
+      tone({ from: f, dur: 0.75, type: "sine", gain: 0.19 * p, delay: i * 0.07 })
+    ); // bells
+    [1760, 2217, 2637].forEach((f) =>
+      tone({ from: f, dur: 0.6, type: "sine", gain: 0.06 * p, delay: 0.12 })
+    ); // choir shimmer
+    noise({ dur: 0.5, filterFrom: 4200, filterTo: 6800, type: "bandpass", gain: 0.1 * p, delay: 0.06, q: 2.4 }); // beam
+    tone({ from: 1568, dur: 0.85, type: "sine", gain: 0.2 * p, delay: 0.44 }); // radiant ring
+    tone({ from: 784, dur: 0.7, type: "triangle", gain: 0.16 * p, delay: 0.44 });
+    impact(0.44, 0.45 * p);
+    if (g >= 3) tone({ from: 2093, dur: 1, type: "sine", gain: 0.16 * p, delay: 0.52 });
   },
-  darkness: () => {
-    tone({ from: 110, to: 55, dur: 0.7, type: "sawtooth", gain: 0.16 });
-    tone({ from: 116, to: 58, dur: 0.7, type: "sawtooth", gain: 0.16 });
-    noise({ dur: 0.6, filterFrom: 700, filterTo: 160, gain: 0.3 });
-    impact(0.4, 0.9);
+  // DARKNESS — dissonant low drone swelling, shadow rush, grim impact.
+  darkness: (p, g) => {
+    tone({ from: 110, to: 104, dur: 0.85, type: "sawtooth", gain: 0.15 * p }); // dissonant pair
+    tone({ from: 117, to: 110, dur: 0.85, type: "sawtooth", gain: 0.15 * p });
+    tone({ from: 55, dur: 0.9, type: "sine", gain: 0.42 * p }); // sub dread
+    noise({ dur: 0.62, filterFrom: 900, filterTo: 140, gain: 0.3 * p, delay: 0.08 }); // shadow rush
+    tone({ from: 466, to: 233, dur: 0.5, type: "triangle", gain: 0.1 * p, delay: 0.16 }); // falling wail
+    impact(0.44, 0.9 * p);
+    noise({ dur: 0.5, filterFrom: 500, filterTo: 110, gain: 0.34 * p, delay: 0.44 }); // grim tail
+    if (g >= 2) tone({ from: 82, to: 41, dur: 0.8, type: "sine", gain: 0.55 * p, delay: 0.44 });
   },
 };
 
-export function playElementSound(element: NexianElement): void {
+/** Grade I lean → II fuller → III+ sub layer. Power stays contained. */
+export function playElementSound(element: NexianElement, grade = 1): void {
   if (isSoundMuted()) return;
   try {
     unlockAudio();
-    ELEMENT_SOUNDS[element]?.();
+    const g = Math.min(4, Math.max(1, Math.round(grade) || 1));
+    const power = 0.82 + g * 0.14; // I:0.96  II:1.10  III:1.24  IV:1.38
+    ELEMENT_SOUNDS[element]?.(power, g);
   } catch {
     /* silent */
   }
