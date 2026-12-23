@@ -28,7 +28,11 @@
 }
 @media (hover: hover) and (pointer: fine) {
   .container:hover {
-    transform: translateY(-46px) scale(1.34);
+    /* Grow from the bottom edge so the whole card stays visible --
+       the top is never eaten by the sheet (Humberto, 23/12). */
+    transform: scale(1.34);
+    transform-origin: bottom center;
+    position: relative;
     z-index: 1000;
     box-shadow: 0 24px 56px rgba(0, 0, 0, 0.96);
   }
@@ -273,4 +277,14 @@
   .container {
     width: 124px;
   }
+}
+
+/* Hand variant: smaller in the sheet, hover grows it whole for
+   reading (the sheet reserves top room for the growth). */
+.hand { width: 106px; }
+@media (hover: hover) and (pointer: fine) {
+  .hand:hover { transform: scale(1.62); transform-origin: bottom center; }
+}
+@media (max-width: 760px) {
+  .hand { width: 94px; }
 }

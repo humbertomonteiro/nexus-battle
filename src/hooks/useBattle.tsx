@@ -20,6 +20,10 @@ export const useBattle = (p1Props: PlayerProps, p2Props: PlayerProps) => {
   const [isBattleActive, setIsBattleActive] = useState(false);
   const [isAITThinking, setIsAITThinking] = useState(false);
   const [battleLogs, setBattleLogs] = useState<BattleLog[]>([]);
+  // Event dialog queue (Humberto, 23/12): every action's outcome is
+  // explained in a dialog and the next player only acts after he reads
+  // and confirms. While the queue is non-empty the AI turn is held.
+  const [eventQueue, setEventQueue] = useState<BattleLog[]>([]);
   const [showFullHistory, setShowFullHistory] = useState(false);
 
   // Props mais recentes em refs: a identidade de p1Props/p2Props muda a cada
@@ -42,6 +46,7 @@ export const useBattle = (p1Props: PlayerProps, p2Props: PlayerProps) => {
     setBattleState(newBattle.getBattleState());
     setIsBattleActive(true);
     setBattleLogs([]); // Limpa logs ao iniciar nova batalha
+    setEventQueue([]);
   }, []);
 
   // --- Adiciona log ao histórico ---
@@ -56,6 +61,8 @@ export const useBattle = (p1Props: PlayerProps, p2Props: PlayerProps) => {
       };
 
       setBattleLogs((prev) => [...prev, newLog]);
+      if (newLog.messages.length > 0)
+        setEventQueue((prev) => [...prev, newLog]);
     },
     []
   );
@@ -202,12 +209,13 @@ export const useBattle = (p1Props: PlayerProps, p2Props: PlayerProps) => {
       !isBattleActive ||
       isAITThinking ||
       battle.getCurrentTurnPlayer() !== "player2" ||
-      battle.getPendingReaction()
+      battle.getPendingReaction() ||
+      eventQueue.length > 0
     ) {
       return;
     }
     handleAITurn();
-  }, [battle, isBattleActive, isAITThinking, battleState, handleAITurn]);
+  }, [battle, isBattleActive, isAITThinking, battleState, handleAITurn, eventQueue.length]);
 
   // --- Métodos auxiliares ---
   const getAvailableSkills = useCallback(
@@ -297,6 +305,8 @@ export const useBattle = (p1Props: PlayerProps, p2Props: PlayerProps) => {
     triggerEvolution,
     resolveReaction,
     battleLogs: battleLogs,
+    eventQueue,
+    acknowledgeEvent: () => setEventQueue((prev) => prev.slice(1)),
     showFullHistory,
     toggleHistoryView,
     clearLogs: () => setBattleLogs([]),

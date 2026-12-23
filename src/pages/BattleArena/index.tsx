@@ -140,6 +140,8 @@ function BattleArenaInner({
     resolveReaction,
     battleLogs,
     clearLogs,
+    eventQueue,
+    acknowledgeEvent,
   } = useBattle(playerDTO, opponent);
 
   const [hitEffect, setHitEffect] = useState<Set<"player1" | "player2">>(
@@ -155,7 +157,14 @@ function BattleArenaInner({
   } | null>(null);
   const [targetHuman, setTargetHuman] = useState(false);
   const [handOpen, setHandOpen] = useState(false);
-  const [equipmentOpen, setEquipmentOpen] = useState(false);
+  /** Opponent skills stay hidden until he taps to peek (23/12). */
+  const [opponentSkillsOpen, setOpponentSkillsOpen] = useState(false);
+  /** Touch preview: tap enlarges the card, Jogar confirms (23/12). */
+  const [cardPreview, setCardPreview] = useState<{
+    card: NexianCard;
+    disabled: boolean;
+    reason: string | null;
+  } | null>(null);
   const [leaveConfirmOpen, setLeaveConfirmOpen] = useState(false);
   const [rotateHintDismissed, setRotateHintDismissed] = useState(
     () =>
@@ -344,7 +353,8 @@ function BattleArenaInner({
     if (!battleOver) return;
     setTargetHuman(false);
     setHandOpen(false);
-    setEquipmentOpen(false);
+    setOpponentSkillsOpen(false);
+    setCardPreview(null);
     setLeaveConfirmOpen(false);
   }, [battleOver]);
 
@@ -414,6 +424,7 @@ function BattleArenaInner({
       return;
     executeAction({ type: "card", player: "player1", card });
     setHandOpen(false);
+    setCardPreview(null);
   };
 
   const handlePassClick = () => {
@@ -426,7 +437,8 @@ function BattleArenaInner({
     battleState.currentTurn === "player1" &&
     !isAITThinking &&
     !battleOver &&
-    !pending;
+    !pending &&
+    eventQueue.length === 0;
 
   const canP1Evolve =
     isPlayerTurn &&
@@ -463,16 +475,6 @@ function BattleArenaInner({
     getAvailableSkills("player1").map((s) => s.name)
   );
 
-  const recentFeedMessages = battleLogs
-    .slice(-3)
-    .flatMap((log) =>
-      log.messages.map((text, mi) => ({
-        id: `${log.id}-${mi}`,
-        text,
-        turn: log.turn,
-      }))
-    )
-    .slice(-4);
 
   const groupedLogs = battleLogs.reduce<
     { round: number; logs: typeof battleLogs }[]
@@ -664,51 +666,40 @@ function BattleArenaInner({
   };
 
   /**
-   * Elemental skills rail, as in the reference: glowing circular icon +
-   * dark name plaque. Player side is clickable (cooldown shown when a
-   * technique is unavailable); opponent side is display-only.
+   * His elemental skills as a compact bar bottom-left, above his
+   * equipment slots -- the side rails are gone so the nexians own the
+   * corners (Humberto's annotated capture, 23/12). Turn reads from
+   * the lit bar + deck, as before.
    */
-  const SkillRail = ({ side }: { side: "player1" | "player2" }) => {
-    const nexian = side === "player1" ? p1.activeNexian : p2.activeNexian;
-    const skills = nexian.skills;
+  const PlayerSkillBar = () => {
+    const skills = p1.activeNexian.skills;
     return (
       <nav
-        className={`${styles.skillRail} ${
-          side === "player1" ? styles.railLeft : styles.railRight
-        } ${
-          side === "player1" && (isPlayerTurn || pendingForPlayer)
-            ? styles.railActive
-            : ""
+        className={`${styles.skillBar} ${
+          isPlayerTurn || pendingForPlayer ? styles.railActive : ""
         }`}
-        aria-label={
-          side === "player1"
-            ? "Suas habilidades elementais"
-            : "Habilidades elementais do oponente"
-        }
+        aria-label="Suas habilidades elementais"
       >
-        <div className={styles.railTitle}>
-          {side === "player1" && pendingForPlayer ? (
+        <div className={styles.skillBarTitle}>
+          {pendingForPlayer ? (
             <>
               <HourglassIcon size={13} /> Reaja!
             </>
-          ) : side === "player1" && isPlayerTurn ? (
+          ) : isPlayerTurn ? (
             <>
               <HourglassIcon size={13} /> Seu turno
             </>
           ) : (
-            "Habilidades Elementais"
+            "Habilidades"
           )}
         </div>
-        <div className={styles.railSkills}>
+        <div className={styles.skillBarSkills}>
           {skills.map((skill) => {
             const meta =
               ELEMENT_META[skill.element as NexianElement] ??
               ELEMENT_META.fire;
             const isPhysical = skill.grade === 0;
-            const onCooldown =
-              side === "player1" && !availableSkillNames.has(skill.name);
-            const disabled =
-              side !== "player1" || !isPlayerTurn || onCooldown;
+            const onCooldown = !availableSkillNames.has(skill.name);
             const detail = skill.healPercent
               ? `Cura ${skill.healPercent}%`
               : `${skill.damage} dano`;
@@ -717,19 +708,17 @@ function BattleArenaInner({
                 key={skill.name}
                 className={`${styles.skillPlaque} ${
                   onCooldown ? styles.skillCooldown : ""
-                } ${targetHuman && side === "player1" && !skill.healPercent ? styles.skillAiming : ""}`}
-                onClick={() => side === "player1" && handleSkillClick(skill)}
-                disabled={disabled}
+                } ${targetHuman && !skill.healPercent ? styles.skillAiming : ""}`}
+                onClick={() => handleSkillClick(skill)}
+                disabled={!isPlayerTurn || onCooldown}
                 title={
-                  side === "player1"
-                    ? onCooldown
-                      ? `${skill.name} em recarga`
-                      : `${skill.name} — ${detail}${
-                          skill.turnCooldown > 0
-                            ? ` · recarga ${skill.turnCooldown} turnos`
-                            : ""
-                        }`
-                    : `${skill.name} — ${detail}`
+                  onCooldown
+                    ? `${skill.name} em recarga`
+                    : `${skill.name} — ${detail}${
+                        skill.turnCooldown > 0
+                          ? ` · recarga ${skill.turnCooldown} turnos`
+                          : ""
+                      }`
                 }
               >
                 <span
@@ -740,7 +729,7 @@ function BattleArenaInner({
                     boxShadow: `0 0 14px ${meta.color}66, inset 0 0 12px ${meta.color}44`,
                   }}
                 >
-                  {isPhysical ? <SwordsIcon size={22} /> : <ElementIcon element={skill.element as NexianElement} size={22} />}
+                  {isPhysical ? <SwordsIcon size={20} /> : <ElementIcon element={skill.element as NexianElement} size={20} />}
                 </span>
                 <span className={styles.skillPlaqueBody}>
                   <span className={styles.skillPlaqueName}>{skill.name}</span>
@@ -757,8 +746,6 @@ function BattleArenaInner({
               </button>
             );
           })}
-        </div>
-        {side === "player1" && (
           <button
             className={styles.endTurnButton}
             onClick={handlePassClick}
@@ -767,21 +754,102 @@ function BattleArenaInner({
           >
             <HourglassIcon size={14} /> Finalizar turno
           </button>
-        )}
+        </div>
       </nav>
     );
   };
 
-  /** Continuous equipment: 7 body slots with duration counters. */
-  const EquipmentRow = ({
-    side,
-    label,
-  }: {
-    side: "player1" | "player2";
-    label: string;
-  }) => (
-    <div className={styles.equipmentRow}>
-      <span className={styles.equipmentRowLabel}>{label}</span>
+  /**
+   * Opponent skills hidden by default (23/12): a discreet toggle
+   * under his plate opens a peek panel, display-only.
+   */
+  const OpponentSkills = () => (
+    <div className={styles.opponentSkills}>
+      <button
+        className={styles.opponentSkillsToggle}
+        onClick={() => setOpponentSkillsOpen((v) => !v)}
+        aria-expanded={opponentSkillsOpen}
+        aria-label={
+          opponentSkillsOpen
+            ? "Esconder habilidades do oponente"
+            : "Ver habilidades do oponente"
+        }
+      >
+        <TargetIcon size={14} /> Habilidades do oponente{" "}
+        {opponentSkillsOpen ? "▾" : "▸"}
+      </button>
+      {opponentSkillsOpen && (
+        <div
+          className={styles.opponentSkillsPanel}
+          aria-label="Habilidades elementais do oponente"
+        >
+          {p2.activeNexian.skills.map((skill) => {
+            const meta =
+              ELEMENT_META[skill.element as NexianElement] ??
+              ELEMENT_META.fire;
+            const detail = skill.healPercent
+              ? `Cura ${skill.healPercent}%`
+              : `${skill.damage} dano`;
+            return (
+              <div key={skill.name} className={styles.opponentSkillRow}>
+                <span
+                  className={styles.skillOrb}
+                  style={{
+                    color: meta.color,
+                    borderColor: meta.color,
+                    boxShadow: `0 0 12px ${meta.color}55, inset 0 0 10px ${meta.color}40`,
+                  }}
+                >
+                  {skill.grade === 0 ? (
+                    <SwordsIcon size={18} />
+                  ) : (
+                    <ElementIcon
+                      element={skill.element as NexianElement}
+                      size={18}
+                    />
+                  )}
+                </span>
+                <span className={styles.skillPlaqueBody}>
+                  <span className={styles.skillPlaqueName}>{skill.name}</span>
+                  <span className={styles.skillPlaqueDetail}>
+                    {detail}
+                    {skill.grade > 0
+                      ? ` · Grau ${["", "I", "II", "III", "IV"][skill.grade]}`
+                      : " · Físico"}
+                    {skill.turnCooldown > 0
+                      ? ` · CD ${skill.turnCooldown}`
+                      : ""}
+                  </span>
+                </span>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+
+  /**
+   * Equipment slots visible on the field (23/12): his bottom-left,
+   * the opponent's bottom-right, compact, duration counter on each
+   * piece; tapping a filled slot opens its detail.
+   */
+  const FieldSlots = ({ side }: { side: "player1" | "player2" }) => (
+    <div
+      className={`${styles.fieldSlots} ${
+        side === "player1" ? styles.fieldSlotsPlayer : styles.fieldSlotsOpponent
+      }`}
+      aria-label={
+        side === "player1"
+          ? "Slots de equipamento do seu personagem"
+          : "Slots de equipamento do oponente"
+      }
+    >
+      <span className={styles.fieldSlotsLabel}>
+        {side === "player1"
+          ? `Equipamentos · ${p1.activeNexian.name}`
+          : `Equipamentos · ${p2.activeNexian.name}`}
+      </span>
       <div className={styles.equipmentSlots}>
         {SLOT_ORDER.map((slot) => {
           const item = battleState.equipment[side].find(
@@ -792,19 +860,26 @@ function BattleArenaInner({
           const counter =
             item?.remainingTurns === "all" ? "∞" : item?.remainingTurns;
           return (
-            <div
+            <button
               key={slot}
               className={`${styles.equipmentSlot} ${
                 item ? styles.equipmentSlotFilled : styles.equipmentSlotEmpty
               }`}
+              onClick={() => item && setSelectedEffect(item)}
+              disabled={!item}
               title={
                 item
                   ? `${item.cardName} — ${SLOT_LABELS[slot]}${item.twoHanded ? " (duas mãos)" : ""}: ${item.description}`
                   : `${SLOT_LABELS[slot]} vazio`
               }
+              aria-label={
+                item
+                  ? `${item.cardName} em ${SLOT_LABELS[slot]}, ${counter} rounds restantes`
+                  : `${SLOT_LABELS[slot]} vazio`
+              }
             >
               <span className={styles.equipmentSlotIcon}>
-                <SlotIcon slot={slot} size={20} />
+                <SlotIcon slot={slot} size={18} />
               </span>
               <span className={styles.equipmentSlotName}>
                 {item ? item.cardName : SLOT_LABELS[slot]}
@@ -820,10 +895,10 @@ function BattleArenaInner({
               )}
               {item?.barrier !== undefined && item.barrier > 0 && (
                 <span className={styles.equipmentBarrier}>
-                  <SlotIcon slot="protection" size={12} /> {Math.round(item.barrier)}
+                  <SlotIcon slot="protection" size={11} /> {Math.round(item.barrier)}
                 </span>
               )}
-            </div>
+            </button>
           );
         })}
       </div>
@@ -834,7 +909,7 @@ function BattleArenaInner({
     <div className={styles.arenaContainer}>
       {/* ── Battle end / rewards ─────────────────── */}
       <AnimatePresence>
-        {battleOver && (
+        {battleOver && eventQueue.length === 0 && !nexEvoDisplay && (
           <motion.div
             className={styles.overlay}
             initial={{ opacity: 0 }}
@@ -1276,8 +1351,10 @@ function BattleArenaInner({
           );
         })}
 
-        <SkillRail side="player1" />
-        <SkillRail side="player2" />
+        <PlayerSkillBar />
+        <OpponentSkills />
+        <FieldSlots side="player1" />
+        <FieldSlots side="player2" />
 
         {/* Center prompts: human target / evolution / hints */}
         <div className={styles.centerPrompts}>
@@ -1319,7 +1396,7 @@ function BattleArenaInner({
             )}
         </div>
 
-        {/* Feed over the field */}
+        {/* AI thinking over the field; outcomes go to the event dialog */}
         <div className={styles.fieldFeed} aria-live="polite">
           <AnimatePresence initial={false}>
             {isAITThinking && (
@@ -1334,20 +1411,6 @@ function BattleArenaInner({
                 Oponente pensando...
               </motion.div>
             )}
-            {recentFeedMessages.slice(-2).map(({ id, text, turn }) => (
-              <motion.div
-                key={id}
-                className={`${styles.feedMsg} ${
-                  turn === "player1" ? styles.feedMsgPlayer : styles.feedMsgAI
-                }`}
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.22 }}
-              >
-                {stripEmoji(text)}
-              </motion.div>
-            ))}
           </AnimatePresence>
         </div>
       </div>
@@ -1408,78 +1471,7 @@ function BattleArenaInner({
           </span>
         </button>
 
-        <button
-          className={`${styles.equipmentToggle} ${
-            equipmentOpen ? styles.equipmentToggleOpen : ""
-          }`}
-          onClick={() => setEquipmentOpen((v) => !v)}
-          aria-expanded={equipmentOpen}
-          aria-label={
-            equipmentOpen
-              ? "Fechar equipamentos em campo"
-              : "Ver equipamentos em campo e contadores de duração"
-          }
-        >
-          <SlotIcon slot="chest" size={20} />
-          <span className={styles.equipmentToggleText}>
-            <strong>Equipamentos</strong>
-            <small>
-              {battleState.equipment.player1.length} seus ·{" "}
-              {battleState.equipment.player2.length}{" "}
-              do oponente
-            </small>
-          </span>
-          <span className={styles.deckChevron} aria-hidden="true">
-            {equipmentOpen ? "▾" : "▴"}
-          </span>
-        </button>
-
       </div>
-
-      {/* ── Equipment sheet: hidden by default, opens on tap ── */}
-      <AnimatePresence>
-        {equipmentOpen && (
-          <>
-            <motion.div
-              className={styles.handBackdrop}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setEquipmentOpen(false)}
-            />
-            <motion.section
-              className={styles.equipmentSheet}
-              initial={{ y: "105%" }}
-              animate={{ y: 0 }}
-              exit={{ y: "105%" }}
-              transition={{ type: "spring", stiffness: 320, damping: 32 }}
-              aria-label="Equipamentos em campo"
-            >
-              <div className={styles.handHeader}>
-                <div className={styles.handTitleBlock}>
-                  <h3 className={styles.handTitle}>
-                    <SlotIcon slot="chest" size={18} /> Equipamentos em campo
-                  </h3>
-                  <span className={styles.handMana}>
-                    Contador = rounds restantes de cada peça
-                  </span>
-                </div>
-                <button
-                  className={styles.handClose}
-                  onClick={() => setEquipmentOpen(false)}
-                  aria-label="Fechar equipamentos"
-                >
-                  ✕ Fechar
-                </button>
-              </div>
-              <div className={styles.equipmentSheetBody}>
-                <EquipmentRow side="player2" label={p2.activeNexian.name} />
-                <EquipmentRow side="player1" label={p1.activeNexian.name} />
-              </div>
-            </motion.section>
-          </>
-        )}
-      </AnimatePresence>
 
       {/* ── Hand sheet (cards hidden in the deck) ── */}
       <AnimatePresence>
@@ -1542,7 +1534,22 @@ function BattleArenaInner({
                     return (
                       <div key={`${card.name}-${cardIndex}`} className={styles.handCardWrap}>
                         <button
-                          onClick={() => handleCardClick(card)}
+                          onClick={() => {
+                            // Touch: first tap enlarges to read,
+                            // Jogar confirms. Mouse hover already
+                            // previews, so click plays directly.
+                            if (
+                              window.matchMedia("(hover: none)").matches
+                            ) {
+                              setCardPreview({
+                                card,
+                                disabled: cardDisabled,
+                                reason,
+                              });
+                            } else {
+                              handleCardClick(card);
+                            }
+                          }}
                           className={`${styles.cardAction} ${
                             noMana ? styles.cardNoMana : ""
                           }`}
@@ -1550,7 +1557,7 @@ function BattleArenaInner({
                           title={reason ?? card.description}
                           aria-label={`${card.name}, ${card.family === "corrupted" ? `custo ${card.hpCostPercent}% de HP` : `custo ${card.manaCost} de mana`}${reason ? `. ${reason}` : ""}`}
                         >
-                          <Card card={card} disabled={cardDisabled} />
+                          <Card card={card} disabled={cardDisabled} variant="hand" />
                         </button>
                         {reason && (
                           <span className={styles.cardReason}>{reason}</span>
@@ -1568,7 +1575,7 @@ function BattleArenaInner({
               <p className={styles.handHint}>
                 {battleState.materializedThisRound.player1
                   ? "Equipamento materializado neste round — o próximo vem no round seguinte."
-                  : "Toque numa carta para materializar. Role para o lado para ver todas."}
+                  : "Toque numa carta para ver maior e materializar. Role para o lado para ver todas."}
               </p>
             </motion.section>
           </>
@@ -1577,7 +1584,7 @@ function BattleArenaInner({
 
       {/* ── Reaction window ──────────────────────── */}
       <AnimatePresence>
-        {pendingForPlayer && !battleOver && (
+        {pendingForPlayer && !battleOver && eventQueue.length === 0 && (
           <motion.div
             className={styles.overlay}
             initial={{ opacity: 0 }}
@@ -1631,6 +1638,111 @@ function BattleArenaInner({
                   onClick={() => resolveReaction({ type: "pass" })}
                 >
                   Não reagir — deixar acertar
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* ── Event dialog: what happened, before the next player ── */}
+      <AnimatePresence>
+        {eventQueue.length > 0 && !nexEvoDisplay && (
+          <motion.div
+            className={styles.eventBackdrop}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={acknowledgeEvent}
+          >
+            <motion.section
+              className={styles.eventDialog}
+              role="dialog"
+              aria-modal="true"
+              aria-label="O que aconteceu na batalha"
+              initial={{ y: 36, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              exit={{ y: 24, opacity: 0 }}
+              transition={{ type: "spring", stiffness: 320, damping: 30 }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className={styles.eventHeader}>
+                <span className={styles.eventTitle}>
+                  {eventQueue[0].turn === "player1" ? (
+                    <>
+                      <SwordsIcon size={16} /> Sua ação
+                    </>
+                  ) : (
+                    <>
+                      <WarningIcon size={16} /> Ação do oponente
+                    </>
+                  )}
+                </span>
+                <span className={styles.eventRound}>
+                  Round {eventQueue[0].round}
+                  {eventQueue.length > 1
+                    ? ` · ${eventQueue.length} acontecimentos`
+                    : ""}
+                </span>
+              </div>
+              <div className={styles.eventMessages}>
+                {eventQueue[0].messages.map((msg, i) => (
+                  <p key={i} className={styles.eventMessage}>
+                    {stripEmoji(msg)}
+                  </p>
+                ))}
+              </div>
+              <button
+                className={styles.eventContinue}
+                onClick={acknowledgeEvent}
+                autoFocus
+              >
+                Continuar
+              </button>
+            </motion.section>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* ── Card preview (touch): enlarged, Jogar confirms ── */}
+      <AnimatePresence>
+        {cardPreview && (
+          <motion.div
+            className={styles.overlay}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setCardPreview(null)}
+          >
+            <motion.div
+              className={styles.cardPreviewBox}
+              initial={{ scale: 0.85, y: 24 }}
+              animate={{ scale: 1, y: 0 }}
+              exit={{ scale: 0.9, y: 16 }}
+              transition={{ type: "spring", stiffness: 300, damping: 24 }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className={styles.cardPreviewCard}>
+                <Card card={cardPreview.card} disabled={cardPreview.disabled} />
+              </div>
+              {cardPreview.reason && (
+                <p className={styles.cardPreviewReason}>
+                  {cardPreview.reason}
+                </p>
+              )}
+              <div className={styles.battleEndActions}>
+                <button
+                  className={styles.ghostButton}
+                  onClick={() => setCardPreview(null)}
+                >
+                  Voltar
+                </button>
+                <button
+                  className={styles.rematchButton}
+                  disabled={cardPreview.disabled}
+                  onClick={() => handleCardClick(cardPreview.card)}
+                >
+                  <SparkIcon size={16} /> Jogar esta carta
                 </button>
               </div>
             </motion.div>
