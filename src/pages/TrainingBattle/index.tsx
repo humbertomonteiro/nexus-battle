@@ -14,6 +14,8 @@ import {
   scaleNexianToLevel,
 } from "../../core/services/OpponentScaling";
 import { PEOPLE_LABELS, ELEMENT_LABELS } from "../../ui/labels";
+import { Link } from "react-router-dom";
+import { ExitIcon } from "../../ui/icons";
 
 export default function TrainingBattle() {
   const { player } = usePlayer();
@@ -86,6 +88,9 @@ export default function TrainingBattle() {
   if (!player) {
     return (
       <div className={styles.container}>
+        <Link to="/" className={styles.backButton}>
+          <ExitIcon size={18} /> Voltar
+        </Link>
         <div className={styles.loading}>CARREGANDO DADOS DE TREINO...</div>
       </div>
     );
@@ -120,6 +125,9 @@ export default function TrainingBattle() {
         animate={{ opacity: 1 }}
         transition={{ duration: 0.5 }}
       >
+        <Link to="/" className={styles.backButton} aria-label="Voltar para a tela principal">
+          <ExitIcon size={18} /> Voltar
+        </Link>
         <h1 className={styles.title}>MODO TREINO - SIMULAÇÃO DE BATALHA</h1>
         <div className={styles.subtitle}>
           Selecione um oponente para testar suas habilidades

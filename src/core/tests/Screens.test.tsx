@@ -1,0 +1,143 @@
+import React, { act } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import { Player, type PlayerProps } from "../entities/Player";
+import { Nexian } from "../entities/Nexian";
+import { PlayerContext } from "../../contexts/PlayerContext";
+import { Nexians } from "../../data/NexiansData";
+import { ALL_CARDS } from "../../data/NexianCards";
+
+// Home/training/collection screens (Humberto, 23/12): back button on
+// opponent choice, honest home without dead modes, easy deck building.
+
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+// react-router needs TextEncoder, absent in this jest environment.
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const { TextEncoder, TextDecoder } = require("util");
+Object.assign(globalThis, { TextEncoder, TextDecoder });
+
+function makePlayer(): Player {
+  const data = Nexians[0];
+  const cards = ALL_CARDS.slice(0, 20);
+  const props: PlayerProps = {
+    id: "teste",
+    name: "Berto",
+    mana: 1,
+    nexianSquad: [new Nexian(data)],
+    nexiansAcquired: [data],
+    cardsAcquired: cards,
+    deckBattle: cards.slice(0, 5),
+    bag: [{ name: "material", quantity: 3 }],
+    battleWins: 7,
+    humanLevel: 0,
+  };
+  return new Player(props);
+}
+
+describe("telas principais", () => {
+  let container: HTMLDivElement;
+  let root: Root;
+
+  beforeEach(() => {
+    container = document.createElement("div");
+    document.body.appendChild(container);
+    root = createRoot(container);
+  });
+
+  afterEach(async () => {
+    await act(async () => root.unmount());
+    container.remove();
+  });
+
+  async function renderWithPlayer(node: React.ReactNode, player: Player) {
+    const { MemoryRouter } = await import("react-router-dom");
+    await act(async () => {
+      root.render(
+        <MemoryRouter>
+          <PlayerContext.Provider
+            value={{
+              player,
+              setPlayer: () => undefined,
+              getPlayer: () => player,
+              createPlayer: () => undefined,
+            }}
+          >
+            {node}
+          </PlayerContext.Provider>
+        </MemoryRouter>
+      );
+    });
+  }
+
+  const clickByText = async (text: string) => {
+    const el = [...container.querySelectorAll("button, a")].find((b) =>
+      b.textContent?.includes(text)
+    );
+    expect(el).toBeTruthy();
+    await act(async () => {
+      el!.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    });
+  };
+
+  test("tela principal honesta: sem modos mortos, progresso real", async () => {
+    const { default: Dashboard } = await import("../../pages/Dashboard");
+    await renderWithPlayer(<Dashboard />, makePlayer());
+    const text = container.textContent ?? "";
+    expect(text).not.toContain("CONQUISTAS");
+    expect(text).not.toContain("CONFIGURAÇÕES");
+    expect(text).not.toContain("MODO HISTÓRIA");
+    expect(text).not.toContain("BATALHA PVP");
+    expect(text).not.toContain("65%");
+    expect(text).toContain("TREINO");
+    expect(text).toContain("SEU PROGRESSO");
+    expect(text).toContain("Vitórias");
+    expect(text).toContain("7");
+    expect(text).toContain("5/14");
+  });
+
+  test("coleção e deck: buscar, ampliar, pôr e tirar carta", async () => {
+    const { default: Dashboard } = await import("../../pages/Dashboard");
+    await renderWithPlayer(<Dashboard />, makePlayer());
+    await clickByText("CARTAS E DECK");
+    expect(container.textContent).toContain("SEU DECK (5/14)");
+    expect(container.textContent).toContain("Faltam 9 carta(s)");
+
+    // Search narrows the grid.
+    const search = container.querySelector<HTMLInputElement>(
+      'input[aria-label="Buscar carta pelo nome"]'
+    )!;
+    const target = ALL_CARDS[10];
+    await act(async () => {
+      const setter = Object.getOwnPropertyDescriptor(
+        HTMLInputElement.prototype,
+        "value"
+      )!.set!;
+      setter.call(search, target.name);
+      search.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    expect(container.textContent).toContain(target.name);
+    // Only the searched card remains in the grid (one "+ Pôr" button).
+    const addButtons = [...container.querySelectorAll("button")].filter((b) =>
+      b.textContent?.includes("+ Pôr")
+    );
+    expect(addButtons).toHaveLength(1);
+
+    // Add it with the explicit button.
+    await clickByText("+ Pôr");
+    expect(container.textContent).toContain("SEU DECK (6/14)");
+    expect(container.textContent).toContain("1/1 no deck");
+
+    // Remove it again.
+    await clickByText("− Tirar");
+    expect(container.textContent).toContain("SEU DECK (5/14)");
+  });
+
+  test("escolher oponente tem botão voltar para a tela principal", async () => {
+    const { default: TrainingBattle } = await import("../../pages/TrainingBattle");
+    await renderWithPlayer(<TrainingBattle />, makePlayer());
+    const back = [...container.querySelectorAll("a")].find((a) =>
+      a.textContent?.includes("Voltar")
+    );
+    expect(back).toBeTruthy();
+    expect(back!.getAttribute("href")).toBe("/");
+  });
+});

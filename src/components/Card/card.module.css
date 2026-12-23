@@ -292,3 +292,8 @@
 @media (max-width: 760px) and (orientation: portrait) {
   .hand { width: 76px; }
 }
+
+/* Plain: no hover zoom (collection grid + preview modal own the size) */
+@media (hover: hover) and (pointer: fine) {
+  .plain:hover { transform: none; }
+}

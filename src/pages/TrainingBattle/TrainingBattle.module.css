@@ -635,3 +635,9 @@
     var(--arena-bg) center 30% / cover no-repeat fixed,
     #050505;
 }
+
+/* Back to home: no screen traps the player (23/12) */
+.backButton{position:absolute;top:14px;left:14px;z-index:20;display:inline-flex;align-items:center;gap:.45rem;min-height:48px;padding:.55rem 1rem;border:1px solid rgba(217,185,104,.55);border-radius:6px;background:rgba(10,4,6,.88);color:#ffe9a3;font-family:'Cinzel',serif;font-size:.82rem;font-weight:800;letter-spacing:.6px;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.55)}
+.backButton:hover{border-color:#d9b968;background:rgba(58,10,14,.92)}
+.header{padding-top:2.6rem}
+@media (max-width:900px){.backButton{top:10px;left:10px;min-height:48px}.header{padding-top:3.4rem}}

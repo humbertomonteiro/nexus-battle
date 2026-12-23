@@ -1,190 +1,95 @@
-.panel {
-  display: flex;
-  gap: 0.75rem;
-  height: 100%;
-  overflow: visible;
-}
+/* Collection + deck (23/12): deck always visible, big cards,
+   explicit add/remove, preview modal. Medieval dark, styled scroll. */
+.panel{display:flex;gap:1rem;height:100%;min-height:0;width:100%}
+.sectionTitle{font-family:'Cinzel Decorative',serif;font-size:.78rem;color:#e8c878;letter-spacing:1.2px;margin:0;display:flex;align-items:center;gap:.45rem;flex-shrink:0}
+.hint{margin:.3rem 0 .55rem;font-size:.8rem;color:rgba(240,220,175,.72);line-height:1.35}
 
-.sectionTitle {
-  font-family: 'Cinzel Decorative', serif;
-  font-size: 0.62rem;
-  color: #b08d3e;
-  letter-spacing: 1.5px;
-  margin-bottom: 0.5rem;
-  flex-shrink: 0;
-  text-shadow: 0 0 8px rgba(176, 141, 62, 0.25);
-}
+/* Deck (left on desktop, sticky top on mobile) */
+.deckSection{width:272px;flex-shrink:0;display:flex;flex-direction:column;gap:.5rem;min-height:0;padding:.75rem;border:1px solid rgba(217,185,104,.35);border-radius:10px;background:linear-gradient(180deg,rgba(24,10,10,.92),rgba(8,4,8,.94))}
+.deckMeter{height:10px;border-radius:999px;background:rgba(217,185,104,.14);border:1px solid rgba(217,185,104,.35);overflow:hidden;flex-shrink:0}
+.deckMeterFill{height:100%;background:linear-gradient(90deg,#8e1f30,#d9a514);transition:width .25s ease}
+.deckFullMsg{margin:0;font-size:.82rem;font-weight:800;color:#8fe3a8}
+.deckMissingMsg{margin:0;font-size:.82rem;font-weight:700;color:#ffe9a3}
+.dirtyMsg{margin:0;font-size:.8rem;color:#fca5a5;font-weight:700}
+.deckNotice{margin:0;font-size:.8rem;line-height:1.4;color:#fecaca;background:rgba(69,10,10,.65);border:1px solid rgba(220,38,38,.6);border-radius:8px;padding:.55rem .65rem}
+.deckList{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:.4rem;padding-right:2px;overscroll-behavior:contain}
+.deckItem{display:flex;align-items:stretch;gap:.4rem}
+.deckItemMain{flex:1;min-width:0;display:flex;align-items:center;gap:.5rem;min-height:48px;padding:.45rem .6rem;background:rgba(217,185,104,.07);border:1px solid rgba(217,185,104,.28);border-radius:8px;color:#f0e6d6;cursor:pointer;text-align:left;font-family:inherit}
+.deckItemMain:hover{border-color:rgba(217,185,104,.65)}
+.deckItemIcon{color:#c8a95c;display:grid;place-items:center;flex-shrink:0}
+.deckItemName{flex:1;min-width:0;font-size:.86rem;font-weight:700;line-height:1.25}
+.deckItemCost{font-size:.75rem;color:#bfe0ff;white-space:nowrap;font-weight:800}
+.deckItemRemove{min-height:48px;padding:.45rem .6rem;border-radius:8px;border:1px solid rgba(220,38,38,.55);background:rgba(69,10,10,.55);color:#fecaca;font-weight:800;font-size:.78rem;cursor:pointer;flex-shrink:0}
+.saveButton{width:100%;min-height:54px;padding:.7rem;background:linear-gradient(135deg,#4d0a10,#a31621);border:1px solid rgba(217,185,104,.65);border-radius:8px;color:#ffe9a3;font-family:'Cinzel',serif;font-size:.9rem;font-weight:900;letter-spacing:1px;cursor:pointer;flex-shrink:0}
+.saveButton:disabled{opacity:.55;cursor:default}
+.saveButtonSaved{background:linear-gradient(135deg,#052e16,#166534);border-color:#22c55e;color:#bbf7d0;opacity:1}
+.curve{flex-shrink:0}
+.curveTitle{font-size:.72rem;font-weight:800;letter-spacing:1px;color:rgba(240,220,175,.75);text-transform:uppercase}
+.curveBars{display:flex;align-items:flex-end;gap:.45rem;margin-top:.3rem}
+.curveBucket{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:24px}
+.curveCount{font-size:.72rem;font-weight:900;color:#ffe9a3;min-height:14px}
+.curveBar{width:20px;border-radius:4px 4px 0 0;background:linear-gradient(180deg,#2f7df6,#122a63);border:1px solid rgba(191,224,255,.5)}
+.curveLabel{font-size:.7rem;color:rgba(240,220,175,.8);font-weight:800}
+.familyChips{display:flex;flex-wrap:wrap;gap:.35rem;flex-shrink:0}
+.familyChip{display:inline-flex;align-items:center;gap:.3rem;font-size:.72rem;font-weight:700;color:#f0e6d6;background:rgba(0,0,0,.5);border:1px solid rgba(217,185,104,.35);border-radius:999px;padding:.28rem .55rem}
 
-/* ─── Collection ─────────────────────────────────────── */
-.collectionWrapper {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-}
+/* Collection */
+.collectionWrapper{flex:1;min-width:0;display:flex;flex-direction:column;min-height:0}
+.toolbar{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center;margin-bottom:.55rem}
+.searchInput{flex:1;min-width:180px;min-height:48px;padding:.6rem .8rem;border-radius:8px;border:1px solid rgba(217,185,104,.45);background:rgba(0,0,0,.62);color:#fff7e0;font-size:.95rem;font-family:inherit}
+.searchInput::placeholder{color:rgba(240,220,175,.5)}
+.sortLabel{display:inline-flex;align-items:center;gap:.45rem;font-size:.82rem;font-weight:800;color:#ffe9a3}
+.sortSelect{min-height:48px;padding:.55rem .6rem;border-radius:8px;border:1px solid rgba(217,185,104,.45);background:#160a0c;color:#fff7e0;font-size:.9rem;font-family:inherit}
+.filters{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.5rem;flex-shrink:0}
+.filterBtn,.filterActive{display:inline-flex;align-items:center;gap:.35rem;min-height:44px;padding:.45rem .7rem;border-radius:999px;border:1px solid rgba(217,185,104,.4);background:rgba(0,0,0,.5);color:#f0e6d6;font-family:inherit;font-size:.8rem;font-weight:800;cursor:pointer}
+.filterActive{background:linear-gradient(135deg,#5c430f,#8a6414);border-color:#ffe9a3;color:#fff7e0}
+.rarityDot{width:12px;height:12px;border-radius:50%;border:1px solid rgba(255,240,200,.8);display:inline-block;flex-shrink:0}
+.dot_common{background:#6b5f4c}.dot_rare{background:#c2253d}.dot_legendary{background:#e0aa1e}.dot_corrupted{background:#7c3aed}
+.scrollArea{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:.25rem .15rem 1rem}
+.grid{display:flex;flex-wrap:wrap;gap:1.1rem .9rem;align-content:flex-start}
+.collectionItem{display:flex;flex-direction:column;align-items:center;gap:.45rem;width:158px}
+.copiesBadge{font-size:.78rem;font-weight:900;color:#ffe9a3;background:rgba(0,0,0,.72);border:1px solid rgba(217,185,104,.6);border-radius:999px;padding:.18rem .6rem}
+.itemActions{display:flex;gap:.45rem;width:100%}
+.addBtn,.removeBtn{flex:1;min-height:48px;padding:.55rem .5rem;border-radius:8px;font-family:inherit;font-size:.86rem;font-weight:900;cursor:pointer}
+.addBtn{background:linear-gradient(135deg,#14532d,#1e8449);border:1px solid #4ade80;color:#ecfdf5}
+.removeBtn{background:rgba(69,10,10,.65);border:1px solid rgba(220,38,38,.65);color:#fecaca}
+.addBtn:disabled,.removeBtn:disabled{opacity:.38;cursor:default}
+.emptyMsg{font-size:.95rem;color:rgba(240,220,175,.75);padding:1.2rem .4rem;line-height:1.5}
 
-/*
-  scrollArea tem overflow-y: auto.
-  O padding-top garante que o zoom do card (scale ~1.85, sobe ~80px)
-  não seja cortado pelo limite superior do container.
-*/
-.scrollArea {
-  flex: 1;
-  overflow-y: auto;
-  overflow-x: visible;
-  padding-top: 96px;
-  margin-top: -96px; /* puxa o título de volta para cima */
-}
+/* Preview modal: card big enough to read */
+.previewBackdrop{position:fixed;inset:0;z-index:2000;background:rgba(0,0,0,.82);display:grid;place-items:center;padding:1rem;overflow-y:auto}
+.previewBox{position:relative;display:flex;gap:1.4rem;align-items:center;max-width:760px;width:100%;padding:1.4rem;border:1px solid rgba(217,185,104,.55);border-radius:14px;background:linear-gradient(180deg,#1a0b0e,#070308);box-shadow:0 30px 80px rgba(0,0,0,.9)}
+.previewClose{position:absolute;top:.6rem;right:.6rem;width:48px;height:48px;border-radius:50%;border:1px solid rgba(217,185,104,.6);background:rgba(0,0,0,.7);color:#ffe9a3;font-size:1.1rem;cursor:pointer;z-index:2}
+.previewCardWrap{width:280px;height:443px;flex-shrink:0;display:grid;place-items:start center;overflow:visible}
+.previewCardWrap>*{transform:scale(1.89);transform-origin:top center}
+.previewInfo{flex:1;min-width:0;display:flex;flex-direction:column;gap:.55rem}
+.previewName{margin:0;font-family:'Cinzel Decorative',serif;font-size:1.5rem;color:#ffe9a3;line-height:1.15;padding-right:2.6rem}
+.previewMeta{margin:0;font-size:.92rem;color:rgba(240,220,175,.85);line-height:1.45}
+.previewDesc{margin:0;font-size:1rem;line-height:1.55;color:#fff7e0}
+.previewCopies{margin:0;font-size:.9rem;font-weight:900;color:#ffe9a3}
+.previewActions{display:flex;gap:.6rem;margin-top:.4rem}
+.previewActions .addBtn,.previewActions .removeBtn{min-height:54px;font-size:.95rem}
 
-/*
-  grid usa overflow: visible para que z-index dos cards
-  funcione no hover. O scroll acontece no .scrollArea.
-*/
-.grid {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1.1rem 0.8rem;
-  overflow: visible;
-  padding: 0 0.3rem 1.5rem;
-  align-content: flex-start;
-}
-
-.emptyMsg {
-  font-size: 0.75rem;
-  color: rgba(220, 200, 160, 0.3);
-  padding: 1rem 0;
-}
-
-/* ─── Deck Builder ───────────────────────────────────── */
-.deckSection {
-  width: 175px;
-  flex-shrink: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-  overflow: hidden;
-}
-
-.deckList {
-  flex: 1;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 0.3rem;
-  padding-right: 2px;
-}
-
-.deckEmpty {
-  font-size: 0.65rem;
-  color: rgba(220, 200, 160, 0.3);
-  text-align: center;
-  margin-top: 1rem;
-  line-height: 1.5;
-}
-
-.deckItem {
-  display: flex;
-  align-items: center;
-  gap: 0.3rem;
-  padding: 0.3rem 0.4rem;
-  background: rgba(176, 141, 62, 0.05);
-  border: 1px solid rgba(176, 141, 62, 0.15);
-  border-radius: 4px;
-}
-
-.deckItemIcon {
-  font-size: 0.85rem;
-  flex-shrink: 0;
-}
-
-.deckItemName {
-  font-size: 0.58rem;
-  font-family: 'Cinzel', serif;
-  color: #dcc88a;
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.deckItemRemove {
-  background: none;
-  border: none;
-  color: rgba(168, 50, 48, 0.65);
-  font-size: 0.7rem;
-  cursor: pointer;
-  padding: 0 2px;
-  flex-shrink: 0;
-  transition: color 0.15s;
-}
-
-.deckItemRemove:hover {
-  color: #a31621;
-}
-
-.saveButton {
-  width: 100%;
-  padding: 0.5rem;
-  background: linear-gradient(135deg, #1a1200, #2d1f00);
-  border: 1px solid rgba(176, 141, 62, 0.5);
-  border-radius: 4px;
-  color: #b08d3e;
-  font-family: 'Cinzel', serif;
-  font-size: 0.62rem;
-  font-weight: 700;
-  letter-spacing: 1px;
-  cursor: pointer;
-  flex-shrink: 0;
-  transition: background 0.2s, box-shadow 0.2s;
-}
-
-.saveButton:hover:not(:disabled) {
-  background: linear-gradient(135deg, #2d1f00, #453000);
-  box-shadow: 0 0 10px rgba(176, 141, 62, 0.15);
-}
-
-.saveButtonSaved {
-  background: linear-gradient(135deg, #001a00, #002800);
-  border-color: #1e8449;
-  color: #2ecc71;
-  cursor: default;
-}
-
-/* Mobile medieval (2026-12-22) */
-@media (max-width:900px){
-  .scrollArea{overflow-x:hidden}
-}
-.deckItemRemove{min-width:44px;min-height:44px}
-.saveButton{min-height:52px}
-@media (max-width:900px){.grid{justify-content:center}}
-
-/* Scroll/UX: collection and deck list each own a visible scroll area */
-.panel{min-height:0}
-.scrollArea{overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin;padding-top:3.2rem;margin-top:0}
-.deckList{overscroll-behavior:contain;scrollbar-width:thin;min-height:0}
 @media (max-width:900px){
   .panel{flex-direction:column;height:auto}
-  .scrollArea{overflow:visible;padding-top:.4rem}
-  .deckSection{width:100%;max-height:46dvh}
-  .deckList{overflow-y:auto}
+  .deckSection{width:100%;position:sticky;top:0;z-index:30;max-height:56dvh;overflow-y:auto;box-shadow:0 14px 30px rgba(0,0,0,.65)}
+  .deckList{max-height:132px;flex:none}
+  .curve,.familyChips{display:none}
+  .scrollArea{overflow:visible;flex:none}
+  .grid{justify-content:center;gap:1rem .7rem}
+  .collectionItem{width:140px}
+  .previewBox{flex-direction:column;gap:.8rem;padding:1rem .9rem 1.2rem}
+  .previewCardWrap{width:230px;height:364px}
+  .previewCardWrap>*{transform:scale(1.55)}
+  .previewName{font-size:1.25rem;text-align:center;padding-right:0}
+  .previewInfo{text-align:center}
 }
-
-/* Monochrome gold glyphs (2026-12-22 photo feedback) */
-.deckItemIcon { color: #c8a95c; display: grid; place-items: center; }
-.sectionTitle { display: flex; align-items: center; gap: .45rem; }
-
-/* Organized collection: family/rarity filters and groups (22/12) */
-.filters{display:flex;flex-wrap:wrap;gap:.35rem;margin-bottom:.4rem;flex-shrink:0}
-.filterBtn,.filterActive{display:inline-flex;align-items:center;gap:.3rem;min-height:36px;padding:.3rem .55rem;border-radius:999px;border:1px solid rgba(176,141,62,.35);background:rgba(0,0,0,.45);color:#dcc88a;font-family:'Cinzel',serif;font-size:.6rem;font-weight:700;letter-spacing:.4px;cursor:pointer}
-.filterActive{background:linear-gradient(135deg,#3a2a08,#5c430f);border-color:#d9b968;color:#ffe9a3}
-.familySection{margin-bottom:1rem}
-.familyTitle{display:flex;align-items:center;gap:.45rem;font-family:'Cinzel Decorative',serif;font-size:.72rem;color:#e8c878;letter-spacing:1px;margin:.4rem 0 .3rem}
-.rarityTitle{display:flex;align-items:center;gap:.4rem;font-family:'Cinzel',serif;font-size:.6rem;font-weight:700;letter-spacing:1.2px;color:rgba(220,200,160,.75);margin:.45rem 0 .35rem}
-.rarityDot{width:11px;height:11px;border-radius:50%;border:1px solid rgba(240,220,170,.7);display:inline-block;flex-shrink:0}
-.dot_common{background:#6b5f4c}.dot_rare{background:#8e1f30}.dot_legendary{background:#d9a514}.dot_corrupted{background:#6d28d9}
-.collectionItem{position:relative;display:flex;flex-direction:column;align-items:center;gap:.25rem}
-.copiesBadge{font-size:.58rem;font-weight:800;color:#ffe9a3;background:rgba(0,0,0,.65);border:1px solid rgba(217,185,104,.5);border-radius:999px;padding:.08rem .45rem}
-.deckNotice{font-size:.66rem;line-height:1.4;color:#fca5a5;background:rgba(69,10,10,.55);border:1px solid rgba(185,28,28,.55);border-radius:6px;padding:.45rem .55rem;margin:0}
-.deckItemCost{font-size:.55rem;color:rgba(220,200,160,.75);white-space:nowrap}
+@media (max-width:900px) and (orientation:landscape){
+  .panel{flex-direction:row;height:100%}
+  .deckSection{width:250px;position:static;max-height:none}
+  .deckList{max-height:none;flex:1}
+  .scrollArea{overflow-y:auto;flex:1}
+  .previewBox{flex-direction:row}
+  .previewCardWrap{width:210px;height:333px}
+  .previewCardWrap>*{transform:scale(1.42)}
+}

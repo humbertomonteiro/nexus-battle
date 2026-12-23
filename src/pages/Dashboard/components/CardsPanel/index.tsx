@@ -1,8 +1,10 @@
-import { useState, useEffect } from "react";
+import { useMemo, useState } from "react";
 import type { Player } from "../../../../core/entities/Player";
 import type { PlayerProps } from "../../../../core/entities/Player";
 import { MAX_DECK_CARDS } from "../../../../core/entities/Player";
 import type { NexianCard } from "../../../../core/types/CardsTypes";
+import { FAMILY_LABELS, RARITY_LABELS, SLOT_LABELS } from "../../../../ui/labels";
+import Card from "../../../../components/Card";
 import CardCollection from "./CardCollection";
 import DeckBuilder from "./DeckBuilder";
 import styles from "./CardsPanel.module.css";
@@ -12,36 +14,45 @@ interface Props {
   createPlayer: (props: PlayerProps) => void;
 }
 
+/**
+ * Collection + deck building, rebuilt for clarity (Humberto, 23/12):
+ * tap a card to see it big, explicit +/- buttons to add/remove copies,
+ * deck always visible beside (desktop) or above (mobile) the grid.
+ * Save format unchanged -- the existing collection/deck stay valid.
+ */
 export default function CardsPanel({ player, createPlayer }: Props) {
-  const [deck, setDeck] = useState<NexianCard[]>([]);
+  const [deck, setDeck] = useState<NexianCard[]>(() =>
+    [...player.deckBattle].slice(0, MAX_DECK_CARDS)
+  );
   const [saved, setSaved] = useState(false);
   const [notice, setNotice] = useState("");
+  const [preview, setPreview] = useState<NexianCard | null>(null);
 
-  useEffect(() => {
-    setDeck([...player.deckBattle].slice(0, MAX_DECK_CARDS));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [player.id]);
+  const ownedCount = (name: string) =>
+    player.cardsAcquired.filter((c) => c.name === name).length;
+  const inDeckCount = (name: string) =>
+    deck.filter((c) => c.name === name).length;
 
-  const toggle = (card: NexianCard) => {
+  const dirty = useMemo(() => {
+    const savedNames = [...player.deckBattle].map((c) => c.name).sort();
+    const deckNames = deck.map((c) => c.name).sort();
+    return savedNames.join("|") !== deckNames.join("|");
+  }, [deck, player.deckBattle]);
+
+  const addOne = (card: NexianCard) => {
+    if (inDeckCount(card.name) >= ownedCount(card.name)) {
+      setNotice(`Você só tem ${ownedCount(card.name)} cópia(s) de ${card.name}.`);
+      return;
+    }
+    if (deck.length >= MAX_DECK_CARDS) {
+      setNotice(
+        `Deck cheio (${MAX_DECK_CARDS}/${MAX_DECK_CARDS}). Remova uma carta para adicionar outra.`
+      );
+      return;
+    }
     setSaved(false);
-    setDeck((prev) => {
-      const inDeck = prev.filter((c) => c.name === card.name).length;
-      const owned = player.cardsAcquired.filter(
-        (c) => c.name === card.name
-      ).length;
-      if (inDeck >= owned) {
-        setNotice("");
-        return prev.filter((c) => c.name !== card.name);
-      }
-      if (prev.length >= MAX_DECK_CARDS) {
-        setNotice(
-          `Deck cheio: no máximo ${MAX_DECK_CARDS} cartas. Remova uma para adicionar outra.`
-        );
-        return prev;
-      }
-      setNotice("");
-      return [...prev, card];
-    });
+    setNotice("");
+    setDeck((prev) => [...prev, card]);
   };
 
   const removeOne = (card: NexianCard) => {
@@ -70,26 +81,97 @@ export default function CardsPanel({ player, createPlayer }: Props) {
       });
       setSaved(true);
       setNotice("");
-      setTimeout(() => setSaved(false), 2000);
+      setTimeout(() => setSaved(false), 2500);
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Deck inválido.");
     }
   };
 
+  const previewInDeck = preview ? inDeckCount(preview.name) : 0;
+  const previewOwned = preview ? ownedCount(preview.name) : 0;
+
   return (
     <div className={styles.panel}>
-      <CardCollection
-        cards={player.cardsAcquired}
-        pendingDeck={deck}
-        onToggle={toggle}
-      />
       <DeckBuilder
         deck={deck}
         saved={saved}
+        dirty={dirty}
         notice={notice}
         onRemove={removeOne}
+        onPreview={setPreview}
         onSave={save}
       />
+      <CardCollection
+        cards={player.cardsAcquired}
+        pendingDeck={deck}
+        deckFull={deck.length >= MAX_DECK_CARDS}
+        onAdd={addOne}
+        onRemove={removeOne}
+        onPreview={setPreview}
+      />
+
+      {preview && (
+        <div
+          className={styles.previewBackdrop}
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Carta ${preview.name}`}
+          onClick={() => setPreview(null)}
+        >
+          <div className={styles.previewBox} onClick={(e) => e.stopPropagation()}>
+            <button
+              className={styles.previewClose}
+              onClick={() => setPreview(null)}
+              aria-label="Fechar carta ampliada"
+            >
+              ✕
+            </button>
+            <div className={styles.previewCardWrap}>
+              <Card card={preview} variant="plain" inDeck={previewInDeck > 0} />
+            </div>
+            <div className={styles.previewInfo}>
+              <h3 className={styles.previewName}>{preview.name}</h3>
+              <p className={styles.previewMeta}>
+                {FAMILY_LABELS[preview.family]} · {RARITY_LABELS[preview.rarity]} ·{" "}
+                {SLOT_LABELS[preview.slot]}
+                {preview.twoHanded ? " · duas mãos" : ""}
+                {preview.reactive ? " · reação" : ""}
+              </p>
+              <p className={styles.previewMeta}>
+                {preview.family === "corrupted"
+                  ? `Custa ${preview.hpCostPercent}% do HP do parceiro`
+                  : `Custa ${preview.manaCost} de mana`}{" "}
+                · dura {preview.durationTurns} rounds
+              </p>
+              <p className={styles.previewDesc}>{preview.description}</p>
+              <p className={styles.previewCopies}>
+                No deck: {previewInDeck} de {previewOwned} cópia(s) que você tem
+              </p>
+              <div className={styles.previewActions}>
+                <button
+                  className={styles.removeBtn}
+                  onClick={() => removeOne(preview)}
+                  disabled={previewInDeck === 0}
+                >
+                  − Tirar do deck
+                </button>
+                <button
+                  className={styles.addBtn}
+                  onClick={() => addOne(preview)}
+                  disabled={
+                    previewInDeck >= previewOwned || deck.length >= MAX_DECK_CARDS
+                  }
+                >
+                  + Pôr no deck
+                </button>
+              </div>
+              {notice && (
+                <p className={styles.deckNotice} role="alert">{notice}</p>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

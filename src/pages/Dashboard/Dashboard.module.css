@@ -381,3 +381,11 @@
 
 /* Monochrome gold glyphs (2026-12-22 photo feedback) */
 .navIcon, .actionIcon { color: #c8a95c; display: inline-grid; place-items: center; }
+
+/* Honest home (23/12): real progress list + training link */
+.trainingLink{text-decoration:none;min-height:64px}
+.progressList{margin:0;display:flex;flex-direction:column;gap:.55rem}
+.progressRow{display:flex;justify-content:space-between;gap:1rem;font-size:.82rem}
+.progressRow dt{color:rgba(220,200,160,.55)}
+.progressRow dd{margin:0;color:#e8c878;font-weight:700;text-align:right}
+@media (min-width:1025px){.layout{grid-template-columns:225px 1fr 275px}}
