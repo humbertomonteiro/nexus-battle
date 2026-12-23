@@ -23,6 +23,10 @@
   --wood: linear-gradient(180deg, rgba(16, 13, 15, 0.97), rgba(7, 6, 8, 0.98));
   --stone: linear-gradient(180deg, rgba(18, 16, 19, 0.96), rgba(8, 7, 9, 0.97));
   --arena-bg: url("/assets/arena-castle-dark.jpg");
+  /* Scene backgrounds (23/12): layered over --arena-bg in CSS, so a
+     missing binary patch degrades gracefully to the castle arena. */
+  --nexian-scene-bg: url("/assets/nexian-scene-dark.webp");
+  --menu-bg: url("/assets/menu-hall-dark.webp");
   --touch: 44px;
   --radial-bg-gradient: radial-gradient(
       circle at 50% 0%, rgba(163, 22, 33, 0.14) 0%, transparent 55%

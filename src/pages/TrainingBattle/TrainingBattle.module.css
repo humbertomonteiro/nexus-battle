@@ -663,3 +663,38 @@
   .header{margin-bottom:8px}
   .title{font-size:1.25rem}
 }
+
+/* ── Scene menus + imposing start button (Humberto, 23/12) ──
+   Opponent selection over the castle arena, panels veiled;
+   INICIAR TREINO is the protagonist, same plaque family as the
+   dashboard TREINO entry. */
+.playerCard,.opponentCard{
+  background:
+    linear-gradient(180deg, rgba(6,4,6,.78), rgba(6,4,6,.9)),
+    var(--menu-bg) center / cover no-repeat,
+    var(--arena-bg) center / cover no-repeat,
+    rgba(8,7,9,.9);
+  border-color:rgba(217,185,104,.3);
+}
+.battleButton{
+  min-height:78px;
+  min-width:min(360px,86vw);
+  padding:1.05rem 2.6rem;
+  font-size:1.12rem;
+  letter-spacing:4px;
+  background:
+    radial-gradient(ellipse 90% 140% at 50% 0%, rgba(215,38,61,.55), transparent 62%),
+    linear-gradient(180deg,#57101a 0%,#3d0a10 48%,#1c0407 100%);
+  border:none;
+  clip-path:polygon(18px 0,calc(100% - 18px) 0,100% 50%,calc(100% - 18px) 100%,18px 100%,0 50%);
+  filter:drop-shadow(0 14px 28px rgba(0,0,0,.75)) drop-shadow(0 0 16px rgba(163,22,33,.4));
+  transition:filter .25s, transform .25s;
+}
+.battleButton:hover:not(:disabled){
+  transform:translateY(-1px);
+  filter:drop-shadow(0 16px 32px rgba(0,0,0,.8)) drop-shadow(0 0 26px rgba(215,38,61,.6));
+}
+.battleButton:disabled{opacity:.75;cursor:wait}
+@media (max-width:900px){
+  .battleButton{min-height:72px;font-size:1rem;letter-spacing:3px}
+}

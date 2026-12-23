@@ -389,3 +389,86 @@
 .progressRow dt{color:rgba(220,200,160,.55)}
 .progressRow dd{margin:0;color:#e8c878;font-weight:700;text-align:right}
 @media (min-width:1025px){.layout{grid-template-columns:225px 1fr 275px}}
+
+/* ── Scene menus + imposing training button (Humberto, 23/12) ──
+   Menus sit over the gothic hall, heavily veiled so text wins;
+   the training entry reads like the start-combat button. The
+   hall WebP layers over the arena JPG: without the binary patch
+   the castle still shows. */
+.container{
+  background:
+    linear-gradient(180deg, rgba(0,0,0,.66), rgba(0,0,0,.84) 55%, rgba(10,2,4,.93)),
+    var(--menu-bg) center 32% / cover no-repeat fixed,
+    var(--arena-bg) center 30% / cover no-repeat fixed,
+    #050505;
+}
+.leftPanel,.rightPanel{
+  background:
+    linear-gradient(180deg, rgba(6,4,6,.86), rgba(6,4,6,.93)),
+    var(--menu-bg) center / cover no-repeat,
+    var(--arena-bg) center / cover no-repeat,
+    rgba(8,7,9,.92);
+  border-color:rgba(217,185,104,.28);
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.65), 0 14px 34px rgba(0,0,0,.55);
+}
+.centerPanel{
+  background:
+    linear-gradient(180deg, rgba(5,3,5,.72), rgba(5,3,5,.88)),
+    var(--menu-bg) center / cover no-repeat,
+    var(--arena-bg) center / cover no-repeat,
+    rgba(3,1,7,.9);
+  border-color:rgba(217,185,104,.28);
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.65), 0 14px 34px rgba(0,0,0,.55);
+}
+.navButton{background:rgba(8,5,7,.72)}
+.missionStatus{background:rgba(8,5,7,.78)}
+
+/* Cards/deck: right menu gone, grid owns the width. */
+@media (min-width:901px){
+  .layoutCards{grid-template-columns:225px minmax(0,1fr)}
+}
+@media (min-width:1025px){
+  .layoutCards{grid-template-columns:225px minmax(0,1fr)}
+}
+
+/* Training = start-combat protagonist: pointed crimson plaque,
+   aged-gold rim, sword medallion, slow ember glow. */
+.trainingLink{
+  min-height:96px;
+  padding:1rem 1.35rem 1rem 1.1rem;
+  gap:.95rem;
+  align-items:center;
+  color:#ffe9a3;
+  background:
+    radial-gradient(ellipse 90% 130% at 18% 0%, rgba(215,38,61,.5), transparent 60%),
+    linear-gradient(180deg,#57101a 0%,#3d0a10 48%,#1c0407 100%);
+  border:none;
+  clip-path:polygon(16px 0,calc(100% - 16px) 0,100% 50%,calc(100% - 16px) 100%,16px 100%,0 50%);
+  filter:drop-shadow(0 12px 24px rgba(0,0,0,.72)) drop-shadow(0 0 14px rgba(163,22,33,.35));
+  transition:filter .25s, transform .25s;
+}
+.trainingLink:hover{
+  color:#fff3cf;
+  transform:translateY(-1px);
+  filter:drop-shadow(0 14px 28px rgba(0,0,0,.78)) drop-shadow(0 0 22px rgba(215,38,61,.55));
+}
+.trainingLink .actionIcon{
+  width:54px;height:54px;flex-shrink:0;
+  display:grid;place-items:center;
+  color:#ffe9a3;
+  background:radial-gradient(circle at 50% 36%,#6d1420,#22050a 78%);
+  border:1px solid rgba(217,185,104,.75);
+  clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);
+}
+.trainingLink .actionTitle{
+  font-family:'Cinzel Decorative',serif;
+  font-size:1.32rem;font-weight:800;letter-spacing:4px;
+  color:#ffe9a3;text-shadow:0 2px 10px rgba(0,0,0,.85),0 0 18px rgba(215,38,61,.45);
+}
+.trainingLink .actionDescription{
+  font-size:.86rem;color:rgba(255,233,163,.82);
+}
+@media (max-width:900px){
+  .trainingLink{min-height:88px}
+  .trainingLink .actionTitle{font-size:1.15rem;letter-spacing:3px}
+}

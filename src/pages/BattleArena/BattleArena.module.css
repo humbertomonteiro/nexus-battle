@@ -4071,3 +4071,10 @@
 @media (max-width:760px) and (orientation:portrait){
   .handStrip .handScroll{margin-top:0;padding-top:0}
 }
+
+/* Hand selection fix (Humberto, 23/12): drag-pan must track the
+   pointer 1:1 — smooth scrolling made scrollLeft assignments lag
+   and fight the drag; arrows still animate via scrollBy. Cards
+   never start a native drag/selection that could eat the click. */
+.handStrip .handScroll{scroll-behavior:auto;user-select:none;-webkit-user-select:none}
+.handStrip .cardAction{-webkit-user-drag:none;touch-action:pan-x}

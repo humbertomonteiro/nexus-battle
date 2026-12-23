@@ -56,7 +56,9 @@ export default function Dashboard() {
         </div>
       </motion.header>
 
-      <div className={styles.layout}>
+      {/* Cards/deck takes the whole width: the right menu steps
+          aside so the grid shows more cards (Humberto, 23/12). */}
+      <div className={`${styles.layout} ${activePanel === "cards" ? styles.layoutCards : ""}`}>
         {/* Coluna Esquerda */}
         <motion.div
           className={styles.leftPanel}
@@ -112,7 +114,8 @@ export default function Dashboard() {
           </AnimatePresence>
         </motion.div>
 
-        {/* Coluna Direita: só o que existe */}
+        {/* Coluna Direita: só o que existe — some em Cartas e Deck */}
+        {activePanel !== "cards" && (
         <motion.div
           className={styles.rightPanel}
           initial={{ opacity: 0 }}
@@ -123,11 +126,11 @@ export default function Dashboard() {
             <h3 className={styles.actionsTitle}>BATALHA</h3>
 
             <Link to="/training-battle" className={`${styles.actionButton} ${styles.trainingLink}`}>
-              <span className={styles.actionIcon}><SwordsIcon size={22} /></span>
+              <span className={styles.actionIcon}><SwordsIcon size={30} /></span>
               <span className={styles.actionContent}>
                 <span className={styles.actionTitle}>TREINO</span>
                 <span className={styles.actionDescription}>
-                  Escolha um oponente e lute com {partner.name}
+                  Iniciar combate de treino com {partner.name}
                 </span>
               </span>
             </Link>
@@ -159,6 +162,7 @@ export default function Dashboard() {
             </dl>
           </div>
         </motion.div>
+        )}
       </div>
     </div>
   );

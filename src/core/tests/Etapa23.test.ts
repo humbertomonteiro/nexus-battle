@@ -13,6 +13,16 @@ import { cardByName } from "../../data/NexianCards";
 // nexian cai (correção do playtest: sem alvo comum pós-vitória)
 // (design v3, seções 2, 3 e 7).
 
+// Deterministic rolls for the whole file: no dodge, no critical,
+// no illusion — exact HP/turn assertions were flaky (~50%) because
+// passives raise critical/agility above the zeroed base stats.
+beforeEach(() => {
+  jest.spyOn(Math, "random").mockReturnValue(0.99);
+});
+afterEach(() => {
+  jest.restoreAllMocks();
+});
+
 const baseStats: Stats = {
   hp: 150,
   hpMax: 150,

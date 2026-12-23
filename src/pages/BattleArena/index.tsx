@@ -199,9 +199,23 @@ function BattleArenaInner({
    *  and drag never reached it. Wheel turns horizontal, mouse drag
    *  pans, touch keeps native pan-x, arrows show when more cards
    *  hide on a side. A real drag suppresses the click so panning
-   *  never plays a card. */
+   *  never plays a card. Pointer capture is taken ONLY after the
+   *  drag threshold: capturing on pointerdown retargeted pointerup
+   *  and click to the scroller, so card buttons never received the
+   *  click (Humberto, 23/12: "Não tá dando para selecionar os
+   *  cards em batalha"). A plain click/tap never captures. */
   const handScrollRef = useRef<HTMLDivElement>(null);
-  const handDragRef = useRef<{ startX: number; startScroll: number; dragged: boolean } | null>(null);
+  const handDragRef = useRef<{
+    pointerId: number;
+    startX: number;
+    startScroll: number;
+    dragged: boolean;
+  } | null>(null);
+  /** Timestamp until which the click after a real drag is swallowed. */
+  const handSuppressClickUntilRef = useRef(0);
+  /** After playing, cards slide under the still cursor and would
+      instantly reopen the hover preview over the hand. */
+  const hoverSuppressUntilRef = useRef(0);
   const [handScrollEdges, setHandScrollEdges] = useState({ left: false, right: false });
   const syncHandScrollEdges = useCallback(() => {
     const el = handScrollRef.current;
@@ -2192,33 +2206,59 @@ function BattleArenaInner({
           ref={setHandScrollRef}
           onScroll={syncHandScrollEdges}
           onPointerDown={(e) => {
-            if (e.pointerType !== "mouse") return;
+            // Mouse drag-to-pan only; touch keeps native pan-x and
+            // its tap. No pointer capture here — see note above.
+            if (e.pointerType !== "mouse" || e.button !== 0) return;
             const el = handScrollRef.current;
             if (!el) return;
-            handDragRef.current = { startX: e.clientX, startScroll: el.scrollLeft, dragged: false };
-            el.setPointerCapture(e.pointerId);
+            handDragRef.current = {
+              pointerId: e.pointerId,
+              startX: e.clientX,
+              startScroll: el.scrollLeft,
+              dragged: false,
+            };
           }}
           onPointerMove={(e) => {
             const drag = handDragRef.current;
             const el = handScrollRef.current;
-            if (!drag || !el || e.pointerType !== "mouse") return;
+            if (!drag || !el || e.pointerId !== drag.pointerId) return;
+            if (e.buttons === 0) {
+              handDragRef.current = null;
+              return;
+            }
             const dx = e.clientX - drag.startX;
-            if (Math.abs(dx) > 6) {
+            if (!drag.dragged && Math.abs(dx) > 6) {
               drag.dragged = true;
               setHoverCard(null);
+              // Capture only now, so the pan keeps tracking outside
+              // the strip without stealing plain clicks.
+              try {
+                el.setPointerCapture(e.pointerId);
+              } catch {
+                /* capture is an enhancement; pan still works inside */
+              }
             }
             if (drag.dragged) el.scrollLeft = drag.startScroll - dx;
           }}
-          onPointerUp={() => {
-            // Keep the flag until the click that follows pointerup.
-            setTimeout(() => { handDragRef.current = null; }, 0);
+          onPointerUp={(e) => {
+            const drag = handDragRef.current;
+            if (drag && e.pointerId === drag.pointerId && drag.dragged) {
+              // Swallow only the click this drag is about to produce.
+              handSuppressClickUntilRef.current = Date.now() + 400;
+            }
+            handDragRef.current = null;
           }}
-          onPointerLeave={() => { handDragRef.current = null; }}
-          onClickCapture={(e) => {
+          onPointerCancel={() => {
             if (handDragRef.current?.dragged) {
+              handSuppressClickUntilRef.current = Date.now() + 400;
+            }
+            handDragRef.current = null;
+          }}
+          onClickCapture={(e) => {
+            if (Date.now() < handSuppressClickUntilRef.current) {
               e.preventDefault();
               e.stopPropagation();
-              handDragRef.current = null;
+              handSuppressClickUntilRef.current = 0;
             }
           }}
         >
@@ -2243,6 +2283,7 @@ function BattleArenaInner({
                   <button
                     data-card-name={card.name}
                     onMouseEnter={(e) => {
+                      if (Date.now() < hoverSuppressUntilRef.current) return;
                       if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
                       const rect = e.currentTarget.getBoundingClientRect();
                       const width = Math.min(
@@ -2259,6 +2300,7 @@ function BattleArenaInner({
                     onMouseLeave={() => setHoverCard(null)}
                     onClick={() => {
                       setHoverCard(null);
+                      hoverSuppressUntilRef.current = Date.now() + 900;
                       // Touch: first tap enlarges to read, Jogar
                       // confirms. Mouse hover already previews, so
                       // click plays directly.

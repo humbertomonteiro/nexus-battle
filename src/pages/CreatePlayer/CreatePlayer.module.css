@@ -698,3 +698,13 @@
 .previewFigure{width:64px;height:76px;flex-shrink:0}
 .tag{background:rgba(12,7,9,.82)!important;border:1px solid rgba(176,141,62,.42)!important;color:#e8d5a8!important}
 @media (max-width:900px){.figure{width:min(300px,82vw);height:min(380px,46dvh)}}
+
+/* Scene menu (Humberto, 23/12): gothic hall behind a dark veil,
+   layered over the arena JPG so it degrades without the patch. */
+.container{
+  background:
+    linear-gradient(180deg, rgba(0,0,0,.68), rgba(0,0,0,.85) 55%, rgba(10,2,4,.93)),
+    var(--menu-bg) center 32% / cover no-repeat fixed,
+    var(--arena-bg) center 30% / cover no-repeat fixed,
+    #050505;
+}

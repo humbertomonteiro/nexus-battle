@@ -116,6 +116,14 @@ describe("fim do tipo proteção: 6 famílias, 6 slots, 3 cartas transformadas",
 });
 
 describe("sinergia: brilho por patamar e evolução automática", () => {
+  // Deterministic rolls: no dodge/critical — synergy gains from
+  // landed hits were flaky when the strike missed.
+  beforeEach(() => {
+    jest.spyOn(Math, "random").mockReturnValue(0.99);
+  });
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
   test("patamares: até 30 nada, >30 leve, >60 forte", () => {
     expect(synergyGlowTier(0)).toBe(0);
     expect(synergyGlowTier(30)).toBe(0);
@@ -263,6 +271,14 @@ describe("deck inicial de 10 para cada um", () => {
 });
 
 describe("reação com tempo (~5s)", () => {
+  // Deterministic rolls: no dodge/critical — synergy gains from
+  // landed hits were flaky when the strike missed.
+  beforeEach(() => {
+    jest.spyOn(Math, "random").mockReturnValue(0.99);
+  });
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
   test("janela anuncia 5s; expirar (pass) resolve o golpe; usar fecha na hora", () => {
     const shield = cardByName("Escudo de Ferro")!;
     const battle = new Battle(

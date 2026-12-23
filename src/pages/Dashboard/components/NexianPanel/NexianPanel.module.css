@@ -195,3 +195,36 @@
   .figure{height:52dvh}
   .wrapper{gap:8px}
 }
+
+/* ── Nexian scene (Humberto, 23/12): "uma imagem bem legal atrás
+   do personagem" — the cutout stands on the castle terrace under
+   the blood moon. Scene WebP layers over the arena JPG, so the
+   panel still has a castle without the binary patch. ── */
+.wrapper{max-width:min(720px,100%)}
+.slider{gap:8px}
+.scene{
+  position:relative;
+  height:clamp(300px,46dvh,440px);
+  align-items:flex-end;
+  overflow:hidden;
+  border:1px solid rgba(217,185,104,.45);
+  border-radius:6px;
+  background:
+    linear-gradient(180deg, rgba(0,0,0,.08) 55%, rgba(0,0,0,.55) 100%),
+    var(--nexian-scene-bg) center 58% / cover no-repeat,
+    var(--arena-bg) center 58% / cover no-repeat,
+    #0a0508;
+  box-shadow:inset 0 0 60px rgba(0,0,0,.55), 0 16px 36px rgba(0,0,0,.6);
+}
+.scene .figure{
+  width:min(360px,72vw);
+  height:94%;
+  align-self:flex-end;
+}
+@media (max-width:900px){
+  .scene{height:clamp(280px,44dvh,400px)}
+  .scene .figure{width:min(320px,76vw);height:94%}
+}
+@media (max-height:500px) and (orientation:landscape){
+  .scene{height:58dvh}
+}
