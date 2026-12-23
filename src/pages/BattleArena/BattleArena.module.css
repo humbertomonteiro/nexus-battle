@@ -3995,3 +3995,30 @@
   56% { opacity: .38; scale: 1; }
   76%, 100% { opacity: 0; scale: 1.4; }
 }
+
+/* Transparent cutout art (Ignis style test, Humberto 23/12): the whole
+   character stands in the field — contain, no radial mask eating the
+   silhouette, feet on the ground line. */
+.cutoutArt {
+  object-fit: contain !important;
+  object-position: center bottom !important;
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+}
+.cutoutPortrait {
+  object-fit: contain !important;
+  object-position: center bottom !important;
+  background: radial-gradient(ellipse at 50% 88%, rgba(255,140,40,.28), rgba(10,4,8,.9) 72%);
+}
+/* Post-evolution showcase: new form stays enlarged a beat longer. */
+.nexianFigure { transition: scale .55s ease; }
+.evoShowcase {
+  scale: 1.17;
+  z-index: 6;
+}
+.evoShowcase .nexianImg {
+  filter: drop-shadow(0 22px 26px rgba(0,0,0,.85)) drop-shadow(0 0 44px rgba(255,205,120,.75)) saturate(1.15);
+}
+@media (prefers-reduced-motion: reduce) {
+  .nexianFigure { transition: none; }
+}

@@ -1,5 +1,5 @@
 import styles from "./card.module.css";
-import { FamilyIcon, HourglassIcon } from "../../ui/icons";
+import { FamilyIcon, HourglassIcon, ReactionIcon } from "../../ui/icons";
 import type { NexianCard } from "../../core/types/CardsTypes";
 import { FAMILY_LABELS, RARITY_LABELS, SLOT_LABELS } from "../../ui/labels";
 
@@ -43,7 +43,7 @@ export default function Card({ card, disabled, variant, inDeck, onClick }: CardP
       ].join(" ")}
       onClick={onClick}
       role={onClick ? "button" : undefined}
-      aria-label={`${card.name} — ${FAMILY_LABELS[card.family]}, ${RARITY_LABELS[card.rarity]}, ${SLOT_LABELS[card.slot]}`}
+      aria-label={`${card.name} — ${FAMILY_LABELS[card.family]}, ${RARITY_LABELS[card.rarity]}, ${SLOT_LABELS[card.slot]}${card.reactive ? ", carta de reação" : ""}`}
     >
       {/* muted family tint inside the card, behind the frame texture */}
       <div className={`${styles.innerTint} ${styles[`family_${card.family}`]}`} />
@@ -93,7 +93,16 @@ export default function Card({ card, disabled, variant, inDeck, onClick }: CardP
         {card.durationTurns}
       </div>
 
-      {card.reactive && <div className={styles.reactiveBadge}>REAÇÃO</div>}
+      {card.reactive && (
+        <div
+          className={styles.reactiveBadge}
+          title="Carta de reação — pode ser usada no turno do oponente"
+          aria-label="Carta de reação"
+          role="img"
+        >
+          <ReactionIcon size={20} />
+        </div>
+      )}
       {inDeck && (
         <div className={styles.inDeckOverlay}>
           <span className={styles.inDeckBadge}>✓ DECK</span>

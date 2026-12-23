@@ -8,7 +8,7 @@ import type {
   EquipmentSlot,
 } from "../../core/types/CardsTypes";
 import { SLOT_LABELS, PEOPLE_LABELS, PASSIVE_LABELS } from "../../ui/labels";
-import { nexianArt, handleNexianArtError, shouldFlipArt } from "../../ui/nexianArt";
+import { nexianArt, handleNexianArtError, shouldFlipArt, hasCutoutArt } from "../../ui/nexianArt";
 import {
   SlotIcon,
   ElementIcon,
@@ -169,6 +169,11 @@ function BattleArenaInner({
     newSkillName: string;
   } | null>(null);
   const [targetHuman, setTargetHuman] = useState(false);
+  /** After the epic evolution, the nexian stays enlarged a beat longer
+      so he can actually see the new form (Humberto, 23/12). */
+  const [evoShowcaseSide, setEvoShowcaseSide] = useState<
+    "player1" | "player2" | null
+  >(null);
   /** Sound mute, remembered across battles (23/12). */
   const [soundMuted, setSoundMutedState] = useState(() => isSoundMuted());
   /** Opponent skills stay hidden until he taps to peek (23/12). */
@@ -581,9 +586,19 @@ function BattleArenaInner({
 
   useEffect(() => {
     if (!nexEvoDisplay) return;
-    const t = setTimeout(() => setNexEvoDisplay(null), 2450);
+    const side = nexEvoDisplay.side;
+    const t = setTimeout(() => {
+      setNexEvoDisplay(null);
+      setEvoShowcaseSide(side);
+    }, 2450);
     return () => clearTimeout(t);
   }, [nexEvoDisplay]);
+
+  useEffect(() => {
+    if (!evoShowcaseSide) return;
+    const t = setTimeout(() => setEvoShowcaseSide(null), 1800);
+    return () => clearTimeout(t);
+  }, [evoShowcaseSide]);
 
   useEffect(() => {
     if (historyOpen)
@@ -803,7 +818,9 @@ function BattleArenaInner({
             src={nexianArt(nexian.name, nexian.stage)}
             onError={(e) => handleNexianArtError(e, nexian.name)}
             alt={nexian.name}
-            className={styles.portraitImg}
+            className={`${styles.portraitImg} ${
+              hasCutoutArt(nexian.name) ? styles.cutoutPortrait : ""
+            }`}
           />
           <span
             className={styles.portraitElement}
@@ -1577,6 +1594,8 @@ function BattleArenaInner({
                   onError={(e) => handleNexianArtError(e, nexEvoDisplay.nexianName)}
                   alt=""
                   className={`${styles.evoEpicArt} ${styles.evoEpicArtOld} ${
+                    hasCutoutArt(nexEvoDisplay.nexianName) ? styles.cutoutArt : ""
+                  } ${
                     shouldFlipArt(nexEvoDisplay.nexianName, nexEvoDisplay.side)
                       ? styles.nexianImgFlipped
                       : ""
@@ -1588,6 +1607,8 @@ function BattleArenaInner({
                   onError={(e) => handleNexianArtError(e, nexEvoDisplay.nexianName)}
                   alt=""
                   className={`${styles.evoEpicArt} ${styles.evoEpicArtNew} ${
+                    hasCutoutArt(nexEvoDisplay.nexianName) ? styles.cutoutArt : ""
+                  } ${
                     shouldFlipArt(nexEvoDisplay.nexianName, nexEvoDisplay.side)
                       ? styles.nexianImgFlipped
                       : ""
@@ -1787,7 +1808,9 @@ function BattleArenaInner({
                 anim?.evolvedSide === side
                   ? styles.evoGlow
                   : ""
-              } ${nexian.stats.hp <= 0 ? styles.figureFallen : ""} ${
+              } ${evoShowcaseSide === side ? styles.evoShowcase : ""} ${
+                nexian.stats.hp <= 0 ? styles.figureFallen : ""
+              } ${
                 battleState.currentTurn === side && !battleOver
                   ? styles.figureActive
                   : ""
@@ -1798,6 +1821,8 @@ function BattleArenaInner({
                 onError={(e) => handleNexianArtError(e, nexian.name)}
                 alt={nexian.name}
                 className={`${styles.nexianImg} ${
+                  hasCutoutArt(nexian.name) ? styles.cutoutArt : ""
+                } ${
                   shouldFlipArt(nexian.name, side)
                     ? styles.nexianImgFlipped
                     : ""

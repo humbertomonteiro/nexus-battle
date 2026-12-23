@@ -107,3 +107,16 @@
 .filterPopupActions{display:flex;gap:.6rem;margin-top:1rem}
 .filterClear,.filterApply{flex:1;min-height:48px;border:1px solid rgba(217,185,104,.55);background:rgba(0,0,0,.55);color:#f0e6d6;font-family:'Cinzel',serif;font-weight:900;letter-spacing:1.4px;cursor:pointer}
 .filterApply{background:linear-gradient(180deg,rgba(70,50,18,.95),rgba(26,17,7,.98));color:#ffe9a3}
+
+/* Reaction seal inline in the preview meta (SVG, no written text) */
+.previewReaction {
+  display: inline-grid;
+  place-items: center;
+  vertical-align: -4px;
+  margin-left: .35rem;
+  width: 26px; height: 26px;
+  color: #f2c14e;
+  background: radial-gradient(circle at 38% 30%, rgba(96,20,24,.95), rgba(28,4,8,.95) 72%);
+  border: 1px solid rgba(217,185,104,.85);
+  border-radius: 50%;
+}

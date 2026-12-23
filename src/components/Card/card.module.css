@@ -220,20 +220,26 @@
   height: 5.4cqw;
 }
 
+/* Reaction seal: worked SVG shield, no written text (Humberto, 23/12) */
 .reactiveBadge {
   position: absolute;
-  top: 9.6%;
-  right: 12%;
+  top: 8.6%;
+  right: 9.5%;
   z-index: 5;
-  font-size: 4.2cqw;
-  font-weight: 900;
-  letter-spacing: 0.14em;
-  color: #ffe9b0;
-  background: rgba(60, 8, 12, 0.88);
-  border: 1px solid rgba(217, 185, 104, 0.75);
-  padding: 0.6cqw 1.6cqw;
-  border-radius: 3px;
-  text-shadow: 0 1px 2px #000;
+  width: 17.5cqw;
+  height: 17.5cqw;
+  display: grid;
+  place-items: center;
+  color: #f2c14e;
+  background: radial-gradient(circle at 38% 30%, rgba(96, 20, 24, 0.95), rgba(28, 4, 8, 0.95) 72%);
+  border: 1px solid rgba(217, 185, 104, 0.85);
+  border-radius: 50%;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.85), inset 0 0 0 2px rgba(0, 0, 0, 0.55);
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.9));
+}
+.reactiveBadge svg {
+  width: 12.5cqw;
+  height: 12.5cqw;
 }
 .inDeck {
   box-shadow:

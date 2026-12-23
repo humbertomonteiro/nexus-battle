@@ -144,6 +144,26 @@ export function FamilyIcon({
   }
 }
 
+/**
+ * Reaction seal (Humberto, 23/12): a worked shield with a lightning
+ * bolt at its heart and a counter-arrow sweeping around it — reaction
+ * is a symbol on the card, never written text. Shield is the only
+ * reactive type for now.
+ */
+export function ReactionIcon({ size, className }: IconProps) {
+  return (
+    <Base size={size} className={className}>
+      <path d="M12 2.8 5.2 5.2v5.9c0 4.3 2.9 7.3 6.8 9.4 3.9-2.1 6.8-5.1 6.8-9.4V5.2L12 2.8Z" />
+      <path d="M12 5.4 7.6 7v4.1c0 3.2 2 5.5 4.4 7 2.4-1.5 4.4-3.8 4.4-7V7L12 5.4Z" opacity=".55" />
+      <path
+        d="M13.1 6.2 9.7 12h2.2l-1 4.6 3.6-6h-2.3l.9-4.4Z"
+        fill="currentColor"
+        stroke="none"
+      />
+    </Base>
+  );
+}
+
 /** Element glyphs — stroke only, tinted by the orb's contained glow. */
 export function ElementIcon({
   element,

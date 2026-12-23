@@ -8,7 +8,7 @@ import Card from "../../../../components/Card";
 import CardCollection from "./CardCollection";
 import DeckBuilder from "./DeckBuilder";
 import styles from "./CardsPanel.module.css";
-import { MinusIcon, PlusIcon } from "../../../../ui/icons";
+import { MinusIcon, PlusIcon, ReactionIcon } from "../../../../ui/icons";
 
 interface Props {
   player: Player;
@@ -136,7 +136,18 @@ export default function CardsPanel({ player, createPlayer }: Props) {
                 {FAMILY_LABELS[preview.family]} · {RARITY_LABELS[preview.rarity]} ·{" "}
                 {SLOT_LABELS[preview.slot]}
                 {preview.twoHanded ? " · duas mãos" : ""}
-                {preview.reactive ? " · reação" : ""}
+                {preview.reactive ? (
+                  <span
+                    className={styles.previewReaction}
+                    title="Carta de reação — pode ser usada no turno do oponente"
+                    aria-label="Carta de reação"
+                    role="img"
+                  >
+                    <ReactionIcon size={18} />
+                  </span>
+                ) : (
+                  ""
+                )}
               </p>
               <p className={styles.previewMeta}>
                 {preview.family === "corrupted"
