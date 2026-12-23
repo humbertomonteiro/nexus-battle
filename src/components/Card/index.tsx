@@ -14,14 +14,15 @@ interface CardProps {
 }
 
 /**
- * Card composed from real assets (Humberto, 23/12 — CSS alone did not
- * reach his reference): family texture PNG as the body, equipment
- * illustration on top, gothic frame PNG with real alpha over the edges,
- * rarity medallion (SVG) with the family symbol (SVG) in the center,
- * nameplate SVG behind the name, effects, cost bottom-left (mana, or
- * HP% for corrupted) and rounds bottom-right. Every asset degrades
- * gracefully: texture/frame/art hide on error and the family symbol
- * shows through.
+ * One blank frame asset, filled by code (Humberto, 23/12): the gothic
+ * frame (card-frame.webp) already carries the illustration window
+ * (≥50% of the card), the type orb integrated into the nameplate, the
+ * nameplate, the effects panel and the two corner orbs (cost left,
+ * rounds right) drawn at minimum size. Real transparency in the art
+ * window, the orb center and the corner orbs lets code fill behind the
+ * frame: equipment illustration, rarity-colored background behind the
+ * type symbol, mana/HP and rounds discs. Name and effects are text
+ * over the asset. Every layer degrades gracefully without the asset.
  */
 export default function Card({ card, disabled, variant, inDeck, onClick }: CardProps) {
   const corrupted = card.family === "corrupted";
@@ -45,18 +46,10 @@ export default function Card({ card, disabled, variant, inDeck, onClick }: CardP
       aria-label={`${card.name} — ${FAMILY_LABELS[card.family]}, ${RARITY_LABELS[card.rarity]}, ${SLOT_LABELS[card.slot]}`}
       title={`${FAMILY_LABELS[card.family]} · ${RARITY_LABELS[card.rarity]} · ${SLOT_LABELS[card.slot]}${card.twoHanded ? " · duas mãos" : ""}${card.reactive ? " · reação" : ""}`}
     >
-      <img
-        className={styles.texture}
-        src={`/assets/cards/textures/${card.family}.png`}
-        alt=""
-        loading="lazy"
-        draggable={false}
-        onError={hideOnError}
-      />
-
+      {/* illustration behind the frame window (≥50% of the card) */}
       <div className={styles.art}>
         <span className={styles.artFallback}>
-          <FamilyIcon family={card.family} size={52} />
+          <FamilyIcon family={card.family} size={54} />
         </span>
         <img
           src={artSrc}
@@ -67,45 +60,48 @@ export default function Card({ card, disabled, variant, inDeck, onClick }: CardP
         />
       </div>
 
-      <div className={`${styles.medallion} ${styles[`rarity_${card.rarity}`]}`}>
-        <FamilyIcon family={card.family} size={19} />
-      </div>
+      {/* rarity background showing through the transparent orb center */}
+      <div className={`${styles.orbDisc} ${styles[`rarity_${card.rarity}`]}`} />
+      {/* cost / rounds discs showing through the corner orbs */}
+      <div className={`${styles.costDisc} ${corrupted ? styles.hpDisc : styles.manaDisc}`} />
+      <div className={styles.roundsDisc} />
 
-      <div className={styles.nameplate}>
-        <img
-          src="/assets/cards/symbols/nameplate.svg"
-          alt=""
-          draggable={false}
-          onError={hideOnError}
-        />
-        <span className={styles.name}>{card.name}</span>
-      </div>
-      <div className={styles.familyLine}>
-        {FAMILY_LABELS[card.family]}
-        {card.reactive ? " · reação" : ""}
-      </div>
-      <div className={styles.description}>{card.description}</div>
-
-      <div className={styles.corners}>
-        <span
-          className={`${styles.cost} ${corrupted ? styles.hpCost : styles.manaCost}`}
-          title={corrupted ? "Custo em HP do parceiro" : "Custo de mana"}
-        >
-          {corrupted ? `${card.hpCostPercent}%` : card.manaCost}
-        </span>
-        <span className={styles.rounds} title="Quantidade de rounds">
-          <HourglassIcon size={12} /> {card.durationTurns}
-        </span>
-      </div>
-
+      {/* the single blank frame asset over everything */}
       <img
         className={styles.frame}
-        src="/assets/cards/frame/gothic-frame.png"
+        src="/assets/cards/frame/card-frame.webp"
         alt=""
         draggable={false}
         onError={hideOnError}
       />
 
+      {/* type symbol over the rarity orb */}
+      <div className={`${styles.orbSymbol} ${styles[`rarityText_${card.rarity}`]}`}>
+        <FamilyIcon family={card.family} size={20} />
+      </div>
+
+      <div className={styles.name}>{card.name}</div>
+      <div className={styles.familyLine}>
+        {FAMILY_LABELS[card.family]}
+        {card.reactive ? " · reação" : ""}
+      </div>
+      {/* duration already lives in the rounds orb — drop the suffix */}
+      <div className={styles.description}>
+        {card.description.replace(/,? por \d+ rounds\.?$/i, ".")}
+      </div>
+
+      <div
+        className={`${styles.cost} ${corrupted ? styles.hpCost : ""}`}
+        title={corrupted ? "Custo em HP do parceiro" : "Custo de mana"}
+      >
+        {corrupted ? `${card.hpCostPercent}%` : card.manaCost}
+      </div>
+      <div className={styles.rounds} title="Quantidade de rounds">
+        <HourglassIcon size={11} />
+        {card.durationTurns}
+      </div>
+
+      {card.reactive && <div className={styles.reactiveBadge}>REAÇÃO</div>}
       {inDeck && (
         <div className={styles.inDeckOverlay}>
           <span className={styles.inDeckBadge}>✓ DECK</span>

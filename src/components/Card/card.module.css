@@ -1,30 +1,29 @@
-/* Card composed from assets (Humberto, 23/12): family texture PNG body,
-   equipment illustration, gothic frame PNG (real alpha) over the edges,
-   rarity medallion + family symbol, nameplate SVG, effects, cost
-   bottom-left, rounds bottom-right — his Espada Sombria reference. */
+/* Card = one blank frame asset filled by code (Humberto, 23/12).
+   card-frame.webp (1011×1600) already carries the illustration window
+   (50.6% of the height), type orb integrated into the nameplate,
+   effects panel and the corner orbs at minimum size. Transparency in
+   the window/orb/corner orbs lets code fill behind the frame; name,
+   effects, symbol, cost and rounds are positioned by % over it.
+   Font sizes in cqw scale with the card width at any size. */
 .container {
-  width: 142px; height: 204px; border-radius: 12px; position: relative;
-  overflow: hidden; font-family: var(--font-title); color: #f0e6d6;
-  background: #12060a;
-  box-shadow: 0 10px 26px rgba(0,0,0,.88), inset 0 0 34px rgba(0,0,0,.75);
-  display: flex; flex-direction: column; cursor: pointer; user-select: none;
+  width: 148px; aspect-ratio: 1011 / 1600; position: relative;
+  container-type: inline-size;
+  font-family: var(--font-title); color: #f0e6d6;
+  background: #12060a; border-radius: 10px;
+  box-shadow: 0 10px 26px rgba(0,0,0,.88);
+  cursor: pointer; user-select: none; flex-shrink: 0;
   transition: transform .18s ease, box-shadow .18s ease;
   isolation: isolate;
 }
 @media (hover:hover) and (pointer:fine) {
-  .container:hover { transform: translateY(-46px) scale(1.34); box-shadow: 0 24px 56px rgba(0,0,0,.96); z-index: 1000; }
+  .container:hover { transform: translateY(-46px) scale(1.34); z-index: 1000;
+    box-shadow: 0 24px 56px rgba(0,0,0,.96); }
   .container:hover .name { white-space: normal; }
-  .container:hover .description { -webkit-line-clamp: unset; display: block; overflow: visible; }
+  .container:hover .description { -webkit-line-clamp: unset; }
   .collection.container:hover { transform: scale(1.52); transform-origin: center; }
 }
 
-/* Family texture PNG, tinted per family, under everything */
-.texture { position: absolute; inset: 0; width: 100%; height: 100%;
-  object-fit: cover; z-index: 0; pointer-events: none; }
-.container::after { content: ""; position: absolute; inset: 0; z-index: 1;
-  pointer-events: none;
-  background: radial-gradient(120% 90% at 50% 0%, transparent 40%, rgba(0,0,0,.55) 100%); }
-/* Family tint wash over the texture (keeps identity if texture fails) */
+/* Family tint behind the frame (identity + fallback without asset) */
 .family_oneHandWeapon { background: linear-gradient(170deg,#4a0f14,#16040a 72%); }
 .family_twoHandWeapon { background: linear-gradient(170deg,#5c0d10,#10030a 72%); }
 .family_shield { background: linear-gradient(170deg,#1d2c42,#05080f 72%); }
@@ -33,94 +32,82 @@
 .family_barrier { background: linear-gradient(170deg,#2e1a4d,#0a0418 72%); }
 .family_corrupted { background: linear-gradient(170deg,#38104d,#0d0218 72%); }
 
-/* Equipment illustration window, inset inside the frame */
-.art { height: 72px; position: relative; overflow: hidden; flex-shrink: 0;
-  margin: 9px 11px 0; border-radius: 4px; z-index: 2;
-  border: 1px solid rgba(217,185,104,.5);
-  box-shadow: inset 0 0 18px rgba(0,0,0,.8), 0 1px 0 rgba(255,230,170,.18);
-  background: #0c0a08; }
+/* Illustration window: 50.6% of the card height, behind the frame */
+.art { position: absolute; left: 10.9%; top: 8.7%; width: 78.3%; height: 50.1%;
+  overflow: hidden; z-index: 1; background: #0c0a08; }
 .art img { width: 100%; height: 100%; object-fit: cover; display: block;
   position: relative; z-index: 1; }
 .art::after { content: ""; position: absolute; inset: 0; z-index: 2;
-  background: linear-gradient(180deg, transparent 52%, rgba(0,0,0,.62)); }
+  background: linear-gradient(180deg, transparent 58%, rgba(0,0,0,.55)); }
 .artFallback { position: absolute; inset: 0; display: grid; place-items: center;
   color: #c8a95c; z-index: 0; }
 
-/* Rarity medallion: spiked ring + rarity-colored disc + family symbol */
-.medallion {
-  width: 38px; height: 38px; flex-shrink: 0; border-radius: 50%; margin: -19px auto 0;
-  position: relative; z-index: 6; display: grid; place-items: center;
-  border: 2px solid rgba(240,220,170,.9);
-  outline: 1px solid rgba(0,0,0,.85); outline-offset: 2px;
-  box-shadow: 0 4px 12px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.4),
-    inset 0 -6px 10px rgba(0,0,0,.45);
-}
-.rarity_common { background: radial-gradient(circle at 35% 28%, #a99a80, #574c3a 68%, #2c251b); color: #f3e9d2; }
-.rarity_rare { background: radial-gradient(circle at 35% 28%, #e0657e, #8e1830 62%, #42060f); color: #ffe9ec; }
-.rarity_legendary { background: radial-gradient(circle at 35% 28%, #fff3b8, #e0aa1e 58%, #7a5203); color: #2a1a00;
-  box-shadow: 0 0 14px rgba(232,200,120,.55), 0 4px 12px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.5); }
-.rarity_corrupted { background: radial-gradient(circle at 35% 28%, #b06ee8, #5b21b6 62%, #1e0845); color: #f3e8ff;
-  box-shadow: 0 0 14px rgba(168,85,247,.5), 0 4px 12px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.35); }
+/* Discs behind the transparent orb centers (rarity / cost / rounds) */
+.orbDisc, .costDisc, .roundsDisc { position: absolute; z-index: 1;
+  border-radius: 50%; transform: translate(-50%,-50%); }
+.orbDisc { left: 50%; top: 57.8%; width: 14.8%; aspect-ratio: 1; }
+.costDisc { left: 11%; top: 87.8%; width: 15.2%; aspect-ratio: 1; }
+.roundsDisc { left: 89.1%; top: 87.8%; width: 15.2%; aspect-ratio: 1;
+  background: radial-gradient(circle at 35% 28%, #6b5327, #241a0a 72%); }
+.rarity_common { background: radial-gradient(circle at 35% 28%, #a99a80, #574c3a 68%, #2c251b); }
+.rarity_rare { background: radial-gradient(circle at 35% 28%, #e0657e, #8e1830 62%, #42060f); }
+.rarity_legendary { background: radial-gradient(circle at 35% 28%, #fff3b8, #e0aa1e 58%, #7a5203); }
+.rarity_corrupted { background: radial-gradient(circle at 35% 28%, #b06ee8, #5b21b6 62%, #1e0845); }
+.manaDisc { background: radial-gradient(circle at 32% 26%, #bfe0ff, #2f7df6 52%, #122a63); }
+.hpDisc { background: radial-gradient(circle at 32% 26%, #fecaca, #dc2626 52%, #450a0a); }
 
-/* Nameplate SVG behind the name */
-.nameplate { position: relative; z-index: 4; margin: 3px 7px 0; height: 27px; flex-shrink: 0;
-  display: grid; place-items: center; }
-.nameplate img { position: absolute; inset: 0; width: 100%; height: 100%;
-  pointer-events: none; filter: drop-shadow(0 3px 6px rgba(0,0,0,.8)); }
-.name { position: relative; z-index: 1; font-size: .66rem; font-weight: 700;
-  color: #f6e3b4; text-align: center; line-height: 1.1; padding: 0 .55rem;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
-  text-shadow: 0 1px 3px rgba(0,0,0,.95); }
-.familyLine { position: relative; z-index: 4; font-size: .5rem; letter-spacing: .4px;
+/* The single blank frame asset */
+.frame { position: absolute; inset: 0; width: 100%; height: 100%;
+  z-index: 3; pointer-events: none; }
+
+/* Type symbol over the rarity orb */
+.orbSymbol { position: absolute; left: 50%; top: 57.8%; z-index: 4;
+  transform: translate(-50%,-50%); display: grid; place-items: center;
+  filter: drop-shadow(0 1px 2px rgba(0,0,0,.85)); }
+.orbSymbol svg { width: 9cqw; height: 9cqw; }
+.rarityText_common { color: #f3e9d2; }
+.rarityText_rare { color: #ffe9ec; }
+.rarityText_legendary { color: #2a1a00; }
+.rarityText_corrupted { color: #f3e8ff; }
+
+/* Name over the asset nameplate */
+.name { position: absolute; left: 13%; top: 63.2%; width: 74%; height: 5.8%;
+  z-index: 4; display: grid; place-items: center; text-align: center;
+  font-size: 7cqw; font-weight: 700; line-height: 1.05; color: #f6e3b4;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  text-transform: uppercase; color: rgba(240,220,175,.78);
-  text-align: center; padding: .16rem .8rem 0; text-shadow: 0 1px 2px #000; }
-.description { position: relative; z-index: 4; min-height: 2.6em; font-family: var(--font-body);
-  font-size: .67rem; line-height: 1.32; color: #ecdcba; text-align: center;
-  padding: .24rem .95rem .1rem; flex: 1; overflow: hidden; display: -webkit-box;
+  text-shadow: 0 1px 3px rgba(0,0,0,.95); }
+.familyLine { position: absolute; left: 13%; top: 70.1%; width: 74%; z-index: 4;
+  font-size: 4.4cqw; letter-spacing: .12em; text-transform: uppercase;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  color: rgba(240,220,175,.75); text-align: center; text-shadow: 0 1px 2px #000; }
+/* Effects text inside the asset panel, room to breathe */
+.description { position: absolute; left: 12%; top: 73%; width: 76%; height: 13%;
+  z-index: 4; font-family: var(--font-body); font-size: 5.7cqw; line-height: 1.22;
+  color: #ecdcba; text-align: center; overflow: hidden; display: -webkit-box;
   -webkit-line-clamp: 4; -webkit-box-orient: vertical;
   text-shadow: 0 1px 3px rgba(0,0,0,.95); }
 
-/* Cost / rounds orbs in the bottom corners, inside the frame sockets */
-.corners { position: relative; z-index: 6; display: flex; align-items: flex-end;
-  justify-content: space-between; padding: .2rem .7rem .62rem; flex-shrink: 0; }
-.cost, .rounds {
-  min-width: 32px; height: 32px; border-radius: 50%; display: inline-flex;
-  align-items: center; justify-content: center; gap: .15rem; padding: 0 .3rem;
-  font-size: .84rem; font-weight: 900; line-height: 1;
-  border: 2px solid rgba(240,220,170,.9);
-  outline: 1px solid rgba(0,0,0,.85); outline-offset: 1px;
-  box-shadow: 0 4px 12px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.45),
-    inset 0 -6px 10px rgba(0,0,0,.5);
-  text-shadow: 0 1px 2px rgba(0,0,0,.8);
-}
-.manaCost { background: radial-gradient(circle at 32% 26%, #bfe0ff, #2f7df6 52%, #122a63); color: #fff; }
-.hpCost { background: radial-gradient(circle at 32% 26%, #fecaca, #dc2626 52%, #450a0a); color: #fff; font-size: .68rem; }
-.rounds { background: radial-gradient(circle at 35% 28%, #5a4826, #241a0a 72%); color: #f2c14e; }
+/* Cost / rounds numbers inside the asset corner orbs */
+.cost, .rounds { position: absolute; top: 87.8%; z-index: 4;
+  transform: translate(-50%,-50%); display: inline-flex; align-items: center;
+  gap: .4cqw; font-size: 8.6cqw; font-weight: 900; line-height: 1; color: #fff;
+  text-shadow: 0 1px 3px rgba(0,0,0,.9); }
+.cost { left: 11%; }
+.hpCost { font-size: 5.4cqw; }
+.rounds { left: 89.1%; color: #f2c14e; }
+.rounds svg { width: 5.4cqw; height: 5.4cqw; }
 
-/* Gothic frame PNG over the edges (real alpha, empty center) */
-.frame { position: absolute; inset: 0; width: 100%; height: 100%;
-  object-fit: fill; z-index: 5; pointer-events: none;
-  filter: drop-shadow(0 2px 5px rgba(0,0,0,.85)); }
-
+.reactiveBadge { position: absolute; top: 9.6%; right: 12%; z-index: 5;
+  font-size: 4.2cqw; font-weight: 900; letter-spacing: .14em; color: #ffe9b0;
+  background: rgba(60,8,12,.88); border: 1px solid rgba(217,185,104,.75);
+  padding: .6cqw 1.6cqw; border-radius: 3px; text-shadow: 0 1px 2px #000; }
 .inDeck { box-shadow: 0 0 16px rgba(217,185,104,.55), 0 10px 26px rgba(0,0,0,.88); }
-.inDeckOverlay { position: absolute; inset: 0; border-radius: 12px; pointer-events: none;
-  display: flex; align-items: flex-start; justify-content: flex-start;
-  padding: 8px; background: rgba(217,185,104,.06); z-index: 7; }
-.inDeckBadge { background: rgba(217,185,104,.96); color: #1a0f00; font-size: .54rem;
+.inDeckOverlay { position: absolute; inset: 0; pointer-events: none; z-index: 6;
+  display: flex; align-items: flex-start; justify-content: flex-start; padding: 6%; }
+.inDeckBadge { background: rgba(217,185,104,.96); color: #1a0f00; font-size: 4.6cqw;
   font-weight: 900; padding: 2px 6px; border-radius: 4px; letter-spacing: .6px;
   box-shadow: 0 2px 6px rgba(0,0,0,.8); }
 .disabled { opacity: .5; filter: grayscale(.55); }
 
-@media (min-width:761px) { .container { width: 132px; height: 192px; } .art { height: 62px; } }
-@media (max-width:760px) {
-  .container { width: 112px; height: 170px; border-radius: 10px; }
-  .art { height: 56px; margin: 7px 9px 0; }
-  .medallion { width: 32px; height: 32px; margin-top: -16px; }
-  .nameplate { height: 23px; margin: 2px 5px 0; }
-  .name { font-size: .63rem; padding: 0 .7rem; }
-  .description { font-size: .58rem; line-height: 1.25; -webkit-line-clamp: 3; padding: .2rem .8rem .05rem; }
-  .corners { padding: .15rem .55rem .5rem; }
-  .cost, .rounds { min-width: 27px; height: 27px; font-size: .74rem; }
-  .hpCost { font-size: .6rem; }
-}
+@media (min-width:761px) { .container { width: 140px; } }
+@media (max-width:760px) { .container { width: 124px; } }
