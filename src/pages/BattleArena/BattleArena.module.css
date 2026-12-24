@@ -4394,3 +4394,14 @@
 }
 
 .cardDrawerSlots{padding:.1rem .2rem .3rem}
+/* Mana crystals horizontal in the drawer head (Humberto, 24/12):
+   same pentagon crystals as the arena rails, right side of the
+   title row, updating as cards materialize. */
+.cardDrawerMana{
+  margin-left:auto;display:flex;align-items:center;flex-shrink:0;
+}
+.cardDrawerMana .manaCrystals{flex-direction:row;gap:2px}
+.cardDrawerMana .manaCrystal{width:17px;height:14px}
+.cardDrawerMana .manaCrystalFuture{opacity:.4}
+.cardDrawerMana .manaCrystalSpent{opacity:.58}
+.cardDrawerHead .cardDrawerClose{margin-left:0}

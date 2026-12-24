@@ -1337,6 +1337,58 @@ function BattleArenaInner({
    * under his plate. Full = available, hollow = spent this round,
    * faint = not yet gained; fills from the bottom, grows by round.
    */
+  /** The crystal row itself, shared by the side rails and the
+   *  mobile card drawer (Humberto, 24/12: crystals horizontal in
+   *  the drawer head, same look, updating as cards materialize). */
+  const ManaCrystalRow = ({
+    side,
+    idSuffix,
+  }: {
+    side: "player1" | "player2";
+    idSuffix: string;
+  }) => {
+    const owner = side === "player1" ? p1 : p2;
+    return (
+      <span className={styles.manaCrystals} aria-hidden="true">
+        {Array.from({ length: MAX_MANA_DISPLAY }).map((_, i) => (
+          <svg
+            key={i}
+            viewBox="0 0 24 24"
+            className={`${styles.manaCrystal} ${
+              i < owner.mana
+                ? styles.manaCrystalFull
+                : i < battleState.manaCap
+                  ? styles.manaCrystalSpent
+                  : styles.manaCrystalFuture
+            }`}
+          >
+            <defs>
+              <linearGradient
+                id={`mana-crystal-${idSuffix}`}
+                x1="0"
+                y1="0"
+                x2="1"
+                y2="1"
+              >
+                <stop offset="0%" stopColor="#dff2ff" />
+                <stop offset="45%" stopColor="#57b6ff" />
+                <stop offset="100%" stopColor="#1450c8" />
+              </linearGradient>
+            </defs>
+            <path
+              d="M12 1.2 21.5 8.2 17.8 22.8 6.2 22.8 2.5 8.2Z"
+              fill={`url(#mana-crystal-${idSuffix})`}
+              stroke="rgba(190,230,255,.85)"
+              strokeWidth="1.1"
+              strokeLinejoin="round"
+            />
+            <path d="M12 1.2 15.5 22.8M2.5 8.2h19M12 1.2 8.5 22.8" fill="none" />
+          </svg>
+        ))}
+      </span>
+    );
+  };
+
   const ManaCrystals = ({ side }: { side: "player1" | "player2" }) => {
     const owner = side === "player1" ? p1 : p2;
     return (
@@ -1356,43 +1408,7 @@ function BattleArenaInner({
             : ""
         }`}
       >
-        <span className={styles.manaCrystals} aria-hidden="true">
-          {Array.from({ length: MAX_MANA_DISPLAY }).map((_, i) => (
-            <svg
-              key={i}
-              viewBox="0 0 24 24"
-              className={`${styles.manaCrystal} ${
-                i < owner.mana
-                  ? styles.manaCrystalFull
-                  : i < battleState.manaCap
-                    ? styles.manaCrystalSpent
-                    : styles.manaCrystalFuture
-              }`}
-            >
-              <defs>
-                <linearGradient
-                  id={`mana-crystal-${side}`}
-                  x1="0"
-                  y1="0"
-                  x2="1"
-                  y2="1"
-                >
-                  <stop offset="0%" stopColor="#dff2ff" />
-                  <stop offset="45%" stopColor="#57b6ff" />
-                  <stop offset="100%" stopColor="#1450c8" />
-                </linearGradient>
-              </defs>
-              <path
-                d="M12 1.2 21.5 8.2 17.8 22.8 6.2 22.8 2.5 8.2Z"
-                fill={`url(#mana-crystal-${side})`}
-                stroke="rgba(190,230,255,.85)"
-                strokeWidth="1.1"
-                strokeLinejoin="round"
-              />
-              <path d="M12 1.2 15.5 22.8M2.5 8.2h19M12 1.2 8.5 22.8" fill="none" />
-            </svg>
-          ))}
-        </span>
+        <ManaCrystalRow side={side} idSuffix={side} />
       </div>
     );
   };
@@ -2626,6 +2642,17 @@ function BattleArenaInner({
               <div className={styles.cardDrawerHead}>
                 <strong>Suas cartas</strong>
                 <span>arraste para escolher · toque para ver</span>
+                {/* Mana crystals horizontal in the drawer head
+                    (Humberto, 24/12, annotated screenshot): see
+                    what is left without closing the drawer. */}
+                <div
+                  className={styles.cardDrawerMana}
+                  role="img"
+                  aria-label={`Sua mana ${p1.mana} de ${battleState.manaCap}`}
+                  title={`Mana ${p1.mana}/${battleState.manaCap}`}
+                >
+                  <ManaCrystalRow side="player1" idSuffix="drawer" />
+                </div>
                 <button
                   type="button"
                   className={styles.cardDrawerClose}
