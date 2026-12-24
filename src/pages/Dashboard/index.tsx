@@ -61,6 +61,17 @@ export default function Dashboard() {
           animate={{ opacity: 1 }}
           transition={{ delay: 0.2, duration: 0.5 }}
         >
+          {/* Treino no topo do menu (Humberto, 24/12), com o mesmo
+              destaque de placa que tinha na coluna direita. */}
+          <Link to="/training-battle" className={`${styles.actionButton} ${styles.trainingLink}`}>
+            <span className={styles.actionIcon}><SwordsIcon size={30} /></span>
+            <span className={styles.actionContent}>
+              <span className={styles.actionTitle}>TREINO</span>
+              <span className={styles.actionDescription}>
+                Iniciar combate de treino com {partner.name}
+              </span>
+            </span>
+          </Link>
           <nav className={styles.navigation} aria-label="Áreas do jogo">
             {NAV.map(({ id, icon, label }) => (
               <button
@@ -109,30 +120,6 @@ export default function Dashboard() {
           </AnimatePresence>
         </motion.div>
 
-        {/* Coluna Direita: só o que existe — some em Cartas e Deck */}
-        {activePanel === "nexian" && (
-        <motion.div
-          className={styles.rightPanel}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.2, duration: 0.5 }}
-        >
-          <div className={styles.actionsSection}>
-            <h3 className={styles.actionsTitle}>BATALHA</h3>
-
-            <Link to="/training-battle" className={`${styles.actionButton} ${styles.trainingLink}`}>
-              <span className={styles.actionIcon}><SwordsIcon size={30} /></span>
-              <span className={styles.actionContent}>
-                <span className={styles.actionTitle}>TREINO</span>
-                <span className={styles.actionDescription}>
-                  Iniciar combate de treino com {partner.name}
-                </span>
-              </span>
-            </Link>
-          </div>
-
-        </motion.div>
-        )}
       </div>
     </div>
   );
