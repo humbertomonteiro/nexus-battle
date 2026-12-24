@@ -226,6 +226,21 @@ function BattleArenaInner({
     reason: string | null;
   } | null>(null);
   const [leaveConfirmOpen, setLeaveConfirmOpen] = useState(false);
+  /** Mobile landscape card drawer (Humberto, 24/12): the hand rests
+   *  as tiny cards so the duelists own the field; this button opens
+   *  a slide of big readable cards to drag through and choose. */
+  const [handDrawerOpen, setHandDrawerOpen] = useState(false);
+  /** Skill whose effect is expanded in the plate details (24/12):
+   *  elemental techniques carry effects that were invisible in
+   *  battle — tapping the skill row shows what it does. */
+  const [expandedSkill, setExpandedSkill] = useState<string | null>(null);
+  /** Whether the open drawer last saw an affordable card: it closes
+   *  by itself when mana runs out for every available card, but
+   *  opening it with no mana still lets him read the hand. */
+  const drawerHadAffordableRef = useRef(false);
+  /** Plate details scroll per side: the panel remounts on battle
+   *  updates, so the position is kept here and restored. */
+  const plateDetailsScrollRef = useRef<Record<string, number>>({});
   /** Hover preview: enlarged card rendered FIXED and clamped inside
    *  the viewport — scaling inside the hand strip got eaten by its
    *  overflow (Humberto, 23/12: "Card está sendo comido"). */
@@ -710,6 +725,35 @@ function BattleArenaInner({
     return () => clearTimeout(t);
   }, [pendingKey, reducedMotion]);
 
+  // The reaction window owns the bottom of the field: the card
+  // drawer closes so the popover anchors on the resting hand.
+  const pendingReactionKey = battleState?.pendingReaction?.id ?? null;
+  useEffect(() => {
+    if (pendingReactionKey) setHandDrawerOpen(false);
+  }, [pendingReactionKey]);
+
+  // Drawer closes by itself when no available card fits the mana
+  // left (Humberto, 24/12): chaining cards keeps it open while one
+  // is affordable; spending the last mana closes it. Opening with
+  // no mana does not bounce shut — he can still read the hand and
+  // closes it himself.
+  const drawerMana = battleState?.player1.mana ?? null;
+  useEffect(() => {
+    if (!handDrawerOpen || drawerMana === null) {
+      drawerHadAffordableRef.current = false;
+      return;
+    }
+    const anyAffordable = getAvailableCards("player1").some(
+      (card) => card.manaCost <= drawerMana
+    );
+    if (drawerHadAffordableRef.current && !anyAffordable) {
+      setHandDrawerOpen(false);
+      drawerHadAffordableRef.current = false;
+      return;
+    }
+    drawerHadAffordableRef.current = anyAffordable;
+  }, [handDrawerOpen, drawerMana, battleState, getAvailableCards]);
+
   // Anchor the small reaction popover just above the usable card.
   useEffect(() => {
     if (!showReaction || !battleState?.pendingReaction?.reactiveCards.length) {
@@ -871,6 +915,8 @@ function BattleArenaInner({
       return;
     executeAction({ type: "card", player: "player1", card });
     setCardPreview(null);
+    // Drawer stays open while another card fits the mana; the
+    // effect above closes it when none does (Humberto, 24/12).
   };
 
   const handlePassClick = () => {
@@ -1075,6 +1121,12 @@ function BattleArenaInner({
             : styles.plateDetailsRight
         }`}
         aria-label={`Detalhes de ${nexian.name}`}
+        ref={(el) => {
+          if (el) el.scrollTop = plateDetailsScrollRef.current[side] ?? 0;
+        }}
+        onScroll={(e) => {
+          plateDetailsScrollRef.current[side] = e.currentTarget.scrollTop;
+        }}
         // Mouse drag scrolls the details (24/12): wheel and touch
         // pan-y are native; desktop drag needs this. A real drag
         // suppresses the click so it never closes/selects by accident.
@@ -1187,10 +1239,42 @@ function BattleArenaInner({
                 ? amp.elementalPercent
                 : amp.physicalPercent;
             const detail = skill.healPercent
-              ? `Cura ${skill.healPercent}% · amplificação +${amp.elementalPercent}%`
-              : `${skill.damage} dano ${attackKind} · amplificação +${ampPct}%`;
+              ? `Cura ${skill.healPercent}% · amp +${amp.elementalPercent}%`
+              : `${skill.damage} dano ${attackKind} · amp +${ampPct}%`;
+            const expanded = expandedSkill === `${side}:${skill.name}`;
             return (
-              <div key={skill.name} className={styles.opponentSkillRow}>
+              <div key={skill.name} className={styles.plateSkillItem}>
+              <button
+                type="button"
+                className={`${styles.opponentSkillRow} ${styles.plateSkillRow}`}
+                aria-expanded={expanded}
+                aria-label={`${skill.name} — ver efeito`}
+                onClick={(e) => {
+                  setExpandedSkill(expanded ? null : `${side}:${skill.name}`);
+                  if (!expanded) {
+                    const label = e.currentTarget
+                      .closest("section")
+                      ?.getAttribute("aria-label");
+                    requestAnimationFrame(() => {
+                      // Fresh query: the panel remounts on the
+                      // expansion render, the clicked node is gone.
+                      const panel = label
+                        ? document.querySelector(
+                            `section[aria-label="${CSS.escape(label)}"]`
+                          )
+                        : null;
+                      const eff =
+                        panel?.querySelector("[data-skill-effect]");
+                      if (!panel || !eff) return;
+                      const delta =
+                        eff.getBoundingClientRect().bottom -
+                        panel.getBoundingClientRect().bottom +
+                        8;
+                      if (delta > 0) panel.scrollTop += delta;
+                    });
+                  }
+                }}
+              >
                 <span
                   className={styles.skillOrb}
                   style={{
@@ -1220,6 +1304,24 @@ function BattleArenaInner({
                       : ""}
                   </span>
                 </span>
+                <span className={styles.plateSkillChevron} aria-hidden="true">
+                  {expanded ? "▾" : "▸"}
+                </span>
+              </button>
+              {expanded && (
+                <p className={styles.plateSkillEffect} data-skill-effect={skill.name} onClick={() => setExpandedSkill(null)} title="Toque para fechar">
+                  <strong>Efeito:</strong> {skill.effect.description}
+                  <span className={styles.plateSkillEffectMeta}>
+                    {detail}
+                    {skill.grade > 0
+                      ? ` · Grau ${["", "I", "II", "III", "IV"][skill.grade]}`
+                      : " · golpe físico"}
+                    {skill.turnCooldown > 0
+                      ? ` · recarga ${skill.turnCooldown} turnos`
+                      : " · sem recarga"}
+                  </span>
+                </p>
+              )}
               </div>
             );
           })}
@@ -1235,6 +1337,58 @@ function BattleArenaInner({
    * under his plate. Full = available, hollow = spent this round,
    * faint = not yet gained; fills from the bottom, grows by round.
    */
+  /** The crystal row itself, shared by the side rails and the
+   *  mobile card drawer (Humberto, 24/12: crystals horizontal in
+   *  the drawer head, same look, updating as cards materialize). */
+  const ManaCrystalRow = ({
+    side,
+    idSuffix,
+  }: {
+    side: "player1" | "player2";
+    idSuffix: string;
+  }) => {
+    const owner = side === "player1" ? p1 : p2;
+    return (
+      <span className={styles.manaCrystals} aria-hidden="true">
+        {Array.from({ length: MAX_MANA_DISPLAY }).map((_, i) => (
+          <svg
+            key={i}
+            viewBox="0 0 24 24"
+            className={`${styles.manaCrystal} ${
+              i < owner.mana
+                ? styles.manaCrystalFull
+                : i < battleState.manaCap
+                  ? styles.manaCrystalSpent
+                  : styles.manaCrystalFuture
+            }`}
+          >
+            <defs>
+              <linearGradient
+                id={`mana-crystal-${idSuffix}`}
+                x1="0"
+                y1="0"
+                x2="1"
+                y2="1"
+              >
+                <stop offset="0%" stopColor="#dff2ff" />
+                <stop offset="45%" stopColor="#57b6ff" />
+                <stop offset="100%" stopColor="#1450c8" />
+              </linearGradient>
+            </defs>
+            <path
+              d="M12 1.2 21.5 8.2 17.8 22.8 6.2 22.8 2.5 8.2Z"
+              fill={`url(#mana-crystal-${idSuffix})`}
+              stroke="rgba(190,230,255,.85)"
+              strokeWidth="1.1"
+              strokeLinejoin="round"
+            />
+            <path d="M12 1.2 15.5 22.8M2.5 8.2h19M12 1.2 8.5 22.8" fill="none" />
+          </svg>
+        ))}
+      </span>
+    );
+  };
+
   const ManaCrystals = ({ side }: { side: "player1" | "player2" }) => {
     const owner = side === "player1" ? p1 : p2;
     return (
@@ -1254,43 +1408,7 @@ function BattleArenaInner({
             : ""
         }`}
       >
-        <span className={styles.manaCrystals} aria-hidden="true">
-          {Array.from({ length: MAX_MANA_DISPLAY }).map((_, i) => (
-            <svg
-              key={i}
-              viewBox="0 0 24 24"
-              className={`${styles.manaCrystal} ${
-                i < owner.mana
-                  ? styles.manaCrystalFull
-                  : i < battleState.manaCap
-                    ? styles.manaCrystalSpent
-                    : styles.manaCrystalFuture
-              }`}
-            >
-              <defs>
-                <linearGradient
-                  id={`mana-crystal-${side}`}
-                  x1="0"
-                  y1="0"
-                  x2="1"
-                  y2="1"
-                >
-                  <stop offset="0%" stopColor="#dff2ff" />
-                  <stop offset="45%" stopColor="#57b6ff" />
-                  <stop offset="100%" stopColor="#1450c8" />
-                </linearGradient>
-              </defs>
-              <path
-                d="M12 1.2 21.5 8.2 17.8 22.8 6.2 22.8 2.5 8.2Z"
-                fill={`url(#mana-crystal-${side})`}
-                stroke="rgba(190,230,255,.85)"
-                strokeWidth="1.1"
-                strokeLinejoin="round"
-              />
-              <path d="M12 1.2 15.5 22.8M2.5 8.2h19M12 1.2 8.5 22.8" fill="none" />
-            </svg>
-          ))}
-        </span>
+        <ManaCrystalRow side={side} idSuffix={side} />
       </div>
     );
   };
@@ -1393,8 +1511,8 @@ function BattleArenaInner({
                 ? amp.elementalPercent
                 : amp.physicalPercent;
             const detail = skill.healPercent
-              ? `Cura ${skill.healPercent}% · amplificação +${amp.elementalPercent}%`
-              : `${skill.damage} dano ${attackKind} · amplificação +${ampPct}%`;
+              ? `Cura ${skill.healPercent}% · amp +${amp.elementalPercent}%`
+              : `${skill.damage} dano ${attackKind} · amp +${ampPct}%`;
             return (
               <button
                 key={skill.name}
@@ -2284,6 +2402,19 @@ function BattleArenaInner({
           the whole card. Tiny leave + sound controls bottom-right. ── */}
       <section className={styles.handStrip} aria-label="Sua mão de cartas">
         <div className={styles.handZone}>
+        {/* Mobile landscape only (CSS hides it elsewhere): opens the
+            slide of big readable cards; at rest the hand is tiny. */}
+        <button
+          type="button"
+          className={styles.cardsDrawerButton}
+          aria-label={`Abrir cartas (${allCards.length} na mão)`}
+          aria-expanded={handDrawerOpen}
+          onClick={() => setHandDrawerOpen(true)}
+        >
+          <ScrollIcon size={18} />
+          <span>Cartas</span>
+          <span className={styles.cardsDrawerCount}>{allCards.length}</span>
+        </button>
         <div className={styles.handScrollWrap}>
           {handScrollEdges.left && (
             <button type="button" className={`${styles.handArrow} ${styles.handArrowLeft}`} onClick={() => scrollHandBy(-1)} aria-label="Ver cartas anteriores">‹</button>
@@ -2397,10 +2528,18 @@ function BattleArenaInner({
                       };
                       setHoverCard(null);
                       hoverSuppressUntilRef.current = Date.now() + 900;
-                      // Touch: first tap enlarges to read, Jogar
-                      // confirms. Mouse hover already previews, so
-                      // click plays directly.
-                      if (window.matchMedia("(hover: none)").matches) {
+                      // Mobile landscape: the resting cards are tiny,
+                      // so a tap opens the readable slide instead.
+                      if (
+                        window.matchMedia(
+                          "(hover: none) and (max-height: 500px) and (orientation: landscape)"
+                        ).matches
+                      ) {
+                        setHandDrawerOpen(true);
+                      } else if (window.matchMedia("(hover: none)").matches) {
+                        // Touch: first tap enlarges to read, Jogar
+                        // confirms. Mouse hover already previews, so
+                        // click plays directly.
                         setCardPreview({
                           card,
                           disabled: cardDisabled,
@@ -2477,6 +2616,120 @@ function BattleArenaInner({
           )}
         </div>
       </section>
+
+      {/* ── Card drawer (mobile landscape, Humberto 24/12): slide of
+          big readable cards over the bottom of the field — drag to
+          browse, tap to read/confirm, close without playing. ── */}
+      <AnimatePresence>
+        {handDrawerOpen && (
+          <>
+            <motion.div
+              className={styles.cardDrawerBackdrop}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setHandDrawerOpen(false)}
+            />
+            <motion.aside
+              className={styles.cardDrawer}
+              initial={{ y: "105%" }}
+              animate={{ y: 0 }}
+              exit={{ y: "105%" }}
+              transition={{ type: "spring", stiffness: 340, damping: 34 }}
+              role="dialog"
+              aria-label="Suas cartas"
+            >
+              <div className={styles.cardDrawerHead}>
+                <strong>Suas cartas</strong>
+                <span>arraste para escolher · toque para ver</span>
+                {/* Mana crystals horizontal in the drawer head
+                    (Humberto, 24/12, annotated screenshot): see
+                    what is left without closing the drawer. */}
+                <div
+                  className={styles.cardDrawerMana}
+                  role="img"
+                  aria-label={`Sua mana ${p1.mana} de ${battleState.manaCap}`}
+                  title={`Mana ${p1.mana}/${battleState.manaCap}`}
+                >
+                  <ManaCrystalRow side="player1" idSuffix="drawer" />
+                </div>
+                <button
+                  type="button"
+                  className={styles.cardDrawerClose}
+                  aria-label="Fechar cartas"
+                  onClick={() => setHandDrawerOpen(false)}
+                >
+                  ✕
+                </button>
+              </div>
+              {/* Slots ride with the drawer (Humberto, 24/12): see
+                  where each card lands without closing it. */}
+              <div className={styles.cardDrawerSlots}>
+                <EquipmentSlots
+                  side="player1"
+                  variant="drawer"
+                  label={`Equipamentos · ${p1.activeNexian.name}`}
+                  equipment={battleState.equipment.player1}
+                  recentGearName={
+                    recentGear?.side === "player1" ? recentGear.name : undefined
+                  }
+                  onSelect={setSelectedEffect}
+                />
+              </div>
+              <div className={styles.cardDrawerScroll}>
+                <div className={styles.cardDrawerCards}>
+                  {allCards.map((card, cardIndex) => {
+                    const noMana = card.manaCost > p1.mana;
+                    const noHp = p1.activeNexian.stats.hp <= hpCostOf(card);
+                    const cardDisabled = !isPlayerTurn || noMana || noHp;
+                    const playable = isPlayerTurn && !noMana && !noHp;
+                    const reason = noHp
+                      ? `HP insuficiente p/ o pacto (${hpCostOf(card)})`
+                      : noMana
+                        ? `Falta mana (${card.manaCost})`
+                        : !isPlayerTurn
+                          ? "Aguarde seu turno"
+                          : null;
+                    return (
+                      <button
+                        key={`${card.name}-${cardIndex}`}
+                        type="button"
+                        data-card-name={card.name}
+                        className={`${styles.cardDrawerCard} ${
+                          playable ? styles.cardPlayable : ""
+                        } ${noMana || noHp ? styles.cardNoMana : ""}`}
+                        aria-disabled={cardDisabled}
+                        aria-label={`${card.name}, ${isCorruptedCard(card) ? `custo ${card.hpCostPercent}% de HP` : `custo ${card.manaCost} de mana`}${reason ? `. ${reason}` : ""}`}
+                        onClick={(e) => {
+                          const r = e.currentTarget.getBoundingClientRect();
+                          pendingFlightStartRef.current = {
+                            x: r.left + r.width / 2,
+                            y: r.top + r.height / 2,
+                          };
+                          if (window.matchMedia("(hover: none)").matches) {
+                            setCardPreview({
+                              card,
+                              disabled: cardDisabled,
+                              reason,
+                            });
+                          } else if (!cardDisabled) {
+                            handleCardClick(card);
+                          }
+                        }}
+                      >
+                        <Card card={card} disabled={cardDisabled} variant="plain" />
+                      </button>
+                    );
+                  })}
+                  {allCards.length === 0 && (
+                    <div className={styles.noCards}>Nenhuma carta disponível</div>
+                  )}
+                </div>
+              </div>
+            </motion.aside>
+          </>
+        )}
+      </AnimatePresence>
 
       {/* ── Reaction popover: small, above the usable card, field visible ── */}
       <AnimatePresence>

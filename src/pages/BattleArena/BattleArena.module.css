@@ -4251,3 +4251,157 @@
   .detailStat{padding:.22rem .1rem}
   .detailStatValue{font-size:.74rem}
 }
+
+/* ── Mobile landscape UX (Humberto, 24/12, photo from his phone):
+   resting cards as small as possible, NO background behind the
+   card/skill area so the scene shows through, a Cartas button
+   opening a slide of big readable cards, and the freed width going
+   to the elemental skills at a readable size. The strip also stops
+   being driven by the stacked sound/music/leave controls (they were
+   the tallest column: 137px of a 390px screen). Desktop untouched. */
+.cardsDrawerButton{display:none}
+.cardDrawerBackdrop{
+  position:fixed;inset:0;z-index:40;
+  background:rgba(0,0,0,.45);
+}
+.cardDrawer{
+  position:fixed;left:0;right:0;bottom:0;z-index:41;
+  max-height:72dvh;display:flex;flex-direction:column;
+  background:linear-gradient(180deg,rgba(16,11,14,.97),rgba(5,4,6,.98));
+  border-top:1px solid rgba(217,185,104,.55);
+  box-shadow:0 -18px 44px rgba(0,0,0,.8);
+  padding:.35rem .6rem calc(.5rem + env(safe-area-inset-bottom));
+}
+.cardDrawerHead{
+  display:flex;align-items:center;gap:.6rem;min-height:44px;
+}
+.cardDrawerHead strong{
+  font-family:var(--font-title);font-size:.9rem;letter-spacing:.8px;
+  color:#f2e7cd;text-transform:uppercase;
+}
+.cardDrawerHead span{font-size:.68rem;color:var(--ink-dim)}
+.cardDrawerClose{
+  margin-left:auto;width:44px;height:44px;flex-shrink:0;
+  display:grid;place-items:center;cursor:pointer;
+  color:#e8dcbc;background:rgba(24,20,22,.9);
+  border:1px solid rgba(217,185,104,.45);
+  clip-path:polygon(9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%,0 9px);
+}
+.cardDrawerScroll{
+  overflow-x:auto;overflow-y:hidden;touch-action:pan-x;
+  scrollbar-width:thin;scrollbar-color:#b08d3e rgba(20,12,8,.9);
+  -webkit-overflow-scrolling:touch;
+}
+.cardDrawerScroll::-webkit-scrollbar{height:8px}
+.cardDrawerScroll::-webkit-scrollbar-track{background:rgba(20,12,8,.9);border-radius:4px}
+.cardDrawerScroll::-webkit-scrollbar-thumb{background:linear-gradient(90deg,#8a6a20,#d9b968,#8a6a20);border-radius:4px}
+.cardDrawerCards{
+  display:flex;gap:.7rem;align-items:flex-end;
+  padding:.35rem .3rem .45rem;width:max-content;min-width:100%;
+}
+.cardDrawerCard{
+  flex-shrink:0;padding:0;background:none;border:none;cursor:pointer;
+  border-radius:10px;-webkit-user-drag:none;touch-action:pan-x;
+}
+.cardDrawerCard > div{width:112px}
+/* Skill rows in the plate details are buttons now: tap shows the
+   effect the technique carries (invisible in battle before). */
+.plateSkillItem{display:flex;flex-direction:column}
+.plateSkillRow{
+  width:100%;font:inherit;color:inherit;text-align:left;cursor:pointer;
+  align-items:center;
+}
+.plateSkillChevron{margin-left:auto;color:var(--gold-light);font-size:.8rem;flex-shrink:0}
+.plateSkillEffect{
+  /* Inline, right below the skill (Humberto, 24/12): simple, no
+     floating balloon. The panel scroll position is preserved in
+     the arena, so expanding no longer loses the place. */
+  margin:.3rem 0 .15rem;padding:.5rem .6rem;cursor:pointer;
+  font-size:.8rem;line-height:1.45;color:#ecdcba;
+  background:linear-gradient(165deg,rgba(20,17,20,.97),rgba(6,5,7,.98));
+  border:1px solid rgba(217,185,104,.55);border-left:3px solid var(--gold-light);
+  box-shadow:0 16px 40px rgba(0,0,0,.85);
+}
+.plateSkillEffect strong{color:#ffe9b8}
+.plateSkillEffectMeta{display:block;margin-top:.2rem;font-size:.66rem;color:var(--ink-dim)}
+
+@media (max-height:500px) and (orientation:landscape){
+  /* No background behind cards/skills: the castle shows through. */
+  .handStrip{
+    background:none;border-top:none;box-shadow:none;
+    grid-template-columns:auto minmax(0,1fr) auto;
+    gap:.5rem;align-items:end;
+    padding:.15rem .45rem calc(.3rem + env(safe-area-inset-bottom));
+  }
+  .handZone{gap:.4rem;align-items:end}
+  .cardsDrawerButton{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+    width:52px;min-height:64px;flex-shrink:0;cursor:pointer;position:relative;
+    font-family:var(--font-title);font-size:.6rem;font-weight:700;
+    letter-spacing:.6px;text-transform:uppercase;color:#f2e7cd;
+    background:linear-gradient(165deg,rgba(58,10,14,.92),rgba(16,4,7,.95));
+    border:1px solid rgba(217,185,104,.6);
+    clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);
+    text-shadow:0 1px 3px #000;
+  }
+  .cardsDrawerCount{
+    position:absolute;top:3px;right:5px;min-width:17px;height:17px;
+    display:grid;place-items:center;padding:0 4px;
+    font-size:.62rem;font-weight:900;color:#0b0c0e;
+    background:linear-gradient(180deg,#f0d68c,#b08d3e);
+    clip-path:polygon(4px 0,100% 0,calc(100% - 4px) 100%,0 100%);
+  }
+  /* Resting hand: tiny cards, 44px touch target around each. */
+  .handScrollWrap{flex:none;width:min(196px,26vw)}
+  .handStrip .handCards{gap:.25rem;padding:.05rem .15rem}
+  .handStrip .cardAction{
+    min-width:44px;min-height:64px;
+    display:grid;place-items:center;padding:0;
+  }
+  .handArrow{width:36px;min-width:36px;height:44px;font-size:1.3rem}
+  /* Skills take the freed width, readable name + detail. */
+  .skillZone{align-self:end;height:auto}
+  .skillZone .skillBarSkills{
+    grid-template-rows:repeat(2,minmax(44px,auto));gap:.3rem;
+  }
+  .skillZone .skillPlaque{
+    min-height:44px;gap:.45rem;padding:.25rem .55rem .25rem .3rem;
+    background:linear-gradient(165deg,rgba(20,17,20,.88),rgba(6,5,7,.92));
+  }
+  .skillZone .skillOrb{width:30px;height:30px;flex-shrink:0}
+  .skillZone .skillPlaqueName{font-size:.74rem;line-height:1.12}
+  .skillZone .skillPlaqueDetail{
+    display:block;font-size:.62rem;line-height:1.15;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .skillZone .endTurnButton{min-height:44px;font-size:.72rem}
+  /* Controls stop driving the strip height: sound+music side by
+     side, Sair under them, all compact. */
+  .handStripControls{
+    display:grid;grid-template-columns:36px 36px;gap:.3rem;
+    align-items:end;padding-bottom:0;
+  }
+  .handStripControls .soundButton{width:36px;height:36px}
+  .handStrip .leaveButton{
+    grid-column:1 / -1;min-height:36px;justify-content:center;
+    padding:.2rem .4rem;font-size:.68rem;
+  }
+  /* Details panel ends above the slimmer strip. */
+  .plateDetails{max-height:calc(100dvh - 3.9rem - 6.4rem)}
+  .plateSkillEffect{font-size:.78rem}
+  .cardDrawer{max-height:84dvh}
+  .cardDrawerCard > div{width:min(112px,27dvh)}
+}
+
+.cardDrawerSlots{padding:.1rem .2rem .3rem}
+/* Mana crystals horizontal in the drawer head (Humberto, 24/12):
+   same pentagon crystals as the arena rails, right side of the
+   title row, updating as cards materialize. */
+.cardDrawerMana{
+  margin-left:auto;display:flex;align-items:center;flex-shrink:0;
+}
+.cardDrawerMana .manaCrystals{flex-direction:row;gap:2px}
+.cardDrawerMana .manaCrystal{width:17px;height:14px}
+.cardDrawerMana .manaCrystalFuture{opacity:.4}
+.cardDrawerMana .manaCrystalSpent{opacity:.58}
+.cardDrawerHead .cardDrawerClose{margin-left:0}

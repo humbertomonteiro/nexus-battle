@@ -329,3 +329,23 @@
   .equipmentSlotGlyph { width: 26px; height: 26px; }
   .equipmentSlotFilled .equipmentSlotGlyph { width: 14px; height: 14px; }
 }
+
+/* Drawer variant (Humberto, 24/12): the player's slots ride inside
+   the mobile card drawer, static and compact, so he sees where each
+   card lands without closing it. Field slots untouched. */
+.fieldSlotsDrawer {
+  position: static;
+  width: 100%;
+  gap: 0.12rem;
+}
+.fieldSlotsDrawer .fieldSlotsLabel { display: none; }
+.fieldSlotsDrawer .equipmentSlots { gap: 0.3rem; }
+.fieldSlotsDrawer .equipmentSlot {
+  min-height: 48px;
+  --mini-card-width: 27px;
+}
+.fieldSlotsDrawer .equipmentSlotGlyph { width: 24px; height: 24px; }
+.fieldSlotsDrawer .equipmentSlotFilled .equipmentSlotGlyph {
+  width: 13px; height: 13px;
+}
+.fieldSlotsDrawer .equipmentSlotName { display: none; }

@@ -40,6 +40,8 @@ interface Props {
   /** Hover preview of the whole card, fixed + clamped by the arena. */
   onHoverCard?: (card: NexianCard, rect: DOMRect) => void;
   onHoverEnd?: () => void;
+  /** "drawer": static compact row inside the mobile card drawer. */
+  variant?: "field" | "drawer";
 }
 
 export default function EquipmentSlots({
@@ -50,12 +52,13 @@ export default function EquipmentSlots({
   onSelect,
   onHoverCard,
   onHoverEnd,
+  variant = "field",
 }: Props) {
   return (
     <div
       className={`${styles.fieldSlots} ${
         side === "player1" ? styles.fieldSlotsPlayer : styles.fieldSlotsOpponent
-      }`}
+      } ${variant === "drawer" ? styles.fieldSlotsDrawer : ""}`}
       data-equipment-side={side}
       aria-label={
         side === "player1"

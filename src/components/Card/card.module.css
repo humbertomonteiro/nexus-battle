@@ -373,3 +373,19 @@
   .detail { width: 150px; }
   .plain { width: 120px; }
 }
+
+/* Mobile landscape resting hand (Humberto, 24/12): cards as small
+   as possible so the duelists own the field — illustration, name
+   and cost stay identifiable; the readable card lives in the
+   drawer slide. Description rests at this size. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .hand { width: 40px; }
+  .hand .description { display: none; }
+  .hand .name {
+    font-size: 11cqw;
+    top: 62%;
+    height: 10%;
+    white-space: normal;
+  }
+  .hand .cost, .hand .rounds { font-size: 13cqw; }
+}
