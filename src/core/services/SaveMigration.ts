@@ -1,6 +1,7 @@
 import { Nexians } from "../../data/NexiansData";
 import { ALL_CARDS, cardByName, starterCards } from "../../data/NexianCards";
 import { MAX_DECK_CARDS } from "../entities/Player";
+import { normalizeHumanStatPoints } from "../entities/Human";
 import type { NexianCard } from "../types/CardsTypes";
 import type { NexianProps } from "../types/NexianTypes";
 
@@ -161,5 +162,11 @@ export function migrateSavedPlayer(parsed: Record<string, unknown>) {
     bag: Array.isArray(parsed.bag) ? parsed.bag : [],
     battleWins: typeof parsed.battleWins === "number" ? parsed.battleWins : 0,
     humanLevel: typeof parsed.humanLevel === "number" ? parsed.humanLevel : 0,
+    // Fase 3: human stat points belong to the human. Old saves get
+    // every point their level already earned as unspent.
+    humanStats: normalizeHumanStatPoints(
+      parsed.humanStats,
+      squad[0]?.level ?? 0
+    ),
   };
 }

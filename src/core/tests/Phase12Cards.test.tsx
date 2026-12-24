@@ -219,9 +219,9 @@ describe("Fase 1.2 — auditoria de efeitos dos 41 cards", () => {
         expect(n.executeBonusPercent(40)).toBe(20);
         expect(n.executeBonusPercent(80)).toBe(0);
       }],
-      ["Coroa de Guerra", (n) => expect(n.guardSpeedBonus()).toBe(2)],
-      ["Armadura de Âncora", (n) => expect(n.guardSpeedBonus()).toBe(3)],
-      ["Armadura Casulo", (n) => expect(n.guardSpeedBonus()).toBe(2)],
+      ["Coroa de Guerra", (n) => expect(n.amplificationBonusPercent()).toBe(4)],
+      ["Armadura de Âncora", (n) => expect(n.amplificationBonusPercent()).toBe(6)],
+      ["Armadura Casulo", (n) => expect(n.amplificationBonusPercent()).toBe(4)],
       ["Lâmina Envenenada", (n) => expect(n.onHitRiders()).toHaveLength(1)],
       ["Maça de Impacto", (n) => expect(n.onHitRiders()).toHaveLength(1)],
       ["Lâmina de Forja", (n) => expect(n.onHitRiders()).toHaveLength(1)],

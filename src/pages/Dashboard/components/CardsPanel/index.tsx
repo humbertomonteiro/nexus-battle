@@ -83,6 +83,7 @@ export default function CardsPanel({ player, createPlayer }: Props) {
         cardsAcquired: player.cardsAcquired,
         battleWins: player.battleWins,
         humanLevel: player.humanLevel,
+        humanStats: player.humanStats,
       });
       setSaved(true);
       setNotice("");

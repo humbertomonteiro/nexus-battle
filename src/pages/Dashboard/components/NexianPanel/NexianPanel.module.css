@@ -249,3 +249,18 @@
   .statLabel{font-size:.46rem}
   .statValue{font-size:.72rem}
 }
+
+/* Human profile (Fase 3): points belong to the human. */
+.humanSection{margin-top:14px;padding:10px 12px;background:rgba(10,6,16,.88);border:1px solid rgba(150,120,220,.35);border-radius:6px;text-align:left}
+.humanHead{display:flex;justify-content:space-between;align-items:center;gap:8px;font-family:'Cinzel',serif;font-size:.78rem;color:#e8dcc0}
+.humanUnspent{color:#c9b3ff;font-size:.68rem;font-weight:700;white-space:nowrap}
+.humanNote{margin:4px 0 8px;font-size:.7rem;color:rgba(220,200,220,.65)}
+.humanStats{display:flex;gap:6px}
+.humanStat{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:6px 4px;background:rgba(4,2,8,.9);border:1px solid rgba(150,120,220,.25);border-radius:4px;min-width:0}
+.humanAdd{width:44px;height:44px;min-width:44px;border-radius:4px;border:1px solid rgba(201,179,255,.55);background:rgba(70,45,120,.55);color:#efe8ff;font-size:1.15rem;font-weight:700;cursor:pointer}
+.humanAdd:disabled{opacity:.3;cursor:default}
+@media (max-height:500px) and (orientation:landscape){
+  .humanSection{margin-top:.35rem;padding:.35rem .5rem}
+  .humanNote{display:none}
+  .humanAdd{width:36px;height:36px;min-width:36px}
+}

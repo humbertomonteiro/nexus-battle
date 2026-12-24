@@ -15,6 +15,7 @@ import {
   scaleNexianToLevel,
 } from "../../core/services/OpponentScaling";
 import { PEOPLE_LABELS, ELEMENT_LABELS } from "../../ui/labels";
+import { balancedHumanStatPoints } from "../../core/entities/Human";
 import { Link } from "react-router-dom";
 import { ExitIcon } from "../../ui/icons";
 
@@ -82,6 +83,8 @@ export default function TrainingBattle() {
       cardsAcquired: deck,
       deckBattle: deck,
       battleWins: 0,
+      // Opponent human with the equivalent balanced distribution.
+      humanStats: balancedHumanStatPoints(opponentLevel),
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedOpponent, battleKey, opponentLevel]);

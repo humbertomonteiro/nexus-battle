@@ -10,7 +10,6 @@ import {
 import { PEOPLE_LABELS, PASSIVE_LABELS } from "../../ui/labels";
 import { nexianArt, handleNexianArtError, shouldFlipArt, hasCutoutArt } from "../../ui/nexianArt";
 import {
-  SlotIcon,
   ElementIcon,
   SwordsIcon,
   HourglassIcon,
@@ -59,7 +58,7 @@ import { cardByName } from "../../data/NexianCards";
 /**
  * BattleArena — medieval dark layout from Humberto's reference:
  * gothic castle + blood moon full-screen, duelists face to face,
- * lean corner plates (portrait, name, level, HP/synergy, human),
+ * lean corner plates (portrait, name, level, HP/synergy),
  * VS crest top-center, hand bottom-left, his skills bottom-right,
  * active effects as origin icons under each plate, mana crystals
  * vertical on the side of each nexian, duelists centered a touch left,
@@ -194,7 +193,6 @@ function BattleArenaInner({
     newStage: number;
     newSkillName: string;
   } | null>(null);
-  const [targetHuman, setTargetHuman] = useState(false);
   /** After the epic evolution, the nexian stays enlarged a beat longer
       so he can actually see the new form (Humberto, 23/12). */
   const [evoShowcaseSide, setEvoShowcaseSide] = useState<
@@ -324,7 +322,7 @@ function BattleArenaInner({
     {
       id: number;
       side: "player1" | "player2";
-      kind: "damage" | "heal" | "materialize" | "humanDamage" | "dodge" | "critical" | "absorbed" | "wear" | "synergy";
+      kind: "damage" | "heal" | "materialize" | "dodge" | "critical" | "absorbed" | "wear" | "synergy";
       text: string;
     }[]
   >([]);
@@ -373,6 +371,7 @@ function BattleArenaInner({
     drop: string | null;
     levelsGained: number;
     newLevel: number;
+    humanPointsGained: number;
   } | null>(null);
   const [cardDrop, setCardDrop] = useState<NexianCard | null>(null);
   const prevStageRef = useRef<{ player1: number; player2: number } | null>(
@@ -390,7 +389,6 @@ function BattleArenaInner({
 
   const prevSnapshotRef = useRef<{
     hp: { player1: number; player2: number };
-    humanHp: { player1: number; player2: number };
     gear: { player1: Set<string>; player2: Set<string> };
   } | null>(null);
 
@@ -403,19 +401,14 @@ function BattleArenaInner({
     if (!battleState) return;
     const gearOf = (side: "player1" | "player2") =>
       new Set(
-        [
-          ...battleState.equipment[side].map((e) => e.cardName),
-          ...battleState.humanEquipment[side].map((e) => e.cardName),
-        ].filter((n): n is string => Boolean(n))
+        battleState.equipment[side]
+          .map((e) => e.cardName)
+          .filter((n): n is string => Boolean(n))
       );
     const snap = {
       hp: {
         player1: battleState.player1.activeNexian.stats.hp,
         player2: battleState.player2.activeNexian.stats.hp,
-      },
-      humanHp: {
-        player1: battleState.humans.player1.stats.hp,
-        player2: battleState.humans.player2.stats.hp,
       },
       gear: { player1: gearOf("player1"), player2: gearOf("player2") },
     };
@@ -455,15 +448,6 @@ function BattleArenaInner({
           side,
           kind: "heal",
           text: `+${delta}`,
-        });
-      }
-      const humanDelta = Math.round(snap.humanHp[side] - prev.humanHp[side]);
-      if (humanDelta < 0) {
-        newFloaters.push({
-          id: ++floaterIdRef.current,
-          side,
-          kind: "humanDamage",
-          text: `humano ${humanDelta}`,
         });
       }
       snap.gear[side].forEach((name) => {
@@ -673,7 +657,6 @@ function BattleArenaInner({
       )
         playElementSound(lastAction.element, lastAction.grade ?? 1);
       else playBattleSound("physical");
-      if (lastAction.defended) playBattleSound("defend");
       if ((lastAction.defenseAbsorbed ?? 0) > 0) playBattleSound("shield");
       if ((lastAction.criticalMultiplier ?? 1) > 1)
         playBattleSound("critical");
@@ -801,7 +784,6 @@ function BattleArenaInner({
   // A declared winner closes every combat prompt immediately.
   useEffect(() => {
     if (!battleOver) return;
-    setTargetHuman(false);
     setCardPreview(null);
     setLeaveConfirmOpen(false);
   }, [battleOver]);
@@ -814,6 +796,8 @@ function BattleArenaInner({
     const drop = rollBattleDrop(battleState!.player2.activeNexian.people);
 
     const { levelsGained, newLevel } = player.mainNexian.gainExp(xp);
+    // Level up grants the HUMAN stat points to distribute (Fase 3).
+    const humanPointsGained = player.grantHumanStatPoints(levelsGained);
     if (drop) player.addItem(drop, 1);
     player.registerWin();
     // Simple reward most wins; a card only drops occasionally.
@@ -822,7 +806,7 @@ function BattleArenaInner({
     );
     if (droppedCard) player.addCard(droppedCard);
 
-    setRewards({ xp, drop, levelsGained, newLevel });
+    setRewards({ xp, drop, levelsGained, newLevel, humanPointsGained });
     setCardDrop(droppedCard);
 
     createPlayer({
@@ -836,6 +820,7 @@ function BattleArenaInner({
       cardsAcquired: player.cardsAcquired,
       battleWins: player.battleWins,
       humanLevel: player.humanLevel,
+      humanStats: player.humanStats,
     });
   }, [winner]);
 
@@ -848,23 +833,13 @@ function BattleArenaInner({
   const isHit2 = hitEffect.has("player2");
 
 
-  const opportunity = battleState.humanTargetOpportunity.player1;
-  const opponentOpportunity = battleState.humanTargetOpportunity.player2;
   const pending = battleState.pendingReaction;
   const pendingForPlayer = pending?.defender === "player1" ? pending : null;
 
   const handleSkillClick = (skill: Skill) => {
     if (battleState.currentTurn !== "player1" || isAITThinking || battleOver)
       return;
-    const aimHuman =
-      !skill.healPercent && targetHuman && opportunity.available;
-    executeAction({
-      type: "skill",
-      player: "player1",
-      skill,
-      targetKind: aimHuman ? "human" : "nexian",
-    });
-    setTargetHuman(false);
+    executeAction({ type: "skill", player: "player1", skill });
   };
 
   const handleCardClick = (card: NexianCard) => {
@@ -978,8 +953,8 @@ function BattleArenaInner({
   /**
    * Ornate corner plate: framed portrait + name/level + bars.
    * Player top-left, opponent top-right (mirrored), as in the reference.
-   * Bars: nexian HP (red), synergy (violet), human mana (blue) and the
-   * human partner HP — the duo readable at a glance.
+   * Bars: nexian HP (red) and synergy (violet) — lean plate; the
+   * human amplifier lives in the details panel (Fase 3).
    */
   const CornerPlate = ({ side }: { side: "player1" | "player2" }) => {
     const owner = side === "player1" ? p1 : p2;
@@ -1056,7 +1031,7 @@ function BattleArenaInner({
   /**
    * Plate details panel (23/12): everything that left the lean plate
    * — people/passive/elements/precision, split attack/def/vel, the
-   * human partner and the speed account. Opens under the plate,
+   * human amplifier and the skills. Opens under the plate,
    * closes on its button or by tapping the plate again; the battle
    * keeps running behind it.
    */
@@ -1067,8 +1042,7 @@ function BattleArenaInner({
     const synVal = battleState.battleSynergy[side];
     const evolved = battleState.evolvedThisBattle[side];
     const active = battleState.evolutionActive[side];
-    const opp = side === "player1" ? opportunity : opponentOpportunity;
-    const diffLabel = `${opp.difference >= 0 ? "+" : ""}${opp.difference}`;
+    const amp = battleState.amplification[side];
     return (
       <section
         className={`${styles.plateDetails} ${
@@ -1118,31 +1092,16 @@ function BattleArenaInner({
         </div>
         <div className={styles.humanRow}>
           <span className={styles.humanName}>
-            <HumanIcon size={14} /> {human.name}
-            {human.stats.hp <= 0 ? " (caído)" : ""}
+            <HumanIcon size={14} /> {human.name} · Lv. {human.level}
           </span>
-          <span className={styles.humanHpTrack}>
-            <span
-              className={styles.humanHpFill}
-              style={{
-                width: `${Math.max(
-                  0,
-                  Math.min(100, (human.stats.hp / human.stats.hpMax) * 100)
-                )}%`,
-              }}
-            />
-          </span>
-          <span className={styles.humanHpText}>
-            {Math.ceil(human.stats.hp)}/{human.stats.hpMax}
+          <span className={styles.humanAmpText}>
+            Amplificação: elemental +{amp.elementalPercent}% · físico +
+            {amp.physicalPercent}% · bônus do humano: precisão +
+            {human.statPoints.accuracy}, resistência +
+            {human.statPoints.resistance}, crítico +
+            {human.statPoints.critical}
           </span>
         </div>
-        {opp.available && (
-          <div className={`${styles.velAccount} ${styles.velAccountOpen}`}>
-            {side === "player1"
-              ? `Conta aberta: vel ${opp.attackerVel} − ${opp.defenderVel} = ${diffLabel} (≥ +${opp.threshold})`
-              : `Conta aberta contra seu humano: ${diffLabel}`}
-          </div>
-        )}
         {/* Skills live hidden in the details (Fase 1.4 refinement):
             the old toggle sat over the opponent's mana rail, and
             peeking is not important enough to own field space. */}
@@ -1156,9 +1115,13 @@ function BattleArenaInner({
               skill.grade === 0 || skill.category === "coating" || skill.category === "propulsion"
                 ? "físico"
                 : "elemental";
+            const ampPct =
+              attackKind === "elemental"
+                ? amp.elementalPercent
+                : amp.physicalPercent;
             const detail = skill.healPercent
-              ? `Cura ${skill.healPercent}%`
-              : `${skill.damage} dano ${attackKind}`;
+              ? `Cura ${skill.healPercent}% · amplificação +${amp.elementalPercent}%`
+              : `${skill.damage} dano ${attackKind} · amplificação +${ampPct}%`;
             return (
               <div key={skill.name} className={styles.opponentSkillRow}>
                 <span
@@ -1357,15 +1320,20 @@ function BattleArenaInner({
               skill.grade === 0 || skill.category === "coating" || skill.category === "propulsion"
                 ? "físico"
                 : "elemental";
+            const amp = battleState.amplification.player1;
+            const ampPct =
+              attackKind === "elemental"
+                ? amp.elementalPercent
+                : amp.physicalPercent;
             const detail = skill.healPercent
-              ? `Cura ${skill.healPercent}%`
-              : `${skill.damage} dano ${attackKind}`;
+              ? `Cura ${skill.healPercent}% · amplificação +${amp.elementalPercent}%`
+              : `${skill.damage} dano ${attackKind} · amplificação +${ampPct}%`;
             return (
               <button
                 key={skill.name}
                 className={`${styles.skillPlaque} ${
                   onCooldown ? styles.skillCooldown : ""
-                } ${targetHuman && !skill.healPercent ? styles.skillAiming : ""}`}
+                }`}
                 onClick={() => handleSkillClick(skill)}
                 disabled={!isPlayerTurn || onCooldown}
                 title={
@@ -1460,6 +1428,12 @@ function BattleArenaInner({
                         {rewards.levelsGained > 0 && (
                           <span className={styles.rewardChip}>
                             NÍVEL {rewards.newLevel}!
+                          </span>
+                        )}
+                        {rewards.humanPointsGained > 0 && (
+                          <span className={styles.rewardChip}>
+                            Humano: +{rewards.humanPointsGained} ponto(s) de
+                            atributo para distribuir
                           </span>
                         )}
                       </div>
@@ -1840,11 +1814,9 @@ function BattleArenaInner({
             }
           >
             <TargetIcon size={13} /> {battleState.enemyIntentExact ? "Intenção" : "Provável"}:{" "}
-            {battleState.enemyIntent === "human"
-              ? "seu humano"
-              : battleState.enemyIntent === "heal"
-                ? "curar a dupla"
-                : "seu nexian"}
+            {battleState.enemyIntent === "heal"
+              ? "curar o nexian"
+              : "seu nexian"}
           </span>
           <button
             className={styles.historyToggle}
@@ -1912,12 +1884,6 @@ function BattleArenaInner({
                 (anim.criticalMultiplier ?? 1) > 1 &&
                 !anim.declared
                   ? styles.criticalTarget
-                  : ""
-              } ${
-                anim?.defended && animTargetSide === side
-                  ? side === "player1"
-                    ? styles.defendRight
-                    : styles.defendLeft
                   : ""
               } ${
                 anim?.missed && animTargetSide === side && !anim.declared
@@ -2040,9 +2006,6 @@ function BattleArenaInner({
                     ))}
                 </div>
               )}
-              {anim?.defended && animTargetSide === side && (
-                <div className={styles.defendRing} aria-hidden="true" />
-              )}
               {anim && anim.actor === side && animPhysical && !anim.declared && (
                 <div key={`slash-${anim.id}`} className={`${styles.slashTrail} ${side === "player1" ? styles.slashTrailRight : styles.slashTrailLeft}`} aria-hidden="true"><span /><span /><span /></div>
               )}
@@ -2101,8 +2064,6 @@ function BattleArenaInner({
                             ? styles.floaterDamage
                             : f.kind === "heal"
                               ? styles.floaterHeal
-                              : f.kind === "humanDamage"
-                                ? styles.floaterHuman
                                 : f.kind === "dodge"
                                   ? styles.floaterDodge
                                   : f.kind === "critical"
@@ -2121,7 +2082,7 @@ function BattleArenaInner({
                         transition={{
                           duration: 0.9,
                           delay:
-                            f.kind === "damage" || f.kind === "humanDamage" || f.kind === "critical"
+                            f.kind === "damage" || f.kind === "critical"
                               ? 0.5
                               : 0.05,
                           ease: "easeOut",
@@ -2169,21 +2130,6 @@ function BattleArenaInner({
           onHoverEnd={() => setHoverCard(null)}
         />
 
-        {/* Center prompt: human target (evolution is automatic) */}
-        <div className={styles.centerPrompts}>
-          {isPlayerTurn && opportunity.available && (
-            <button
-              className={`${styles.targetHumanButton} ${
-                targetHuman ? styles.targetHumanActive : ""
-              }`}
-              onClick={() => setTargetHuman((v) => !v)}
-            >
-              <TargetIcon size={16} /> Atacar o humano
-              {` (vel ${opportunity.attackerVel} − ${opportunity.defenderVel} = +${opportunity.difference} ≥ +${opportunity.threshold})`}
-              {targetHuman ? " — escolha a técnica" : ""}
-            </button>
-          )}
-        </div>
 
         {/* Elemental projectile travelling to the target. */}
         {anim && animElemental && (
@@ -2485,7 +2431,7 @@ function BattleArenaInner({
             />
             <p className={styles.reactionPopoverText}>
               {p2.activeNexian.name} usa <strong>{pendingForPlayer.skill.name}</strong> em{" "}
-              {pendingForPlayer.targetKind === "human" ? "seu humano" : p1.activeNexian.name}
+              {p1.activeNexian.name}
               {" "}· ~{pendingForPlayer.estimatedDamage} de dano
             </p>
             <div className={styles.reactionPopoverOptions}>
@@ -2500,7 +2446,6 @@ function BattleArenaInner({
                       <strong>{card.name}</strong>
                       <small>
                         resistência {resistance} · {card.manaCost} mana · {card.durationTurns} rounds
-                        {pendingForPlayer.targetKind === "human" ? " · parceiro interpõe" : ""}
                       </small>
                     </span>
                     <button
@@ -2511,7 +2456,7 @@ function BattleArenaInner({
                           x: r.left + r.width / 2,
                           y: r.top + r.height / 2,
                         };
-                        resolveReaction({ type: "reactive", card, wearer: "nexian" });
+                        resolveReaction({ type: "reactive", card });
                       }}
                     >
                       Usar
@@ -2519,18 +2464,6 @@ function BattleArenaInner({
                   </div>
                 );
               })}
-              {pendingForPlayer.canDefend && (
-                <div className={styles.reactionOption}>
-                  <span className={styles.reactionOptionIcon}><SlotIcon slot="leftHand" size={18} /></span>
-                  <span className={styles.reactionOptionBody}>
-                    <strong>{p1.activeNexian.name} defende</strong>
-                    <small>recebe ~{pendingForPlayer.defendDamageEstimate} ×1,5 · +15 sinergia</small>
-                  </span>
-                  <button className={styles.reactionUseBtn} onClick={() => resolveReaction({ type: "defend" })}>
-                    Defender
-                  </button>
-                </div>
-              )}
             </div>
             <button className={styles.reactionPassBtn} onClick={() => resolveReaction({ type: "pass" })}>
               Não usar — deixar acertar

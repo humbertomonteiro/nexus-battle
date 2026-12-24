@@ -5,7 +5,7 @@ import { ALL_CARDS, cardByName } from "../../data/NexianCards";
 import {
   ARMOR_ATTRIBUTE_MAP,
   ARMOR_SUBCLASS_SLOT,
-  GUARD_SUBCLASSES,
+  AMPLIFICATION_SUBCLASSES,
   isCorruptedCard,
 } from "../types/CardsTypes";
 import { migrateCard, migrateSavedPlayer } from "../services/SaveMigration";
@@ -79,9 +79,10 @@ describe("Fase 1 — três tipos, subclasses de armadura", () => {
           );
         }
       }
-      // Human defense (guard) only on helmet/chestplate.
-      if ((card.modifiers?.guardSpeedBonus ?? 0) > 0) {
-        expect(GUARD_SUBCLASSES).toContain(card.armorSubclass);
+      // Human amplification only on helmet/chestplate (Fase 3:
+      // converted from guard, 1 guard = +2%).
+      if ((card.modifiers?.humanAmplificationBonusPercent ?? 0) > 0) {
+        expect(AMPLIFICATION_SUBCLASSES).toContain(card.armorSubclass);
       }
     }
     // The converted pieces, at the same magnitude as before.
@@ -89,7 +90,7 @@ describe("Fase 1 — três tipos, subclasses de armadura", () => {
       cardByName(name)!.statsChanges.find((c) => c.stat === key)?.value;
     expect(stat("Elmo de Ferro", "resistanceElemental")).toBe(15);
     expect(stat("Coroa de Guerra", "accuracy")).toBe(12);
-    expect(cardByName("Coroa de Guerra")!.modifiers?.guardSpeedBonus).toBe(2);
+    expect(cardByName("Coroa de Guerra")!.modifiers?.humanAmplificationBonusPercent).toBe(4);
     expect(stat("Colete Elemental", "resistanceElemental")).toBe(15);
     expect(stat("Manoplas de Ferro", "resistanceElemental")).toBe(10);
     expect(stat("Perneiras de Ferro", "resistanceElemental")).toBe(15);

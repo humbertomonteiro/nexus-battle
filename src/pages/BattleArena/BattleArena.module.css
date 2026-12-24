@@ -220,6 +220,7 @@
   background: linear-gradient(180deg, #ff8fa3, #a31621 70%);
   transition: width .85s ease;
 }
+.humanAmpText { color: #b9a7ff; font-weight: 700; }
 .humanHpText {
   font-family: var(--font-title);
   font-size: .72rem;

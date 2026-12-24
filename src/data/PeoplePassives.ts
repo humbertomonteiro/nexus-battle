@@ -12,17 +12,15 @@ export interface PeoplePassive {
   apply: (
     nexian: Nexian,
     target?: Nexian,
-    finalDamage?: number,
-    human?: { name: string; stats: { hp: number; hpMax: number } }
+    finalDamage?: number
   ) => PassiveResult;
 }
 
 /**
  * The 6 biological abilities from the guides (design v3, section 6).
- * Etapa 2.3: Ferani Instinto adds +2 guard speed only in the
- * human-target account (Battle); Thalassai Cura heals the most
- * wounded of the pair, human included; Nharuk drain moves mana
- * through Battle.
+ * Fase 3: the human is an amplifier, never a target — Ferani
+ * Instinto is agility only, Thalassai Cura heals the nexian itself;
+ * Nharuk drain moves mana through Battle.
  */
 const effectManager = new EffectManager();
 const none: PassiveResult = { message: "", effectApplied: false };
@@ -104,7 +102,7 @@ export const peoplePassives: Record<People, PeoplePassive> = {
   },
   ferani: {
     name: "Instinto",
-    description: "Sentidos intensificados: +15% de agilidade e +2 de velocidade de guarda na conta de atacar o humano.",
+    description: "Sentidos intensificados: +15% de agilidade.",
     trigger: "turnStart",
     chance: 100,
     apply: (nexian) => {
@@ -122,28 +120,17 @@ export const peoplePassives: Record<People, PeoplePassive> = {
   },
   thalassai: {
     name: "Cura",
-    description: "No início do turno, o mais ferido da dupla (nexian ou humano) recupera 2% do HP máximo.",
+    description: "No início do turno, o nexian recupera 2% do HP máximo.",
     trigger: "turnStart",
     chance: 100,
-    apply: (nexian, _target, _finalDamage, human) => {
-      const nexianRatio = nexian.stats.hp / nexian.stats.hpMax;
-      const humanRatio =
-        human && human.stats.hp > 0
-          ? human.stats.hp / human.stats.hpMax
-          : 1;
-      const patient =
-        human && humanRatio < nexianRatio && human.stats.hp < human.stats.hpMax
-          ? human
-          : nexian.stats.hp < nexian.stats.hpMax
-            ? nexian
-            : null;
-      if (!patient) return none;
-      const heal = patient.stats.hpMax * 0.02 * (1 + nexian.passiveBoostPercent() / 100);
-      patient.stats.hp = Math.min(
-        patient.stats.hpMax,
-        patient.stats.hp + heal
+    apply: (nexian) => {
+      if (nexian.stats.hp >= nexian.stats.hpMax) return none;
+      const heal = nexian.stats.hpMax * 0.02 * (1 + nexian.passiveBoostPercent() / 100);
+      nexian.stats.hp = Math.min(
+        nexian.stats.hpMax,
+        nexian.stats.hp + heal
       );
-      return { message: `[Cura] 💧 ${patient.name} recuperou ${heal.toFixed(0)} de HP.`,
+      return { message: `[Cura] 💧 ${nexian.name} recuperou ${heal.toFixed(0)} de HP.`,
         effectApplied: true };
     },
   },

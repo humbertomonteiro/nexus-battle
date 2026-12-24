@@ -2,6 +2,12 @@ import type { NexianCard } from "../types/CardsTypes";
 import type { NexianProps } from "../types/NexianTypes";
 import type { ItemBag } from "../types/Types";
 import { Nexian } from "./Nexian";
+import {
+  EMPTY_HUMAN_STAT_POINTS,
+  HUMAN_STAT_POINTS_PER_LEVEL,
+  type HumanStatKey,
+  type HumanStatPoints,
+} from "./Human";
 
 /** Deck limit (Humberto, 22/12): collection can grow, deck cannot. */
 export const MAX_DECK_CARDS = 14;
@@ -17,8 +23,12 @@ export interface PlayerProps {
   cardsAcquired: NexianCard[];
   /** Vitórias acumuladas (progresso p/ escalar o oponente). Opcional p/ saves antigos. */
   battleWins?: number;
-  /** Human training level: +5 max HP per level, cap 100 (Etapa 2.3). */
+  /** Legacy human training level (pre-Fase 3 saves); human level now
+   *  follows the partner nexian's level. Kept for save compatibility. */
   humanLevel?: number;
+  /** The human's stat points (accuracy/resistance/critical bonus
+   *  granted to the partner; Fase 3). Optional for old saves. */
+  humanStats?: HumanStatPoints;
 }
 
 export interface PlayerDTO {
@@ -32,6 +42,7 @@ export interface PlayerDTO {
   cardsAcquired: NexianCard[];
   battleWins?: number;
   humanLevel?: number;
+  humanStats?: HumanStatPoints;
 }
 
 export class Player {
@@ -80,6 +91,9 @@ export class Player {
       mana: props.mana ?? 0,
       battleWins: props.battleWins ?? 0,
       humanLevel: props.humanLevel ?? 0,
+      humanStats: props.humanStats
+        ? { ...props.humanStats }
+        : { ...EMPTY_HUMAN_STAT_POINTS },
       name: props.name,
     };
 
@@ -130,6 +144,31 @@ export class Player {
 
   get humanLevel() {
     return this.props.humanLevel ?? 0;
+  }
+
+  /** The human's stat points — the human raises the partner's stats. */
+  get humanStats(): HumanStatPoints {
+    return { ...(this.props.humanStats ?? EMPTY_HUMAN_STAT_POINTS) };
+  }
+
+  /** Level up grants the human stat points to distribute. */
+  grantHumanStatPoints(levelsGained: number): number {
+    const gained =
+      Math.max(0, Math.floor(levelsGained)) * HUMAN_STAT_POINTS_PER_LEVEL;
+    const stats = this.humanStats;
+    stats.unspent += gained;
+    this.props.humanStats = stats;
+    return gained;
+  }
+
+  /** Spends one unspent point of the human into a stat. */
+  distributeHumanStatPoint(key: HumanStatKey): boolean {
+    const stats = this.humanStats;
+    if (stats.unspent <= 0) return false;
+    stats.unspent -= 1;
+    stats[key] += 1;
+    this.props.humanStats = stats;
+    return true;
   }
 
   registerWin(): number {
@@ -350,6 +389,7 @@ export class Player {
       cardsAcquired: [...this.props.cardsAcquired],
       battleWins: this.battleWins,
       humanLevel: this.humanLevel,
+      humanStats: this.humanStats,
     };
   }
 }

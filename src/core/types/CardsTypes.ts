@@ -41,12 +41,13 @@ export const ARMOR_SUBCLASS_SLOT: Record<ArmorSubclass, EquipmentSlot> = {
 
 /**
  * Positive attributes each armor subclass may grant (Humberto's map,
- * 23/12): helmet accuracy/resistance/human defense, chestplate
- * defense/resistance/human defense, gauntlets physical attack/
+ * 23/12): helmet accuracy/resistance/human amplification, chestplate
+ * defense/resistance/human amplification, gauntlets physical attack/
  * elemental attack/resistance/critical, greaves agility/speed/
  * critical/resistance. "Resistance" is the resistanceElemental
- * stat, as armor resistance already worked; human defense is the
- * guardSpeedBonus modifier (helmet/chestplate only). Debuffs (the
+ * stat, as armor resistance already worked; human amplification is
+ * the humanAmplificationBonusPercent modifier (helmet/chestplate
+ * only, converted from the old human guard in Fase 3). Debuffs (the
  * weight/price of a piece) and identity modifiers (passive/element
  * amplifiers) are not positive attributes and stay allowed.
  */
@@ -57,7 +58,7 @@ export const ARMOR_ATTRIBUTE_MAP: Record<ArmorSubclass, readonly string[]> = {
   greaves: ["agility", "vel", "critical", "resistanceElemental"],
 };
 
-export const GUARD_SUBCLASSES: readonly ArmorSubclass[] = [
+export const AMPLIFICATION_SUBCLASSES: readonly ArmorSubclass[] = [
   "helmet",
   "chestplate",
 ];
@@ -92,8 +93,9 @@ export interface CardModifiers {
     statsChanges: StatsChanges[];
     description: string;
   };
-  /** Extra guard speed in the human-target account (human defense). */
-  guardSpeedBonus?: number;
+  /** Extra elemental amplification % from the human (Fase 3;
+   *  converted from the old guard-speed bonus, 1 guard = +2%). */
+  humanAmplificationBonusPercent?: number;
 }
 
 /**

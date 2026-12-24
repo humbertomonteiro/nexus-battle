@@ -144,7 +144,7 @@ describe("mecânicas 23/12", () => {
   test("reação só abre com mana; usar fecha a janela e resolve o golpe", () => {
     const shield = cardByName("Escudo de Ferro")!; // custo 1
     const noMana = new Battle(battleProps("A", 18), battleProps("B", 10, [shield]));
-    const declaredNoMana = noMana.executeSkillAction("player1", noMana.getAvailableSkills("player1")[0], "nexian");
+    const declaredNoMana = noMana.executeSkillAction("player1", noMana.getAvailableSkills("player1")[0]);
     expect(declaredNoMana.pendingReaction).toBeUndefined();
 
     const battle = new Battle(battleProps("A", 18), battleProps("B", 10, [shield]));
@@ -153,10 +153,10 @@ describe("mecânicas 23/12", () => {
     battle.executePassAction("player1");
     // Volta a A no round seguinte com B tendo mana guardada.
     battle.executePassAction("player2");
-    const declared = battle.executeSkillAction("player1", battle.getAvailableSkills("player1")[0], "nexian");
+    const declared = battle.executeSkillAction("player1", battle.getAvailableSkills("player1")[0]);
     expect(declared.pendingReaction).toBe(true);
     const hpBefore = battle.getBattleState().player2.activeNexian.stats.hp;
-    const resolved = battle.resolveReaction("player2", { type: "reactive", card: shield, wearer: "nexian" });
+    const resolved = battle.resolveReaction("player2", { type: "reactive", card: shield });
     expect(resolved.success).toBe(true);
     expect(resolved.pendingReaction).toBeUndefined();
     expect(battle.getPendingReaction()).toBeNull();
