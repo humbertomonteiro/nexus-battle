@@ -190,6 +190,11 @@ function BattleArenaInner({
   }, []);
   /** Opponent skills stay hidden until he taps to peek (23/12). */
   const [opponentSkillsOpen, setOpponentSkillsOpen] = useState(false);
+  /** Lean plates (23/12): only HP + synergy on the plate; the rest
+      lives in a details panel opened by tapping the plate. */
+  const [plateDetails, setPlateDetails] = useState<
+    "player1" | "player2" | null
+  >(null);
   /** Touch preview: tap enlarges the card, Jogar confirms (23/12). */
   const [cardPreview, setCardPreview] = useState<{
     card: NexianCard;
@@ -870,16 +875,13 @@ function BattleArenaInner({
   const CornerPlate = ({ side }: { side: "player1" | "player2" }) => {
     const owner = side === "player1" ? p1 : p2;
     const nexian = owner.activeNexian;
-    const human = battleState.humans[side];
     const synVal = battleState.battleSynergy[side];
     const synFull = synVal >= 100;
-    const evolved = battleState.evolvedThisBattle[side];
-    const active = battleState.evolutionActive[side];
     const hpRatio = nexian.stats.hp / nexian.stats.hpMax;
-    const opp = side === "player1" ? opportunity : opponentOpportunity;
-    const diffLabel = `${opp.difference >= 0 ? "+" : ""}${opp.difference}`;
+    const open = plateDetails === side;
     return (
-      <section
+      <button
+        type="button"
         className={`${styles.cornerPlate} ${
           side === "player1" ? styles.plateLeft : styles.plateRight
         } ${
@@ -887,64 +889,38 @@ function BattleArenaInner({
             ? styles.plateActive
             : ""
         }`}
-        aria-label={
+        aria-expanded={open}
+        aria-label={`${
           side === "player1" ? "Sua dupla" : "Dupla oponente"
-        }
+        }: ${nexian.name}. Toque para ${open ? "fechar" : "ver"} os detalhes`}
+        onClick={() => setPlateDetails(open ? null : side)}
       >
-        <div className={styles.portraitFrame}>
+        <span className={styles.portraitFrame}>
           <img
             src={nexianArt(nexian.name, nexian.stage)}
             onError={(e) => handleNexianArtError(e, nexian.name)}
-            alt={nexian.name}
+            alt=""
             className={`${styles.portraitImg} ${
               hasCutoutArt(nexian.name) ? styles.cutoutPortrait : ""
             }`}
           />
           <span
             className={styles.portraitElement}
-            title={`${ELEMENT_META[nexian.element]?.label}${
-              nexian.secondaryElement
-                ? ` + ${ELEMENT_META[nexian.secondaryElement]?.label}`
-                : ""
-            } · fraqueza: ${getWeaknesses(nexian.element)
-              .map((w) => ELEMENT_META[w]?.label)
-              .join(", ")}`}
             style={{
               color: ELEMENT_META[nexian.element]?.color,
               borderColor: ELEMENT_META[nexian.element]?.color,
             }}
           >
-            <ElementIcon element={nexian.element} size={16} />
+            <ElementIcon element={nexian.element} size={13} />
           </span>
-        </div>
-        <div className={styles.plateBody}>
-          <div className={styles.plateNameRow}>
-            <h2 className={styles.plateName}>{nexian.name}</h2>
+        </span>
+        <span className={styles.plateBody}>
+          <span className={styles.plateNameRow}>
+            <span className={styles.plateName}>{nexian.name}</span>
             <span className={styles.plateLevel}>
               Lv. {nexian.level} · Est. {nexian.stage}
             </span>
-          </div>
-          <div className={styles.plateSub}>
-            {PEOPLE_LABELS[nexian.people]} · {PASSIVE_LABELS[nexian.people]}{" "}
-            · {ELEMENT_META[nexian.element]?.label}
-            {nexian.secondaryElement
-              ? ` + ${ELEMENT_META[nexian.secondaryElement]?.label}`
-              : ""}
-            {` · precisão ${nexian.getEffectiveStat("accuracy")}`}
-            {active
-              ? " · evoluído"
-              : evolved
-                ? " · evolução usada"
-                : synFull
-                  ? " · sinergia cheia"
-                  : ""}
-          </div>
-          <div className={styles.plateAttackRow} aria-label={`Ataque físico ${nexian.getEffectiveStat("physicalAtk")}, ataque elemental ${nexian.getEffectiveStat("elementalAtk")}`}>
-            <span><SwordsIcon size={12} /> Físico <strong>{nexian.getEffectiveStat("physicalAtk")}</strong></span>
-            <span><SparkIcon size={12} /> Elemental <strong>{nexian.getEffectiveStat("elementalAtk")}</strong></span>
-            <span>Def <strong>{nexian.getEffectiveStat("def")}</strong></span>
-            <span>Vel <strong>{nexian.getEffectiveStat("vel")}</strong></span>
-          </div>
+          </span>
           <PlateBar
             label="HP"
             value={nexian.stats.hp}
@@ -957,37 +933,107 @@ function BattleArenaInner({
             label="SIN"
             value={synVal}
             max={100}
-            text={`${Math.floor(synVal)}/100 · +${Math.floor(synVal / 10)}%`}
+            text={`${Math.floor(synVal)}/100`}
             fillClass={`${styles.synergyFill} ${synFull ? styles.synergyFull : ""}`}
           />
-          <div className={styles.humanRow}>
-            <span className={styles.humanName}>
-              <HumanIcon size={14} /> {human.name}
-              {human.stats.hp <= 0 ? " (caído)" : ""}
-            </span>
-            <span className={styles.humanHpTrack}>
-              <span
-                className={styles.humanHpFill}
-                style={{
-                  width: `${Math.max(
-                    0,
-                    Math.min(100, (human.stats.hp / human.stats.hpMax) * 100)
-                  )}%`,
-                }}
-              />
-            </span>
-            <span className={styles.humanHpText}>
-              {Math.ceil(human.stats.hp)}/{human.stats.hpMax}
-            </span>
-          </div>
-          {opp.available && (
-            <div className={`${styles.velAccount} ${styles.velAccountOpen}`}>
-              {side === "player1"
-                ? `Conta aberta: vel ${opp.attackerVel} − ${opp.defenderVel} = ${diffLabel} (≥ +${opp.threshold})`
-                : `Conta aberta contra seu humano: ${diffLabel}`}
-            </div>
-          )}
+        </span>
+        <span className={styles.plateDetailsHint} aria-hidden="true">
+          {open ? "▴" : "▾"}
+        </span>
+      </button>
+    );
+  };
+
+  /**
+   * Plate details panel (23/12): everything that left the lean plate
+   * — people/passive/elements/precision, split attack/def/vel, the
+   * human partner and the speed account. Opens under the plate,
+   * closes on its button or by tapping the plate again; the battle
+   * keeps running behind it.
+   */
+  const PlateDetails = ({ side }: { side: "player1" | "player2" }) => {
+    const owner = side === "player1" ? p1 : p2;
+    const nexian = owner.activeNexian;
+    const human = battleState.humans[side];
+    const synVal = battleState.battleSynergy[side];
+    const evolved = battleState.evolvedThisBattle[side];
+    const active = battleState.evolutionActive[side];
+    const opp = side === "player1" ? opportunity : opponentOpportunity;
+    const diffLabel = `${opp.difference >= 0 ? "+" : ""}${opp.difference}`;
+    return (
+      <section
+        className={`${styles.plateDetails} ${
+          side === "player1"
+            ? styles.plateDetailsLeft
+            : styles.plateDetailsRight
+        }`}
+        aria-label={`Detalhes de ${nexian.name}`}
+      >
+        <div className={styles.plateDetailsHead}>
+          <strong>
+            {nexian.name} · Lv. {nexian.level} · Est. {nexian.stage}
+          </strong>
+          <button
+            type="button"
+            className={styles.plateDetailsClose}
+            aria-label="Fechar detalhes"
+            onClick={() => setPlateDetails(null)}
+          >
+            ✕
+          </button>
         </div>
+        <div className={styles.plateSub}>
+          {PEOPLE_LABELS[nexian.people]} · {PASSIVE_LABELS[nexian.people]}{" "}
+          · {ELEMENT_META[nexian.element]?.label}
+          {nexian.secondaryElement
+            ? ` + ${ELEMENT_META[nexian.secondaryElement]?.label}`
+            : ""}
+          {` · precisão ${nexian.getEffectiveStat("accuracy")}`}
+          {` · fraqueza: ${getWeaknesses(nexian.element)
+            .map((w) => ELEMENT_META[w]?.label)
+            .join(", ")}`}
+          {active
+            ? " · evoluído"
+            : evolved
+              ? " · evolução usada"
+              : synVal >= 100
+                ? " · sinergia cheia"
+                : ""}
+        </div>
+        <div className={styles.plateAttackRow}>
+          <span><SwordsIcon size={12} /> Físico <strong>{nexian.getEffectiveStat("physicalAtk")}</strong></span>
+          <span><SparkIcon size={12} /> Elemental <strong>{nexian.getEffectiveStat("elementalAtk")}</strong></span>
+          <span>Def <strong>{nexian.getEffectiveStat("def")}</strong></span>
+          <span>Vel <strong>{nexian.getEffectiveStat("vel")}</strong></span>
+          <span>Sinergia <strong>+{Math.floor(synVal / 10)}%</strong></span>
+        </div>
+        <div className={styles.humanRow}>
+          <span className={styles.humanName}>
+            <HumanIcon size={14} /> {human.name}
+            {human.stats.hp <= 0 ? " (caído)" : ""}
+          </span>
+          <span className={styles.humanHpTrack}>
+            <span
+              className={styles.humanHpFill}
+              style={{
+                width: `${Math.max(
+                  0,
+                  Math.min(100, (human.stats.hp / human.stats.hpMax) * 100)
+                )}%`,
+              }}
+            />
+          </span>
+          <span className={styles.humanHpText}>
+            {Math.ceil(human.stats.hp)}/{human.stats.hpMax}
+          </span>
+        </div>
+        {opp.available && (
+          <div className={`${styles.velAccount} ${styles.velAccountOpen}`}>
+            {side === "player1"
+              ? `Conta aberta: vel ${opp.attackerVel} − ${opp.defenderVel} = ${diffLabel} (≥ +${opp.threshold})`
+              : `Conta aberta contra seu humano: ${diffLabel}`}
+          </div>
+        )}
       </section>
     );
   };
@@ -1061,9 +1107,6 @@ function BattleArenaInner({
               <path d="M12 1.2 15.5 22.8M2.5 8.2h19M12 1.2 8.5 22.8" fill="none" />
             </svg>
           ))}
-        </span>
-        <span className={styles.manaCrystalCount}>
-          {owner.mana}/{battleState.manaCap}
         </span>
       </div>
     );
@@ -1229,7 +1272,7 @@ function BattleArenaInner({
    */
   const OpponentSkills = () => (
     <div className={styles.opponentSkills}>
-      <ActiveEffects side="player2" />
+      <ActiveEffects side="player2" showEmpty />
       <ManaCrystals side="player2" />
       <button
         className={styles.opponentSkillsToggle}
@@ -1746,6 +1789,7 @@ function BattleArenaInner({
 
         <CornerPlate side="player1" />
         <CornerPlate side="player2" />
+        {plateDetails && <PlateDetails side={plateDetails} />}
 
         <div className={styles.vsCrest} aria-hidden="true">
           <span className={styles.vsText}>VS</span>
