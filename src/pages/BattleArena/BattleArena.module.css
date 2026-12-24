@@ -3990,3 +3990,89 @@
   place-items: center;
   margin: 0.6rem 0 0.2rem;
 }
+
+/* ── Fase 1.3: paisagem = desktop em escala ──
+   Mesma disposição do PC (placas nos cantos, VS/round no centro,
+   duelistas frente a frente, slots embaixo de cada um, mão +
+   cristais à esquerda, efeitos + habilidades à direita), tudo
+   compactado para a altura curta: a barra inferior encolhe e o
+   campo volta a ser o protagonista. Nada empilha, nada rola. */
+@media (max-height:500px) and (orientation:landscape){
+  /* Plates: leaner still, details panel fits the short screen */
+  .cornerPlate{top:.35rem;width:min(232px,30vw);min-height:50px;padding:.28rem .45rem;gap:.4rem}
+  .plateLeft{left:max(.35rem,env(safe-area-inset-left))}
+  .plateRight{right:max(.35rem,env(safe-area-inset-right))}
+  .portraitFrame{width:38px;height:44px}
+  .portraitElement{width:18px;height:18px}
+  .plateName{font-size:.82rem}
+  .plateLevel{font-size:.6rem}
+  .plateBarRow{margin-top:.12rem}
+  .plateBarTrack{height:11px}
+  .plateBarText{font-size:.62rem}
+  .plateDetails{top:3.9rem;width:min(300px,46vw);max-height:calc(100dvh - 4.4rem);overflow-y:auto}
+  /* Center column: VS, round, queue, history — desktop stack, compact */
+  .vsCrest{top:.3rem;width:66px;height:44px}
+  .vsText{font-size:1.05rem}
+  .topCenter{top:3.35rem;gap:.18rem;max-width:34vw}
+  .roundBadge{font-size:.62rem;padding:.14rem .6rem}
+  .turnQueue{font-size:.62rem;gap:.25rem}
+  .turnQueueItem{padding:.1rem .45rem}
+  .enemyIntent{font-size:.64rem;padding:.1rem .5rem}
+  .historyToggle{min-height:36px;padding:.25rem .7rem;font-size:.66rem}
+  .extraActionBanner{top:8.6rem;font-size:.7rem;padding:.22rem .8rem}
+  /* Duelists: protagonists again, whole in the field */
+  .nexianFigure{width:min(27vw,300px);height:98%;bottom:0}
+  .figurePlayer{left:6%}
+  .figureOpponent{right:9%}
+  /* Opponent effects + mana + skills toggle under his plate */
+  .opponentSkills{top:3.9rem;right:max(.35rem,env(safe-area-inset-right));gap:.2rem}
+  .activeEffects{min-height:24px;gap:.2rem;padding:.14rem .4rem}
+  .activeEffectsLabel{font-size:.54rem;letter-spacing:.8px}
+  .activeEffects .effectBadge{min-height:24px;max-width:140px;font-size:.6rem;padding:.06rem .4rem}
+  .activeEffectsEmpty{font-size:.62rem}
+  .opponentSkills .manaCrystalsRow{padding:.12rem .45rem}
+  .opponentSkillsToggle{min-height:36px;font-size:.62rem;padding:.3rem .6rem}
+  .opponentSkillsPanel{width:200px;max-height:56dvh}
+  /* Bottom strip: hand left, effects+skills right, controls corner */
+  .handStrip{gap:.4rem;padding:.28rem .45rem calc(.3rem + env(safe-area-inset-bottom))}
+  .handZone{gap:.35rem}
+  .handStrip .handCards{gap:.35rem;padding:.08rem .25rem .04rem}
+  .handArrow{width:40px;height:48px;min-width:40px}
+  .skillZone{gap:.18rem;padding-bottom:0}
+  .skillZone .activeEffects{min-height:24px}
+  .skillZone .skillBarSkills{grid-template-rows:repeat(2,minmax(40px,auto));gap:.24rem}
+  .skillZone .skillPlaque{min-height:40px;gap:.3rem;padding:.2rem .38rem .2rem .24rem}
+  .skillZone .skillOrb{width:24px;height:24px}
+  .skillZone .skillPlaqueName{font-size:.58rem;line-height:1.1}
+  .skillZone .endTurnButton{min-height:40px;font-size:.62rem;padding:.25rem .35rem}
+  .handStripControls{gap:.25rem}
+  .soundButton{width:40px;height:40px}
+  .handStrip .leaveButton{min-height:36px;font-size:.68rem;padding:.25rem .55rem}
+  /* Popovers/overlays fit the short height, scroll inside */
+  .reactionPopover{max-height:72dvh;overflow-y:auto}
+  .overlay{padding:.5rem}
+  .popupCard,.battleEndCard{max-height:94dvh;padding:.7rem .9rem;overflow-y:auto}
+  .resultIcon{font-size:1.7rem}
+  .historyDrawer{max-height:94dvh}
+  .fieldFeed{bottom:.35rem}
+  .evoEpicFigure{width:44vw;height:80%}
+}
+
+/* Fase 1.3 (740×360): skill grid columns share the zone evenly —
+   fixed plaque widths from older landscape rules clipped names. */
+@media (max-height:500px) and (orientation:landscape){
+  .nexianFigure{width:min(26vw,290px);height:86%}
+  .skillZone .skillBarSkills{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .skillZone .skillPlaque{width:auto;min-width:0}
+  .skillZone .endTurnButton{width:auto;min-width:0}
+  .skillZone .skillPlaqueBody{min-width:0}
+}
+@media (max-height:500px) and (orientation:landscape){
+  .skillZone .skillPlaque{flex:none;width:100%}
+  .skillZone .endTurnButton{flex:none;width:100%}
+}
+@media (max-height:500px) and (orientation:landscape){
+  /* Old max-width:760 rules leak into short landscape (740 wide):
+     grid-area:end would exile Finalizar turno from the skill grid. */
+  .skillZone .endTurnButton{grid-area:auto}
+}

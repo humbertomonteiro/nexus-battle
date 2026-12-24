@@ -119,3 +119,42 @@
   border: 1px solid rgba(217,185,104,.85);
   border-radius: 50%;
 }
+
+/* Fase 1.3: paisagem = deck à esquerda + coleção à direita,
+   como no desktop; cada área rola por dentro, página parada. */
+@media (max-height:500px) and (orientation:landscape){
+  .panel{flex-direction:row;height:100%;min-height:0;gap:.6rem}
+  .sectionTitle{font-size:.66rem}
+  .hint{display:none}
+  .deckSection{width:196px;position:static;max-height:none;min-height:0;padding:.5rem;gap:.35rem}
+  .deckList{flex:1;min-height:0;max-height:none;overflow-y:auto;gap:.3rem}
+  .deckItemMain{min-height:40px;padding:.3rem .45rem}
+  .deckItemName{font-size:.74rem}
+  .deckItemCost{font-size:.66rem}
+  .deckItemRemove{width:40px;min-height:40px}
+  .deckFullMsg,.deckMissingMsg,.dirtyMsg{font-size:.7rem}
+  .curve,.typeChips{display:none}
+  .saveButton{min-height:42px;padding:.4rem;font-size:.76rem}
+  .collectionWrapper{min-height:0}
+  .toolbar{flex-wrap:nowrap;gap:.4rem;margin-bottom:.4rem}
+  .searchInput{min-width:0;min-height:40px;padding:.4rem .6rem;font-size:.82rem}
+  .filterIconBtn{width:40px;height:40px}
+  .sortLabel{font-size:.7rem;gap:.3rem}
+  .sortSelect{min-height:40px;padding:.35rem .4rem;font-size:.78rem}
+  .scrollArea{flex:1;min-height:0;overflow-y:auto;padding:.15rem .1rem .6rem}
+  .grid{gap:.7rem .55rem;justify-content:flex-start}
+  .collectionItem{width:104px;gap:.3rem}
+  .collectionItem [data-card-name]{width:104px}
+  .copiesBadge{font-size:.66rem;padding:.1rem .45rem}
+  .addBtn,.removeBtn{min-height:40px}
+  .previewBackdrop{padding:.5rem}
+  .previewBox{flex-direction:row;gap:.9rem;padding:.7rem .9rem;max-height:96dvh}
+  .previewName{font-size:1.1rem;text-align:left;padding-right:2.4rem}
+  .previewInfo{text-align:left;gap:.35rem}
+  .previewMeta{font-size:.78rem}
+  .previewDesc{font-size:.84rem;line-height:1.4}
+  .previewActions .addBtn,.previewActions .removeBtn{min-height:42px}
+  .filterPopup{max-height:96dvh;padding:.7rem .9rem}
+  .filterGroupLabel{margin:.5rem 0 .3rem}
+  .filterClear,.filterApply{min-height:42px}
+}
