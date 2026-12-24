@@ -28,6 +28,7 @@ import {
   MusicIcon,
   MusicMutedIcon,
   CardTypeIcon,
+  PeopleIcon,
 } from "../../ui/icons";
 import { stripEmoji } from "../../ui/logText";
 import ReactionCountdown from "../../ui/ReactionCountdown";
@@ -48,7 +49,7 @@ import { usePlayer } from "../../contexts/PlayerContext";
 import Card from "../../components/Card";
 import EquipmentSlots from "./EquipmentSlots";
 import type { ActiveEffect } from "../../core/types/EffectTypes";
-import type { NexianElement } from "../../core/types/Types";
+import type { NexianElement, People } from "../../core/types/Types";
 import { getWeaknesses } from "../../core/utils/elementChart";
 import { calcBattleXP, rollBattleDrop } from "../../data/BattleDrops";
 import { rollVictoryCardDrop } from "../../core/services/CardReward";
@@ -59,9 +60,9 @@ import { cardByName } from "../../data/NexianCards";
  * BattleArena — medieval dark layout from Humberto's reference:
  * gothic castle + blood moon full-screen, duelists face to face,
  * lean corner plates (portrait, name, level, HP/synergy, human),
- * VS crest top-center, hand + mana crystals bottom-left, his skills
- * with active effects above them bottom-right, opponent effects and
- * mana under the opponent plate, duelists centered a touch left,
+ * VS crest top-center, hand bottom-left, his skills bottom-right,
+ * active effects as origin icons under each plate, mana crystals
+ * vertical on the side of each nexian, duelists centered a touch left,
  * tiny leave button bottom-right,
  * synthesized WebAudio sound effects with a remembered mute.
  * Mechanics untouched — presentation and UX only.
@@ -82,26 +83,51 @@ const ELEMENT_META: Record<
   ice: { color: "#8fb4c4", label: "Gelo" },
 };
 
-/** Effect badge glyph: element line-icon or a generic spark. */
-function EffectGlyph({ name }: { name: string }) {
+/**
+ * Effect symbol by origin (Fase 1.4, Humberto): element effects carry
+ * their element glyph, people passives carry their people's glyph,
+ * anything else falls back to the bearer's people — the icon says
+ * where the effect came from, the tiny name below says which.
+ */
+const PASSIVE_PEOPLE: Record<string, People> = {
+  "ímpeto": "drakony",
+  "dreno": "nharuk",
+  "veneno": "kheprid",
+  "cura": "thalassai",
+  "instinto": "ferani",
+  "ilusão": "etheren",
+};
+
+function effectElement(name: string): NexianElement | null {
   const n = name.toLowerCase();
-  const element: NexianElement | null =
-    n.includes("burn") || n.includes("fogo") || n.includes("chama")
-      ? "fire"
-      : n.includes("freeze") || n.includes("gelo") || n.includes("congel")
-        ? "ice"
-        : n.includes("paralyze") || n.includes("eletro")
-          ? "lightning"
-          : n.includes("blind") || n.includes("ceg") || n.includes("aura")
-            ? "darkness"
-            : n.includes("cura") || n.includes("vida") || n.includes("heal")
-              ? "forest"
-              : null;
-  return element ? (
-    <ElementIcon element={element} size={15} />
-  ) : (
-    <SparkIcon size={15} />
-  );
+  if (/burn|queimadura|chama|fogo|erupção|incandescente|solar/.test(n)) return "fire";
+  if (/freeze|gelo|congel|glacial/.test(n)) return "ice";
+  if (/paralyze|eletro|atordoante|trovão|tempestade/.test(n)) return "lightning";
+  if (/blind|ceg|sombra|abissal|trevas/.test(n)) return "darkness";
+  if (/veneno da lâmina|espinhos|seiva|floresta|restauradora/.test(n)) return "forest";
+  if (/pedra|rocha|terra|sismo|tremor|prisão/.test(n)) return "earth";
+  if (/vento|vendaval|rajada|cortante|asas velozes/.test(n)) return "wind";
+  if (/água|maré|jato|maelstrom/.test(n)) return "water";
+  if (/luz|clarão|aurora|radiante|celestial|purificadora/.test(n)) return "light";
+  return null;
+}
+
+function EffectGlyph({
+  name,
+  people,
+  size = 18,
+}: {
+  name: string;
+  people?: People;
+  size?: number;
+}) {
+  const base = name.toLowerCase().split(":")[0].trim();
+  const passivePeople = PASSIVE_PEOPLE[base];
+  if (passivePeople) return <PeopleIcon people={passivePeople} size={size} />;
+  const element = effectElement(name);
+  if (element) return <ElementIcon element={element} size={size} />;
+  if (people) return <PeopleIcon people={people} size={size} />;
+  return <SparkIcon size={size} />;
 }
 
 function getEffectStyle(effect: ActiveEffect): string {
@@ -183,8 +209,6 @@ function BattleArenaInner({
     setMusicTheme("battle");
     return () => setMusicTheme("calm");
   }, []);
-  /** Opponent skills stay hidden until he taps to peek (23/12). */
-  const [opponentSkillsOpen, setOpponentSkillsOpen] = useState(false);
   /** Lean plates (23/12): only HP + synergy on the plate; the rest
       lives in a details panel opened by tapping the plate. */
   const [plateDetails, setPlateDetails] = useState<
@@ -778,7 +802,6 @@ function BattleArenaInner({
   useEffect(() => {
     if (!battleOver) return;
     setTargetHuman(false);
-    setOpponentSkillsOpen(false);
     setCardPreview(null);
     setLeaveConfirmOpen(false);
   }, [battleOver]);
@@ -1120,29 +1143,74 @@ function BattleArenaInner({
               : `Conta aberta contra seu humano: ${diffLabel}`}
           </div>
         )}
+        {/* Skills live hidden in the details (Fase 1.4 refinement):
+            the old toggle sat over the opponent's mana rail, and
+            peeking is not important enough to own field space. */}
+        <div className={styles.plateSkills}>
+          <div className={styles.plateSkillsTitle}>Habilidades</div>
+          {nexian.skills.map((skill) => {
+            const meta =
+              ELEMENT_META[skill.element as NexianElement] ??
+              ELEMENT_META.fire;
+            const attackKind =
+              skill.grade === 0 || skill.category === "coating" || skill.category === "propulsion"
+                ? "físico"
+                : "elemental";
+            const detail = skill.healPercent
+              ? `Cura ${skill.healPercent}%`
+              : `${skill.damage} dano ${attackKind}`;
+            return (
+              <div key={skill.name} className={styles.opponentSkillRow}>
+                <span
+                  className={styles.skillOrb}
+                  style={{
+                    color: meta.color,
+                    borderColor: meta.color,
+                    boxShadow: `0 0 12px ${meta.color}55, inset 0 0 10px ${meta.color}40`,
+                  }}
+                >
+                  {skill.grade === 0 ? (
+                    <SwordsIcon size={18} />
+                  ) : (
+                    <ElementIcon
+                      element={skill.element as NexianElement}
+                      size={18}
+                    />
+                  )}
+                </span>
+                <span className={styles.skillPlaqueBody}>
+                  <span className={styles.skillPlaqueName}>{skill.name}</span>
+                  <span className={styles.skillPlaqueDetail}>
+                    {detail}
+                    {skill.grade > 0
+                      ? ` · Grau ${["", "I", "II", "III", "IV"][skill.grade]}`
+                      : ""}
+                    {skill.turnCooldown > 0
+                      ? ` · CD ${skill.turnCooldown}`
+                      : ""}
+                  </span>
+                </span>
+              </div>
+            );
+          })}
+        </div>
       </section>
     );
   };
 
   /**
-   * Mana crystals live with the cards (Humberto's annotated capture,
-   * 23/12): full = available, hollow = spent this round, faint = not
-   * yet gained — the row grows round by round. His row sits in the
-   * bottom-left hand zone; the opponent's stays near him, under his
-   * plate, next to his active effects.
+   * Mana crystals on the side of each nexian (Fase 1.4, Humberto's
+   * annotated capture): a vertical column beside the character on
+   * both sides — his leaves the hand zone, the opponent's leaves
+   * under his plate. Full = available, hollow = spent this round,
+   * faint = not yet gained; fills from the bottom, grows by round.
    */
-  const ManaCrystals = ({
-    side,
-    vertical = false,
-  }: {
-    side: "player1" | "player2";
-    vertical?: boolean;
-  }) => {
+  const ManaCrystals = ({ side }: { side: "player1" | "player2" }) => {
     const owner = side === "player1" ? p1 : p2;
     return (
       <div
-        className={`${styles.manaCrystalsRow} ${
-          vertical ? styles.manaCrystalsVertical : ""
+        className={`${styles.manaSideRail} ${
+          side === "player1" ? styles.manaSidePlayer : styles.manaSideOpponent
         }`}
         role="img"
         aria-label={
@@ -1156,7 +1224,6 @@ function BattleArenaInner({
             : ""
         }`}
       >
-        <span className={styles.plateBarLabel}>MP</span>
         <span className={styles.manaCrystals} aria-hidden="true">
           {Array.from({ length: MAX_MANA_DISPLAY }).map((_, i) => (
             <svg
@@ -1199,21 +1266,15 @@ function BattleArenaInner({
   };
 
   /**
-   * Active effects (buffs/debuffs with duration) out of the corner
-   * plates (23/12): his above his skills in the bottom-right zone,
-   * the opponent's under the opponent plate. Tapping a badge opens
-   * the effect detail, as before.
+   * Active effects as icons only (Fase 1.4, Humberto): symbol by
+   * origin (element or people), tiny name below, duration chip on
+   * the corner, tap opens what the effect does. No "efeitos" text
+   * occupying the field; empty row keeps its height so nothing
+   * jumps when the first effect lands. Under each lean plate.
    */
-  const ActiveEffects = ({
-    side,
-    showEmpty = false,
-  }: {
-    side: "player1" | "player2";
-    showEmpty?: boolean;
-  }) => {
+  const ActiveEffects = ({ side }: { side: "player1" | "player2" }) => {
     const nexian = side === "player1" ? p1.activeNexian : p2.activeNexian;
     const effects = nexian.activeEffects.filter((e) => !e.slot);
-    if (effects.length === 0 && !showEmpty) return null;
     return (
       <div
         className={`${styles.activeEffects} ${
@@ -1227,24 +1288,27 @@ function BattleArenaInner({
             : "Efeitos ativos do oponente"
         }
       >
-        <span className={styles.activeEffectsLabel}>
-          {side === "player1" ? "Efeitos ativos" : `Efeitos · ${nexian.name}`}
-        </span>
-        {effects.length === 0 ? (
-          <span className={styles.activeEffectsEmpty}>nenhum</span>
-        ) : (
-          effects.map((e) => (
-            <button
-              key={e.name}
-              className={`${styles.effectBadge} ${getEffectStyle(e)}`}
-              onClick={() => setSelectedEffect(e)}
-              title={`${e.name} — ${e.description}`}
-            >
-              <EffectGlyph name={e.name} /> {e.name}{" "}
-              {e.remainingTurns === "all" ? "∞" : `${e.remainingTurns}t`}
-            </button>
-          ))
-        )}
+        {effects.map((e) => (
+          <button
+            key={e.name}
+            className={`${styles.effectBadge} ${getEffectStyle(e)}`}
+            onClick={() => setSelectedEffect(e)}
+            title={`${e.name} — ${e.description}`}
+            aria-label={`${e.name}, ${
+              e.remainingTurns === "all"
+                ? "permanente"
+                : `${e.remainingTurns} turno(s) restante(s)`
+            }. Toque para ver o que faz`}
+          >
+            <span className={styles.effectIcon}>
+              <EffectGlyph name={e.name} people={nexian.people} size={15} />
+              <span className={styles.effectTurns} aria-hidden="true">
+                {e.remainingTurns === "all" ? "∞" : e.remainingTurns}
+              </span>
+            </span>
+            <span className={styles.effectName}>{e.name}</span>
+          </button>
+        ))}
       </div>
     );
   };
@@ -1351,82 +1415,6 @@ function BattleArenaInner({
       </nav>
     );
   };
-
-  /**
-   * Opponent skills hidden by default (23/12): a discreet toggle
-   * under his plate opens a peek panel, display-only.
-   */
-  const OpponentSkills = () => (
-    <div className={styles.opponentSkills}>
-      <ActiveEffects side="player2" showEmpty />
-      <ManaCrystals side="player2" />
-      <button
-        className={styles.opponentSkillsToggle}
-        onClick={() => setOpponentSkillsOpen((v) => !v)}
-        aria-expanded={opponentSkillsOpen}
-        aria-label={
-          opponentSkillsOpen
-            ? "Esconder habilidades do oponente"
-            : "Ver habilidades do oponente"
-        }
-      >
-        <TargetIcon size={14} /> Habilidades do oponente{" "}
-        {opponentSkillsOpen ? "▾" : "▸"}
-      </button>
-      {opponentSkillsOpen && (
-        <div
-          className={styles.opponentSkillsPanel}
-          aria-label="Habilidades elementais do oponente"
-        >
-          {p2.activeNexian.skills.map((skill) => {
-            const meta =
-              ELEMENT_META[skill.element as NexianElement] ??
-              ELEMENT_META.fire;
-            const attackKind =
-              skill.grade === 0 || skill.category === "coating" || skill.category === "propulsion"
-                ? "físico"
-                : "elemental";
-            const detail = skill.healPercent
-              ? `Cura ${skill.healPercent}%`
-              : `${skill.damage} dano ${attackKind}`;
-            return (
-              <div key={skill.name} className={styles.opponentSkillRow}>
-                <span
-                  className={styles.skillOrb}
-                  style={{
-                    color: meta.color,
-                    borderColor: meta.color,
-                    boxShadow: `0 0 12px ${meta.color}55, inset 0 0 10px ${meta.color}40`,
-                  }}
-                >
-                  {skill.grade === 0 ? (
-                    <SwordsIcon size={18} />
-                  ) : (
-                    <ElementIcon
-                      element={skill.element as NexianElement}
-                      size={18}
-                    />
-                  )}
-                </span>
-                <span className={styles.skillPlaqueBody}>
-                  <span className={styles.skillPlaqueName}>{skill.name}</span>
-                  <span className={styles.skillPlaqueDetail}>
-                    {detail}
-                    {skill.grade > 0
-                      ? ` · Grau ${["", "I", "II", "III", "IV"][skill.grade]}`
-                      : ""}
-                    {skill.turnCooldown > 0
-                      ? ` · CD ${skill.turnCooldown}`
-                      : ""}
-                  </span>
-                </span>
-              </div>
-            );
-          })}
-        </div>
-      )}
-    </div>
-  );
 
   return (
     <div className={styles.arenaContainer}>
@@ -1570,9 +1558,11 @@ function BattleArenaInner({
                     />
                   </div>
                 )}
-              {selectedEffect.description && (
+              {(selectedEffect.description ||
+                selectedEffect.name.includes(": recarga")) && (
                 <p className={styles.popupDesc}>
-                  {selectedEffect.description}
+                  {selectedEffect.description ||
+                    `Recarga da passiva ${selectedEffect.name.split(":")[0]} — ela só dispara de novo quando este contador acabar.`}
                 </p>
               )}
               <div className={styles.popupTurns}>
@@ -2152,7 +2142,10 @@ function BattleArenaInner({
           );
         })}
 
-        <OpponentSkills />
+        <ActiveEffects side="player1" />
+        <ActiveEffects side="player2" />
+        <ManaCrystals side="player1" />
+        <ManaCrystals side="player2" />
         <EquipmentSlots
           side="player1"
           label={`Equipamentos · ${p1.activeNexian.name}`}
@@ -2275,10 +2268,6 @@ function BattleArenaInner({
           the whole card. Tiny leave + sound controls bottom-right. ── */}
       <section className={styles.handStrip} aria-label="Sua mão de cartas">
         <div className={styles.handZone}>
-        <div className={styles.handStripInfo}>
-          <ManaCrystals side="player1" vertical />
-        </div>
-
         <div className={styles.handScrollWrap}>
           {handScrollEdges.left && (
             <button type="button" className={`${styles.handArrow} ${styles.handArrowLeft}`} onClick={() => scrollHandBy(-1)} aria-label="Ver cartas anteriores">‹</button>
@@ -2428,7 +2417,6 @@ function BattleArenaInner({
         </div>
 
         <div className={styles.skillZone}>
-          <ActiveEffects side="player1" showEmpty />
           <PlayerSkillBar />
         </div>
 

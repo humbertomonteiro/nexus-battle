@@ -79,7 +79,7 @@ describe("campo de batalha (captura anotada 23/12)", () => {
   }
 
 
-  test("habilidades do oponente escondidas até clicar; slots dos dois lados visíveis", async () => {
+  test("habilidades do oponente escondidas nos detalhes da placa; slots dos dois lados visíveis", async () => {
     await renderArena();
 
     // Slots on the field, both corners, no sheet needed.
@@ -94,22 +94,22 @@ describe("campo de batalha (captura anotada 23/12)", () => {
       )
     ).not.toBeNull();
 
-    // Opponent skills: panel absent until the toggle is tapped.
+    // Opponent skills hide inside his plate details (Fase 1.4
+    // refinement): no toggle over his mana rail anymore.
     expect(
       container.querySelector(
-        '[aria-label="Habilidades elementais do oponente"]'
+        'button[aria-label="Ver habilidades do oponente"]'
       )
     ).toBeNull();
-    const toggle = container.querySelector<HTMLButtonElement>(
-      'button[aria-label="Ver habilidades do oponente"]'
+    expect(container.textContent).not.toContain("Habilidades do oponente");
+    const plate = container.querySelector<HTMLButtonElement>(
+      '[aria-label^="Dupla oponente:"]'
     );
-    expect(toggle).not.toBeNull();
-    await act(async () => toggle!.click());
-    expect(
-      container.querySelector(
-        '[aria-label="Habilidades elementais do oponente"]'
-      )
-    ).not.toBeNull();
+    expect(plate).not.toBeNull();
+    await act(async () => plate!.click());
+    const details = container.querySelector('[aria-label^="Detalhes de "]');
+    expect(details).not.toBeNull();
+    expect(details!.textContent).toContain("Habilidades");
   });
 
   test("mão sempre visível embaixo, sem botão Baralho; cristais de mana e Sair pequeno", async () => {
@@ -142,20 +142,39 @@ describe("campo de batalha (captura anotada 23/12)", () => {
     );
   });
 
-  test("campo reorganizado: cristais com a mão, habilidades à direita, placas sem mana/efeitos", async () => {
+  test("Fase 1.4: mana nas laterais, efeitos em ícone sob as placas, habilidades à direita", async () => {
     await renderArena();
 
     const hand = container.querySelector('[aria-label="Sua mão de cartas"]');
     expect(hand).not.toBeNull();
-    // His mana crystals live with the hand (bottom-left).
-    expect(hand!.querySelector('[aria-label^="Sua mana "]')).not.toBeNull();
-    // His skills + active effects live in the same bottom strip (right).
+    // Mana left the hand zone: vertical rails beside each nexian.
+    expect(hand!.querySelector('[aria-label^="Sua mana "]')).toBeNull();
+    const mana = container.querySelector('[aria-label^="Sua mana "]');
+    expect(mana).not.toBeNull();
+    expect(mana!.className).toContain("manaSidePlayer");
+    const oppMana = container.querySelector(
+      '[aria-label^="Mana do oponente "]'
+    );
+    expect(oppMana).not.toBeNull();
+    expect(oppMana!.className).toContain("manaSideOpponent");
+    // Skills stay in the bottom strip (right); effects left it too.
     expect(
       hand!.querySelector('[aria-label="Suas habilidades elementais"]')
     ).not.toBeNull();
     expect(
       hand!.querySelector('[aria-label="Efeitos ativos do seu nexian"]')
-    ).not.toBeNull();
+    ).toBeNull();
+    // Effect rows exist under both plates, icon-only: no "efeitos"
+    // label, no "nenhum" text occupying the field.
+    for (const label of [
+      "Efeitos ativos do seu nexian",
+      "Efeitos ativos do oponente",
+    ]) {
+      const row = container.querySelector(`[aria-label="${label}"]`);
+      expect(row).not.toBeNull();
+      expect(row!.textContent).not.toContain("Efeitos");
+      expect(row!.textContent).not.toContain("nenhum");
+    }
     // Corner plates are lean: no mana crystals inside them.
     for (const label of ["Sua dupla", "Dupla oponente"]) {
       const plate = container.querySelector(`[aria-label^="${label}:"]`);
@@ -167,10 +186,7 @@ describe("campo de batalha (captura anotada 23/12)", () => {
       container.querySelector('[aria-label^="Mana do oponente "]')
     ).not.toBeNull();
 
-    // Refinements (23/12): his crystals are a vertical column, the
-    // "Seu turno" label is gone, skills sit in a two-row grid.
-    const mana = hand!.querySelector('[aria-label^="Sua mana "]');
-    expect(mana!.className).toContain("manaCrystalsVertical");
+    // The "Seu turno" label is gone, skills sit in a two-row grid.
     expect(hand!.textContent).not.toContain("Seu turno");
     const skillGrid = hand!.querySelector<HTMLElement>(
       '[aria-label="Suas habilidades elementais"] .skillBarSkills'
@@ -191,12 +207,13 @@ describe("campo de batalha (captura anotada 23/12)", () => {
     expect(plate!.textContent).toContain("SIN");
     expect(plate!.textContent).not.toContain("Físico");
     expect(plate!.textContent).not.toContain("precisão");
-    // Opponent active effects always visible, even when empty.
+    // Opponent effect row exists even when empty (icon-only, Fase
+    // 1.4): no label and no "nenhum" text in the field.
     const oppEffects = container.querySelector(
       '[aria-label="Efeitos ativos do oponente"]'
     );
     expect(oppEffects).not.toBeNull();
-    expect(oppEffects!.textContent).toContain("nenhum");
+    expect(oppEffects!.textContent).not.toContain("nenhum");
     // No numeric mana count anywhere (crystals communicate).
     const manaRows = container.querySelectorAll(
       '[aria-label^="Sua mana "], [aria-label^="Mana do oponente "]'
