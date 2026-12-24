@@ -79,7 +79,7 @@ describe("campo de batalha (captura anotada 23/12)", () => {
   }
 
 
-  test("habilidades do oponente escondidas até clicar; slots dos dois lados visíveis", async () => {
+  test("habilidades do oponente escondidas nos detalhes da placa; slots dos dois lados visíveis", async () => {
     await renderArena();
 
     // Slots on the field, both corners, no sheet needed.
@@ -94,22 +94,22 @@ describe("campo de batalha (captura anotada 23/12)", () => {
       )
     ).not.toBeNull();
 
-    // Opponent skills: panel absent until the toggle is tapped.
+    // Opponent skills hide inside his plate details (Fase 1.4
+    // refinement): no toggle over his mana rail anymore.
     expect(
       container.querySelector(
-        '[aria-label="Habilidades elementais do oponente"]'
+        'button[aria-label="Ver habilidades do oponente"]'
       )
     ).toBeNull();
-    const toggle = container.querySelector<HTMLButtonElement>(
-      'button[aria-label="Ver habilidades do oponente"]'
+    expect(container.textContent).not.toContain("Habilidades do oponente");
+    const plate = container.querySelector<HTMLButtonElement>(
+      '[aria-label^="Dupla oponente:"]'
     );
-    expect(toggle).not.toBeNull();
-    await act(async () => toggle!.click());
-    expect(
-      container.querySelector(
-        '[aria-label="Habilidades elementais do oponente"]'
-      )
-    ).not.toBeNull();
+    expect(plate).not.toBeNull();
+    await act(async () => plate!.click());
+    const details = container.querySelector('[aria-label^="Detalhes de "]');
+    expect(details).not.toBeNull();
+    expect(details!.textContent).toContain("Habilidades");
   });
 
   test("mão sempre visível embaixo, sem botão Baralho; cristais de mana e Sair pequeno", async () => {

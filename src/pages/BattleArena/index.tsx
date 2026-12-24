@@ -209,8 +209,6 @@ function BattleArenaInner({
     setMusicTheme("battle");
     return () => setMusicTheme("calm");
   }, []);
-  /** Opponent skills stay hidden until he taps to peek (23/12). */
-  const [opponentSkillsOpen, setOpponentSkillsOpen] = useState(false);
   /** Lean plates (23/12): only HP + synergy on the plate; the rest
       lives in a details panel opened by tapping the plate. */
   const [plateDetails, setPlateDetails] = useState<
@@ -804,7 +802,6 @@ function BattleArenaInner({
   useEffect(() => {
     if (!battleOver) return;
     setTargetHuman(false);
-    setOpponentSkillsOpen(false);
     setCardPreview(null);
     setLeaveConfirmOpen(false);
   }, [battleOver]);
@@ -1146,6 +1143,57 @@ function BattleArenaInner({
               : `Conta aberta contra seu humano: ${diffLabel}`}
           </div>
         )}
+        {/* Skills live hidden in the details (Fase 1.4 refinement):
+            the old toggle sat over the opponent's mana rail, and
+            peeking is not important enough to own field space. */}
+        <div className={styles.plateSkills}>
+          <div className={styles.plateSkillsTitle}>Habilidades</div>
+          {nexian.skills.map((skill) => {
+            const meta =
+              ELEMENT_META[skill.element as NexianElement] ??
+              ELEMENT_META.fire;
+            const attackKind =
+              skill.grade === 0 || skill.category === "coating" || skill.category === "propulsion"
+                ? "físico"
+                : "elemental";
+            const detail = skill.healPercent
+              ? `Cura ${skill.healPercent}%`
+              : `${skill.damage} dano ${attackKind}`;
+            return (
+              <div key={skill.name} className={styles.opponentSkillRow}>
+                <span
+                  className={styles.skillOrb}
+                  style={{
+                    color: meta.color,
+                    borderColor: meta.color,
+                    boxShadow: `0 0 12px ${meta.color}55, inset 0 0 10px ${meta.color}40`,
+                  }}
+                >
+                  {skill.grade === 0 ? (
+                    <SwordsIcon size={18} />
+                  ) : (
+                    <ElementIcon
+                      element={skill.element as NexianElement}
+                      size={18}
+                    />
+                  )}
+                </span>
+                <span className={styles.skillPlaqueBody}>
+                  <span className={styles.skillPlaqueName}>{skill.name}</span>
+                  <span className={styles.skillPlaqueDetail}>
+                    {detail}
+                    {skill.grade > 0
+                      ? ` · Grau ${["", "I", "II", "III", "IV"][skill.grade]}`
+                      : ""}
+                    {skill.turnCooldown > 0
+                      ? ` · CD ${skill.turnCooldown}`
+                      : ""}
+                  </span>
+                </span>
+              </div>
+            );
+          })}
+        </div>
       </section>
     );
   };
@@ -1253,7 +1301,7 @@ function BattleArenaInner({
             }. Toque para ver o que faz`}
           >
             <span className={styles.effectIcon}>
-              <EffectGlyph name={e.name} people={nexian.people} />
+              <EffectGlyph name={e.name} people={nexian.people} size={15} />
               <span className={styles.effectTurns} aria-hidden="true">
                 {e.remainingTurns === "all" ? "∞" : e.remainingTurns}
               </span>
@@ -1367,80 +1415,6 @@ function BattleArenaInner({
       </nav>
     );
   };
-
-  /**
-   * Opponent skills hidden by default (23/12): a discreet toggle
-   * under his plate opens a peek panel, display-only.
-   */
-  const OpponentSkills = () => (
-    <div className={styles.opponentSkills}>
-      <button
-        className={styles.opponentSkillsToggle}
-        onClick={() => setOpponentSkillsOpen((v) => !v)}
-        aria-expanded={opponentSkillsOpen}
-        aria-label={
-          opponentSkillsOpen
-            ? "Esconder habilidades do oponente"
-            : "Ver habilidades do oponente"
-        }
-      >
-        <TargetIcon size={14} /> Habilidades do oponente{" "}
-        {opponentSkillsOpen ? "▾" : "▸"}
-      </button>
-      {opponentSkillsOpen && (
-        <div
-          className={styles.opponentSkillsPanel}
-          aria-label="Habilidades elementais do oponente"
-        >
-          {p2.activeNexian.skills.map((skill) => {
-            const meta =
-              ELEMENT_META[skill.element as NexianElement] ??
-              ELEMENT_META.fire;
-            const attackKind =
-              skill.grade === 0 || skill.category === "coating" || skill.category === "propulsion"
-                ? "físico"
-                : "elemental";
-            const detail = skill.healPercent
-              ? `Cura ${skill.healPercent}%`
-              : `${skill.damage} dano ${attackKind}`;
-            return (
-              <div key={skill.name} className={styles.opponentSkillRow}>
-                <span
-                  className={styles.skillOrb}
-                  style={{
-                    color: meta.color,
-                    borderColor: meta.color,
-                    boxShadow: `0 0 12px ${meta.color}55, inset 0 0 10px ${meta.color}40`,
-                  }}
-                >
-                  {skill.grade === 0 ? (
-                    <SwordsIcon size={18} />
-                  ) : (
-                    <ElementIcon
-                      element={skill.element as NexianElement}
-                      size={18}
-                    />
-                  )}
-                </span>
-                <span className={styles.skillPlaqueBody}>
-                  <span className={styles.skillPlaqueName}>{skill.name}</span>
-                  <span className={styles.skillPlaqueDetail}>
-                    {detail}
-                    {skill.grade > 0
-                      ? ` · Grau ${["", "I", "II", "III", "IV"][skill.grade]}`
-                      : ""}
-                    {skill.turnCooldown > 0
-                      ? ` · CD ${skill.turnCooldown}`
-                      : ""}
-                  </span>
-                </span>
-              </div>
-            );
-          })}
-        </div>
-      )}
-    </div>
-  );
 
   return (
     <div className={styles.arenaContainer}>
@@ -2172,7 +2146,6 @@ function BattleArenaInner({
         <ActiveEffects side="player2" />
         <ManaCrystals side="player1" />
         <ManaCrystals side="player2" />
-        <OpponentSkills />
         <EquipmentSlots
           side="player1"
           label={`Equipamentos · ${p1.activeNexian.name}`}

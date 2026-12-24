@@ -4160,3 +4160,50 @@
   .manaSideRail .manaCrystal{width:17px;height:12px}
   .opponentSkills{top:9.4rem}
 }
+
+/* ── Fase 1.4 refinos (Humberto, 24/12): menu de habilidades
+   centralizado na área dele, habilidades do oponente escondidas
+   nos detalhes da placa (o botão ficava sobre a mana dele) e
+   ícones de efeito sem círculo, menores e juntinhos. ── */
+/* Skill menu centered in its zone: the hand cards are taller than
+   the two-row skill grid, and bottom alignment left it sitting
+   lower than it should once the effects row left the zone. */
+.skillZone{align-self:center;justify-content:center;height:100%;padding-bottom:0}
+/* Skills inside the plate details, display-only rows. */
+.plateSkills{display:flex;flex-direction:column;gap:.3rem;margin-top:.55rem}
+.plateSkillsTitle{
+  font-family:var(--font-title);font-size:.66rem;font-weight:700;
+  letter-spacing:1.4px;text-transform:uppercase;color:var(--gold-light);
+}
+.plateSkills .opponentSkillRow{min-height:42px;padding:.24rem .45rem}
+.plateSkills .opponentSkillRow .skillOrb{width:30px;height:30px;flex-shrink:0}
+/* Effect icons: no circle, smaller, tight spacing. The glyph and
+   its color carry the meaning; name stays tiny below, turns chip
+   on the corner, tap still opens what the effect does. */
+.activeEffects{gap:.08rem;min-height:44px}
+.activeEffects .effectBadge{
+  width:42px;min-width:42px;max-width:42px;min-height:44px;
+  padding:.14rem .04rem .1rem;gap:.05rem;
+  background:none;border:none;box-shadow:none;
+}
+.effectIcon{
+  width:22px;height:22px;border:none;border-radius:0;background:none;
+  filter:drop-shadow(0 1px 3px rgba(0,0,0,.9));
+}
+.effectPositive .effectIcon,.effectNegative .effectIcon,
+.effectMixed .effectIcon,.effectStatus .effectIcon{border:none}
+.effectTurns{top:-4px;right:-8px;min-width:14px;height:14px;font-size:.54rem}
+.effectName{font-size:.5rem;text-shadow:0 1px 3px #000}
+@media (max-height:500px) and (orientation:landscape){
+  .activeEffects{gap:.06rem;min-height:38px}
+  .activeEffects .effectBadge{
+    width:38px;min-width:38px;max-width:38px;min-height:38px;
+    padding:.1rem .02rem .08rem;
+  }
+  .effectIcon{width:19px;height:19px}
+  .effectIcon svg{width:14px;height:14px}
+  .effectTurns{top:-3px;right:-7px;min-width:13px;height:13px;font-size:.5rem}
+  .effectName{font-size:.46rem}
+  .plateSkills .opponentSkillRow{min-height:38px}
+  .plateSkills .opponentSkillRow .skillOrb{width:26px;height:26px}
+}
