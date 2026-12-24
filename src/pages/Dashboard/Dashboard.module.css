@@ -41,7 +41,7 @@
   font-family: 'Cinzel Decorative', serif;
   font-size: 2rem;
   font-weight: 700;
-  background: linear-gradient(135deg, #b08d3e 0%, #a31621 60%, #d9b968 100%);
+  background: linear-gradient(135deg, #b08d3e 0%, #a31621 60%, #a8843c 100%);
   background-clip: text;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -68,7 +68,7 @@
   border: 1px solid rgba(176, 141, 62, 0.35);
   padding: 5px 12px;
   border-radius: 4px;
-  color: #d9b968;
+  color: #a8843c;
   font-weight: 700;
   font-size: 0.8rem;
 }
@@ -122,14 +122,14 @@
 .navButtonActive {
   background: linear-gradient(135deg, #5a1816 0%, #8c2a28 100%);
   border-color: rgba(168, 50, 48, 0.5);
-  color: #d9b968;
+  color: #a8843c;
   box-shadow: 0 0 16px rgba(168, 50, 48, 0.3), inset 0 1px 0 rgba(255, 180, 180, 0.07);
 }
 
 .navButton:hover {
   background: rgba(176, 141, 62, 0.07);
   border-color: rgba(176, 141, 62, 0.3);
-  color: #d9b968;
+  color: #a8843c;
   box-shadow: 0 0 10px rgba(176, 141, 62, 0.08), inset 0 0 8px rgba(176, 141, 62, 0.03);
 }
 
@@ -229,7 +229,7 @@
 .actionButton:hover {
   background: rgba(168, 50, 48, 0.12);
   border-color: rgba(168, 50, 48, 0.55);
-  color: #d9b968;
+  color: #a8843c;
   box-shadow: 0 0 12px rgba(168, 50, 48, 0.15), inset 0 0 8px rgba(168, 50, 48, 0.04);
 }
 
@@ -270,7 +270,7 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.5px;
-  color: #d9b968;
+  color: #a8843c;
   white-space: nowrap;
 }
 
@@ -380,14 +380,14 @@
 }
 
 /* Monochrome gold glyphs (2026-12-22 photo feedback) */
-.navIcon, .actionIcon { color: #c8a95c; display: inline-grid; place-items: center; }
+.navIcon, .actionIcon { color: #93763a; display: inline-grid; place-items: center; }
 
 /* Honest home (23/12): real progress list + training link */
 .trainingLink{text-decoration:none;min-height:64px}
 .progressList{margin:0;display:flex;flex-direction:column;gap:.55rem}
 .progressRow{display:flex;justify-content:space-between;gap:1rem;font-size:.82rem}
 .progressRow dt{color:rgba(220,200,160,.55)}
-.progressRow dd{margin:0;color:#e8c878;font-weight:700;text-align:right}
+.progressRow dd{margin:0;color:#a8843c;font-weight:700;text-align:right}
 @media (min-width:1025px){.layout{grid-template-columns:225px 1fr 275px}}
 
 /* ── Scene menus + imposing training button (Humberto, 23/12) ──
@@ -438,7 +438,7 @@
   padding:1rem 1.35rem 1rem 1.1rem;
   gap:.95rem;
   align-items:center;
-  color:#ffe9a3;
+  color:#cdb06a;
   background:
     radial-gradient(ellipse 90% 130% at 18% 0%, rgba(215,38,61,.5), transparent 60%),
     linear-gradient(180deg,#57101a 0%,#3d0a10 48%,#1c0407 100%);
@@ -455,7 +455,7 @@
 .trainingLink .actionIcon{
   width:54px;height:54px;flex-shrink:0;
   display:grid;place-items:center;
-  color:#ffe9a3;
+  color:#cdb06a;
   background:radial-gradient(circle at 50% 36%,#6d1420,#22050a 78%);
   border:1px solid rgba(217,185,104,.75);
   clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);
@@ -463,7 +463,7 @@
 .trainingLink .actionTitle{
   font-family:'Cinzel Decorative',serif;
   font-size:1.32rem;font-weight:800;letter-spacing:4px;
-  color:#ffe9a3;text-shadow:0 2px 10px rgba(0,0,0,.85),0 0 18px rgba(215,38,61,.45);
+  color:#cdb06a;text-shadow:0 2px 10px rgba(0,0,0,.85),0 0 18px rgba(215,38,61,.45);
 }
 .trainingLink .actionDescription{
   font-size:.86rem;color:rgba(255,233,163,.82);
@@ -539,5 +539,12 @@
 /* Alchemist appearance choice for old saves (Humberto, 24/12). */
 .genderOverlay{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(2,1,4,.78);backdrop-filter:blur(3px);padding:16px}
 .genderCard{display:flex;flex-direction:column;align-items:center;gap:10px;padding:22px 26px;background:linear-gradient(180deg,rgba(20,12,28,.97),rgba(7,4,12,.98));border:1px solid rgba(217,185,104,.55);border-radius:8px;box-shadow:0 24px 60px rgba(0,0,0,.7)}
-.genderTitle{margin:0;font-family:'Cinzel Decorative',serif;font-size:1.3rem;color:#f0d890}
+.genderTitle{margin:0;font-family:'Cinzel Decorative',serif;font-size:1.3rem;color:#b8934a}
 .genderNote{margin:0;max-width:340px;text-align:center;font-size:.82rem;color:rgba(232,220,240,.85)}
+
+/* Refino visual (Humberto, 24/12): sem caixa dentro da caixa —
+   o painel central não desenha borda/fundo próprios; quem
+   aparece é o conteúdo (cena do nexian, inventário, cartas). */
+.centerPanel{background:none;border:none;box-shadow:none;padding:0;backdrop-filter:none}
+.centerPanel::before{display:none}
+@media (max-height:500px) and (orientation:landscape){.centerPanel{padding:0}}

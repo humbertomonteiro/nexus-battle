@@ -9,7 +9,7 @@
   flex-shrink: 0;
   margin-bottom: .8rem;
   padding: .5rem .7rem;
-  color: #e8d9ae;
+  color: #c2a05a;
   background:
     linear-gradient(180deg, rgba(10, 6, 8, .94), rgba(5, 3, 6, .96)),
     var(--menu-bg) center / cover no-repeat,
@@ -74,7 +74,7 @@
 .userName {
   max-width: 220px;
   overflow: hidden;
-  color: #f0d890;
+  color: #b8934a;
   font-family: 'Cinzel Decorative', serif;
   font-size: 1.18rem;
   letter-spacing: 1px;
@@ -86,7 +86,7 @@
 .level {
   flex-shrink: 0;
   padding: .38rem .55rem;
-  color: #ffe9a3;
+  color: #cdb06a;
   background: linear-gradient(135deg, #4d0a10, #a31621);
   border: 1px solid rgba(217,185,104,.45);
   border-radius: 4px;
@@ -108,7 +108,7 @@
   gap: .45rem;
   min-width: 96px;
   padding: .35rem .6rem;
-  color: #d9b968;
+  color: #a8843c;
   background: rgba(60,44,18,.42);
   border: 1px solid rgba(217,185,104,.3);
   border-radius: 5px;
@@ -129,7 +129,7 @@
 }
 
 .balance strong {
-  color: #ffe9a3;
+  color: #cdb06a;
   font-size: .92rem;
 }
 
