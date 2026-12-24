@@ -320,3 +320,12 @@
     animation: none !important;
   }
 }
+
+/* Fase 1.3: slots mais baixos no paisagem para o campo
+   respirar — miniatura e glifo continuam identificáveis. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .fieldSlots { bottom: 0.25rem; width: min(330px, 39vw); }
+  .equipmentSlot { min-height: 52px; --mini-card-width: 29px; }
+  .equipmentSlotGlyph { width: 26px; height: 26px; }
+  .equipmentSlotFilled .equipmentSlotGlyph { width: 14px; height: 14px; }
+}

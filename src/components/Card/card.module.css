@@ -364,3 +364,12 @@
     box-shadow: 0 4px 10px rgba(0, 0, 0, 0.85);
   }
 }
+
+/* Fase 1.3: tamanhos de carta no paisagem — coleção cabe na
+   grade, mão cabe na barra inferior, detalhe cabe na tela. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .collection { width: 104px; }
+  .hand { width: 54px; }
+  .detail { width: 150px; }
+  .plain { width: 120px; }
+}
