@@ -120,3 +120,59 @@
 .actionButton:hover{background:rgba(90,66,26,.75)}
 .saveActions{display:flex;gap:.6rem;flex-wrap:wrap}
 .notice{color:#dcc88a;font-size:.75rem;margin-top:.6rem}
+
+/* Header + full central space (Humberto, 24/12): balances moved to
+   GameHeader; categories spread across the whole central panel
+   instead of stacking in the left corner. */
+.panel{align-items:stretch;width:100%;padding:.35rem .2rem}
+.panelHeader{display:flex;align-items:center;justify-content:space-between;gap:1rem;width:100%;margin-bottom:.75rem;padding:0 .25rem}
+.panelHeader .title{margin:0}
+.summary{color:rgba(220,200,160,.68);font-family:'Cinzel',serif;font-size:.72rem;letter-spacing:.6px;white-space:nowrap}
+.materialsBoard{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:.8rem;width:100%;align-items:start}
+.category{margin:0;padding:.8rem;background:rgba(5,3,6,.58);border:1px solid rgba(176,141,62,.2);border-radius:7px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.5)}
+.category-forge{grid-column:span 6}
+.category-corrupted{grid-column:span 2}
+.category-essence{grid-column:span 2}
+.category-crystal{grid-column:span 2}
+.category .grid{grid-template-columns:repeat(auto-fit,minmax(138px,1fr))}
+.category-forge .grid{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.item{min-height:132px;justify-content:center}
+.bottomBoard{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gap:.8rem;width:100%;margin-top:.8rem;align-items:start}
+.bottomCategory{width:100%}
+.bottomBoard .hint{text-align:left;margin-left:0}
+.empty{flex:1;justify-content:center;margin:0;width:100%}
+@media (max-width:1100px){
+  .category-forge{grid-column:span 12}
+  .category-corrupted,.category-essence,.category-crystal{grid-column:span 4}
+}
+@media (max-height:500px) and (orientation:landscape){
+  .panel{padding:.15rem}
+  .panelHeader{margin-bottom:.45rem}
+  .summary{font-size:.62rem}
+  .materialsBoard{gap:.5rem}
+  .category{padding:.5rem}
+  .category-forge{grid-column:span 6}
+  .category-corrupted,.category-essence,.category-crystal{grid-column:span 2}
+  .category .grid,.category-forge .grid{grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:.45rem}
+  .item{min-height:104px;padding:.45rem .3rem}
+  .bottomBoard{gap:.5rem;margin-top:.5rem;grid-template-columns:minmax(0,1.25fr) minmax(230px,.75fr)}
+}
+@media (max-width:900px) and (orientation:portrait){
+  .materialsBoard{grid-template-columns:1fr}
+  .category-forge,.category-corrupted,.category-essence,.category-crystal{grid-column:auto}
+  .bottomBoard{grid-template-columns:1fr}
+}
+
+/* Fit pass from screenshots: no horizontal clipping, desktop fits. */
+.panel{overflow-x:hidden}
+.category{min-width:0}
+.category .grid,.category-forge .grid{grid-template-columns:repeat(auto-fit,minmax(min(138px,100%),1fr))}
+.item{min-width:0;min-height:108px}
+.duplicateRow{min-width:0}
+.duplicateRow span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-height:500px) and (orientation:landscape){
+  .category .grid,.category-forge .grid{grid-template-columns:repeat(auto-fit,minmax(min(104px,100%),1fr))}
+  .item{min-height:96px}
+  .itemName{font-size:.58rem;overflow-wrap:anywhere}
+  .itemPurpose{font-size:.54rem}
+}

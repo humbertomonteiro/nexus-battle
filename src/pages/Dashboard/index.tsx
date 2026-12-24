@@ -6,9 +6,8 @@ import styles from "./Dashboard.module.css";
 import NexianPanel from "./components/NexianPanel";
 import CardsPanel from "./components/CardsPanel";
 import InventoryPanel from "./components/InventoryPanel";
-import { MAX_DECK_CARDS } from "../../core/entities/Player";
-import { SwordsIcon, ScrollIcon, BagIcon, CoinIcon, JewelIcon, EnergyIcon } from "../../ui/icons";
-import { ECONOMY, totalMaterials } from "../../core/services/Economy";
+import { SwordsIcon, ScrollIcon, BagIcon } from "../../ui/icons";
+import GameHeader from "../../ui/GameHeader";
 
 type ActivePanel = "nexian" | "inventory" | "cards";
 
@@ -36,8 +35,6 @@ export default function Dashboard() {
   }
 
   const partner = player.activeNexian;
-  const economy = player.economy;
-  const material = totalMaterials(economy);
 
   return (
     <div className={styles.container}>
@@ -45,22 +42,18 @@ export default function Dashboard() {
         <div className={styles.particleField} />
       </div>
 
-      <motion.header
-        className={styles.header}
+      <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.6 }}
       >
-        <h1 className={styles.title}>NEXUS ARENA</h1>
-        <div className={styles.playerInfo}>
-          <span className={styles.playerName}>GUERREIRO: {player.name}</span>
-          <span className={styles.playerLevel}>NÍVEL: {partner.level}</span>
-        </div>
-      </motion.header>
+        <GameHeader player={player} />
+      </motion.div>
 
-      {/* Cards/deck takes the whole width: the right menu steps
-          aside so the grid shows more cards (Humberto, 23/12). */}
-      <div className={`${styles.layout} ${activePanel === "cards" ? styles.layoutCards : ""}`}>
+      {/* Cards/deck and inventory take the whole width: the right
+          menu steps aside so their grids can use the central space
+          (Humberto, 23-24/12). */}
+      <div className={`${styles.layout} ${activePanel !== "nexian" ? styles.layoutCards : ""}`}>
         {/* Coluna Esquerda */}
         <motion.div
           className={styles.leftPanel}
@@ -117,7 +110,7 @@ export default function Dashboard() {
         </motion.div>
 
         {/* Coluna Direita: só o que existe — some em Cartas e Deck */}
-        {activePanel !== "cards" && (
+        {activePanel === "nexian" && (
         <motion.div
           className={styles.rightPanel}
           initial={{ opacity: 0 }}
@@ -138,43 +131,6 @@ export default function Dashboard() {
             </Link>
           </div>
 
-          <div className={styles.missionStatus}>
-            <h3 className={styles.missionTitle}>SEU PROGRESSO</h3>
-            <dl className={styles.progressList}>
-              <div className={styles.progressRow}>
-                <dt>Parceiro</dt>
-                <dd>{partner.name} · Nv. {partner.level} · Est. {partner.stage}</dd>
-              </div>
-              <div className={styles.progressRow}>
-                <dt>Vitórias</dt>
-                <dd>{player.battleWins}</dd>
-              </div>
-              <div className={styles.progressRow}>
-                <dt>Cartas na coleção</dt>
-                <dd>{player.cardsAcquired.length}</dd>
-              </div>
-              <div className={styles.progressRow}>
-                <dt>Deck de batalha</dt>
-                <dd>{player.deckBattle.length}/{MAX_DECK_CARDS} cartas</dd>
-              </div>
-              <div className={styles.progressRow}>
-                <dt><CoinIcon size={13} /> Moedas</dt>
-                <dd>{economy.coins}</dd>
-              </div>
-              <div className={styles.progressRow}>
-                <dt><JewelIcon size={13} /> Joias</dt>
-                <dd>{economy.jewels}</dd>
-              </div>
-              <div className={styles.progressRow}>
-                <dt><EnergyIcon size={13} /> Energia</dt>
-                <dd>{economy.energy}/{ECONOMY.energyMax}</dd>
-              </div>
-              <div className={styles.progressRow}>
-                <dt>Material</dt>
-                <dd>{material}</dd>
-              </div>
-            </dl>
-          </div>
         </motion.div>
         )}
       </div>

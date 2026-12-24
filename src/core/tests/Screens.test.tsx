@@ -89,10 +89,19 @@ describe("telas principais", () => {
     expect(text).not.toContain("65%");
     expect(text).toContain("TREINO");
     expect(text).not.toContain("MONTAR DECK");
-    expect(text).toContain("SEU PROGRESSO");
+    // Game header (24/12): user replaces the title; progress,
+    // balances and audio settings live at the top, not right menu.
+    expect(text).not.toContain("NEXUS ARENA");
+    expect(text).not.toContain("SEU PROGRESSO");
+    expect(text).toContain("Berto");
     expect(text).toContain("Vitórias");
     expect(text).toContain("7");
     expect(text).toContain("5/14");
+    expect(text).toContain("Moedas");
+    expect(text).toContain("Joias");
+    expect(text).toContain("Energia");
+    expect(container.querySelector('button[aria-label="Desligar o som"]')).toBeTruthy();
+    expect(container.querySelector('button[aria-label="Desligar a música"]')).toBeTruthy();
   });
 
   test("coleção e deck: buscar, ampliar, pôr e tirar carta", async () => {
@@ -165,5 +174,9 @@ describe("telas principais", () => {
     );
     expect(back).toBeTruthy();
     expect(back!.getAttribute("href")).toBe("/");
+    // Opponent choice also carries the game header (battle does not).
+    expect(container.textContent).toContain("Berto");
+    expect(container.textContent).toContain("Moedas");
+    expect(container.textContent).not.toContain("MODO TREINO - SIMULAÇÃO DE BATALHA");
   });
 });

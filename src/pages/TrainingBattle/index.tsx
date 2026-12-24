@@ -49,6 +49,7 @@ function applyStatMultiplier(
 import { balancedHumanStatPoints } from "../../core/entities/Human";
 import { Link } from "react-router-dom";
 import { ExitIcon } from "../../ui/icons";
+import GameHeader from "../../ui/GameHeader";
 
 export default function TrainingBattle() {
   const { player } = usePlayer();
@@ -181,21 +182,26 @@ export default function TrainingBattle() {
         <div className={styles.energyField}></div>
       </div>
 
-      {/* Header */}
-      <motion.header
-        className={styles.header}
+      {/* Game header on opponent choice; BattleArena has none. */}
+      <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.5 }}
       >
-        <Link to="/" className={styles.backButton} aria-label="Voltar para a tela principal">
-          <ExitIcon size={18} /> Voltar
-        </Link>
-        <h1 className={styles.title}>MODO TREINO - SIMULAÇÃO DE BATALHA</h1>
-        <div className={styles.subtitle}>
-          Selecione um oponente para testar suas habilidades
-        </div>
-      </motion.header>
+        <GameHeader
+          player={player}
+          contextLabel="Modo treino"
+          leftAction={(
+            <Link
+              to="/"
+              className={`${styles.backButton} ${styles.headerBackButton}`}
+              aria-label="Voltar para a tela principal"
+            >
+              <ExitIcon size={18} /> Voltar
+            </Link>
+          )}
+        />
+      </motion.div>
 
       <div className={styles.battleLayout}>
         {/* Coluna Esquerda - Nexian do Jogador */}

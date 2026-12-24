@@ -503,3 +503,15 @@
   .progressList{gap:.32rem}
   .progressRow{font-size:.7rem;gap:.5rem}
 }
+
+/* Game header (24/12): progress/balances/audio moved to the top;
+   right menu keeps only Battle, inventory uses the wide layout. */
+.layout{max-height:none}
+.rightPanel{justify-content:flex-start}
+@media (min-width:1025px){.layout{grid-template-columns:215px minmax(0,1fr) 255px}.layoutCards{grid-template-columns:215px minmax(0,1fr)}}
+@media (max-height:500px) and (orientation:landscape){
+  .layout{grid-template-columns:146px minmax(0,1fr) 178px}
+  .layoutCards{grid-template-columns:146px minmax(0,1fr)}
+  .rightPanel{overflow:hidden}
+}
+.rightPanel{justify-content:center}

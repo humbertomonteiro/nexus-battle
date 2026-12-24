@@ -4,18 +4,15 @@ import { Nexian } from "../../../../core/entities/Nexian";
 import styles from "./InventoryPanel.module.css";
 import {
   BagIcon,
-  CoinIcon,
   ElementIcon,
-  EnergyIcon,
-  JewelIcon,
   MaterialIcon,
   SkullIcon,
   SparkIcon,
 } from "../../../../ui/icons";
 import {
-  ECONOMY,
   MATERIALS,
   materialById,
+  totalMaterials,
   type MaterialDef,
 } from "../../../../core/services/Economy";
 import { migrateSavedPlayer } from "../../../../core/services/SaveMigration";
@@ -27,7 +24,7 @@ import {
 import { RARITY_LABELS } from "../../../../ui/labels";
 
 /**
- * Real inventory (Fase 4): balances, materials grouped by category
+ * Real inventory (Fase 4): materials grouped by category
  * with rarity and purpose, duplicate dismantling, and save
  * export/import. Monochrome icons, medieval dark.
  */
@@ -124,19 +121,12 @@ export default function InventoryPanel({ player, createPlayer }: Props) {
 
   return (
     <div className={styles.panel}>
-      <h2 className={styles.title}><BagIcon size={18} /> INVENTÁRIO</h2>
-
-      <div className={styles.balances} aria-label="Saldos">
-        <span className={styles.balance}><CoinIcon size={16} /> {economy.coins} moedas</span>
-        <span className={styles.balance}><JewelIcon size={16} /> {economy.jewels} joias</span>
-        <span className={styles.balance}>
-          <EnergyIcon size={16} /> {economy.energy}/{ECONOMY.energyMax} energia
+      <div className={styles.panelHeader}>
+        <h2 className={styles.title}><BagIcon size={18} /> INVENTÁRIO</h2>
+        <span className={styles.summary}>
+          {totalMaterials(economy)} materiais · {owned.length} tipos
         </span>
       </div>
-      <p className={styles.hint}>
-        Moeda gasta no jogo todo · joia só no que dá muito poder ·
-        energia recarrega com o tempo para jogar e farmar.
-      </p>
 
       {owned.length === 0 ? (
         <div className={styles.empty}>
@@ -145,39 +135,45 @@ export default function InventoryPanel({ player, createPlayer }: Props) {
           <p className={styles.emptyHint}>Vença batalhas para obter materiais.</p>
         </div>
       ) : (
-        CATEGORIES.map((category) => {
-          const items = owned.filter((m) => category.families.includes(m.family));
-          if (items.length === 0) return null;
-          return (
-            <section key={category.id} className={styles.category}>
-              <h3 className={styles.categoryTitle}>{category.label}</h3>
-              <div className={styles.grid}>
-                {items.map((material) => (
-                  <div
-                    key={material.id}
-                    className={`${styles.item} ${styles[`rarity-${material.rarity}`]}`}
-                  >
-                    <span className={styles.itemIcon}>
-                      <MaterialGlyph material={material} />
-                    </span>
-                    <span className={styles.itemName}>{material.name}</span>
-                    <span className={styles.itemRarity}>
-                      {RARITY_LABELS[material.rarity]}
-                    </span>
-                    <span className={styles.itemPurpose}>{material.purpose}</span>
-                    <span className={styles.itemQty}>
-                      ×{economy.materials[material.id]}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </section>
-          );
-        })
+        <div className={styles.materialsBoard}>
+          {CATEGORIES.map((category) => {
+            const items = owned.filter((m) => category.families.includes(m.family));
+            if (items.length === 0) return null;
+            return (
+              <section
+                key={category.id}
+                className={`${styles.category} ${styles[`category-${category.id}`]}`}
+              >
+                <h3 className={styles.categoryTitle}>{category.label}</h3>
+                <div className={styles.grid}>
+                  {items.map((material) => (
+                    <div
+                      key={material.id}
+                      className={`${styles.item} ${styles[`rarity-${material.rarity}`]}`}
+                    >
+                      <span className={styles.itemIcon}>
+                        <MaterialGlyph material={material} />
+                      </span>
+                      <span className={styles.itemName}>{material.name}</span>
+                      <span className={styles.itemRarity}>
+                        {RARITY_LABELS[material.rarity]}
+                      </span>
+                      <span className={styles.itemPurpose}>{material.purpose}</span>
+                      <span className={styles.itemQty}>
+                        ×{economy.materials[material.id]}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            );
+          })}
+        </div>
       )}
 
+      <div className={styles.bottomBoard}>
       {duplicates.length > 0 && (
-        <section className={styles.category}>
+        <section className={`${styles.category} ${styles.bottomCategory}`}>
           <h3 className={styles.categoryTitle}>Cards duplicados</h3>
           <p className={styles.hint}>
             Desmontar vira material da família do card. A última cópia e
@@ -198,7 +194,7 @@ export default function InventoryPanel({ player, createPlayer }: Props) {
         </section>
       )}
 
-      <section className={styles.category}>
+      <section className={`${styles.category} ${styles.bottomCategory}`}>
         <h3 className={styles.categoryTitle}>Save</h3>
         <div className={styles.saveActions}>
           <button type="button" className={styles.actionButton} onClick={exportSave}>
@@ -226,6 +222,7 @@ export default function InventoryPanel({ player, createPlayer }: Props) {
         </div>
         {notice && <p className={styles.notice} role="status">{notice}</p>}
       </section>
+      </div>
     </div>
   );
 }
