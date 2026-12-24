@@ -25,6 +25,8 @@ import {
   RotateIcon,
   SoundIcon,
   SoundMutedIcon,
+  MusicIcon,
+  MusicMutedIcon,
   FamilyIcon,
 } from "../../ui/icons";
 import { stripEmoji } from "../../ui/logText";
@@ -34,6 +36,9 @@ import {
   playElementSound,
   isSoundMuted,
   setSoundMuted,
+  isMusicMuted,
+  setMusicMuted,
+  setMusicTheme,
   unlockAudio,
 } from "../../ui/battleSounds";
 import type { Player, PlayerProps } from "../../core/entities/Player";
@@ -176,6 +181,13 @@ function BattleArenaInner({
   >(null);
   /** Sound mute, remembered across battles (23/12). */
   const [soundMuted, setSoundMutedState] = useState(() => isSoundMuted());
+  /** Music mute, separate from effects, remembered (Fase 0). */
+  const [musicMuted, setMusicMutedState] = useState(() => isMusicMuted());
+  /** Tense theme while in battle, calm back in menus (Fase 0). */
+  useEffect(() => {
+    setMusicTheme("battle");
+    return () => setMusicTheme("calm");
+  }, []);
   /** Opponent skills stay hidden until he taps to peek (23/12). */
   const [opponentSkillsOpen, setOpponentSkillsOpen] = useState(false);
   /** Touch preview: tap enlarges the card, Jogar confirms (23/12). */
@@ -2355,6 +2367,20 @@ function BattleArenaInner({
             title={soundMuted ? "Som desligado" : "Som ligado"}
           >
             {soundMuted ? <SoundMutedIcon size={16} /> : <SoundIcon size={16} />}
+          </button>
+          <button
+            className={styles.soundButton}
+            onClick={() => {
+              const next = !musicMuted;
+              unlockAudio();
+              setMusicMuted(next);
+              setMusicMutedState(next);
+            }}
+            aria-label={musicMuted ? "Ligar a música" : "Desligar a música"}
+            aria-pressed={musicMuted}
+            title={musicMuted ? "Música desligada" : "Música ligada"}
+          >
+            {musicMuted ? <MusicMutedIcon size={16} /> : <MusicIcon size={16} />}
           </button>
           {!battleOver && (
             <button

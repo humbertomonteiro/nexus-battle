@@ -390,6 +390,29 @@ export function SoundMutedIcon({ size, className }: IconProps) {
   );
 }
 
+/** Music on: lute note (monochrome, like the rest of the set). */
+export function MusicIcon({ size, className }: IconProps) {
+  return (
+    <Base size={size} className={className}>
+      <path d="M9 18.5V6l10-2v11.5" />
+      <circle cx="6.5" cy="18.5" r="2.5" />
+      <circle cx="16.5" cy="15.5" r="2.5" />
+    </Base>
+  );
+}
+
+/** Music muted: note + cross. */
+export function MusicMutedIcon({ size, className }: IconProps) {
+  return (
+    <Base size={size} className={className}>
+      <path d="M9 18.5V6l10-2v11.5" />
+      <circle cx="6.5" cy="18.5" r="2.5" />
+      <circle cx="16.5" cy="15.5" r="2.5" />
+      <path d="m3 3 18 18" />
+    </Base>
+  );
+}
+
 /** Filter funnel, monochrome (quick filters live in a popup). */
 export function FilterIcon({ size, className }: IconProps) {
   return (

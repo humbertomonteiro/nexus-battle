@@ -32,6 +32,7 @@ const MUTE_KEY = "nexus-battle-sound-muted";
 let ctx: AudioContext | null = null;
 let master: GainNode | null = null;
 let noiseBuffer: AudioBuffer | null = null;
+let audioUnlocked = false;
 
 export function isSoundMuted(): boolean {
   try {
@@ -51,6 +52,7 @@ export function setSoundMuted(muted: boolean): void {
 
 /** Create/resume the context. Call from a user gesture. */
 export function unlockAudio(): void {
+  audioUnlocked = true;
   try {
     if (typeof window === "undefined") return;
     const AC =
@@ -344,6 +346,7 @@ export function playBattleSound(kind: BattleSoundKind): void {
         impact(0.28, 0.9);
         break;
       case "evolution":
+        intensifyMusic();
         // Epic moment in three beats (~2.4s, following the field):
         // aura rising in a spiral, a held tension, then the burst —
         // deep impact, bells and choir as the new stage lands.
@@ -424,6 +427,241 @@ export function playBattleSound(kind: BattleSoundKind): void {
       case "pass":
         tone({ from: 440, to: 330, dur: 0.16, type: "triangle", gain: 0.12 });
         break;
+    }
+  } catch {
+    /* silent */
+  }
+}
+
+
+/**
+ * Music (Humberto, 23/12, Fase 0): two synthesized WebAudio themes,
+ * no audio files — a calm medieval theme for menus/dashboard/
+ * collection and a tenser one for battles. Short crossfade between
+ * them, volume contained below the effects, its own remembered mute
+ * separate from the effects mute, and it only starts after the
+ * first user interaction (browser policy). Failure never blocks.
+ */
+export type MusicTheme = "calm" | "battle";
+
+const MUSIC_MUTE_KEY = "nexus-battle-music-muted";
+const MUSIC_LEVEL: Record<MusicTheme, number> = { calm: 0.5, battle: 0.62 };
+
+let musicGain: GainNode | null = null;
+let desiredTheme: MusicTheme = "calm";
+let playingTheme: MusicTheme | null = null;
+let musicTimer: ReturnType<typeof setInterval> | null = null;
+let musicStep = 0;
+let nextStepAt = 0;
+let fadeTimer: ReturnType<typeof setTimeout> | null = null;
+
+export function isMusicMuted(): boolean {
+  try {
+    return window.localStorage.getItem(MUSIC_MUTE_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+export function currentMusicTheme(): MusicTheme | null {
+  return playingTheme;
+}
+
+export function setMusicMuted(muted: boolean): void {
+  try {
+    window.localStorage.setItem(MUSIC_MUTE_KEY, muted ? "1" : "0");
+  } catch {
+    /* storage unavailable */
+  }
+  if (muted) stopMusic(true);
+  else setMusicTheme(desiredTheme);
+}
+
+function ensureMusicBus(): boolean {
+  if (!ctx || !master) return false;
+  if (!musicGain) {
+    musicGain = ctx.createGain();
+    musicGain.gain.value = 0;
+    musicGain.connect(master);
+  }
+  return true;
+}
+
+function rampMusic(to: number, seconds: number) {
+  if (!ctx || !musicGain) return;
+  const t = ctx.currentTime;
+  musicGain.gain.setValueAtTime(musicGain.gain.value, t);
+  musicGain.gain.linearRampToValueAtTime(to, t + seconds);
+}
+
+/** Ask for a theme; starts only once audio is unlocked by a gesture. */
+export function setMusicTheme(theme: MusicTheme): void {
+  desiredTheme = theme;
+  if (isMusicMuted() || !audioUnlocked) return;
+  try {
+    unlockAudio();
+    if (!ensureMusicBus() || !ctx) return;
+    if (playingTheme === theme && musicTimer) return;
+    if (playingTheme && playingTheme !== theme) {
+      // Crossfade: dip the old theme out, swap pattern, rise back.
+      rampMusic(0, 0.45);
+      if (fadeTimer) clearTimeout(fadeTimer);
+      fadeTimer = setTimeout(() => beginTheme(theme), 460);
+      playingTheme = theme;
+      return;
+    }
+    beginTheme(theme);
+  } catch {
+    /* silent */
+  }
+}
+
+/** Start whatever theme is currently desired (first interaction). */
+export function startMusic(): void {
+  setMusicTheme(desiredTheme);
+}
+
+export function stopMusic(fade = false): void {
+  if (fadeTimer) clearTimeout(fadeTimer);
+  fadeTimer = null;
+  if (fade && ctx && musicGain) rampMusic(0, 0.35);
+  if (musicTimer) clearInterval(musicTimer);
+  musicTimer = null;
+  playingTheme = null;
+}
+
+/** Evolution moment: battle theme swells briefly, then settles. */
+export function intensifyMusic(): void {
+  if (playingTheme !== "battle" || !ctx || !musicGain) return;
+  try {
+    rampMusic(MUSIC_LEVEL.battle * 1.45, 0.5);
+    setTimeout(() => {
+      if (playingTheme === "battle") rampMusic(MUSIC_LEVEL.battle, 1.2);
+    }, 2400);
+  } catch {
+    /* silent */
+  }
+}
+
+function beginTheme(theme: MusicTheme) {
+  if (!ctx || !ensureMusicBus()) return;
+  playingTheme = theme;
+  musicStep = 0;
+  nextStepAt = ctx.currentTime + 0.06;
+  if (musicTimer) clearInterval(musicTimer);
+  musicTimer = setInterval(scheduleMusic, 90);
+  scheduleMusic();
+  rampMusic(MUSIC_LEVEL[theme], 0.8);
+}
+
+const midiHz = (m: number) => 440 * Math.pow(2, (m - 69) / 12);
+
+interface MusicNoteOpts {
+  midi: number;
+  at: number;
+  dur: number;
+  type?: OscillatorType;
+  gain?: number;
+  attack?: number;
+  filterFreq?: number;
+}
+
+function musicNote({ midi, at, dur, type = "triangle", gain = 0.16, attack = 0.01, filterFreq }: MusicNoteOpts) {
+  if (!ctx || !musicGain) return;
+  const osc = ctx.createOscillator();
+  const g = ctx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(midiHz(midi), at);
+  g.gain.setValueAtTime(0, at);
+  g.gain.linearRampToValueAtTime(gain, at + attack);
+  g.gain.exponentialRampToValueAtTime(0.001, at + dur);
+  if (filterFreq) {
+    const f = ctx.createBiquadFilter();
+    f.type = "lowpass";
+    f.frequency.setValueAtTime(filterFreq, at);
+    osc.connect(f).connect(g).connect(musicGain);
+  } else {
+    osc.connect(g).connect(musicGain);
+  }
+  osc.start(at);
+  osc.stop(at + dur + 0.05);
+}
+
+function musicDrum(at: number, gain = 0.5) {
+  if (!ctx || !musicGain) return;
+  const osc = ctx.createOscillator();
+  const g = ctx.createGain();
+  osc.type = "sine";
+  osc.frequency.setValueAtTime(118, at);
+  osc.frequency.exponentialRampToValueAtTime(44, at + 0.24);
+  g.gain.setValueAtTime(gain, at);
+  g.gain.exponentialRampToValueAtTime(0.001, at + 0.28);
+  osc.connect(g).connect(musicGain);
+  osc.start(at);
+  osc.stop(at + 0.32);
+}
+
+function musicHat(at: number) {
+  if (!ctx || !musicGain || !noiseBuffer) return;
+  const src = ctx.createBufferSource();
+  src.buffer = noiseBuffer;
+  src.loop = true;
+  const f = ctx.createBiquadFilter();
+  f.type = "highpass";
+  f.frequency.setValueAtTime(6500, at);
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0.035, at);
+  g.gain.exponentialRampToValueAtTime(0.001, at + 0.07);
+  src.connect(f).connect(g).connect(musicGain);
+  src.start(at, Math.random() * 0.5);
+  src.stop(at + 0.1);
+}
+
+// Calm: Dm – B♭ – F – Am, plucked lute-like arpeggio at 72bpm.
+const CALM_CHORDS = [
+  [50, 53, 57, 62],
+  [46, 50, 53, 58],
+  [53, 57, 60, 65],
+  [45, 52, 57, 60],
+];
+const CALM_PATTERN = [0, 1, 2, 3, 2, 1, 2, 3];
+
+// Battle: D minor ostinato over war drums at 138bpm.
+const BATTLE_ROOTS = [38, 38, 34, 33]; // D D B♭ A (low)
+const BATTLE_RIFF = [62, 62, 65, 62, 69, 65, 62, 60];
+
+function scheduleMusic() {
+  if (!ctx || !playingTheme) return;
+  try {
+    const stepDur = playingTheme === "calm" ? 60 / 72 / 2 : 60 / 138 / 2;
+    while (nextStepAt < ctx.currentTime + 0.28) {
+      const step = musicStep % 32;
+      const bar = Math.floor(step / 8);
+      const inBar = step % 8;
+      const at = nextStepAt;
+      if (playingTheme === "calm") {
+        const chord = CALM_CHORDS[bar];
+        const note = chord[CALM_PATTERN[inBar]];
+        musicNote({ midi: note, at, dur: 1.1, gain: 0.15 }); // pluck
+        musicNote({ midi: note + 12, at, dur: 0.5, type: "sine", gain: 0.035 }); // harmonic
+        if (inBar === 0) {
+          musicNote({ midi: chord[0] - 12, at, dur: 3.2, type: "sine", gain: 0.16, attack: 0.08 }); // bass
+          chord.forEach((m) =>
+            musicNote({ midi: m, at, dur: 3.4, type: "triangle", gain: 0.028, attack: 0.9 }) // pad
+          );
+        }
+      } else {
+        const root = BATTLE_ROOTS[bar];
+        const riff = BATTLE_RIFF[inBar] + (bar === 3 ? -1 : 0);
+        musicNote({ midi: riff, at, dur: 0.22, type: "sawtooth", gain: 0.055, filterFreq: 1100 }); // tense strings
+        musicNote({ midi: riff - 12, at, dur: 0.22, type: "sawtooth", gain: 0.04, filterFreq: 700 });
+        if (inBar === 0) musicNote({ midi: root, at, dur: 1.6, type: "triangle", gain: 0.2, attack: 0.03 });
+        if (inBar === 0 || inBar === 4) musicDrum(at, 0.55);
+        if (inBar === 3 || inBar === 6) musicDrum(at, 0.34);
+        if (inBar % 2 === 1) musicHat(at);
+      }
+      musicStep++;
+      nextStepAt += stepDur;
     }
   } catch {
     /* silent */
