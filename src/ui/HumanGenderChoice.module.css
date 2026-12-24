@@ -1,0 +1,7 @@
+.options{display:flex;gap:12px;justify-content:center}
+.option{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 14px 8px;background:rgba(8,5,12,.85);border:1px solid rgba(176,141,62,.35);border-radius:6px;cursor:pointer;color:#e8d5a8}
+.option:hover{border-color:rgba(240,216,144,.8)}
+.optionActive{border-color:#d9b968;box-shadow:0 0 0 1px #d9b968,0 0 22px rgba(150,120,220,.35)}
+.figure{height:170px}
+.label{font-family:'Cinzel',serif;font-size:.72rem;font-weight:700;letter-spacing:1.2px;text-transform:uppercase}
+@media (max-height:500px) and (orientation:landscape){.figure{height:110px}}

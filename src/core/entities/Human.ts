@@ -54,6 +54,13 @@ export function amplificationForManaCap(
  * stats — and applies in battle as a bonus on top of the nexian's
  * own attributes, never as direct nexian attributes.
  */
+/** The alchemist's appearance, chosen once at creation (24/12). */
+export type HumanGender = "male" | "female";
+
+export function normalizeHumanGender(raw: unknown): HumanGender | undefined {
+  return raw === "male" || raw === "female" ? raw : undefined;
+}
+
 export const HUMAN_STAT_POINTS_PER_LEVEL = 2;
 
 export type HumanStatKey = "accuracy" | "resistance" | "critical";

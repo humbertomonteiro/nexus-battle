@@ -1,7 +1,10 @@
 import { Nexians } from "../../data/NexiansData";
 import { ALL_CARDS, cardByName, starterCards } from "../../data/NexianCards";
 import { MAX_DECK_CARDS } from "../entities/Player";
-import { normalizeHumanStatPoints } from "../entities/Human";
+import {
+  normalizeHumanGender,
+  normalizeHumanStatPoints,
+} from "../entities/Human";
 import { normalizeEconomy } from "./Economy";
 import type { NexianCard } from "../types/CardsTypes";
 import type { NexianProps } from "../types/NexianTypes";
@@ -176,5 +179,7 @@ export function migrateSavedPlayer(parsed: Record<string, unknown>) {
       parsed.humanStats,
       squad[0]?.level ?? 0
     ),
+    // Alchemist appearance: old saves choose once on the dashboard.
+    humanGender: normalizeHumanGender(parsed.humanGender),
   };
 }

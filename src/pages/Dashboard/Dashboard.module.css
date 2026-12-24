@@ -535,3 +535,9 @@
   .leftPanel .trainingLink .actionTitle{font-size:.8rem}
   .leftPanel .trainingLink .actionDescription{font-size:.6rem}
 }
+
+/* Alchemist appearance choice for old saves (Humberto, 24/12). */
+.genderOverlay{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(2,1,4,.78);backdrop-filter:blur(3px);padding:16px}
+.genderCard{display:flex;flex-direction:column;align-items:center;gap:10px;padding:22px 26px;background:linear-gradient(180deg,rgba(20,12,28,.97),rgba(7,4,12,.98));border:1px solid rgba(217,185,104,.55);border-radius:8px;box-shadow:0 24px 60px rgba(0,0,0,.7)}
+.genderTitle{margin:0;font-family:'Cinzel Decorative',serif;font-size:1.3rem;color:#f0d890}
+.genderNote{margin:0;max-width:340px;text-align:center;font-size:.82rem;color:rgba(232,220,240,.85)}

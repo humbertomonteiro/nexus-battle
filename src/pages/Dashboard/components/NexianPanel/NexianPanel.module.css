@@ -346,3 +346,74 @@
 @media (max-height:500px) and (orientation:landscape){
   .humanPanel .humanNote{display:block}
 }
+
+/* ── Humano no dashboard (Humberto, 24/12) ────────────────────
+   Duo centered in the scene, human big beside the nexian;
+   alchemist panel fixed over the whole right side; the old
+   menu icon is gone. Nexian grows with stage, human does not. */
+.scene{justify-content:center;padding-left:0}
+.duo{display:flex;align-items:flex-end;justify-content:center;gap:2%;height:100%;width:100%}
+.duo .figure{width:auto}
+.duo .stage1{height:88%}
+.duo .stage2{height:100%}
+.duo .stage3{height:112%}
+.humanFigure{height:76%;flex-shrink:0;margin-left:-4%}
+.humanPanel{
+  position:relative;top:auto;right:auto;bottom:auto;flex-shrink:0;
+  width:min(258px,34%);height:100%;
+}
+.humanLevel{font-family:'Cinzel',serif;font-size:.72rem;font-weight:700;color:#c9b3ff;white-space:nowrap}
+.amplification{display:flex;flex-direction:column;gap:3px;margin-top:14px;padding-top:10px;border-top:1px solid rgba(150,120,220,.3);font-size:.74rem;color:rgba(232,220,240,.88)}
+.amplificationTitle{font-family:'Cinzel',serif;font-size:.68rem;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:#c9b3ff}
+.artifacts{margin-top:14px;padding-top:10px;border-top:1px solid rgba(150,120,220,.3)}
+.artifactSlots{display:flex;gap:8px;margin-top:8px}
+.artifactSlot{width:52px;height:52px;display:grid;place-items:center;font-size:1.1rem;color:rgba(201,179,255,.45);background:rgba(4,2,8,.85);border:1px dashed rgba(150,120,220,.45);border-radius:6px}
+@media (max-height:500px) and (orientation:landscape){
+  .humanPanel{width:min(228px,40%);padding:.55rem .7rem}
+  .humanFigure{height:80%}
+  .amplification{margin-top:.5rem;padding-top:.45rem;font-size:.66rem}
+  .artifacts{margin-top:.5rem;padding-top:.45rem}
+  .artifactSlot{width:40px;height:40px}
+  .artifactSlots{margin-top:.35rem}
+}
+@media (max-height:500px) and (orientation:landscape){
+  .humanPanel{max-height:100%}
+  .humanPanel .humanNote{display:none}
+  .humanPanel .humanUnspent{margin-bottom:.35rem}
+  .humanPanel .humanStats{gap:.3rem}
+  .humanPanel .humanStat{padding:.25rem .5rem}
+  .amplification span:not(.amplificationTitle){display:none}
+  .amplification::after{content:"Elemental +3%/cristal · Física +1,5%/cristal";font-size:.64rem}
+  .artifactSlot{width:34px;height:34px}
+}
+@media (max-height:500px) and (orientation:landscape){
+  .humanPanel{padding:.45rem .6rem;overflow:hidden}
+  .humanPanel .humanHead{font-size:.7rem}
+  .humanPanel .humanUnspent{font-size:.64rem;margin:.15rem 0 .3rem}
+  .humanPanel .humanAdd{width:30px;height:30px;min-width:30px}
+  .amplification{margin-top:.4rem;padding-top:.35rem;gap:1px}
+  .artifacts{margin-top:.4rem;padding-top:.35rem}
+  .artifactSlots{margin-top:.25rem}
+  .artifactSlot{width:30px;height:30px;font-size:.85rem}
+}
+@media (max-height:500px) and (orientation:landscape){
+  .humanPanel .humanStat{padding:.15rem .45rem}
+  .humanPanel .humanAdd{width:28px;height:28px;min-width:28px}
+  .humanStatLabel{font-size:.62rem}
+  .humanStatValue{font-size:.8rem}
+  .amplificationTitle{font-size:.58rem}
+  .artifacts{display:flex;align-items:center;gap:.5rem}
+  .artifactSlots{margin-top:0}
+  .artifactSlot{width:26px;height:26px}
+}
+@media (max-height:500px) and (orientation:landscape){
+  .humanPanel{position:absolute;top:.5rem;bottom:.5rem;right:.7rem;height:auto;z-index:4}
+  .stage{padding-right:238px}
+  .info{padding-right:238px}
+}
+@media (max-height:500px) and (orientation:landscape){
+  .stage{position:static}
+}
+@media (max-height:500px) and (orientation:landscape){
+  .head{padding-right:238px}
+}

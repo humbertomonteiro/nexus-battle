@@ -5,6 +5,7 @@ import { Nexian } from "./Nexian";
 import {
   EMPTY_HUMAN_STAT_POINTS,
   HUMAN_STAT_POINTS_PER_LEVEL,
+  type HumanGender,
   type HumanStatKey,
   type HumanStatPoints,
 } from "./Human";
@@ -38,6 +39,9 @@ export interface PlayerProps {
   /** The human's stat points (accuracy/resistance/critical bonus
    *  granted to the partner; Fase 3). Optional for old saves. */
   humanStats?: HumanStatPoints;
+  /** Alchemist appearance chosen at creation; absent in old saves
+   *  until the player chooses once on the dashboard. */
+  humanGender?: HumanGender;
   /** Base economy (Fase 4): coins/jewels/energy/named materials. */
   economy?: EconomyState;
 }
@@ -54,6 +58,7 @@ export interface PlayerDTO {
   battleWins?: number;
   humanLevel?: number;
   humanStats?: HumanStatPoints;
+  humanGender?: HumanGender;
   economy?: EconomyState;
 }
 
@@ -166,6 +171,14 @@ export class Player {
     return { ...(this.props.humanStats ?? EMPTY_HUMAN_STAT_POINTS) };
   }
 
+  get humanGender(): HumanGender | undefined {
+    return this.props.humanGender;
+  }
+
+  setHumanGender(gender: HumanGender): void {
+    this.props.humanGender = gender;
+  }
+
   /** Level up grants the human stat points to distribute. */
   grantHumanStatPoints(levelsGained: number): number {
     const gained =
@@ -233,6 +246,7 @@ export class Player {
       battleWins: this.battleWins,
       humanLevel: this.humanLevel,
       humanStats: this.humanStats,
+      humanGender: this.humanGender,
       economy: this.economy,
     };
   }
@@ -451,6 +465,7 @@ export class Player {
       battleWins: this.battleWins,
       humanLevel: this.humanLevel,
       humanStats: this.humanStats,
+      humanGender: this.humanGender,
       economy: this.economy,
     };
   }

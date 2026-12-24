@@ -8,6 +8,8 @@ import CardsPanel from "./components/CardsPanel";
 import InventoryPanel from "./components/InventoryPanel";
 import { SwordsIcon, ScrollIcon, BagIcon } from "../../ui/icons";
 import GameHeader from "../../ui/GameHeader";
+import HumanGenderChoice from "../../ui/HumanGenderChoice";
+import type { HumanGender } from "../../core/entities/Human";
 
 type ActivePanel = "nexian" | "inventory" | "cards";
 
@@ -35,6 +37,12 @@ export default function Dashboard() {
   }
 
   const partner = player.activeNexian;
+
+  // Old save without an alchemist appearance: choose once, persist.
+  const chooseGender = (gender: HumanGender) => {
+    player.setHumanGender(gender);
+    createPlayer(player.toProps());
+  };
 
   return (
     <div className={styles.container}>
@@ -121,6 +129,18 @@ export default function Dashboard() {
         </motion.div>
 
       </div>
+
+      {!player.humanGender && (
+        <div className={styles.genderOverlay} role="dialog" aria-modal="true" aria-label="Escolher a aparência do alquimista">
+          <div className={styles.genderCard}>
+            <h2 className={styles.genderTitle}>Seu alquimista</h2>
+            <p className={styles.genderNote}>
+              Escolha a aparência do humano que luta ao lado do seu Nexian.
+            </p>
+            <HumanGenderChoice onChoose={chooseGender} />
+          </div>
+        </div>
+      )}
     </div>
   );
 }
