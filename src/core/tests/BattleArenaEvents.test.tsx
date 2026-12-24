@@ -158,7 +158,7 @@ describe("campo de batalha (captura anotada 23/12)", () => {
     ).not.toBeNull();
     // Corner plates are lean: no mana crystals inside them.
     for (const label of ["Sua dupla", "Dupla oponente"]) {
-      const plate = container.querySelector(`[aria-label="${label}"]`);
+      const plate = container.querySelector(`[aria-label^="${label}:"]`);
       expect(plate).not.toBeNull();
       expect(plate!.querySelector('[aria-label*="mana"]')).toBeNull();
     }
@@ -177,6 +177,46 @@ describe("campo de batalha (captura anotada 23/12)", () => {
     );
     expect(skillGrid).not.toBeNull();
     expect(skillGrid!.style.gridTemplateColumns).toContain("repeat(");
+  });
+
+  test("placas enxutas: só HP e sinergia; detalhes no toque; sem contagem de mana", async () => {
+    await renderArena();
+
+    // Lean plate: HP + SIN only — no people/attack/human lines.
+    const plate = container.querySelector<HTMLButtonElement>(
+      '[aria-label^="Dupla oponente:"]'
+    );
+    expect(plate).not.toBeNull();
+    expect(plate!.textContent).toContain("HP");
+    expect(plate!.textContent).toContain("SIN");
+    expect(plate!.textContent).not.toContain("Físico");
+    expect(plate!.textContent).not.toContain("precisão");
+    // Opponent active effects always visible, even when empty.
+    const oppEffects = container.querySelector(
+      '[aria-label="Efeitos ativos do oponente"]'
+    );
+    expect(oppEffects).not.toBeNull();
+    expect(oppEffects!.textContent).toContain("nenhum");
+    // No numeric mana count anywhere (crystals communicate).
+    const manaRows = container.querySelectorAll(
+      '[aria-label^="Sua mana "], [aria-label^="Mana do oponente "]'
+    );
+    expect(manaRows.length).toBeGreaterThan(0);
+    manaRows.forEach((row) =>
+      expect(row.textContent).not.toMatch(/\d+\/\d+/)
+    );
+
+    // Tap opens details with everything that left the plate; close works.
+    await act(async () => plate!.click());
+    const details = container.querySelector('[aria-label^="Detalhes de "]');
+    expect(details).not.toBeNull();
+    expect(details!.textContent).toContain("Físico");
+    expect(details!.textContent).toContain("precisão");
+    const close = details!.querySelector<HTMLButtonElement>(
+      'button[aria-label="Fechar detalhes"]'
+    );
+    await act(async () => close!.click());
+    expect(container.querySelector('[aria-label^="Detalhes de "]')).toBeNull();
   });
 
   test("ação anima no campo sem diálogo gigante e o jogo flui", async () => {

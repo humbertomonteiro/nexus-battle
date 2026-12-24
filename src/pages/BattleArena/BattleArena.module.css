@@ -4078,3 +4078,67 @@
    never start a native drag/selection that could eat the click. */
 .handStrip .handScroll{scroll-behavior:auto;user-select:none;-webkit-user-select:none}
 .handStrip .cardAction{-webkit-user-drag:none;touch-action:pan-x}
+
+/* ── Lean plates (Humberto, 23/12 night): only name, small portrait,
+   HP and synergy on the plate; details on tap. Active effects always
+   visible with a legible backing (they were vanishing/cut), mana
+   numeric count gone — crystals communicate. ── */
+.cornerPlate{
+  width:min(300px,36vw);padding:.4rem .55rem;gap:.5rem;
+  font:inherit;color:inherit;text-align:left;cursor:pointer;
+  min-height:64px;align-items:center;
+}
+.plateRight{text-align:right}
+.portraitFrame{width:52px;height:60px}
+.portraitElement{width:22px;height:22px}
+.plateName{font-size:1rem}
+.plateLevel{font-size:.68rem}
+.plateBarRow{margin-top:.18rem}
+.plateBarTrack{height:15px}
+.plateDetailsHint{color:var(--gold-light);font-size:.8rem;flex-shrink:0;align-self:center}
+.plateDetails{
+  position:absolute;top:5.6rem;z-index:30;width:min(320px,44vw);
+  padding:.6rem .75rem .7rem;color:var(--ink);
+  background:linear-gradient(165deg,rgba(24,20,24,.97),rgba(6,5,7,.98));
+  border:1px solid var(--border-gold);
+  box-shadow:0 18px 40px rgba(0,0,0,.85);
+  clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px));
+}
+.plateDetailsLeft{left:max(.45rem,env(safe-area-inset-left))}
+.plateDetailsRight{right:max(.45rem,env(safe-area-inset-right))}
+.plateDetailsHead{display:flex;align-items:center;gap:.5rem;font-family:var(--font-title);color:#f2e7cd}
+.plateDetailsHead strong{flex:1;min-width:0}
+.plateDetailsClose{
+  width:44px;height:44px;min-width:44px;display:grid;place-items:center;
+  background:rgba(0,0,0,.55);color:var(--gold-light);cursor:pointer;
+  border:1px solid var(--border-gold);font-size:1rem;
+}
+.plateDetails .plateSub{white-space:normal;overflow:visible;font-size:.76rem;margin:.3rem 0}
+.plateDetails .plateAttackRow{display:flex;flex-wrap:wrap;gap:.35rem .8rem;font-size:.8rem}
+.plateDetails .humanRow{margin-top:.55rem}
+.plateDetails .humanName{max-width:none;overflow:visible}
+.plateDetails .velAccount{display:block}
+/* Effects: legible backing, never cut or faded into the scene. */
+.activeEffects{
+  padding:.22rem .5rem;background:rgba(5,5,7,.82);
+  border:1px solid rgba(217,185,104,.4);
+  clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);
+}
+.activeEffectsEmpty{color:#cfc4a8}
+.activeEffects .effectBadge{min-height:44px}
+/* Opponent zone sits right under the lean plate now. */
+.opponentSkills{top:5.6rem}
+@media (max-height:500px) and (orientation:landscape){
+  .cornerPlate{width:min(248px,32vw);padding:.3rem .45rem;min-height:56px}
+  .portraitFrame{width:42px;height:48px}
+  .plateName{font-size:.86rem}
+  .plateBarTrack{height:13px}
+  .plateDetails{top:4.6rem;width:min(300px,46vw);padding:.45rem .6rem .55rem}
+  .opponentSkills{top:4.6rem}
+  .activeEffects .effectBadge{min-height:44px}
+}
+@media (max-width:760px) and (orientation:portrait){
+  .cornerPlate{width:calc(50vw - 1.6rem)}
+  .plateDetails{width:min(320px,72vw)}
+  .opponentSkills{top:5.6rem}
+}
