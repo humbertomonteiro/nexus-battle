@@ -116,7 +116,7 @@ const reactiveCard: NexianCard = {
   type: "equipment",
   description: "Escudo de 30.",
   slot: "leftHand",
-  family: "shield",
+  cardType: "shield",
   art: "shield",
   reactive: true,
   resistancePool: 30,

@@ -120,6 +120,16 @@ export class Nexian {
       }
     }
 
+    // Critical chance and elemental resistance are already
+    // percentage-point stats (base 3-16, read as "% chance" / "%
+    // softened"): a card's "+20% de crítico" means +20 points.
+    // Multiplying the tiny base made most of those cards do almost
+    // nothing (+15% resistance on base 3 rounded back to 3) — audit
+    // finding, Fase 1.2. Percentage changes add as points here.
+    if (stat === "critical" || stat === "resistanceElemental") {
+      return Math.max(0, Math.round(base + percentageTotal + fixedTotal));
+    }
+
     // Aplica o multiplicador percentual (limitado entre 0.25 e 3)
     const multiplier = Math.min(3, Math.max(0.25, 1 + percentageTotal / 100));
 

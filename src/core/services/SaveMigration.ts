@@ -52,6 +52,14 @@ const CARD_NAME_MAP: Record<string, string> = {
   "Casulo de Emergência": "Armadura Casulo",
 };
 
+/**
+ * Fase 1 (weapon/shield/armor): card names/ids did not change, so a
+ * pre-Fase-1 save object (old `family`: movement, corrupted,
+ * oneHandWeapon...) refreshes by name into the new type/subclass —
+ * collection copies and deck entries are preserved one for one,
+ * including the corrupted version flag. Nothing is dropped for
+ * having an old family value; only unknown names drop, as before.
+ */
 export function migrateCard(raw: unknown): NexianCard | null {
   const name = (raw as { name?: string })?.name;
   if (!name) return null;

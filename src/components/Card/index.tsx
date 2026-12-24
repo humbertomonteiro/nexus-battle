@@ -1,13 +1,21 @@
 import styles from "./card.module.css";
-import { FamilyIcon, HourglassIcon, ReactionIcon } from "../../ui/icons";
-import type { NexianCard } from "../../core/types/CardsTypes";
-import { FAMILY_LABELS, RARITY_LABELS, SLOT_LABELS } from "../../ui/labels";
+import {
+  CardTypeIcon,
+  HourglassIcon,
+  ReactionIcon,
+  SkullIcon,
+} from "../../ui/icons";
+import {
+  isCorruptedCard,
+  type NexianCard,
+} from "../../core/types/CardsTypes";
+import { cardTypeLabel, RARITY_LABELS, SLOT_LABELS } from "../../ui/labels";
 
 interface CardProps {
   card: NexianCard;
   disabled?: boolean;
   /** "collection" — zoom in place (sem translateY), para grids com scroll */
-  variant?: "collection" | "hand" | "plain";
+  variant?: "collection" | "hand" | "plain" | "detail" | "mini";
   /** destaca a carta como parte do deck atual */
   inDeck?: boolean;
   onClick?: () => void;
@@ -21,12 +29,14 @@ interface CardProps {
  * the orb changes), the nameplate, the effects panel and the corner
  * orbs painted in the asset (blue mana left, brown rounds right --
  * code only puts the number on top; corrupted pays HP% over the blue
- * orb). The interior is neutral texture, so the muted family tint
- * colors the card from inside via CSS. The type symbol identifies the
- * family (no family line). Degrades gracefully without the asset.
+ * orb). The interior is neutral texture, so the muted type tint
+ * colors the card from inside via CSS (weapon red, shield steel
+ * blue, armor bronze; a corrupted version gets its own purple and a
+ * skull badge). The orb symbol identifies type/subclass (no type
+ * line). Degrades gracefully without the asset.
  */
 export default function Card({ card, disabled, variant, inDeck, onClick }: CardProps) {
-  const corrupted = card.family === "corrupted";
+  const corrupted = isCorruptedCard(card);
   const artSrc = card.art.includes("/")
     ? `/assets/cards/${card.art}.webp`
     : `/assets/cards/${card.art}.jpg`;
@@ -38,20 +48,25 @@ export default function Card({ card, disabled, variant, inDeck, onClick }: CardP
       className={[
         styles.container,
         disabled ? styles.disabled : "",
-        variant === "collection" ? styles.collection : variant === "hand" ? styles.hand : variant === "plain" ? styles.plain : "",
+        variant === "collection" ? styles.collection : variant === "hand" ? styles.hand : variant === "detail" ? styles.detail : variant === "mini" ? styles.mini : variant === "plain" ? styles.plain : "",
         inDeck ? styles.inDeck : "",
       ].join(" ")}
       onClick={onClick}
       role={onClick ? "button" : undefined}
-      aria-label={`${card.name} — ${FAMILY_LABELS[card.family]}, ${RARITY_LABELS[card.rarity]}, ${SLOT_LABELS[card.slot]}${card.reactive ? ", carta de reação" : ""}`}
+      aria-label={`${card.name} — ${cardTypeLabel(card)}, ${RARITY_LABELS[card.rarity]}, ${SLOT_LABELS[card.slot]}${card.reactive ? ", carta de reação" : ""}`}
     >
-      {/* muted family tint inside the card, behind the frame texture */}
-      <div className={`${styles.innerTint} ${styles[`family_${card.family}`]}`} />
+      {/* muted type tint inside the card, behind the frame texture;
+          corrupted version overrides with its specific purple */}
+      <div
+        className={`${styles.innerTint} ${
+          corrupted ? styles.type_corrupted : styles[`type_${card.cardType}`]
+        }`}
+      />
 
       {/* illustration behind the frame window (≥50% of the card) */}
       <div className={styles.art}>
         <span className={styles.artFallback}>
-          <FamilyIcon family={card.family} size={54} />
+          <CardTypeIcon card={card} size={54} />
         </span>
         <img
           src={artSrc}
@@ -73,7 +88,7 @@ export default function Card({ card, disabled, variant, inDeck, onClick }: CardP
 
       {/* type symbol over the rarity orb */}
       <div className={`${styles.orbSymbol} ${styles[`rarityText_${card.rarity}`]}`}>
-        <FamilyIcon family={card.family} size={20} />
+        <CardTypeIcon card={card} size={20} />
       </div>
 
       <div className={styles.name}>{card.name}</div>
@@ -93,6 +108,16 @@ export default function Card({ card, disabled, variant, inDeck, onClick }: CardP
         {card.durationTurns}
       </div>
 
+      {corrupted && (
+        <div
+          className={styles.corruptedBadge}
+          title="Versão corrompida — paga HP em vez de mana e não se destrói"
+          aria-label="Versão corrompida"
+          role="img"
+        >
+          <SkullIcon size={20} />
+        </div>
+      )}
       {card.reactive && (
         <div
           className={styles.reactiveBadge}

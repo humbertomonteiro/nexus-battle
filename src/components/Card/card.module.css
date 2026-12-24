@@ -35,10 +35,13 @@
     z-index: 1000;
     box-shadow: 0 24px 56px rgba(0, 0, 0, 0.96);
   }
-  .container:hover .name {
+  /* Preview/detail cards keep a stable size and text on hover:
+     expanding name/description (or resetting transform) inside a
+     scaled preview made the details card shrink (Humberto, 23/12). */
+  .container:not(.plain):not(.detail):hover .name {
     white-space: normal;
   }
-  .container:hover .description {
+  .container:not(.plain):not(.detail):hover .description {
     -webkit-line-clamp: unset;
   }
   .collection.container:hover {
@@ -48,30 +51,26 @@
   }
 }
 
-/* Muted family tint INSIDE the card (behind the frame's interior
-   texture, never outside the border) */
+/* Muted type tint INSIDE the card (behind the frame's interior
+   texture, never outside the border). Fase 1: one color per type —
+   weapon red, shield steel blue, armor bronze — and the corrupted
+   version's specific purple overrides its type color. */
 .innerTint {
   position: absolute;
   inset: 3.2% 4.5%;
   z-index: 0;
   border-radius: 6px;
 }
-.family_oneHandWeapon {
-  background: linear-gradient(170deg, #57141b, #1c050b 72%);
+.type_weapon {
+  background: linear-gradient(170deg, #64161c, #1a040a 72%);
 }
-.family_twoHandWeapon {
-  background: linear-gradient(170deg, #6b1114, #16040c 72%);
-}
-.family_shield {
+.type_shield {
   background: linear-gradient(170deg, #24395a, #070c16 72%);
 }
-.family_armor {
+.type_armor {
   background: linear-gradient(170deg, #4d381c, #180e05 72%);
 }
-.family_movement {
-  background: linear-gradient(170deg, #14423e, #04140f 72%);
-}
-.family_corrupted {
+.type_corrupted {
   background: linear-gradient(170deg, #471663, #10031d 72%);
 }
 
@@ -241,6 +240,27 @@
   width: 12.5cqw;
   height: 12.5cqw;
 }
+/* Corrupted version badge: skull seal, top-left (reaction is top-right) */
+.corruptedBadge {
+  position: absolute;
+  top: 8.6%;
+  left: 9.5%;
+  z-index: 5;
+  width: 17.5cqw;
+  height: 17.5cqw;
+  display: grid;
+  place-items: center;
+  color: #e9d5ff;
+  background: radial-gradient(circle at 38% 30%, rgba(88, 28, 135, 0.95), rgba(24, 4, 40, 0.95) 72%);
+  border: 1px solid rgba(196, 141, 255, 0.85);
+  border-radius: 50%;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.85), inset 0 0 0 2px rgba(0, 0, 0, 0.55);
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.9));
+}
+.corruptedBadge svg {
+  width: 12.5cqw;
+  height: 12.5cqw;
+}
 .inDeck {
   box-shadow:
     0 0 16px rgba(217, 185, 104, 0.55),
@@ -253,8 +273,8 @@
   z-index: 6;
   display: flex;
   align-items: flex-start;
-  justify-content: flex-start;
-  padding: 6%;
+  justify-content: center;
+  padding: 4.5% 6%;
 }
 .inDeckBadge {
   background: rgba(217, 185, 104, 0.96);
@@ -298,7 +318,49 @@
   .hand { width: 76px; }
 }
 
-/* Plain: no hover zoom (collection grid + preview modal own the size) */
+/* Plain/detail: previews own the size; hover must never resize.
+   No transform rule here on purpose — a transform:none on hover
+   used to override the details preview scale and shrink the card
+   under the cursor (Humberto's photo, 23/12). */
+.detail { width: 204px; }
+@media (max-width: 760px) and (orientation: portrait) {
+  .detail { width: min(190px, 62vw); }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .detail { width: 164px; }
+}
+
+/* Miniature in a filled equipment slot (Humberto, 23/12: "tem como
+   ficar uma miniatura do card no slot?"): the whole card — rarity
+   frame, illustration, type orb — at slot size. Description/cost/
+   rounds rest (the slot counter shows remaining rounds; hover/tap
+   opens the whole card), name and orb grow relative to the width
+   so the piece stays identifiable at ~46px. Width comes from the
+   slot via --mini-card-width so breakpoints own the size. */
+.mini {
+  width: var(--mini-card-width, 46px);
+  border-radius: 5px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.85);
+  cursor: inherit;
+  pointer-events: none;
+}
+.mini .description,
+.mini .cost,
+.mini .rounds {
+  display: none;
+}
+.mini .name {
+  font-size: 12.5cqw;
+  top: 63.5%;
+  height: 9%;
+}
+.mini .orbSymbol svg {
+  width: 15cqw;
+  height: 15cqw;
+}
 @media (hover: hover) and (pointer: fine) {
-  .plain:hover { transform: none; }
+  .mini:hover {
+    transform: none;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.85);
+  }
 }

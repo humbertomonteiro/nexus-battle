@@ -1,4 +1,8 @@
-import type { CardRarity, NexianCard } from "../types/CardsTypes";
+import {
+  isCorruptedCard,
+  type CardRarity,
+  type NexianCard,
+} from "../types/CardsTypes";
 import { ALL_CARDS } from "../../data/NexianCards";
 
 /**
@@ -10,9 +14,7 @@ import { ALL_CARDS } from "../../data/NexianCards";
 
 export { ALL_CARDS };
 
-export function isCorruptedCard(card: NexianCard): boolean {
-  return card.family === "corrupted";
-}
+export { isCorruptedCard };
 
 /** Chance (%) that a victory drops a card of each rarity. Total 26%. */
 export const CARD_DROP_CHANCES: Record<CardRarity, number> = {

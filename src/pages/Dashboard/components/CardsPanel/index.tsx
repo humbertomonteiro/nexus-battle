@@ -1,9 +1,13 @@
 import { useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import type { Player } from "../../../../core/entities/Player";
 import type { PlayerProps } from "../../../../core/entities/Player";
 import { MAX_DECK_CARDS } from "../../../../core/entities/Player";
-import type { NexianCard } from "../../../../core/types/CardsTypes";
-import { FAMILY_LABELS, RARITY_LABELS, SLOT_LABELS } from "../../../../ui/labels";
+import {
+  isCorruptedCard,
+  type NexianCard,
+} from "../../../../core/types/CardsTypes";
+import { cardTypeLabel, RARITY_LABELS, SLOT_LABELS } from "../../../../ui/labels";
 import Card from "../../../../components/Card";
 import CardCollection from "./CardCollection";
 import DeckBuilder from "./DeckBuilder";
@@ -111,7 +115,11 @@ export default function CardsPanel({ player, createPlayer }: Props) {
         onPreview={setPreview}
       />
 
-      {preview && (
+      {/* Portal: a transformed ancestor would become the fixed
+          backdrop's containing block and push the details off-screen
+          on mobile landscape (Fase 1.2). */}
+      {preview &&
+        createPortal(
         <div
           className={styles.previewBackdrop}
           role="dialog"
@@ -128,12 +136,12 @@ export default function CardsPanel({ player, createPlayer }: Props) {
               ✕
             </button>
             <div className={styles.previewCardWrap}>
-              <Card card={preview} variant="plain" inDeck={previewInDeck > 0} />
+              <Card card={preview} variant="detail" inDeck={previewInDeck > 0} />
             </div>
             <div className={styles.previewInfo}>
               <h3 className={styles.previewName}>{preview.name}</h3>
               <p className={styles.previewMeta}>
-                {FAMILY_LABELS[preview.family]} · {RARITY_LABELS[preview.rarity]} ·{" "}
+                {cardTypeLabel(preview)} · {RARITY_LABELS[preview.rarity]} ·{" "}
                 {SLOT_LABELS[preview.slot]}
                 {preview.twoHanded ? " · duas mãos" : ""}
                 {preview.reactive ? (
@@ -150,7 +158,7 @@ export default function CardsPanel({ player, createPlayer }: Props) {
                 )}
               </p>
               <p className={styles.previewMeta}>
-                {preview.family === "corrupted"
+                {isCorruptedCard(preview)
                   ? `Custa ${preview.hpCostPercent}% do HP do parceiro`
                   : `Custa ${preview.manaCost} de mana`}{" "}
                 · dura {preview.durationTurns} rounds
@@ -186,8 +194,9 @@ export default function CardsPanel({ player, createPlayer }: Props) {
               )}
             </div>
           </div>
-        </div>
-      )}
+        </div>,
+        document.body
+        )}
     </div>
   );
 }

@@ -6,19 +6,22 @@ import type { Element, People } from "./Types";
  * 5-7), with a conscious cheap band (Humberto, 23/12): some rare and
  * legendary pieces cost little mana (rare 2, legendary 3-4) and pay
  * for it with a short duration (2-3 rounds) instead of the usual 4+.
+ * "corrupted" is the corrupted version's rarity band (own frame and
+ * drop chance); the version itself is the `corrupted` flag below.
  */
 export type CardRarity = "common" | "rare" | "legendary" | "corrupted";
 
-/** The six card families; each has its own color/symbol. The old
- *  ward family was removed (23/12): it was a shield without the
- *  hand-slot cost that makes the shield a decision. */
-export type CardFamily =
-  | "oneHandWeapon"
-  | "twoHandWeapon"
-  | "shield"
-  | "armor"
-  | "movement"
-  | "corrupted";
+/**
+ * The three card types (Humberto, 23/12, Fase 1): weapon, shield or
+ * armor — nothing else. The old movement/perception family is gone
+ * (perception became helmets, movement became greaves/gauntlets by
+ * effect) and corrupted is no longer a type: it is a version of
+ * these types with its own color that pays HP instead of mana.
+ */
+export type CardType = "weapon" | "shield" | "armor";
+
+/** Armor subclasses, one per armor body slot. */
+export type ArmorSubclass = "helmet" | "chestplate" | "gauntlets" | "greaves";
 
 /** Six body slots: helmet, chestplate, gauntlets, greaves, both hands. */
 export type EquipmentSlot =
@@ -28,6 +31,36 @@ export type EquipmentSlot =
   | "chest"
   | "arms"
   | "legs";
+
+export const ARMOR_SUBCLASS_SLOT: Record<ArmorSubclass, EquipmentSlot> = {
+  helmet: "head",
+  chestplate: "chest",
+  gauntlets: "arms",
+  greaves: "legs",
+};
+
+/**
+ * Positive attributes each armor subclass may grant (Humberto's map,
+ * 23/12): helmet accuracy/resistance/human defense, chestplate
+ * defense/resistance/human defense, gauntlets physical attack/
+ * elemental attack/resistance/critical, greaves agility/speed/
+ * critical/resistance. "Resistance" is the resistanceElemental
+ * stat, as armor resistance already worked; human defense is the
+ * guardSpeedBonus modifier (helmet/chestplate only). Debuffs (the
+ * weight/price of a piece) and identity modifiers (passive/element
+ * amplifiers) are not positive attributes and stay allowed.
+ */
+export const ARMOR_ATTRIBUTE_MAP: Record<ArmorSubclass, readonly string[]> = {
+  helmet: ["accuracy", "resistanceElemental"],
+  chestplate: ["def", "resistanceElemental"],
+  gauntlets: ["physicalAtk", "elementalAtk", "resistanceElemental", "critical"],
+  greaves: ["agility", "vel", "critical", "resistanceElemental"],
+};
+
+export const GUARD_SUBCLASSES: readonly ArmorSubclass[] = [
+  "helmet",
+  "chestplate",
+];
 
 export interface CardUseResult {
   success: boolean;
@@ -59,19 +92,25 @@ export interface CardModifiers {
     statsChanges: StatsChanges[];
     description: string;
   };
-  /** Extra guard speed in the human-target account (anchor armor). */
+  /** Extra guard speed in the human-target account (human defense). */
   guardSpeedBonus?: number;
 }
 
 /**
  * Cards are stored objects the human materializes on the partner nexian
  * only (no human cards). Equipment only: no elemental attack
- * cards, no heal cards. Corrupted cards pay a high HP cost instead of
- * mana and last their rounds like any other card (never self-destruct).
+ * cards, no heal cards. A corrupted card is a corrupted version of a
+ * weapon/shield/armor piece: specific color, pays a high HP cost
+ * instead of mana and lasts its rounds like any other card (never
+ * self-destructs, never leaves the deck).
  */
 export interface NexianCard {
   name: string;
-  family: CardFamily;
+  cardType: CardType;
+  /** Armor only: which armor subclass (and body slot) this piece is. */
+  armorSubclass?: ArmorSubclass;
+  /** Corrupted version of its type: own color, pays HP, not mana. */
+  corrupted?: boolean;
   /** Mana cost; corrupted cards use 0 and pay hpCostPercent instead. */
   manaCost: number;
   /** Corrupted only: % of the partner's max HP paid on materialization. */
@@ -82,6 +121,7 @@ export interface NexianCard {
   type: "equipment";
   description: string;
   slot: EquipmentSlot;
+  /** Weapons only: occupies both hands (one-handed otherwise). */
   twoHanded?: boolean;
   /** Shields can be played in the reaction window (only shields react). */
   reactive?: boolean;
@@ -91,10 +131,10 @@ export interface NexianCard {
   modifiers?: CardModifiers;
   /** Which attack attribute this piece feeds, when it is a weapon. */
   attackKind?: "physical" | "elemental";
-  /** Family artwork key under public/assets/cards/. */
+  /** Artwork key under public/assets/cards/. */
   art: string;
 }
 
 export function isCorruptedCard(card: NexianCard): boolean {
-  return card.family === "corrupted";
+  return card.corrupted === true || card.rarity === "corrupted";
 }

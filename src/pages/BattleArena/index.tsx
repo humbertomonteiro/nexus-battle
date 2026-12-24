@@ -3,11 +3,11 @@ import { motion, AnimatePresence } from "framer-motion";
 import styles from "./BattleArena.module.css";
 import { useBattle } from "../../hooks/useBattle";
 import type { Skill } from "../../core/types/NexianTypes";
-import type {
-  NexianCard,
-  EquipmentSlot,
+import {
+  isCorruptedCard,
+  type NexianCard,
 } from "../../core/types/CardsTypes";
-import { SLOT_LABELS, PEOPLE_LABELS, PASSIVE_LABELS } from "../../ui/labels";
+import { PEOPLE_LABELS, PASSIVE_LABELS } from "../../ui/labels";
 import { nexianArt, handleNexianArtError, shouldFlipArt, hasCutoutArt } from "../../ui/nexianArt";
 import {
   SlotIcon,
@@ -27,12 +27,14 @@ import {
   SoundMutedIcon,
   MusicIcon,
   MusicMutedIcon,
-  FamilyIcon,
+  CardTypeIcon,
 } from "../../ui/icons";
 import { stripEmoji } from "../../ui/logText";
 import ReactionCountdown from "../../ui/ReactionCountdown";
 import {
   playBattleSound,
+  playCardHoverSound,
+  playCardUseSound,
   playElementSound,
   isSoundMuted,
   setSoundMuted,
@@ -44,6 +46,7 @@ import {
 import type { Player, PlayerProps } from "../../core/entities/Player";
 import { usePlayer } from "../../contexts/PlayerContext";
 import Card from "../../components/Card";
+import EquipmentSlots from "./EquipmentSlots";
 import type { ActiveEffect } from "../../core/types/EffectTypes";
 import type { NexianElement } from "../../core/types/Types";
 import { getWeaknesses } from "../../core/utils/elementChart";
@@ -111,14 +114,6 @@ function getEffectStyle(effect: ActiveEffect): string {
 
 const MAX_MANA_DISPLAY = 10;
 
-const SLOT_ORDER: EquipmentSlot[] = [
-  "head",
-  "chest",
-  "arms",
-  "legs",
-  "rightHand",
-  "leftHand",
-];
 interface BattleArenaProps {
   opponent: PlayerProps;
   onRematch?: () => void;
@@ -233,6 +228,24 @@ function BattleArenaInner({
   /** After playing, cards slide under the still cursor and would
       instantly reopen the hover preview over the hand. */
   const hoverSuppressUntilRef = useRef(0);
+  /** Whole-card hover preview, fixed + clamped inside the viewport
+   *  (hand cards and filled equipment slots share it). */
+  const openHoverCard = useCallback((card: NexianCard, rect: DOMRect) => {
+    if (Date.now() < hoverSuppressUntilRef.current) return;
+    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches)
+      return;
+    const width = Math.min(
+      204,
+      window.innerWidth - 16,
+      (window.innerHeight - 16) * (1011 / 1600)
+    );
+    const left = Math.min(
+      Math.max(rect.left + rect.width / 2 - width / 2, 8),
+      window.innerWidth - width - 8
+    );
+    setHoverCard({ card, disabled: false, left, width });
+  }, []);
+
   const [handScrollEdges, setHandScrollEdges] = useState({ left: false, right: false });
   const syncHandScrollEdges = useCallback(() => {
     const el = handScrollRef.current;
@@ -297,6 +310,22 @@ function BattleArenaInner({
     side: "player1" | "player2";
     name: string;
   } | null>(null);
+  /**
+   * Card activation flight (Fase 1.2): the card leaves the hand (or
+   * the opponent's side) and seats into its destination slot, with
+   * real measured coordinates — trajectory legible, slot flashing
+   * as it lands. Essential motion: plays under reduced-motion too.
+   */
+  const [cardFlight, setCardFlight] = useState<{
+    id: number;
+    card: NexianCard;
+    from: { x: number; y: number };
+    dx: number;
+    dy: number;
+  } | null>(null);
+  /** Where the played card sat in the hand, captured on click —
+      by animation time it has already left the hand. */
+  const pendingFlightStartRef = useRef<{ x: number; y: number } | null>(null);
   /** Choreography of the last action (no dialog: show it moving). */
   const [anim, setAnim] = useState<typeof lastAction>(null);
   const [showEnd, setShowEnd] = useState(false);
@@ -481,6 +510,66 @@ function BattleArenaInner({
     return () => clearTimeout(t);
   }, [lastAction, reducedMotion]);
 
+  // Card flight to its slot (Fase 1.2): measure start (hand card
+  // captured on click, or the opponent's side for the AI) and the
+  // destination slot actually occupied in state, then fly.
+  useEffect(() => {
+    const cardName =
+      anim?.kind === "card" ? anim.cardName : anim?.reactiveCardName;
+    if (!anim || !cardName || !battleState) return;
+    const card = cardByName(cardName);
+    if (!card) return;
+    const side: "player1" | "player2" =
+      anim.kind === "card"
+        ? anim.actor
+        : anim.kind === "reaction"
+          ? "player1"
+          : anim.actor === "player1"
+            ? "player2"
+            : "player1";
+    const raf = requestAnimationFrame(() => {
+      const equipped = battleState.equipment[side].find(
+        (e) => e.cardName === cardName
+      );
+      const slot = equipped?.slot ?? anim.cardSlot ?? card.slot;
+      const slotEl = document.querySelector(
+        `[data-slot-side="${side}"][data-slot="${slot}"]`
+      );
+      if (!slotEl) return;
+      const slotRect = slotEl.getBoundingClientRect();
+      const to = {
+        x: slotRect.left + slotRect.width / 2,
+        y: slotRect.top + slotRect.height / 2,
+      };
+      let from = side === "player1" ? pendingFlightStartRef.current : null;
+      pendingFlightStartRef.current = null;
+      if (!from) {
+        // AI (or touch preview): leaves from that side's equipment
+        // row, above the slots, like drawn from its deck.
+        const row = document.querySelector(
+          `[data-equipment-side="${side}"]`
+        );
+        const rect = row?.getBoundingClientRect();
+        from = rect
+          ? { x: rect.left + rect.width / 2, y: rect.top - 70 }
+          : { x: window.innerWidth / 2, y: window.innerHeight * 0.72 };
+      }
+      setCardFlight({
+        id: anim.id,
+        card,
+        from,
+        dx: to.x - from.x,
+        dy: to.y - from.y,
+      });
+    });
+    const clear = setTimeout(() => setCardFlight(null), 1080);
+    return () => {
+      cancelAnimationFrame(raf);
+      clearTimeout(clear);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [anim]);
+
   // Dodge feedback (Humberto, 23/12): a missed attack reads on the
   // field — target slips aside, "Desviou!" floats, no impact.
   useEffect(() => {
@@ -538,12 +627,8 @@ function BattleArenaInner({
   useEffect(() => {
     if (!lastAction) return;
     if (lastAction.kind === "card") {
-      playBattleSound(
-        lastAction.cardFamily === "oneHandWeapon" ||
-          lastAction.cardFamily === "twoHandWeapon"
-          ? "construction"
-          : "card"
-      );
+      // Metal condensing into the slot, timbre by type (Fase 1.2).
+      playCardUseSound(lastAction.cardType ?? "armor", lastAction.cardCorrupted);
     } else if (lastAction.kind === "evolution" || lastAction.evolvedSide)
       playBattleSound("evolution");
     else if (lastAction.kind === "pass") playBattleSound("pass");
@@ -551,7 +636,8 @@ function BattleArenaInner({
     else if (lastAction.missed) playBattleSound("dodge");
     else if (lastAction.heal) playBattleSound("heal");
     else {
-      if (lastAction.reactiveCardName) playBattleSound("defensive");
+      // Reactive shield materializes with metal, strike still sounds.
+      if (lastAction.reactiveCardName) playCardUseSound("shield");
       if (lastAction.animation === "defensive") playBattleSound("defensive");
       else if (lastAction.animation === "construction")
         playBattleSound("construction");
@@ -1342,89 +1428,6 @@ function BattleArenaInner({
     </div>
   );
 
-  /**
-   * Equipment slots visible on the field (23/12): his bottom-left,
-   * the opponent's bottom-right, compact, duration counter on each
-   * piece; tapping a filled slot opens its detail.
-   */
-  const FieldSlots = ({ side }: { side: "player1" | "player2" }) => (
-    <div
-      className={`${styles.fieldSlots} ${
-        side === "player1" ? styles.fieldSlotsPlayer : styles.fieldSlotsOpponent
-      }`}
-      aria-label={
-        side === "player1"
-          ? "Slots de equipamento do seu personagem"
-          : "Slots de equipamento do oponente"
-      }
-    >
-      <span className={styles.fieldSlotsLabel}>
-        {side === "player1"
-          ? `Equipamentos · ${p1.activeNexian.name}`
-          : `Equipamentos · ${p2.activeNexian.name}`}
-      </span>
-      <div className={styles.equipmentSlots}>
-        {SLOT_ORDER.map((slot) => {
-          const item = battleState.equipment[side].find(
-            (e) =>
-              e.slot === slot ||
-              (e.twoHanded && (slot === "rightHand" || slot === "leftHand"))
-          );
-          const counter =
-            item?.remainingTurns === "all" ? "∞" : item?.remainingTurns;
-          return (
-            <button
-              key={slot}
-              className={`${styles.equipmentSlot} ${
-                item ? styles.equipmentSlotFilled : styles.equipmentSlotEmpty
-              } ${
-                item &&
-                recentGear?.side === side &&
-                recentGear.name === item.cardName
-                  ? styles.slotFlash
-                  : ""
-              }`}
-              onClick={() => item && setSelectedEffect(item)}
-              disabled={!item}
-              title={
-                item
-                  ? `${item.cardName} — ${SLOT_LABELS[slot]}${item.twoHanded ? " (duas mãos)" : ""}: ${item.description}`
-                  : `${SLOT_LABELS[slot]} vazio`
-              }
-              aria-label={
-                item
-                  ? `${item.cardName} em ${SLOT_LABELS[slot]}, ${counter} rounds restantes`
-                  : `${SLOT_LABELS[slot]} vazio`
-              }
-            >
-              <span className={styles.equipmentSlotIcon}>
-                <SlotIcon slot={slot} size={18} />
-              </span>
-              <span className={styles.equipmentSlotName}>
-                {item ? item.cardName : SLOT_LABELS[slot]}
-              </span>
-              {item && (
-                <span
-                  className={`${styles.equipmentCounter} ${
-                    counter === 1 ? styles.equipmentCounterLast : ""
-                  }`}
-                >
-                  {counter}
-                </span>
-              )}
-              {item?.resistance !== undefined && item.resistance > 0 && (
-                <span className={`${styles.equipmentResistance} ${(item.defenseWear ?? 0) > 0 ? styles.equipmentResistanceWorn : ""}`}>
-                  <SlotIcon slot="leftHand" size={11} /> {Math.round(item.resistance)}/{Math.round(item.resistanceMax ?? item.resistance)}
-                  {(item.defenseWear ?? 0) > 0 ? ` rachado −${item.defenseWear}t` : ""}
-                </span>
-              )}
-            </button>
-          );
-        })}
-      </div>
-    </div>
-  );
-
   return (
     <div className={styles.arenaContainer}>
       {/* ── Battle end / rewards ─────────────────── */}
@@ -1558,6 +1561,15 @@ function BattleArenaInner({
                   ✕
                 </button>
               </div>
+              {selectedEffect.cardName &&
+                cardByName(selectedEffect.cardName) && (
+                  <div className={styles.popupCardArt}>
+                    <Card
+                      card={cardByName(selectedEffect.cardName)!}
+                      variant="detail"
+                    />
+                  </div>
+                )}
               {selectedEffect.description && (
                 <p className={styles.popupDesc}>
                   {selectedEffect.description}
@@ -2141,8 +2153,28 @@ function BattleArenaInner({
         })}
 
         <OpponentSkills />
-        <FieldSlots side="player1" />
-        <FieldSlots side="player2" />
+        <EquipmentSlots
+          side="player1"
+          label={`Equipamentos · ${p1.activeNexian.name}`}
+          equipment={battleState.equipment.player1}
+          recentGearName={
+            recentGear?.side === "player1" ? recentGear.name : undefined
+          }
+          onSelect={setSelectedEffect}
+          onHoverCard={openHoverCard}
+          onHoverEnd={() => setHoverCard(null)}
+        />
+        <EquipmentSlots
+          side="player2"
+          label={`Equipamentos · ${p2.activeNexian.name}`}
+          equipment={battleState.equipment.player2}
+          recentGearName={
+            recentGear?.side === "player2" ? recentGear.name : undefined
+          }
+          onSelect={setSelectedEffect}
+          onHoverCard={openHoverCard}
+          onHoverEnd={() => setHoverCard(null)}
+        />
 
         {/* Center prompt: human target (evolution is automatic) */}
         <div className={styles.centerPrompts}>
@@ -2178,28 +2210,25 @@ function BattleArenaInner({
           </div>
         )}
 
-        {/* Card flying from the deck and condensing on the nexian. */}
-        {anim?.kind === "card" && (
+        {/* Card activation flight (Fase 1.2): the actual card leaves
+            the hand (or the opponent's side) and seats into its
+            destination slot; the slot flashes as it lands. */}
+        {cardFlight && (
           <div
-            key={`card-${anim.id}`}
-            className={`${styles.flyingCard} ${
-              anim.actor === "player1"
-                ? styles.flyingCardPlayer
-                : styles.flyingCardOpponent
-            } ${
-              anim.cardFamily === "oneHandWeapon" ||
-              anim.cardFamily === "twoHandWeapon"
-                ? styles.flyingWeapon
-                : anim.cardFamily === "shield"
-                  ? styles.flyingDefense
-                  : ""
-            }`}
+            key={`flight-${cardFlight.id}`}
+            className={styles.cardFlight}
+            data-card-flight={cardFlight.card.name}
+            style={
+              {
+                left: cardFlight.from.x,
+                top: cardFlight.from.y,
+                "--flight-dx": `${cardFlight.dx}px`,
+                "--flight-dy": `${cardFlight.dy}px`,
+              } as CSSProperties
+            }
             aria-hidden="true"
           >
-            {anim.cardFamily && (
-              <FamilyIcon family={anim.cardFamily} size={22} />
-            )}
-            <span>{anim.cardName}</span>
+            <Card card={cardFlight.card} variant="hand" />
           </div>
         )}
 
@@ -2341,9 +2370,10 @@ function BattleArenaInner({
                     onMouseEnter={(e) => {
                       if (Date.now() < hoverSuppressUntilRef.current) return;
                       if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+                      playCardHoverSound();
                       const rect = e.currentTarget.getBoundingClientRect();
                       const width = Math.min(
-                        232,
+                        204,
                         window.innerWidth - 16,
                         (window.innerHeight - 16) * (1011 / 1600)
                       );
@@ -2354,7 +2384,12 @@ function BattleArenaInner({
                       setHoverCard({ card, disabled: cardDisabled, left, width });
                     }}
                     onMouseLeave={() => setHoverCard(null)}
-                    onClick={() => {
+                    onClick={(e) => {
+                      const r = e.currentTarget.getBoundingClientRect();
+                      pendingFlightStartRef.current = {
+                        x: r.left + r.width / 2,
+                        y: r.top + r.height / 2,
+                      };
                       setHoverCard(null);
                       hoverSuppressUntilRef.current = Date.now() + 900;
                       // Touch: first tap enlarges to read, Jogar
@@ -2376,7 +2411,7 @@ function BattleArenaInner({
                       reactiveNames.has(card.name) ? styles.cardReactionUsable : ""
                     }`}
                     aria-disabled={cardDisabled}
-                    aria-label={`${card.name}, ${card.family === "corrupted" ? `custo ${card.hpCostPercent}% de HP` : `custo ${card.manaCost} de mana`}${reason ? `. ${reason}` : ""}`}
+                    aria-label={`${card.name}, ${isCorruptedCard(card) ? `custo ${card.hpCostPercent}% de HP` : `custo ${card.manaCost} de mana`}${reason ? `. ${reason}` : ""}`}
                   >
                     <Card card={card} disabled={cardDisabled} variant="hand" />
                   </button>
@@ -2471,7 +2506,7 @@ function BattleArenaInner({
                 return (
                   <div key={card.name} className={styles.reactionOption}>
                     <span className={styles.reactionOptionIcon}>
-                      <FamilyIcon family={card.family} size={18} />
+                      <CardTypeIcon card={card} size={18} />
                     </span>
                     <span className={styles.reactionOptionBody}>
                       <strong>{card.name}</strong>
@@ -2482,7 +2517,14 @@ function BattleArenaInner({
                     </span>
                     <button
                       className={styles.reactionUseBtn}
-                      onClick={() => resolveReaction({ type: "reactive", card, wearer: "nexian" })}
+                      onClick={(e) => {
+                        const r = e.currentTarget.getBoundingClientRect();
+                        pendingFlightStartRef.current = {
+                          x: r.left + r.width / 2,
+                          y: r.top + r.height / 2,
+                        };
+                        resolveReaction({ type: "reactive", card, wearer: "nexian" });
+                      }}
                     >
                       Usar
                     </button>

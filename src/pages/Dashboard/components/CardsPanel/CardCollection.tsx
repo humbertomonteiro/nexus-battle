@@ -1,13 +1,27 @@
 import { useMemo, useState } from "react";
 import Card from "../../../../components/Card";
 import type {
-  CardFamily,
+  ArmorSubclass,
   CardRarity,
+  CardType,
   NexianCard,
 } from "../../../../core/types/CardsTypes";
-import { FAMILY_ORDER } from "../../../../data/NexianCards";
-import { FAMILY_LABELS, RARITY_LABELS } from "../../../../ui/labels";
-import { FamilyIcon, FilterIcon, MinusIcon, PlusIcon, ScrollIcon } from "../../../../ui/icons";
+import {
+  ARMOR_SUBCLASS_ORDER,
+  CARD_TYPE_ORDER,
+} from "../../../../data/NexianCards";
+import {
+  ARMOR_SUBCLASS_LABELS,
+  RARITY_LABELS,
+  TYPE_LABELS,
+} from "../../../../ui/labels";
+import {
+  CardTypeIcon,
+  FilterIcon,
+  MinusIcon,
+  PlusIcon,
+  ScrollIcon,
+} from "../../../../ui/icons";
 import styles from "./CardsPanel.module.css";
 
 interface Props {
@@ -20,14 +34,15 @@ interface Props {
 }
 
 const RARITY_ORDER: CardRarity[] = ["common", "rare", "legendary", "corrupted"];
-type SortMode = "family" | "cost" | "rarity" | "name";
+type SortMode = "type" | "cost" | "rarity" | "name";
 
 const normalize = (text: string) =>
   text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
 /**
- * Collection grid (23/12): big readable cards, search by name, family
- * and rarity filters, sorting, tap card to see it big, explicit
+ * Collection grid (23/12; Fase 1 types): big readable cards, search
+ * by name, filters by the three types (weapon/shield/armor), armor
+ * subclass and rarity, sorting, tap card to see it big, explicit
  * add/remove buttons with copies in deck vs owned.
  */
 export default function CardCollection({
@@ -38,13 +53,18 @@ export default function CardCollection({
   onRemove,
   onPreview,
 }: Props) {
-  const [familyFilter, setFamilyFilter] = useState<CardFamily | "all">("all");
+  const [typeFilter, setTypeFilter] = useState<CardType | "all">("all");
+  const [subclassFilter, setSubclassFilter] = useState<ArmorSubclass | "all">(
+    "all"
+  );
   const [rarityFilter, setRarityFilter] = useState<CardRarity | "all">("all");
   const [search, setSearch] = useState("");
-  const [sort, setSort] = useState<SortMode>("family");
+  const [sort, setSort] = useState<SortMode>("type");
   const [filtersOpen, setFiltersOpen] = useState(false);
   const activeFilters =
-    (familyFilter !== "all" ? 1 : 0) + (rarityFilter !== "all" ? 1 : 0);
+    (typeFilter !== "all" ? 1 : 0) +
+    (subclassFilter !== "all" ? 1 : 0) +
+    (rarityFilter !== "all" ? 1 : 0);
 
   const unique = useMemo(() => {
     const byName = new Map<string, { card: NexianCard; copies: number }>();
@@ -60,7 +80,8 @@ export default function CardCollection({
     const term = normalize(search.trim());
     const filtered = unique.filter(
       ({ card }) =>
-        (familyFilter === "all" || card.family === familyFilter) &&
+        (typeFilter === "all" || card.cardType === typeFilter) &&
+        (subclassFilter === "all" || card.armorSubclass === subclassFilter) &&
         (rarityFilter === "all" || card.rarity === rarityFilter) &&
         (term === "" || normalize(card.name).includes(term))
     );
@@ -80,14 +101,20 @@ export default function CardCollection({
       default:
         return filtered.sort(
           (a, b) =>
-            FAMILY_ORDER.indexOf(a.card.family) -
-              FAMILY_ORDER.indexOf(b.card.family) ||
+            CARD_TYPE_ORDER.indexOf(a.card.cardType) -
+              CARD_TYPE_ORDER.indexOf(b.card.cardType) ||
+            (a.card.armorSubclass
+              ? ARMOR_SUBCLASS_ORDER.indexOf(a.card.armorSubclass)
+              : -1) -
+              (b.card.armorSubclass
+                ? ARMOR_SUBCLASS_ORDER.indexOf(b.card.armorSubclass)
+                : -1) ||
             RARITY_ORDER.indexOf(a.card.rarity) -
               RARITY_ORDER.indexOf(b.card.rarity) ||
             byCost(a.card, b.card)
         );
     }
-  }, [unique, familyFilter, rarityFilter, search, sort]);
+  }, [unique, typeFilter, subclassFilter, rarityFilter, search, sort]);
 
   return (
     <div className={styles.collectionWrapper}>
@@ -130,7 +157,7 @@ export default function CardCollection({
             onChange={(e) => setSort(e.target.value as SortMode)}
             aria-label="Ordenar cartas"
           >
-            <option value="family">Por tipo</option>
+            <option value="type">Por tipo</option>
             <option value="cost">Por custo</option>
             <option value="rarity">Por raridade</option>
             <option value="name">Por nome</option>
@@ -165,18 +192,44 @@ export default function CardCollection({
             <p className={styles.filterGroupLabel}>Tipo</p>
             <div className={styles.filters} role="group" aria-label="Filtrar por tipo">
               <button
-                className={familyFilter === "all" ? styles.filterActive : styles.filterBtn}
-                onClick={() => setFamilyFilter("all")}
+                className={typeFilter === "all" ? styles.filterActive : styles.filterBtn}
+                onClick={() => setTypeFilter("all")}
               >
                 Todos
               </button>
-              {FAMILY_ORDER.map((family) => (
+              {CARD_TYPE_ORDER.map((cardType) => (
                 <button
-                  key={family}
-                  className={familyFilter === family ? styles.filterActive : styles.filterBtn}
-                  onClick={() => setFamilyFilter(family)}
+                  key={cardType}
+                  className={typeFilter === cardType ? styles.filterActive : styles.filterBtn}
+                  onClick={() => setTypeFilter(cardType)}
                 >
-                  <FamilyIcon family={family} size={15} /> {FAMILY_LABELS[family]}
+                  <CardTypeIcon cardType={cardType} size={15} /> {TYPE_LABELS[cardType]}
+                </button>
+              ))}
+            </div>
+            <p className={styles.filterGroupLabel}>Subclasse da armadura</p>
+            <div
+              className={styles.filters}
+              role="group"
+              aria-label="Filtrar por subclasse da armadura"
+            >
+              <button
+                className={subclassFilter === "all" ? styles.filterActive : styles.filterBtn}
+                onClick={() => setSubclassFilter("all")}
+              >
+                Todas
+              </button>
+              {ARMOR_SUBCLASS_ORDER.map((subclass) => (
+                <button
+                  key={subclass}
+                  className={subclassFilter === subclass ? styles.filterActive : styles.filterBtn}
+                  onClick={() => {
+                    setSubclassFilter(subclass);
+                    setTypeFilter("armor");
+                  }}
+                >
+                  <CardTypeIcon cardType="armor" armorSubclass={subclass} size={15} />{" "}
+                  {ARMOR_SUBCLASS_LABELS[subclass]}
                 </button>
               ))}
             </div>
@@ -203,7 +256,8 @@ export default function CardCollection({
               <button
                 className={styles.filterClear}
                 onClick={() => {
-                  setFamilyFilter("all");
+                  setTypeFilter("all");
+                  setSubclassFilter("all");
                   setRarityFilter("all");
                 }}
               >

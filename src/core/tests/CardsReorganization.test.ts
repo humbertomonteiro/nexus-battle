@@ -1,4 +1,9 @@
-import { ALL_CARDS, cardByName, FAMILY_ORDER } from "../../data/NexianCards";
+import {
+  ALL_CARDS,
+  cardByName,
+  CARD_TYPE_ORDER,
+} from "../../data/NexianCards";
+import { isCorruptedCard } from "../types/CardsTypes";
 import { Nexians } from "../../data/NexiansData";
 import { Nexian } from "../entities/Nexian";
 import { Player, MAX_DECK_CARDS } from "../entities/Player";
@@ -28,9 +33,10 @@ function playerWith(cards: NexianCard[], deck: NexianCard[], nexian = freshNexia
 }
 
 describe("conjunto reorganizado (decisões de 22/12)", () => {
-  test("seis famílias, todas presentes; raridade amarrada ao custo (com faixa barata curta)", () => {
-    for (const family of FAMILY_ORDER) {
-      expect(ALL_CARDS.some((c) => c.family === family)).toBe(true);
+  test("três tipos, todos presentes; raridade amarrada ao custo (com faixa barata curta)", () => {
+    expect(CARD_TYPE_ORDER).toEqual(["weapon", "shield", "armor"]);
+    for (const cardType of CARD_TYPE_ORDER) {
+      expect(ALL_CARDS.some((c) => c.cardType === cardType)).toBe(true);
     }
     for (const card of ALL_CARDS) {
       if (card.rarity === "common") expect(card.manaCost).toBeLessThanOrEqual(2);
@@ -45,15 +51,16 @@ describe("conjunto reorganizado (decisões de 22/12)", () => {
         // Faixa barata lendária (3-4 de mana) paga com duração curta.
         if (card.manaCost <= 4) expect(card.durationTurns).toBeLessThanOrEqual(3);
       }
-      if (card.family === "corrupted") {
+      if (isCorruptedCard(card)) {
         expect(card.rarity).toBe("corrupted");
         expect(card.manaCost).toBe(0);
         expect(card.hpCostPercent).toBeGreaterThanOrEqual(25);
       }
       expect(card.durationTurns).toBeGreaterThanOrEqual(2);
-      // Arte da família ou ilustração de equipamento específica (assets 23/12)
+      // Arte do tipo ou ilustração de equipamento específica (assets 23/12)
       expect(
-        card.art === card.family || card.art.startsWith("equipment/")
+        ["weapon", "oneHandWeapon", "twoHandWeapon", "shield", "armor", "corrupted"].includes(card.art) ||
+          card.art.startsWith("equipment/")
       ).toBe(true);
     }
   });
@@ -68,9 +75,9 @@ describe("conjunto reorganizado (decisões de 22/12)", () => {
   test("sem cartas de humano; só escudo é reação", () => {
     for (const card of ALL_CARDS) {
       expect((card as unknown as Record<string, unknown>).target).toBeUndefined();
-      if (card.family === "shield") expect(card.reactive).toBe(true);
+      if (card.cardType === "shield") expect(card.reactive).toBe(true);
       else expect(card.reactive).toBeFalsy();
-      if (card.family === "twoHandWeapon") expect(card.twoHanded).toBe(true);
+      if (card.twoHanded) expect(card.cardType).toBe("weapon");
     }
   });
 

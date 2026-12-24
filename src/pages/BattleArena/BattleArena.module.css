@@ -704,106 +704,6 @@
 .deckChevron { font-size: 1.1rem; color: var(--gold-light); }
 
 /* Equipment strip, center bottom like the reference */
-.equipmentStrip {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: .3rem;
-  padding: .35rem .6rem .45rem;
-  background: linear-gradient(180deg, rgba(16,13,16,.88), rgba(6,5,7,.94));
-  border: 1px solid rgba(217,185,104,.32);
-  clip-path: polygon(16px 0, calc(100% - 16px) 0, 100% 16%, 100% 100%, 0 100%, 0 16%);
-}
-.equipmentTitle {
-  font-family: var(--font-title);
-  font-size: .72rem;
-  font-weight: 700;
-  letter-spacing: 3px;
-  text-transform: uppercase;
-  text-align: center;
-  color: var(--ink-dim);
-  line-height: 1;
-}
-.equipmentRow {
-  display: grid;
-  grid-template-columns: 86px minmax(0, 1fr);
-  align-items: center;
-  gap: .5rem;
-}
-.equipmentRowLabel {
-  font-family: var(--font-title);
-  font-size: .7rem;
-  font-weight: 700;
-  letter-spacing: .6px;
-  color: var(--gold-light);
-  text-align: right;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.equipmentSlots {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: .38rem;
-}
-.equipmentSlot {
-  position: relative;
-  min-height: 52px;
-  padding: .28rem .2rem;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: .1rem;
-  text-align: center;
-  overflow: hidden;
-  clip-path: polygon(8px 0, calc(100% - 8px) 0, 100% 12%, 100% 100%, 0 100%, 0 12%);
-}
-.equipmentSlotFilled {
-  background: linear-gradient(170deg, #2b2126, #0d0a0c 72%);
-  border: 1.5px solid var(--gold);
-  color: #f6e7bd;
-  box-shadow: inset 0 1px 0 rgba(217,185,104,.35), 0 6px 14px rgba(0,0,0,.65);
-}
-.equipmentSlotEmpty {
-  background: rgba(0,0,0,.5);
-  border: 1.5px dashed rgba(217,185,104,.26);
-  color: rgba(222,208,182,.48);
-}
-.equipmentSlotIcon { font-size: 1.12rem; line-height: 1; filter: drop-shadow(0 2px 4px rgba(0,0,0,.85)); }
-.equipmentSlotName {
-  font-family: var(--font-title);
-  font-size: .58rem;
-  font-weight: 700;
-  line-height: 1.15;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-.equipmentCounter {
-  position: absolute;
-  top: 0;
-  right: 0;
-  min-width: 22px;
-  height: 22px;
-  padding: 0 4px;
-  display: grid;
-  place-items: center;
-  background: radial-gradient(circle at 34% 28%, #f0d48a, var(--gold) 60%, #6e551f);
-  color: #1c1405;
-  font-family: var(--font-title);
-  font-weight: 900;
-  font-size: .8rem;
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 32% 100%, 0 55%);
-}
-.equipmentCounterLast {
-  background: radial-gradient(circle at 34% 28%, #ffb59d, #c1121f 65%, #4d0a10);
-  color: #fff;
-  animation: torchFlicker .8s infinite;
-}
-.equipmentResistance { font-size: .66rem; font-weight: 700; color: #9fd8ff; }
 
 .endTurnButton {
   align-self: center;
@@ -1247,7 +1147,6 @@
   .skillRail { width: 190px; top: 33%; }
   .figurePlayer { left: 11%; }
   .figureOpponent { right: 11%; }
-  .equipmentRow { grid-template-columns: 64px minmax(0, 1fr); }
 }
 
 /* ── Mobile portrait: arena fits 390×844, no page scroll.
@@ -1345,16 +1244,6 @@
   .deckCardFace { font-size: 1.35rem; }
   .deckButtonText strong { font-size: .9rem; }
   .deckButtonText small { font-size: .68rem; }
-  .equipmentStrip { grid-area: equipment; padding: .3rem .45rem .38rem; gap: .24rem; }
-  .equipmentTitle { font-size: .6rem; letter-spacing: 2px; }
-  .equipmentRow { grid-template-columns: 44px minmax(0, 1fr); gap: .35rem; }
-  .equipmentRowLabel { font-size: .58rem; }
-  .equipmentSlots { gap: .26rem; }
-  .equipmentSlot { min-height: 42px; padding: .2rem .1rem; }
-  .equipmentSlotIcon { font-size: .95rem; }
-  .equipmentSlotName { font-size: .48rem; -webkit-line-clamp: 1; }
-  .equipmentCounter { min-width: 19px; height: 19px; font-size: .68rem; }
-  .equipmentResistance { font-size: .58rem; }
   .endTurnButton {
     grid-area: end;
     min-width: 0;
@@ -1397,8 +1286,6 @@
   .fieldFeed { display: none; }
   .centerPrompts { bottom: 6%; }
   .bottomBar { padding-top: .35rem; gap: .5rem; }
-  .equipmentSlot { min-height: 38px; }
-  .equipmentSlotName { display: none; }
   .deckButton, .endTurnButton { min-height: 52px; }
   .turnIndicator { min-width: 96px; }
   .handSheet { max-height: 92dvh; }
@@ -1413,7 +1300,6 @@
       "equipment equipment equipment"
       "turn deck end";
   }
-  .equipmentStrip { min-width: 0; }
   .deckButton { justify-self: stretch; justify-content: center; }
   .deckButtonText small { white-space: normal; line-height: 1.15; }
   .endTurnButton { align-self: stretch; }
@@ -1454,9 +1340,6 @@
 .humanGearChip { display: inline-flex; align-items: center; gap: .3rem; color: #d8c9a3; }
 .effectBadge { display: inline-flex; align-items: center; gap: .35rem; color: #d8c9a3; }
 .skillOrb { color: var(--gold-light); background: radial-gradient(circle at 35% 32%, rgba(217,185,104,.16), rgba(0,0,0,.92) 70%); }
-.equipmentSlotIcon { color: #c8a95c; display: grid; place-items: center; }
-.equipmentSlotEmpty .equipmentSlotIcon { color: rgba(184,168,128,.45); }
-.equipmentResistance { display: inline-flex; align-items: center; gap: .2rem; color: #a9c6d4; }
 .turnHourglass { color: var(--gold-light); display: grid; place-items: center; }
 .deckCardFace { color: #c8a95c; }
 .resultIcon { color: var(--gold-light); display: grid; place-items: center; }
@@ -2160,33 +2043,6 @@
 }
 .opponentSkillRow .skillOrb { width: 38px; height: 38px; }
 
-.fieldSlots {
-  position: absolute;
-  bottom: .55rem;
-  z-index: 10;
-  width: min(460px, 40vw);
-  display: flex;
-  flex-direction: column;
-  gap: .22rem;
-}
-.fieldSlotsPlayer { left: max(.6rem, env(safe-area-inset-left)); }
-.fieldSlotsOpponent { right: max(.6rem, env(safe-area-inset-right)); }
-.fieldSlotsLabel {
-  font-family: var(--font-title);
-  font-size: .66rem;
-  font-weight: 700;
-  letter-spacing: 1.6px;
-  text-transform: uppercase;
-  color: var(--gold-light);
-  text-shadow: 0 1px 4px #000;
-}
-.fieldSlotsOpponent .fieldSlotsLabel { text-align: right; }
-.fieldSlots .equipmentSlot {
-  min-height: 54px;
-  cursor: pointer;
-  font: inherit;
-}
-.fieldSlots .equipmentSlot:disabled { cursor: default; }
 
 /* Hand: smaller cards, top room so hover growth shows the whole card. */
 .handSheet { max-height: 88dvh; }
@@ -2204,7 +2060,7 @@
   overflow-y: auto;
   padding: .6rem;
 }
-.cardPreviewCard { transform: scale(1.32); margin: 2.6rem 0; }
+.cardPreviewCard { transform: scale(1.02); margin: 1rem 0; }
 .cardPreviewReason {
   font-weight: 700;
   color: #ffb59d;
@@ -2239,14 +2095,8 @@
   .opponentSkillsPanel { width: 206px; max-height: 52dvh; overflow-y: auto; }
   .opponentSkillRow { min-height: 44px; }
   .opponentSkillRow .skillOrb { width: 30px; height: 30px; }
-  .fieldSlots { bottom: .35rem; width: min(360px, 41vw); gap: .14rem; }
-  .fieldSlotsPlayer { left: max(.35rem, env(safe-area-inset-left)); }
-  .fieldSlotsOpponent { right: max(.35rem, env(safe-area-inset-right)); }
-  .fieldSlotsLabel { font-size: .56rem; letter-spacing: 1px; }
-  .fieldSlots .equipmentSlot { min-height: 44px; padding: .16rem .08rem; }
-  .fieldSlots .equipmentSlotName { display: none; }
   .handCards { padding-top: 1.2rem; }
-  .cardPreviewCard { transform: scale(1.08); margin: 1rem 0; }
+  .cardPreviewCard { transform: scale(.82); margin: .2rem 0; }
 }
 
 /* Phone portrait: still playable, bars/slots compact at the edges. */
@@ -2263,12 +2113,6 @@
   .opponentSkills { right: .3rem; top: 8.4rem; }
   .opponentSkillsToggle { font-size: .62rem; padding: .38rem .6rem; }
   .opponentSkillsPanel { width: 196px; max-height: 44dvh; overflow-y: auto; }
-  .fieldSlots { bottom: .4rem; width: 47vw; }
-  .fieldSlotsPlayer { left: .3rem; }
-  .fieldSlotsOpponent { right: .3rem; }
-  .fieldSlotsLabel { font-size: .54rem; letter-spacing: .8px; }
-  .fieldSlots .equipmentSlot { min-height: 44px; }
-  .fieldSlots .equipmentSlotName { display: none; }
   .handCards { padding-top: 1.4rem; }
 }
 
@@ -2467,41 +2311,46 @@
   100% { opacity: 0; translate: 0 -190px; scale: 1.15; }
 }
 
-/* Card flying from the deck and condensing on the nexian. */
-.flyingCard {
-  position: absolute;
-  bottom: 6%;
-  z-index: 12;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: .25rem;
-  width: 96px;
-  padding: .65rem .4rem .55rem;
-  text-align: center;
-  font-family: var(--font-title);
-  font-size: .68rem;
-  font-weight: 700;
-  color: #ffe9b8;
-  background: linear-gradient(165deg, rgba(38,26,30,.97), rgba(10,6,8,.98));
-  border: 1.5px solid rgba(217,185,104,.85);
-  box-shadow: 0 18px 44px rgba(0,0,0,.9), 0 0 30px rgba(217,185,104,.5);
-  clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 14px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px);
+/* Card activation flight (Fase 1.2): the actual card leaves the
+   hand / opponent side and seats into its destination slot along
+   a measured arc (--flight-dx/dy set from real rects in code). */
+.cardFlight {
+  position: fixed;
+  z-index: 80;
   pointer-events: none;
+  filter: drop-shadow(0 18px 30px rgba(0,0,0,.85)) drop-shadow(0 0 18px rgba(217,185,104,.55));
+  animation: cardFlightToSlot .98s cubic-bezier(.35,.65,.3,1) forwards;
+  will-change: transform, opacity;
 }
-.flyingCardPlayer { left: 46%; animation: flyToPlayer 1.02s cubic-bezier(.4,.6,.3,1) forwards; }
-.flyingCardOpponent { left: 46%; animation: flyToOpponent 1.02s cubic-bezier(.4,.6,.3,1) forwards; }
-@keyframes flyToPlayer {
-  0% { translate: 0 60px; rotate: -7deg; scale: .8; opacity: 0; }
-  16% { opacity: 1; }
-  72% { translate: -30vw -34vh; rotate: 3deg; scale: .92; opacity: 1; }
-  100% { translate: -31vw -36vh; scale: 1.5; opacity: 0; filter: brightness(2.2); }
-}
-@keyframes flyToOpponent {
-  0% { translate: 0 60px; rotate: 7deg; scale: .8; opacity: 0; }
-  16% { opacity: 1; }
-  72% { translate: 30vw -34vh; rotate: -3deg; scale: .92; opacity: 1; }
-  100% { translate: 31vw -36vh; scale: 1.5; opacity: 0; filter: brightness(2.2); }
+@keyframes cardFlightToSlot {
+  0% {
+    transform: translate(-50%,-50%) rotate(-5deg) scale(1);
+    opacity: 0;
+  }
+  12% { opacity: 1; }
+  52% {
+    transform:
+      translate(calc(-50% + var(--flight-dx) * .52),
+                calc(-50% + var(--flight-dy) * .52 - 72px))
+      rotate(3deg) scale(.84);
+    opacity: 1;
+  }
+  82% {
+    transform:
+      translate(calc(-50% + var(--flight-dx)),
+                calc(-50% + var(--flight-dy)))
+      rotate(0deg) scale(.6);
+    opacity: 1;
+    filter: brightness(1.5);
+  }
+  100% {
+    transform:
+      translate(calc(-50% + var(--flight-dx)),
+                calc(-50% + var(--flight-dy)))
+      rotate(0deg) scale(.52);
+    opacity: 0;
+    filter: brightness(2.1);
+  }
 }
 .slotFlash {
   animation: slotFlash 1.3s ease;
@@ -2598,7 +2447,6 @@
   .feedMsg { font-size: .72rem; padding: .24rem .6rem; }
   .castName { font-size: .72rem; top: 2%; }
   .projectile { width: 42px; height: 42px; }
-  .flyingCard { width: 76px; font-size: .58rem; padding: .45rem .3rem .4rem; }
   .evoBannerArt { width: 38px; height: 46px; }
   .evoBanner strong { font-size: .8rem; }
   .evoBanner small { font-size: .68rem; }
@@ -2625,7 +2473,7 @@
   .impactBurst span, .healSparkles span {
     animation-duration: 0.8s !important; animation-iteration-count: 1 !important;
   }
-  .flyingCardPlayer, .flyingCardOpponent { animation-duration: 1.02s !important; animation-iteration-count: 1 !important; }
+  .cardFlight { animation-duration: .98s !important; animation-iteration-count: 1 !important; }
   .plateBarTrack > div, .humanHpFill { transition-duration: 0.85s !important; }
 }
 
@@ -2877,8 +2725,6 @@
   .plateBarTrack { height: 10px; }
   .humanRow { margin-top: .18rem; }
   .topCenter { top: 5.35rem; }
-  .fieldSlotsLabel { display: none; }
-  .fieldSlots .equipmentSlot { min-height: 40px; }
   .skillBar { bottom: 3.15rem; }
   .skillBar .skillPlaque { width: 90px; min-height: 44px; }
   .skillBar .endTurnButton { width: 76px; min-height: 44px; }
@@ -3522,12 +3368,6 @@
   color: #dff2ff;
   font-weight: 700;
 }
-.flyingWeapon {
-  box-shadow: 0 18px 44px rgba(0,0,0,.9), 0 0 42px rgba(255,190,90,.82);
-}
-.flyingDefense {
-  box-shadow: 0 18px 44px rgba(0,0,0,.9), 0 0 42px rgba(120,190,255,.78);
-}
 
 @media (max-height: 500px) and (orientation: landscape) {
   .plateAttackRow { font-size: .62rem; gap: .1rem .38rem; margin-bottom: .16rem; }
@@ -4141,4 +3981,12 @@
   .cornerPlate{width:calc(50vw - 1.6rem)}
   .plateDetails{width:min(320px,72vw)}
   .opponentSkills{top:5.6rem}
+}
+
+/* Whole card in the equipment detail (tap on a filled slot,
+   Humberto 23/12): centered, stable size, never cut. */
+.popupCardArt {
+  display: grid;
+  place-items: center;
+  margin: 0.6rem 0 0.2rem;
 }

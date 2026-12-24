@@ -1,5 +1,12 @@
 import type { Element, People } from "../core/types/Types";
-import type { CardFamily, CardRarity, EquipmentSlot } from "../core/types/CardsTypes";
+import {
+  isCorruptedCard,
+  type ArmorSubclass,
+  type CardRarity,
+  type CardType,
+  type EquipmentSlot,
+  type NexianCard,
+} from "../core/types/CardsTypes";
 
 /** Front labels (pt-BR). Code identifiers stay in English. */
 export const PEOPLE_LABELS: Record<People, string> = {
@@ -49,11 +56,34 @@ export const RARITY_LABELS: Record<CardRarity, string> = {
   corrupted: "CORROMPIDA",
 };
 
-export const FAMILY_LABELS: Record<CardFamily, string> = {
-  oneHandWeapon: "Arma de uma mão",
-  twoHandWeapon: "Arma de duas mãos",
+export const TYPE_LABELS: Record<CardType, string> = {
+  weapon: "Arma",
   shield: "Escudo",
   armor: "Armadura",
-  movement: "Movimento/Percepção",
-  corrupted: "Corrompido",
 };
+
+export const ARMOR_SUBCLASS_LABELS: Record<ArmorSubclass, string> = {
+  helmet: "Elmo",
+  chestplate: "Peitoral",
+  gauntlets: "Manoplas",
+  greaves: "Perneiras",
+};
+
+/**
+ * Full type label for a card (Fase 1): weapon says one/two hands,
+ * armor says its subclass, and a corrupted version says so — the
+ * type is still readable at a glance, with no old family names.
+ */
+export function cardTypeLabel(card: NexianCard): string {
+  const base =
+    card.cardType === "weapon"
+      ? card.twoHanded
+        ? "Arma de duas mãos"
+        : "Arma de uma mão"
+      : card.cardType === "armor" && card.armorSubclass
+        ? `Armadura · ${ARMOR_SUBCLASS_LABELS[card.armorSubclass]}`
+        : TYPE_LABELS[card.cardType];
+  return isCorruptedCard(card)
+    ? `${base} ${card.cardType === "shield" ? "corrompido" : "corrompida"}`
+    : base;
+}

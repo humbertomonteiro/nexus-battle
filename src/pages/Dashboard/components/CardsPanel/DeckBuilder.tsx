@@ -1,10 +1,20 @@
 import { useMemo } from "react";
-import type { NexianCard } from "../../../../core/types/CardsTypes";
+import {
+  isCorruptedCard,
+  type NexianCard,
+} from "../../../../core/types/CardsTypes";
 import { MAX_DECK_CARDS } from "../../../../core/entities/Player";
 import styles from "./CardsPanel.module.css";
-import { FamilyIcon, MinusIcon, SwordsIcon } from "../../../../ui/icons";
-import { FAMILY_LABELS } from "../../../../ui/labels";
-import { FAMILY_ORDER } from "../../../../data/NexianCards";
+import { CardTypeIcon, MinusIcon, SwordsIcon } from "../../../../ui/icons";
+import {
+  ARMOR_SUBCLASS_LABELS,
+  cardTypeLabel,
+  TYPE_LABELS,
+} from "../../../../ui/labels";
+import {
+  ARMOR_SUBCLASS_ORDER,
+  CARD_TYPE_ORDER,
+} from "../../../../data/NexianCards";
 
 interface Props {
   deck: NexianCard[];
@@ -18,7 +28,8 @@ interface Props {
 
 /**
  * Deck always visible (23/12): X/14, full/incomplete warning, grouped
- * list with one-tap remove, simple cost curve and family composition.
+ * list with one-tap remove, simple cost curve and type/subclass
+ * composition (weapon, shield, armor subclasses).
  */
 export default function DeckBuilder({
   deck,
@@ -45,19 +56,23 @@ export default function DeckBuilder({
     const buckets = [1, 2, 3, 4, 5, 6, 7].map((cost) => ({
       label: cost === 7 ? "7+" : String(cost),
       count: deck.filter(
-        (c) => c.family !== "corrupted" && (cost === 7 ? c.manaCost >= 7 : c.manaCost === cost)
+        (c) => !isCorruptedCard(c) && (cost === 7 ? c.manaCost >= 7 : c.manaCost === cost)
       ).length,
     }));
-    const hp = deck.filter((c) => c.family === "corrupted").length;
+    const hp = deck.filter(isCorruptedCard).length;
     if (hp > 0) buckets.push({ label: "HP", count: hp });
     return buckets;
   }, [deck]);
   const curveMax = Math.max(1, ...curve.map((b) => b.count));
 
-  const families = FAMILY_ORDER.map((family) => ({
-    family,
-    count: deck.filter((c) => c.family === family).length,
-  })).filter((f) => f.count > 0);
+  const types = CARD_TYPE_ORDER.map((cardType) => ({
+    cardType,
+    count: deck.filter((c) => c.cardType === cardType).length,
+  })).filter((t) => t.count > 0);
+  const subclasses = ARMOR_SUBCLASS_ORDER.map((subclass) => ({
+    subclass,
+    count: deck.filter((c) => c.armorSubclass === subclass).length,
+  })).filter((t) => t.count > 0);
 
   const missing = MAX_DECK_CARDS - deck.length;
 
@@ -102,15 +117,15 @@ export default function DeckBuilder({
               onClick={() => onPreview(card)}
               aria-label={`Ver ${card.name} ampliada`}
             >
-              <span className={styles.deckItemIcon} title={FAMILY_LABELS[card.family]}>
-                <FamilyIcon family={card.family} size={18} />
+              <span className={styles.deckItemIcon} title={cardTypeLabel(card)}>
+                <CardTypeIcon card={card} size={18} />
               </span>
               <span className={styles.deckItemName}>
                 {card.name}
                 {count > 1 ? ` ×${count}` : ""}
               </span>
               <span className={styles.deckItemCost}>
-                {card.family === "corrupted" ? `${card.hpCostPercent}% HP` : `${card.manaCost} mana`}
+                {isCorruptedCard(card) ? `${card.hpCostPercent}% HP` : `${card.manaCost} mana`}
               </span>
             </button>
             <button
@@ -142,10 +157,16 @@ export default function DeckBuilder({
               ))}
             </div>
           </div>
-          <div className={styles.familyChips} aria-label="Composição do deck por tipo">
-            {families.map(({ family, count }) => (
-              <span key={family} className={styles.familyChip}>
-                <FamilyIcon family={family} size={14} /> {FAMILY_LABELS[family]}: {count}
+          <div className={styles.typeChips} aria-label="Composição do deck por tipo">
+            {types.map(({ cardType, count }) => (
+              <span key={cardType} className={styles.typeChip}>
+                <CardTypeIcon cardType={cardType} size={14} /> {TYPE_LABELS[cardType]}: {count}
+              </span>
+            ))}
+            {subclasses.map(({ subclass, count }) => (
+              <span key={subclass} className={styles.typeChip}>
+                <CardTypeIcon cardType="armor" armorSubclass={subclass} size={14} />{" "}
+                {ARMOR_SUBCLASS_LABELS[subclass]}: {count}
               </span>
             ))}
           </div>

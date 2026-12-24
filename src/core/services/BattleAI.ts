@@ -1,6 +1,6 @@
 import { Battle, type TargetKind } from "../entities/Battle";
 import { type Player } from "../entities/Player";
-import { type NexianCard } from "../types/CardsTypes";
+import { isCorruptedCard, type NexianCard } from "../types/CardsTypes";
 import { type Skill } from "../types/NexianTypes";
 import { occupiedSlots } from "./CardManager";
 import { BattleActor } from "./BattleActor";
@@ -35,7 +35,7 @@ export class BattleAI {
     const availableSkills = battle.getAvailableSkills(playerId);
     const affordable = battle.getAvailableCards(playerId).filter((card) => {
       if (player.mana < card.manaCost) return false;
-      if (card.family === "corrupted") {
+      if (isCorruptedCard(card)) {
         // Pact only from a healthy body: pay the HP and keep a reserve.
         const hpCost = Math.ceil(
           (activeNexian.stats.hpMax * (card.hpCostPercent ?? 0)) / 100
@@ -78,7 +78,7 @@ export class BattleAI {
             !planned.has(c.name) &&
             c.manaCost <= virtualMana &&
             // One corrupted pact per turn is enough risk.
-            !(c.family === "corrupted" && planned.size > 0)
+            !(isCorruptedCard(c) && planned.size > 0)
         );
         if (pool.length === 0) break;
         let card: NexianCard | undefined;
@@ -92,7 +92,7 @@ export class BattleAI {
               )
               .sort((a, b) => b.manaCost - a.manaCost)[0] ??
             pool
-              .filter((c) => c.family === "shield")
+              .filter((c) => c.cardType === "shield")
               .sort((a, b) => b.manaCost - a.manaCost)[0];
           guardHandled = true;
         }
@@ -116,7 +116,7 @@ export class BattleAI {
           slot: card.slot,
           twoHanded: card.twoHanded,
         } as ActiveEffect);
-        if (card.family === "corrupted") break;
+        if (isCorruptedCard(card)) break;
       }
     }
     if (ownNexianDown) {
@@ -278,7 +278,7 @@ export class BattleAI {
     // Hurt: resistance/shield first (cards never heal; healing is elemental).
     if (healthPercentage < 60) {
       const shield = affordable
-        .filter((card) => card.family === "shield")
+        .filter((card) => card.cardType === "shield")
         .sort((a, b) => (b.resistancePool ?? 0) - (a.resistancePool ?? 0))[0];
       if (shield) return shield;
     }
