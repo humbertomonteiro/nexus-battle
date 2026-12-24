@@ -3,8 +3,8 @@ import { useLocation } from "react-router-dom";
 import { setMusicTheme, startMusic, unlockAudio } from "./battleSounds";
 
 /**
- * Music lifecycle only. The visible sound/music settings live in
- * GameHeader outside battle and in BattleArena during battle
+ * Music lifecycle only. The visible sound/music settings live on
+ * the user page outside battle and in BattleArena during battle
  * (Humberto, 24/12), so there is no floating button anymore.
  */
 export default function MusicController() {

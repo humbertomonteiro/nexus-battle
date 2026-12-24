@@ -1,14 +1,14 @@
-/* GameHeader — user/progress left, balances top, audio settings right. */
+/* GameHeader — slim: user (clickable) left, jewels/coins/energy right. */
 .header {
   position: relative;
   z-index: 5;
-  display: grid;
-  grid-template-columns: minmax(210px, auto) minmax(0, 1fr) auto auto;
-  align-items: stretch;
-  gap: .65rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .8rem;
   flex-shrink: 0;
   margin-bottom: .8rem;
-  padding: .55rem .7rem;
+  padding: .5rem .7rem;
   color: #e8d9ae;
   background:
     linear-gradient(180deg, rgba(10, 6, 8, .94), rgba(5, 3, 6, .96)),
@@ -34,8 +34,26 @@
   align-items: center;
   gap: .65rem;
   min-width: 0;
-  padding-right: .7rem;
-  border-right: 1px solid rgba(217,185,104,.18);
+}
+
+.userLink {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  min-height: 44px;
+  padding: .25rem .5rem .25rem .35rem;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  color: inherit;
+  text-decoration: none;
+  transition: border-color .2s, background .2s;
+}
+
+.userLink:hover,
+.userLink:focus-visible {
+  border-color: rgba(217,185,104,.45);
+  background: rgba(90,24,24,.35);
+  outline: none;
 }
 
 .identityText {
@@ -45,8 +63,7 @@
   line-height: 1.05;
 }
 
-.userLabel,
-.contextLabel {
+.userLabel {
   color: rgba(220,200,160,.58);
   font-size: .58rem;
   font-weight: 700;
@@ -55,7 +72,7 @@
 }
 
 .userName {
-  max-width: 190px;
+  max-width: 220px;
   overflow: hidden;
   color: #f0d890;
   font-family: 'Cinzel Decorative', serif;
@@ -64,11 +81,6 @@
   text-overflow: ellipsis;
   text-transform: uppercase;
   white-space: nowrap;
-}
-
-.contextLabel {
-  margin-top: .18rem;
-  color: #d98a7a;
 }
 
 .level {
@@ -84,44 +96,6 @@
   white-space: nowrap;
 }
 
-.progress {
-  display: grid;
-  grid-template-columns: minmax(150px, 1.6fr) repeat(4, minmax(62px, .7fr));
-  gap: .45rem;
-  min-width: 0;
-  margin: 0;
-}
-
-.progressItem {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  min-width: 0;
-  padding: .35rem .55rem;
-  background: rgba(176,141,62,.055);
-  border: 1px solid rgba(176,141,62,.16);
-  border-radius: 5px;
-}
-
-.progressItem dt,
-.balance small {
-  color: rgba(220,200,160,.56);
-  font-size: .56rem;
-  font-weight: 700;
-  letter-spacing: 1.1px;
-  text-transform: uppercase;
-}
-
-.progressItem dd {
-  margin: .12rem 0 0;
-  overflow: hidden;
-  color: #e8c878;
-  font-size: .78rem;
-  font-weight: 800;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .balances {
   display: flex;
   align-items: stretch;
@@ -132,7 +106,7 @@
   display: flex;
   align-items: center;
   gap: .45rem;
-  min-width: 92px;
+  min-width: 96px;
   padding: .35rem .6rem;
   color: #d9b968;
   background: rgba(60,44,18,.42);
@@ -146,106 +120,38 @@
   line-height: 1.05;
 }
 
-.balance strong {
-  color: #ffe9a3;
-  font-size: .9rem;
-}
-
-.settings {
-  display: flex;
-  gap: .45rem;
-}
-
-.settingButton {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: .12rem;
-  min-width: 58px;
-  min-height: 52px;
-  padding: .35rem .5rem;
-  color: #d8c9a3;
-  background: linear-gradient(165deg, rgba(24,20,22,.92), rgba(8,6,9,.96));
-  border: 1px solid rgba(217,185,104,.38);
-  border-radius: 5px;
-  cursor: pointer;
-  font-family: 'Cinzel', serif;
-  font-size: .58rem;
+.balance small {
+  color: rgba(220,200,160,.56);
+  font-size: .56rem;
   font-weight: 700;
-  letter-spacing: .8px;
+  letter-spacing: 1.1px;
   text-transform: uppercase;
 }
 
-.settingButton:hover {
+.balance strong {
   color: #ffe9a3;
-  border-color: rgba(217,185,104,.75);
-  background: rgba(90,24,24,.55);
-}
-
-.settingButton[aria-pressed="true"] {
-  color: rgba(216,201,163,.48);
-  border-color: rgba(217,185,104,.18);
-}
-
-@media (max-width: 1100px) {
-  .header { grid-template-columns: minmax(185px, auto) minmax(0, 1fr) auto auto; }
-  .progress { grid-template-columns: minmax(125px, 1.35fr) repeat(4, minmax(52px, .65fr)); }
-  .balance { min-width: 78px; }
-  .settingButton { min-width: 50px; }
+  font-size: .92rem;
 }
 
 @media (max-height: 500px) and (orientation: landscape) {
   .header {
-    grid-template-columns: minmax(150px, auto) minmax(0, 1fr) auto auto;
-    gap: .38rem;
+    gap: .45rem;
     margin-bottom: .4rem;
-    padding: .34rem .42rem;
+    padding: .32rem .45rem;
     border-radius: 6px;
   }
-  .identity { gap: .38rem; padding-right: .42rem; }
+  .identity { gap: .4rem; }
+  .userLink { min-height: 40px; gap: .42rem; padding: .16rem .36rem .16rem .24rem; }
   .userLabel { font-size: .46rem; letter-spacing: 1px; }
-  .userName { max-width: 105px; font-size: .82rem; }
-  .contextLabel { display: none; }
-  .level { padding: .25rem .36rem; font-size: .56rem; }
-  .progress {
-    grid-template-columns: minmax(104px, 1.45fr) repeat(4, minmax(43px, .62fr));
-    gap: .28rem;
-  }
-  .progressItem { padding: .22rem .34rem; }
-  .progressItem dt, .balance small { font-size: .44rem; letter-spacing: .7px; }
-  .progressItem dd { font-size: .62rem; }
-  .balances, .settings { gap: .28rem; }
-  .balance { min-width: 62px; gap: .3rem; padding: .22rem .38rem; }
-  .balance strong { font-size: .72rem; }
-  .settingButton { min-width: 42px; min-height: 40px; padding: .2rem .3rem; font-size: .46rem; }
+  .userName { max-width: 130px; font-size: .86rem; }
+  .level { padding: .24rem .36rem; font-size: .56rem; }
+  .balances { gap: .3rem; }
+  .balance { min-width: 74px; gap: .3rem; padding: .22rem .42rem; }
+  .balance small { font-size: .44rem; letter-spacing: .7px; }
+  .balance strong { font-size: .74rem; }
 }
 
 @media (max-width: 900px) and (orientation: portrait) {
-  .header {
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas:
-      "identity settings"
-      "progress progress"
-      "balances balances";
-  }
-  .identity { grid-area: identity; border-right: 0; }
-  .progress { grid-area: progress; grid-template-columns: repeat(5, minmax(0, 1fr)); }
-  .balances { grid-area: balances; }
-  .balance { flex: 1; }
-  .settings { grid-area: settings; }
-}
-
-@media (max-height:500px) and (orientation:landscape){
-  .header{grid-template-columns:minmax(0,auto) minmax(0,1fr) auto auto;gap:.3rem}
-  .identity{gap:.3rem;padding-right:.34rem}
-  .userName{max-width:72px;font-size:.76rem}
-  .level{padding:.22rem .3rem;font-size:.52rem}
-  .progress{grid-template-columns:minmax(92px,1.35fr) repeat(4,minmax(38px,.58fr));gap:.24rem}
-  .progressItem{padding:.2rem .28rem}
-  .progressItem dt{font-size:.4rem;letter-spacing:.45px}
-  .progressItem dd{font-size:.58rem}
-  .balance{min-width:56px;padding:.2rem .32rem;gap:.24rem}
-  .balance small{font-size:.4rem;letter-spacing:.45px}
-  .settingButton{min-width:38px}
+  .userName { max-width: 120px; font-size: .95rem; }
+  .balance { min-width: 0; flex: 1; }
 }

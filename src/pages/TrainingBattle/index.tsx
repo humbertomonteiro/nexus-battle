@@ -190,7 +190,6 @@ export default function TrainingBattle() {
       >
         <GameHeader
           player={player}
-          contextLabel="Modo treino"
           leftAction={(
             <Link
               to="/"
