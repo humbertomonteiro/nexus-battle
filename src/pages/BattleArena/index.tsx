@@ -226,6 +226,14 @@ function BattleArenaInner({
     reason: string | null;
   } | null>(null);
   const [leaveConfirmOpen, setLeaveConfirmOpen] = useState(false);
+  /** Mobile landscape card drawer (Humberto, 24/12): the hand rests
+   *  as tiny cards so the duelists own the field; this button opens
+   *  a slide of big readable cards to drag through and choose. */
+  const [handDrawerOpen, setHandDrawerOpen] = useState(false);
+  /** Skill whose effect is expanded in the plate details (24/12):
+   *  elemental techniques carry effects that were invisible in
+   *  battle — tapping the skill row shows what it does. */
+  const [expandedSkill, setExpandedSkill] = useState<string | null>(null);
   /** Hover preview: enlarged card rendered FIXED and clamped inside
    *  the viewport — scaling inside the hand strip got eaten by its
    *  overflow (Humberto, 23/12: "Card está sendo comido"). */
@@ -710,6 +718,13 @@ function BattleArenaInner({
     return () => clearTimeout(t);
   }, [pendingKey, reducedMotion]);
 
+  // The reaction window owns the bottom of the field: the card
+  // drawer closes so the popover anchors on the resting hand.
+  const pendingReactionKey = battleState?.pendingReaction?.id ?? null;
+  useEffect(() => {
+    if (pendingReactionKey) setHandDrawerOpen(false);
+  }, [pendingReactionKey]);
+
   // Anchor the small reaction popover just above the usable card.
   useEffect(() => {
     if (!showReaction || !battleState?.pendingReaction?.reactiveCards.length) {
@@ -871,6 +886,7 @@ function BattleArenaInner({
       return;
     executeAction({ type: "card", player: "player1", card });
     setCardPreview(null);
+    setHandDrawerOpen(false);
   };
 
   const handlePassClick = () => {
@@ -1187,10 +1203,20 @@ function BattleArenaInner({
                 ? amp.elementalPercent
                 : amp.physicalPercent;
             const detail = skill.healPercent
-              ? `Cura ${skill.healPercent}% · amplificação +${amp.elementalPercent}%`
-              : `${skill.damage} dano ${attackKind} · amplificação +${ampPct}%`;
+              ? `Cura ${skill.healPercent}% · amp +${amp.elementalPercent}%`
+              : `${skill.damage} dano ${attackKind} · amp +${ampPct}%`;
+            const expanded = expandedSkill === `${side}:${skill.name}`;
             return (
-              <div key={skill.name} className={styles.opponentSkillRow}>
+              <div key={skill.name} className={styles.plateSkillItem}>
+              <button
+                type="button"
+                className={`${styles.opponentSkillRow} ${styles.plateSkillRow}`}
+                aria-expanded={expanded}
+                aria-label={`${skill.name} — ver efeito`}
+                onClick={() =>
+                  setExpandedSkill(expanded ? null : `${side}:${skill.name}`)
+                }
+              >
                 <span
                   className={styles.skillOrb}
                   style={{
@@ -1220,6 +1246,24 @@ function BattleArenaInner({
                       : ""}
                   </span>
                 </span>
+                <span className={styles.plateSkillChevron} aria-hidden="true">
+                  {expanded ? "▾" : "▸"}
+                </span>
+              </button>
+              {expanded && (
+                <p className={styles.plateSkillEffect} onClick={() => setExpandedSkill(null)} title="Toque para fechar">
+                  <strong>Efeito:</strong> {skill.effect.description}
+                  <span className={styles.plateSkillEffectMeta}>
+                    {detail}
+                    {skill.grade > 0
+                      ? ` · Grau ${["", "I", "II", "III", "IV"][skill.grade]}`
+                      : " · golpe físico"}
+                    {skill.turnCooldown > 0
+                      ? ` · recarga ${skill.turnCooldown} turnos`
+                      : " · sem recarga"}
+                  </span>
+                </p>
+              )}
               </div>
             );
           })}
@@ -1393,8 +1437,8 @@ function BattleArenaInner({
                 ? amp.elementalPercent
                 : amp.physicalPercent;
             const detail = skill.healPercent
-              ? `Cura ${skill.healPercent}% · amplificação +${amp.elementalPercent}%`
-              : `${skill.damage} dano ${attackKind} · amplificação +${ampPct}%`;
+              ? `Cura ${skill.healPercent}% · amp +${amp.elementalPercent}%`
+              : `${skill.damage} dano ${attackKind} · amp +${ampPct}%`;
             return (
               <button
                 key={skill.name}
@@ -2284,6 +2328,19 @@ function BattleArenaInner({
           the whole card. Tiny leave + sound controls bottom-right. ── */}
       <section className={styles.handStrip} aria-label="Sua mão de cartas">
         <div className={styles.handZone}>
+        {/* Mobile landscape only (CSS hides it elsewhere): opens the
+            slide of big readable cards; at rest the hand is tiny. */}
+        <button
+          type="button"
+          className={styles.cardsDrawerButton}
+          aria-label={`Abrir cartas (${allCards.length} na mão)`}
+          aria-expanded={handDrawerOpen}
+          onClick={() => setHandDrawerOpen(true)}
+        >
+          <ScrollIcon size={18} />
+          <span>Cartas</span>
+          <span className={styles.cardsDrawerCount}>{allCards.length}</span>
+        </button>
         <div className={styles.handScrollWrap}>
           {handScrollEdges.left && (
             <button type="button" className={`${styles.handArrow} ${styles.handArrowLeft}`} onClick={() => scrollHandBy(-1)} aria-label="Ver cartas anteriores">‹</button>
@@ -2397,10 +2454,18 @@ function BattleArenaInner({
                       };
                       setHoverCard(null);
                       hoverSuppressUntilRef.current = Date.now() + 900;
-                      // Touch: first tap enlarges to read, Jogar
-                      // confirms. Mouse hover already previews, so
-                      // click plays directly.
-                      if (window.matchMedia("(hover: none)").matches) {
+                      // Mobile landscape: the resting cards are tiny,
+                      // so a tap opens the readable slide instead.
+                      if (
+                        window.matchMedia(
+                          "(hover: none) and (max-height: 500px) and (orientation: landscape)"
+                        ).matches
+                      ) {
+                        setHandDrawerOpen(true);
+                      } else if (window.matchMedia("(hover: none)").matches) {
+                        // Touch: first tap enlarges to read, Jogar
+                        // confirms. Mouse hover already previews, so
+                        // click plays directly.
                         setCardPreview({
                           card,
                           disabled: cardDisabled,
@@ -2477,6 +2542,95 @@ function BattleArenaInner({
           )}
         </div>
       </section>
+
+      {/* ── Card drawer (mobile landscape, Humberto 24/12): slide of
+          big readable cards over the bottom of the field — drag to
+          browse, tap to read/confirm, close without playing. ── */}
+      <AnimatePresence>
+        {handDrawerOpen && (
+          <>
+            <motion.div
+              className={styles.cardDrawerBackdrop}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setHandDrawerOpen(false)}
+            />
+            <motion.aside
+              className={styles.cardDrawer}
+              initial={{ y: "105%" }}
+              animate={{ y: 0 }}
+              exit={{ y: "105%" }}
+              transition={{ type: "spring", stiffness: 340, damping: 34 }}
+              role="dialog"
+              aria-label="Suas cartas"
+            >
+              <div className={styles.cardDrawerHead}>
+                <strong>Suas cartas</strong>
+                <span>arraste para escolher · toque para ver</span>
+                <button
+                  type="button"
+                  className={styles.cardDrawerClose}
+                  aria-label="Fechar cartas"
+                  onClick={() => setHandDrawerOpen(false)}
+                >
+                  ✕
+                </button>
+              </div>
+              <div className={styles.cardDrawerScroll}>
+                <div className={styles.cardDrawerCards}>
+                  {allCards.map((card, cardIndex) => {
+                    const noMana = card.manaCost > p1.mana;
+                    const noHp = p1.activeNexian.stats.hp <= hpCostOf(card);
+                    const cardDisabled = !isPlayerTurn || noMana || noHp;
+                    const playable = isPlayerTurn && !noMana && !noHp;
+                    const reason = noHp
+                      ? `HP insuficiente p/ o pacto (${hpCostOf(card)})`
+                      : noMana
+                        ? `Falta mana (${card.manaCost})`
+                        : !isPlayerTurn
+                          ? "Aguarde seu turno"
+                          : null;
+                    return (
+                      <button
+                        key={`${card.name}-${cardIndex}`}
+                        type="button"
+                        data-card-name={card.name}
+                        className={`${styles.cardDrawerCard} ${
+                          playable ? styles.cardPlayable : ""
+                        } ${noMana || noHp ? styles.cardNoMana : ""}`}
+                        aria-disabled={cardDisabled}
+                        aria-label={`${card.name}, ${isCorruptedCard(card) ? `custo ${card.hpCostPercent}% de HP` : `custo ${card.manaCost} de mana`}${reason ? `. ${reason}` : ""}`}
+                        onClick={(e) => {
+                          const r = e.currentTarget.getBoundingClientRect();
+                          pendingFlightStartRef.current = {
+                            x: r.left + r.width / 2,
+                            y: r.top + r.height / 2,
+                          };
+                          if (window.matchMedia("(hover: none)").matches) {
+                            setCardPreview({
+                              card,
+                              disabled: cardDisabled,
+                              reason,
+                            });
+                          } else if (!cardDisabled) {
+                            handleCardClick(card);
+                          }
+                        }}
+                      >
+                        <Card card={card} disabled={cardDisabled} variant="plain" />
+                      </button>
+                    );
+                  })}
+                  {allCards.length === 0 && (
+                    <div className={styles.noCards}>Nenhuma carta disponível</div>
+                  )}
+                </div>
+              </div>
+            </motion.aside>
+          </>
+        )}
+      </AnimatePresence>
 
       {/* ── Reaction popover: small, above the usable card, field visible ── */}
       <AnimatePresence>
