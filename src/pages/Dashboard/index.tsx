@@ -61,17 +61,6 @@ export default function Dashboard() {
           animate={{ opacity: 1 }}
           transition={{ delay: 0.2, duration: 0.5 }}
         >
-          {/* Treino no topo do menu (Humberto, 24/12), com o mesmo
-              destaque de placa que tinha na coluna direita. */}
-          <Link to="/training-battle" className={`${styles.actionButton} ${styles.trainingLink}`}>
-            <span className={styles.actionIcon}><SwordsIcon size={30} /></span>
-            <span className={styles.actionContent}>
-              <span className={styles.actionTitle}>TREINO</span>
-              <span className={styles.actionDescription}>
-                Iniciar combate de treino com {partner.name}
-              </span>
-            </span>
-          </Link>
           <nav className={styles.navigation} aria-label="Áreas do jogo">
             {NAV.map(({ id, icon, label }) => (
               <button
@@ -85,6 +74,17 @@ export default function Dashboard() {
               </button>
             ))}
           </nav>
+          {/* Botao vermelho de Treino por ultimo no menu
+              (Humberto, 24/12), mantendo o destaque de placa. */}
+          <Link to="/training-battle" className={`${styles.actionButton} ${styles.trainingLink}`}>
+            <span className={styles.actionIcon}><SwordsIcon size={30} /></span>
+            <span className={styles.actionContent}>
+              <span className={styles.actionTitle}>TREINO</span>
+              <span className={styles.actionDescription}>
+                Iniciar combate de treino com {partner.name}
+              </span>
+            </span>
+          </Link>
         </motion.div>
 
         {/* Centro */}
