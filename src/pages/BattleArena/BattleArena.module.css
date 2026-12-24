@@ -4313,11 +4313,10 @@
 }
 .plateSkillChevron{margin-left:auto;color:var(--gold-light);font-size:.8rem;flex-shrink:0}
 .plateSkillEffect{
-  /* Fixed card above the bottom strip: the details panel remounts
-     on battle updates and loses its scroll, so an in-panel effect
-     opened below the fold and vanished. This always reads. */
-  position:fixed;left:50%;translate:-50% 0;bottom:11rem;z-index:45;
-  width:min(430px,92vw);margin:0;padding:.55rem .7rem;cursor:pointer;
+  /* Inline, right below the skill (Humberto, 24/12): simple, no
+     floating balloon. The panel scroll position is preserved in
+     the arena, so expanding no longer loses the place. */
+  margin:.3rem 0 .15rem;padding:.5rem .6rem;cursor:pointer;
   font-size:.8rem;line-height:1.45;color:#ecdcba;
   background:linear-gradient(165deg,rgba(20,17,20,.97),rgba(6,5,7,.98));
   border:1px solid rgba(217,185,104,.55);border-left:3px solid var(--gold-light);
@@ -4389,7 +4388,9 @@
   }
   /* Details panel ends above the slimmer strip. */
   .plateDetails{max-height:calc(100dvh - 3.9rem - 6.4rem)}
-  .plateSkillEffect{bottom:6.9rem;font-size:.78rem}
-  .cardDrawer{max-height:76dvh}
-  .cardDrawerCard > div{width:min(112px,30dvh)}
+  .plateSkillEffect{font-size:.78rem}
+  .cardDrawer{max-height:84dvh}
+  .cardDrawerCard > div{width:min(112px,27dvh)}
 }
+
+.cardDrawerSlots{padding:.1rem .2rem .3rem}

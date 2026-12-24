@@ -234,6 +234,13 @@ function BattleArenaInner({
    *  elemental techniques carry effects that were invisible in
    *  battle — tapping the skill row shows what it does. */
   const [expandedSkill, setExpandedSkill] = useState<string | null>(null);
+  /** Whether the open drawer last saw an affordable card: it closes
+   *  by itself when mana runs out for every available card, but
+   *  opening it with no mana still lets him read the hand. */
+  const drawerHadAffordableRef = useRef(false);
+  /** Plate details scroll per side: the panel remounts on battle
+   *  updates, so the position is kept here and restored. */
+  const plateDetailsScrollRef = useRef<Record<string, number>>({});
   /** Hover preview: enlarged card rendered FIXED and clamped inside
    *  the viewport — scaling inside the hand strip got eaten by its
    *  overflow (Humberto, 23/12: "Card está sendo comido"). */
@@ -725,6 +732,28 @@ function BattleArenaInner({
     if (pendingReactionKey) setHandDrawerOpen(false);
   }, [pendingReactionKey]);
 
+  // Drawer closes by itself when no available card fits the mana
+  // left (Humberto, 24/12): chaining cards keeps it open while one
+  // is affordable; spending the last mana closes it. Opening with
+  // no mana does not bounce shut — he can still read the hand and
+  // closes it himself.
+  const drawerMana = battleState?.player1.mana ?? null;
+  useEffect(() => {
+    if (!handDrawerOpen || drawerMana === null) {
+      drawerHadAffordableRef.current = false;
+      return;
+    }
+    const anyAffordable = getAvailableCards("player1").some(
+      (card) => card.manaCost <= drawerMana
+    );
+    if (drawerHadAffordableRef.current && !anyAffordable) {
+      setHandDrawerOpen(false);
+      drawerHadAffordableRef.current = false;
+      return;
+    }
+    drawerHadAffordableRef.current = anyAffordable;
+  }, [handDrawerOpen, drawerMana, battleState, getAvailableCards]);
+
   // Anchor the small reaction popover just above the usable card.
   useEffect(() => {
     if (!showReaction || !battleState?.pendingReaction?.reactiveCards.length) {
@@ -886,7 +915,8 @@ function BattleArenaInner({
       return;
     executeAction({ type: "card", player: "player1", card });
     setCardPreview(null);
-    setHandDrawerOpen(false);
+    // Drawer stays open while another card fits the mana; the
+    // effect above closes it when none does (Humberto, 24/12).
   };
 
   const handlePassClick = () => {
@@ -1091,6 +1121,12 @@ function BattleArenaInner({
             : styles.plateDetailsRight
         }`}
         aria-label={`Detalhes de ${nexian.name}`}
+        ref={(el) => {
+          if (el) el.scrollTop = plateDetailsScrollRef.current[side] ?? 0;
+        }}
+        onScroll={(e) => {
+          plateDetailsScrollRef.current[side] = e.currentTarget.scrollTop;
+        }}
         // Mouse drag scrolls the details (24/12): wheel and touch
         // pan-y are native; desktop drag needs this. A real drag
         // suppresses the click so it never closes/selects by accident.
@@ -1213,9 +1249,31 @@ function BattleArenaInner({
                 className={`${styles.opponentSkillRow} ${styles.plateSkillRow}`}
                 aria-expanded={expanded}
                 aria-label={`${skill.name} — ver efeito`}
-                onClick={() =>
-                  setExpandedSkill(expanded ? null : `${side}:${skill.name}`)
-                }
+                onClick={(e) => {
+                  setExpandedSkill(expanded ? null : `${side}:${skill.name}`);
+                  if (!expanded) {
+                    const label = e.currentTarget
+                      .closest("section")
+                      ?.getAttribute("aria-label");
+                    requestAnimationFrame(() => {
+                      // Fresh query: the panel remounts on the
+                      // expansion render, the clicked node is gone.
+                      const panel = label
+                        ? document.querySelector(
+                            `section[aria-label="${CSS.escape(label)}"]`
+                          )
+                        : null;
+                      const eff =
+                        panel?.querySelector("[data-skill-effect]");
+                      if (!panel || !eff) return;
+                      const delta =
+                        eff.getBoundingClientRect().bottom -
+                        panel.getBoundingClientRect().bottom +
+                        8;
+                      if (delta > 0) panel.scrollTop += delta;
+                    });
+                  }
+                }}
               >
                 <span
                   className={styles.skillOrb}
@@ -1251,7 +1309,7 @@ function BattleArenaInner({
                 </span>
               </button>
               {expanded && (
-                <p className={styles.plateSkillEffect} onClick={() => setExpandedSkill(null)} title="Toque para fechar">
+                <p className={styles.plateSkillEffect} data-skill-effect={skill.name} onClick={() => setExpandedSkill(null)} title="Toque para fechar">
                   <strong>Efeito:</strong> {skill.effect.description}
                   <span className={styles.plateSkillEffectMeta}>
                     {detail}
@@ -2576,6 +2634,20 @@ function BattleArenaInner({
                 >
                   ✕
                 </button>
+              </div>
+              {/* Slots ride with the drawer (Humberto, 24/12): see
+                  where each card lands without closing it. */}
+              <div className={styles.cardDrawerSlots}>
+                <EquipmentSlots
+                  side="player1"
+                  variant="drawer"
+                  label={`Equipamentos · ${p1.activeNexian.name}`}
+                  equipment={battleState.equipment.player1}
+                  recentGearName={
+                    recentGear?.side === "player1" ? recentGear.name : undefined
+                  }
+                  onSelect={setSelectedEffect}
+                />
               </div>
               <div className={styles.cardDrawerScroll}>
                 <div className={styles.cardDrawerCards}>
