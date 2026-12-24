@@ -1,5 +1,5 @@
 import type { StatType, Target } from "./Types";
-import type { EquipmentSlot } from "./CardsTypes";
+import type { CardModifiers, EquipmentSlot } from "./CardsTypes";
 
 export interface Effect {
   name: string;
@@ -16,8 +16,14 @@ export interface Effect {
   cardName?: string;
   /** Two-handed weapon: occupies rightHand + leftHand. */
   twoHanded?: boolean;
-  /** Remaining barrier absorption pool; damage hits this before HP. */
-  barrier?: number;
+  /** Remaining shield resistance; damage hits this before HP. */
+  resistance?: number;
+  /** Resistance when materialized, for wear/crack display. */
+  resistanceMax?: number;
+  /** Extra duration counters already lost to powerful hits. */
+  defenseWear?: number;
+  /** Card identity modifiers carried by equipped items. */
+  modifiers?: CardModifiers;
 }
 
 export interface StatsChanges {

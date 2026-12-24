@@ -1,57 +1,164 @@
-import { motion } from "framer-motion";
+import { useMemo } from "react";
 import type { NexianCard } from "../../../../core/types/CardsTypes";
+import { MAX_DECK_CARDS } from "../../../../core/entities/Player";
 import styles from "./CardsPanel.module.css";
-
-const CARD_ICON: Record<string, string> = {
-  rightHand: "⚔️",
-  leftHand: "🛡️",
-  head: "⛑️",
-  chest: "🦺",
-  arms: "🧤",
-  legs: "🥾",
-  protection: "🔰",
-};
+import { FamilyIcon, MinusIcon, SwordsIcon } from "../../../../ui/icons";
+import { FAMILY_LABELS } from "../../../../ui/labels";
+import { FAMILY_ORDER } from "../../../../data/NexianCards";
 
 interface Props {
   deck: NexianCard[];
   saved: boolean;
+  dirty: boolean;
+  notice: string;
   onRemove: (card: NexianCard) => void;
+  onPreview: (card: NexianCard) => void;
   onSave: () => void;
 }
 
-export default function DeckBuilder({ deck, saved, onRemove, onSave }: Props) {
+/**
+ * Deck always visible (23/12): X/14, full/incomplete warning, grouped
+ * list with one-tap remove, simple cost curve and family composition.
+ */
+export default function DeckBuilder({
+  deck,
+  saved,
+  dirty,
+  notice,
+  onRemove,
+  onPreview,
+  onSave,
+}: Props) {
+  const grouped = useMemo(() => {
+    const byName = new Map<string, { card: NexianCard; count: number }>();
+    for (const card of deck) {
+      const entry = byName.get(card.name);
+      if (entry) entry.count += 1;
+      else byName.set(card.name, { card, count: 1 });
+    }
+    return [...byName.values()].sort(
+      (a, b) => a.card.manaCost - b.card.manaCost || a.card.name.localeCompare(b.card.name)
+    );
+  }, [deck]);
+
+  const curve = useMemo(() => {
+    const buckets = [1, 2, 3, 4, 5, 6, 7].map((cost) => ({
+      label: cost === 7 ? "7+" : String(cost),
+      count: deck.filter(
+        (c) => c.family !== "corrupted" && (cost === 7 ? c.manaCost >= 7 : c.manaCost === cost)
+      ).length,
+    }));
+    const hp = deck.filter((c) => c.family === "corrupted").length;
+    if (hp > 0) buckets.push({ label: "HP", count: hp });
+    return buckets;
+  }, [deck]);
+  const curveMax = Math.max(1, ...curve.map((b) => b.count));
+
+  const families = FAMILY_ORDER.map((family) => ({
+    family,
+    count: deck.filter((c) => c.family === family).length,
+  })).filter((f) => f.count > 0);
+
+  const missing = MAX_DECK_CARDS - deck.length;
+
   return (
     <div className={styles.deckSection}>
-      <h3 className={styles.sectionTitle}>⚔️ DECK ({deck.length})</h3>
+      <h3 className={styles.sectionTitle}>
+        <SwordsIcon size={16} /> SEU DECK ({deck.length}/{MAX_DECK_CARDS})
+      </h3>
+
+      <div
+        className={styles.deckMeter}
+        role="progressbar"
+        aria-valuenow={deck.length}
+        aria-valuemin={0}
+        aria-valuemax={MAX_DECK_CARDS}
+        aria-label={`Deck com ${deck.length} de ${MAX_DECK_CARDS} cartas`}
+      >
+        <div
+          className={styles.deckMeterFill}
+          style={{ width: `${(deck.length / MAX_DECK_CARDS) * 100}%` }}
+        />
+      </div>
+      <p className={missing === 0 ? styles.deckFullMsg : styles.deckMissingMsg}>
+        {deck.length === 0
+          ? "Deck vazio: ponha cartas da coleção com o botão +."
+          : missing === 0
+            ? "Deck completo! Pronto para batalhar."
+            : `Faltam ${missing} carta(s) para completar o deck.`}
+      </p>
+      {dirty && !saved && (
+        <p className={styles.dirtyMsg}>Você mudou o deck — salve para valer na batalha.</p>
+      )}
+      {notice && (
+        <p className={styles.deckNotice} role="alert">{notice}</p>
+      )}
 
       <div className={styles.deckList}>
-        {deck.length === 0 ? (
-          <p className={styles.deckEmpty}>Selecione cartas da coleção.</p>
-        ) : (
-          deck.map((card) => (
-            <div key={card.name} className={styles.deckItem}>
-              <span className={styles.deckItemIcon}>
-                {CARD_ICON[card.slot] ?? "🃏"}
+        {grouped.map(({ card, count }) => (
+          <div key={card.name} className={styles.deckItem}>
+            <button
+              className={styles.deckItemMain}
+              onClick={() => onPreview(card)}
+              aria-label={`Ver ${card.name} ampliada`}
+            >
+              <span className={styles.deckItemIcon} title={FAMILY_LABELS[card.family]}>
+                <FamilyIcon family={card.family} size={18} />
               </span>
-              <span className={styles.deckItemName}>{card.name}</span>
-              <button
-                className={styles.deckItemRemove}
-                onClick={() => onRemove(card)}
-              >
-                ✕
-              </button>
-            </div>
-          ))
-        )}
+              <span className={styles.deckItemName}>
+                {card.name}
+                {count > 1 ? ` ×${count}` : ""}
+              </span>
+              <span className={styles.deckItemCost}>
+                {card.family === "corrupted" ? `${card.hpCostPercent}% HP` : `${card.manaCost} mana`}
+              </span>
+            </button>
+            <button
+              className={styles.deckItemRemove}
+              onClick={() => onRemove(card)}
+              aria-label={`Remover uma cópia de ${card.name} do deck`}
+              title="Tirar do deck"
+            >
+              <MinusIcon size={18} />
+            </button>
+          </div>
+        ))}
       </div>
 
-      <motion.button
+      {deck.length > 0 && (
+        <>
+          <div className={styles.curve} aria-label="Curva de custo do deck">
+            <span className={styles.curveTitle}>Custo das cartas</span>
+            <div className={styles.curveBars}>
+              {curve.map((bucket) => (
+                <div key={bucket.label} className={styles.curveBucket}>
+                  <span className={styles.curveCount}>{bucket.count || ""}</span>
+                  <div
+                    className={styles.curveBar}
+                    style={{ height: `${Math.max(8, (bucket.count / curveMax) * 44)}px` }}
+                  />
+                  <span className={styles.curveLabel}>{bucket.label}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className={styles.familyChips} aria-label="Composição do deck por tipo">
+            {families.map(({ family, count }) => (
+              <span key={family} className={styles.familyChip}>
+                <FamilyIcon family={family} size={14} /> {FAMILY_LABELS[family]}: {count}
+              </span>
+            ))}
+          </div>
+        </>
+      )}
+
+      <button
         className={`${styles.saveButton} ${saved ? styles.saveButtonSaved : ""}`}
         onClick={onSave}
-        disabled={saved}
+        disabled={saved || !dirty}
       >
-        {saved ? "✓ SALVO!" : "SALVAR DECK"}
-      </motion.button>
+        {saved ? "✓ DECK SALVO!" : dirty ? "SALVAR DECK" : "DECK SALVO"}
+      </button>
     </div>
   );
 }

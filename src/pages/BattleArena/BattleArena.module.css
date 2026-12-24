@@ -1,283 +1,4080 @@
-/* BattleArena — medieval immersive field, Pokemon-style diagonal staging:
-   opponent far/top on its platform, player nexian large in the foreground,
-   status plates attached to each duelist, continuous equipment cards in a
-   strip below the field, thumb-first hand + skills dock at the bottom. */
-.arenaContainer{display:flex;height:100dvh;max-height:100dvh;overflow:hidden;background:var(--main-bg-gradient);color:var(--ink)}
-.battleMain{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden}
-.arenaTitleBar{display:flex;align-items:center;justify-content:center;gap:.75rem;padding:.35rem 1rem;background:var(--wood);border-bottom:2px solid var(--border-gold);flex-shrink:0;box-shadow:0 4px 14px rgba(0,0,0,.55);z-index:30}
-.arenaTitleDecor{flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(200,169,81,.6),rgba(200,169,81,.15))}
-.arenaTitleBar .arenaTitleDecor:last-child{background:linear-gradient(270deg,transparent,rgba(200,169,81,.6),rgba(200,169,81,.15))}
-.arenaTitleText{font-family:var(--font-display);font-size:.8rem;font-weight:700;letter-spacing:5px;color:var(--gold-light);text-transform:uppercase;white-space:nowrap}
-.roundBadgeCenter{font-family:var(--font-title);font-size:.72rem;font-weight:700;color:#1a0f00;background:linear-gradient(180deg,var(--gold-light),var(--gold));border:1px solid #6a4d10;padding:.22rem .7rem;border-radius:999px;letter-spacing:2px;white-space:nowrap}
-.turnQueue{display:flex;align-items:center;gap:.35rem;flex-wrap:wrap;padding:.3rem .8rem;background:rgba(10,5,0,.92);border-bottom:1px solid var(--border-gold);flex-shrink:0;z-index:30;font-family:var(--font-title);font-size:.72rem}
-.turnQueueLabel{color:var(--ink-dim);letter-spacing:1px;text-transform:uppercase}
-.turnQueueItemWrap{display:inline-flex;align-items:center;gap:.35rem}
-.turnQueueArrow{color:var(--gold-dark)}
-.turnQueueItem{padding:.18rem .55rem;border-radius:999px;border:1px solid rgba(200,169,81,.35);background:rgba(200,169,81,.08);color:var(--ink);white-space:nowrap}
-.turnQueueCurrent{background:linear-gradient(180deg,var(--gold-light),var(--gold));color:#1a0f00;font-weight:700;box-shadow:0 0 12px rgba(232,200,120,.55)}
-.turnQueueActed{opacity:.42}
-.turnQueueExtra{border-color:#a855f7;box-shadow:inset 0 0 0 1px rgba(168,85,247,.5)}
-.enemyIntent{margin-left:auto;color:#f0b9a0;white-space:nowrap}
-.extraActionBanner{padding:.3rem .8rem;text-align:center;flex-shrink:0;z-index:30;background:linear-gradient(90deg,transparent,rgba(124,58,237,.35),transparent);color:#e9d5ff;font-family:var(--font-title);font-size:.78rem}
-.battleArea{position:relative;flex:1;min-height:280px;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse 60% 42% at 78% 8%,rgba(255,170,60,.16),transparent 65%),radial-gradient(ellipse 55% 40% at 12% 96%,rgba(255,120,40,.13),transparent 65%),linear-gradient(180deg,#2b1a33 0%,#3a2118 34%,#2a1708 58%,#170c03 100%)}
-.fieldBackdrop{position:absolute;inset:0;z-index:0;pointer-events:none}
-.fieldBackdrop::before{content:"";position:absolute;inset:0 0 34% 0;background:linear-gradient(90deg,transparent 0 6%,rgba(10,6,14,.85) 6% 11%,transparent 11% 17%,rgba(10,6,14,.75) 17% 21%,transparent 21% 74%,rgba(10,6,14,.8) 74% 80%,transparent 80% 87%,rgba(10,6,14,.9) 87% 94%,transparent 94%);clip-path:polygon(0 100%,0 42%,6% 42%,6% 18%,11% 18%,11% 55%,17% 55%,17% 30%,21% 30%,21% 68%,74% 68%,74% 26%,80% 26%,80% 58%,87% 58%,87% 14%,94% 14%,94% 46%,100% 46%,100% 100%);opacity:.8}
-.fieldBackdrop::after{content:"";position:absolute;left:-20%;right:-20%;bottom:-12%;height:52%;background:repeating-linear-gradient(90deg,rgba(0,0,0,.45) 0 3px,transparent 3px 110px),repeating-linear-gradient(0deg,rgba(0,0,0,.5) 0 3px,transparent 3px 54px),radial-gradient(ellipse at 50% 30%,#5a3c1c,#2c1a08 62%,#150b02);transform:perspective(520px) rotateX(58deg);transform-origin:bottom;box-shadow:inset 0 30px 60px rgba(0,0,0,.7)}
-.nexianFigure{position:absolute;z-index:2;pointer-events:none}
-.figureOpponent{right:5%;top:1%;width:min(36%,360px);height:66%}
-.figurePlayer{left:3%;bottom:0;width:min(44%,450px);height:86%;z-index:3}
-.nexianImg{width:100%;height:100%;object-fit:cover;object-position:center 18%;display:block;-webkit-mask-image:radial-gradient(ellipse 72% 78% at 50% 46%,#000 58%,transparent 98%);mask-image:radial-gradient(ellipse 72% 78% at 50% 46%,#000 58%,transparent 98%);filter:drop-shadow(0 18px 22px rgba(0,0,0,.75)) saturate(1.06)}
-.nexianImgFlipped{transform:scaleX(-1)}
-.platform{position:absolute;left:50%;bottom:1.5%;width:88%;height:11%;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse at center,rgba(232,200,120,.34),rgba(120,80,25,.32) 52%,rgba(0,0,0,.55) 78%,transparent);border:2px solid rgba(232,200,120,.35);box-shadow:0 10px 26px rgba(0,0,0,.8),inset 0 0 24px rgba(0,0,0,.65);z-index:-1}
-.hitEffect{animation:hitShake .55s ease}
-@keyframes hitShake{0%,100%{translate:0 0;filter:none}20%{translate:-9px 2px;filter:brightness(1.9) saturate(.4)}45%{translate:8px -2px}70%{translate:-5px 1px;filter:brightness(1.4)}}
-.vsMedallion{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);z-index:4;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-family:var(--font-display);font-weight:900;font-size:1.05rem;color:#241503;background:radial-gradient(circle at 34% 28%,#ffe9a8,var(--gold) 55%,#7a5510);border:3px solid #4a3208;box-shadow:0 8px 24px rgba(0,0,0,.8),inset 0 2px 5px rgba(255,255,255,.55);pointer-events:none}
-.fieldFeed{position:absolute;left:50%;bottom:.55rem;transform:translateX(-50%);width:min(430px,56%);z-index:6;display:flex;flex-direction:column;gap:.25rem;pointer-events:none}
-.feedMsg{font-size:.82rem;line-height:1.3;color:var(--ink);text-align:center;padding:.32rem .6rem;border-radius:8px;border:1px solid rgba(200,169,81,.4);background:rgba(16,9,2,.88);box-shadow:0 6px 18px rgba(0,0,0,.6)}
-.feedMsgPlayer{border-color:rgba(110,170,255,.55)}
-.feedMsgAI{border-color:rgba(230,110,90,.55)}
-.feedAIThinking{font-style:italic;font-size:.82rem;color:#f4c39a;text-align:center;padding:.32rem .6rem;border:1px solid rgba(230,140,80,.5);border-radius:8px;background:rgba(40,14,4,.9);animation:torchFlicker 1.2s ease-in-out infinite}
-.statusPlate{position:absolute;z-index:5;width:min(330px,42%);padding:.55rem .7rem .6rem;border-radius:12px 3px 12px 3px;background:var(--panel);border:2px solid rgba(200,169,81,.55);box-shadow:0 14px 34px rgba(0,0,0,.75),inset 0 0 0 1px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,230,170,.18)}
-.plateOpponent{left:1.2rem;top:.9rem}
-.platePlayer{right:1.2rem;bottom:.9rem}
-.plateActive{border-color:var(--gold-light);box-shadow:0 14px 34px rgba(0,0,0,.75),0 0 18px rgba(232,200,120,.4)}
-.plateHead{display:flex;align-items:center;gap:.5rem}
-.playerHeaderElem{font-size:1.05rem;width:34px;height:34px;border-radius:50%;flex-shrink:0;display:grid;place-items:center;border:2px solid}
-.nexianName{font-family:var(--font-display);font-size:1.12rem;font-weight:700;color:#f3dfae;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.5px}
-.plateLevel{margin-left:auto;font-family:var(--font-title);font-size:.68rem;font-weight:700;color:#1a0f00;background:linear-gradient(180deg,var(--gold-light),var(--gold));padding:.14rem .5rem;border-radius:999px;white-space:nowrap}
-.nexianElemRow{display:flex;align-items:center;gap:.35rem;margin:.35rem 0 .3rem;flex-wrap:wrap}
-.nexianElemBadge{font-family:var(--font-title);font-size:.66rem;font-weight:700;letter-spacing:.6px;padding:.14rem .5rem;border-radius:999px;border:1px solid}
-.nexianElemWeakLabel{font-size:.7rem;color:var(--ink-dim);font-style:italic}
-.nexianElemWeakIcon{font-size:.92rem}
-.statBarRow{display:grid;grid-template-columns:minmax(74px,auto) 1fr auto;align-items:center;gap:.45rem;margin-top:.22rem}
-.statBarLabel{font-family:var(--font-title);font-size:.66rem;font-weight:700;letter-spacing:.4px;color:var(--ink-dim);display:flex;gap:.25rem;align-items:center;white-space:nowrap;overflow:hidden}
-.statBarTrack{height:11px;border-radius:999px;background:rgba(0,0,0,.72);border:1px solid rgba(200,169,81,.4);overflow:hidden;box-shadow:inset 0 2px 4px rgba(0,0,0,.8)}
-.statBarTrack>div{height:100%;border-radius:999px;transition:width .45s ease}
-.statBarValue{font-family:var(--font-title);font-size:.72rem;font-weight:700;color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums}
-.hpBarFill{background:linear-gradient(90deg,#2e7d32,#66bb4a 60%,#a5d66d)}
-.hpMid{background:linear-gradient(90deg,#b8860b,#e8c33a)}
-.hpLow{background:linear-gradient(90deg,#8e1f1f,#e0483a);animation:torchFlicker 1s infinite}
-.synergyBarFill{background:linear-gradient(90deg,#5b21b6,#a855f7 65%,#e9d5ff)}
-.synergyFull{box-shadow:0 0 12px rgba(216,180,254,.9)}
-.manaRow{display:flex;align-items:center;gap:.5rem;margin-top:.3rem}
-.manaLabel{font-family:var(--font-title);font-size:.66rem;font-weight:700;letter-spacing:.5px;color:#bcd7ff;white-space:nowrap}
-.manaDroplets{display:flex;gap:2px;font-size:.62rem;line-height:1}
-.manaDropFilled{filter:drop-shadow(0 0 5px rgba(96,165,250,.95))}
-.manaDropCap{opacity:.38;filter:grayscale(.5)}
-.manaDropEmpty{opacity:.14;filter:grayscale(1)}
-.humanPanel{margin-top:.45rem;padding-top:.4rem;border-top:1px dashed rgba(200,169,81,.35)}
-.humanTitle{font-family:var(--font-title);font-size:.74rem;font-weight:700;color:#f3dfae}
-.humanGear{display:flex;flex-wrap:wrap;gap:.3rem;margin-top:.3rem}
-.humanGearChip{font-size:.7rem;padding:.16rem .45rem;border-radius:999px;border:1px solid rgba(200,169,81,.45);background:rgba(200,169,81,.1)}
-.velAccount{margin-top:.32rem;font-size:.74rem;line-height:1.3;color:var(--ink-dim);font-style:italic}
-.velAccountOpen{color:#ffb59d;font-weight:700}
-.effectsList{display:flex;flex-wrap:wrap;gap:.3rem;margin-top:.4rem}
-.effectBadge{min-height:32px;padding:.2rem .55rem;border-radius:999px;cursor:pointer;border:1px solid rgba(200,169,81,.45);background:rgba(0,0,0,.5);color:var(--ink);font-size:.78rem}
-.effectPositive{border-color:rgba(102,187,74,.7)}
-.effectNegative{border-color:rgba(224,72,58,.75)}
-.effectMixed{border-color:rgba(232,195,58,.7)}
-.effectStatus{border-color:rgba(168,85,247,.65)}
-.equipmentStrip{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;flex-shrink:0;z-index:20;padding:.45rem .8rem .55rem;background:var(--stone);border-top:2px solid var(--border-gold);box-shadow:0 -8px 22px rgba(0,0,0,.55)}
-.equipmentSide{min-width:0}
-.equipmentSideLabel{display:block;font-family:var(--font-title);font-size:.64rem;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:var(--ink-dim);margin-bottom:.3rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.equipmentSlots{display:grid;grid-template-columns:repeat(7,1fr);gap:.38rem}
-.equipmentSlot{position:relative;min-height:62px;border-radius:7px;padding:.3rem .25rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.12rem;text-align:center;overflow:hidden}
-.equipmentSlotFilled{background:linear-gradient(170deg,#4a2f12,#241505 70%);border:2px solid var(--gold);color:#f6e7bd;box-shadow:0 6px 14px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,230,170,.35)}
-.equipmentSlotEmpty{background:rgba(0,0,0,.42);border:2px dashed rgba(200,169,81,.28);color:rgba(226,205,165,.5)}
-.equipmentSlotIcon{font-size:1.18rem;line-height:1;filter:drop-shadow(0 2px 4px rgba(0,0,0,.8))}
-.equipmentSlotName{font-family:var(--font-title);font-size:.6rem;font-weight:700;line-height:1.15;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.equipmentCounter{position:absolute;top:-2px;right:-2px;min-width:22px;height:22px;padding:0 4px;display:grid;place-items:center;border-radius:0 0 0 9px;background:radial-gradient(circle at 34% 28%,#ffe9a8,var(--gold) 60%,#7a5510);color:#241503;font-family:var(--font-title);font-weight:900;font-size:.78rem;border-left:1px solid #4a3208;border-bottom:1px solid #4a3208}
-.equipmentCounterLast{background:radial-gradient(circle at 34% 28%,#ffb59d,#c93a2a 65%,#6a1408);color:#fff;animation:torchFlicker .8s infinite}
-.equipmentBarrier{font-size:.66rem;font-weight:700;color:#9fd8ff}
-.actionsArea{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:.7rem;flex-shrink:0;padding:.55rem .8rem calc(.6rem + env(safe-area-inset-bottom));background:var(--wood);border-top:2px solid rgba(200,169,81,.45);box-shadow:0 -10px 26px rgba(0,0,0,.6);z-index:20}
-.cardsSection,.skillsSection{min-width:0;display:flex;flex-direction:column}
-.sectionHeader{display:flex;align-items:center;gap:.6rem;margin-bottom:.35rem}
-.sectionDivider{flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(200,169,81,.55),transparent)}
-.sectionTitle{font-family:var(--font-display);font-size:.72rem;font-weight:700;letter-spacing:3px;color:var(--gold-light)}
-.wearerToggle{display:flex;align-items:center;gap:.4rem;font-size:.8rem;color:var(--ink-dim);margin-bottom:.35rem;flex-wrap:wrap}
-.wearerBtn{min-height:var(--touch);padding:.35rem .8rem;border-radius:999px;cursor:pointer;border:1px solid rgba(200,169,81,.45);background:rgba(0,0,0,.5);color:var(--ink);font-family:var(--font-title);font-size:.74rem;font-weight:700}
-.wearerBtnActive{background:linear-gradient(180deg,var(--gold-light),var(--gold));color:#1a0f00;border-color:#6a4d10}
-.cardsContainer{min-width:0}
-.cardsRow{display:flex;gap:.55rem;overflow-x:auto;overflow-y:visible;padding:.65rem .3rem .45rem;scroll-snap-type:x proximity;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
-.cardAction{flex:0 0 auto;scroll-snap-align:start;background:none;border:none;padding:0;cursor:pointer;border-radius:10px;min-height:var(--touch)}
-.cardAction:disabled{cursor:not-allowed}
-.cardNoMana{filter:saturate(.35) brightness(.72)}
-.noCards{padding:1.2rem;color:var(--ink-dim);font-style:italic}
-.cardsHint{font-size:.78rem;color:var(--ink-dim);font-style:italic;margin-top:.2rem;line-height:1.3}
-.targetHumanButton{min-height:var(--touch);margin-bottom:.45rem;padding:.55rem .8rem;border-radius:10px;cursor:pointer;border:2px solid #c93a2a;background:linear-gradient(180deg,rgba(160,40,25,.85),rgba(90,16,8,.92));color:#ffe3d6;font-family:var(--font-title);font-weight:700;font-size:.85rem;box-shadow:0 0 16px rgba(201,58,42,.45);animation:torchFlicker 1.6s infinite}
-.targetHumanActive{background:linear-gradient(180deg,#e0483a,#8e1f1f);color:#fff}
-.skillsList{display:grid;grid-template-columns:1fr 1fr;gap:.45rem}
-.skillItem{min-height:58px;display:flex;align-items:center;gap:.55rem;text-align:left;padding:.45rem .6rem;border-radius:10px;cursor:pointer;color:var(--ink);background:var(--panel-soft);border:1px solid rgba(200,169,81,.45);box-shadow:0 5px 14px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,230,170,.14);transition:transform .15s ease,border-color .15s ease}
-.skillItem:hover:not(:disabled){transform:translateY(-2px);border-color:var(--gold-light)}
-.skillItem:active:not(:disabled){transform:scale(.98)}
-.skillItem:disabled{opacity:.45;cursor:not-allowed}
-.skillIcon{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:1.15rem;flex-shrink:0;border:1px solid rgba(255,255,255,.22)}
-.skillInfo{display:flex;flex-direction:column;min-width:0}
-.skillItemName{font-family:var(--font-title);font-size:.76rem;font-weight:700;letter-spacing:.4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.skillItemDesc{font-size:.74rem;color:var(--ink-dim);line-height:1.25}
-.skillItemCooldown{font-size:.68rem;color:rgba(226,205,165,.55);font-style:italic}
-.nexEvoButton{min-height:52px;margin-top:.5rem;border-radius:12px;cursor:pointer;border:2px solid #ffd700;background:linear-gradient(180deg,#7c3aed,#3b1470);color:#fff;font-family:var(--font-display);font-weight:900;letter-spacing:1px;font-size:.95rem}
-.passSection{margin-top:.5rem}
-.passSectionTitle{display:none}
-.passButton{width:100%;min-height:var(--touch);border-radius:10px;cursor:pointer;border:1px solid rgba(200,169,81,.55);background:rgba(0,0,0,.55);color:var(--gold-light);font-family:var(--font-title);font-weight:700;letter-spacing:2px;font-size:.8rem}
-.passButton:hover:not(:disabled){background:rgba(200,169,81,.18)}
-.passButton:disabled{opacity:.4;cursor:not-allowed}
-.historyPanel{width:292px;flex-shrink:0;display:flex;flex-direction:column;background:var(--stone);border-left:2px solid var(--border-gold)}
-.historyHeader{padding:.6rem .8rem;font-family:var(--font-display);font-size:.72rem;font-weight:700;letter-spacing:2px;color:var(--gold-light);border-bottom:1px solid var(--border-gold);display:flex;gap:.5rem;align-items:center}
-.historyIcon{font-size:1rem}
-.historyContent{flex:1;overflow-y:auto;padding:.55rem;display:flex;flex-direction:column;gap:.45rem}
-.emptyHistory{text-align:center;color:var(--ink-dim);padding:1.4rem .5rem;font-style:italic}
-.emptySubtitle{font-size:.8rem;opacity:.75}
-.roundDivider{text-align:center;font-family:var(--font-title);font-size:.66rem;letter-spacing:2px;color:var(--gold);margin:.35rem 0}
-.logEntry{background:rgba(0,0,0,.42);border:1px solid rgba(200,169,81,.22);border-radius:8px;padding:.4rem .55rem}
-.logBadge{font-family:var(--font-title);font-size:.6rem;font-weight:900;letter-spacing:1px;padding:.1rem .4rem;border-radius:4px}
-.logBadgePlayer{background:rgba(74,144,226,.3);color:#bcd7ff}
-.logBadgeAI{background:rgba(201,58,42,.3);color:#ffb59d}
-.logMessages{margin-top:.3rem;display:flex;flex-direction:column;gap:.18rem}
-.logMessage{font-size:.8rem;line-height:1.35;color:var(--ink)}
-.clearLogBtn{min-height:var(--touch);margin:.55rem;border-radius:8px;cursor:pointer;border:1px solid rgba(200,169,81,.4);background:rgba(0,0,0,.5);color:var(--ink-dim);font-family:var(--font-title);font-size:.7rem;letter-spacing:2px}
-.reactionOverlay,.effectOverlay,.nexEvoOverlay,.battleEndOverlay{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:1rem;background:rgba(5,2,0,.72);backdrop-filter:blur(3px)}
-.reactionCard,.effectPopup,.nexEvoCard,.battleEndCard{width:min(480px,100%);max-height:92dvh;overflow-y:auto;border-radius:16px;padding:1.1rem;background:var(--panel);border:2px solid var(--gold);box-shadow:0 26px 70px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,230,170,.25);color:var(--ink)}
-.reactionTitle{font-family:var(--font-display);color:#ffb59d;font-size:1.15rem;margin-bottom:.5rem}
-.reactionText{font-size:1rem;line-height:1.45;margin-bottom:.8rem}
-.reactionDefendBtn,.reactionCardBtn,.reactionPassBtn{width:100%;min-height:52px;margin-top:.5rem;padding:.6rem .8rem;border-radius:11px;cursor:pointer;font-family:var(--font-title);font-weight:700;font-size:.88rem;line-height:1.35}
-.reactionDefendBtn{border:2px solid var(--gold);background:linear-gradient(180deg,rgba(200,169,81,.35),rgba(90,60,10,.55));color:#ffeec2}
-.reactionCardBtn{border:1px solid rgba(140,200,255,.6);background:rgba(20,50,80,.55);color:#d6ecff}
-.reactionPassBtn{border:1px solid rgba(226,205,165,.35);background:rgba(0,0,0,.45);color:var(--ink-dim)}
-.effectPopupHeader{display:flex;align-items:center;justify-content:space-between;gap:.6rem}
-.effectPopupClose{width:var(--touch);height:var(--touch);border-radius:50%;cursor:pointer;border:1px solid rgba(200,169,81,.5);background:rgba(0,0,0,.5);color:var(--ink);font-size:1rem}
-.effectPopupDesc{margin-top:.5rem;line-height:1.45}
-.effectPopupTurns{margin-top:.5rem;color:var(--gold-light);font-family:var(--font-title);font-size:.8rem}
-.effectPopupStats{margin-top:.6rem;display:flex;flex-direction:column;gap:.25rem;font-size:.9rem}
-.effectPopupStatsTitle{font-family:var(--font-title);font-size:.7rem;letter-spacing:1.5px;color:var(--ink-dim)}
-.effectPopupStatus{margin-top:.5rem;font-style:italic;color:var(--ink-dim)}
-.statPos{color:#8fd66d}.statNeg{color:#ff9d8a}
-.nexEvoCard{text-align:center;border-color:#d8b4fe}
-.nexEvoArt{width:min(300px,80%);aspect-ratio:3/4;object-fit:cover;object-position:center 18%;border-radius:14px;border:2px solid var(--gold);margin:0 auto .7rem;display:block;box-shadow:0 18px 44px rgba(0,0,0,.85),0 0 34px rgba(168,85,247,.5)}
-.nexEvoTitle{font-family:var(--font-display);font-weight:900;font-size:1.35rem;color:#e9d5ff;letter-spacing:1px}
-.nexEvoNexianName{font-family:var(--font-display);font-size:1.6rem;color:#ffeec2;margin-top:.25rem}
-.nexEvoStage{font-family:var(--font-title);letter-spacing:2px;color:var(--gold-light);margin-top:.2rem}
-.nexEvoNewSkill{margin-top:.6rem;font-size:1rem}
-.battleEndCard{text-align:center;width:min(560px,100%)}
-.resultIcon{font-size:2.6rem}
-.victoryText,.defeatText{font-family:var(--font-display);font-size:2rem;letter-spacing:3px;margin:.3rem 0}
-.victoryText{color:#ffe08a;text-shadow:0 0 24px rgba(255,200,60,.55)}
-.defeatText{color:#ff9d8a}
-.resultSub{color:var(--ink-dim);font-style:italic;line-height:1.4}
-.rewardSection,.cardRewardSection{margin-top:1rem}
-.rewardTitle{font-family:var(--font-title);letter-spacing:2.5px;font-size:.78rem;color:var(--gold-light);margin-bottom:.55rem}
-.rewardItems{display:flex;flex-wrap:wrap;gap:.45rem;justify-content:center}
-.rewardXP,.rewardDrop,.rewardLevel{padding:.4rem .75rem;border-radius:999px;border:1px solid rgba(200,169,81,.5);background:rgba(200,169,81,.12);font-family:var(--font-title);font-size:.82rem;font-weight:700}
-.cardRewardChoices{display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap}
-.cardRewardOption{position:relative;display:flex;flex-direction:column;align-items:center;gap:.45rem}
-.corruptedBadge{position:absolute;top:-8px;z-index:3;padding:.16rem .5rem;border-radius:999px;background:#3b0764;border:1px solid #a855f7;color:#e9d5ff;font-family:var(--font-title);font-size:.62rem;font-weight:900;letter-spacing:1px}
-.skipRewardButton,.rematchButton,.chooseButton{min-height:52px;padding:.6rem 1.2rem;border-radius:11px;cursor:pointer;font-family:var(--font-title);font-weight:700;letter-spacing:1px;font-size:.88rem}
-.skipRewardButton{margin-top:.7rem;border:1px solid rgba(226,205,165,.4);background:rgba(0,0,0,.45);color:var(--ink-dim)}
-.chosenCardText{margin-top:.7rem;color:#a5d66d;font-weight:700}
-.resultStats{margin-top:1rem;color:var(--ink-dim);font-size:.92rem}
-.battleEndActions{display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap;margin-top:1rem}
-.rematchButton{border:2px solid #6a4d10;background:linear-gradient(180deg,var(--gold-light),var(--gold));color:#1a0f00}
-.chooseButton{border:1px solid rgba(200,169,81,.55);background:rgba(0,0,0,.5);color:var(--gold-light)}
-.rematchButton:disabled,.chooseButton:disabled{opacity:.45;cursor:not-allowed}
-@media (max-width:1100px){.historyPanel{display:none}.statusPlate{width:min(300px,46%)}}
-@media (max-width:760px){
-.arenaTitleBar{padding:.28rem .6rem}.arenaTitleText{font-size:.68rem;letter-spacing:3px}
-.turnQueue{padding:.24rem .5rem;font-size:.66rem;gap:.25rem;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
-.turnQueue::-webkit-scrollbar{display:none}.enemyIntent{margin-left:.4rem}
-.battleArea{min-height:0}
-.figureOpponent{right:2%;top:0;width:52%;height:58%}
-.figurePlayer{left:-2%;width:62%;height:80%}
-.statusPlate{width:54%;padding:.42rem .55rem .48rem}
-.plateOpponent{left:.45rem;top:.45rem}.platePlayer{right:.45rem;bottom:.45rem}
-.nexianName{font-size:.92rem}
-.playerHeaderElem{width:27px;height:27px;font-size:.85rem}
-.plateLevel{font-size:.58rem;padding:.1rem .38rem}
-.nexianElemRow{margin:.22rem 0 .18rem;gap:.25rem}
-.nexianElemBadge{font-size:.56rem;padding:.1rem .38rem}
-.nexianElemWeakLabel{display:none}.nexianElemWeakIcon{font-size:.78rem}
-.statBarRow{grid-template-columns:minmax(52px,auto) 1fr auto;gap:.32rem;margin-top:.16rem}
-.statBarLabel{font-size:.56rem}.statBarTrack{height:9px}.statBarValue{font-size:.64rem}
-.manaRow{margin-top:.2rem;gap:.35rem}.manaLabel{font-size:.56rem}.manaDroplets{font-size:.5rem}
-.humanPanel{margin-top:.32rem;padding-top:.3rem}.humanTitle{font-size:.66rem}
-.velAccount{font-size:.64rem;margin-top:.22rem}
-.vsMedallion{width:42px;height:42px;font-size:.8rem;top:40%}
-.fieldFeed{width:62%;bottom:.35rem}
-.feedMsg,.feedAIThinking{font-size:.7rem;padding:.24rem .45rem}
-.equipmentStrip{grid-template-columns:1fr;gap:.32rem;padding:.35rem .5rem .42rem}
-.equipmentSideLabel{font-size:.56rem;margin-bottom:.18rem}
-.equipmentSlots{gap:.26rem}
-.equipmentSlot{min-height:46px;padding:.2rem .12rem;border-radius:6px}
-.equipmentSlotIcon{font-size:.95rem}
-.equipmentSlotName{font-size:.5rem;-webkit-line-clamp:1}
-.equipmentCounter{min-width:19px;height:19px;font-size:.68rem}
-.equipmentSide:first-child .equipmentSlot{min-height:34px}
-.equipmentSide:first-child .equipmentSlotName{display:none}
-.actionsArea{grid-template-columns:1fr;gap:.4rem;padding:.45rem .55rem calc(.5rem + env(safe-area-inset-bottom))}
-.sectionHeader{margin-bottom:.2rem}.sectionTitle{font-size:.64rem;letter-spacing:2px}
-.wearerToggle{font-size:.72rem;margin-bottom:.15rem}
-.wearerBtn{min-height:38px;padding:.25rem .65rem;font-size:.68rem}
-.cardsRow{padding:.55rem .2rem .3rem;gap:.45rem}
-.cardsHint{display:none}
-.skillsList{gap:.38rem}
-.skillItem{min-height:52px;padding:.38rem .5rem;gap:.45rem}
-.skillIcon{width:34px;height:34px;font-size:1rem}
-.skillItemName{font-size:.7rem}.skillItemDesc{font-size:.68rem}
-.skillItemCooldown{display:none}
-.passSection{margin-top:.38rem}
-.targetHumanButton{font-size:.78rem;margin-bottom:.38rem}
+/* BattleArena — medieval dark, from Humberto's reference image:
+   gothic castle + blood moon full-screen, duelists face to face,
+   ornate corner plates, VS crest, elemental skill rails on the sides,
+   cards hidden in a deck at the left (hand opens as a bottom sheet),
+   equipment strip along the bottom, hourglass turn plate bottom-left,
+   red end-turn button bottom-right.
+   UX rules: the arena itself never scrolls; every panel that can grow
+   (hand, history, overlays) owns an obvious scroll area; frequent
+   actions are one tap with >=44px targets on desktop and mobile. */
+
+.arenaContainer {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow: hidden;
+  color: var(--ink);
+  background:
+    linear-gradient(180deg, rgba(0,0,0,.42), transparent 22%, transparent 62%, rgba(0,0,0,.55)),
+    var(--arena-bg) center 38% / cover no-repeat,
+    #050505;
 }
+.loading {
+  display: grid;
+  place-items: center;
+  height: 100dvh;
+  background: #050505;
+  color: var(--ink-dim);
+  font-family: var(--font-title);
+  letter-spacing: 2px;
+}
+
+.field {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  isolation: isolate;
+}
+.fieldShade {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 90% 70% at 50% 42%, transparent 55%, rgba(0,0,0,.55) 100%),
+    linear-gradient(180deg, rgba(0,0,0,.35), transparent 18%);
+}
+
+/* ── Corner plates ─────────────────────────────── */
+.cornerPlate {
+  position: absolute;
+  top: .7rem;
+  z-index: 12;
+  display: flex;
+  gap: .6rem;
+  width: min(440px, 44vw);
+  padding: .55rem .7rem .6rem;
+  background: linear-gradient(165deg, rgba(20,17,20,.92), rgba(6,5,7,.94));
+  border: 1px solid var(--border-gold);
+  box-shadow: 0 14px 34px rgba(0,0,0,.8), inset 0 0 0 1px rgba(0,0,0,.8), inset 0 1px 0 rgba(217,185,104,.18);
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+}
+.plateLeft { left: .7rem; }
+.plateRight { right: .7rem; flex-direction: row-reverse; text-align: right; }
+.plateRight .plateNameRow { flex-direction: row-reverse; }
+.plateRight .plateBarRow { flex-direction: row-reverse; }
+.plateRight .humanRow { flex-direction: row-reverse; }
+.plateRight .effectsList { justify-content: flex-end; }
+.plateActive {
+  border-color: var(--gold-light);
+  box-shadow: 0 14px 34px rgba(0,0,0,.8), 0 0 20px rgba(217,185,104,.35);
+}
+.portraitFrame {
+  position: relative;
+  flex-shrink: 0;
+  width: 92px;
+  height: 112px;
+  padding: 3px;
+  background: linear-gradient(160deg, #3a2f16, #14100a 60%, #2a2110);
+  border: 1px solid var(--gold-dark);
+  clip-path: polygon(50% 0, 100% 12%, 100% 82%, 50% 100%, 0 82%, 0 12%);
+}
+.portraitImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 16%;
+  display: block;
+  clip-path: polygon(50% 0, 100% 12%, 100% 82%, 50% 100%, 0 82%, 0 12%);
+  filter: saturate(1.05) contrast(1.05);
+}
+.portraitElement {
+  position: absolute;
+  bottom: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  font-size: .95rem;
+  background: rgba(5,5,7,.92);
+  border: 1.5px solid;
+  border-radius: 50%;
+  box-shadow: 0 4px 12px rgba(0,0,0,.85);
+}
+.plateBody { flex: 1; min-width: 0; }
+.plateNameRow {
+  display: flex;
+  align-items: baseline;
+  gap: .55rem;
+}
+.plateName {
+  font-family: var(--font-title);
+  font-size: 1.22rem;
+  font-weight: 700;
+  letter-spacing: .6px;
+  color: #f2e7cd;
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: 0 2px 8px rgba(0,0,0,.9);
+}
+.plateLevel {
+  margin-left: auto;
+  font-family: var(--font-title);
+  font-size: .78rem;
+  font-weight: 700;
+  color: var(--gold-light);
+  white-space: nowrap;
+}
+.plateRight .plateLevel { margin-left: 0; margin-right: auto; }
+.plateSub {
+  font-size: .76rem;
+  color: var(--ink-dim);
+  font-style: italic;
+  margin: .1rem 0 .38rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.plateBarRow {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+  margin-top: .24rem;
+}
+.plateBarLabel {
+  font-family: var(--font-title);
+  font-size: .72rem;
+  font-weight: 900;
+  letter-spacing: 1px;
+  color: #e8dcc0;
+  width: 30px;
+  flex-shrink: 0;
+  text-shadow: 0 1px 4px #000;
+}
+.plateBarTrack {
+  position: relative;
+  flex: 1;
+  height: 17px;
+  background: rgba(0,0,0,.78);
+  border: 1px solid rgba(217,185,104,.5);
+  clip-path: polygon(7px 0, 100% 0, calc(100% - 7px) 100%, 0 100%);
+  overflow: hidden;
+  box-shadow: inset 0 2px 5px rgba(0,0,0,.9);
+}
+.plateBarTrack > div {
+  height: 100%;
+  transition: width .85s ease;
+}
+.plateBarText {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-title);
+  font-size: .7rem;
+  font-weight: 700;
+  color: #fff;
+  text-shadow: 0 1px 3px #000, 0 0 6px rgba(0,0,0,.8);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.hpFill { background: linear-gradient(180deg, #ff5a4d, #c1121f 55%, #780000); }
+.hpMid { background: linear-gradient(180deg, #ffb703, #d97706 60%, #92400e); }
+.hpLow { background: linear-gradient(180deg, #ff8fa3, #d7263d 55%, #6a040f); animation: torchFlicker .9s infinite; }
+.synergyFill { background: linear-gradient(180deg, #c77dff, #7b2cbf 60%, #3c096c); }
+.synergyFull { box-shadow: 0 0 14px rgba(199,125,255,.95); }
+.manaFill { background: linear-gradient(180deg, #4cc9f0, #1d6fd1 55%, #0b2a5b); }
+.humanRow {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+  margin-top: .42rem;
+  font-size: .8rem;
+}
+.humanName {
+  font-family: var(--font-title);
+  font-weight: 700;
+  color: #f2e7cd;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 46%;
+}
+.humanHpTrack {
+  flex: 1;
+  height: 9px;
+  background: rgba(0,0,0,.75);
+  border: 1px solid rgba(217,185,104,.4);
+  clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%);
+  overflow: hidden;
+}
+.humanHpFill {
+  display: block;
+  height: 100%;
+  background: linear-gradient(180deg, #ff8fa3, #a31621 70%);
+  transition: width .85s ease;
+}
+.humanHpText {
+  font-family: var(--font-title);
+  font-size: .72rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.humanGear { display: flex; flex-wrap: wrap; gap: .3rem; margin-top: .3rem; }
+.plateRight .humanGear { justify-content: flex-end; }
+.humanGearChip {
+  font-size: .7rem;
+  padding: .14rem .45rem;
+  border: 1px solid var(--border-gold);
+  background: rgba(0,0,0,.55);
+  clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+}
+.velAccount {
+  margin-top: .34rem;
+  font-size: .74rem;
+  line-height: 1.3;
+  color: var(--ink-dim);
+  font-style: italic;
+}
+.velAccountOpen { color: #ffb59d; font-weight: 700; }
+.effectsList { display: flex; flex-wrap: wrap; gap: .3rem; margin-top: .4rem; }
+.effectBadge {
+  min-height: 36px;
+  padding: .2rem .6rem;
+  cursor: pointer;
+  border: 1px solid var(--border-gold);
+  background: rgba(0,0,0,.6);
+  color: var(--ink);
+  font-size: .8rem;
+  clip-path: polygon(7px 0, 100% 0, calc(100% - 7px) 100%, 0 100%);
+}
+.effectPositive { border-color: rgba(87,204,106,.75); }
+.effectNegative { border-color: rgba(215,38,61,.8); }
+.effectMixed { border-color: rgba(255,183,3,.75); }
+.effectStatus { border-color: rgba(199,125,255,.7); }
+
+/* ── VS crest + top center ─────────────────────── */
+.vsCrest {
+  position: absolute;
+  top: .45rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 13;
+  width: 104px;
+  height: 72px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(180deg, rgba(24,20,24,.94), rgba(6,5,7,.96));
+  border: 1px solid var(--gold-dark);
+  clip-path: polygon(50% 0, 88% 14%, 100% 42%, 76% 78%, 50% 100%, 24% 78%, 0 42%, 12% 14%);
+  pointer-events: none;
+}
+.vsText {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 1.9rem;
+  color: var(--crimson-bright);
+  text-shadow: 0 0 18px rgba(215,38,61,.75), 0 2px 4px #000;
+  letter-spacing: 2px;
+}
+.topCenter {
+  position: absolute;
+  top: 7.6rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 11;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .3rem;
+  max-width: min(560px, 92vw);
+}
+.roundBadge {
+  font-family: var(--font-title);
+  font-size: .74rem;
+  font-weight: 900;
+  letter-spacing: 3px;
+  color: var(--gold-light);
+  background: rgba(5,5,7,.82);
+  border: 1px solid var(--border-gold);
+  padding: .24rem .9rem;
+  clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 10px 100%, 0 50%);
+}
+.turnQueue {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .3rem;
+  flex-wrap: wrap;
+  font-family: var(--font-title);
+  font-size: .72rem;
+}
+.turnQueueItemWrap { display: inline-flex; align-items: center; gap: .3rem; }
+.turnQueueArrow { color: var(--gold); text-shadow: 0 1px 3px #000; }
+.turnQueueItem {
+  padding: .2rem .6rem;
+  border: 1px solid rgba(217,185,104,.45);
+  background: rgba(5,5,7,.82);
+  color: var(--ink);
+  white-space: nowrap;
+  clip-path: polygon(7px 0, 100% 0, calc(100% - 7px) 100%, 0 100%);
+}
+.turnQueueCurrent {
+  background: linear-gradient(180deg, #8f1220, #4d0a10);
+  color: #ffe9e4;
+  font-weight: 900;
+  box-shadow: 0 0 14px rgba(215,38,61,.55);
+}
+.turnQueueActed { opacity: .42; }
+.turnQueueExtra { border-color: #c77dff; }
+.enemyIntent {
+  font-size: .78rem;
+  color: #f4c39a;
+  background: rgba(5,5,7,.72);
+  padding: .16rem .6rem;
+  border: 1px solid rgba(244,195,154,.3);
+  clip-path: polygon(7px 0, 100% 0, calc(100% - 7px) 100%, 0 100%);
+  white-space: nowrap;
+}
+.historyToggle {
+  min-height: 40px;
+  padding: .35rem .9rem;
+  cursor: pointer;
+  font-family: var(--font-title);
+  font-size: .74rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--ink-dim);
+  background: rgba(5,5,7,.8);
+  border: 1px solid var(--border-gold);
+  clip-path: polygon(9px 0, calc(100% - 9px) 0, 100% 50%, calc(100% - 9px) 100%, 9px 100%, 0 50%);
+}
+.historyToggle:hover { color: var(--gold-light); }
+.extraActionBanner {
+  position: absolute;
+  top: 13.4rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 11;
+  padding: .3rem 1rem;
+  text-align: center;
+  background: linear-gradient(90deg, transparent, rgba(90,24,120,.55), transparent);
+  color: #e9d5ff;
+  font-family: var(--font-title);
+  font-size: .8rem;
+  white-space: nowrap;
+  max-width: 94vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ── Duelists ──────────────────────────────────── */
+.nexianFigure {
+  position: absolute;
+  bottom: -1%;
+  z-index: 3;
+  width: min(33vw, 430px);
+  height: 76%;
+  pointer-events: none;
+}
+.figurePlayer { left: 15%; }
+.figureOpponent { right: 15%; }
+.nexianImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 14%;
+  display: block;
+  -webkit-mask-image: radial-gradient(ellipse 68% 76% at 50% 44%, #000 48%, transparent 92%);
+  mask-image: radial-gradient(ellipse 68% 76% at 50% 44%, #000 48%, transparent 92%);
+  filter: drop-shadow(0 22px 26px rgba(0,0,0,.85)) saturate(1.07) contrast(1.04);
+}
+.nexianImgFlipped { transform: scaleX(-1); }
+.figureActive .nexianImg {
+  filter: drop-shadow(0 22px 26px rgba(0,0,0,.85)) drop-shadow(0 0 26px rgba(215,38,61,.35)) saturate(1.12) contrast(1.05);
+}
+.groundShadow {
+  position: absolute;
+  left: 50%;
+  bottom: 1%;
+  width: 82%;
+  height: 7%;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(0,0,0,.82), transparent 70%);
+  z-index: -1;
+}
+.hitEffect { animation: hitShake .55s ease; }
+@keyframes hitShake {
+  0%,100% { translate: 0 0; filter: none; }
+  20% { translate: -10px 2px; filter: brightness(1.9) saturate(.4); }
+  45% { translate: 9px -2px; }
+  70% { translate: -6px 1px; filter: brightness(1.4); }
+}
+
+/* ── Skill rails ───────────────────────────────── */
+.skillRail {
+  position: absolute;
+  top: 31%;
+  z-index: 10;
+  width: 218px;
+  display: flex;
+  flex-direction: column;
+  gap: .45rem;
+}
+.railLeft { left: .7rem; }
+.railRight { right: .7rem; align-items: flex-end; }
+.railTitle {
+  font-family: var(--font-title);
+  font-size: .78rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--ink);
+  text-align: center;
+  padding: .38rem .8rem;
+  background: linear-gradient(180deg, rgba(24,20,24,.92), rgba(6,5,7,.94));
+  border: 1px solid var(--border-gold);
+  clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 12px 100%, 0 50%);
+  text-shadow: 0 1px 4px #000;
+}
+.railSkills {
+  display: flex;
+  flex-direction: column;
+  gap: .42rem;
+  max-height: 46dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 2px;
+  scrollbar-width: thin;
+}
+.skillPlaque {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  width: 100%;
+  min-height: 54px;
+  padding: .35rem .7rem .35rem .4rem;
+  text-align: left;
+  cursor: pointer;
+  color: var(--ink);
+  background: linear-gradient(90deg, rgba(10,9,11,.92), rgba(20,16,20,.82));
+  border: 1px solid rgba(217,185,104,.38);
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 0 100%);
+  transition: transform .14s ease, border-color .14s ease, background .14s ease;
+}
+.railRight .skillPlaque {
+  flex-direction: row-reverse;
+  text-align: right;
+  padding: .35rem .4rem .35rem .7rem;
+  background: linear-gradient(270deg, rgba(10,9,11,.92), rgba(20,16,20,.82));
+  clip-path: polygon(12px 0, 100% 0, 100% 100%, 12px 100%, 0 50%);
+}
+.skillPlaque:hover:not(:disabled) {
+  transform: translateX(4px);
+  border-color: var(--gold-light);
+  background: linear-gradient(90deg, rgba(60,12,18,.94), rgba(20,16,20,.88));
+}
+.railRight .skillPlaque:hover:not(:disabled) { transform: none; }
+.skillPlaque:active:not(:disabled) { transform: scale(.98); }
+.skillPlaque:disabled { opacity: .52; cursor: not-allowed; }
+.railRight .skillPlaque:disabled { opacity: .78; cursor: default; }
+.skillCooldown { filter: grayscale(.7); }
+.skillAiming { border-color: var(--crimson-bright); box-shadow: 0 0 14px rgba(215,38,61,.55); }
+.skillOrb {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  font-size: 1.25rem;
+  border-radius: 50%;
+  border: 2px solid;
+  background: radial-gradient(circle at 35% 32%, rgba(255,255,255,.22), rgba(0,0,0,.88) 68%);
+}
+.skillPlaqueBody {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: .08rem;
+}
+.skillPlaqueName {
+  font-family: var(--font-title);
+  font-size: .84rem;
+  font-weight: 700;
+  letter-spacing: .4px;
+  color: #f2e7cd;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.skillPlaqueDetail {
+  font-size: .72rem;
+  color: var(--ink-dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ── Center prompts + feed ─────────────────────── */
+.centerPrompts {
+  position: absolute;
+  left: 50%;
+  bottom: 12%;
+  transform: translateX(-50%);
+  z-index: 11;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .5rem;
+  width: min(520px, 92vw);
+}
+.targetHumanButton {
+  min-height: 52px;
+  padding: .6rem 1.2rem;
+  cursor: pointer;
+  border: 1px solid var(--crimson-bright);
+  background: linear-gradient(180deg, rgba(143,18,32,.94), rgba(77,10,16,.96));
+  color: #ffe9e4;
+  font-family: var(--font-title);
+  font-weight: 900;
+  font-size: .92rem;
+  letter-spacing: .4px;
+  clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 14px 100%, 0 50%);
+  box-shadow: 0 0 20px rgba(215,38,61,.5);
+  animation: torchFlicker 1.6s infinite;
+}
+.targetHumanActive { background: linear-gradient(180deg, #d7263d, #780000); color: #fff; }
+.nexEvoButton {
+  min-height: 56px;
+  padding: .65rem 1.4rem;
+  cursor: pointer;
+  border: 2px solid #ffd700;
+  background: linear-gradient(180deg, #5a189a, #240046);
+  color: #fff;
+  font-family: var(--font-display);
+  font-weight: 900;
+  letter-spacing: 1px;
+  font-size: 1rem;
+  clip-path: polygon(16px 0, calc(100% - 16px) 0, 100% 50%, calc(100% - 16px) 100%, 16px 100%, 0 50%);
+}
+.centerHint {
+  font-size: .86rem;
+  color: #ffe9e4;
+  text-align: center;
+  background: rgba(5,5,7,.85);
+  border: 1px solid rgba(215,38,61,.45);
+  padding: .45rem .8rem;
+  line-height: 1.35;
+}
+.fieldFeed {
+  position: absolute;
+  left: 50%;
+  bottom: .6rem;
+  transform: translateX(-50%);
+  width: min(460px, 52vw);
+  z-index: 9;
+  display: flex;
+  flex-direction: column;
+  gap: .28rem;
+  pointer-events: none;
+}
+.feedMsg {
+  font-size: .86rem;
+  line-height: 1.32;
+  color: var(--ink);
+  text-align: center;
+  padding: .36rem .7rem;
+  border: 1px solid rgba(217,185,104,.42);
+  background: rgba(5,5,7,.88);
+  box-shadow: 0 8px 22px rgba(0,0,0,.65);
+}
+.feedMsgPlayer { border-color: rgba(76,201,240,.55); }
+.feedMsgAI { border-color: rgba(215,38,61,.6); }
+.feedAIThinking {
+  font-style: italic;
+  font-size: .86rem;
+  color: #f4c39a;
+  text-align: center;
+  padding: .36rem .7rem;
+  border: 1px solid rgba(244,195,154,.45);
+  background: rgba(20,8,8,.92);
+  animation: torchFlicker 1.2s ease-in-out infinite;
+}
+
+/* ── Bottom bar ────────────────────────────────── */
+.bottomBar {
+  position: relative;
+  z-index: 14;
+  flex-shrink: 0;
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  align-items: stretch;
+  gap: .7rem;
+  padding: .55rem .8rem calc(.6rem + env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, rgba(5,5,7,.55), rgba(5,5,7,.94) 38%);
+  border-top: 1px solid rgba(217,185,104,.3);
+}
+.turnIndicator {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: .12rem;
+  min-width: 118px;
+  padding: .4rem .8rem;
+  background: linear-gradient(180deg, rgba(24,20,24,.94), rgba(6,5,7,.96));
+  border: 1px solid var(--border-gold);
+  clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 22%, 100% 100%, 0 100%, 0 22%);
+}
+.turnMine {
+  border-color: var(--gold-light);
+  box-shadow: 0 0 18px rgba(217,185,104,.35);
+}
+.turnHourglass { font-size: 1.35rem; line-height: 1; filter: drop-shadow(0 2px 6px rgba(0,0,0,.9)); }
+.turnMine .turnHourglass { animation: torchFlicker 1.4s infinite; }
+.turnLabel {
+  font-family: var(--font-title);
+  font-size: .92rem;
+  font-weight: 700;
+  letter-spacing: .6px;
+  color: #f2e7cd;
+  white-space: nowrap;
+}
+.turnMine .turnLabel { color: var(--gold-light); }
+
+/* Deck: cards hidden here, one obvious tap opens the hand */
+.deckButton {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  min-height: 64px;
+  padding: .45rem .9rem .45rem .65rem;
+  cursor: pointer;
+  color: var(--ink);
+  background: linear-gradient(165deg, rgba(28,22,26,.96), rgba(8,6,9,.97));
+  border: 1.5px solid var(--border-gold);
+  clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% 18%, 100% 100%, 0 100%, 0 18%);
+  transition: transform .14s ease, border-color .14s ease;
+  text-align: left;
+}
+.deckButton:hover { border-color: var(--gold-light); transform: translateY(-2px); }
+.deckButton:active { transform: scale(.98); }
+.deckButtonGlow {
+  border-color: var(--gold-light);
+  animation: runeGlow 1.8s ease-in-out infinite;
+}
+.deckButtonOpen { border-color: var(--crimson-bright); }
+.deckStack {
+  position: relative;
+  width: 44px;
+  height: 58px;
+  flex-shrink: 0;
+}
+.deckCardBack,
+.deckCardFace {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 5px;
+  border: 1.5px solid var(--gold-dark);
+  background:
+    radial-gradient(circle at 50% 42%, rgba(163,22,33,.55), transparent 62%),
+    linear-gradient(165deg, #241a20, #0a0709);
+  box-shadow: 0 6px 16px rgba(0,0,0,.8);
+}
+.deckCardBack:nth-child(1) { transform: rotate(-7deg) translate(-4px, 2px); opacity: .75; }
+.deckCardBack:nth-child(2) { transform: rotate(5deg) translate(4px, 1px); opacity: .88; }
+.deckCardFace { font-size: 1.7rem; color: var(--gold-light); }
+.deckButtonText { display: flex; flex-direction: column; gap: .1rem; }
+.deckButtonText strong {
+  font-family: var(--font-title);
+  font-size: 1rem;
+  letter-spacing: 1px;
+  color: #f2e7cd;
+}
+.deckButtonText small { font-size: .76rem; color: var(--ink-dim); white-space: nowrap; }
+.deckChevron { font-size: 1.1rem; color: var(--gold-light); }
+
+/* Equipment strip, center bottom like the reference */
+.equipmentStrip {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: .3rem;
+  padding: .35rem .6rem .45rem;
+  background: linear-gradient(180deg, rgba(16,13,16,.88), rgba(6,5,7,.94));
+  border: 1px solid rgba(217,185,104,.32);
+  clip-path: polygon(16px 0, calc(100% - 16px) 0, 100% 16%, 100% 100%, 0 100%, 0 16%);
+}
+.equipmentTitle {
+  font-family: var(--font-title);
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  text-align: center;
+  color: var(--ink-dim);
+  line-height: 1;
+}
+.equipmentRow {
+  display: grid;
+  grid-template-columns: 86px minmax(0, 1fr);
+  align-items: center;
+  gap: .5rem;
+}
+.equipmentRowLabel {
+  font-family: var(--font-title);
+  font-size: .7rem;
+  font-weight: 700;
+  letter-spacing: .6px;
+  color: var(--gold-light);
+  text-align: right;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.equipmentSlots {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: .38rem;
+}
+.equipmentSlot {
+  position: relative;
+  min-height: 52px;
+  padding: .28rem .2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: .1rem;
+  text-align: center;
+  overflow: hidden;
+  clip-path: polygon(8px 0, calc(100% - 8px) 0, 100% 12%, 100% 100%, 0 100%, 0 12%);
+}
+.equipmentSlotFilled {
+  background: linear-gradient(170deg, #2b2126, #0d0a0c 72%);
+  border: 1.5px solid var(--gold);
+  color: #f6e7bd;
+  box-shadow: inset 0 1px 0 rgba(217,185,104,.35), 0 6px 14px rgba(0,0,0,.65);
+}
+.equipmentSlotEmpty {
+  background: rgba(0,0,0,.5);
+  border: 1.5px dashed rgba(217,185,104,.26);
+  color: rgba(222,208,182,.48);
+}
+.equipmentSlotIcon { font-size: 1.12rem; line-height: 1; filter: drop-shadow(0 2px 4px rgba(0,0,0,.85)); }
+.equipmentSlotName {
+  font-family: var(--font-title);
+  font-size: .58rem;
+  font-weight: 700;
+  line-height: 1.15;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.equipmentCounter {
+  position: absolute;
+  top: 0;
+  right: 0;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 4px;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 34% 28%, #f0d48a, var(--gold) 60%, #6e551f);
+  color: #1c1405;
+  font-family: var(--font-title);
+  font-weight: 900;
+  font-size: .8rem;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 32% 100%, 0 55%);
+}
+.equipmentCounterLast {
+  background: radial-gradient(circle at 34% 28%, #ffb59d, #c1121f 65%, #4d0a10);
+  color: #fff;
+  animation: torchFlicker .8s infinite;
+}
+.equipmentResistance { font-size: .66rem; font-weight: 700; color: #9fd8ff; }
+
+.endTurnButton {
+  align-self: center;
+  min-height: 62px;
+  min-width: 168px;
+  padding: .7rem 1.5rem;
+  cursor: pointer;
+  font-family: var(--font-title);
+  font-size: 1.02rem;
+  font-weight: 900;
+  letter-spacing: 1px;
+  color: #ffe9e4;
+  background: linear-gradient(180deg, #8f1220, #4d0a10 72%);
+  border: 1.5px solid #d7263d;
+  clip-path: polygon(16px 0, calc(100% - 16px) 0, 100% 50%, calc(100% - 16px) 100%, 16px 100%, 0 50%);
+  box-shadow: 0 10px 26px rgba(0,0,0,.75), inset 0 1px 0 rgba(255,180,160,.35);
+  transition: transform .14s ease, filter .14s ease;
+  text-shadow: 0 2px 6px rgba(0,0,0,.8);
+}
+.endTurnButton:hover:not(:disabled) { filter: brightness(1.18); transform: translateY(-2px); }
+.endTurnButton:active:not(:disabled) { transform: scale(.98); }
+.endTurnButton:disabled { opacity: .42; cursor: not-allowed; filter: grayscale(.5); }
+
+/* ── Hand sheet ────────────────────────────────── */
+.handBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(0,0,0,.62);
+  backdrop-filter: blur(2px);
+}
+.handSheet {
+  position: fixed;
+  left: 50%;
+  translate: -50% 0;
+  bottom: 0;
+  z-index: 61;
+  width: min(980px, 100vw);
+  max-height: 78dvh;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(180deg, rgba(22,17,21,.98), rgba(7,6,8,.99));
+  border-top: 2px solid var(--gold);
+  box-shadow: 0 -24px 60px rgba(0,0,0,.9);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.handHeader {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding: .7rem 1rem .55rem;
+  border-bottom: 1px solid rgba(217,185,104,.3);
+}
+.handTitleBlock { display: flex; flex-direction: column; gap: .08rem; }
+.handTitle {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  color: #f2e7cd;
+  margin: 0;
+  letter-spacing: 1px;
+}
+.handMana { font-size: .84rem; color: #9fd8ff; font-variant-numeric: tabular-nums; }
+.wearerToggle {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+  flex-wrap: wrap;
+  font-size: .86rem;
+  color: var(--ink-dim);
+  margin-left: auto;
+}
+.wearerBtn {
+  min-height: var(--touch);
+  padding: .45rem .95rem;
+  cursor: pointer;
+  border: 1px solid rgba(217,185,104,.5);
+  background: rgba(0,0,0,.55);
+  color: var(--ink);
+  font-family: var(--font-title);
+  font-size: .82rem;
+  font-weight: 700;
+  clip-path: polygon(9px 0, calc(100% - 9px) 0, 100% 50%, calc(100% - 9px) 100%, 9px 100%, 0 50%);
+}
+.wearerBtnActive {
+  background: linear-gradient(180deg, #8f1220, #4d0a10);
+  color: #ffe9e4;
+  border-color: var(--crimson-bright);
+}
+.handClose {
+  min-height: var(--touch);
+  padding: .45rem 1.1rem;
+  cursor: pointer;
+  font-family: var(--font-title);
+  font-weight: 900;
+  font-size: .88rem;
+  color: #1c1405;
+  background: linear-gradient(180deg, var(--gold-light), var(--gold));
+  border: 1px solid #6e551f;
+  clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 10px 100%, 0 50%);
+}
+/* The hand owns its scroll: horizontal, snap, visible scrollbar,
+   room at the top for the desktop hover zoom. */
+.handScroll {
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior: contain;
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+}
+.handCards {
+  display: flex;
+  gap: .8rem;
+  width: max-content;
+  min-width: 100%;
+  justify-content: center;
+  padding: 3.4rem 1.1rem .9rem;
+}
+.handCardWrap {
+  scroll-snap-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .4rem;
+  flex-shrink: 0;
+}
+.cardAction {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  border-radius: 10px;
+  min-height: var(--touch);
+}
+.cardAction:disabled { cursor: not-allowed; }
+.cardNoMana { filter: saturate(.35) brightness(.72); }
+.cardReason {
+  font-size: .74rem;
+  font-weight: 700;
+  color: #ffb59d;
+  background: rgba(77,10,16,.75);
+  border: 1px solid rgba(215,38,61,.5);
+  padding: .18rem .55rem;
+  text-align: center;
+  max-width: 138px;
+}
+.noCards { padding: 2rem; color: var(--ink-dim); font-style: italic; }
+.handHint {
+  padding: 0 1rem .8rem;
+  font-size: .86rem;
+  color: var(--ink-dim);
+  font-style: italic;
+  text-align: center;
+}
+
+/* ── Overlays ──────────────────────────────────── */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  overflow-y: auto;
+  background: rgba(0,0,0,.74);
+  backdrop-filter: blur(3px);
+}
+.popupCard,
+.reactionCard,
+.nexEvoCard,
+.battleEndCard {
+  width: min(500px, 100%);
+  max-height: 92dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1.15rem;
+  background: var(--panel);
+  border: 1.5px solid var(--gold);
+  box-shadow: 0 26px 70px rgba(0,0,0,.92), inset 0 1px 0 rgba(217,185,104,.25);
+  color: var(--ink);
+  clip-path: polygon(18px 0, calc(100% - 18px) 0, 100% 18px, 100% calc(100% - 18px), calc(100% - 18px) 100%, 18px 100%, 0 calc(100% - 18px), 0 18px);
+}
+.battleEndCard { text-align: center; width: min(600px, 100%); }
+.popupHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .6rem;
+  font-family: var(--font-title);
+  font-weight: 700;
+}
+.popupClose {
+  width: var(--touch);
+  height: var(--touch);
+  flex-shrink: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  border: 1px solid rgba(217,185,104,.55);
+  background: rgba(0,0,0,.55);
+  color: var(--ink);
+  font-size: 1rem;
+}
+.popupDesc { margin-top: .5rem; line-height: 1.45; }
+.popupTurns { margin-top: .5rem; color: var(--gold-light); font-family: var(--font-title); font-size: .84rem; }
+.popupStats { margin-top: .6rem; display: flex; flex-direction: column; gap: .25rem; font-size: .92rem; }
+.popupStatsTitle { font-family: var(--font-title); font-size: .72rem; letter-spacing: 1.5px; color: var(--ink-dim); }
+.popupStatus { margin-top: .5rem; font-style: italic; color: var(--ink-dim); }
+.statPos { color: #8fd66d; }
+.statNeg { color: #ff9d8a; }
+
+.nexEvoCard { text-align: center; border-color: #c77dff; }
+.nexEvoArt {
+  width: min(300px, 80%);
+  aspect-ratio: 3/4;
+  object-fit: cover;
+  object-position: center 16%;
+  border: 2px solid var(--gold);
+  margin: 0 auto .7rem;
+  display: block;
+  box-shadow: 0 18px 44px rgba(0,0,0,.88), 0 0 34px rgba(168,85,247,.5);
+}
+.nexEvoTitle { font-family: var(--font-display); font-weight: 900; font-size: 1.35rem; color: #e9d5ff; letter-spacing: 1px; }
+.nexEvoNexianName { font-family: var(--font-display); font-size: 1.6rem; color: #ffeec2; margin-top: .25rem; }
+.nexEvoStage { font-family: var(--font-title); letter-spacing: 2px; color: var(--gold-light); margin-top: .2rem; }
+.nexEvoNewSkill { margin-top: .6rem; font-size: 1rem; }
+
+.resultIcon { font-size: 2.6rem; }
+.victoryText, .defeatText {
+  font-family: var(--font-display);
+  font-size: 2.1rem;
+  letter-spacing: 3px;
+  margin: .3rem 0;
+}
+.victoryText { color: #ffe08a; text-shadow: 0 0 24px rgba(255,200,60,.55); }
+.defeatText { color: var(--crimson-bright); text-shadow: 0 0 24px rgba(215,38,61,.6); }
+.resultSub { color: var(--ink-dim); font-style: italic; line-height: 1.45; }
+.rewardSection, .cardRewardSection { margin-top: 1rem; }
+.rewardTitle {
+  font-family: var(--font-title);
+  letter-spacing: 2.5px;
+  font-size: .8rem;
+  color: var(--gold-light);
+  margin-bottom: .6rem;
+}
+.rewardItems { display: flex; flex-wrap: wrap; gap: .45rem; justify-content: center; }
+.rewardChip {
+  padding: .42rem .8rem;
+  border: 1px solid rgba(217,185,104,.5);
+  background: rgba(0,0,0,.5);
+  font-family: var(--font-title);
+  font-size: .84rem;
+  font-weight: 700;
+  clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+}
+.cardRewardChoices {
+  display: flex;
+  gap: .7rem;
+  justify-content: flex-start;
+  overflow-x: auto;
+  overscroll-behavior: contain;
+  padding: 3.2rem .4rem .6rem;
+  scrollbar-width: thin;
+}
+@media (min-width: 761px) {
+  .cardRewardChoices { justify-content: center; }
+}
+.cardRewardOption {
+  position: relative;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .45rem;
+  cursor: pointer;
+}
+.corruptedBadge {
+  position: absolute;
+  top: -8px;
+  z-index: 3;
+  padding: .16rem .5rem;
+  background: #240046;
+  border: 1px solid #a855f7;
+  color: #e9d5ff;
+  font-family: var(--font-title);
+  font-size: .62rem;
+  font-weight: 900;
+  letter-spacing: 1px;
+}
+.chosenCardText { margin-top: .7rem; color: #a5d66d; font-weight: 700; }
+.resultStats { margin-top: 1rem; color: var(--ink-dim); font-size: .94rem; }
+.battleEndActions {
+  display: flex;
+  gap: .65rem;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 1rem;
+}
+.rematchButton, .ghostButton {
+  min-height: 54px;
+  padding: .65rem 1.35rem;
+  cursor: pointer;
+  font-family: var(--font-title);
+  font-weight: 900;
+  letter-spacing: 1px;
+  font-size: .92rem;
+  clip-path: polygon(13px 0, calc(100% - 13px) 0, 100% 50%, calc(100% - 13px) 100%, 13px 100%, 0 50%);
+}
+.rematchButton {
+  border: 1.5px solid var(--crimson-bright);
+  background: linear-gradient(180deg, #8f1220, #4d0a10);
+  color: #ffe9e4;
+}
+.ghostButton {
+  border: 1px solid rgba(217,185,104,.55);
+  background: rgba(0,0,0,.55);
+  color: var(--gold-light);
+  margin-top: .7rem;
+}
+.battleEndActions .ghostButton { margin-top: 0; }
+.rematchButton:disabled, .ghostButton:disabled { opacity: .45; cursor: not-allowed; }
+
+.reactionTitle { font-family: var(--font-display); color: #ffb59d; font-size: 1.2rem; margin-bottom: .5rem; }
+.reactionText { font-size: 1.02rem; line-height: 1.5; margin-bottom: .8rem; }
+.reactionOptions {
+  display: flex;
+  flex-direction: column;
+  gap: .55rem;
+  max-height: 52dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 2px;
+}
+.reactionDefendBtn, .reactionCardBtn, .reactionPassBtn {
+  width: 100%;
+  min-height: 56px;
+  padding: .65rem .9rem;
+  cursor: pointer;
+  font-family: var(--font-title);
+  font-weight: 700;
+  font-size: .92rem;
+  line-height: 1.4;
+  clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 12px 100%, 0 50%);
+}
+.reactionDefendBtn {
+  border: 1.5px solid var(--gold);
+  background: linear-gradient(180deg, rgba(110,85,31,.55), rgba(40,30,8,.7));
+  color: #ffeec2;
+}
+.reactionCardBtn {
+  border: 1px solid rgba(76,201,240,.65);
+  background: rgba(10,35,60,.65);
+  color: #d6ecff;
+}
+.reactionPassBtn {
+  border: 1px solid rgba(222,208,182,.4);
+  background: rgba(0,0,0,.5);
+  color: var(--ink-dim);
+}
+
+/* ── History drawer ────────────────────────────── */
+.historyDrawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 61;
+  width: min(380px, 94vw);
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(180deg, rgba(20,16,20,.98), rgba(7,6,8,.99));
+  border-left: 2px solid var(--gold-dark);
+  box-shadow: -24px 0 60px rgba(0,0,0,.9);
+}
+.historyHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .6rem;
+  padding: .7rem .9rem;
+  font-family: var(--font-display);
+  font-size: .92rem;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  color: var(--gold-light);
+  border-bottom: 1px solid rgba(217,185,104,.32);
+}
+.historyContent {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: .6rem;
+  display: flex;
+  flex-direction: column;
+  gap: .45rem;
+  scrollbar-width: thin;
+}
+.emptyHistory { text-align: center; color: var(--ink-dim); padding: 1.4rem .5rem; font-style: italic; }
+.emptySubtitle { font-size: .84rem; opacity: .75; }
+.roundDivider {
+  text-align: center;
+  font-family: var(--font-title);
+  font-size: .68rem;
+  letter-spacing: 2.5px;
+  color: var(--gold-light);
+  margin: .4rem 0;
+}
+.logEntry {
+  background: rgba(0,0,0,.5);
+  border: 1px solid rgba(217,185,104,.24);
+  padding: .45rem .6rem;
+}
+.logBadge {
+  font-family: var(--font-title);
+  font-size: .62rem;
+  font-weight: 900;
+  letter-spacing: 1px;
+  padding: .12rem .45rem;
+}
+.logBadgePlayer { background: rgba(29,111,209,.35); color: #bcd7ff; }
+.logBadgeAI { background: rgba(163,22,33,.4); color: #ffb59d; }
+.logMessages { margin-top: .32rem; display: flex; flex-direction: column; gap: .18rem; }
+.logMessage { font-size: .86rem; line-height: 1.4; color: var(--ink); }
+.clearLogBtn {
+  min-height: var(--touch);
+  margin: .6rem;
+  cursor: pointer;
+  border: 1px solid rgba(217,185,104,.45);
+  background: rgba(0,0,0,.55);
+  color: var(--ink-dim);
+  font-family: var(--font-title);
+  font-size: .74rem;
+  letter-spacing: 2px;
+}
+
+/* ── Tablet / small desktop ────────────────────── */
+@media (max-width: 1180px) {
+  .cornerPlate { width: min(380px, 43vw); }
+  .portraitFrame { width: 76px; height: 94px; }
+  .skillRail { width: 190px; top: 33%; }
+  .figurePlayer { left: 11%; }
+  .figureOpponent { right: 11%; }
+  .equipmentRow { grid-template-columns: 64px minmax(0, 1fr); }
+}
+
+/* ── Mobile portrait: arena fits 390×844, no page scroll.
+   Plates compact on top, skill rails become icon+name columns on the
+   edges, deck + end-turn stay thumb-sized in the bottom bar. ── */
+@media (max-width: 760px) {
+  .cornerPlate {
+    top: .4rem;
+    width: calc(50vw - .55rem);
+    gap: .4rem;
+    padding: .4rem .45rem .45rem;
+  }
+  .plateLeft { left: .4rem; }
+  .plateRight { right: .4rem; }
+  .portraitFrame { width: 46px; height: 58px; }
+  .portraitElement { width: 22px; height: 22px; font-size: .7rem; }
+  .plateName { font-size: .86rem; }
+  .plateLevel { font-size: .62rem; }
+  .plateSub { display: none; }
+  .plateBarRow { gap: .3rem; margin-top: .18rem; }
+  .plateBarLabel { width: 24px; font-size: .6rem; }
+  .plateBarTrack { height: 14px; }
+  .plateBarText { font-size: .58rem; }
+  .humanRow { margin-top: .3rem; font-size: .7rem; gap: .32rem; }
+  .humanName { max-width: 52%; }
+  .humanHpText { font-size: .64rem; }
+  .velAccount { display: none; }
+  .velAccountOpen { display: block; font-size: .64rem; }
+  .humanGearChip { font-size: .62rem; }
+  .effectBadge { min-height: 32px; font-size: .7rem; padding: .12rem .45rem; }
+
+  .vsCrest { width: 64px; height: 46px; top: .3rem; }
+  .vsText { font-size: 1.15rem; }
+  .topCenter { top: 8.9rem; gap: .22rem; max-width: 96vw; }
+  .roundBadge { font-size: .64rem; padding: .18rem .7rem; }
+  .turnQueue {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    max-width: 96vw;
+    scrollbar-width: none;
+    font-size: .64rem;
+    padding: 0 .2rem;
+  }
+  .turnQueue::-webkit-scrollbar { display: none; }
+  .enemyIntent { font-size: .68rem; }
+  .historyToggle { min-height: 38px; font-size: .68rem; padding: .3rem .8rem; }
+  .extraActionBanner { top: 15.6rem; font-size: .7rem; }
+
+  .nexianFigure { width: 52vw; height: 62%; bottom: 4%; }
+  .figurePlayer { left: -4%; }
+  .figureOpponent { right: -4%; }
+
+  .skillRail { top: 37%; width: 118px; gap: .35rem; }
+  .railLeft { left: .35rem; }
+  .railRight { right: .35rem; }
+  .railTitle { font-size: .6rem; padding: .3rem .4rem; letter-spacing: .4px; }
+  .railSkills { gap: .34rem; max-height: 38dvh; }
+  .skillPlaque { min-height: 48px; gap: .4rem; padding: .28rem .45rem .28rem .3rem; }
+  .railRight .skillPlaque { padding: .28rem .3rem .28rem .45rem; }
+  .skillOrb { width: 38px; height: 38px; font-size: 1.05rem; }
+  .skillPlaqueName { font-size: .68rem; white-space: normal; line-height: 1.12; }
+  .skillPlaqueDetail { font-size: .6rem; }
+
+  .centerPrompts { bottom: 15%; }
+  .targetHumanButton { font-size: .82rem; min-height: 50px; padding: .55rem .9rem; }
+  .nexEvoButton { font-size: .88rem; min-height: 52px; }
+  .centerHint { font-size: .78rem; }
+  .fieldFeed { width: 72vw; bottom: .4rem; }
+  .feedMsg, .feedAIThinking { font-size: .74rem; padding: .28rem .5rem; }
+
+  .bottomBar {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "deck equipment equipment"
+      "turn equipment end";
+    gap: .45rem;
+    padding: .45rem .5rem calc(.5rem + env(safe-area-inset-bottom));
+  }
+  .turnIndicator {
+    grid-area: turn;
+    min-width: 0;
+    flex-direction: row;
+    gap: .4rem;
+    padding: .35rem .6rem;
+  }
+  .turnHourglass { font-size: 1.05rem; }
+  .turnLabel { font-size: .8rem; }
+  .deckButton {
+    grid-area: deck;
+    min-height: 58px;
+    padding: .35rem .7rem .35rem .5rem;
+    gap: .5rem;
+  }
+  .deckStack { width: 36px; height: 48px; }
+  .deckCardFace { font-size: 1.35rem; }
+  .deckButtonText strong { font-size: .9rem; }
+  .deckButtonText small { font-size: .68rem; }
+  .equipmentStrip { grid-area: equipment; padding: .3rem .45rem .38rem; gap: .24rem; }
+  .equipmentTitle { font-size: .6rem; letter-spacing: 2px; }
+  .equipmentRow { grid-template-columns: 44px minmax(0, 1fr); gap: .35rem; }
+  .equipmentRowLabel { font-size: .58rem; }
+  .equipmentSlots { gap: .26rem; }
+  .equipmentSlot { min-height: 42px; padding: .2rem .1rem; }
+  .equipmentSlotIcon { font-size: .95rem; }
+  .equipmentSlotName { font-size: .48rem; -webkit-line-clamp: 1; }
+  .equipmentCounter { min-width: 19px; height: 19px; font-size: .68rem; }
+  .equipmentResistance { font-size: .58rem; }
+  .endTurnButton {
+    grid-area: end;
+    min-width: 0;
+    min-height: 54px;
+    padding: .55rem .9rem;
+    font-size: .9rem;
+  }
+
+  .handSheet { max-height: 82dvh; }
+  .handHeader { gap: .55rem; padding: .6rem .7rem .5rem; }
+  .handTitle { font-size: 1rem; }
+  .handMana { font-size: .76rem; }
+  .wearerToggle { margin-left: 0; font-size: .78rem; order: 3; width: 100%; }
+  .wearerBtn { flex: 1; }
+  .handClose { margin-left: auto; }
+  .handCards { padding: 1rem .8rem .8rem; justify-content: flex-start; }
+  .handHint { font-size: .8rem; }
+}
+
+/* ── Short landscape (phone sideways) ──────────── */
+@media (max-height: 500px) and (orientation: landscape) {
+  .cornerPlate { width: min(340px, 40vw); padding: .35rem .5rem .4rem; }
+  .portraitFrame { width: 54px; height: 66px; }
+  .plateName { font-size: .95rem; }
+  .plateSub, .velAccount { display: none; }
+  .velAccountOpen { display: block; font-size: .66rem; }
+  .plateBarTrack { height: 14px; }
+  .vsCrest { width: 72px; height: 50px; }
+  .vsText { font-size: 1.3rem; }
+  .topCenter { top: 4.6rem; flex-direction: row; flex-wrap: wrap; justify-content: center; }
+  .extraActionBanner { top: 7.4rem; }
+  .nexianFigure { height: 82%; width: min(27vw, 320px); }
+  .figurePlayer { left: 17%; }
+  .figureOpponent { right: 17%; }
+  .skillRail { top: 26%; width: 168px; }
+  .railSkills { max-height: 52dvh; }
+  .skillPlaque { min-height: 46px; }
+  .skillOrb { width: 36px; height: 36px; font-size: 1rem; }
+  .skillPlaqueDetail { display: none; }
+  .fieldFeed { display: none; }
+  .centerPrompts { bottom: 6%; }
+  .bottomBar { padding-top: .35rem; gap: .5rem; }
+  .equipmentSlot { min-height: 38px; }
+  .equipmentSlotName { display: none; }
+  .deckButton, .endTurnButton { min-height: 52px; }
+  .turnIndicator { min-width: 96px; }
+  .handSheet { max-height: 92dvh; }
+  .handCards { padding-top: 1rem; }
+}
+
+/* ── Mobile bottom bar + plates fix (verified 390×844) ── */
+@media (max-width: 760px) {
+  .bottomBar {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "equipment equipment equipment"
+      "turn deck end";
+  }
+  .equipmentStrip { min-width: 0; }
+  .deckButton { justify-self: stretch; justify-content: center; }
+  .deckButtonText small { white-space: normal; line-height: 1.15; }
+  .endTurnButton { align-self: stretch; }
+  .turnIndicator { align-self: stretch; justify-content: center; }
+  .velAccount, .velAccountOpen { display: none; }
+  .portraitFrame { width: 40px; height: 52px; }
+  .plateName { font-size: .8rem; }
+  .plateLevel { font-size: .56rem; }
+  .humanName { max-width: 58%; }
+  .skillRail { width: 124px; }
+}
+
+@media (max-width: 760px) {
+  .cornerPlate { width: calc(50vw - 2.35rem); }
+  .plateNameRow { flex-wrap: wrap; gap: .15rem .4rem; }
+  .plateLevel { margin-left: 0; }
+  .plateRight .plateLevel { margin-right: 0; }
+  .skillPlaqueDetail { white-space: normal; line-height: 1.15; font-size: .58rem; }
+  .topCenter { top: 9.6rem; }
+}
+
+@media (max-width: 760px) {
+  .plateBarLabel { width: 22px; }
+  .plateBarText { font-size: .54rem; }
+  .humanName { max-width: 44%; }
+}
+
+/* ── 2026-12-22 photo feedback (Humberto playing PR #8) ──────────
+   Monochrome icons, compact corner plates so the nexians star,
+   equipment strip hidden behind a toggle, combat animations. */
+
+/* Inline SVG glyphs sit on the text baseline everywhere. */
+.cornerPlate svg, .skillRail svg, .bottomBar svg, .handSheet svg,
+.equipmentSheet svg, .overlay svg, .topCenter svg, .centerPrompts svg,
+.fieldFeed svg, .historyDrawer svg { vertical-align: -3px; flex-shrink: 0; }
+.portraitElement { color: var(--gold-light); }
+.humanName { display: inline-flex; align-items: center; gap: .3rem; color: #e8dcc0; }
+.humanGearChip { display: inline-flex; align-items: center; gap: .3rem; color: #d8c9a3; }
+.effectBadge { display: inline-flex; align-items: center; gap: .35rem; color: #d8c9a3; }
+.skillOrb { color: var(--gold-light); background: radial-gradient(circle at 35% 32%, rgba(217,185,104,.16), rgba(0,0,0,.92) 70%); }
+.equipmentSlotIcon { color: #c8a95c; display: grid; place-items: center; }
+.equipmentSlotEmpty .equipmentSlotIcon { color: rgba(184,168,128,.45); }
+.equipmentResistance { display: inline-flex; align-items: center; gap: .2rem; color: #a9c6d4; }
+.turnHourglass { color: var(--gold-light); display: grid; place-items: center; }
+.deckCardFace { color: #c8a95c; }
+.resultIcon { color: var(--gold-light); display: grid; place-items: center; }
+.rewardChip { display: inline-flex; align-items: center; gap: .35rem; }
+.handTitle { display: flex; align-items: center; gap: .45rem; color: #e8dcc0; }
+.reactionTitle { display: flex; align-items: center; gap: .45rem; }
+.nexEvoTitle { display: flex; align-items: center; justify-content: center; gap: .5rem; }
+
+/* Compact corner plates — data shrinks, nexians grow. */
+.cornerPlate { width: min(348px, 42vw); padding: .42rem .55rem .48rem; gap: .5rem; }
+.portraitFrame { width: 62px; height: 76px; }
+.portraitElement { width: 24px; height: 24px; }
+.plateName { font-size: 1.02rem; }
+.plateLevel { font-size: .7rem; }
+.plateSub { font-size: .68rem; margin: .05rem 0 .26rem; }
+.plateBarRow { margin-top: .16rem; gap: .38rem; }
+.plateBarLabel { font-size: .64rem; width: 26px; }
+.plateBarTrack { height: 13px; }
+.plateBarText { font-size: .62rem; }
+.humanRow { margin-top: .3rem; font-size: .72rem; }
+.velAccount { font-size: .68rem; margin-top: .26rem; }
+.effectsList { margin-top: .3rem; }
+.effectBadge { min-height: 30px; font-size: .72rem; padding: .12rem .5rem; }
+.vsCrest { width: 84px; height: 58px; top: .35rem; }
+.vsText { font-size: 1.5rem; }
+.topCenter { top: 4.6rem; }
+.extraActionBanner { top: 10.6rem; }
+
+/* Nexians bigger and more central. */
+.nexianFigure { width: min(38vw, 540px); height: 88%; bottom: -2%; }
+.figurePlayer { left: 12.5%; }
+.figureOpponent { right: 12.5%; }
+.skillRail { top: 35%; width: 202px; }
+
+/* Attack lunge + impact + floating numbers. */
+.lungeRight { animation: lungeRight .52s ease; }
+.lungeLeft { animation: lungeLeft .52s ease; }
+@keyframes lungeRight {
+  0%, 100% { translate: 0 0; }
+  38% { translate: 7.5% -1.5%; }
+  55% { translate: 8.5% -1%; }
+}
+@keyframes lungeLeft {
+  0%, 100% { translate: 0 0; }
+  38% { translate: -7.5% -1.5%; }
+  55% { translate: -8.5% -1%; }
+}
+.impactFlash {
+  position: absolute;
+  left: 50%;
+  top: 38%;
+  width: 46%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle, rgba(255,214,170,.85), rgba(215,38,61,.45) 42%, transparent 68%);
+  animation: impactPulse .5s ease-out forwards;
+}
+@keyframes impactPulse {
+  0% { opacity: 0; scale: .45; }
+  30% { opacity: 1; }
+  100% { opacity: 0; scale: 1.25; }
+}
+.floaterLayer {
+  position: absolute;
+  left: 50%;
+  top: 16%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .2rem;
+  pointer-events: none;
+  z-index: 5;
+}
+.floater {
+  font-family: var(--font-display);
+  font-weight: 900;
+  white-space: nowrap;
+  text-shadow: 0 2px 6px #000, 0 0 14px rgba(0,0,0,.85);
+}
+.floaterDamage { font-size: 1.9rem; color: #ff6b57; }
+.floaterHeal { font-size: 1.5rem; color: #9ccc65; }
+.floaterHuman { font-size: 1.05rem; color: #ffb59d; }
+.floaterMaterialize {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  font-size: .92rem;
+  letter-spacing: .4px;
+  color: #ffe9b8;
+  padding: .3rem .8rem;
+  border: 1px solid rgba(217,185,104,.65);
+  background: rgba(8,6,5,.82);
+  clip-path: polygon(9px 0, calc(100% - 9px) 0, 100% 50%, calc(100% - 9px) 100%, 9px 100%, 0 50%);
+  box-shadow: 0 0 22px rgba(217,185,104,.45);
+}
+
+.floaterSynergy {
+  font-size: 1.02rem;
+  letter-spacing: .4px;
+  color: #d8b4fe;
+  text-shadow: 0 2px 6px #000, 0 0 16px rgba(168,85,247,.75);
+}
+
+/* Bottom bar without the permanent equipment strip. */
+.bottomBar { grid-template-columns: auto auto minmax(0, 1fr) auto; }
+.equipmentToggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .6rem;
+  min-height: 64px;
+  padding: .45rem 1rem;
+  cursor: pointer;
+  color: #d8c9a3;
+  background: linear-gradient(165deg, rgba(24,20,22,.94), rgba(8,6,9,.96));
+  border: 1.5px solid rgba(217,185,104,.45);
+  clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% 18%, 100% 100%, 0 100%, 0 18%);
+  transition: transform .14s ease, border-color .14s ease;
+}
+.equipmentToggle:hover { border-color: var(--gold-light); transform: translateY(-2px); }
+.equipmentToggle:active { transform: scale(.98); }
+.equipmentToggleOpen { border-color: var(--crimson-bright); color: #ffe9e4; }
+.equipmentToggleText { display: flex; flex-direction: column; gap: .08rem; text-align: left; }
+.equipmentToggleText strong {
+  font-family: var(--font-title);
+  font-size: .96rem;
+  letter-spacing: 1px;
+  color: #f2e7cd;
+}
+.equipmentToggleText small { font-size: .74rem; color: var(--ink-dim); white-space: nowrap; }
+.equipmentSheet {
+  position: fixed;
+  left: 50%;
+  translate: -50% 0;
+  bottom: 0;
+  z-index: 61;
+  width: min(980px, 100vw);
+  max-height: 72dvh;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(180deg, rgba(22,17,21,.98), rgba(7,6,8,.99));
+  border-top: 2px solid var(--gold);
+  box-shadow: 0 -24px 60px rgba(0,0,0,.9);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.equipmentSheetBody {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: .8rem 1rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: .7rem;
+  scrollbar-width: thin;
+}
+.equipmentSheet .equipmentSlot { min-height: 64px; }
+.equipmentSheet .equipmentSlotName { font-size: .68rem; -webkit-line-clamp: 2; }
+.humanGearSheet { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
+
+@media (max-width: 760px) {
+  .cornerPlate { width: calc(50vw - 2.5rem); padding: .34rem .42rem .4rem; gap: .36rem; }
+  .portraitFrame { width: 36px; height: 46px; }
+  .portraitElement { width: 19px; height: 19px; }
+  .plateName { font-size: .76rem; }
+  .plateLevel { font-size: .54rem; }
+  .plateBarTrack { height: 11px; }
+  .plateBarText { font-size: .52rem; }
+  .humanRow { font-size: .64rem; margin-top: .22rem; }
+  .vsCrest { width: 56px; height: 40px; }
+  .vsText { font-size: 1rem; }
+  .topCenter { top: 7.4rem; }
+  .extraActionBanner { top: 12.6rem; }
+  .nexianFigure { width: 57vw; height: 68%; bottom: 5%; }
+  .figurePlayer { left: -6%; }
+  .figureOpponent { right: -6%; }
+  .skillRail { top: 40%; width: 122px; }
+  .floaterDamage { font-size: 1.45rem; }
+  .floaterMaterialize { font-size: .78rem; }
+  .bottomBar {
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    grid-template-areas: "turn deck equipment end";
+    gap: .4rem;
+  }
+  .turnIndicator { grid-area: turn; min-width: 0; padding: .3rem .45rem; }
+  .turnLabel { font-size: .66rem; white-space: normal; text-align: center; line-height: 1.1; }
+  .deckButton { grid-area: deck; min-height: 56px; padding: .3rem .5rem .3rem .4rem; gap: .4rem; }
+  .deckStack { width: 30px; height: 42px; }
+  .deckButtonText strong { font-size: .82rem; }
+  .deckButtonText small { font-size: .6rem; }
+  .deckChevron { display: none; }
+  .equipmentToggle { grid-area: equipment; min-height: 56px; padding: .3rem .55rem; gap: .35rem; }
+  .equipmentToggleText strong { font-size: .74rem; letter-spacing: .4px; }
+  .equipmentToggleText small { display: none; }
+  .endTurnButton { grid-area: end; min-height: 56px; padding: .45rem .65rem; font-size: .8rem; }
+  .equipmentSheetBody { padding: .6rem .55rem .8rem; }
+  .equipmentSheet .equipmentRow { grid-template-columns: 52px minmax(0, 1fr); }
+  .equipmentSheet .equipmentSlot { min-height: 56px; }
+  .equipmentSheet .equipmentSlotName { font-size: .54rem; }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .cornerPlate { width: min(320px, 38vw); }
+  .portraitFrame { width: 48px; height: 60px; }
+  .topCenter { top: 3.9rem; }
+  .nexianFigure { height: 92%; width: min(30vw, 360px); }
+  .figurePlayer { left: 15%; }
+  .figureOpponent { right: 15%; }
+  .bottomBar { grid-template-columns: auto auto minmax(0, 1fr) auto; }
+  .equipmentToggle { min-height: 52px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Only aggressive/decorative effects reduce; essential battle
+     motion is restored below with real durations. */
+  .impactFlash, .turnMine .turnHourglass, .deckButtonGlow,
+  .equipmentCounterLast, .hpLow, .feedAIThinking { animation: none !important; }
+  .lungeRight, .lungeLeft, .hitEffect, .targetHumanButton {
+    animation-duration: 0.9s !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+/* ── Turn without the big plate (Humberto, 2026-12-22) ───────────
+   His turn reads from lit skills + available deck; end-turn is a
+   discreet button under his skill rail, away from the field. */
+.bottomBar { grid-template-columns: auto minmax(0, 1fr); }
+.deckButtonDim { opacity: .55; filter: grayscale(.45); }
+.railTitle { display: flex; align-items: center; justify-content: center; gap: .4rem; }
+.railActive .railTitle {
+  color: var(--gold-light);
+  border-color: var(--gold-light);
+  box-shadow: 0 0 16px rgba(217,185,104,.4);
+}
+.railActive .skillPlaque:not(:disabled) {
+  border-color: rgba(217,185,104,.75);
+  box-shadow: 0 0 12px rgba(217,185,104,.22);
+}
+.endTurnButton {
+  align-self: stretch;
+  min-height: 44px;
+  min-width: 0;
+  margin-top: .15rem;
+  padding: .45rem .8rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45rem;
+  font-size: .8rem;
+  font-weight: 700;
+  letter-spacing: .8px;
+  color: #e8c9c2;
+  background: linear-gradient(180deg, rgba(90,16,24,.88), rgba(45,8,13,.92));
+  border: 1px solid rgba(215,38,61,.55);
+  box-shadow: 0 6px 16px rgba(0,0,0,.6);
+  clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 10px 100%, 0 50%);
+}
+.endTurnButton:hover:not(:disabled) { filter: brightness(1.15); transform: none; }
+.endTurnButton:disabled { opacity: .38; }
+
+@media (max-width: 760px) {
+  .bottomBar {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas: "deck equipment";
+    gap: .5rem;
+  }
+  .deckButton { justify-content: flex-start; min-height: 58px; }
+  .deckChevron { display: block; margin-left: auto; }
+  .deckButtonText small { font-size: .64rem; white-space: normal; line-height: 1.2; }
+  .equipmentToggle { min-height: 58px; }
+  .equipmentToggleText small { display: block; font-size: .64rem; }
+  .endTurnButton { min-height: 44px; font-size: .72rem; padding: .4rem .5rem; }
+  .skillRail { top: 38%; }
+  .humanName { max-width: none; font-size: .62rem; }
+  .plateBarText { font-size: .54rem; }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .bottomBar { grid-template-columns: auto minmax(0, 1fr); }
+  .endTurnButton { min-height: 44px; }
+}
+
+/* Bottom bar: just deck + equipment, natural width, centered. */
+.bottomBar { grid-template-columns: auto auto; justify-content: center; }
+@media (max-width: 760px) {
+  .bottomBar { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); justify-content: stretch; }
+}
+
+/* ── Playtest fixes (Humberto, 2026-12-22 evening) ───────────────
+   Skills pinned to the corners, duelists farther apart, phone
+   landscape as the primary mobile layout, discreet leave button.
+   The arena never scrolls; sheets/drawers keep their own scroll. */
+
+.historyToggle { min-height: 44px; }
+.cornerPlate { top: .55rem; }
+.plateLeft { left: max(.45rem, env(safe-area-inset-left)); }
+.plateRight { right: max(.45rem, env(safe-area-inset-right)); }
+.skillRail { top: 34%; width: 190px; }
+.railLeft { left: max(.35rem, env(safe-area-inset-left)); }
+.railRight { right: max(.35rem, env(safe-area-inset-right)); }
+.nexianFigure { width: min(33vw, 500px); height: 90%; bottom: -2%; }
+.figurePlayer { left: 16.5%; }
+.figureOpponent { right: 16.5%; }
+.fieldFeed { width: min(420px, 40vw); }
+.centerPrompts { bottom: 13%; }
+
+/* Leave battle: discreet, always reachable, confirmation on tap. */
+.bottomBar {
+  grid-template-columns: auto auto auto;
+  justify-content: center;
+  gap: .6rem;
+}
+.leaveButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45rem;
+  min-width: 92px;
+  min-height: 64px;
+  padding: .45rem .9rem;
+  cursor: pointer;
+  color: #cbbfa5;
+  background: linear-gradient(165deg, rgba(24,20,22,.9), rgba(8,6,9,.94));
+  border: 1.5px solid rgba(217,185,104,.34);
+  clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% 18%, 100% 100%, 0 100%, 0 18%);
+  font-family: var(--font-title);
+  font-size: .92rem;
+  font-weight: 700;
+  letter-spacing: .8px;
+  transition: transform .14s ease, border-color .14s ease, color .14s ease;
+}
+.leaveButton:hover { color: #ffe9e4; border-color: rgba(215,38,61,.65); transform: translateY(-2px); }
+.leaveButton:active { transform: scale(.98); }
+.leaveCard {
+  width: min(460px, 100%);
+  max-height: 92dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1.15rem;
+  text-align: center;
+  background: var(--panel);
+  border: 1.5px solid var(--gold);
+  box-shadow: 0 26px 70px rgba(0,0,0,.92), inset 0 1px 0 rgba(217,185,104,.25);
+  color: var(--ink);
+  clip-path: polygon(18px 0, calc(100% - 18px) 0, 100% 18px, 100% calc(100% - 18px), calc(100% - 18px) 100%, 18px 100%, 0 calc(100% - 18px), 0 18px);
+}
+.leaveTitle {
+  font-family: var(--font-display);
+  font-size: 1.55rem;
+  letter-spacing: 1.5px;
+  color: #f2e7cd;
+  margin: .35rem 0 .45rem;
+}
+.leaveConfirmButton {
+  min-height: 54px;
+  padding: .65rem 1.2rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45rem;
+  border: 1.5px solid var(--crimson-bright);
+  background: linear-gradient(180deg, #8f1220, #4d0a10);
+  color: #ffe9e4;
+  font-family: var(--font-title);
+  font-weight: 900;
+  letter-spacing: .8px;
+  font-size: .9rem;
+  clip-path: polygon(13px 0, calc(100% - 13px) 0, 100% 50%, calc(100% - 13px) 100%, 13px 100%, 0 50%);
+}
+
+/* Rotate hint: portrait phones only, dismissible, never blocking. */
+.rotateHint { display: none; }
+
+@media (max-width: 1180px) {
+  .skillRail { width: 174px; }
+  .nexianFigure { width: min(34vw, 460px); }
+  .figurePlayer { left: 16%; }
+  .figureOpponent { right: 16%; }
+}
+
+/* Phone portrait: still playable, rails on the edges, duelists pushed
+   outward, plus an elegant rotate hint. */
+@media (max-width: 760px) and (orientation: portrait) {
+  .cornerPlate { top: .4rem; width: calc(50vw - .5rem); }
+  .plateLeft { left: .35rem; }
+  .plateRight { right: .35rem; }
+  .topCenter { top: 7.3rem; }
+  .skillRail { top: 39%; width: 112px; }
+  .railLeft { left: .25rem; }
+  .railRight { right: .25rem; }
+  .skillPlaque { min-height: 48px; }
+  .skillOrb { width: 36px; height: 36px; }
+  .skillPlaqueName { font-size: .64rem; }
+  .nexianFigure { width: 56vw; height: 66%; bottom: 5%; }
+  .figurePlayer { left: -8%; }
+  .figureOpponent { right: -8%; }
+  .fieldFeed { width: 68vw; bottom: .45rem; }
+  .bottomBar {
+    grid-template-columns: .72fr 1.18fr 1fr;
+    justify-content: stretch;
+    gap: .45rem;
+  }
+  .leaveButton { min-width: 0; min-height: 58px; padding: .35rem .45rem; font-size: .82rem; }
+  .deckButton { min-height: 58px; }
+  .equipmentToggle { min-height: 58px; }
+  .equipmentToggleText small { display: none; }
+  .rotateHint {
+    position: absolute;
+    left: 50%;
+    bottom: 5.4rem;
+    transform: translateX(-50%);
+    z-index: 16;
+    width: min(360px, 92vw);
+    display: flex;
+    align-items: center;
+    gap: .65rem;
+    padding: .55rem .65rem .55rem .8rem;
+    color: #f2e7cd;
+    background: linear-gradient(165deg, rgba(24,20,22,.94), rgba(8,6,9,.96));
+    border: 1px solid rgba(217,185,104,.55);
+    box-shadow: 0 14px 34px rgba(0,0,0,.78);
+    clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% 18%, 100% 100%, 0 100%, 0 18%);
+  }
+  .rotateHint svg { color: var(--gold-light); flex-shrink: 0; }
+  .rotateHint span { display: flex; flex-direction: column; gap: .08rem; min-width: 0; }
+  .rotateHint strong { font-family: var(--font-title); font-size: .84rem; letter-spacing: .5px; }
+  .rotateHint small { color: var(--ink-dim); font-size: .72rem; line-height: 1.25; }
+  .rotateHintButton {
+    margin-left: auto;
+    min-height: 44px;
+    padding: .4rem .65rem;
+    cursor: pointer;
+    flex-shrink: 0;
+    color: #1c1405;
+    background: linear-gradient(180deg, var(--gold-light), var(--gold));
+    border: 1px solid #6e551f;
+    font-family: var(--font-title);
+    font-size: .72rem;
+    font-weight: 900;
+    clip-path: polygon(9px 0, calc(100% - 9px) 0, 100% 50%, calc(100% - 9px) 100%, 9px 100%, 0 50%);
+  }
+}
+
+/* Phone landscape is the primary mobile battle layout (844×390):
+   compact plates, skills as 2×2 corner grids under the thumbs,
+   duelists separated in the center, no page scroll anywhere. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .arenaContainer { background-position: center 42%; }
+  .cornerPlate {
+    top: .35rem;
+    width: min(310px, 38vw);
+    padding: .32rem .48rem .38rem;
+    gap: .42rem;
+  }
+  .plateLeft { left: max(.35rem, env(safe-area-inset-left)); }
+  .plateRight { right: max(.35rem, env(safe-area-inset-right)); }
+  .portraitFrame { width: 44px; height: 54px; }
+  .portraitElement { width: 20px; height: 20px; }
+  .plateName { font-size: .9rem; }
+  .plateLevel { font-size: .62rem; }
+  .plateSub, .velAccount { display: none; }
+  .velAccountOpen { display: block; font-size: .62rem; margin-top: .18rem; }
+  .plateBarRow { margin-top: .12rem; gap: .32rem; }
+  .plateBarLabel { width: 24px; font-size: .58rem; }
+  .plateBarTrack { height: 11px; }
+  .plateBarText { font-size: .56rem; }
+  .humanRow { margin-top: .2rem; font-size: .66rem; gap: .34rem; }
+  .humanName { font-size: .64rem; }
+  .humanHpText { font-size: .62rem; }
+  .effectsList { margin-top: .2rem; }
+  .effectBadge { min-height: 28px; font-size: .64rem; padding: .08rem .4rem; }
+
+  .vsCrest { width: 62px; height: 42px; top: .25rem; }
+  .vsText { font-size: 1.05rem; }
+  .topCenter {
+    top: 3.35rem;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: .25rem;
+    max-width: 46vw;
+  }
+  .roundBadge { font-size: .6rem; padding: .16rem .6rem; }
+  .turnQueue { font-size: .6rem; flex-wrap: nowrap; }
+  .turnQueueItem { padding: .14rem .45rem; }
+  .enemyIntent { font-size: .64rem; padding: .12rem .5rem; }
+  .historyToggle { min-height: 44px; padding: .25rem .65rem; font-size: .66rem; }
+  .extraActionBanner { top: 6.4rem; font-size: .68rem; }
+
+  .nexianFigure { width: min(28vw, 330px); height: 94%; bottom: -3%; }
+  .figurePlayer { left: 17.5%; }
+  .figureOpponent { right: 17.5%; }
+
+  .skillRail {
+    top: auto;
+    bottom: .35rem;
+    width: 176px;
+    gap: .3rem;
+  }
+  .railLeft { left: max(.3rem, env(safe-area-inset-left)); }
+  .railRight { right: max(.3rem, env(safe-area-inset-right)); align-items: stretch; }
+  .railTitle {
+    min-height: 24px;
+    padding: .22rem .5rem;
+    font-size: .64rem;
+    letter-spacing: .5px;
+  }
+  .railSkills {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: .3rem;
+    max-height: none;
+    overflow: visible;
+    padding: 0;
+  }
+  .skillPlaque,
+  .railRight .skillPlaque {
+    min-height: 52px;
+    flex-direction: column;
+    justify-content: center;
+    gap: .22rem;
+    padding: .3rem .35rem;
+    text-align: center;
+    clip-path: polygon(8px 0, calc(100% - 8px) 0, 100% 12%, 100% 100%, 0 100%, 0 12%);
+  }
+  .skillOrb { width: 30px; height: 30px; }
+  .skillPlaqueBody { align-items: center; width: 100%; }
+  .skillPlaqueName {
+    font-size: .62rem;
+    line-height: 1.12;
+    white-space: normal;
+    text-align: center;
+  }
+  .skillPlaqueDetail { display: none; }
+  .endTurnButton {
+    min-height: 44px;
+    margin-top: 0;
+    padding: .35rem .55rem;
+    font-size: .72rem;
+  }
+
+  .centerPrompts { bottom: 4%; width: min(430px, 52vw); }
+  .targetHumanButton { min-height: 46px; font-size: .8rem; padding: .45rem .9rem; }
+  .nexEvoButton { min-height: 48px; font-size: .86rem; }
+  .centerHint { font-size: .76rem; padding: .35rem .65rem; }
+  .fieldFeed { display: none; }
+
+  .bottomBar {
+    grid-template-columns: auto auto auto;
+    justify-content: center;
+    gap: .5rem;
+    padding: .32rem .6rem calc(.38rem + env(safe-area-inset-bottom));
+  }
+  .leaveButton { min-width: 84px; min-height: 50px; padding: .32rem .7rem; font-size: .84rem; }
+  .deckButton { min-height: 50px; padding: .3rem .75rem .3rem .5rem; gap: .5rem; }
+  .deckStack { width: 34px; height: 44px; }
+  .deckButtonText strong { font-size: .88rem; }
+  .deckButtonText small { font-size: .68rem; }
+  .equipmentToggle { min-height: 50px; padding: .32rem .8rem; }
+  .equipmentToggleText strong { font-size: .86rem; }
+  .equipmentToggleText small { font-size: .68rem; }
+
+  .handSheet, .equipmentSheet { max-height: 96dvh; }
+  .handHeader { padding: .45rem .8rem .4rem; gap: .6rem; }
+  .handCards { padding: 1rem .9rem .65rem; }
+  .handHint { padding-bottom: .45rem; font-size: .78rem; }
+  .overlay { padding: .55rem; }
+  .popupCard, .reactionCard, .nexEvoCard, .battleEndCard, .leaveCard {
+    max-height: 96dvh;
+    padding: .85rem;
+  }
+  .battleEndCard { width: min(640px, 100%); }
+  .cardRewardChoices { padding-top: 1.2rem; }
+  .historyDrawer { width: min(360px, 72vw); }
+}
+
+/* Screenshot pass: a little more air between duelists on desktop,
+   and a landscape top-center that never hides behind the plates. */
+@media (min-width: 761px) {
+  .nexianFigure { width: min(32.5vw, 490px); }
+  .figurePlayer { left: 15.5%; }
+  .figureOpponent { right: 15.5%; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .cornerPlate { width: min(278px, 34vw); }
+  .topCenter { top: 3.15rem; max-width: 34vw; }
+  .turnQueue { max-width: 34vw; overflow: hidden; }
+  .enemyIntent { max-width: 34vw; overflow: hidden; text-overflow: ellipsis; }
+  .resultIcon svg { width: 34px; height: 34px; }
+  .victoryText, .defeatText { font-size: 1.65rem; margin: .15rem 0; }
+  .rewardSection, .cardRewardSection { margin-top: .5rem; }
+  .rewardTitle { margin-bottom: .35rem; }
+  .cardRewardChoices {
+    padding-top: .65rem;
+    padding-bottom: .2rem;
+    transform: scale(.84);
+    transform-origin: top center;
+    margin-bottom: -1.7rem;
+  }
+  .resultStats { margin-top: .45rem; }
+  .battleEndActions { margin-top: .55rem; }
+  .rematchButton, .ghostButton { min-height: 46px; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .nexianFigure { width: min(28vw, 330px); }
+  .topCenter { top: 5.65rem; max-width: 52vw; }
+}
+
+/* ── Annotated-capture layout (Humberto, 2026-12-23) ─────────────
+   Nexians own the corners; side skill rails are gone. His skills are
+   a compact bar bottom-left above his equipment slots; opponent
+   skills hidden behind a toggle under his plate; equipment slots
+   visible bottom-left (his) and bottom-right (opponent's). */
+
+.nexianFigure { width: min(37vw, 560px); height: 97%; bottom: -2%; }
+.figurePlayer { left: .5%; }
+.figureOpponent { right: .5%; }
+
+.skillBar {
+  position: absolute;
+  left: max(.6rem, env(safe-area-inset-left));
+  bottom: 6.6rem;
+  z-index: 11;
+  width: 212px;
+  display: flex;
+  flex-direction: column;
+  gap: .4rem;
+}
+.skillBarTitle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .4rem;
+  font-family: var(--font-title);
+  font-size: .76rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--ink);
+  padding: .34rem .7rem;
+  background: linear-gradient(180deg, rgba(24,20,24,.92), rgba(6,5,7,.94));
+  border: 1px solid var(--border-gold);
+  clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 12px 100%, 0 50%);
+  text-shadow: 0 1px 4px #000;
+}
+.railActive .skillBarTitle {
+  color: var(--gold-light);
+  border-color: var(--gold-light);
+  box-shadow: 0 0 16px rgba(217,185,104,.4);
+}
+.skillBarSkills { display: flex; flex-direction: column; gap: .38rem; }
+.skillBar .skillPlaque { min-height: 50px; }
+.skillBar .endTurnButton { align-self: stretch; }
+
+.opponentSkills {
+  position: absolute;
+  right: max(.6rem, env(safe-area-inset-right));
+  top: 10.4rem;
+  z-index: 11;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: .4rem;
+}
+.opponentSkillsToggle {
+  min-height: 44px;
+  padding: .45rem .9rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  font-family: var(--font-title);
+  font-size: .74rem;
+  font-weight: 700;
+  letter-spacing: .6px;
+  color: #d8c9a3;
+  background: linear-gradient(165deg, rgba(24,20,22,.9), rgba(8,6,9,.94));
+  border: 1px solid rgba(217,185,104,.45);
+  clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 10px 100%, 0 50%);
+}
+.opponentSkillsToggle:hover { color: var(--gold-light); border-color: var(--gold-light); }
+.opponentSkillsPanel {
+  width: 238px;
+  display: flex;
+  flex-direction: column;
+  gap: .38rem;
+  padding: .55rem;
+  background: linear-gradient(165deg, rgba(20,16,20,.96), rgba(6,5,7,.97));
+  border: 1px solid var(--border-gold);
+  box-shadow: 0 18px 44px rgba(0,0,0,.85);
+}
+.opponentSkillRow {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  min-height: 50px;
+  padding: .32rem .55rem;
+  background: linear-gradient(270deg, rgba(10,9,11,.92), rgba(20,16,20,.82));
+  border: 1px solid rgba(217,185,104,.3);
+}
+.opponentSkillRow .skillOrb { width: 38px; height: 38px; }
+
+.fieldSlots {
+  position: absolute;
+  bottom: .55rem;
+  z-index: 10;
+  width: min(460px, 40vw);
+  display: flex;
+  flex-direction: column;
+  gap: .22rem;
+}
+.fieldSlotsPlayer { left: max(.6rem, env(safe-area-inset-left)); }
+.fieldSlotsOpponent { right: max(.6rem, env(safe-area-inset-right)); }
+.fieldSlotsLabel {
+  font-family: var(--font-title);
+  font-size: .66rem;
+  font-weight: 700;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  color: var(--gold-light);
+  text-shadow: 0 1px 4px #000;
+}
+.fieldSlotsOpponent .fieldSlotsLabel { text-align: right; }
+.fieldSlots .equipmentSlot {
+  min-height: 54px;
+  cursor: pointer;
+  font: inherit;
+}
+.fieldSlots .equipmentSlot:disabled { cursor: default; }
+
+/* Hand: smaller cards, top room so hover growth shows the whole card. */
+.handSheet { max-height: 88dvh; }
+.handCards { padding: .55rem 1.1rem .55rem; }
+.handCardWrap { position: relative; }
+.handCardWrap:hover { z-index: 5; }
+
+/* Touch card preview: enlarged whole card + Jogar/Voltar. */
+.cardPreviewBox {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .8rem;
+  max-height: 94dvh;
+  overflow-y: auto;
+  padding: .6rem;
+}
+.cardPreviewCard { transform: scale(1.32); margin: 2.6rem 0; }
+.cardPreviewReason {
+  font-weight: 700;
+  color: #ffb59d;
+  background: rgba(77,10,16,.8);
+  border: 1px solid rgba(215,38,61,.55);
+  padding: .35rem .8rem;
+  text-align: center;
+}
+
+@media (max-width: 1180px) {
+  .nexianFigure { width: min(38vw, 500px); }
+  .figurePlayer { left: 0; }
+  .figureOpponent { right: 0; }
+  .skillBar { width: 192px; }
+}
+
+/* Phone landscape (844×390 primary): compact bar + slots, no scroll. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .nexianFigure { width: min(33vw, 380px); height: 98%; }
+  .figurePlayer { left: 0; }
+  .figureOpponent { right: 0; }
+  .skillBar { left: max(.35rem, env(safe-area-inset-left)); bottom: 4.35rem; width: 172px; gap: .28rem; }
+  .skillBarTitle { font-size: .62rem; padding: .24rem .5rem; }
+  .skillBarSkills { gap: .28rem; }
+  .skillBar .skillPlaque { min-height: 44px; padding: .24rem .5rem .24rem .3rem; gap: .4rem; }
+  .skillBar .skillOrb { width: 30px; height: 30px; }
+  .skillBar .skillPlaqueName { font-size: .64rem; white-space: normal; line-height: 1.12; }
+  .skillBar .skillPlaqueDetail { display: none; }
+  .skillBar .endTurnButton { min-height: 44px; font-size: .7rem; padding: .32rem .5rem; }
+  .opponentSkills { right: max(.35rem, env(safe-area-inset-right)); top: 7.5rem; }
+  .opponentSkillsToggle { font-size: .64rem; padding: .38rem .7rem; }
+  .opponentSkillsPanel { width: 206px; max-height: 52dvh; overflow-y: auto; }
+  .opponentSkillRow { min-height: 44px; }
+  .opponentSkillRow .skillOrb { width: 30px; height: 30px; }
+  .fieldSlots { bottom: .35rem; width: min(360px, 41vw); gap: .14rem; }
+  .fieldSlotsPlayer { left: max(.35rem, env(safe-area-inset-left)); }
+  .fieldSlotsOpponent { right: max(.35rem, env(safe-area-inset-right)); }
+  .fieldSlotsLabel { font-size: .56rem; letter-spacing: 1px; }
+  .fieldSlots .equipmentSlot { min-height: 44px; padding: .16rem .08rem; }
+  .fieldSlots .equipmentSlotName { display: none; }
+  .handCards { padding-top: 1.2rem; }
+  .cardPreviewCard { transform: scale(1.08); margin: 1rem 0; }
+}
+
+/* Phone portrait: still playable, bars/slots compact at the edges. */
+@media (max-width: 760px) and (orientation: portrait) {
+  .nexianFigure { width: 58vw; height: 64%; bottom: 9%; }
+  .figurePlayer { left: -9%; }
+  .figureOpponent { right: -9%; }
+  .skillBar { left: .3rem; bottom: 5.6rem; width: 132px; gap: .3rem; }
+  .skillBarTitle { font-size: .6rem; padding: .26rem .4rem; }
+  .skillBar .skillPlaque { min-height: 46px; padding: .26rem .4rem .26rem .28rem; gap: .36rem; }
+  .skillBar .skillOrb { width: 32px; height: 32px; }
+  .skillBar .skillPlaqueName { font-size: .62rem; white-space: normal; line-height: 1.12; }
+  .skillBar .skillPlaqueDetail { display: none; }
+  .opponentSkills { right: .3rem; top: 8.4rem; }
+  .opponentSkillsToggle { font-size: .62rem; padding: .38rem .6rem; }
+  .opponentSkillsPanel { width: 196px; max-height: 44dvh; overflow-y: auto; }
+  .fieldSlots { bottom: .4rem; width: 47vw; }
+  .fieldSlotsPlayer { left: .3rem; }
+  .fieldSlotsOpponent { right: .3rem; }
+  .fieldSlotsLabel { font-size: .54rem; letter-spacing: .8px; }
+  .fieldSlots .equipmentSlot { min-height: 44px; }
+  .fieldSlots .equipmentSlotName { display: none; }
+  .handCards { padding-top: 1.4rem; }
+}
+
+/* Landscape skill bar as one compact row above his slots: the column
+   version invaded the corner plate at 844×390. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .skillBar { width: auto; bottom: 4.15rem; }
+  .skillBarTitle { display: none; }
+  .skillBarSkills { flex-direction: row; align-items: stretch; }
+  .skillBar .skillPlaque {
+    width: 98px;
+    min-height: 48px;
+    flex-direction: row;
+    justify-content: flex-start;
+    text-align: left;
+    clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 0 100%);
+  }
+  .skillBar .skillPlaqueBody { align-items: flex-start; }
+  .skillBar .skillPlaqueName { text-align: left; font-size: .6rem; }
+  .skillBar .endTurnButton { width: 82px; min-height: 48px; font-size: .64rem; line-height: 1.15; }
+}
+
+/* ── Rich 2D battle choreography (Humberto, 23/12) ────────────────
+   No giant event dialog: the field itself shows what happened —
+   strike lunge, elemental projectile, impact particles, card flying
+   and condensing, heal sparkles, partner interposing, evolution
+   glow, the fallen dropping. A discreet feed line names the outcome. */
+
+/* Idle breathing so the scene is never dead (translate/scale compose
+   with the flipped-art transform). */
+.nexianImg { animation: idleBreath 3.8s ease-in-out infinite alternate; }
+.figureOpponent .nexianImg { animation-delay: -1.9s; }
+@keyframes idleBreath {
+  from { translate: 0 0; scale: 1; }
+  to { translate: 0 -1.1%; scale: 1.012; }
+}
+
+/* Physical strike: real advance toward the rival, hold, return. */
+.strikeRight { animation: strikeRight .78s cubic-bezier(.3,.7,.3,1); z-index: 6; }
+.strikeLeft { animation: strikeLeft .78s cubic-bezier(.3,.7,.3,1); z-index: 6; }
+@keyframes strikeRight {
+  0%, 100% { translate: 0 0; }
+  30% { translate: -3% 1%; }
+  48% { translate: 17% -2.5%; }
+  62% { translate: 15% -1.5%; }
+}
+@keyframes strikeLeft {
+  0%, 100% { translate: 0 0; }
+  30% { translate: 3% 1%; }
+  48% { translate: -17% -2.5%; }
+  62% { translate: -15% -1.5%; }
+}
+
+/* Elemental cast: gather glow + small step, projectile does the rest. */
+.castPulse { animation: castPulse .8s ease; }
+.castPulse .nexianImg {
+  filter: drop-shadow(0 22px 26px rgba(0,0,0,.85)) drop-shadow(0 0 34px rgba(255,190,90,.55)) saturate(1.2) brightness(1.12);
+}
+@keyframes castPulse {
+  0%, 100% { translate: 0 0; scale: 1; }
+  35% { translate: 0 -1.6%; scale: 1.025; }
+  55% { scale: 1.04; }
+}
+
+/* Partner interposing in front of the human. */
+.defendRight { animation: defendRight .95s ease; z-index: 6; }
+.defendLeft { animation: defendLeft .95s ease; z-index: 6; }
+@keyframes defendRight {
+  0%, 100% { translate: 0 0; }
+  35%, 70% { translate: 11% -1%; }
+}
+@keyframes defendLeft {
+  0%, 100% { translate: 0 0; }
+  35%, 70% { translate: -11% -1%; }
+}
+.defendRing {
+  position: absolute;
+  left: 50%; top: 42%;
+  width: 58%; aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  border: 3px solid rgba(255,214,140,.85);
+  box-shadow: 0 0 34px rgba(255,190,90,.55), inset 0 0 34px rgba(255,190,90,.35);
+  pointer-events: none;
+  animation: defendRingPulse .95s ease-out forwards;
+}
+@keyframes defendRingPulse {
+  0% { opacity: 0; scale: .6; }
+  30% { opacity: 1; }
+  100% { opacity: .25; scale: 1.08; }
+}
+
+/* Elemental projectile travelling across the field. */
+.projectile {
+  position: absolute;
+  top: 40%;
+  z-index: 8;
+  width: 58px; height: 58px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #fff8ec;
+  pointer-events: none;
+  background: radial-gradient(circle at 38% 34%, #fff8ec 0%, var(--fx, #ffb59d) 42%, transparent 72%);
+  filter: drop-shadow(0 0 18px var(--fx, #ffb59d)) drop-shadow(0 0 42px var(--fx, #ffb59d));
+}
+.projectileRight { animation: projectileRight .62s cubic-bezier(.45,.05,.6,1) forwards; }
+.projectileLeft { animation: projectileLeft .62s cubic-bezier(.45,.05,.6,1) forwards; }
+@keyframes projectileRight {
+  0% { left: 24%; top: 42%; scale: .55; opacity: 0; }
+  18% { opacity: 1; }
+  100% { left: 66%; top: 38%; scale: 1.25; opacity: 0; }
+}
+@keyframes projectileLeft {
+  0% { left: 68%; top: 42%; scale: .55; opacity: 0; }
+  18% { opacity: 1; }
+  100% { left: 26%; top: 38%; scale: 1.25; opacity: 0; }
+}
+
+/* Impact burst particles, colored by element. */
+.impactBurst {
+  position: absolute;
+  left: 50%; top: 40%;
+  z-index: 7;
+  pointer-events: none;
+}
+.impactBurst span {
+  position: absolute;
+  left: 0; top: 0;
+  width: 9px; height: 9px;
+  margin: -4px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff8ec, var(--fx, #ffb59d) 65%, transparent);
+  box-shadow: 0 0 12px var(--fx, #ffb59d);
+  opacity: 0;
+  animation: burstParticle .72s ease-out .36s forwards;
+}
+@keyframes burstParticle {
+  0% { opacity: 1; transform: rotate(var(--angle)) translateX(6px) scale(1.15); }
+  100% { opacity: 0; transform: rotate(var(--angle)) translateX(var(--dist)) scale(.35); }
+}
+.impactFlash {
+  background: radial-gradient(circle, rgba(255,248,236,.92), var(--fx, rgba(215,38,61,.5)) 44%, transparent 70%);
+  animation-delay: .3s;
+}
+
+/* Skill name plaque over the attacker while it acts. */
+.castName {
+  position: absolute;
+  left: 50%; top: 6%;
+  translate: -50% 0;
+  z-index: 9;
+  padding: .32rem 1rem;
+  font-family: var(--font-title);
+  font-size: .92rem;
+  font-weight: 700;
+  letter-spacing: .8px;
+  white-space: nowrap;
+  color: #fff3da;
+  text-shadow: 0 2px 6px #000;
+  background: linear-gradient(90deg, transparent, rgba(5,5,7,.88) 22%, rgba(5,5,7,.88) 78%, transparent);
+  border-top: 1px solid var(--fx, #d9b968);
+  border-bottom: 1px solid var(--fx, #d9b968);
+  pointer-events: none;
+  animation: castNameIn 1.18s ease forwards;
+}
+@keyframes castNameIn {
+  0% { opacity: 0; translate: -50% 10px; }
+  16%, 78% { opacity: 1; translate: -50% 0; }
+  100% { opacity: 0; translate: -50% -8px; }
+}
+
+/* Heal: green glow + rising sparkles. */
+.healGlow .nexianImg {
+  filter: drop-shadow(0 22px 26px rgba(0,0,0,.85)) drop-shadow(0 0 36px rgba(120,220,120,.6)) saturate(1.15) brightness(1.1);
+}
+.healSparkles {
+  position: absolute;
+  inset: 12% 8% 4%;
+  z-index: 7;
+  pointer-events: none;
+}
+.healSparkles span {
+  position: absolute;
+  bottom: 6%;
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #eaffea, #7ed37e 60%, transparent);
+  box-shadow: 0 0 14px rgba(126,211,126,.9);
+  opacity: 0;
+  animation: healRise 1.05s ease-out forwards;
+}
+@keyframes healRise {
+  0% { opacity: 0; translate: 0 0; scale: .6; }
+  25% { opacity: 1; }
+  100% { opacity: 0; translate: 0 -190px; scale: 1.15; }
+}
+
+/* Card flying from the deck and condensing on the nexian. */
+.flyingCard {
+  position: absolute;
+  bottom: 6%;
+  z-index: 12;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .25rem;
+  width: 96px;
+  padding: .65rem .4rem .55rem;
+  text-align: center;
+  font-family: var(--font-title);
+  font-size: .68rem;
+  font-weight: 700;
+  color: #ffe9b8;
+  background: linear-gradient(165deg, rgba(38,26,30,.97), rgba(10,6,8,.98));
+  border: 1.5px solid rgba(217,185,104,.85);
+  box-shadow: 0 18px 44px rgba(0,0,0,.9), 0 0 30px rgba(217,185,104,.5);
+  clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 14px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px);
+  pointer-events: none;
+}
+.flyingCardPlayer { left: 46%; animation: flyToPlayer 1.02s cubic-bezier(.4,.6,.3,1) forwards; }
+.flyingCardOpponent { left: 46%; animation: flyToOpponent 1.02s cubic-bezier(.4,.6,.3,1) forwards; }
+@keyframes flyToPlayer {
+  0% { translate: 0 60px; rotate: -7deg; scale: .8; opacity: 0; }
+  16% { opacity: 1; }
+  72% { translate: -30vw -34vh; rotate: 3deg; scale: .92; opacity: 1; }
+  100% { translate: -31vw -36vh; scale: 1.5; opacity: 0; filter: brightness(2.2); }
+}
+@keyframes flyToOpponent {
+  0% { translate: 0 60px; rotate: 7deg; scale: .8; opacity: 0; }
+  16% { opacity: 1; }
+  72% { translate: 30vw -34vh; rotate: -3deg; scale: .92; opacity: 1; }
+  100% { translate: 31vw -36vh; scale: 1.5; opacity: 0; filter: brightness(2.2); }
+}
+.slotFlash {
+  animation: slotFlash 1.3s ease;
+  border-color: var(--gold-light) !important;
+}
+@keyframes slotFlash {
+  0%, 100% { box-shadow: none; }
+  25%, 60% { box-shadow: 0 0 22px rgba(255,214,140,.95), inset 0 0 14px rgba(255,214,140,.6); }
+}
+
+/* Evolution glow + expanding ring (art swaps to the new stage). */
+.evoGlow .nexianImg {
+  filter: drop-shadow(0 22px 26px rgba(0,0,0,.85)) drop-shadow(0 0 48px rgba(196,120,255,.85)) saturate(1.3) brightness(1.22);
+}
+.evoRing {
+  position: absolute;
+  left: 50%; top: 46%;
+  width: 62%; aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  border: 4px solid rgba(230,190,255,.9);
+  box-shadow: 0 0 54px rgba(168,85,247,.8), inset 0 0 54px rgba(168,85,247,.55);
+  pointer-events: none;
+  animation: evoRingExpand 1.55s ease-out forwards;
+}
+@keyframes evoRingExpand {
+  0% { opacity: 0; scale: .35; }
+  28% { opacity: 1; }
+  100% { opacity: 0; scale: 1.55; }
+}
+.evoBanner {
+  position: fixed;
+  top: max(.8rem, env(safe-area-inset-top));
+  left: 50%;
+  translate: -50% 0;
+  z-index: 65;
+  display: flex;
+  align-items: center;
+  gap: .8rem;
+  max-width: 94vw;
+  padding: .55rem 1.1rem .55rem .6rem;
+  color: #f3e8ff;
+  background: linear-gradient(165deg, rgba(46,22,74,.96), rgba(12,5,24,.97));
+  border: 1.5px solid rgba(196,140,255,.8);
+  box-shadow: 0 18px 48px rgba(0,0,0,.9), 0 0 34px rgba(168,85,247,.55);
+  clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 14px, 100% calc(100% - 14px), calc(100% - 14px) 100%, 14px 100%, 0 calc(100% - 14px), 0 14px);
+  pointer-events: none;
+}
+.evoBannerArt {
+  width: 52px; height: 64px;
+  object-fit: cover;
+  object-position: center 14%;
+  border: 1px solid rgba(217,185,104,.7);
+}
+.evoBanner strong {
+  display: block;
+  font-family: var(--font-title);
+  font-size: .98rem;
+  letter-spacing: .6px;
+}
+.evoBanner small { display: block; margin-top: .12rem; color: #d9c6ff; font-size: .8rem; }
+
+/* The fallen drop; the victory card comes after. */
+.figureFallen {
+  animation: figureFall 1.15s ease forwards;
+  z-index: 2;
+}
+.figureFallen .nexianImg { animation: none; filter: grayscale(.75) brightness(.62); }
+@keyframes figureFall {
+  0% { translate: 0 0; rotate: 0deg; opacity: 1; }
+  100% { translate: 0 7%; rotate: -4deg; opacity: .5; }
+}
+
+/* Heavy-hit screen shake. */
+.fieldShake { animation: fieldShake .46s ease; }
+@keyframes fieldShake {
+  0%, 100% { translate: 0 0; }
+  20% { translate: -7px 3px; }
+  45% { translate: 6px -3px; }
+  70% { translate: -4px 2px; }
+}
+
+/* Discreet outcome feed under the top center — names it, never blocks. */
+.fieldFeed {
+  top: 10.4rem;
+  bottom: auto;
+  width: min(540px, 74vw);
+  z-index: 12;
+}
+.feedMsg { font-size: .84rem; padding: .34rem .8rem; }
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .fieldFeed { top: 6.4rem; width: min(460px, 62vw); }
+  .feedMsg { font-size: .72rem; padding: .24rem .6rem; }
+  .castName { font-size: .72rem; top: 2%; }
+  .projectile { width: 42px; height: 42px; }
+  .flyingCard { width: 76px; font-size: .58rem; padding: .45rem .3rem .4rem; }
+  .evoBannerArt { width: 38px; height: 46px; }
+  .evoBanner strong { font-size: .8rem; }
+  .evoBanner small { font-size: .68rem; }
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  .fieldFeed { top: 9.6rem; width: 86vw; }
+  .feedMsg { font-size: .76rem; }
+  .castName { font-size: .72rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Essential game motion ALWAYS plays (strike, projectile, card,
+     heal, defend, evolution, fall) — only screen shake reduces.
+     Durations restated with !important to beat the global
+     reduced-motion kill in index.css. */
+  .fieldShake { animation: none !important; }
+  .nexianImg { animation-duration: 3.2s !important; animation-iteration-count: infinite !important; }
+  .strikeRight, .strikeLeft { animation-duration: 0.95s !important; animation-iteration-count: 1 !important; }
+  .castPulse, .defendRight, .defendLeft, .defendRing, .castName,
+  .slotFlash, .evoRing, .figureFallen {
+    animation-duration: 1s !important; animation-iteration-count: 1 !important;
+  }
+  .projectileRight, .projectileLeft { animation-duration: 0.62s !important; animation-iteration-count: 1 !important; }
+  .impactBurst span, .healSparkles span {
+    animation-duration: 0.8s !important; animation-iteration-count: 1 !important;
+  }
+  .flyingCardPlayer, .flyingCardOpponent { animation-duration: 1.02s !important; animation-iteration-count: 1 !important; }
+  .plateBarTrack > div, .humanHpFill { transition-duration: 0.85s !important; }
+}
+
+
+/* Choreography tuning from the first screenshots: smaller flash,
+   bigger strike/projectile, feed as a translucent pill, cast name
+   below the corner plates. */
+.impactFlash { width: 34%; }
+@keyframes impactPulse {
+  0% { opacity: 0; scale: .45; }
+  30% { opacity: .78; }
+  100% { opacity: 0; scale: 1.2; }
+}
+@keyframes strikeRight {
+  0%, 100% { translate: 0 0; }
+  30% { translate: -3% 1%; }
+  48% { translate: 24% -2.5%; }
+  62% { translate: 21% -1.5%; }
+}
+@keyframes strikeLeft {
+  0%, 100% { translate: 0 0; }
+  30% { translate: 3% 1%; }
+  48% { translate: -24% -2.5%; }
+  62% { translate: -21% -1.5%; }
+}
+.projectile { width: 74px; height: 74px; }
+.projectile::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 130px; height: 26px;
+  translate: 0 -50%;
+  border-radius: 50%;
+  background: linear-gradient(90deg, transparent, var(--fx, #ffb59d));
+  opacity: .55;
+  filter: blur(6px);
+}
+.projectileRight::before { right: 55%; }
+.projectileLeft::before {
+  left: 55%;
+  background: linear-gradient(270deg, transparent, var(--fx, #ffb59d));
+}
+@keyframes projectileRight {
+  0% { left: 25%; top: 42%; scale: .85; opacity: 0; }
+  16% { opacity: 1; }
+  100% { left: 65%; top: 38%; scale: 1.3; opacity: 0; }
+}
+@keyframes projectileLeft {
+  0% { left: 67%; top: 42%; scale: .85; opacity: 0; }
+  16% { opacity: 1; }
+  100% { left: 27%; top: 38%; scale: 1.3; opacity: 0; }
+}
+.castName { top: 15%; }
+.floaterLayer { top: 23%; }
+.fieldFeed { width: fit-content; max-width: min(560px, 62vw); }
+.feedMsg {
+  background: rgba(5,5,7,.74);
+  border-width: 1px;
+  padding: .3rem .95rem;
+  font-size: .82rem;
+  box-shadow: 0 6px 18px rgba(0,0,0,.5);
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .fieldFeed { top: 6.1rem; max-width: 54vw; }
+  .feedMsg { font-size: .68rem; padding: .22rem .7rem; }
+  .castName { top: 31%; }
+  .projectile { width: 54px; height: 54px; }
+  .projectile::before { width: 84px; height: 18px; }
+}
+
+/* Impact lands when the projectile arrives, not before. */
+.impactFlash { animation-delay: .42s; }
+.impactBurst span { animation-delay: .48s; }
+.castName { top: 21%; }
+@media (max-height: 500px) and (orientation: landscape) {
+  .castName { top: 34%; }
+}
+
+/* ── Field adjustments (Humberto, 23/12, after approving the
+   animation): hand always visible along the bottom (no deck
+   button), tiny leave bottom-right, mana crystals on the plates,
+   player nexian clear of his skill bar, sound toggle. ── */
+
+/* Player figure starts after the skill bar (212px + margin) so the
+   skills never cover him; opponent keeps the right corner. */
+.nexianFigure { width: min(33vw, 500px); }
+.figurePlayer { left: 17.6%; }
+.figureOpponent { right: 1.2%; }
+
+/* Mana crystals: full = available, hollow = spent this round,
+   faint = not yet gained (the row grows round by round). */
+.manaCrystalsRow {
+  display: flex;
+  align-items: center;
+  gap: .38rem;
+  margin-top: .22rem;
+}
+.manaCrystals { display: inline-flex; gap: 2px; align-items: flex-end; }
+.manaCrystal { width: 13px; height: 18px; flex-shrink: 0; }
+.manaCrystal path:last-child { stroke: rgba(220,242,255,.75); stroke-width: 1; }
+.manaCrystalFull {
+  filter: drop-shadow(0 0 5px rgba(87,182,255,.95)) drop-shadow(0 2px 3px rgba(0,0,0,.8));
+}
+.manaCrystalSpent { opacity: .32; filter: grayscale(.85) brightness(.75); }
+.manaCrystalFuture { opacity: .13; filter: grayscale(1); }
+.manaCrystalCount {
+  font-size: .66rem;
+  font-weight: 700;
+  color: #9fd8ff;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 3px #000;
+}
+
+/* Hand strip: fixed along the bottom, cards always visible.
+   The scroll area reaches up over the field (negative margin) so
+   the hover growth shows the whole card; only the cards capture
+   the pointer in that overhang. */
+.handStrip {
+  position: relative;
+  z-index: 14;
+  flex-shrink: 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: end;
+  gap: .6rem;
+  padding: .4rem .7rem calc(.45rem + env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, rgba(5,5,7,.62), rgba(5,5,7,.96) 34%);
+  border-top: 1px solid rgba(217,185,104,.32);
+}
+.handStripInfo {
+  display: flex;
+  flex-direction: column;
+  gap: .14rem;
+  padding-bottom: .3rem;
+  min-width: 92px;
+}
+.handStripTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  font-family: var(--font-title);
+  font-size: .92rem;
+  font-weight: 700;
+  letter-spacing: .8px;
+  color: #f2e7cd;
+  text-shadow: 0 1px 4px #000;
+}
+.handStripTurn {
+  font-size: .74rem;
+  font-weight: 700;
+  letter-spacing: .6px;
+  color: var(--gold-light);
+  text-transform: uppercase;
+}
+.handStrip .handScroll {
+  overflow-x: auto;
+  overflow-y: hidden;
+  margin-top: -132px;
+  padding-top: 132px;
+  pointer-events: none;
+  scrollbar-width: thin;
+}
+.handStrip .handCards {
+  padding: .15rem .4rem .1rem;
+  gap: .55rem;
+  align-items: flex-end;
+}
+.handStrip .handCardWrap { pointer-events: auto; }
+.handStrip .cardReason {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 4px);
+  translate: -50% 0;
+  white-space: nowrap;
+  z-index: 6;
+  pointer-events: none;
+}
+.cardPlayable {
+  border-radius: 10px;
+  box-shadow: 0 0 0 1.5px rgba(240,214,140,.9), 0 0 18px rgba(217,185,104,.55);
+}
+.handStripControls {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: .35rem;
+  padding-bottom: .15rem;
+}
+.soundButton {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  color: #d8c9a3;
+  background: linear-gradient(165deg, rgba(24,20,22,.9), rgba(8,6,9,.94));
+  border: 1px solid rgba(217,185,104,.4);
+  clip-path: polygon(9px 0, calc(100% - 9px) 0, 100% 50%, calc(100% - 9px) 100%, 9px 100%, 0 50%);
+}
+.soundButton:hover { color: var(--gold-light); border-color: var(--gold-light); }
+/* Leave: very small, bottom-right corner, confirmation on tap. */
+.handStrip .leaveButton {
+  min-width: 0;
+  min-height: 36px;
+  padding: .3rem .65rem;
+  gap: .3rem;
+  font-size: .74rem;
+  opacity: .82;
+}
+.handStrip .leaveButton:hover { opacity: 1; transform: none; }
+
+/* Phone landscape: slim strip, figure clear of the skill row. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .nexianFigure { width: min(29vw, 360px); }
+  .figurePlayer { left: 7%; }
+  .figureOpponent { right: 0; }
+  .handStrip { gap: .4rem; padding: .3rem .45rem calc(.35rem + env(safe-area-inset-bottom)); }
+  .handStripInfo { min-width: 74px; padding-bottom: .15rem; }
+  .handStripTitle { font-size: .74rem; }
+  .handStrip .handMana { font-size: .66rem; }
+  .handStripTurn { font-size: .6rem; }
+  .handStrip .handScroll { margin-top: -70px; padding-top: 70px; }
+  .handStrip .handCards { gap: .4rem; padding: .1rem .3rem .05rem; }
+  .handStrip .cardReason { font-size: .62rem; }
+  .soundButton { width: 40px; height: 40px; }
+  .handStrip .leaveButton { min-height: 34px; padding: .24rem .55rem; font-size: .68rem; }
+  .manaCrystal { width: 10px; height: 14px; }
+  .skillBar { bottom: 3.95rem; }
+}
+
+/* Phone portrait: strip stays, figure clear of the skill column. */
+@media (max-width: 760px) and (orientation: portrait) {
+  .nexianFigure { width: 52vw; }
+  .figurePlayer { left: 4%; }
+  .figureOpponent { right: -6%; }
+  .handStripInfo { min-width: 70px; }
+  .handStripTitle { font-size: .78rem; }
+  .handStrip .handScroll { margin-top: -96px; padding-top: 96px; }
+  .manaCrystal { width: 10px; height: 14px; }
+}
+
+/* Phone landscape compaction so the always-visible hand does not
+   squeeze the duelists out: slimmer plates, slots and skill row. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .cornerPlate { padding: .3rem .45rem .36rem; }
+  .portraitFrame { width: 40px; height: 50px; }
+  .plateSub, .velAccount { display: none; }
+  .plateName { font-size: .82rem; }
+  .plateBarTrack { height: 10px; }
+  .humanRow { margin-top: .18rem; }
+  .topCenter { top: 5.35rem; }
+  .fieldSlotsLabel { display: none; }
+  .fieldSlots .equipmentSlot { min-height: 40px; }
+  .skillBar { bottom: 3.15rem; }
+  .skillBar .skillPlaque { width: 90px; min-height: 44px; }
+  .skillBar .endTurnButton { width: 76px; min-height: 44px; }
+  .opponentSkills { top: 6.2rem; }
+  .nexianFigure { height: 100%; bottom: 0; }
+}
+
+/* ── Annotated field reorganization (Humberto, 23/12) ─────────────
+   Lean corner plates (no mana, no effects inside). Bottom-left
+   (yellow): hand always visible + mana crystals together.
+   Bottom-right (red): his skills, his active effects above them.
+   Opponent effects + mana under the opponent plate. Duelists more
+   centered, the pair shifted a little left, protagonists. */
+
+/* Duelists centered as a pair, shifted left, clear of the plates. */
+.nexianFigure { width: min(34vw, 520px); }
+.figurePlayer { left: 7%; }
+.figureOpponent { right: 13%; }
+
+/* Opponent effects + mana + skills toggle under his plate. */
+.opponentSkills { top: 6.7rem; gap: .32rem; }
+.opponentSkills .manaCrystalsRow {
+  margin-top: 0;
+  padding: .18rem .55rem;
+  background: rgba(5,5,7,.78);
+  border: 1px solid rgba(87,182,255,.35);
+  clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+}
+.opponentSkills .manaCrystal { width: 10px; height: 14px; }
+
+/* Active effects rows (his above his skills; opponent's near him). */
+.activeEffects {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .3rem;
+  min-height: 36px;
+}
+.activeEffectsOpponent { justify-content: flex-end; max-width: min(360px, 42vw); }
+.activeEffectsLabel {
+  font-family: var(--font-title);
+  font-size: .66rem;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: var(--gold-light);
+  text-shadow: 0 1px 4px #000;
+  white-space: nowrap;
+}
+.activeEffectsEmpty { font-size: .72rem; font-style: italic; color: var(--ink-dim); }
+.activeEffects .effectBadge {
+  min-height: 36px;
+  max-width: 200px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: .72rem;
+  padding: .14rem .55rem;
+}
+
+/* Bottom strip split: hand+mana left, effects+skills right. */
+.handStrip {
+  grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr) auto;
+  align-items: end;
+}
+.handZone {
+  display: flex;
+  align-items: flex-end;
+  gap: .55rem;
+  min-width: 0;
+}
+.handZone .handStripInfo { min-width: 158px; gap: .22rem; }
+.handZone .manaCrystalsRow { margin-top: 0; }
+.handZone .plateBarLabel { display: none; }
+.handZone .manaCrystal { width: 12px; height: 17px; }
+.handZone .handScroll { flex: 1; min-width: 0; }
+.handZone .handCards { justify-content: flex-start; }
+
+.skillZone {
+  display: flex;
+  flex-direction: column;
+  gap: .3rem;
+  min-width: 0;
+  padding-bottom: .15rem;
+}
+.skillZone .skillBar {
+  position: static;
+  width: auto;
+  gap: 0;
+}
+.skillZone .skillBarTitle { display: none; }
+.skillZone .skillBarSkills {
+  flex-direction: row;
+  align-items: stretch;
+  gap: .38rem;
+}
+.skillZone .skillPlaque {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 58px;
+  gap: .45rem;
+  padding: .32rem .55rem .32rem .35rem;
+}
+.skillZone .skillPlaque:hover:not(:disabled) { transform: translateY(-3px); }
+.skillZone .skillOrb { width: 38px; height: 38px; }
+.skillZone .skillPlaqueName {
+  font-size: .72rem;
+  white-space: normal;
+  line-height: 1.14;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.skillZone .skillPlaqueDetail { font-size: .66rem; }
+.skillZone .endTurnButton {
+  flex: 0 0 122px;
+  min-width: 0;
+  min-height: 58px;
+  padding: .45rem .7rem;
+  font-size: .86rem;
+  line-height: 1.15;
+}
+
+/* Phone landscape (844×390): hand left, skills right, no scroll. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .nexianFigure { width: min(30vw, 380px); }
+  .figurePlayer { left: 4%; }
+  .figureOpponent { right: 12%; }
+  .opponentSkills { top: 4.35rem; gap: .22rem; }
+  .opponentSkills .manaCrystal { width: 8px; height: 11px; }
+  .activeEffects { min-height: 28px; gap: .22rem; }
+  .activeEffectsLabel { font-size: .56rem; letter-spacing: 1px; }
+  .activeEffects .effectBadge { min-height: 28px; max-width: 150px; font-size: .62rem; padding: .08rem .42rem; }
+  .handStrip {
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr) auto;
+    gap: .45rem;
+  }
+  .handZone { gap: .4rem; }
+  .handZone .handStripInfo { min-width: 112px; }
+  .handZone .manaCrystal { width: 9px; height: 13px; }
+  .skillZone { gap: .22rem; padding-bottom: .05rem; }
+  .skillZone .skillBarSkills { gap: .28rem; }
+  .skillZone .skillPlaque {
+    min-height: 48px;
+    gap: .32rem;
+    padding: .24rem .4rem .24rem .26rem;
+  }
+  .skillZone .skillOrb { width: 28px; height: 28px; }
+  .skillZone .skillPlaqueName { font-size: .6rem; }
+  .skillZone .skillPlaqueDetail { display: none; }
+  .skillZone .endTurnButton {
+    flex-basis: 74px;
+    min-height: 48px;
+    font-size: .66rem;
+    padding: .3rem .4rem;
+  }
+}
+
+/* Phone portrait: hand row, then skills row — still playable. */
+@media (max-width: 760px) and (orientation: portrait) {
+  .nexianFigure { width: 52vw; }
+  .figurePlayer { left: 0; }
+  .figureOpponent { right: 2%; }
+  .opponentSkills { top: 7.6rem; }
+  .handStrip { grid-template-columns: minmax(0, 1fr) auto; }
+  .handZone .handStripInfo { min-width: 118px; }
+  .handZone .manaCrystal { width: 10px; height: 14px; }
+  .skillZone { grid-column: 1 / -1; }
+  .skillZone .skillPlaque { min-height: 52px; }
+  .skillZone .skillPlaqueDetail { display: none; }
+  .skillZone .endTurnButton { flex-basis: 92px; min-height: 52px; font-size: .74rem; }
+}
+
+/* ── Field refinements (Humberto, 23/12, after the reorganization):
+   mana crystals VERTICAL beside the cards, no "Seu turno" label
+   (the turn reads from lit skills/cards), skills in a two-row grid
+   with as many columns as needed, duelists a little smaller so
+   they are seen whole. Scrollbars live in index.css (medieval). */
+
+/* Duelists a little smaller, pair still centered a touch left. */
+.nexianFigure { width: min(29vw, 440px); height: 86%; bottom: 0; }
+
+/* Hand info: vertical title + vertical crystal column + count.
+   Crystals fill from the bottom and grow upward round by round. */
+.handZone .handStripInfo {
+  flex-direction: row;
+  align-items: flex-end;
+  min-width: 56px;
+  gap: .3rem;
+  padding-bottom: .12rem;
+}
+.handZone .handStripTitle {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-size: .78rem;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+}
+.manaCrystalsVertical {
+  flex-direction: column;
+  align-items: center;
+  gap: .14rem;
+  margin-top: 0;
+}
+.manaCrystalsVertical .manaCrystals {
+  flex-direction: column-reverse;
+  align-items: center;
+  gap: 1.5px;
+}
+.handZone .manaCrystal { width: 8.5px; height: 11px; }
+.manaCrystalsVertical .manaCrystalCount { line-height: 1; }
+
+/* Skills: two rows, columns as needed; effects stay above. */
+.skillZone .skillBarSkills {
+  display: grid;
+  grid-template-rows: repeat(2, minmax(48px, auto));
+  gap: .34rem;
+}
+.skillZone .skillPlaque { height: 100%; min-height: 48px; }
+.skillZone .endTurnButton {
+  flex: none;
+  width: auto;
+  height: 100%;
+  min-height: 48px;
+}
+
+/* Phone landscape (844×390): same layout, compact, no arena scroll. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .nexianFigure { width: min(25vw, 320px); height: 92%; }
+  .figurePlayer { left: 5%; }
+  .figureOpponent { right: 11%; }
+  .handZone .handStripInfo { min-width: 48px; gap: .24rem; }
+  .handZone .handStripTitle { font-size: .62rem; }
+  .handZone .manaCrystal { width: 7.5px; height: 10px; }
+  .manaCrystalsVertical .manaCrystals { gap: 1px; }
+  .skillZone .skillBarSkills {
+    grid-template-rows: repeat(2, minmax(44px, auto));
+    gap: .28rem;
+  }
+  .skillZone .skillPlaque { min-height: 44px; }
+  .skillZone .skillOrb { width: 26px; height: 26px; }
+  .skillZone .endTurnButton { min-height: 44px; }
+}
+
+/* Phone portrait: smaller duelists, grid and column hold. */
+@media (max-width: 760px) and (orientation: portrait) {
+  .nexianFigure { width: 46vw; height: 60%; }
+  .handZone .handStripInfo { min-width: 50px; }
+  .handZone .manaCrystal { width: 8px; height: 11px; }
+  .skillZone .skillPlaque { min-height: 48px; }
+  .skillZone .endTurnButton { min-height: 48px; }
+}
+
+/* Vertical column must read even when most crystals are still
+   future/spent; mobile grid plaques fill their column and the
+   duelists sit below the corner plates. */
+.manaCrystalsVertical .manaCrystalFuture { opacity: .24; }
+.manaCrystalsVertical .manaCrystalSpent { opacity: .45; }
+@media (max-height: 500px) and (orientation: landscape) {
+  .nexianFigure { height: 80%; }
+  .skillZone .skillPlaque { width: 100%; }
+}
+
+/* ── Dodge (Humberto, 23/12): a missed attack slips past — the
+   target darts aside with a wind trail, the projectile passes
+   beside it, "Desviou!" floats, and there is no impact burst.
+   Essential motion: plays even under reduced-motion. ── */
+.dodgeLeft { animation: dodgeLeft .82s cubic-bezier(.25,.8,.3,1); z-index: 6; }
+.dodgeRight { animation: dodgeRight .82s cubic-bezier(.25,.8,.3,1); z-index: 6; }
+@keyframes dodgeLeft {
+  0%, 100% { translate: 0 0; rotate: 0deg; }
+  34% { translate: 0 0; rotate: 0deg; }
+  52% { translate: -13% 2.5%; rotate: -2.4deg; }
+  72% { translate: -10% 1.6%; rotate: -1.4deg; }
+}
+@keyframes dodgeRight {
+  0%, 100% { translate: 0 0; rotate: 0deg; }
+  34% { translate: 0 0; rotate: 0deg; }
+  52% { translate: 13% 2.5%; rotate: 2.4deg; }
+  72% { translate: 10% 1.6%; rotate: 1.4deg; }
+}
+.dodgeLeft .nexianImg, .dodgeRight .nexianImg {
+  filter: drop-shadow(0 22px 26px rgba(0,0,0,.85)) drop-shadow(0 0 26px rgba(190,225,255,.45)) brightness(1.08);
+}
+.dodgeTrail {
+  position: absolute;
+  top: 34%;
+  z-index: 7;
+  width: 46%;
+  pointer-events: none;
+}
+.dodgeTrailLeft { left: 46%; }
+.dodgeTrailRight { right: 46%; }
+.dodgeTrail span {
+  display: block;
+  height: 5px;
+  margin: 13px 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, rgba(205,232,255,.85), transparent);
+  filter: blur(1px);
+  opacity: 0;
+  animation: dodgeTrailLine .62s ease-out .34s forwards;
+}
+.dodgeTrail span:nth-child(2) { animation-delay: .4s; width: 78%; }
+.dodgeTrail span:nth-child(3) { animation-delay: .46s; width: 58%; }
+@keyframes dodgeTrailLine {
+  0% { opacity: 0; translate: 0 0; scale: .5 1; }
+  35% { opacity: .95; }
+  100% { opacity: 0; translate: 0 6px; scale: 1.25 1; }
+}
+.floaterDodge {
+  font-family: var(--font-title);
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: .6px;
+  color: #cfe8ff;
+  text-shadow: 0 2px 10px rgba(70,140,220,.75), 0 2px 3px #000;
+}
+/* Missed projectile overshoots past the target instead of landing. */
+.projectileMiss { filter: drop-shadow(0 0 14px var(--fx, #ffb59d)); }
+.projectileRight.projectileMiss { animation: projectileMissRight .7s cubic-bezier(.45,.05,.6,1) forwards; }
+.projectileLeft.projectileMiss { animation: projectileMissLeft .7s cubic-bezier(.45,.05,.6,1) forwards; }
+@keyframes projectileMissRight {
+  0% { left: 25%; top: 42%; scale: .85; opacity: 0; }
+  16% { opacity: 1; }
+  62% { left: 63%; top: 30%; scale: 1.15; opacity: 1; }
+  100% { left: 82%; top: 24%; scale: 1.05; opacity: 0; }
+}
+@keyframes projectileMissLeft {
+  0% { left: 67%; top: 42%; scale: .85; opacity: 0; }
+  16% { opacity: 1; }
+  62% { left: 29%; top: 30%; scale: 1.15; opacity: 1; }
+  100% { left: 10%; top: 24%; scale: 1.05; opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dodgeLeft, .dodgeRight {
+    animation-duration: .95s !important;
+    animation-iteration-count: 1 !important;
+  }
+  .dodgeTrail span {
+    animation-duration: .62s !important;
+    animation-iteration-count: 1 !important;
+  }
+  .projectileRight.projectileMiss, .projectileLeft.projectileMiss {
+    animation-duration: .7s !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+/* Hover preview: enlarged card FIXED above everything, clamped
+   inside the viewport by JS — whole card, never eaten. */
+.hoverCardPreview {
+  position: fixed;
+  bottom: 10px;
+  z-index: 3000;
+  pointer-events: none;
+  filter: drop-shadow(0 24px 48px rgba(0,0,0,.92));
+}
+
+/* ── Mechanics round (Humberto, 23/12): split attack, absorbing
+   defenses with wear, small reaction popover, richer skill motion,
+   golden criticals. Essential motion always plays; reduced-motion
+   only softens shake/aggressive flash. ── */
+.plateAttackRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .18rem .55rem;
+  margin: .12rem 0 .28rem;
+  font-size: .72rem;
+  color: #d8c9a3;
+  text-shadow: 0 1px 3px #000;
+}
+.plateAttackRow span { display: inline-flex; align-items: center; gap: .22rem; white-space: nowrap; }
+.plateAttackRow strong { color: #ffe9b8; font-size: .8rem; }
+
+.cardReactionUsable {
+  outline: 2px solid rgba(255,214,140,.95);
+  outline-offset: 3px;
+  filter: drop-shadow(0 0 16px rgba(255,190,90,.75));
+  animation: reactionCardPulse 1.15s ease-in-out infinite alternate;
+}
+@keyframes reactionCardPulse {
+  from { translate: 0 0; }
+  to { translate: 0 -5px; }
+}
+.reactionPopover {
+  position: fixed;
+  left: 72px;
+  bottom: 190px;
+  z-index: 2400;
+  width: min(360px, calc(100vw - 16px));
+  max-height: min(46dvh, 360px);
+  overflow-y: auto;
+  padding: .62rem .7rem .66rem;
+  color: #f4e8cd;
+  background: linear-gradient(165deg, rgba(34,24,28,.97), rgba(8,6,9,.98));
+  border: 1.5px solid rgba(217,185,104,.9);
+  box-shadow: 0 18px 44px rgba(0,0,0,.88), 0 0 28px rgba(217,185,104,.34);
+  clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 12px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px);
+}
+.reactionPopover::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -9px;
+  width: 16px; height: 16px;
+  translate: -50% 0;
+  rotate: 45deg;
+  background: rgba(8,6,9,.98);
+  border-right: 1.5px solid rgba(217,185,104,.9);
+  border-bottom: 1.5px solid rgba(217,185,104,.9);
+}
+.reactionPopoverTitle {
+  display: flex; align-items: center; gap: .38rem;
+  font-family: var(--font-title);
+  font-size: .92rem; font-weight: 700; letter-spacing: .5px;
+  color: #ffe9b8;
+}
+.reactionPopoverText { margin: .28rem 0 .5rem; font-size: .8rem; line-height: 1.35; color: #e6d7b8; }
+.reactionPopoverOptions { display: grid; gap: .38rem; }
+.reactionOption {
+  display: grid;
+  grid-template-columns: 30px minmax(0,1fr) auto;
+  align-items: center;
+  gap: .45rem;
+  padding: .38rem .42rem;
+  background: rgba(255,233,184,.07);
+  border: 1px solid rgba(217,185,104,.34);
+}
+.reactionOptionIcon { display: grid; place-items: center; color: #ffe9b8; }
+.reactionOptionBody { min-width: 0; display: grid; gap: .08rem; }
+.reactionOptionBody strong { font-size: .82rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.reactionOptionBody small { font-size: .7rem; color: #cbbd98; line-height: 1.25; }
+.reactionUseBtn {
+  min-height: 44px;
+  padding: .42rem .72rem;
+  border: 1px solid rgba(255,214,140,.9);
+  background: linear-gradient(180deg, rgba(122,82,28,.95), rgba(62,38,16,.98));
+  color: #fff3da;
+  font-family: var(--font-title);
+  font-weight: 700;
+  cursor: pointer;
+}
+.reactionUseBtn:hover { filter: brightness(1.16); }
+.reactionPopover .reactionPassBtn {
+  width: 100%;
+  min-height: 40px;
+  margin-top: .45rem;
+  padding: .38rem .6rem;
+  border: 1px solid rgba(217,185,104,.42);
+  background: rgba(5,5,7,.72);
+  color: #e6d7b8;
+  cursor: pointer;
+}
+.reactionPopover .reactionPassBtn:hover { border-color: rgba(255,214,140,.85); color: #fff3da; }
+
+.guardStance { animation: guardStance .95s ease; z-index: 6; }
+@keyframes guardStance {
+  0%,100% { translate: 0 0; scale: 1; }
+  32%,72% { translate: 0 1.6%; scale: .985 1.015; }
+}
+.guardDome {
+  position: absolute; left: 50%; top: 43%; z-index: 7;
+  width: 72%; aspect-ratio: .82;
+  translate: -50% -50%;
+  border-radius: 50% 50% 46% 46%;
+  border: 3px solid var(--fx, #d9b968);
+  background: radial-gradient(ellipse at 50% 34%, rgba(255,248,236,.2), transparent 58%);
+  box-shadow: 0 0 38px var(--fx, rgba(217,185,104,.65)), inset 0 0 34px var(--fx, rgba(217,185,104,.35));
+  pointer-events: none;
+  animation: guardDomeRise .95s ease-out forwards;
+}
+.guardDome span {
+  position: absolute; bottom: 4%; width: 18%; height: 34%;
+  background: linear-gradient(180deg, rgba(255,248,236,.72), rgba(90,70,50,.82));
+  clip-path: polygon(50% 0,100% 22%,86% 100%,14% 100%,0 22%);
+  opacity: .82;
+}
+.guardDome span:nth-child(1) { left: 8%; rotate: -9deg; }
+.guardDome span:nth-child(2) { left: 41%; height: 42%; }
+.guardDome span:nth-child(3) { right: 8%; rotate: 9deg; }
+@keyframes guardDomeRise {
+  0% { opacity: 0; scale: .55; translate: -50% -34%; }
+  34% { opacity: 1; }
+  100% { opacity: .88; scale: 1.04; translate: -50% -50%; }
+}
+.constructionRight { animation: constructionRight .98s cubic-bezier(.3,.7,.3,1); z-index: 6; }
+.constructionLeft { animation: constructionLeft .98s cubic-bezier(.3,.7,.3,1); z-index: 6; }
+@keyframes constructionRight {
+  0%,100% { translate: 0 0; }
+  34% { translate: 4% -1%; }
+  58% { translate: 15% -2%; }
+  74% { translate: 12% -1%; }
+}
+@keyframes constructionLeft {
+  0%,100% { translate: 0 0; }
+  34% { translate: -4% -1%; }
+  58% { translate: -15% -2%; }
+  74% { translate: -12% -1%; }
+}
+.constructedWeapon {
+  position: absolute; top: 24%; z-index: 9;
+  display: grid; place-items: center;
+  width: 92px; height: 92px;
+  color: #fff3da;
+  filter: drop-shadow(0 0 18px var(--fx, #d9b968)) drop-shadow(0 0 42px var(--fx, #d9b968));
+  pointer-events: none;
+}
+.constructedWeaponRight { right: 2%; animation: constructRight .98s ease-out forwards; }
+.constructedWeaponLeft { left: 2%; animation: constructLeft .98s ease-out forwards; }
+.constructedWeapon span {
+  position: absolute; left: 50%; top: 50%;
+  width: 8px; height: 8px; border-radius: 50%;
+  background: radial-gradient(circle,#fff8ec,var(--fx,#d9b968) 65%,transparent);
+  box-shadow: 0 0 14px var(--fx,#d9b968);
+  animation: constructParticle .72s ease-out forwards;
+}
+.constructedWeapon span:nth-child(2) { --dx:-42px; --dy:-30px; }
+.constructedWeapon span:nth-child(3) { --dx:38px; --dy:-36px; animation-delay:.08s; }
+.constructedWeapon span:nth-child(4) { --dx:-34px; --dy:38px; animation-delay:.14s; }
+.constructedWeapon span:nth-child(5) { --dx:44px; --dy:30px; animation-delay:.2s; }
+@keyframes constructParticle {
+  0% { opacity: 0; translate: var(--dx) var(--dy); scale: .5; }
+  45% { opacity: 1; }
+  100% { opacity: 0; translate: 0 0; scale: 1.25; }
+}
+@keyframes constructRight {
+  0% { opacity: 0; scale: .35; rotate: -28deg; translate: -34px 22px; }
+  38% { opacity: 1; scale: 1.08; rotate: 8deg; translate: 0 0; }
+  62% { scale: 1; rotate: 34deg; translate: 54px -8px; }
+  100% { opacity: 0; scale: 1.18; rotate: 48deg; translate: 88px -4px; }
+}
+@keyframes constructLeft {
+  0% { opacity: 0; scale: .35; rotate: 28deg; translate: 34px 22px; }
+  38% { opacity: 1; scale: 1.08; rotate: -8deg; translate: 0 0; }
+  62% { scale: 1; rotate: -34deg; translate: -54px -8px; }
+  100% { opacity: 0; scale: 1.18; rotate: -48deg; translate: -88px -4px; }
+}
+.slashTrail {
+  position: absolute; top: 30%; z-index: 9; width: 52%;
+  pointer-events: none;
+}
+.slashTrailRight { right: -8%; }
+.slashTrailLeft { left: -8%; }
+.slashTrail span {
+  display: block; height: 7px; margin: 15px 0; border-radius: 999px;
+  background: linear-gradient(90deg,transparent,#fff3da,rgba(255,190,90,.9),transparent);
+  filter: drop-shadow(0 0 10px rgba(255,190,90,.9));
+  opacity: 0; rotate: -18deg;
+  animation: slashLine .62s ease-out .34s forwards;
+}
+.slashTrailLeft span { rotate: 18deg; }
+.slashTrail span:nth-child(2) { width: 78%; animation-delay: .4s; }
+.slashTrail span:nth-child(3) { width: 58%; animation-delay: .46s; }
+@keyframes slashLine {
+  0% { opacity: 0; translate: -28px 10px; scale: .45 1; }
+  42% { opacity: 1; }
+  100% { opacity: 0; translate: 34px -12px; scale: 1.2 1; }
+}
+.shieldWall {
+  position: absolute; left: 50%; top: 42%; z-index: 8;
+  width: 58%; aspect-ratio: .72;
+  translate: -50% -50%;
+  border: 3px solid rgba(190,225,255,.92);
+  border-radius: 48% 48% 52% 52% / 42% 42% 58% 58%;
+  background: radial-gradient(ellipse at 50% 36%,rgba(220,242,255,.28),rgba(70,130,190,.12) 62%,transparent);
+  box-shadow: 0 0 38px rgba(120,190,255,.72), inset 0 0 34px rgba(120,190,255,.42);
+  pointer-events: none;
+  animation: shieldWallHit .9s ease-out forwards;
+}
+.shieldWall span { position:absolute; inset:12% 18%; border-left:2px solid rgba(255,255,255,.0); }
+.shieldWallCracked span {
+  border-left-color: rgba(255,243,218,.9);
+  transform: skewX(-18deg);
+  filter: drop-shadow(0 0 5px rgba(255,214,140,.9));
+}
+.shieldWallCracked span:nth-child(2) { inset: 20% 34%; transform: skewX(24deg); }
+.shieldWallCracked span:nth-child(3) { inset: 30% 52%; transform: skewX(-34deg); }
+@keyframes shieldWallHit {
+  0% { opacity: 0; scale: .72; }
+  28% { opacity: 1; scale: 1.05; }
+  100% { opacity: .28; scale: 1.12; }
+}
+.criticalFlash {
+  position: absolute; left: 50%; top: 40%; z-index: 8;
+  width: 76%; aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  border: 5px solid rgba(255,214,90,.96);
+  background: radial-gradient(circle,rgba(255,248,210,.92),rgba(255,190,40,.5) 42%,transparent 70%);
+  box-shadow: 0 0 64px rgba(255,190,40,.92), inset 0 0 48px rgba(255,214,90,.72);
+  pointer-events: none;
+  opacity: 0;
+  animation: criticalFlash .92s ease-out .34s forwards;
+}
+@keyframes criticalFlash {
+  0% { opacity: 0; scale: .42; }
+  24% { opacity: 1; scale: 1.08; }
+  100% { opacity: 0; scale: 1.42; }
+}
+.impactBurstCritical span {
+  width: 14px; height: 14px;
+  background: radial-gradient(circle,#fffbe8,#ffd75e 58%,transparent);
+  box-shadow: 0 0 20px #ffbe28;
+}
+.criticalTarget .nexianImg {
+  filter: drop-shadow(0 22px 26px rgba(0,0,0,.85)) drop-shadow(0 0 42px rgba(255,190,40,.82)) brightness(1.18) saturate(1.18);
+}
+.floaterCritical {
+  font-family: var(--font-title);
+  font-size: clamp(1.55rem, 3.2vw, 2.35rem);
+  font-weight: 900;
+  letter-spacing: .5px;
+  color: #ffe36e;
+  -webkit-text-stroke: 1px rgba(92,52,0,.88);
+  text-shadow: 0 0 18px rgba(255,190,40,.95), 0 3px 4px #000;
+  white-space: nowrap;
+}
+.floaterAbsorbed {
+  font-family: var(--font-title);
+  font-size: 1.18rem; font-weight: 800;
+  color: #cfe8ff;
+  text-shadow: 0 0 14px rgba(100,180,255,.9), 0 2px 3px #000;
+  white-space: nowrap;
+}
+.floaterWear {
+  margin-top: 1.55rem;
+  font-family: var(--font-title);
+  font-size: .98rem; font-weight: 800;
+  color: #ffd28a;
+  text-shadow: 0 0 12px rgba(255,160,60,.82), 0 2px 3px #000;
+  white-space: nowrap;
+}
+.equipmentResistanceWorn { color: #ffd28a !important; }
+.popupDefense {
+  margin: .45rem 0;
+  padding: .42rem .55rem;
+  border: 1px solid rgba(150,205,255,.55);
+  background: rgba(40,90,140,.22);
+  color: #dff2ff;
+  font-weight: 700;
+}
+.flyingWeapon {
+  box-shadow: 0 18px 44px rgba(0,0,0,.9), 0 0 42px rgba(255,190,90,.82);
+}
+.flyingDefense {
+  box-shadow: 0 18px 44px rgba(0,0,0,.9), 0 0 42px rgba(120,190,255,.78);
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .plateAttackRow { font-size: .62rem; gap: .1rem .38rem; margin-bottom: .16rem; }
+  .plateAttackRow strong { font-size: .68rem; }
+  .reactionPopover { width: min(330px, calc(100vw - 16px)); max-height: 58dvh; padding: .48rem .56rem .52rem; }
+  .reactionPopoverTitle { font-size: .8rem; }
+  .reactionPopoverText { font-size: .7rem; margin-bottom: .36rem; }
+  .reactionOption { padding: .28rem .34rem; }
+  .reactionOptionBody strong { font-size: .74rem; }
+  .reactionOptionBody small { font-size: .62rem; }
+  .reactionUseBtn { min-height: 38px; padding: .32rem .58rem; }
+  .reactionPopover .reactionPassBtn { min-height: 34px; }
+  .constructedWeapon { width: 66px; height: 66px; }
+  .floaterCritical { font-size: 1.45rem; }
+  .floaterAbsorbed { font-size: .98rem; }
+  .floaterWear { font-size: .82rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fieldShake { animation: none !important; }
+  .criticalFlash { animation-duration: .92s !important; animation-iteration-count: 1 !important; opacity: 0; }
+  .guardStance, .constructionRight, .constructionLeft, .guardDome,
+  .constructedWeaponRight, .constructedWeaponLeft, .shieldWall,
+  .cardReactionUsable {
+    animation-duration: 1s !important;
+    animation-iteration-count: 1 !important;
+  }
+  .slashTrail span, .constructedWeapon span {
+    animation-duration: .72s !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+.floaterLayer { z-index: 12; }
+.guardDome span { opacity: .58; }
+.reactionPopover { width: min(330px, calc(100vw - 16px)); padding: .5rem .58rem .54rem; }
+.reactionPopoverText { margin: .18rem 0 .38rem; font-size: .76rem; }
+.reactionPopoverOptions { gap: .3rem; }
+.reactionOption { grid-template-columns: 26px minmax(0,1fr) auto; gap: .36rem; padding: .28rem .34rem; }
+.reactionUseBtn { min-height: 40px; padding: .34rem .62rem; }
+.reactionPopover .reactionPassBtn { min-height: 36px; margin-top: .36rem; }
+.floaterWear { margin-top: 0; }
+.constructedWeapon {
+  width: 112px; height: 112px;
+  background: radial-gradient(circle, rgba(255,248,236,.34), transparent 62%);
+  border-radius: 50%;
+}
+.constructedWeapon svg { width: 72px; height: 72px; stroke-width: 2.4; }
+.shieldWall {
+  border-width: 4px;
+  background: radial-gradient(ellipse at 50% 36%,rgba(220,242,255,.42),rgba(70,130,190,.2) 62%,transparent);
+}
+.shieldWallCracked span { inset: 16% 42%; }
+.shieldWallCracked span:nth-child(2) { inset: 24% 52%; }
+.shieldWallCracked span:nth-child(3) { inset: 34% 34%; }
+@media (max-height: 500px) and (orientation: landscape) {
+  .reactionPopover { width: min(306px, calc(100vw - 16px)); }
+  .constructedWeapon { width: 82px; height: 82px; }
+  .constructedWeapon svg { width: 52px; height: 52px; }
+}
+
+/* ── Chunky pentagon mana crystals (Humberto, 23/12: "pentagramas
+   gordinhos", centered in their reserved space). Wider than tall,
+   real presence; full/empty/future stay readable. ── */
+.manaCrystal { width: 18px; height: 15px; }
+.manaCrystal path:last-child { stroke: rgba(220,242,255,.55); stroke-width: .9; }
+.opponentSkills .manaCrystal { width: 16px; height: 14px; }
+.handZone .handStripInfo {
+  min-width: 44px;
+  justify-content: center;
+  align-items: center;
+}
+.manaCrystalsVertical {
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 34px;
+}
+.manaCrystalsVertical .manaCrystals {
+  align-items: center;
+  justify-content: center;
+  gap: 1.5px;
+}
+.handZone .manaCrystal { width: 21px; height: 14.5px; }
+.manaCrystalsVertical .manaCrystalCount {
+  font-size: .74rem;
+  text-align: center;
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .opponentSkills .manaCrystal { width: 13px; height: 11px; }
+  .handZone .handStripInfo { min-width: 38px; }
+  .manaCrystalsVertical { min-width: 30px; }
+  .handZone .manaCrystal { width: 17px; height: 12px; }
+  .manaCrystalsVertical .manaCrystals { gap: 1px; }
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  .handZone .manaCrystal { width: 18px; height: 13px; }
+}
+
+.manaCrystalsVertical .manaCrystalFuture { opacity: .4; }
+.manaCrystalsVertical .manaCrystalSpent { opacity: .58; }
+.opponentSkills .manaCrystalFuture { opacity: .3; }
+.opponentSkills .manaCrystalSpent { opacity: .5; }
+
+/* ── Synergy glow tiers + reaction timer (Humberto, 23/12) ────────
+   >30: light violet glow on the character. >60: strong aura with
+   rising particles. 100 evolves automatically. The glow is essential
+   game information, so under prefers-reduced-motion it stays fully
+   visible — only the pulsing/rising motion calms down. */
+.synergyGlowLight .nexianImg {
+  filter: drop-shadow(0 0 14px rgba(199, 125, 255, .55))
+    drop-shadow(0 0 34px rgba(123, 44, 191, .35));
+}
+.synergyGlowStrong .nexianImg {
+  filter: drop-shadow(0 0 20px rgba(224, 170, 255, .9))
+    drop-shadow(0 0 52px rgba(157, 78, 221, .65))
+    drop-shadow(0 0 90px rgba(123, 44, 191, .45));
+}
+.synergyAura {
+  position: absolute;
+  inset: 12% 9% 2%;
+  pointer-events: none;
+  z-index: 1;
+  border-radius: 50%;
+}
+.synergyAuraLight {
+  background: radial-gradient(ellipse at 50% 62%,
+    rgba(199, 125, 255, .20), rgba(123, 44, 191, .08) 55%, transparent 74%);
+  box-shadow: inset 0 0 50px rgba(157, 78, 221, .22);
+  animation: synergyAuraPulse 2.6s ease-in-out infinite;
+}
+.synergyAuraStrong {
+  background: radial-gradient(ellipse at 50% 62%,
+    rgba(224, 170, 255, .36), rgba(157, 78, 221, .18) 52%, transparent 76%);
+  box-shadow: inset 0 0 64px rgba(157, 78, 221, .38),
+    0 0 34px rgba(157, 78, 221, .25);
+  animation: synergyAuraPulse 1.7s ease-in-out infinite;
+}
+.synergyAuraStrong span {
+  position: absolute;
+  bottom: 8%;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 0%, #e0aaff 45%, transparent 72%);
+  box-shadow: 0 0 10px rgba(224, 170, 255, .95);
+  opacity: 0;
+  animation: synergyParticleRise 2.4s ease-in infinite;
+}
+@keyframes synergyAuraPulse {
+  0%, 100% { opacity: .72; scale: 1; }
+  50% { opacity: 1; scale: 1.045; }
+}
+@keyframes synergyParticleRise {
+  0% { translate: 0 0; opacity: 0; }
+  18% { opacity: .95; }
+  100% { translate: 0 -46vh; opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  /* Essential glow never disappears: static, clearly visible aura;
+     particles rest as lit motes instead of rising. */
+  .synergyAuraLight, .synergyAuraStrong {
+    animation: none !important;
+    opacity: 1 !important;
+  }
+  .synergyAuraStrong span {
+    animation: none !important;
+    opacity: .85 !important;
+    translate: 0 -18vh;
+  }
+  .synergyGlowLight .nexianImg {
+    filter: drop-shadow(0 0 16px rgba(199, 125, 255, .75));
+  }
+  .synergyGlowStrong .nexianImg {
+    filter: drop-shadow(0 0 24px rgba(224, 170, 255, 1))
+      drop-shadow(0 0 60px rgba(157, 78, 221, .8));
+  }
+}
+
+/* Reaction countdown: draining bar + seconds, fair on mobile. */
+.reactionCountdown {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  margin: .1rem 0 .45rem;
+}
+.reactionCountdownTrack {
+  flex: 1;
+  height: 9px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, .55);
+  border: 1px solid rgba(255, 214, 140, .45);
+  overflow: hidden;
+}
+.reactionCountdownFill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ffd28a, #ffb347);
+  box-shadow: 0 0 10px rgba(255, 179, 71, .8);
+  transition: width .05s linear;
+}
+.reactionCountdownUrgent {
+  background: linear-gradient(90deg, #ff8a5c, #e63946);
+  box-shadow: 0 0 12px rgba(230, 57, 70, .9);
+}
+.reactionCountdownText {
+  min-width: 2.6em;
+  text-align: right;
+  font-weight: 800;
+  font-size: .82rem;
+  color: #ffe9b8;
+  text-shadow: 0 1px 3px #000;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Epic evolution moment (Humberto, 23/12) ───────────────────
+   Synergy 100 is a MOMENT, ~2.4s: the field darkens around the
+   evolving nexian, violet/gold aura spirals up with ground rings,
+   the old form burns into light, a held tension, then the new
+   stage bursts out larger — shockwave, falling embers, name plate.
+   Both sides; input waits only for the animation. */
+.evoEpic {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  overflow: hidden;
+}
+.evoEpicPlayer { --evo-x: 21.5%; }
+.evoEpicOpponent { --evo-x: 72.5%; }
+.evoEpicShade {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 34% 62% at var(--evo-x) 46%, rgba(196,140,255,.16) 0%, transparent 55%),
+    radial-gradient(ellipse 120% 105% at var(--evo-x) 46%, transparent 26%, rgba(2,0,8,.88) 78%);
+  animation: evoEpicShade 2.45s ease forwards;
+}
+@keyframes evoEpicShade {
+  0% { opacity: 0; }
+  14%, 84% { opacity: 1; }
+  100% { opacity: 0; }
+}
+.evoEpicFigure {
+  position: absolute;
+  bottom: 0;
+  width: min(29vw, 440px);
+  height: 86%;
+}
+.evoEpicPlayer .evoEpicFigure { left: 7%; }
+.evoEpicOpponent .evoEpicFigure { right: 13%; }
+.evoEpicAura {
+  position: absolute;
+  left: 50%; bottom: -4%;
+  width: 118%; height: 104%;
+  translate: -50% 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse 46% 58% at 50% 62%, rgba(255,214,140,.5) 0%, rgba(196,120,255,.42) 42%, rgba(124,58,237,.18) 66%, transparent 78%);
+  filter: blur(6px);
+  animation: evoEpicAura 2.45s ease forwards;
+}
+@keyframes evoEpicAura {
+  0% { opacity: 0; scale: .55 .7; }
+  38% { opacity: 1; scale: 1 1.06; }
+  52% { opacity: 1; scale: 1.08 1.14; }
+  62% { opacity: .95; scale: 1.35 1.3; }
+  100% { opacity: 0; scale: 1.5 1.42; }
+}
+.evoEpicRings span {
+  position: absolute;
+  left: 50%; bottom: 2.5%;
+  width: 78%; aspect-ratio: 3.4;
+  translate: -50% 0;
+  border-radius: 50%;
+  border: 3px solid rgba(230,190,255,.85);
+  box-shadow: 0 0 34px rgba(168,85,247,.75), inset 0 0 26px rgba(255,214,140,.4);
+  opacity: 0;
+  animation: evoEpicRing 1.5s ease-out forwards;
+}
+.evoEpicRings span:nth-child(2) { animation-delay: .38s; border-color: rgba(255,214,140,.85); }
+.evoEpicRings span:nth-child(3) { animation-delay: .76s; }
+@keyframes evoEpicRing {
+  0% { opacity: 0; scale: .35; }
+  22% { opacity: 1; }
+  100% { opacity: 0; scale: 1.9; }
+}
+.evoEpicSpiral span {
+  position: absolute;
+  left: 50%; bottom: 9%;
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff7e0 0%, #ffd28a 45%, rgba(196,120,255,.9) 100%);
+  box-shadow: 0 0 12px rgba(255,205,120,.95), 0 0 22px rgba(168,85,247,.8);
+  opacity: 0;
+  animation: evoEpicSpiral 1.3s ease-in forwards;
+}
+@keyframes evoEpicSpiral {
+  0% { opacity: 0; transform: rotate(var(--angle)) translateX(96px) translateY(0) scale(.7); }
+  18% { opacity: 1; }
+  82% { opacity: 1; }
+  100% { opacity: 0; transform: rotate(calc(var(--angle) + 300deg)) translateX(20px) translateY(-52vh) scale(1.25); }
+}
+.evoEpicArt {
+  position: absolute;
+  inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover;
+  object-position: center 14%;
+  -webkit-mask-image: radial-gradient(ellipse 68% 76% at 50% 44%, #000 48%, transparent 92%);
+  mask-image: radial-gradient(ellipse 68% 76% at 50% 44%, #000 48%, transparent 92%);
+}
+.evoEpicArtOld {
+  filter: drop-shadow(0 0 34px rgba(196,120,255,.8)) saturate(1.25);
+  animation: evoEpicOldForm 2.45s ease forwards;
+}
+@keyframes evoEpicOldForm {
+  0% { opacity: 1; scale: 1; filter: drop-shadow(0 0 18px rgba(196,120,255,.55)) saturate(1.15) brightness(1.05); }
+  34% { opacity: 1; scale: 1.03; filter: drop-shadow(0 0 46px rgba(230,190,255,.95)) saturate(1.4) brightness(1.45); }
+  48% { opacity: .96; scale: 1.05; filter: drop-shadow(0 0 70px rgba(255,230,170,1)) saturate(.4) brightness(2.6) blur(1px); }
+  54%, 100% { opacity: 0; scale: 1.09; filter: brightness(3.4) blur(3px); }
+}
+.evoEpicFlash {
+  position: absolute;
+  left: 50%; top: 42%;
+  width: 150%; aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,252,240,.98) 0%, rgba(255,224,160,.75) 34%, rgba(196,120,255,.4) 58%, transparent 74%);
+  opacity: 0;
+  animation: evoEpicFlash 2.45s ease forwards;
+}
+@keyframes evoEpicFlash {
+  0%, 47% { opacity: 0; scale: .4; }
+  54% { opacity: 1; scale: 1; }
+  68% { opacity: .28; scale: 1.35; }
+  82%, 100% { opacity: 0; scale: 1.6; }
+}
+.evoEpicArtNew {
+  opacity: 0;
+  filter: drop-shadow(0 24px 30px rgba(0,0,0,.85)) drop-shadow(0 0 54px rgba(255,205,120,.85)) saturate(1.18);
+  animation: evoEpicNewForm 2.45s ease forwards;
+}
+@keyframes evoEpicNewForm {
+  0%, 50% { opacity: 0; scale: .8; filter: brightness(2.8) saturate(.5) drop-shadow(0 0 70px rgba(255,230,170,1)); }
+  60% { opacity: 1; scale: 1.1; filter: brightness(1.5) saturate(1.25) drop-shadow(0 0 60px rgba(255,205,120,.95)); }
+  72% { opacity: 1; scale: 1.045; }
+  94% { opacity: 1; scale: 1.05; }
+  100% { opacity: 0; scale: 1.05; }
+}
+.evoEpicShockwave {
+  position: absolute;
+  left: 50%; top: 48%;
+  width: 90%; aspect-ratio: 2.1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  border: 4px solid rgba(255,224,160,.9);
+  box-shadow: 0 0 44px rgba(255,190,90,.7), inset 0 0 34px rgba(196,120,255,.55);
+  opacity: 0;
+  animation: evoEpicShockwave 2.45s ease-out forwards;
+}
+@keyframes evoEpicShockwave {
+  0%, 52% { opacity: 0; scale: .3; }
+  58% { opacity: 1; }
+  84%, 100% { opacity: 0; scale: 3.4; }
+}
+.evoEpicEmbers span {
+  position: absolute;
+  top: 4%;
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff3cf 0%, #ffb347 55%, rgba(196,120,255,.85) 100%);
+  box-shadow: 0 0 10px rgba(255,190,90,.9);
+  opacity: 0;
+  animation: evoEpicEmber 1.05s ease-in forwards;
+  animation-delay: calc(1.35s + var(--ember-delay, 0s));
+}
+@keyframes evoEpicEmber {
+  0% { opacity: 0; translate: 0 0; }
+  16% { opacity: 1; }
+  100% { opacity: 0; translate: 14px 52vh; }
+}
+.evoEpicPlate {
+  position: absolute;
+  left: 50%; bottom: 5.5%;
+  translate: -50% 0;
+  text-align: center;
+  padding: .7rem 1.6rem .62rem;
+  color: #fff6e3;
+  background: linear-gradient(165deg, rgba(46,22,74,.92), rgba(10,4,22,.94));
+  border: 1.5px solid rgba(255,214,140,.85);
+  box-shadow: 0 18px 48px rgba(0,0,0,.9), 0 0 40px rgba(168,85,247,.6);
+  clip-path: polygon(16px 0, calc(100% - 16px) 0, 100% 16px, 100% calc(100% - 16px), calc(100% - 16px) 100%, 16px 100%, 0 calc(100% - 16px), 0 16px);
+  opacity: 0;
+  animation: evoEpicPlate 2.45s ease forwards;
+  max-width: 92%;
+}
+.evoEpicPlate strong {
+  display: block;
+  font-family: var(--font-title);
+  font-size: clamp(1.15rem, 3.4vw, 2rem);
+  letter-spacing: 2.5px;
+  text-shadow: 0 0 22px rgba(255,205,120,.75), 0 2px 6px #000;
+  white-space: nowrap;
+}
+.evoEpicPlate small {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .35rem;
+  margin-top: .18rem;
+  color: #e6d4ff;
+  font-size: .84rem;
+  letter-spacing: .6px;
+}
+@keyframes evoEpicPlate {
+  0%, 56% { opacity: 0; translate: -50% 26px; scale: .92; }
+  66% { opacity: 1; translate: -50% 0; scale: 1.03; }
+  74%, 94% { opacity: 1; translate: -50% 0; scale: 1; }
+  100% { opacity: 0; translate: -50% 10px; scale: .98; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .evoEpicPlayer { --evo-x: 17.5%; }
+  .evoEpicOpponent { --evo-x: 76.5%; }
+  .evoEpicFigure { width: min(25vw, 320px); height: 92%; }
+  .evoEpicPlayer .evoEpicFigure { left: 5%; }
+  .evoEpicOpponent .evoEpicFigure { right: 11%; }
+  .evoEpicPlate { bottom: 3.5%; padding: .42rem 1.1rem .38rem; }
+  .evoEpicPlate strong { font-size: 1.05rem; letter-spacing: 1.6px; }
+  .evoEpicPlate small { font-size: .68rem; }
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  .evoEpicPlayer { --evo-x: 26%; }
+  .evoEpicOpponent { --evo-x: 74%; }
+  .evoEpicFigure { width: 52vw; height: 64%; bottom: 6%; }
+  .evoEpicPlayer .evoEpicFigure { left: 0; }
+  .evoEpicOpponent .evoEpicFigure { right: 2%; }
+  .evoEpicPlate strong { font-size: 1.05rem; white-space: normal; }
+}
+@media (prefers-reduced-motion: reduce) {
+  /* The epic moment stays visible and legible — only the aggressive
+     flash softens. Durations restated to beat the global kill. */
+  .evoEpicShade, .evoEpicAura, .evoEpicArtOld, .evoEpicArtNew,
+  .evoEpicShockwave, .evoEpicPlate {
+    animation-duration: 2.45s !important;
+    animation-iteration-count: 1 !important;
+  }
+  .evoEpicFlash {
+    animation-name: evoEpicFlashSoft !important;
+    animation-duration: 2.45s !important;
+    animation-iteration-count: 1 !important;
+  }
+  .evoEpicRings span {
+    animation-duration: 1.5s !important;
+    animation-iteration-count: 1 !important;
+  }
+  .evoEpicSpiral span {
+    animation-duration: 1.3s !important;
+    animation-iteration-count: 1 !important;
+  }
+  .evoEpicEmbers span {
+    animation-duration: 1.05s !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+@keyframes evoEpicFlashSoft {
+  0%, 47% { opacity: 0; scale: .5; }
+  56% { opacity: .38; scale: 1; }
+  76%, 100% { opacity: 0; scale: 1.4; }
+}
+
+/* Transparent cutout art (Ignis style test, Humberto 23/12): the whole
+   character stands in the field — contain, no radial mask eating the
+   silhouette, feet on the ground line. */
+.cutoutArt {
+  object-fit: contain !important;
+  object-position: center bottom !important;
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+}
+.cutoutPortrait {
+  object-fit: contain !important;
+  object-position: center bottom !important;
+  background: radial-gradient(ellipse at 50% 88%, rgba(255,140,40,.28), rgba(10,4,8,.9) 72%);
+}
+/* Stage I cutout stands visibly smaller/younger in the field, so the
+   evolution truly grows (Humberto 23/12). */
+.stageYoung {
+  scale: .84;
+  transform-origin: center bottom;
+}
+/* Post-evolution showcase: new form stays enlarged a beat longer. */
+.nexianFigure { transition: scale .55s ease; }
+.evoShowcase {
+  scale: 1.17;
+  z-index: 6;
+}
+.evoShowcase .nexianImg {
+  filter: drop-shadow(0 22px 26px rgba(0,0,0,.85)) drop-shadow(0 0 44px rgba(255,205,120,.75)) saturate(1.15);
+}
+@media (prefers-reduced-motion: reduce) {
+  .nexianFigure { transition: none; }
+}
+
+/* ── Hand scroll fix (Humberto, 23/12: "Não to conseguindo scrollar
+   os cards"): the scroller was pointer-events:none with a tall
+   overhang, so wheel/drag never reached it. Hover preview is a
+   fixed overlay now, so the overhang is gone and the strip itself
+   owns wheel (horizontal), mouse drag, touch pan-x and a visible
+   medieval scrollbar. ── */
+.handScrollWrap{position:relative;flex:1;min-width:0;display:flex}
+.handStrip .handScroll{
+  flex:1;min-width:0;
+  margin-top:0;padding-top:0;
+  pointer-events:auto;
+  overflow-x:auto;overflow-y:hidden;
+  touch-action:pan-x;
+  cursor:grab;
+  scrollbar-width:thin;
+  scrollbar-color:#b08d3e rgba(20,12,8,.9);
+  scroll-behavior:smooth;
+}
+.handStrip .handScroll:active{cursor:grabbing}
+.handStrip .handScroll::-webkit-scrollbar{height:8px}
+.handStrip .handScroll::-webkit-scrollbar-track{background:rgba(20,12,8,.9);border-radius:4px}
+.handStrip .handScroll::-webkit-scrollbar-thumb{background:linear-gradient(90deg,#8a6a20,#d9b968,#8a6a20);border-radius:4px;border:1px solid rgba(0,0,0,.6)}
+.handArrow{
+  position:absolute;top:50%;translate:0 -50%;z-index:8;
+  width:44px;height:64px;min-width:44px;
+  display:grid;place-items:center;
+  font-size:1.7rem;line-height:1;cursor:pointer;
+  color:#ffe9a3;background:linear-gradient(180deg,rgba(58,10,14,.94),rgba(16,4,7,.96));
+  border:1px solid rgba(217,185,104,.65);
+  clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,10px 100%,0 50%);
+  box-shadow:0 8px 20px rgba(0,0,0,.7);
+}
+.handArrow:hover{border-color:#ffe9a3;color:#fff3cf}
+.handArrowLeft{left:-6px}
+.handArrowRight{right:-6px}
 @media (max-height:500px) and (orientation:landscape){
-.battleMain{display:grid;grid-template-rows:auto auto 1fr auto;grid-template-columns:1.35fr 1fr}
-.arenaTitleBar,.turnQueue,.extraActionBanner{grid-column:1/-1}
-.battleArea{grid-row:3;grid-column:1;min-height:0}
-.equipmentStrip{grid-row:4;grid-column:1;grid-template-columns:1fr;gap:.25rem;padding:.3rem .5rem}
-.equipmentSide:first-child{display:none}
-.equipmentSlot{min-height:40px}.equipmentSlotName{display:none}
-.actionsArea{grid-row:3/5;grid-column:2;grid-template-columns:1fr;overflow-y:auto;align-content:start}
-.statusPlate{width:47%;padding:.38rem .5rem}
-.plateOpponent{left:.4rem;top:.4rem}.platePlayer{right:.4rem;bottom:.4rem}
-.nexianName{font-size:.88rem}
-.humanPanel .velAccount,.nexianElemRow{display:none}
-.fieldFeed{display:none}
-.vsMedallion{width:38px;height:38px;font-size:.72rem}
+  .handStrip .handScroll{margin-top:0;padding-top:0}
+  .handArrow{height:52px}
 }
-/* Mobile field breathing room: slimmer plates/dock, bigger nexians */
-@media (max-width:760px){
-  .figureOpponent{right:-4%;width:58%;height:64%}
-  .figurePlayer{left:-7%;width:66%;height:88%}
-  .statusPlate{width:52%}
-  .nexianElemRow{display:none}
-  .manaDroplets{display:none}
-  .equipmentSideLabel{display:none}
-  .equipmentStrip{gap:.26rem;padding:.3rem .5rem .36rem}
-  .equipmentSlot{min-height:42px}
-  .equipmentSide:first-child .equipmentSlot{min-height:30px}
-  .wearerToggle{margin-bottom:.05rem}
-  .cardsRow{padding-top:.5rem}
-  .skillItem{min-height:48px}
-  .fieldFeed{width:58%}
+@media (max-width:760px) and (orientation:portrait){
+  .handStrip .handScroll{margin-top:0;padding-top:0}
 }
-@media (max-width:760px){
-  .velAccount{display:none}
-  .figurePlayer{left:-13%;width:64%}
-  .skillItemName{white-space:normal;line-height:1.15}
-}
-/* Desktop staging: figures clear of the plates */
-@media (min-width:761px){
-  .figureOpponent{right:15%;width:min(30%,330px);height:72%}
-  .figurePlayer{left:17%;width:min(36%,410px);height:92%}
-  .statusPlate{width:min(305px,34%)}
-  .equipmentSlot{min-height:54px}
-}
-@media (min-width:761px){
-  .figureOpponent{height:68%}
-  .figurePlayer{height:88%}
-}
-@media (max-height:500px) and (orientation:landscape){
-  .statusPlate{width:52%}
-  .playerHeaderElem{width:24px;height:24px;font-size:.78rem}
-  .plateLevel{font-size:.56rem;padding:.08rem .34rem}
-  .nexianName{font-size:.82rem}
-  .statBarRow{grid-template-columns:minmax(44px,auto) 1fr auto;gap:.3rem}
-  .statBarLabel{font-size:.54rem}
-}
+
+/* Hand selection fix (Humberto, 23/12): drag-pan must track the
+   pointer 1:1 — smooth scrolling made scrollLeft assignments lag
+   and fight the drag; arrows still animate via scrollBy. Cards
+   never start a native drag/selection that could eat the click. */
+.handStrip .handScroll{scroll-behavior:auto;user-select:none;-webkit-user-select:none}
+.handStrip .cardAction{-webkit-user-drag:none;touch-action:pan-x}

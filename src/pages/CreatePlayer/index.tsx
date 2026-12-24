@@ -4,7 +4,8 @@ import { Nexians } from "../../data/NexiansData";
 import type { Skill } from "../../core/types/NexianTypes";
 import type { PlayerProps } from "../../core/entities/Player";
 import styles from "./CreatePlayer.module.css";
-import { nexianArt, handleNexianArtError } from "../../ui/nexianArt";
+import { SparkIcon } from "../../ui/icons";
+import NexianFigure from "../../ui/NexianFigure";
 import { Nexian } from "../../core/entities/Nexian";
 import { starterCards } from "../../data/NexianCards";
 import { PEOPLE_LABELS, ELEMENT_LABELS, PASSIVE_LABELS } from "../../ui/labels";
@@ -99,17 +100,12 @@ export default function CreatePlayer({
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.25 }}
               >
-                <div className={styles.imageFrame}>
-                  <div className={styles.imageContainer}>
-                    <img
-                      src={nexianArt(selectedNexian.name, selectedNexian.stage)}
-                      onError={(e) => handleNexianArtError(e, selectedNexian.name)}
-                      alt={selectedNexian.name}
-                      className={styles.nexianImage}
-                    />
-                    <div className={styles.vignette} />
-                  </div>
-                </div>
+                <NexianFigure
+                  name={selectedNexian.name}
+                  stage={selectedNexian.stage}
+                  element={selectedNexian.element}
+                  className={styles.figure}
+                />
 
                 <div className={styles.nexianInfo}>
                   <h3 className={styles.nexianName}>{selectedNexian.name}</h3>
@@ -159,7 +155,8 @@ export default function CreatePlayer({
               <div className={styles.statsGrid}>
                 {[
                   { label: "HP",   value: selectedNexian.stats.hpMax,               max: 120 },
-                  { label: "ATK",  value: selectedNexian.stats.atk,                 max: 100 },
+                  { label: "ATK FÍSICO", value: selectedNexian.stats.physicalAtk, max: 100 },
+                  { label: "ATK ELEMENTAL", value: selectedNexian.stats.elementalAtk, max: 100 },
                   { label: "DEF",  value: selectedNexian.stats.def,                 max: 100 },
                   { label: "VEL",  value: selectedNexian.stats.vel,                 max: 100 },
                   { label: "CRIT", value: selectedNexian.stats.critical,            max: 100 },
@@ -187,7 +184,7 @@ export default function CreatePlayer({
             {/* Skills */}
             <div className={styles.detailsSection}>
               <h3 className={styles.sectionTitle}>
-                <span>🔮</span> HABILIDADES
+                <SparkIcon size={15} /> HABILIDADES
               </h3>
               <div className={styles.skillsList}>
                 {selectedNexian.skills.map((skill: Skill, i: number) => (
@@ -266,14 +263,12 @@ export default function CreatePlayer({
 
             {/* Preview do nexian selecionado */}
             <div className={styles.selectedPreview}>
-              <div className={styles.previewImageWrap}>
-                <img
-                  src={nexianArt(selectedNexian.name, selectedNexian.stage)}
-                      onError={(e) => handleNexianArtError(e, selectedNexian.name)}
-                  alt={selectedNexian.name}
-                  className={styles.previewImage}
-                />
-              </div>
+              <NexianFigure
+                name={selectedNexian.name}
+                stage={selectedNexian.stage}
+                element={selectedNexian.element}
+                className={styles.previewFigure}
+              />
               <div className={styles.previewInfo}>
                 <span className={styles.previewName}>{selectedNexian.name}</span>
                 <div className={styles.previewTags}>

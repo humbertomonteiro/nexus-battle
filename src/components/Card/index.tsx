@@ -1,74 +1,108 @@
 import styles from "./card.module.css";
+import { FamilyIcon, HourglassIcon, ReactionIcon } from "../../ui/icons";
 import type { NexianCard } from "../../core/types/CardsTypes";
-
-const SLOT_META: Record<string, { icon: string; gradient: string }> = {
-  rightHand: { icon: "⚔️", gradient: "linear-gradient(160deg, #261800 0%, #0e0800 100%)" },
-  leftHand: { icon: "🛡️", gradient: "linear-gradient(160deg, #001a26 0%, #00080e 100%)" },
-  head: { icon: "⛑️", gradient: "linear-gradient(160deg, #1a1a2e 0%, #0a0a14 100%)" },
-  chest: { icon: "🦺", gradient: "linear-gradient(160deg, #14261a 0%, #060e08 100%)" },
-  arms: { icon: "🧤", gradient: "linear-gradient(160deg, #26141e 0%, #0e060a 100%)" },
-  legs: { icon: "🥾", gradient: "linear-gradient(160deg, #262014 0%, #0e0a06 100%)" },
-  protection: { icon: "🔰", gradient: "linear-gradient(160deg, #0e2a26 0%, #04100e 100%)" },
-};
-
-import { RARITY_LABELS, SLOT_LABELS } from "../../ui/labels";
+import { FAMILY_LABELS, RARITY_LABELS, SLOT_LABELS } from "../../ui/labels";
 
 interface CardProps {
   card: NexianCard;
   disabled?: boolean;
   /** "collection" — zoom in place (sem translateY), para grids com scroll */
-  variant?: "collection";
+  variant?: "collection" | "hand" | "plain";
   /** destaca a carta como parte do deck atual */
   inDeck?: boolean;
   onClick?: () => void;
 }
 
+/**
+ * One blank frame asset per rarity, filled by code (Humberto, 23/12):
+ * card-frame-<rarity>.webp already carries the spiky dark border, the
+ * illustration window (≥50% of the card), the type orb integrated into
+ * the nameplate ALREADY PAINTED in the rarity color (four assets, only
+ * the orb changes), the nameplate, the effects panel and the corner
+ * orbs painted in the asset (blue mana left, brown rounds right --
+ * code only puts the number on top; corrupted pays HP% over the blue
+ * orb). The interior is neutral texture, so the muted family tint
+ * colors the card from inside via CSS. The type symbol identifies the
+ * family (no family line). Degrades gracefully without the asset.
+ */
 export default function Card({ card, disabled, variant, inDeck, onClick }: CardProps) {
-  const meta = SLOT_META[card.slot] ?? SLOT_META.rightHand;
-
+  const corrupted = card.family === "corrupted";
+  const artSrc = card.art.includes("/")
+    ? `/assets/cards/${card.art}.webp`
+    : `/assets/cards/${card.art}.jpg`;
+  const hideOnError = (event: React.SyntheticEvent<HTMLImageElement>) => {
+    event.currentTarget.style.display = "none";
+  };
   return (
     <div
       className={[
         styles.container,
-        styles[card.rarity],
         disabled ? styles.disabled : "",
-        variant === "collection" ? styles.collection : "",
+        variant === "collection" ? styles.collection : variant === "hand" ? styles.hand : variant === "plain" ? styles.plain : "",
         inDeck ? styles.inDeck : "",
       ].join(" ")}
       onClick={onClick}
+      role={onClick ? "button" : undefined}
+      aria-label={`${card.name} — ${FAMILY_LABELS[card.family]}, ${RARITY_LABELS[card.rarity]}, ${SLOT_LABELS[card.slot]}${card.reactive ? ", carta de reação" : ""}`}
     >
-      {/* Mana badge */}
-      <div className={styles.manaCost}>{card.manaCost}</div>
+      {/* muted family tint inside the card, behind the frame texture */}
+      <div className={`${styles.innerTint} ${styles[`family_${card.family}`]}`} />
 
-      {/* Rarity label */}
-      <div className={styles.cardTopRarity}>
-        <span className={`${styles.rarityLabel} ${styles[`rarity_${card.rarity}`]}`}>
-          {RARITY_LABELS[card.rarity] ?? card.rarity.toUpperCase()}{card.corrupted ? " · ☠️ CORROMPIDA" : ""}
+      {/* illustration behind the frame window (≥50% of the card) */}
+      <div className={styles.art}>
+        <span className={styles.artFallback}>
+          <FamilyIcon family={card.family} size={54} />
         </span>
+        <img
+          src={artSrc}
+          alt=""
+          loading="lazy"
+          draggable={false}
+          onError={hideOnError}
+        />
       </div>
 
-      {/* Art */}
-      <div className={styles.img} style={{ background: meta.gradient }}>
-        <div className={styles.cardArtIcon}>{meta.icon}</div>
+      {/* the rarity frame asset over everything (orbs painted in it) */}
+      <img
+        className={styles.frame}
+        src={`/assets/cards/frame/card-frame-${card.rarity}.webp`}
+        alt=""
+        draggable={false}
+        onError={hideOnError}
+      />
+
+      {/* type symbol over the rarity orb */}
+      <div className={`${styles.orbSymbol} ${styles[`rarityText_${card.rarity}`]}`}>
+        <FamilyIcon family={card.family} size={20} />
       </div>
 
-      {/* Name + Description */}
-      <div className={styles.info}>
-        <span className={styles.name}>{card.name}</span>
-        <div className={styles.description}>{card.description}</div>
+      <div className={styles.name}>{card.name}</div>
+      {/* duration already lives in the rounds orb — drop the suffix */}
+      <div className={styles.description}>
+        {card.description.replace(/,? por \d+ rounds\.?$/i, ".")}
       </div>
 
-      {/* Slot footer */}
-      <div className={styles.cardFooter}>
-        <span className={styles.elementIcon}>
-          {meta.icon} {SLOT_LABELS[card.slot]}{card.twoHanded ? " · duas mãos" : ""}
-        </span>
-        <span className={styles.durationBadge} title="Duração em rounds">
-          ⏳ {card.durationTurns === "all" ? "∞" : `${card.durationTurns}r`}
-        </span>
+      <div
+        className={`${styles.cost} ${corrupted ? styles.hpCost : ""}`}
+        title={corrupted ? "Custo em HP do parceiro" : "Custo de mana"}
+      >
+        {corrupted ? `${card.hpCostPercent}%` : card.manaCost}
+      </div>
+      <div className={styles.rounds} title="Quantidade de rounds">
+        <HourglassIcon size={11} />
+        {card.durationTurns}
       </div>
 
-      {/* In-deck badge overlay */}
+      {card.reactive && (
+        <div
+          className={styles.reactiveBadge}
+          title="Carta de reação — pode ser usada no turno do oponente"
+          aria-label="Carta de reação"
+          role="img"
+        >
+          <ReactionIcon size={20} />
+        </div>
+      )}
       {inDeck && (
         <div className={styles.inDeckOverlay}>
           <span className={styles.inDeckBadge}>✓ DECK</span>

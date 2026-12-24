@@ -19,9 +19,9 @@
 
 .arrow {
   background: none;
-  border: 1px solid rgba(200, 169, 81, 0.15);
+  border: 1px solid rgba(176, 141, 62, 0.15);
   border-radius: 4px;
-  color: rgba(200, 169, 81, 0.5);
+  color: rgba(176, 141, 62, 0.5);
   font-size: 2rem;
   line-height: 1;
   width: 36px;
@@ -35,9 +35,9 @@
 }
 
 .arrow:hover {
-  border-color: rgba(200, 169, 81, 0.4);
-  color: #c8a951;
-  background: rgba(200, 169, 81, 0.06);
+  border-color: rgba(176, 141, 62, 0.4);
+  color: #b08d3e;
+  background: rgba(176, 141, 62, 0.06);
 }
 
 .arrowPlaceholder {
@@ -45,40 +45,9 @@
   flex-shrink: 0;
 }
 
-/* ─── Frame / Image ─────────────────────────────────── */
-.frame {
-  position: relative;
-  border-radius: 6px;
-  border: 1px solid rgba(200, 169, 81, 0.18);
-  overflow: hidden;
-  box-shadow:
-    0 0 0 1px rgba(0, 0, 0, 0.8),
-    0 8px 30px rgba(0, 0, 0, 0.9),
-    inset 0 0 40px rgba(0, 0, 0, 0.5);
-}
-
-.imageContainer {
-  position: relative;
-  width: 220px;
-  height: 220px;
-}
-
-.image {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-  filter: brightness(0.88) contrast(1.05);
-}
-
-.vignette {
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(ellipse at center, transparent 40%, rgba(0, 0, 0, 0.55) 100%),
-    linear-gradient(to bottom, rgba(0, 0, 0, 0.15) 0%, transparent 30%, transparent 70%, rgba(0, 0, 0, 0.4) 100%);
-  pointer-events: none;
-}
+/* ─── Scene: cutout standing in the medieval dark, no box ─── */
+.scene{flex:1;min-width:0;display:flex;justify-content:center}
+.figure{width:min(340px,78vw);height:min(430px,52dvh)}
 
 /* ─── Dots ──────────────────────────────────────────── */
 .dots {
@@ -91,7 +60,7 @@
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  border: 1px solid rgba(200, 169, 81, 0.3);
+  border: 1px solid rgba(176, 141, 62, 0.3);
   background: transparent;
   cursor: pointer;
   padding: 0;
@@ -99,8 +68,8 @@
 }
 
 .dotActive {
-  background: #c8a951;
-  border-color: #c8a951;
+  background: #b08d3e;
+  border-color: #b08d3e;
 }
 
 /* ─── Info ──────────────────────────────────────────── */
@@ -113,12 +82,12 @@
   font-family: 'Cinzel Decorative', serif;
   font-size: 1.4rem;
   font-weight: 700;
-  background: linear-gradient(135deg, #f0d890 0%, #c8a951 50%, #e8c878 100%);
+  background: linear-gradient(135deg, #f0d890 0%, #b08d3e 50%, #d9b968 100%);
   background-clip: text;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   margin-bottom: 10px;
-  filter: drop-shadow(0 0 10px rgba(200, 169, 81, 0.25));
+  filter: drop-shadow(0 0 10px rgba(176, 141, 62, 0.25));
 }
 
 .tags {
@@ -139,17 +108,9 @@
   letter-spacing: 1.2px;
 }
 
-.tag[data-type="race"] {
-  background: rgba(120, 20, 18, 0.5);
-  border: 1px solid rgba(168, 50, 48, 0.45);
-  color: #d88080;
-}
+.tag{background:rgba(12,7,9,.82);border:1px solid rgba(176,141,62,.42);color:#e8d5a8;box-shadow:inset 0 1px 0 rgba(240,216,144,.12),0 4px 12px rgba(0,0,0,.45)}
 
-.tag[data-type="stage"] {
-  background: rgba(80, 55, 5, 0.5);
-  border: 1px solid rgba(200, 169, 81, 0.35);
-  color: #c8a951;
-}
+.tag[data-type="element"]{color:#f0d890}.tag[data-type="stage"]{border-color:rgba(217,185,104,.65);color:#ffe9a3}
 
 /* ─── EXP ───────────────────────────────────────────── */
 .expSection {
@@ -166,7 +127,7 @@
 }
 
 .expValue {
-  color: #c8a951;
+  color: #b08d3e;
 }
 
 .expBar {
@@ -174,7 +135,7 @@
   background: rgba(10, 5, 15, 0.9);
   border-radius: 3px;
   overflow: hidden;
-  border: 1px solid rgba(200, 169, 81, 0.1);
+  border: 1px solid rgba(176, 141, 62, 0.1);
 }
 
 .expFill {
@@ -198,7 +159,7 @@
   gap: 2px;
   padding: 6px 8px;
   background: rgba(4, 2, 8, 0.9);
-  border: 1px solid rgba(200, 169, 81, 0.12);
+  border: 1px solid rgba(176, 141, 62, 0.12);
   border-radius: 4px;
   flex: 1;
   min-width: 0;
@@ -208,7 +169,7 @@
   font-family: 'Cinzel', serif;
   font-size: 0.5rem;
   font-weight: 700;
-  color: rgba(200, 169, 81, 0.5);
+  color: rgba(176, 141, 62, 0.5);
   letter-spacing: 0.5px;
   text-transform: uppercase;
 }
@@ -220,12 +181,50 @@
   color: #e0c870;
 }
 
-/* Mobile medieval (2026-12-22) */
-.image{object-fit:cover;object-position:center 16%}
-.arrow{width:52px;height:52px;min-width:52px}
+
+/* Scene sizing per viewport; arrows stay >=44px */
+.arrow{width:48px;height:64px;min-width:48px}
+.dot{width:10px;height:10px}
 @media (max-width:900px){
-  .imageContainer{height:42dvh;min-height:290px}
+  .figure{width:min(320px,82vw);height:min(400px,48dvh)}
   .name{font-size:1.7rem}
+  .stats{flex-wrap:wrap}
+  .stat{flex:1 1 21%}
 }
-.imageContainer{width:min(320px,80vw);height:auto;aspect-ratio:3/4}
-@media (max-width:900px){.imageContainer{width:min(330px,84vw);height:auto;min-height:0}}
+@media (max-height:500px) and (orientation:landscape){
+  .figure{height:52dvh}
+  .wrapper{gap:8px}
+}
+
+/* ── Nexian scene (Humberto, 23/12): "uma imagem bem legal atrás
+   do personagem" — the cutout stands on the castle terrace under
+   the blood moon. Scene WebP layers over the arena JPG, so the
+   panel still has a castle without the binary patch. ── */
+.wrapper{max-width:min(720px,100%)}
+.slider{gap:8px}
+.scene{
+  position:relative;
+  height:clamp(300px,46dvh,440px);
+  align-items:flex-end;
+  overflow:hidden;
+  border:1px solid rgba(217,185,104,.45);
+  border-radius:6px;
+  background:
+    linear-gradient(180deg, rgba(0,0,0,.08) 55%, rgba(0,0,0,.55) 100%),
+    var(--nexian-scene-bg) center 58% / cover no-repeat,
+    var(--arena-bg) center 58% / cover no-repeat,
+    #0a0508;
+  box-shadow:inset 0 0 60px rgba(0,0,0,.55), 0 16px 36px rgba(0,0,0,.6);
+}
+.scene .figure{
+  width:min(360px,72vw);
+  height:94%;
+  align-self:flex-end;
+}
+@media (max-width:900px){
+  .scene{height:clamp(280px,44dvh,400px)}
+  .scene .figure{width:min(320px,76vw);height:94%}
+}
+@media (max-height:500px) and (orientation:landscape){
+  .scene{height:58dvh}
+}

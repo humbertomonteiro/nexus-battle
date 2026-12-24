@@ -11,16 +11,18 @@ import type { ActiveEffect } from "../types/EffectTypes";
 const mockStats: Stats = {
   hp: 100,
   hpMax: 100,
-  atk: 10,
+  physicalAtk: 10, elementalAtk: 10,
   def: 10,
   vel: 10,
   agility: 10,
   critical: 10,
   resistanceElemental: 0,
+  accuracy: 100,
 };
 
 const mockSkill: Skill = {
   name: "Ataque Básico",
+  animation: "projectile",
   damage: 10,
   element: "fire",
   effect: {
@@ -38,6 +40,7 @@ const mockSkill: Skill = {
 
 const mockUniqueSkill: Skill = {
   name: "Chama Suprema",
+  animation: "projectile",
   damage: 50,
   element: "fire",
   effect: {
@@ -66,7 +69,7 @@ const mockEffect: ActiveEffect = {
 const mockPermanentEffect: ActiveEffect = {
   name: "Boost",
   target: "self",
-  statsChanges: [{ stat: "atk", type: "fixed", value: 10 }],
+  statsChanges: [{ stat: "physicalAtk", type: "fixed", value: 10 }],
   duration: "all",
   chance: 100,
   description: "Aumenta ataque permanentemente",
@@ -88,21 +91,21 @@ const mockEvolutionRequirements: EvolutionRequirement[] = [
     stage: 2,
     level: 10,
     drop: "Cristal",
-    newStats: { ...mockStats, hpMax: 150, atk: 15 },
+    newStats: { ...mockStats, hpMax: 150, physicalAtk: 15, elementalAtk: 15 },
     synergy: 30,
   },
   {
     stage: 3,
     level: 20,
     drop: "Orbe",
-    newStats: { ...mockStats, hpMax: 200, atk: 20 },
+    newStats: { ...mockStats, hpMax: 200, physicalAtk: 20, elementalAtk: 20 },
     synergy: 70,
   },
   {
     stage: 4,
     level: 30,
     drop: "Essência",
-    newStats: { ...mockStats, hpMax: 250, atk: 25 },
+    newStats: { ...mockStats, hpMax: 250, physicalAtk: 25, elementalAtk: 25 },
     synergy: 95,
   },
 ];
@@ -310,7 +313,7 @@ describe("Nexian", () => {
       expect(result).toBe(true);
       expect(nexian.stage).toBe(2);
       expect(nexian.stats.hpMax).toBe(150);
-      expect(nexian.stats.atk).toBe(15);
+      expect(nexian.stats.physicalAtk).toBe(15);
     });
 
     test("should not evolve if level is insufficient", () => {
@@ -344,7 +347,7 @@ describe("Nexian", () => {
       nexian.evolutionNex(2, 10);
       expect(nexian.stage).toBe(2);
       expect(nexian.stats.hpMax).toBe(150);
-      expect(nexian.stats.atk).toBe(15);
+      expect(nexian.stats.physicalAtk).toBe(15);
       expect(nexian.skills).toHaveLength(4); // Estágio 2: físico + graus I-III
     });
 
@@ -571,8 +574,8 @@ describe("Nexian", () => {
 
   describe("getEffectiveStat", () => {
     test("should return base stat value when no effects are active", () => {
-      const nexian = createNexian({ atk: 50 });
-      expect(nexian.getEffectiveStat("atk")).toBe(50);
+      const nexian = createNexian({ physicalAtk: 50, elementalAtk: 50 });
+      expect(nexian.getEffectiveStat("physicalAtk")).toBe(50);
       expect(nexian.getEffectiveStat("hp")).toBe(100);
     });
 
@@ -580,14 +583,14 @@ describe("Nexian", () => {
       const effect: ActiveEffect = {
         name: "Boost",
         target: "self",
-        statsChanges: [{ stat: "atk", value: 20, type: "percentage" }],
+        statsChanges: [{ stat: "physicalAtk", value: 20, type: "percentage" }],
         duration: 2,
         chance: 100,
         description: "Aumenta ATK em 20%",
         remainingTurns: 2,
       };
-      const nexian = createNexian({ atk: 50 }, [effect]);
-      expect(nexian.getEffectiveStat("atk")).toBe(60); // 50 * (1 + 20/100) = 60
+      const nexian = createNexian({ physicalAtk: 50, elementalAtk: 50 }, [effect]);
+      expect(nexian.getEffectiveStat("physicalAtk")).toBe(60); // 50 * (1 + 20/100) = 60
     });
 
     test("should stack multiple percentage effects correctly", () => {
@@ -595,7 +598,7 @@ describe("Nexian", () => {
         {
           name: "Boost1",
           target: "self",
-          statsChanges: [{ stat: "atk", value: 20, type: "percentage" }],
+          statsChanges: [{ stat: "physicalAtk", value: 20, type: "percentage" }],
           duration: 2,
           chance: 100,
           description: "Aumenta ATK em 20%",
@@ -604,29 +607,29 @@ describe("Nexian", () => {
         {
           name: "Boost2",
           target: "self",
-          statsChanges: [{ stat: "atk", value: 30, type: "percentage" }],
+          statsChanges: [{ stat: "physicalAtk", value: 30, type: "percentage" }],
           duration: 2,
           chance: 100,
           description: "Aumenta ATK em 30%",
           remainingTurns: 2,
         },
       ];
-      const nexian = createNexian({ atk: 50 }, effects);
-      expect(nexian.getEffectiveStat("atk")).toBe(75); // 50 * (1 + (20 + 30)/100) = 75
+      const nexian = createNexian({ physicalAtk: 50, elementalAtk: 50 }, effects);
+      expect(nexian.getEffectiveStat("physicalAtk")).toBe(75); // 50 * (1 + (20 + 30)/100) = 75
     });
 
     test("should apply single fixed effect correctly", () => {
       const effect: ActiveEffect = {
         name: "Boost",
         target: "self",
-        statsChanges: [{ stat: "atk", value: 10, type: "fixed" }],
+        statsChanges: [{ stat: "physicalAtk", value: 10, type: "fixed" }],
         duration: 2,
         chance: 100,
         description: "Aumenta ATK em 10",
         remainingTurns: 2,
       };
-      const nexian = createNexian({ atk: 50 }, [effect]);
-      expect(nexian.getEffectiveStat("atk")).toBe(60); // 50 + 10 = 60
+      const nexian = createNexian({ physicalAtk: 50, elementalAtk: 50 }, [effect]);
+      expect(nexian.getEffectiveStat("physicalAtk")).toBe(60); // 50 + 10 = 60
     });
 
     test("should stack multiple fixed effects correctly", () => {
@@ -634,7 +637,7 @@ describe("Nexian", () => {
         {
           name: "Boost1",
           target: "self",
-          statsChanges: [{ stat: "atk", value: 10, type: "fixed" }],
+          statsChanges: [{ stat: "physicalAtk", value: 10, type: "fixed" }],
           duration: 2,
           chance: 100,
           description: "Aumenta ATK em 10",
@@ -643,15 +646,15 @@ describe("Nexian", () => {
         {
           name: "Boost2",
           target: "self",
-          statsChanges: [{ stat: "atk", value: 5, type: "fixed" }],
+          statsChanges: [{ stat: "physicalAtk", value: 5, type: "fixed" }],
           duration: 2,
           chance: 100,
           description: "Aumenta ATK em 5",
           remainingTurns: 2,
         },
       ];
-      const nexian = createNexian({ atk: 50 }, effects);
-      expect(nexian.getEffectiveStat("atk")).toBe(65); // 50 + 10 + 5 = 65
+      const nexian = createNexian({ physicalAtk: 50, elementalAtk: 50 }, effects);
+      expect(nexian.getEffectiveStat("physicalAtk")).toBe(65); // 50 + 10 + 5 = 65
     });
 
     test("should combine fixed and percentage effects correctly", () => {
@@ -659,7 +662,7 @@ describe("Nexian", () => {
         {
           name: "BoostPercent",
           target: "self",
-          statsChanges: [{ stat: "atk", value: 20, type: "percentage" }],
+          statsChanges: [{ stat: "physicalAtk", value: 20, type: "percentage" }],
           duration: 2,
           chance: 100,
           description: "Aumenta ATK em 20%",
@@ -668,43 +671,43 @@ describe("Nexian", () => {
         {
           name: "BoostFixed",
           target: "self",
-          statsChanges: [{ stat: "atk", value: 10, type: "fixed" }],
+          statsChanges: [{ stat: "physicalAtk", value: 10, type: "fixed" }],
           duration: 2,
           chance: 100,
           description: "Aumenta ATK em 10",
           remainingTurns: 2,
         },
       ];
-      const nexian = createNexian({ atk: 50 }, effects);
-      expect(nexian.getEffectiveStat("atk")).toBe(70); // 50 * (1 + 20/100) + 10 = 70
+      const nexian = createNexian({ physicalAtk: 50, elementalAtk: 50 }, effects);
+      expect(nexian.getEffectiveStat("physicalAtk")).toBe(70); // 50 * (1 + 20/100) + 10 = 70
     });
 
     test("should limit multiplier to minimum 0.25", () => {
       const effect: ActiveEffect = {
         name: "Debuff",
         target: "self",
-        statsChanges: [{ stat: "atk", value: -80, type: "percentage" }],
+        statsChanges: [{ stat: "physicalAtk", value: -80, type: "percentage" }],
         duration: 2,
         chance: 100,
         description: "Reduz ATK em 80%",
         remainingTurns: 2,
       };
-      const nexian = createNexian({ atk: 50 }, [effect]);
-      expect(nexian.getEffectiveStat("atk")).toBe(13); // 50 * 0.25 = 12.5, arredondado para 13
+      const nexian = createNexian({ physicalAtk: 50, elementalAtk: 50 }, [effect]);
+      expect(nexian.getEffectiveStat("physicalAtk")).toBe(13); // 50 * 0.25 = 12.5, arredondado para 13
     });
 
     test("should limit multiplier to maximum 3", () => {
       const effect: ActiveEffect = {
         name: "SuperBoost",
         target: "self",
-        statsChanges: [{ stat: "atk", value: 250, type: "percentage" }],
+        statsChanges: [{ stat: "physicalAtk", value: 250, type: "percentage" }],
         duration: 2,
         chance: 100,
         description: "Aumenta ATK em 250%",
         remainingTurns: 2,
       };
-      const nexian = createNexian({ atk: 50 }, [effect]);
-      expect(nexian.getEffectiveStat("atk")).toBe(150); // 50 * 3 = 150
+      const nexian = createNexian({ physicalAtk: 50, elementalAtk: 50 }, [effect]);
+      expect(nexian.getEffectiveStat("physicalAtk")).toBe(150); // 50 * 3 = 150
     });
 
     test("should handle zero base stat correctly", () => {
@@ -712,30 +715,30 @@ describe("Nexian", () => {
         name: "Boost",
         target: "self",
         statsChanges: [
-          { stat: "atk", value: 20, type: "percentage" },
-          { stat: "atk", value: 10, type: "fixed" },
+          { stat: "physicalAtk", value: 20, type: "percentage" },
+          { stat: "physicalAtk", value: 10, type: "fixed" },
         ],
         duration: 2,
         chance: 100,
         description: "Aumenta ATK",
         remainingTurns: 2,
       };
-      const nexian = createNexian({ atk: 0 }, [effect]);
-      expect(nexian.getEffectiveStat("atk")).toBe(10); // 0 * (1 + 20/100) + 10 = 10
+      const nexian = createNexian({ physicalAtk: 0, elementalAtk: 0 }, [effect]);
+      expect(nexian.getEffectiveStat("physicalAtk")).toBe(10); // 0 * (1 + 20/100) + 10 = 10
     });
 
     // test("should ignore effects with target not 'self'", () => {
     //   const effect: ActiveEffect = {
     //     name: "TeamBoost",
     //     target: "self",
-    //     statsChanges: [{ stat: "atk", value: 20, type: "percentage" }],
+    //     statsChanges: [{ stat: "physicalAtk", value: 20, type: "percentage" }],
     //     duration: 2,
     //     chance: 100,
     //     description: "Aumenta ATK da equipe",
     //     remainingTurns: 2,
     //   };
-    //   const nexian = createNexian({ atk: 50 }, [effect]);
-    //   expect(nexian.getEffectiveStat("atk")).toBe(50); // Ignora efeito com target: "team"
+    //   const nexian = createNexian({ physicalAtk: 50, elementalAtk: 50 }, [effect]);
+    //   expect(nexian.getEffectiveStat("physicalAtk")).toBe(50); // Ignora efeito com target: "team"
     // });
 
     test("should return minimum value of 1", () => {
@@ -743,16 +746,16 @@ describe("Nexian", () => {
         name: "Debuff",
         target: "self",
         statsChanges: [
-          { stat: "atk", value: -90, type: "percentage" },
-          { stat: "atk", value: -49, type: "fixed" },
+          { stat: "physicalAtk", value: -90, type: "percentage" },
+          { stat: "physicalAtk", value: -49, type: "fixed" },
         ],
         duration: 2,
         chance: 100,
         description: "Reduz ATK drasticamente",
         remainingTurns: 2,
       };
-      const nexian = createNexian({ atk: 50 }, [effect]);
-      expect(nexian.getEffectiveStat("atk")).toBe(1); // 50 * 0.25 - 49 = -36.5, mas retorna 1
+      const nexian = createNexian({ physicalAtk: 50, elementalAtk: 50 }, [effect]);
+      expect(nexian.getEffectiveStat("physicalAtk")).toBe(1); // 50 * 0.25 - 49 = -36.5, mas retorna 1
     });
   });
 });

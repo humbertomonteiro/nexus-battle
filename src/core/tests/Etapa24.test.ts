@@ -11,22 +11,24 @@ import { cardByName } from "../../data/NexianCards";
 // Etapa 2.4: ordem por velocidade efetiva com desempates, ação extra
 // no dobro (teto 1, segunda passagem, sinergia metade), sinergia
 // virando poder (+1% atk/def a cada 10), cura elemental da dupla e
-// Sincronia Vital proporcional (design v3, seções 4, 6 e 7).
+// Carta gera sinergia, nunca consome (design v3, seções 4, 6 e 7).
 
 const baseStats: Stats = {
   hp: 150,
   hpMax: 150,
-  atk: 20,
+  physicalAtk: 20, elementalAtk: 20,
   def: 10,
   vel: 15,
   agility: 0,
   critical: 0,
   resistanceElemental: 0,
+  accuracy: 100,
 };
 
 function makeSkill(damage = 10, healPercent?: number): Skill {
   return {
     name: healPercent ? "Cura de Teste" : "Golpe de Teste",
+    animation: healPercent ? "support" : "projectile",
     damage,
     element: "fire",
     healPercent,
@@ -113,7 +115,7 @@ describe("ordem de turno por velocidade (seção 4)", () => {
     );
     expect(agility.getBattleState().currentTurn).toBe("player2");
 
-    // Sinergia desempata no round seguinte: A equipa (+12) e passa na frente.
+    // Sinergia desempata no round seguinte: A equipa (+11) e passa na frente.
     const peitoral = cardByName("Peitoral Leve")!;
     const battle = new Battle(
       makePlayerProps("A", 15, { deck: [peitoral] }),
@@ -129,7 +131,7 @@ describe("ordem de turno por velocidade (seção 4)", () => {
     }
     const state = battle.getBattleState();
     expect(state.round).toBe(2);
-    expect(state.battleSynergy.player1).toBe(12);
+    expect(state.battleSynergy.player1).toBe(11);
     expect(state.currentTurn).toBe("player1");
   });
 
@@ -228,7 +230,7 @@ describe("ação extra no dobro da velocidade (seção 4)", () => {
 describe("sinergia virando poder (seção 6)", () => {
   test("+1% atk/def a cada 10 de sinergia, teto +10%", () => {
     jest.spyOn(Math, "random").mockReturnValue(0.99);
-    const deck = ["Peitoral Leve", "Escudo de Ferro", "Lente de Mira Armazenada"]
+    const deck = ["Peitoral Leve", "Escudo de Ferro", "Lente de Mira"]
       .map((name) => cardByName(name)!);
     const battle = new Battle(
       makePlayerProps("A", 18, { deck }),
@@ -236,9 +238,9 @@ describe("sinergia virando poder (seção 6)", () => {
     );
     const nexian = () => battle.getBattleState().player1.activeNexian;
     expect(battle.getBattleState().synergyPower.player1).toBe(0);
-    expect(nexian().getEffectiveStat("atk")).toBe(20);
+    expect(nexian().getEffectiveStat("physicalAtk")).toBe(20);
 
-    // Equipar +12 e acertar +5 por round: 17, 34, 51...
+    // Equipar comum de 1 de mana (+11) e acertar (+5): 16, 32, 48...
     for (let round = 0; round < 3; round++) {
       battle.executeCardAction("player1", deck[round]);
       battle.executeSkillAction(
@@ -248,10 +250,10 @@ describe("sinergia virando poder (seção 6)", () => {
       battle.executePassAction("player2");
     }
     const state = battle.getBattleState();
-    expect(state.battleSynergy.player1).toBe(51);
-    expect(state.synergyPower.player1).toBe(5);
-    // atk 20 +5% = 21 (sem gear de atk nesses três itens).
-    expect(nexian().getEffectiveStat("atk")).toBe(21);
+    expect(state.battleSynergy.player1).toBe(48);
+    expect(state.synergyPower.player1).toBe(4);
+    // atk 20 +4% = 21 (sem gear de atk nesses três itens).
+    expect(nexian().getEffectiveStat("physicalAtk")).toBe(21);
   });
 });
 
@@ -291,17 +293,20 @@ describe("cura elemental da dupla (seção 6)", () => {
 });
 
 describe("pendências baratas do design", () => {
-  test("Sincronia Vital proporcional à sinergia", () => {
-    const sincronia = cardByName("Sincronia Vital")!;
+  test("Passos Sincronizados gera sinergia, sem usar sinergia", () => {
+    const passos = cardByName("Passos Sincronizados")!;
     const battle = new Battle(
-      makePlayerProps("A", 18, { deck: [sincronia] }),
+      makePlayerProps("A", 18, { deck: [passos] }),
       makePlayerProps("B", 12)
     );
     passCurrent(battle);
     passCurrent(battle); // round 2: 2 de mana
-    battle.executeCardAction("player1", sincronia);
-    // Sinergia 0 ao materializar: barreira 15.
-    expect(battle.getBattleState().equipment.player1[0].barrier).toBe(15);
+    battle.executeCardAction("player1", passos);
+    // Carta não usa sinergia; ela gera: comum de 2 de mana = +13.
+    expect(battle.getBattleState().equipment.player1[0].cardName).toBe(
+      "Passos Sincronizados"
+    );
+    expect(battle.getBattleState().battleSynergy.player1).toBe(13);
   });
 
   test("intenção do inimigo: provável, exata com Ferani", () => {

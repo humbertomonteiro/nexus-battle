@@ -1,0 +1,208 @@
+import React, { act } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import { Player, type PlayerProps } from "../entities/Player";
+import { Nexian } from "../entities/Nexian";
+import { PlayerContext } from "../../contexts/PlayerContext";
+import { Nexians } from "../../data/NexiansData";
+
+// UI test for Humberto's annotated-capture adjustments (23/12) and
+// his follow-up the same day: opponent skills hidden behind a toggle,
+// equipment slots visible on both bottom corners, and NO giant event
+// dialog — the field animates the action and a discreet feed line
+// names the outcome while play flows to the next player.
+
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT =
+  true;
+
+function playerProps(name: string, nexianName: string): PlayerProps {
+  const data = Nexians.find((nexian) => nexian.name === nexianName)!;
+  const nexian = new Nexian(data);
+  return {
+    id: name,
+    name,
+    mana: 0,
+    nexianSquad: [nexian],
+    nexiansAcquired: [data],
+    cardsAcquired: [],
+    deckBattle: [],
+    bag: [],
+    battleWins: 0,
+  };
+}
+
+describe("campo de batalha (captura anotada 23/12)", () => {
+  let container: HTMLDivElement;
+  let root: Root;
+
+  beforeEach(() => {
+    container = document.createElement("div");
+    document.body.appendChild(container);
+    root = createRoot(container);
+    window.matchMedia =
+      window.matchMedia ??
+      ((query: string) => ({
+        matches: false,
+        media: query,
+        onchange: null,
+        addListener: jest.fn(),
+        removeListener: jest.fn(),
+        addEventListener: jest.fn(),
+        removeEventListener: jest.fn(),
+        dispatchEvent: jest.fn(),
+      }));
+  });
+
+  afterEach(async () => {
+    await act(async () => root.unmount());
+    container.remove();
+  });
+
+  async function renderArena() {
+    const { default: BattleArena } = await import(
+      "../../pages/BattleArena/index"
+    );
+    const player = new Player(playerProps("Humberto", "Ignis"));
+    await act(async () => {
+      root.render(
+        <PlayerContext.Provider
+          value={{
+            player,
+            setPlayer: jest.fn(),
+            getPlayer: () => player,
+            createPlayer: jest.fn(),
+          }}
+        >
+          <BattleArena opponent={playerProps("Storm", "Storm")} />
+        </PlayerContext.Provider>
+      );
+    });
+  }
+
+
+  test("habilidades do oponente escondidas até clicar; slots dos dois lados visíveis", async () => {
+    await renderArena();
+
+    // Slots on the field, both corners, no sheet needed.
+    expect(
+      container.querySelector(
+        '[aria-label="Slots de equipamento do seu personagem"]'
+      )
+    ).not.toBeNull();
+    expect(
+      container.querySelector(
+        '[aria-label="Slots de equipamento do oponente"]'
+      )
+    ).not.toBeNull();
+
+    // Opponent skills: panel absent until the toggle is tapped.
+    expect(
+      container.querySelector(
+        '[aria-label="Habilidades elementais do oponente"]'
+      )
+    ).toBeNull();
+    const toggle = container.querySelector<HTMLButtonElement>(
+      'button[aria-label="Ver habilidades do oponente"]'
+    );
+    expect(toggle).not.toBeNull();
+    await act(async () => toggle!.click());
+    expect(
+      container.querySelector(
+        '[aria-label="Habilidades elementais do oponente"]'
+      )
+    ).not.toBeNull();
+  });
+
+  test("mão sempre visível embaixo, sem botão Baralho; cristais de mana e Sair pequeno", async () => {
+    await renderArena();
+
+    // Hand fixed along the bottom — no deck button to open it.
+    expect(
+      container.querySelector('[aria-label="Sua mão de cartas"]')
+    ).not.toBeNull();
+    expect(container.textContent).not.toContain("Baralho");
+    // Vertical "Sua mão" title removed too (23/12) — crystals/cards stay.
+    expect(container.textContent).not.toContain("Sua mão");
+
+    // Mana crystals on the plate, growing round by round.
+    expect(container.querySelector('[aria-label^="Mana "]')).not.toBeNull();
+
+    // Tiny leave bottom-right + sound toggle remembered.
+    expect(
+      container.querySelector('button[aria-label="Sair da partida"]')
+    ).not.toBeNull();
+    const sound = container.querySelector<HTMLButtonElement>(
+      'button[aria-label="Desligar o som"], button[aria-label="Ligar o som"]'
+    );
+    expect(sound).not.toBeNull();
+    const before = sound!.getAttribute("aria-label");
+    await act(async () => sound!.click());
+    expect(sound!.getAttribute("aria-label")).not.toBe(before);
+    expect(window.localStorage.getItem("nexus-battle-sound-muted")).toMatch(
+      /^[01]$/
+    );
+  });
+
+  test("campo reorganizado: cristais com a mão, habilidades à direita, placas sem mana/efeitos", async () => {
+    await renderArena();
+
+    const hand = container.querySelector('[aria-label="Sua mão de cartas"]');
+    expect(hand).not.toBeNull();
+    // His mana crystals live with the hand (bottom-left).
+    expect(hand!.querySelector('[aria-label^="Sua mana "]')).not.toBeNull();
+    // His skills + active effects live in the same bottom strip (right).
+    expect(
+      hand!.querySelector('[aria-label="Suas habilidades elementais"]')
+    ).not.toBeNull();
+    expect(
+      hand!.querySelector('[aria-label="Efeitos ativos do seu nexian"]')
+    ).not.toBeNull();
+    // Corner plates are lean: no mana crystals inside them.
+    for (const label of ["Sua dupla", "Dupla oponente"]) {
+      const plate = container.querySelector(`[aria-label="${label}"]`);
+      expect(plate).not.toBeNull();
+      expect(plate!.querySelector('[aria-label*="mana"]')).toBeNull();
+    }
+    // Opponent mana stays near the opponent, outside his plate.
+    expect(
+      container.querySelector('[aria-label^="Mana do oponente "]')
+    ).not.toBeNull();
+
+    // Refinements (23/12): his crystals are a vertical column, the
+    // "Seu turno" label is gone, skills sit in a two-row grid.
+    const mana = hand!.querySelector('[aria-label^="Sua mana "]');
+    expect(mana!.className).toContain("manaCrystalsVertical");
+    expect(hand!.textContent).not.toContain("Seu turno");
+    const skillGrid = hand!.querySelector<HTMLElement>(
+      '[aria-label="Suas habilidades elementais"] .skillBarSkills'
+    );
+    expect(skillGrid).not.toBeNull();
+    expect(skillGrid!.style.gridTemplateColumns).toContain("repeat(");
+  });
+
+  test("ação anima no campo sem diálogo gigante e o jogo flui", async () => {
+    await renderArena();
+
+    const skillButton = Array.from(
+      container.querySelectorAll<HTMLButtonElement>("button")
+    ).find(
+      (button) =>
+        button.textContent?.includes("dano") && !button.disabled
+    );
+    expect(skillButton).toBeDefined();
+
+    await act(async () => skillButton!.click());
+
+    // No event dialog, no Continuar holding the next player.
+    expect(
+      container.querySelector('[aria-label="O que aconteceu na batalha"]')
+    ).toBeNull();
+    expect(
+      Array.from(container.querySelectorAll("button")).find(
+        (button) => button.textContent?.trim() === "Continuar"
+      )
+    ).toBeUndefined();
+
+    // The discreet feed line names the outcome instead.
+    expect(container.textContent).toMatch(/dano|errou|crítico/i);
+  });
+});

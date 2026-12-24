@@ -9,23 +9,36 @@ import { cardByName } from "../../data/NexianCards";
 
 // Etapa 2.3: humano em campo, conta simples de velocidade com botão
 // de oportunidade, defesa do parceiro x1,5 +15 sinergia, janela de
-// reação, IA caçando/defendendo e derrota por humano caído
+// reação, IA caçando/defendendo e fim imediato quando humano ou
+// nexian cai (correção do playtest: sem alvo comum pós-vitória)
 // (design v3, seções 2, 3 e 7).
+
+// Deterministic rolls for the whole file: no dodge, no critical,
+// no illusion — exact HP/turn assertions were flaky (~50%) because
+// passives raise critical/agility above the zeroed base stats.
+beforeEach(() => {
+  jest.spyOn(Math, "random").mockReturnValue(0.99);
+});
+afterEach(() => {
+  jest.restoreAllMocks();
+});
 
 const baseStats: Stats = {
   hp: 150,
   hpMax: 150,
-  atk: 20,
+  physicalAtk: 20, elementalAtk: 20,
   def: 10,
   vel: 15,
   agility: 0,
   critical: 0,
   resistanceElemental: 0,
+  accuracy: 100,
 };
 
 function makeSkill(damage = 10): Skill {
   return {
     name: "Golpe de Teste",
+    animation: "projectile",
     damage,
     element: "fire",
     effect: {
@@ -95,17 +108,18 @@ function passBoth(battle: Battle) {
 }
 
 const reactiveCard: NexianCard = {
-  name: "Barreira de Teste",
+  name: "Escudo de Teste",
   manaCost: 1,
   rarity: "common",
   durationTurns: 3,
   statsChanges: [],
   type: "equipment",
-  description: "Barreira de 30.",
-  slot: "protection",
-  target: "either",
+  description: "Escudo de 30.",
+  slot: "leftHand",
+  family: "shield",
+  art: "shield",
   reactive: true,
-  barrierPool: 30,
+  resistancePool: 30,
 };
 
 describe("humano em campo", () => {
@@ -210,11 +224,11 @@ describe("atacar o humano e defender com o parceiro", () => {
       makePlayerProps("A", 18),
       makePlayerProps("B", 10, { deck: [cardByName("Peitoral Leve")!] })
     );
-    // B equipa no parceiro (+12 sinergia) antes de apanhar no humano.
+    // B equipa no parceiro (comum de 1 de mana: +11 sinergia).
     battle.executePassAction("player1");
     battle.executeCardAction("player2", cardByName("Peitoral Leve")!);
     battle.executePassAction("player2");
-    expect(battle.getBattleState().battleSynergy.player2).toBe(12);
+    expect(battle.getBattleState().battleSynergy.player2).toBe(11);
 
     battle.executeSkillAction(
       "player1",
@@ -224,7 +238,7 @@ describe("atacar o humano e defender com o parceiro", () => {
     battle.resolveReaction("player2", { type: "pass" });
     const state = battle.getBattleState();
     expect(state.humans.player2.stats.hp).toBeCloseTo(60 - 27);
-    expect(state.battleSynergy.player2).toBe(2);
+    expect(state.battleSynergy.player2).toBe(1);
   });
 
   test("humano a 0 perde mesmo com o nexian de pé", () => {
@@ -242,29 +256,108 @@ describe("atacar o humano e defender com o parceiro", () => {
     expect(battle.getBattleState().endReason).toContain("vínculo rompido");
   });
 
-  test("parceiro caído: humano é alvo comum, sem conta e sem defesa", () => {
+  test("parceiro caído encerra a partida: sem prompt para atacar o humano", () => {
     const battle = new Battle(makePlayerProps("A", 18), makePlayerProps("B", 10));
     battle.getBattleState().player2.activeNexian.stats.hp = 0;
-    const opportunity = battle.humanTargetOpportunity("player1");
-    expect(opportunity).toMatchObject({ available: true, exposed: true });
-    expect(battle.isBattleOver()).toBe(false);
 
-    // Mirar no nexian caído não faz sentido; no humano, sim.
+    expect(battle.isBattleOver()).toBe(true);
+    expect(battle.getWinner()).toBe("player1");
+    expect(battle.humanTargetOpportunity("player1")).toMatchObject({
+      available: false,
+      exposed: true,
+    });
+    expect(battle.getBattleState().pendingReaction).toBeNull();
+    expect(battle.getBattleState().endReason).toContain(
+      "não tem mais como lutar"
+    );
+
+    // Nenhuma ação posterior reabre a partida nem oferece o humano.
     expect(
       battle.executeSkillAction(
         "player1",
         battle.getAvailableSkills("player1")[0],
-        "nexian"
+        "human"
       ).success
     ).toBe(false);
-    const declared = battle.executeSkillAction(
+    expect(battle.executePassAction("player1").success).toBe(false);
+    expect(battle.getBattleState().humans.player2.stats.hp).toBe(60);
+  });
+
+  test("derrotar o nexian oponente declara vitória na hora", () => {
+    const battle = new Battle(makePlayerProps("A", 18), makePlayerProps("B", 10));
+    battle.getBattleState().player2.activeNexian.stats.hp = 20;
+
+    const result = battle.executeSkillAction(
+      "player1",
+      battle.getAvailableSkills("player1")[0],
+      "nexian"
+    );
+
+    expect(result.success).toBe(true);
+    expect(result.pendingReaction).toBeUndefined();
+    expect(battle.isBattleOver()).toBe(true);
+    expect(battle.getWinner()).toBe("player1");
+    expect(battle.humanTargetOpportunity("player1").available).toBe(false);
+    expect(battle.getBattleState().endReason).toContain("BNex caiu");
+    expect(result.messages.join(" ")).toContain("não tem mais como lutar");
+  });
+
+  test("seu nexian derrotado declara derrota na hora", () => {
+    const battle = new Battle(makePlayerProps("A", 18), makePlayerProps("B", 10));
+    battle.getBattleState().player1.activeNexian.stats.hp = 20;
+    battle.executePassAction("player1");
+
+    battle.executeSkillAction(
+      "player2",
+      battle.getAvailableSkills("player2")[0],
+      "nexian"
+    );
+
+    expect(battle.isBattleOver()).toBe(true);
+    expect(battle.getWinner()).toBe("player2");
+    expect(battle.humanTargetOpportunity("player2").available).toBe(false);
+  });
+
+  test("parceiro que morre defendendo o humano também encerra a partida", () => {
+    const battle = new Battle(makePlayerProps("A", 18), makePlayerProps("B", 10));
+    battle.getBattleState().player2.activeNexian.stats.hp = 30;
+    battle.getBattleState().humans.player2.stats.hp = 20;
+
+    battle.executeSkillAction(
       "player1",
       battle.getAvailableSkills("player1")[0],
       "human"
     );
-    // Sem parceiro para defender e sem reativo: resolve direto.
-    expect(declared.pendingReaction).toBeUndefined();
-    expect(battle.getBattleState().humans.player2.stats.hp).toBeCloseTo(33);
+    battle.resolveReaction("player2", { type: "defend" });
+
+    expect(battle.getBattleState().humans.player2.stats.hp).toBe(20);
+    expect(battle.isBattleOver()).toBe(true);
+    expect(battle.getWinner()).toBe("player1");
+    expect(battle.getBattleState().pendingReaction).toBeNull();
+  });
+
+  test("veneno que derruba o nexian no início do turno encerra com vencedor", () => {
+    const battle = new Battle(makePlayerProps("A", 18), makePlayerProps("B", 10));
+    const opponent = battle.getBattleState().player2.activeNexian;
+    opponent.stats.hp = 4;
+    opponent.setEffects([
+      {
+        name: "Veneno",
+        target: "enemy",
+        duration: 3,
+        remainingTurns: 3,
+        chance: 100,
+        description: "",
+        hpPerTurn: true,
+        statsChanges: [{ stat: "hp", value: -3, type: "percentage" }],
+      },
+    ]);
+
+    battle.executePassAction("player1");
+
+    expect(battle.isBattleOver()).toBe(true);
+    expect(battle.getWinner()).toBe("player1");
+    expect(battle.getBattleState().endReason).toContain("BNex caiu");
   });
 
   test("parceiro congelado não defende; só o parceiro de vínculo defende", () => {
@@ -299,8 +392,8 @@ describe("atacar o humano e defender com o parceiro", () => {
   });
 });
 
-describe("janela de reação e equipamento no humano", () => {
-  test("reativo no humano absorve, desconta a mana do enchimento seguinte", () => {
+describe("janela de reação (sem cartas de humano)", () => {
+  test("usar reativo fecha a janela, parceiro interpõe e escudo absorve; desconta a mana seguinte", () => {
     const battle = new Battle(
       makePlayerProps("A", 18),
       makePlayerProps("B", 10, { deck: [reactiveCard] })
@@ -316,20 +409,20 @@ describe("janela de reação e equipamento no humano", () => {
     const reactive = battle.resolveReaction("player2", {
       type: "reactive",
       card: reactiveCard,
-      wearer: "human",
+      wearer: "nexian",
     });
     expect(reactive.success).toBe(true);
-    expect(reactive.pendingReaction).toBe(true); // janela segue p/ defender/passar
-    battle.resolveReaction("player2", { type: "pass" });
+    expect(reactive.pendingReaction).toBeUndefined(); // usar fecha a janela
+    expect(battle.getPendingReaction()).toBeNull();
 
     const state = battle.getBattleState();
-    expect(state.humans.player2.stats.hp).toBe(60); // barreira absorveu os 27
+    expect(state.humans.player2.stats.hp).toBe(60); // escudo absorveu os 27
     // Turno de B começou: teto do round 2 é 2, menos 1 do reativo = 1.
     expect(state.currentTurn).toBe("player2");
     expect(state.player2.mana).toBe(1);
   });
 
-  test("golpe forte no nexian também abre a janela; golpe fraco não", () => {
+  test("qualquer golpe abre a janela se há reativo pagável; sem mana, não", () => {
     const strong = new Battle(
       makePlayerProps("A", 18, { damage: 40 }),
       makePlayerProps("B", 10, { deck: [reactiveCard] })
@@ -353,31 +446,25 @@ describe("janela de reação e equipamento no humano", () => {
       weak.getAvailableSkills("player1")[0],
       "nexian"
     );
-    expect(weakDeclared.pendingReaction).toBeUndefined();
+    expect(weakDeclared.pendingReaction).toBe(true);
   });
 
-  test("card target human só no humano; card de parceiro não vai no humano", () => {
-    const emergencia = cardByName("Peitoral de Emergência")!;
+  test("nenhuma carta equipa o humano; tudo vai no parceiro", () => {
     const peitoral = cardByName("Peitoral Leve")!;
     const battle = new Battle(
-      makePlayerProps("A", 18, { deck: [emergencia, peitoral] }),
+      makePlayerProps("A", 18, { deck: [peitoral] }),
       makePlayerProps("B", 10)
     );
     passBoth(battle); // round 2: 2 de mana
-    expect(battle.executeCardAction("player1", emergencia, "nexian").success).toBe(false);
     expect(battle.executeCardAction("player1", peitoral, "human").success).toBe(false);
-    const equipped = battle.executeCardAction("player1", emergencia, "human");
+    const equipped = battle.executeCardAction("player1", peitoral, "nexian");
     expect(equipped.success).toBe(true);
     const state = battle.getBattleState();
-    expect(state.humanEquipment.player1.map((e) => e.cardName)).toEqual([
-      "Peitoral de Emergência",
+    expect(state.humanEquipment.player1).toEqual([]);
+    expect(state.equipment.player1.map((e) => e.cardName)).toEqual([
+      "Peitoral Leve",
     ]);
-    expect(state.battleSynergy.player1).toBe(5);
-    // Duração conta e expira (3 rounds).
-    passBoth(battle);
-    passBoth(battle);
-    passBoth(battle);
-    expect(battle.getBattleState().humanEquipment.player1).toEqual([]);
+    expect(state.battleSynergy.player1).toBe(11);
   });
 
   test("Cura do Thalassai trata o mais ferido da dupla, humano incluído", () => {
@@ -431,7 +518,7 @@ describe("IA na Etapa 2.3", () => {
     expect(BattleAI.decideReaction(battle, "player2").defend).toBe(true);
   });
 
-  test("IA reage com barreira a golpe forte no nexian", () => {
+  test("IA reage com escudo a golpe forte no nexian", () => {
     const battle = new Battle(
       makePlayerProps("A", 18, { damage: 40 }),
       makePlayerProps("B", 10, { deck: [reactiveCard] })
@@ -443,20 +530,20 @@ describe("IA na Etapa 2.3", () => {
       "nexian"
     );
     const decision = BattleAI.decideReaction(battle, "player2");
-    expect(decision.reactiveCard?.name).toBe("Barreira de Teste");
+    expect(decision.reactiveCard?.name).toBe("Escudo de Teste");
     expect(decision.wearerKind).toBe("nexian");
   });
 
-  test("guarda aberta contra a IA: ela equipa velocidade ou barreira no humano", () => {
+  test("guarda aberta contra a IA: ela equipa velocidade/escudo no parceiro", () => {
     const botas = cardByName("Botas de Impulso")!;
     const battle = new Battle(
       makePlayerProps("A", 18),
       makePlayerProps("B", 10, { deck: [botas, reactiveCard] })
     );
-    // Turno da IA começa (mana 1): barreira no humano cabe, botas não.
+    // Turno da IA começa (mana 1): escudo no parceiro cabe, botas não.
     battle.executePassAction("player1");
     const actions = BattleAI.chooseActions(battle, "player2");
     const cardAction = actions.find((a) => a.type === "card");
-    expect(cardAction?.wearerKind).toBe("human");
+    expect(cardAction?.wearerKind).toBe("nexian");
   });
 });

@@ -1,4 +1,8 @@
-import { isCorruptedCard, rollCardRewards } from "../services/CardReward";
+import {
+  CARD_DROP_CHANCES,
+  isCorruptedCard,
+  rollVictoryCardDrop,
+} from "../services/CardReward";
 import {
   calcOpponentLevel,
   difficultyFor,
@@ -21,43 +25,58 @@ function seededRng(seed: number): () => number {
   };
 }
 
-describe("Etapa 1 — recompensa de cartas", () => {
-  test("sorteia 3 cartas distintas", () => {
-    for (let seed = 1; seed <= 50; seed++) {
-      const rewards = rollCardRewards(3, seededRng(seed));
-      expect(rewards).toHaveLength(3);
-      expect(new Set(rewards.map((c) => c.name)).size).toBe(3);
+describe("recompensa — drop ocasional por raridade (22/12)", () => {
+  test("maioria das vitórias não dropa carta", () => {
+    let drops = 0;
+    const trials = 2000;
+    for (let seed = 1; seed <= trials; seed++) {
+      if (rollVictoryCardDrop([], seededRng(seed))) drops++;
     }
+    const rate = drops / trials;
+    expect(rate).toBeGreaterThan(0.15);
+    expect(rate).toBeLessThan(0.4); // ~26% esperado
   });
 
-  test("corrompida é prêmio raro (aparece, mas pouco)", () => {
-    let corruptedSeen = 0;
-    let total = 0;
-    for (let seed = 1; seed <= 400; seed++) {
-      for (const card of rollCardRewards(3, seededRng(seed * 7))) {
-        total++;
-        if (isCorruptedCard(card)) corruptedSeen++;
-      }
+  test("comum dropa muito mais que lendária e corrompida", () => {
+    const counts = { common: 0, rare: 0, legendary: 0, corrupted: 0 };
+    for (let seed = 1; seed <= 4000; seed++) {
+      const card = rollVictoryCardDrop([], seededRng(seed * 3));
+      if (card) counts[card.rarity]++;
     }
-    expect(corruptedSeen).toBeGreaterThan(0);
-    expect(corruptedSeen / total).toBeLessThan(0.12);
+    expect(counts.common).toBeGreaterThan(counts.rare * 2);
+    expect(counts.rare).toBeGreaterThan(counts.legendary * 2);
+    expect(counts.legendary).toBeGreaterThan(counts.corrupted);
+    expect(CARD_DROP_CHANCES.common).toBeGreaterThan(CARD_DROP_CHANCES.rare);
+  });
+
+  test("prefere carta que o jogador ainda não tem", () => {
+    const allButOne = ["Espada Curta"];
+    // rng fixo caindo na faixa comum várias vezes: nunca repete a possuída
+    // enquanto houver comum nova.
+    for (let seed = 1; seed <= 200; seed++) {
+      const card = rollVictoryCardDrop(allButOne, seededRng(seed));
+      if (card?.rarity === "common") expect(card.name).not.toBe("Espada Curta");
+    }
+    expect(isCorruptedCard({ family: "corrupted" } as never)).toBe(true);
   });
 });
 
 describe("Etapa 1 — oponente que escala", () => {
-  test("nível sobe com nível e vitórias do jogador, com teto justo", () => {
+  test("mesmo nível do jogador, no máximo +1 (rebalanceado 23/12)", () => {
+    // Antes: +1 a cada 2 vitórias, teto +5 — no nível 3 o oponente
+    // vinha nível 6 e estava muito difícil vencer.
     expect(calcOpponentLevel(0, 0)).toBe(1);
-    expect(calcOpponentLevel(0, 4)).toBe(2);
-    expect(calcOpponentLevel(5, 0)).toBe(5);
-    expect(calcOpponentLevel(5, 10)).toBe(10);
-    expect(calcOpponentLevel(5, 100)).toBe(10); // teto: jogador + 5
+    expect(calcOpponentLevel(3, 6)).toBe(3);
+    expect(calcOpponentLevel(3, 9)).toBe(3);
+    expect(calcOpponentLevel(3, 10)).toBe(4); // +1 só após 10 vitórias
+    expect(calcOpponentLevel(5, 100)).toBe(6); // teto: jogador + 1
+    expect(calcOpponentLevel(20, 100)).toBe(21);
   });
 
   test("dificuldade relativa ao jogador", () => {
     expect(difficultyFor(1, 3)).toBe("easy");
-    expect(difficultyFor(5, 5)).toBe("easy");
-    expect(difficultyFor(7, 5)).toBe("medium");
-    expect(difficultyFor(10, 5)).toBe("hard");
+    expect(difficultyFor(5, 5)).toBe("medium");
+    expect(difficultyFor(6, 5)).toBe("hard");
   });
 
   test("stats escalam na curva do gainExp sem mutar o original", () => {
@@ -66,13 +85,14 @@ describe("Etapa 1 — oponente que escala", () => {
     expect(scaled.level).toBe(5);
     expect(scaled.stats.hpMax).toBe(base.stats.hpMax + 10);
     expect(scaled.stats.hp).toBe(scaled.stats.hpMax);
-    expect(scaled.stats.atk).toBe(base.stats.atk + 5);
+    expect(scaled.stats.physicalAtk).toBe(base.stats.physicalAtk + 5);
     expect(base.level).toBe(0);
   });
 
   test("deck do oponente melhora por faixa de nível", () => {
-    expect(opponentDeckForLevel(1)).toHaveLength(3);
-    expect(opponentDeckForLevel(5).length).toBeGreaterThan(3);
+    // Treino começa com 10 cartas, equivalente ao inicial do jogador.
+    expect(opponentDeckForLevel(1)).toHaveLength(10);
+    expect(opponentDeckForLevel(5)).toHaveLength(10);
     expect(opponentDeckForLevel(12).length).toBeGreaterThan(
       opponentDeckForLevel(5).length
     );
@@ -82,7 +102,7 @@ describe("Etapa 1 — oponente que escala", () => {
 describe("Etapa 1 — duração de equipamento e HP de efeito", () => {
   function makePlayerAndNexian() {
     const nexian = new Nexian(JSON.parse(JSON.stringify(Nexians[0])));
-    const card = cardByName("Manoplas de Ataque")!; // 5 turnos
+    const card = cardByName("Manoplas de Ferro")!; // 5 turnos
     const player = new Player({
       id: "p1",
       name: "Teste",

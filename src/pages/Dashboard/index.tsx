@@ -6,15 +6,22 @@ import styles from "./Dashboard.module.css";
 import NexianPanel from "./components/NexianPanel";
 import CardsPanel from "./components/CardsPanel";
 import InventoryPanel from "./components/InventoryPanel";
+import { MAX_DECK_CARDS } from "../../core/entities/Player";
+import { SwordsIcon, ScrollIcon, BagIcon } from "../../ui/icons";
 
 type ActivePanel = "nexian" | "inventory" | "cards";
 
-const NAV: { id: ActivePanel; icon: string; label: string }[] = [
-  { id: "nexian",    icon: "🗡️", label: "NEXIANS CONQUISTADOS" },
-  { id: "cards",     icon: "📜", label: "CARDS ADQUIRIDOS"      },
-  { id: "inventory", icon: "📦", label: "INVENTÁRIO"            },
+const NAV: { id: ActivePanel; icon: React.ReactNode; label: string }[] = [
+  { id: "nexian",    icon: <SwordsIcon size={18} />, label: "MEU NEXIAN" },
+  { id: "cards",     icon: <ScrollIcon size={18} />, label: "CARTAS E DECK" },
+  { id: "inventory", icon: <BagIcon size={18} />,    label: "INVENTÁRIO" },
 ];
 
+/**
+ * Honest home screen (Humberto, 23/12): only what exists today --
+ * training battle, collection/deck, inventory and the player's real
+ * progress. No dead game modes, no invented story percentage.
+ */
 export default function Dashboard() {
   const { player, createPlayer } = usePlayer();
   const [activePanel, setActivePanel] = useState<ActivePanel>("nexian");
@@ -26,6 +33,9 @@ export default function Dashboard() {
       </div>
     );
   }
+
+  const partner = player.activeNexian;
+  const material = player.bag.reduce((sum, item) => sum + item.quantity, 0);
 
   return (
     <div className={styles.container}>
@@ -42,11 +52,13 @@ export default function Dashboard() {
         <h1 className={styles.title}>NEXUS ARENA</h1>
         <div className={styles.playerInfo}>
           <span className={styles.playerName}>GUERREIRO: {player.name}</span>
-          <span className={styles.playerLevel}>NÍVEL: {player.activeNexian.level}</span>
+          <span className={styles.playerLevel}>NÍVEL: {partner.level}</span>
         </div>
       </motion.header>
 
-      <div className={styles.layout}>
+      {/* Cards/deck takes the whole width: the right menu steps
+          aside so the grid shows more cards (Humberto, 23/12). */}
+      <div className={`${styles.layout} ${activePanel === "cards" ? styles.layoutCards : ""}`}>
         {/* Coluna Esquerda */}
         <motion.div
           className={styles.leftPanel}
@@ -54,27 +66,18 @@ export default function Dashboard() {
           animate={{ opacity: 1 }}
           transition={{ delay: 0.2, duration: 0.5 }}
         >
-          <nav className={styles.navigation}>
+          <nav className={styles.navigation} aria-label="Áreas do jogo">
             {NAV.map(({ id, icon, label }) => (
               <button
                 key={id}
                 className={`${styles.navButton} ${activePanel === id ? styles.navButtonActive : ""}`}
                 onClick={() => setActivePanel(id)}
+                aria-pressed={activePanel === id}
               >
                 <span className={styles.navIcon}>{icon}</span>
                 {label}
               </button>
             ))}
-
-            <button className={styles.navButton}>
-              <span className={styles.navIcon}>👑</span>
-              CONQUISTAS
-            </button>
-
-            <button className={styles.navButton}>
-              <span className={styles.navIcon}>⚙️</span>
-              CONFIGURAÇÕES
-            </button>
           </nav>
         </motion.div>
 
@@ -111,7 +114,8 @@ export default function Dashboard() {
           </AnimatePresence>
         </motion.div>
 
-        {/* Coluna Direita */}
+        {/* Coluna Direita: só o que existe — some em Cartas e Deck */}
+        {activePanel !== "cards" && (
         <motion.div
           className={styles.rightPanel}
           initial={{ opacity: 0 }}
@@ -119,53 +123,46 @@ export default function Dashboard() {
           transition={{ delay: 0.2, duration: 0.5 }}
         >
           <div className={styles.actionsSection}>
-            <h3 className={styles.actionsTitle}>MISSÕES DISPONÍVEIS</h3>
+            <h3 className={styles.actionsTitle}>BATALHA</h3>
 
-            <button className={styles.actionButton}>
-              <span className={styles.actionIcon}>🗺️</span>
-              <div className={styles.actionContent}>
-                <span className={styles.actionTitle}>MODO HISTÓRIA</span>
-                <span className={styles.actionDescription}>Continue sua jornada no universo Nexus</span>
-              </div>
-              <div className={styles.actionBadge}>NOVO</div>
-            </button>
-
-            <button className={styles.actionButton}>
-              <Link to="/training-battle">
-                <span className={styles.actionIcon}>🛡️</span>
-                <div className={styles.actionContent}>
-                  <span className={styles.actionTitle}>TREINO</span>
-                  <span className={styles.actionDescription}>Fortaleça suas habilidades</span>
-                </div>
-                <div className={styles.actionBadge}>RECOMENDADO</div>
-              </Link>
-            </button>
-
-            <button className={styles.actionButton}>
-              <span className={styles.actionIcon}>⚔️</span>
-              <div className={styles.actionContent}>
-                <span className={styles.actionTitle}>BATALHA PVP</span>
-                <span className={styles.actionDescription}>Enfrente outros comandantes</span>
-              </div>
-              <div className={styles.actionBadge}>COMPETITIVO</div>
-            </button>
+            <Link to="/training-battle" className={`${styles.actionButton} ${styles.trainingLink}`}>
+              <span className={styles.actionIcon}><SwordsIcon size={30} /></span>
+              <span className={styles.actionContent}>
+                <span className={styles.actionTitle}>TREINO</span>
+                <span className={styles.actionDescription}>
+                  Iniciar combate de treino com {partner.name}
+                </span>
+              </span>
+            </Link>
           </div>
 
           <div className={styles.missionStatus}>
-            <h3 className={styles.missionTitle}>PROGRESSO ATUAL</h3>
-            <div className={styles.missionProgress}>
-              <div className={styles.progressBar}>
-                <motion.div
-                  className={styles.progressFill}
-                  initial={{ width: 0 }}
-                  animate={{ width: "65%" }}
-                  transition={{ delay: 0.8, duration: 1 }}
-                />
+            <h3 className={styles.missionTitle}>SEU PROGRESSO</h3>
+            <dl className={styles.progressList}>
+              <div className={styles.progressRow}>
+                <dt>Parceiro</dt>
+                <dd>{partner.name} · Nv. {partner.level} · Est. {partner.stage}</dd>
               </div>
-              <span className={styles.progressText}>65% DA HISTÓRIA COMPLETA</span>
-            </div>
+              <div className={styles.progressRow}>
+                <dt>Vitórias</dt>
+                <dd>{player.battleWins}</dd>
+              </div>
+              <div className={styles.progressRow}>
+                <dt>Cartas na coleção</dt>
+                <dd>{player.cardsAcquired.length}</dd>
+              </div>
+              <div className={styles.progressRow}>
+                <dt>Deck de batalha</dt>
+                <dd>{player.deckBattle.length}/{MAX_DECK_CARDS} cartas</dd>
+              </div>
+              <div className={styles.progressRow}>
+                <dt>Material</dt>
+                <dd>{material}</dd>
+              </div>
+            </dl>
           </div>
         </motion.div>
+        )}
       </div>
     </div>
   );

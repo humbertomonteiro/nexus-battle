@@ -4,7 +4,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useMemo, useState } from "react";
 import BattleArena from "../BattleArena";
 import styles from "./TrainingBattle.module.css";
-import { nexianArt, handleNexianArtError } from "../../ui/nexianArt";
+import NexianFigure from "../../ui/NexianFigure";
+import { shouldFlipArt } from "../../ui/nexianArt";
 import type { PlayerProps } from "../../core/entities/Player";
 import { Nexian } from "../../core/entities/Nexian";
 import {
@@ -14,6 +15,8 @@ import {
   scaleNexianToLevel,
 } from "../../core/services/OpponentScaling";
 import { PEOPLE_LABELS, ELEMENT_LABELS } from "../../ui/labels";
+import { Link } from "react-router-dom";
+import { ExitIcon } from "../../ui/icons";
 
 export default function TrainingBattle() {
   const { player } = usePlayer();
@@ -86,6 +89,9 @@ export default function TrainingBattle() {
   if (!player) {
     return (
       <div className={styles.container}>
+        <Link to="/" className={styles.backButton}>
+          <ExitIcon size={18} /> Voltar
+        </Link>
         <div className={styles.loading}>CARREGANDO DADOS DE TREINO...</div>
       </div>
     );
@@ -93,7 +99,15 @@ export default function TrainingBattle() {
 
   // Se a batalha começou, mostra o BattleScene
   if (battleStarted && opponentData) {
-    return <BattleArena key={battleKey} opponent={opponentData} onRematch={handleRematch} onChooseOpponent={handleChooseOpponent} />;
+    return (
+      <BattleArena
+        key={battleKey}
+        opponent={opponentData}
+        onRematch={handleRematch}
+        onChooseOpponent={handleChooseOpponent}
+        onLeaveBattle={handleChooseOpponent}
+      />
+    );
   }
 
   // Tela normal de seleção de oponente
@@ -112,6 +126,9 @@ export default function TrainingBattle() {
         animate={{ opacity: 1 }}
         transition={{ duration: 0.5 }}
       >
+        <Link to="/" className={styles.backButton} aria-label="Voltar para a tela principal">
+          <ExitIcon size={18} /> Voltar
+        </Link>
         <h1 className={styles.title}>MODO TREINO - SIMULAÇÃO DE BATALHA</h1>
         <div className={styles.subtitle}>
           Selecione um oponente para testar suas habilidades
@@ -131,17 +148,13 @@ export default function TrainingBattle() {
 
             <div className={styles.scrollContent}>
               <div className={styles.nexianDisplay}>
-                <div className={styles.nexianFrame}>
-                  <div className={styles.nexianImageContainer}>
-                    <img
-                      src={nexianArt(player.activeNexian.name, player.activeNexian.stage)}
-                      onError={(e) => handleNexianArtError(e, player.activeNexian.name)}
-                      alt={player.activeNexian.name}
-                      className={styles.nexianImage}
-                    />
-                    <div className={styles.playerGlow}></div>
-                  </div>
-                </div>
+                <NexianFigure
+                  name={player.activeNexian.name}
+                  stage={player.activeNexian.stage}
+                  element={player.activeNexian.element}
+                  flip={shouldFlipArt(player.activeNexian.name, "player1")}
+                  className={styles.figure}
+                />
 
                 <div className={styles.nexianInfo}>
                   <h3 className={styles.nexianName}>
@@ -181,19 +194,36 @@ export default function TrainingBattle() {
                     </div>
 
                     <div className={styles.statItem}>
-                      <span className={styles.statLabel}>ATK</span>
+                      <span className={styles.statLabel}>ATK FÍSICO</span>
                       <div className={styles.statBar}>
                         <div
                           className={styles.statFill}
                           style={{
                             width: `${
-                              (player.activeNexian.stats.atk / 100) * 100
+                              (player.activeNexian.stats.physicalAtk / 100) * 100
                             }%`,
                           }}
                         ></div>
                       </div>
                       <span className={styles.statValue}>
-                        {player.activeNexian.stats.atk}
+                        {player.activeNexian.stats.physicalAtk}
+                      </span>
+                    </div>
+
+                    <div className={styles.statItem}>
+                      <span className={styles.statLabel}>ATK ELEMENTAL</span>
+                      <div className={styles.statBar}>
+                        <div
+                          className={styles.statFill}
+                          style={{
+                            width: `${
+                              (player.activeNexian.stats.elementalAtk / 100) * 100
+                            }%`,
+                          }}
+                        ></div>
+                      </div>
+                      <span className={styles.statValue}>
+                        {player.activeNexian.stats.elementalAtk}
                       </span>
                     </div>
 
@@ -318,7 +348,7 @@ export default function TrainingBattle() {
               animate={{ opacity: 1 }}
               transition={{ delay: 1 }}
             >
-              💡 <strong>Dica:</strong> Treine contra diferentes elementos para
+              <strong>Dica:</strong> Treine contra diferentes elementos para
               descobrir vantagens!
             </motion.div>
           </div>
@@ -367,16 +397,13 @@ export default function TrainingBattle() {
                   exit={{ opacity: 0, x: -50 }}
                   transition={{ duration: 0.3 }}
                 >
-                  <div className={styles.nexianFrame}>
-                    <div className={styles.nexianImageContainer}>
-                      <img
-                        src={nexianArt(selectedOpponent.name, selectedOpponent.stage)}
-                        onError={(e) => handleNexianArtError(e, selectedOpponent.name)}
-                        alt={selectedOpponent.name}
-                        className={styles.nexianImage}
-                      />
-                    </div>
-                  </div>
+                  <NexianFigure
+                    name={selectedOpponent.name}
+                    stage={selectedOpponent.stage}
+                    element={selectedOpponent.element}
+                    flip={shouldFlipArt(selectedOpponent.name, "player2")}
+                    className={styles.figure}
+                  />
 
                   <div className={styles.nexianInfo}>
                     <h3 className={styles.nexianName}>
@@ -433,19 +460,36 @@ export default function TrainingBattle() {
                       </div>
 
                       <div className={styles.statItem}>
-                        <span className={styles.statLabel}>ATK</span>
+                        <span className={styles.statLabel}>ATK FÍSICO</span>
                         <div className={styles.statBar}>
                           <div
                             className={styles.statFill}
                             style={{
                               width: `${
-                                ((scaledOpponent ?? selectedOpponent).stats.atk / 100) * 100
+                                ((scaledOpponent ?? selectedOpponent).stats.physicalAtk / 100) * 100
                               }%`,
                             }}
                           ></div>
                         </div>
                         <span className={styles.statValue}>
-                          {(scaledOpponent ?? selectedOpponent).stats.atk}
+                          {(scaledOpponent ?? selectedOpponent).stats.physicalAtk}
+                        </span>
+                      </div>
+
+                      <div className={styles.statItem}>
+                        <span className={styles.statLabel}>ATK ELEMENTAL</span>
+                        <div className={styles.statBar}>
+                          <div
+                            className={styles.statFill}
+                            style={{
+                              width: `${
+                                ((scaledOpponent ?? selectedOpponent).stats.elementalAtk / 100) * 100
+                              }%`,
+                            }}
+                          ></div>
+                        </div>
+                        <span className={styles.statValue}>
+                          {(scaledOpponent ?? selectedOpponent).stats.elementalAtk}
                         </span>
                       </div>
 

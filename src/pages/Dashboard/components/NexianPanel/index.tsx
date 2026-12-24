@@ -2,7 +2,7 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import type { Player } from "../../../../core/entities/Player";
 import styles from "./NexianPanel.module.css";
-import { nexianArt, handleNexianArtError } from "../../../../ui/nexianArt";
+import NexianFigure from "../../../../ui/NexianFigure";
 import { PEOPLE_LABELS, ELEMENT_LABELS } from "../../../../ui/labels";
 
 interface Props {
@@ -11,11 +11,13 @@ interface Props {
 
 const STATS = [
   { label: "HP",  key: "hpMax" as const },
-  { label: "ATK", key: "atk"  as const },
+  { label: "ATK F", key: "physicalAtk" as const },
+  { label: "ATK E", key: "elementalAtk" as const },
   { label: "DEF", key: "def"  as const },
   { label: "VEL", key: "vel"  as const },
   { label: "RES", key: "resistanceElemental" as const },
   { label: "CRI", key: "critical" as const },
+  { label: "PRE", key: "accuracy" as const },
 ];
 
 export default function NexianPanel({ player }: Props) {
@@ -41,20 +43,17 @@ export default function NexianPanel({ player }: Props) {
 
         <motion.div
           key={nexian.name}
-          className={styles.frame}
+          className={styles.scene}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.3 }}
         >
-          <div className={styles.imageContainer}>
-            <img
-              src={nexianArt(nexian.name, nexian.stage)}
-              onError={(e) => handleNexianArtError(e, nexian.name)}
-              alt={nexian.name}
-              className={styles.image}
-            />
-            <div className={styles.vignette} />
-          </div>
+          <NexianFigure
+            name={nexian.name}
+            stage={nexian.stage}
+            element={nexian.element}
+            className={styles.figure}
+          />
         </motion.div>
 
         {squad.length > 1 ? (

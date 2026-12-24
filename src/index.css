@@ -1,35 +1,38 @@
+/* Nexus Battle — medieval dark theme (reference: gothic castle, blood moon).
+   Palette: near-black stone, blood red, aged gold. */
 :root {
-  --main-bg-gradient: linear-gradient(135deg, #0d0800 0%, #180e03 50%, #1c1200 100%);
-  --gold: #c8a951;
-  --gold-light: #e8c878;
-  --gold-dark: #8a6a20;
-  --crimson: #a83230;
-  --crimson-dark: #6a1e1c;
-  --iron: #5a5040;
-  --iron-light: #7a7060;
-  --stone-panel: rgba(16, 9, 2, 0.92);
-  --parchment: rgba(220, 200, 160, 0.75);
-  --border-gold: rgba(200, 169, 81, 0.30);
+  --main-bg-gradient: linear-gradient(180deg, #050505 0%, #0a0708 55%, #120607 100%);
+  --gold: #b08d3e;
+  --gold-light: #d9b968;
+  --gold-dark: #6e551f;
+  --crimson: #a31621;
+  --crimson-bright: #d7263d;
+  --crimson-dark: #4d0a10;
+  --iron: #4a4a52;
+  --iron-light: #8b8b96;
+  --stone-panel: rgba(10, 9, 11, 0.92);
+  --parchment: rgba(214, 200, 170, 0.78);
+  --border-gold: rgba(176, 141, 62, 0.42);
   --font-display: "Cinzel Decorative", "Cinzel", Georgia, serif;
   --font-title: "Cinzel", Georgia, "Times New Roman", serif;
   --font-body: "IM Fell English", Georgia, "Times New Roman", serif;
-  --ink: #f0e2c4;
-  --ink-dim: rgba(226, 205, 165, 0.72);
-  --panel: linear-gradient(165deg, rgba(43, 28, 12, 0.96), rgba(18, 10, 3, 0.97));
-  --panel-soft: linear-gradient(165deg, rgba(58, 39, 17, 0.92), rgba(24, 14, 5, 0.94));
-  --wood: repeating-linear-gradient(90deg, rgba(0,0,0,0.22) 0 2px, transparent 2px 72px),
-    linear-gradient(180deg, #3a2410, #241505 55%, #170d03);
-  --stone: radial-gradient(ellipse at 50% 0%, rgba(200,169,81,0.10), transparent 55%),
-    linear-gradient(180deg, #211407, #120a02);
+  --ink: #ece0c8;
+  --ink-dim: rgba(222, 208, 182, 0.72);
+  --panel: linear-gradient(165deg, rgba(24, 21, 24, 0.96), rgba(8, 7, 9, 0.97));
+  --panel-soft: linear-gradient(165deg, rgba(34, 29, 32, 0.94), rgba(12, 10, 12, 0.95));
+  --wood: linear-gradient(180deg, rgba(16, 13, 15, 0.97), rgba(7, 6, 8, 0.98));
+  --stone: linear-gradient(180deg, rgba(18, 16, 19, 0.96), rgba(8, 7, 9, 0.97));
+  --arena-bg: url("/assets/arena-castle-dark.jpg");
+  /* Scene backgrounds (23/12): layered over --arena-bg in CSS, so a
+     missing binary patch degrades gracefully to the castle arena. */
+  --nexian-scene-bg: url("/assets/nexian-scene-dark.webp");
+  --menu-bg: url("/assets/menu-hall-dark.webp");
   --touch: 44px;
   --radial-bg-gradient: radial-gradient(
-      circle at 20% 80%, rgba(200, 169, 81, 0.07) 0%, transparent 55%
+      circle at 50% 0%, rgba(163, 22, 33, 0.14) 0%, transparent 55%
     ),
     radial-gradient(
-      circle at 80% 20%, rgba(168, 50, 48, 0.07) 0%, transparent 55%
-    ),
-    radial-gradient(
-      circle at 50% 50%, rgba(100, 60, 10, 0.04) 0%, transparent 60%
+      circle at 85% 90%, rgba(176, 141, 62, 0.06) 0%, transparent 55%
     );
 }
 
@@ -39,26 +42,44 @@
   box-sizing: border-box;
 }
 
+/* Scrollbars in the medieval dark style everywhere (Humberto,
+   23/12): thin aged-gold thumb on near-black stone track — never
+   the default light bar breaking the theme. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #8a6d2f #0a0806;
+}
+
 ::-webkit-scrollbar {
-  width: 6px;
+  width: 8px;
+  height: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: rgba(200, 169, 81, 0.08);
-  border-radius: 3px;
+  background: linear-gradient(180deg, #0d0a08, #060505);
+  border-left: 1px solid rgba(176, 141, 62, 0.18);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: linear-gradient(135deg, #c8a951, #8a6a20);
-  border-radius: 3px;
+  background: linear-gradient(180deg, #a8842f, #6e551f 55%, #46350f);
+  border: 2px solid #0a0806;
+  border-radius: 5px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #d9b968, #8a6d2f 55%, #5c4716);
+}
+
+::-webkit-scrollbar-corner {
+  background: #060505;
 }
 
 @keyframes runeGlow {
   0%, 100% {
-    box-shadow: 0 0 6px rgba(200, 169, 81, 0.2), inset 0 0 10px rgba(200, 169, 81, 0.03);
+    box-shadow: 0 0 6px rgba(215, 38, 61, 0.25), inset 0 0 10px rgba(215, 38, 61, 0.04);
   }
   50% {
-    box-shadow: 0 0 18px rgba(200, 169, 81, 0.45), inset 0 0 20px rgba(200, 169, 81, 0.08);
+    box-shadow: 0 0 18px rgba(215, 38, 61, 0.5), inset 0 0 20px rgba(215, 38, 61, 0.1);
   }
 }
 
@@ -70,7 +91,7 @@
 
 html, body, #root { height: 100%; }
 body {
-  background: #0d0800;
+  background: #050505;
   color: var(--ink);
   font-family: var(--font-body);
   overflow-x: hidden;
@@ -82,6 +103,11 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   outline-offset: 2px;
 }
 img { -webkit-user-drag: none; user-select: none; }
+/* Reduced motion softens decorative UI motion only. It must NOT
+   kill battle animation: with Windows animation effects off this
+   query matches, and a frozen battle reads as a bug (23/12). The
+   arena restores its essential motion in BattleArena.module.css;
+   only screen shake / strong flash stay reduced there. */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

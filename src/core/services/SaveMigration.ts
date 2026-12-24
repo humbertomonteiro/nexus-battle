@@ -1,5 +1,6 @@
 import { Nexians } from "../../data/NexiansData";
-import { ALL_CARDS, cardByName } from "../../data/NexianCards";
+import { ALL_CARDS, cardByName, starterCards } from "../../data/NexianCards";
+import { MAX_DECK_CARDS } from "../entities/Player";
 import type { NexianCard } from "../types/CardsTypes";
 import type { NexianProps } from "../types/NexianTypes";
 
@@ -12,7 +13,7 @@ import type { NexianProps } from "../types/NexianTypes";
  */
 
 const CARD_NAME_MAP: Record<string, string> = {
-  "Raio Laser": "Lente de Mira Armazenada",
+  "Raio Laser": "Lente de Mira",
   "Ataque pesado": "Núcleo de Massa",
   "Energia Cortante": "Garras Armazenadas",
   "Veneno Sombrio": "Lâmina Envenenada Armazenada",
@@ -28,12 +29,37 @@ const CARD_NAME_MAP: Record<string, string> = {
   "Explosão Ígnea": "Lâmina de Forja",
   "Elixir da Vida Eterna": "Casulo de Emergência",
   "Amplificador elemental": "Amplificador de Impacto",
+  // Card reorganization (22/12): renamed/removed cards land on the
+  // closest living equivalent so collections never lose a card.
+  "Lente de Mira Armazenada": "Lente de Mira",
+  "Núcleo de Massa": "Machado de Guerra",
+  "Garras Armazenadas": "Garra Dilaceradora",
+  "Lâmina Envenenada Armazenada": "Lâmina Envenenada",
+  "Manoplas de Ataque": "Manoplas de Ferro",
+  "Amplificador de Impacto": "Coroa de Guerra",
+  "Colete de Suporte Vital": "Colete Elemental",
+  "Maça de Impacto Armazenada": "Maça de Impacto",
+  "Núcleo de Sobrecarga": "Alma Corrompida",
+  "Fortaleza Armazenada": "Égide do Castelo",
+  // Human cards were removed: they become partner equipment.
+  "Peitoral de Emergência": "Peitoral Leve",
+  "Barreira Pessoal": "Barreira de Pedra",
+  // Ward family removed (23/12): its three cards were transformed
+  // into new pieces of existing families; owners receive the
+  // transformed card in collection and deck.
+  "Sincronia Vital": "Passos Sincronizados",
+  "Barreira de Pedra": "Escudo de Basalto",
+  "Casulo de Emergência": "Armadura Casulo",
 };
 
 export function migrateCard(raw: unknown): NexianCard | null {
   const name = (raw as { name?: string })?.name;
   if (!name) return null;
-  const mapped = CARD_NAME_MAP[name] ?? name;
+  // Follow rename chains (old -> Etapa 2.1 name -> reorganized name).
+  let mapped = name;
+  for (let hop = 0; hop < 4 && CARD_NAME_MAP[mapped]; hop++) {
+    mapped = CARD_NAME_MAP[mapped];
+  }
   return (
     cardByName(mapped) ??
     ALL_CARDS.find((c) => c.name.toLowerCase() === mapped.toLowerCase()) ??
@@ -57,9 +83,16 @@ export function migrateNexian(raw: unknown): NexianProps {
     Nexians.find((n) => n.name === data.name) ??
     Nexians.find((n) => n.name === "Ignis")!;
   const stats = (data.stats as NexianProps["stats"]) ?? template.stats;
+  const legacyAtk = (stats as { atk?: number }).atk;
   return {
     ...template,
-    stats: { ...template.stats, ...stats },
+    stats: {
+      ...template.stats,
+      ...stats,
+      physicalAtk: stats.physicalAtk ?? legacyAtk ?? template.stats.physicalAtk,
+      elementalAtk: stats.elementalAtk ?? legacyAtk ?? template.stats.elementalAtk,
+      accuracy: stats.accuracy ?? 100,
+    },
     level: typeof data.level === "number" ? data.level : 0,
     exp: typeof data.exp === "number" ? data.exp : 0,
     stage: typeof data.stage === "number" ? data.stage : 1,
@@ -80,9 +113,36 @@ export function migrateSavedPlayer(parsed: Record<string, unknown>) {
     : [];
   const cardsAcquired = migrateCards(parsed.cardsAcquired);
   const acquiredNames = new Set(cardsAcquired.map((c) => c.name));
-  const deckBattle = migrateCards(parsed.deckBattle).filter((c) =>
-    acquiredNames.has(c.name)
-  );
+  // Deck limit 14: an oversized old deck is trimmed (collection keeps
+  // every card) and copies never exceed what the collection owns.
+  const ownedCount = new Map<string, number>();
+  for (const card of cardsAcquired) {
+    ownedCount.set(card.name, (ownedCount.get(card.name) ?? 0) + 1);
+  }
+  const usedCount = new Map<string, number>();
+  const deckBattle = migrateCards(parsed.deckBattle)
+    .filter((c) => acquiredNames.has(c.name))
+    .filter((c) => {
+      const used = (usedCount.get(c.name) ?? 0) + 1;
+      if (used > (ownedCount.get(c.name) ?? 0)) return false;
+      usedCount.set(c.name, used);
+      return true;
+    })
+    .slice(0, MAX_DECK_CARDS);
+  // Starter is 10 cards now (23/12): a save from the 5-card era (or
+  // any collection below 10) is completed with the missing starter
+  // pieces, in the collection and in the deck up to 10.
+  if (cardsAcquired.length < starterCards.length) {
+    const owned = new Set(cardsAcquired.map((c) => c.name));
+    for (const starter of starterCards) {
+      if (!owned.has(starter.name)) cardsAcquired.push(starter);
+    }
+    const inDeck = new Set(deckBattle.map((c) => c.name));
+    for (const starter of starterCards) {
+      if (deckBattle.length >= starterCards.length) break;
+      if (!inDeck.has(starter.name)) deckBattle.push(starter);
+    }
+  }
   return {
     ...parsed,
     nexianSquad: squad.length > 0 ? squad : [migrateNexian({ name: "Ignis" })],
