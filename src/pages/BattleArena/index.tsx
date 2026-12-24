@@ -1083,23 +1083,35 @@ function BattleArenaInner({
                 ? " · sinergia cheia"
                 : ""}
         </div>
-        <div className={styles.plateAttackRow}>
-          <span><SwordsIcon size={12} /> Físico <strong>{nexian.getEffectiveStat("physicalAtk")}</strong></span>
-          <span><SparkIcon size={12} /> Elemental <strong>{nexian.getEffectiveStat("elementalAtk")}</strong></span>
-          <span>Def <strong>{nexian.getEffectiveStat("def")}</strong></span>
-          <span>Vel <strong>{nexian.getEffectiveStat("vel")}</strong></span>
-          <span>Sinergia <strong>+{Math.floor(synVal / 10)}%</strong></span>
+        {/* Stat squares like the dashboard (Humberto, 24/12): the
+            amplification and the human bonus read as squares, not
+            running text. */}
+        <div className={styles.detailStats}>
+          {[
+            { label: "ATK F", value: nexian.getEffectiveStat("physicalAtk") },
+            { label: "ATK E", value: nexian.getEffectiveStat("elementalAtk") },
+            { label: "DEF", value: nexian.getEffectiveStat("def") },
+            { label: "VEL", value: nexian.getEffectiveStat("vel") },
+            { label: "SIN", value: `+${Math.floor(synVal / 10)}%` },
+            { label: "AMP E", value: `+${amp.elementalPercent}%`, human: true },
+            { label: "AMP F", value: `+${amp.physicalPercent}%`, human: true },
+            { label: "PRE", value: `+${human.statPoints.accuracy}`, human: true },
+            { label: "RES", value: `+${human.statPoints.resistance}`, human: true },
+            { label: "CRI", value: `+${human.statPoints.critical}`, human: true },
+          ].map((stat) => (
+            <div
+              key={stat.label}
+              className={`${styles.detailStat} ${stat.human ? styles.detailStatHuman : ""}`}
+            >
+              <span className={styles.detailStatLabel}>{stat.label}</span>
+              <span className={styles.detailStatValue}>{stat.value}</span>
+            </div>
+          ))}
         </div>
         <div className={styles.humanRow}>
           <span className={styles.humanName}>
-            <HumanIcon size={14} /> {human.name} · Lv. {human.level}
-          </span>
-          <span className={styles.humanAmpText}>
-            Amplificação: elemental +{amp.elementalPercent}% · físico +
-            {amp.physicalPercent}% · bônus do humano: precisão +
-            {human.statPoints.accuracy}, resistência +
-            {human.statPoints.resistance}, crítico +
-            {human.statPoints.critical}
+            <HumanIcon size={14} /> {human.name} · Lv. {human.level} ·
+            amplifica o parceiro
           </span>
         </div>
         {/* Skills live hidden in the details (Fase 1.4 refinement):

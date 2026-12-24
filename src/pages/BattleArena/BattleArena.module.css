@@ -4208,3 +4208,29 @@
   .plateSkills .opponentSkillRow{min-height:38px}
   .plateSkills .opponentSkillRow .skillOrb{width:26px;height:26px}
 }
+
+/* Fase 3 refinos (Humberto, 24/12): plate details scroll inside
+   themselves, never spilling off screen; amplification and the
+   human bonus as stat squares like the dashboard. */
+.plateDetails{
+  max-height:min(72dvh, calc(100dvh - 7rem));
+  overflow-y:auto;overscroll-behavior:contain;
+  scrollbar-width:thin;
+}
+.detailStats{display:grid;grid-template-columns:repeat(5,1fr);gap:.32rem;margin:.35rem 0 .2rem}
+.detailStat{
+  display:flex;flex-direction:column;align-items:center;gap:1px;
+  padding:.32rem .15rem;background:rgba(4,2,8,.9);
+  border:1px solid rgba(176,141,62,.22);border-radius:4px;min-width:0;
+}
+.detailStatHuman{border-color:rgba(150,120,220,.45);background:rgba(16,9,28,.92)}
+.detailStatLabel{font-family:var(--font-title);font-size:.52rem;font-weight:700;letter-spacing:.5px;color:rgba(220,200,160,.6)}
+.detailStatHuman .detailStatLabel{color:rgba(201,179,255,.75)}
+.detailStatValue{font-family:var(--font-title);font-size:.86rem;font-weight:800;color:#ffe9b8}
+.detailStatHuman .detailStatValue{color:#d9c8ff}
+@media (max-height:500px) and (orientation:landscape){
+  .plateDetails{max-height:calc(100dvh - 5.2rem)}
+  .detailStats{gap:.24rem}
+  .detailStat{padding:.22rem .1rem}
+  .detailStatValue{font-size:.74rem}
+}

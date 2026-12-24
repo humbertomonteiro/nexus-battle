@@ -31,6 +31,7 @@ const STATS = [
 export default function NexianPanel({ player, createPlayer }: Props) {
   const squad = player.nexianSquad;
   const [index, setIndex] = useState(0);
+  const [humanOpen, setHumanOpen] = useState(false);
   const nexian = squad[index];
 
   const prev = () => setIndex((i) => (i - 1 + squad.length) % squad.length);
@@ -59,10 +60,43 @@ export default function NexianPanel({ player, createPlayer }: Props) {
 
   return (
     <div className={styles.wrapper}>
-      {/* Slider */}
-      <div className={styles.slider}>
+      {/* Name + people/elements/stage ABOVE the nexian (Humberto,
+          24/12); EXP and stat squares stay below. */}
+      <header className={styles.head}>
+        <h2 className={styles.name}>{nexian.name}</h2>
+        <div className={styles.tags}>
+          <span className={styles.tag} data-type="race">{PEOPLE_LABELS[nexian.people]}</span>
+          <span className={styles.tag} data-type="element">{ELEMENT_LABELS[nexian.element]}{nexian.secondaryElement ? ` + ${ELEMENT_LABELS[nexian.secondaryElement]}` : ""}</span>
+          <span className={styles.tag} data-type="stage">ESTÁGIO {nexian.stage}</span>
+        </div>
+      </header>
+
+      {/* Menu icon: the human points live hidden behind it, opening
+          on the right side of the nexian. Badge = unspent points. */}
+      <button
+        type="button"
+        className={styles.humanMenuButton}
+        aria-expanded={humanOpen}
+        aria-label={
+          humanOpen
+            ? "Fechar distribuição de pontos do humano"
+            : "Abrir distribuição de pontos do humano"
+        }
+        onClick={() => setHumanOpen((o) => !o)}
+      >
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+          <path d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+        {humanStats.unspent > 0 && (
+          <span className={styles.humanBadge}>{humanStats.unspent}</span>
+        )}
+      </button>
+
+      {/* Stage: scene background covers the whole central area;
+          the nexian stands left, leaving the right side free. */}
+      <div className={styles.stage}>
         {squad.length > 1 ? (
-          <button className={styles.arrow} onClick={prev}>‹</button>
+          <button className={styles.arrow} onClick={prev} aria-label="Nexian anterior">‹</button>
         ) : (
           <div className={styles.arrowPlaceholder} />
         )}
@@ -83,13 +117,58 @@ export default function NexianPanel({ player, createPlayer }: Props) {
         </motion.div>
 
         {squad.length > 1 ? (
-          <button className={styles.arrow} onClick={next}>›</button>
+          <button className={styles.arrow} onClick={next} aria-label="Próximo nexian">›</button>
         ) : (
           <div className={styles.arrowPlaceholder} />
         )}
+
+        {/* Human points panel (Fase 3): points belong to the HUMAN.
+            Built to receive more human build options later. */}
+        {humanOpen && (
+          <section className={styles.humanPanel} aria-label="Distribuição de pontos do humano">
+            <div className={styles.humanHead}>
+              <strong>Humano · {player.name} · Nv. {nexian.level}</strong>
+              <button
+                type="button"
+                className={styles.humanClose}
+                aria-label="Fechar"
+                onClick={() => setHumanOpen(false)}
+              >
+                ✕
+              </button>
+            </div>
+            <p className={styles.humanNote}>
+              Distribua os pontos de experiência do alquimista para
+              upar seu Nexian em batalha.
+            </p>
+            {humanStats.unspent > 0 ? (
+              <p className={styles.humanUnspent}>
+                {humanStats.unspent} ponto(s) para distribuir
+              </p>
+            ) : (
+              <p className={styles.humanUnspent}>Sem pontos no momento</p>
+            )}
+            <ul className={styles.humanStats}>
+              {HUMAN_STATS.map(({ label, key }) => (
+                <li key={key} className={styles.humanStat}>
+                  <span className={styles.humanStatLabel}>{label}</span>
+                  <span className={styles.humanStatValue}>+{humanStats[key]}</span>
+                  <button
+                    type="button"
+                    className={styles.humanAdd}
+                    disabled={humanStats.unspent <= 0}
+                    aria-label={`Distribuir 1 ponto do humano em ${label}`}
+                    onClick={() => distribute(key)}
+                  >
+                    +
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
       </div>
 
-      {/* Dots */}
       {squad.length > 1 && (
         <div className={styles.dots}>
           {squad.map((_, i) => (
@@ -97,21 +176,14 @@ export default function NexianPanel({ player, createPlayer }: Props) {
               key={i}
               className={`${styles.dot} ${i === index ? styles.dotActive : ""}`}
               onClick={() => setIndex(i)}
+              aria-label={`Nexian ${i + 1}`}
             />
           ))}
         </div>
       )}
 
-      {/* Info */}
+      {/* EXP + stat squares below, well distributed. */}
       <div className={styles.info}>
-        <h2 className={styles.name}>{nexian.name}</h2>
-
-        <div className={styles.tags}>
-          <span className={styles.tag} data-type="race">{PEOPLE_LABELS[nexian.people]}</span>
-          <span className={styles.tag} data-type="element">{ELEMENT_LABELS[nexian.element]}{nexian.secondaryElement ? ` + ${ELEMENT_LABELS[nexian.secondaryElement]}` : ""}</span>
-          <span className={styles.tag} data-type="stage">ESTÁGIO {nexian.stage}</span>
-        </div>
-
         <div className={styles.expSection}>
           <div className={styles.expHeader}>
             <span>EXP</span>
@@ -135,43 +207,6 @@ export default function NexianPanel({ player, createPlayer }: Props) {
             </div>
           ))}
         </div>
-
-        {/* Human profile (Fase 3): the stat points belong to the
-            HUMAN — it is the human who raises the partner's stats,
-            applied in battle as a bonus, not nexian attributes. */}
-        <section className={styles.humanSection} aria-label="Perfil do humano">
-          <div className={styles.humanHead}>
-            <strong>
-              Humano · {player.name} · Nv. {nexian.level}
-            </strong>
-            {humanStats.unspent > 0 && (
-              <span className={styles.humanUnspent}>
-                {humanStats.unspent} ponto(s) para distribuir
-              </span>
-            )}
-          </div>
-          <p className={styles.humanNote}>
-            É o humano quem aumenta os stats do parceiro: os pontos
-            abaixo são do humano e entram em batalha como bônus.
-          </p>
-          <div className={styles.humanStats}>
-            {HUMAN_STATS.map(({ label, key }) => (
-              <div key={key} className={styles.humanStat}>
-                <span className={styles.statLabel}>{label}</span>
-                <span className={styles.statValue}>+{humanStats[key]}</span>
-                <button
-                  type="button"
-                  className={styles.humanAdd}
-                  disabled={humanStats.unspent <= 0}
-                  aria-label={`Distribuir 1 ponto do humano em ${label}`}
-                  onClick={() => distribute(key)}
-                >
-                  +
-                </button>
-              </div>
-            ))}
-          </div>
-        </section>
       </div>
     </div>
   );
