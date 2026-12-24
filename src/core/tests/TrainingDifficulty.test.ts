@@ -42,6 +42,7 @@ describe("training difficulty", () => {
     // Normal is the old baseline; Fácil pays half.
     expect(rewards[1]).toEqual({
       xp: 80,
+      coins: 30,
       materialChance: 65,
       materialQuantity: 1,
       cardChance: 26,

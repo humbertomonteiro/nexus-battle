@@ -410,7 +410,7 @@ export default function TrainingBattle() {
               </div>
               <div className={styles.difficultyReward}>
                 Oponente Lv. {opponentLevel} · recompensa esperada: ~
-                {reward.xp} EXP · material {reward.materialChance}%
+                {reward.xp} EXP · {reward.coins} moedas · material {reward.materialChance}%
                 {reward.materialQuantity > 1
                   ? ` ×${reward.materialQuantity}`
                   : ""}{" "}

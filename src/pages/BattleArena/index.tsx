@@ -50,7 +50,11 @@ import EquipmentSlots from "./EquipmentSlots";
 import type { ActiveEffect } from "../../core/types/EffectTypes";
 import type { NexianElement, People } from "../../core/types/Types";
 import { getWeaknesses } from "../../core/utils/elementChart";
-import { calcBattleXP, rollBattleDrop } from "../../data/BattleDrops";
+import { calcBattleXP } from "../../data/BattleDrops";
+import {
+  materialById,
+  rollVictoryEconomy,
+} from "../../core/services/Economy";
 import { rollVictoryCardDrop } from "../../core/services/CardReward";
 import {
   trainingDifficultyById,
@@ -390,8 +394,8 @@ function BattleArenaInner({
   const [historyOpen, setHistoryOpen] = useState(false);
   const [rewards, setRewards] = useState<{
     xp: number;
-    drop: string | null;
-    dropQuantity: number;
+    coins: number;
+    drops: { name: string; quantity: number }[];
     levelsGained: number;
     newLevel: number;
     humanPointsGained: number;
@@ -849,15 +853,20 @@ function BattleArenaInner({
     const xp = Math.round(
       calcBattleXP(battleState!.round) * difficulty.xpMultiplier
     );
-    const drop = rollBattleDrop(
-      battleState!.player2.activeNexian.people,
-      difficulty.materialChanceMultiplier
+    // Fase 4 economy: coins every victory; named materials split by
+    // difficulty (Fácil common, Elite legendary/fragment).
+    const economyReward = rollVictoryEconomy(
+      difficulty.id,
+      [
+        battleState!.player2.activeNexian.element,
+        battleState!.player2.activeNexian.secondaryElement,
+      ].filter((e): e is NexianElement => Boolean(e))
     );
 
     const { levelsGained, newLevel } = player.mainNexian.gainExp(xp);
     // Level up grants the HUMAN stat points to distribute (Fase 3).
     const humanPointsGained = player.grantHumanStatPoints(levelsGained);
-    if (drop) player.addItem(drop, difficulty.materialQuantity);
+    player.applyEconomyReward(economyReward);
     player.registerWin();
     // Simple reward most wins; a card only drops occasionally.
     const droppedCard = rollVictoryCardDrop(
@@ -869,27 +878,18 @@ function BattleArenaInner({
 
     setRewards({
       xp,
-      drop,
-      dropQuantity: difficulty.materialQuantity,
+      coins: economyReward.coins,
+      drops: Object.entries(economyReward.materials).map(([id, quantity]) => ({
+        name: materialById(id)?.name ?? id,
+        quantity,
+      })),
       levelsGained,
       newLevel,
       humanPointsGained,
     });
     setCardDrop(droppedCard);
 
-    createPlayer({
-      id: player.id,
-      name: player.name,
-      nexianSquad: player.nexianSquad,
-      deckBattle: player.deckBattle,
-      mana: player.mana,
-      bag: player.bag,
-      nexiansAcquired: player.nexiansAcquired,
-      cardsAcquired: player.cardsAcquired,
-      battleWins: player.battleWins,
-      humanLevel: player.humanLevel,
-      humanStats: player.humanStats,
-    });
+    createPlayer(player.toProps());
   }, [winner]);
 
   if (!battleState || !isBattleActive)
@@ -1605,14 +1605,15 @@ function BattleArenaInner({
                         <span className={styles.rewardChip}>
                           <SparkIcon size={15} /> +{rewards.xp} EXP
                         </span>
-                        {rewards.drop && (
-                          <span className={styles.rewardChip}>
-                            {rewards.drop}
-                            {rewards.dropQuantity > 1
-                              ? ` ×${rewards.dropQuantity}`
-                              : ""}
+                        <span className={styles.rewardChip}>
+                          +{rewards.coins} moedas
+                        </span>
+                        {rewards.drops.map((drop) => (
+                          <span key={drop.name} className={styles.rewardChip}>
+                            {drop.name}
+                            {drop.quantity > 1 ? ` ×${drop.quantity}` : ""}
                           </span>
-                        )}
+                        ))}
                         {rewards.levelsGained > 0 && (
                           <span className={styles.rewardChip}>
                             NÍVEL {rewards.newLevel}!

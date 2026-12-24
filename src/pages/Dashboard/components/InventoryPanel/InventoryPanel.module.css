@@ -103,3 +103,20 @@
   .item{padding:.5rem .35rem}
   .empty{margin-top:1rem}
 }
+
+/* Fase 4: balances, categories, rarity, dismantle, save */
+.balances{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;margin-bottom:.4rem}
+.balance{display:inline-flex;align-items:center;gap:.35rem;padding:.35rem .6rem;border:1px solid rgba(176,141,62,.35);border-radius:6px;background:rgba(176,141,62,.07);color:#e8d9ae;font-family:'Cinzel',serif;font-size:.72rem}
+.hint{color:rgba(220,200,160,.55);font-size:.7rem;text-align:center;margin:.2rem 0 .8rem;max-width:520px}
+.category{width:100%;margin-bottom:1rem}
+.categoryTitle{font-family:'Cinzel Decorative',serif;font-size:.78rem;color:#b08d3e;letter-spacing:1.5px;margin:0 0 .5rem;text-align:left}
+.itemRarity{font-family:'Cinzel',serif;font-size:.55rem;letter-spacing:1px;color:rgba(220,200,160,.6)}
+.itemPurpose{font-size:.6rem;color:rgba(220,200,160,.5);text-align:center;line-height:1.25}
+.rarity-rare{border-color:rgba(178,74,60,.55)}
+.rarity-legendary{border-color:rgba(212,175,55,.8);box-shadow:0 0 10px rgba(212,175,55,.12)}
+.rarity-corrupted{border-color:rgba(138,79,191,.75);box-shadow:0 0 10px rgba(138,79,191,.15)}
+.duplicateRow{display:flex;align-items:center;justify-content:space-between;gap:.6rem;padding:.45rem .6rem;border:1px solid rgba(176,141,62,.2);border-radius:6px;margin-bottom:.4rem;color:#e8d9ae;font-size:.78rem}
+.actionButton{min-height:44px;padding:.45rem .8rem;border:1px solid rgba(176,141,62,.55);border-radius:6px;background:rgba(60,44,18,.65);color:#e8d9ae;font-family:'Cinzel',serif;font-size:.7rem;letter-spacing:.5px;cursor:pointer}
+.actionButton:hover{background:rgba(90,66,26,.75)}
+.saveActions{display:flex;gap:.6rem;flex-wrap:wrap}
+.notice{color:#dcc88a;font-size:.75rem;margin-top:.6rem}

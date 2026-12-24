@@ -7,7 +7,8 @@ import NexianPanel from "./components/NexianPanel";
 import CardsPanel from "./components/CardsPanel";
 import InventoryPanel from "./components/InventoryPanel";
 import { MAX_DECK_CARDS } from "../../core/entities/Player";
-import { SwordsIcon, ScrollIcon, BagIcon } from "../../ui/icons";
+import { SwordsIcon, ScrollIcon, BagIcon, CoinIcon, JewelIcon, EnergyIcon } from "../../ui/icons";
+import { ECONOMY, totalMaterials } from "../../core/services/Economy";
 
 type ActivePanel = "nexian" | "inventory" | "cards";
 
@@ -35,7 +36,8 @@ export default function Dashboard() {
   }
 
   const partner = player.activeNexian;
-  const material = player.bag.reduce((sum, item) => sum + item.quantity, 0);
+  const economy = player.economy;
+  const material = totalMaterials(economy);
 
   return (
     <div className={styles.container}>
@@ -101,7 +103,7 @@ export default function Dashboard() {
                 initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
                 transition={{ duration: 0.2 }}
               >
-                <InventoryPanel player={player} />
+                <InventoryPanel player={player} createPlayer={createPlayer} />
               </motion.div>
             ) : (
               <motion.div key="nexian" className={styles.panelFill}
@@ -154,6 +156,18 @@ export default function Dashboard() {
               <div className={styles.progressRow}>
                 <dt>Deck de batalha</dt>
                 <dd>{player.deckBattle.length}/{MAX_DECK_CARDS} cartas</dd>
+              </div>
+              <div className={styles.progressRow}>
+                <dt><CoinIcon size={13} /> Moedas</dt>
+                <dd>{economy.coins}</dd>
+              </div>
+              <div className={styles.progressRow}>
+                <dt><JewelIcon size={13} /> Joias</dt>
+                <dd>{economy.jewels}</dd>
+              </div>
+              <div className={styles.progressRow}>
+                <dt><EnergyIcon size={13} /> Energia</dt>
+                <dd>{economy.energy}/{ECONOMY.energyMax}</dd>
               </div>
               <div className={styles.progressRow}>
                 <dt>Material</dt>

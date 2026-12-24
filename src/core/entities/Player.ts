@@ -8,6 +8,15 @@ import {
   type HumanStatKey,
   type HumanStatPoints,
 } from "./Human";
+import {
+  applyEconomyReward,
+  dismantleYield,
+  emptyEconomy,
+  normalizeEconomy,
+  regenEnergy,
+  type EconomyReward,
+  type EconomyState,
+} from "../services/Economy";
 
 /** Deck limit (Humberto, 22/12): collection can grow, deck cannot. */
 export const MAX_DECK_CARDS = 14;
@@ -29,6 +38,8 @@ export interface PlayerProps {
   /** The human's stat points (accuracy/resistance/critical bonus
    *  granted to the partner; Fase 3). Optional for old saves. */
   humanStats?: HumanStatPoints;
+  /** Base economy (Fase 4): coins/jewels/energy/named materials. */
+  economy?: EconomyState;
 }
 
 export interface PlayerDTO {
@@ -43,6 +54,7 @@ export interface PlayerDTO {
   battleWins?: number;
   humanLevel?: number;
   humanStats?: HumanStatPoints;
+  economy?: EconomyState;
 }
 
 export class Player {
@@ -94,6 +106,9 @@ export class Player {
       humanStats: props.humanStats
         ? { ...props.humanStats }
         : { ...EMPTY_HUMAN_STAT_POINTS },
+      economy: props.economy
+        ? normalizeEconomy(props.economy, undefined, props.battleWins ?? 0)
+        : emptyEconomy(),
       name: props.name,
     };
 
@@ -174,6 +189,52 @@ export class Player {
   registerWin(): number {
     this.props.battleWins = this.battleWins + 1;
     return this.props.battleWins;
+  }
+
+  /** Economy with energy regen applied for display/spending. */
+  get economy(): EconomyState {
+    const current = regenEnergy(this.props.economy ?? emptyEconomy());
+    this.props.economy = current;
+    return { ...current, materials: { ...current.materials } };
+  }
+
+  applyEconomyReward(reward: EconomyReward): void {
+    this.props.economy = applyEconomyReward(this.economy, reward);
+  }
+
+  /**
+   * Dismantles ONE duplicate copy into its family material. The last
+   * copy never dismantles, and a copy sitting in the deck is kept:
+   * only a spare beyond deck use can go.
+   */
+  dismantleDuplicate(cardName: string): { materialId: string; quantity: number } | null {
+    const owned = this.props.cardsAcquired.filter((c) => c.name === cardName);
+    const inDeck = this.props.deckBattle.filter((c) => c.name === cardName).length;
+    if (owned.length <= Math.max(1, inDeck)) return null;
+    const card = owned[owned.length - 1];
+    const index = this.props.cardsAcquired.lastIndexOf(card);
+    this.props.cardsAcquired = this.props.cardsAcquired.filter((_, i) => i !== index);
+    const gained = dismantleYield(card);
+    this.applyEconomyReward({ coins: 0, materials: { [gained.materialId]: gained.quantity } });
+    return gained;
+  }
+
+  /** Full props for createPlayer, so no call site can drop a field. */
+  toProps(): PlayerProps {
+    return {
+      id: this.id,
+      name: this.name,
+      nexianSquad: this.nexianSquad,
+      deckBattle: this.deckBattle,
+      mana: this.mana,
+      bag: this.bag,
+      nexiansAcquired: this.nexiansAcquired,
+      cardsAcquired: this.cardsAcquired,
+      battleWins: this.battleWins,
+      humanLevel: this.humanLevel,
+      humanStats: this.humanStats,
+      economy: this.economy,
+    };
   }
 
   get mana() {
@@ -390,6 +451,7 @@ export class Player {
       battleWins: this.battleWins,
       humanLevel: this.humanLevel,
       humanStats: this.humanStats,
+      economy: this.economy,
     };
   }
 }

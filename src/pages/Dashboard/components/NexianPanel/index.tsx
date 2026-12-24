@@ -40,19 +40,7 @@ export default function NexianPanel({ player, createPlayer }: Props) {
   const humanStats = player.humanStats;
   const distribute = (key: HumanStatKey) => {
     if (!player.distributeHumanStatPoint(key)) return;
-    createPlayer?.({
-      id: player.id,
-      name: player.name,
-      nexianSquad: player.nexianSquad,
-      deckBattle: player.deckBattle,
-      mana: player.mana,
-      bag: player.bag,
-      nexiansAcquired: player.nexiansAcquired,
-      cardsAcquired: player.cardsAcquired,
-      battleWins: player.battleWins,
-      humanLevel: player.humanLevel,
-      humanStats: player.humanStats,
-    });
+    createPlayer?.(player.toProps());
   };
 
   const expNeeded = nexian.level * 50 + 100;
