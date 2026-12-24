@@ -227,7 +227,8 @@ describe("campo de batalha (captura anotada 23/12)", () => {
     await act(async () => plate!.click());
     const details = container.querySelector('[aria-label^="Detalhes de "]');
     expect(details).not.toBeNull();
-    expect(details!.textContent).toContain("Físico");
+    expect(details!.textContent).toContain("ATK F");
+    expect(details!.textContent).toContain("AMP E");
     expect(details!.textContent).toContain("precisão");
     const close = details!.querySelector<HTMLButtonElement>(
       'button[aria-label="Fechar detalhes"]'

@@ -220,6 +220,7 @@
   background: linear-gradient(180deg, #ff8fa3, #a31621 70%);
   transition: width .85s ease;
 }
+.humanAmpText { color: #b9a7ff; font-weight: 700; }
 .humanHpText {
   font-family: var(--font-title);
   font-size: .72rem;
@@ -4009,7 +4010,7 @@
   .plateBarRow{margin-top:.12rem}
   .plateBarTrack{height:11px}
   .plateBarText{font-size:.62rem}
-  .plateDetails{top:3.9rem;width:min(300px,46vw);max-height:calc(100dvh - 4.4rem);overflow-y:auto}
+  .plateDetails{top:3.9rem;width:min(300px,46vw);max-height:calc(100dvh - 3.9rem - 8.75rem);overflow-y:auto}
   /* Center column: VS, round, queue, history — desktop stack, compact */
   .vsCrest{top:.3rem;width:66px;height:44px}
   .vsText{font-size:1.05rem}
@@ -4206,4 +4207,47 @@
   .effectName{font-size:.46rem}
   .plateSkills .opponentSkillRow{min-height:38px}
   .plateSkills .opponentSkillRow .skillOrb{width:26px;height:26px}
+}
+
+/* Fase 3 refinos (Humberto, 24/12): plate details scroll inside
+   themselves; amplification and the human bonus as stat squares.
+   Scroll fix (24/12, "o menu da batalha não tem scroll"): the panel
+   used to run to the bottom of the viewport, BEHIND the hand strip
+   (the hand cards paint over it), so the skills at the bottom were
+   hidden and the scroll range was ~0 — nothing to scroll, content
+   unreachable. Now the panel ends ABOVE the hand strip, so overflow
+   really scrolls: wheel, mouse drag and touch pan-y, with a visible
+   medieval scrollbar. clip-path is dropped here because it clipped
+   the scrollbar itself. */
+.plateDetails{
+  max-height:calc(100dvh - 5.6rem - 10.75rem);
+  overflow-y:auto;overscroll-behavior:contain;
+  scrollbar-width:thin;
+  scrollbar-color:#d9b968 rgba(20,12,8,.9);
+  touch-action:pan-y;
+  scrollbar-gutter:stable;
+  -webkit-overflow-scrolling:touch;
+  clip-path:none;
+  cursor:grab;
+}
+.plateDetails:active{cursor:grabbing}
+.plateDetails::-webkit-scrollbar{width:10px}
+.plateDetails::-webkit-scrollbar-track{background:rgba(20,12,8,.9);border-radius:5px}
+.plateDetails::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#8a6a20,#d9b968,#8a6a20);border-radius:5px;border:1px solid rgba(0,0,0,.6)}
+.detailStats{display:grid;grid-template-columns:repeat(5,1fr);gap:.32rem;margin:.35rem 0 .2rem}
+.detailStat{
+  display:flex;flex-direction:column;align-items:center;gap:1px;
+  padding:.32rem .15rem;background:rgba(4,2,8,.9);
+  border:1px solid rgba(176,141,62,.22);border-radius:4px;min-width:0;
+}
+.detailStatHuman{border-color:rgba(150,120,220,.45);background:rgba(16,9,28,.92)}
+.detailStatLabel{font-family:var(--font-title);font-size:.52rem;font-weight:700;letter-spacing:.5px;color:rgba(220,200,160,.6)}
+.detailStatHuman .detailStatLabel{color:rgba(201,179,255,.75)}
+.detailStatValue{font-family:var(--font-title);font-size:.86rem;font-weight:800;color:#ffe9b8}
+.detailStatHuman .detailStatValue{color:#d9c8ff}
+@media (max-height:500px) and (orientation:landscape){
+  .plateDetails{max-height:calc(100dvh - 3.9rem - 8.75rem)}
+  .detailStats{gap:.24rem}
+  .detailStat{padding:.22rem .1rem}
+  .detailStatValue{font-size:.74rem}
 }

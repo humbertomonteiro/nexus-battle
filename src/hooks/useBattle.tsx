@@ -1,6 +1,6 @@
 // hooks/useBattle.tsx
 import { useState, useEffect, useCallback, useRef } from "react";
-import { Battle, type BattleState, type TargetKind } from "../core/entities/Battle";
+import { Battle, type BattleState } from "../core/entities/Battle";
 import type { Skill, SkillAnimationKind } from "../core/types/NexianTypes";
 import {
   isCorruptedCard,
@@ -33,7 +33,6 @@ export interface BattleActionEvent {
   defenseAbsorbed?: number;
   defenseWear?: number;
   heal?: boolean;
-  targetKind?: TargetKind;
   cardName?: string;
   cardType?: CardType;
   armorSubclass?: ArmorSubclass;
@@ -42,8 +41,6 @@ export interface BattleActionEvent {
   cardSlot?: EquipmentSlot;
   cardCorrupted?: boolean;
   reactiveCardType?: CardType;
-  /** Bond partner stepped in front of the human (x1.5). */
-  defended?: boolean;
   /** Reactive shield materialized in the reaction window. */
   reactiveCardName?: string;
   /** Hit declared, waiting on the defender's reaction decision. */
@@ -150,8 +147,6 @@ export const useBattle = (p1Props: PlayerProps, p2Props: PlayerProps) => {
       player: "player1" | "player2";
       skill?: Skill;
       card?: NexianCard;
-      targetKind?: TargetKind;
-      wearerKind?: TargetKind;
     }) => {
       if (!battle || !isBattleActive || battle.isBattleOver()) return;
 
@@ -159,40 +154,27 @@ export const useBattle = (p1Props: PlayerProps, p2Props: PlayerProps) => {
       const roundBeforeAction = battle.getBattleState().round;
       const stagesBefore = stagesOf(battle);
       let result: any;
-      let defended = false;
       let reactiveCardName: string | undefined;
 
       if (action.type === "skill" && action.skill) {
-        result = battle.executeSkillAction(
-          action.player,
-          action.skill,
-          action.targetKind ?? "nexian"
-        );
+        result = battle.executeSkillAction(action.player, action.skill);
         // Defender is the AI: it decides its reaction right away
-        // (defend the human / reactive shield / let it land).
+        // (reactive shield or let it land).
         if (result?.pendingReaction && action.player === "player1") {
           const messages = [...result.messages];
           const decision = BattleAI.decideReaction(battle, "player2");
-          defended = decision.defend || Boolean(decision.reactiveCard && battle.getPendingReaction()?.targetKind === "human");
           reactiveCardName = decision.reactiveCard?.name;
           const resolved = decision.reactiveCard
             ? battle.resolveReaction("player2", {
                 type: "reactive",
                 card: decision.reactiveCard,
-                wearer: decision.wearerKind,
               })
-            : battle.resolveReaction("player2", {
-                type: decision.defend ? "defend" : "pass",
-              });
+            : battle.resolveReaction("player2", { type: "pass" });
           messages.push(...resolved.messages);
           result = { ...resolved, messages };
         }
       } else if (action.type === "card" && action.card) {
-        result = battle.executeCardAction(
-          action.player,
-          action.card,
-          action.wearerKind ?? "nexian"
-        );
+        result = battle.executeCardAction(action.player, action.card);
       } else if (action.type === "pass") {
         result = battle.executePassAction(action.player);
       }
@@ -213,8 +195,6 @@ export const useBattle = (p1Props: PlayerProps, p2Props: PlayerProps) => {
           defenseAbsorbed: result?.defenseAbsorbed,
           defenseWear: result?.defenseWear,
           heal: Boolean(action.skill.healPercent),
-          targetKind: action.targetKind ?? "nexian",
-          defended,
           reactiveCardName,
           declared: Boolean(result?.pendingReaction),
           missed: Boolean(result?.missed),
@@ -273,11 +253,7 @@ export const useBattle = (p1Props: PlayerProps, p2Props: PlayerProps) => {
         let result: any;
         if (decision.type === "card" && decision.data) {
           const card = decision.data as NexianCard;
-          result = battle.executeCardAction(
-            "player2",
-            card,
-            decision.wearerKind ?? "nexian"
-          );
+          result = battle.executeCardAction("player2", card);
           emitAction({
             actor: "player2",
             kind: "card",
@@ -291,11 +267,7 @@ export const useBattle = (p1Props: PlayerProps, p2Props: PlayerProps) => {
           });
         } else if (decision.type === "skill" && decision.data) {
           const skill = decision.data as Skill;
-          result = battle.executeSkillAction(
-            "player2",
-            skill,
-            decision.targetKind ?? "nexian"
-          );
+          result = battle.executeSkillAction("player2", skill);
           emitAction({
             actor: "player2",
             kind: "skill",
@@ -308,7 +280,6 @@ export const useBattle = (p1Props: PlayerProps, p2Props: PlayerProps) => {
             defenseAbsorbed: result?.defenseAbsorbed,
             defenseWear: result?.defenseWear,
             heal: Boolean(skill.healPercent),
-            targetKind: decision.targetKind ?? "nexian",
             declared: Boolean(result?.pendingReaction),
             missed: Boolean(result?.missed),
             evolvedSide: evolvedSideSince(battle, stagesBefore),
@@ -388,13 +359,10 @@ export const useBattle = (p1Props: PlayerProps, p2Props: PlayerProps) => {
   //   );
   // }, [battleLogs, battleState]);
 
-  // --- Janela de reação do jogador (defender humano / reativo / deixar) ---
+  // --- Janela de reação do jogador (escudo reativo / deixar) ---
   const resolveReaction = useCallback(
     (
-      choice:
-        | { type: "reactive"; card: NexianCard; wearer?: TargetKind }
-        | { type: "defend" }
-        | { type: "pass" }
+      choice: { type: "reactive"; card: NexianCard } | { type: "pass" }
     ) => {
       if (!battle || !isBattleActive || battle.isBattleOver()) return;
       const roundBefore = battle.getBattleState().round;
@@ -416,8 +384,6 @@ export const useBattle = (p1Props: PlayerProps, p2Props: PlayerProps) => {
         criticalMultiplier: result.criticalMultiplier,
         defenseAbsorbed: result.defenseAbsorbed,
         defenseWear: result.defenseWear,
-        targetKind: pending?.targetKind,
-        defended: choice.type === "defend" || (choice.type === "reactive" && pending?.targetKind === "human"),
         reactiveCardName:
           choice.type === "reactive" ? choice.card.name : undefined,
         reactiveCardType:

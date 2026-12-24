@@ -8,8 +8,7 @@ export class PassiveManager {
     nexian: Nexian,
     target?: Nexian,
     finalDamage?: number,
-    messages: string[] = [],
-    human?: { name: string; stats: { hp: number; hpMax: number } }
+    messages: string[] = []
   ): PassiveResult {
     const passive = peoplePassives[nexian.people];
     if (passive && passive.trigger === trigger) {
@@ -19,7 +18,7 @@ export class PassiveManager {
           ? Math.min(35, passive.chance + nexian.passiveBoostPercent() / 2)
           : passive.chance;
       if (Math.random() * 100 < chance) {
-        const result = passive.apply(nexian, target, finalDamage, human);
+        const result = passive.apply(nexian, target, finalDamage);
         if (result.message) messages.push(result.message);
         return result;
       }

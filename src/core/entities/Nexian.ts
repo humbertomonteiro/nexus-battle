@@ -8,6 +8,24 @@ export class Nexian {
    * 10 battle synergy, set by Battle whenever synergy changes.
    */
   private synergyPowerPercent = 0;
+  /**
+   * Human stat bonus (Fase 3): accuracy/resistance/critical points
+   * that belong to the HUMAN and are granted to this partner in
+   * battle. Set by Battle; never stored as nexian attributes.
+   */
+  private humanStatBonus = { accuracy: 0, resistance: 0, critical: 0 };
+
+  setHumanStatBonus(bonus: {
+    accuracy: number;
+    resistance: number;
+    critical: number;
+  }): void {
+    this.humanStatBonus = { ...bonus };
+  }
+
+  get humanBonus() {
+    return { ...this.humanStatBonus };
+  }
 
   constructor(private props: NexianProps) {
     this.props = {
@@ -103,7 +121,14 @@ export class Nexian {
     // Sinergia da dupla vira poder: +1% atk físico/elemental/def a cada 10 (teto +10%).
     let percentageTotal =
       stat === "physicalAtk" || stat === "elementalAtk" || stat === "def" ? this.synergyPowerPercent : 0;
-    let fixedTotal = 0;
+    let fixedTotal =
+      stat === "accuracy"
+        ? this.humanStatBonus.accuracy
+        : stat === "resistanceElemental"
+          ? this.humanStatBonus.resistance
+          : stat === "critical"
+            ? this.humanStatBonus.critical
+            : 0;
 
     // Itera sobre os efeitos ativos
     for (const effect of this.props.activeEffects) {
@@ -187,9 +212,10 @@ export class Nexian {
     }, 0);
   }
 
-  guardSpeedBonus(): number {
+  /** Extra elemental amplification % from equipped pieces (Fase 3). */
+  amplificationBonusPercent(): number {
     return this.props.activeEffects.reduce(
-      (sum, e) => sum + (e.modifiers?.guardSpeedBonus ?? 0),
+      (sum, e) => sum + (e.modifiers?.humanAmplificationBonusPercent ?? 0),
       0
     );
   }

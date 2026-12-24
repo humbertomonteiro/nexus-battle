@@ -620,6 +620,7 @@ describe("Player", () => {
         cardsAcquired: [mockCard],
         battleWins: 0,
         humanLevel: 0,
+        humanStats: { accuracy: 0, resistance: 0, critical: 0, unspent: 0 },
       });
       expect(dto.nexianSquad[0]).toBeInstanceOf(Object); // NexianProps, não Nexian
     });

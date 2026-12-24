@@ -1,4 +1,4 @@
-import { Battle, type TargetKind } from "../entities/Battle";
+import { Battle } from "../entities/Battle";
 import { type Player } from "../entities/Player";
 import { isCorruptedCard, type NexianCard } from "../types/CardsTypes";
 import { type Skill } from "../types/NexianTypes";
@@ -11,9 +11,8 @@ import type { ActiveEffect } from "../types/EffectTypes";
  * materializes as many cards as mana allows, no mana cheating. Equipment assembly
  * follows the curve: cheap piece early, better pieces as mana grows;
  * empty body slots first, substitution only for a clearly better piece.
- * Etapa 2.3: hunts the human only when the speed account opens and
- * it is worth it, closes its own guard when the account is open
- * against it, defends its human and reacts under the same rules.
+ * Fase 3: the human is an amplifier, never a target — the AI fights
+ * the opposing nexian and reacts under the same rules.
  */
 export class BattleAI {
   static chooseActions(
@@ -22,8 +21,6 @@ export class BattleAI {
   ): {
     type: "skill" | "card" | "pass";
     data?: Skill | NexianCard;
-    targetKind?: TargetKind;
-    wearerKind?: TargetKind;
   }[] {
     if (battle.isBattleOver()) return [];
     const state = battle.getBattleState();
@@ -48,11 +45,8 @@ export class BattleAI {
     const actions: {
       type: "skill" | "card" | "pass";
       data?: Skill | NexianCard;
-      targetKind?: TargetKind;
-      wearerKind?: TargetKind;
     }[] = [];
 
-    const opponentId = playerId === "player1" ? "player2" : "player1";
     const ownNexianDown = activeNexian.stats.hp <= 0;
 
     // Extra action (doubled speed, second pass): technique only, the
@@ -68,10 +62,6 @@ export class BattleAI {
       let virtualMana = player.mana;
       const virtualEquipped: ActiveEffect[] = [...state.equipment[playerId]];
       const planned = new Set<string>();
-      const guardOpen =
-        state.humanTargetOpportunity[opponentId].available &&
-        !state.humanTargetOpportunity[opponentId].exposed;
-      let guardHandled = false;
       for (let guard = 0; guard < 8; guard++) {
         const pool = affordable.filter(
           (c) =>
@@ -82,21 +72,7 @@ export class BattleAI {
         );
         if (pool.length === 0) break;
         let card: NexianCard | undefined;
-        if (guardOpen && !guardHandled) {
-          card =
-            pool
-              .filter(
-                (c) =>
-                  c.statsChanges.some((ch) => ch.stat === "vel" && ch.value > 0) ||
-                  (c.modifiers?.guardSpeedBonus ?? 0) > 0
-              )
-              .sort((a, b) => b.manaCost - a.manaCost)[0] ??
-            pool
-              .filter((c) => c.cardType === "shield")
-              .sort((a, b) => b.manaCost - a.manaCost)[0];
-          guardHandled = true;
-        }
-        if (!card) {
+        {
           card = this.chooseEquipmentCard(
             pool,
             virtualEquipped,
@@ -108,7 +84,7 @@ export class BattleAI {
         // Keep a little mana reserve early instead of dumping the
         // whole pool on substitutions: empty-slot assembly first,
         // and stop when only pricey upgrades remain below round 4.
-        actions.push({ type: "card", data: card, wearerKind: "nexian" });
+        actions.push({ type: "card", data: card });
         planned.add(card.name);
         virtualMana -= card.manaCost;
         virtualEquipped.push({
@@ -124,13 +100,9 @@ export class BattleAI {
       return actions;
     }
 
-    // Elemental healing technique when the pair is badly hurt (the
-    // technique itself treats the most wounded, human included).
+    // Elemental healing technique when the nexian is badly hurt.
     const healSkill = availableSkills.find((skill) => skill.healPercent);
-    const humanPercentage =
-      (state.humans[playerId].stats.hp / state.humans[playerId].stats.hpMax) *
-      100;
-    if ((healthPercentage < 40 || humanPercentage < 40) && healSkill) {
+    if (healthPercentage < 40 && healSkill) {
       actions.push({ type: "skill", data: healSkill });
       return actions;
     }
@@ -142,11 +114,7 @@ export class BattleAI {
       const bestSkill = availableSkills.reduce((best, skill) =>
         skillPower(skill) > skillPower(best) ? skill : best
       );
-      actions.push({
-        type: "skill",
-        data: bestSkill,
-        targetKind: this.chooseTargetKind(battle, playerId, bestSkill),
-      });
+      actions.push({ type: "skill", data: bestSkill });
     } else {
       actions.push({ type: "pass" });
     }
@@ -155,87 +123,30 @@ export class BattleAI {
   }
 
   /**
-   * Hunt the human only when the button exists for the AI and it is
-   * worth it (design v3, section 7): never round 1; human hurt, or
-   * opponent synergy about to evolve, or battering the partner is
-   * wasteful. After a partner defense, only insist if it kills —
-   * repeating feeds the opponent +15 synergy. Exposed human (partner
-   * down) is always the target.
-   */
-  private static chooseTargetKind(
-    battle: Battle,
-    playerId: "player1" | "player2",
-    skill: Skill
-  ): TargetKind {
-    const state = battle.getBattleState();
-    const opponentId = playerId === "player1" ? "player2" : "player1";
-    const opportunity = state.humanTargetOpportunity[playerId];
-    if (!opportunity.available) return "nexian";
-    if (state.round < 2) return "nexian";
-
-    const human = state.humans[opponentId];
-    const partner = state[opponentId].activeNexian;
-    const estimated = Math.max(
-      1,
-      Math.round(
-        (state[playerId].activeNexian.getEffectiveStat(BattleActor.attackStatFor(skill)) + skill.damage) *
-          (1 - human.getEffectiveStat("def") / 100)
-      )
-    );
-    const killsHuman = estimated >= human.stats.hp;
-    if (state.humanDefenses[opponentId] > 0 && !killsHuman) return "nexian";
-
-    const partnerShield = state.equipment[opponentId].reduce(
-      (sum, e) => sum + (e.resistance ?? 0),
-      0
-    );
-    const worthIt =
-      human.stats.hp <= 40 ||
-      state.battleSynergy[opponentId] >= 70 ||
-      partnerShield >= 30 ||
-      partner.getEffectiveStat("def") >= 30;
-    return worthIt ? "human" : "nexian";
-  }
-
-  /**
-   * Reaction decision under the same rules as the player: defend the
-   * human when the hit kills or leaves it critical (unless the
-   * partner is about to fall), reactive resistance on a strong hit.
+   * Reaction decision under the same rules as the player: reactive
+   * shield resistance on a strong hit.
    */
   static decideReaction(
     battle: Battle,
     defenderId: "player1" | "player2"
-  ): { defend: boolean; reactiveCard?: NexianCard; wearerKind?: TargetKind } {
+  ): { reactiveCard?: NexianCard } {
     const pending = battle.getPendingReaction();
-    if (!pending || pending.defender !== defenderId) return { defend: false };
+    if (!pending || pending.defender !== defenderId) return {};
     const state = battle.getBattleState();
-    const human = state.humans[defenderId];
     const partner = state[defenderId].activeNexian;
 
-    let defend = false;
-    if (pending.targetKind === "human" && pending.canDefend) {
-      const leavesCritical =
-        human.stats.hp - pending.estimatedDamage < 15;
-      const partnerCanPay = partner.stats.hp / partner.stats.hpMax > 0.2;
-      defend = leavesCritical && partnerCanPay;
-    }
-
-    const targetHpMax =
-      pending.targetKind === "human" ? human.stats.hpMax : partner.stats.hpMax;
     let reactiveCard: NexianCard | undefined;
     if (
-      !defend &&
-      pending.estimatedDamage >= targetHpMax * 0.18 &&
+      pending.estimatedDamage >= partner.stats.hpMax * 0.18 &&
       pending.reactiveCards.length > 0
     ) {
       // Strongest shield resistance first.
       reactiveCard = [...pending.reactiveCards].sort((a, b) => {
-        const score = (c: NexianCard) =>
-          c.resistancePool ?? 0;
+        const score = (c: NexianCard) => c.resistancePool ?? 0;
         return score(b) - score(a);
       })[0];
     }
-    return { defend, reactiveCard, wearerKind: "nexian" };
+    return { reactiveCard };
   }
 
   private static chooseEquipmentCard(

@@ -257,22 +257,21 @@ describe("sinergia virando poder (seção 6)", () => {
   });
 });
 
-describe("cura elemental da dupla (seção 6)", () => {
-  test("trata o mais ferido, humano incluído, com cooldown", () => {
+describe("cura elemental (seção 6; Fase 3: humano amplifica)", () => {
+  test("cura o próprio nexian amplificada pelo humano, com cooldown", () => {
     const battle = new Battle(
       makePlayerProps("A", 18, { heal: true }),
       makePlayerProps("B", 12)
     );
     const state = battle.getBattleState();
-    state.player1.activeNexian.stats.hp = 100; // 67%
-    state.humans.player1.stats.hp = 20; // 33% -> paciente é o humano
+    state.player1.activeNexian.stats.hp = 100;
     const heal = battle
       .getAvailableSkills("player1")
       .find((s) => s.healPercent)!;
     const result = battle.executeSkillAction("player1", heal);
-    expect(result.messages.join(" ")).toContain("HP de A");
-    expect(battle.getBattleState().humans.player1.stats.hp).toBe(29); // +15% de 60
-    expect(battle.getBattleState().player1.activeNexian.stats.hp).toBe(100);
+    expect(result.messages.join(" ")).toContain("restaurou 23 de HP");
+    // 15% de 150 = 22,5, amplificado +3% (round 1: 1 cristal).
+    expect(battle.getBattleState().player1.activeNexian.stats.hp).toBeCloseTo(123.175);
     // Cooldown 3: some das disponíveis.
     battle.executePassAction("player2");
     expect(

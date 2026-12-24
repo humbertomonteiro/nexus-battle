@@ -1,5 +1,4 @@
 import type { Nexian } from "../entities/Nexian";
-import type { Human } from "../entities/Human";
 import type { Skill } from "../types/NexianTypes";
 import type { EffectManager } from "./EffectManager";
 import type { PassiveManager } from "./PassiveManager";
@@ -18,10 +17,6 @@ interface BattleResult {
   /** Extra defense-counter rounds lost to a powerful hit. */
   defenseWear: number;
   criticalMultiplier: number;
-  /** HP damage that landed on the human (human-target attacks). */
-  humanDamage?: number;
-  /** HP damage the defending partner took at x1.5. */
-  partnerDamage?: number;
   /** Attack missed entirely (evasion / Ilusão) — arena dodges. */
   missed?: boolean;
 }
@@ -47,7 +42,7 @@ export class BattleActor {
     attacker: Nexian,
     target: Nexian,
     skill: Skill,
-    partnerHuman?: Human
+    amplificationPercent = 0
   ): BattleResult {
     const result: BattleResult = {
       finalDamage: 0,
@@ -62,29 +57,24 @@ export class BattleActor {
     };
 
     // Elemental healing technique (water/forest/light support): the
-    // nexian's body restores HP; cards never heal. Treats the most
-    // wounded of the pair, human included; never revives the fallen.
+    // nexian's body restores its own HP; cards never heal and the
+    // human is not a patient anymore (Fase 3). The human's
+    // amplification feeds the technique like any elemental one.
     if (skill.healPercent) {
-      const candidates: { name: string; stats: { hp: number; hpMax: number } }[] =
-        [];
-      if (attacker.stats.hp > 0) candidates.push(attacker);
-      if (partnerHuman && partnerHuman.alive) candidates.push(partnerHuman);
-      const patient = candidates.sort(
-        (a, b) => a.stats.hp / a.stats.hpMax - b.stats.hp / b.stats.hpMax
-      )[0];
-      if (patient) {
-        const heal = patient.stats.hpMax * (skill.healPercent / 100) *
+      if (attacker.stats.hp > 0) {
+        const heal = attacker.stats.hpMax * (skill.healPercent / 100) *
           (1 + attacker.healPowerPercent(skill.element) / 100) *
+          (1 + amplificationPercent / 100) *
           (1 + Math.max(0, attacker.getEffectiveStat("elementalAtk") - 20) / 200);
-        const before = patient.stats.hp;
-        patient.stats.hp = Math.min(
-          patient.stats.hpMax,
-          patient.stats.hp + heal
+        const before = attacker.stats.hp;
+        attacker.stats.hp = Math.min(
+          attacker.stats.hpMax,
+          attacker.stats.hp + heal
         );
         result.messages.push(
           `💧 ${attacker.name} usou ${skill.name} e restaurou ${Math.round(
-            patient.stats.hp - before
-          )} de HP de ${patient.name}!`
+            attacker.stats.hp - before
+          )} de HP!`
         );
       }
       result.effectApplied = true;
@@ -147,6 +137,7 @@ export class BattleActor {
         checkedCritical.multiplier *
         elementMatchup.multiplier *
         elementBoost *
+        (1 + amplificationPercent / 100) *
         executeBoost *
         (1 - target.getEffectiveStat("def") / 100)
     );
@@ -247,149 +238,12 @@ export class BattleActor {
    * Rough pre-resolution estimate for the reaction window and the AI:
    * no crit, no element swing. Strong hit = >= 25% of target hpMax.
    */
-  estimateDamage(attacker: Nexian, skill: Skill, targetDef: number): number {
+  estimateDamage(attacker: Nexian, skill: Skill, targetDef: number, amplificationPercent = 0): number {
     if (skill.healPercent || skill.damage <= 0) return 0;
     const base =
       attacker.getEffectiveStat(BattleActor.attackStatFor(skill)) + skill.damage;
     const boost = 1 + attacker.elementBoostPercent(skill.element) / 100;
-    return Math.max(1, Math.round(base * boost * (1 - targetDef / 100)));
-  }
-
-  /**
-   * Strike aimed at the human (design v3, section 3). The human is
-   * stationary: no evasion, low flat defense, own shield pool. The
-   * bond partner may throw its body in front: damage is computed
-   * against the partner's shield and what reaches HP is
-   * multiplied by 1.5. Etheren Ilusão can make the strike miss the
-   * pair entirely (15%).
-   */
-  attackHuman(
-    attacker: Nexian,
-    skill: Skill,
-    human: Human,
-    defender: Nexian,
-    defendedByPartner: boolean
-  ): BattleResult {
-    const result: BattleResult = {
-      finalDamage: 0,
-      messages: [],
-      effectApplied: false,
-      synergyGain: 0,
-      drainMana: false,
-      defenseAbsorbed: 0,
-      defenseBlockedAll: false,
-      defenseWear: 0,
-      criticalMultiplier: 1,
-      humanDamage: 0,
-      partnerDamage: 0,
-    };
-
-    if (defender.people === "etheren" && Math.random() * 100 < 15) {
-      result.messages.push(
-        `✨ ${attacker.name} mirou no humano, mas atingiu a ilusão de ${defender.name}!`
-      );
-      result.missed = true;
-      return result;
-    }
-
-    const checkedCritical = this.processCriticalHit(attacker);
-    result.criticalMultiplier = checkedCritical.multiplier;
-    const baseDamage =
-      attacker.getEffectiveStat(BattleActor.attackStatFor(skill)) + skill.damage;
-
-    let damage: number;
-    if (defendedByPartner) {
-      const elementMatchup = getElementMultiplier(
-        skill.element,
-        defender.element,
-        defender.getEffectiveStat("resistanceElemental")
-      );
-      damage = Math.max(
-        1,
-        baseDamage *
-          checkedCritical.multiplier *
-          elementMatchup.multiplier *
-          (1 + attacker.elementBoostPercent(skill.element) / 100) *
-          (1 + attacker.executeBonusPercent((defender.stats.hp / defender.stats.hpMax) * 100) / 100) *
-          (1 - defender.getEffectiveStat("def") / 100)
-      );
-      const resistance = this.effectManager.absorbDefense(defender, damage, {
-        criticalMultiplier: checkedCritical.multiplier,
-      });
-      result.defenseAbsorbed = resistance.absorbed;
-      result.defenseBlockedAll = resistance.blockedAll;
-    result.defenseWear = resistance.wear;
-      result.messages.push(...resistance.messages);
-      damage = resistance.remaining * 1.5;
-      defender.stats.hp = Math.max(0, defender.stats.hp - damage);
-      result.partnerDamage = damage;
-      result.messages.push(
-        `🛡️ ${defender.name} defendeu ${human.name} com o próprio corpo e recebeu ${Math.round(damage)} de dano (×1,5)!`
-      );
-    } else {
-      // No element on the human body: neutral multiplier, low defense.
-      damage = Math.max(
-        1,
-        baseDamage *
-          checkedCritical.multiplier *
-          (1 + attacker.elementBoostPercent(skill.element) / 100) *
-          (1 + attacker.executeBonusPercent((human.stats.hp / human.stats.hpMax) * 100) / 100) *
-          (1 - human.getEffectiveStat("def") / 100)
-      );
-      const resistance = this.effectManager.absorbDefense(human, damage, {
-        criticalMultiplier: checkedCritical.multiplier,
-      });
-      result.defenseAbsorbed = resistance.absorbed;
-      result.defenseBlockedAll = resistance.blockedAll;
-    result.defenseWear = resistance.wear;
-      result.messages.push(...resistance.messages);
-      damage = resistance.remaining;
-      human.stats.hp = Math.max(0, human.stats.hp - damage);
-      result.humanDamage = damage;
-      result.messages.push(
-        `💥 ${attacker.name} usou ${skill.name} no humano ${human.name} e causou ${Math.round(damage)} de dano!`
-      );
-    }
-    result.finalDamage = damage;
-
-    if (checkedCritical.multiplier > 1) {
-      result.messages.push(checkedCritical.message);
-    }
-
-    // On-hit biology: venom lands on the body that took the hit;
-    // Nharuk drain still steals the opposing human's mana.
-    if (defendedByPartner) {
-      const passiveOnHit = this.passiveManager.applyPeoplePassive(
-        "onHit", attacker, defender, damage
-      );
-      if (passiveOnHit.effectApplied) result.messages.push(passiveOnHit.message);
-      result.drainMana = passiveOnHit.drainMana ?? false;
-      result.drainSynergy = passiveOnHit.drainSynergy ?? 0;
-      if (damage > 0) result.messages.push(...this.applyOnHitRiders(attacker, defender));
-    } else if (attacker.people === "nharuk") {
-      result.drainMana = true;
-      result.messages.push(
-        `[Dreno] 🌑 ${attacker.name} drenou a mana do alquimista oponente!`
-      );
-    }
-
-    if (skill.effect.target === "self") {
-      const applied = this.effectManager.applyEffect(skill.effect, attacker);
-      result.effectApplied = applied.success;
-      result.messages.push(...applied.messages);
-    } else if (skill.effect.target === "enemy") {
-      const applied = this.effectManager.applyEffect(
-        skill.effect,
-        defendedByPartner ? defender : human
-      );
-      result.effectApplied = applied.success;
-      result.messages.push(...applied.messages);
-    }
-
-    if (damage > 0 || result.defenseAbsorbed > 0) {
-      result.synergyGain = 5 + (checkedCritical.multiplier > 1 ? 3 : 0);
-    }
-    return result;
+    return Math.max(1, Math.round(base * boost * (1 + amplificationPercent / 100) * (1 - targetDef / 100)));
   }
 
   private processCriticalHit(attacker: Nexian): {

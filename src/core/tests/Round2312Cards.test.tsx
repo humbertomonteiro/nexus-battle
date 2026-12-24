@@ -294,8 +294,7 @@ describe("reação com tempo (~5s)", () => {
     battle.executePassAction("player2"); // round 3
     const declared = battle.executeSkillAction(
       "player1",
-      battle.getAvailableSkills("player1")[0],
-      "nexian"
+      battle.getAvailableSkills("player1")[0]
     );
     expect(declared.pendingReaction).toBe(true);
     const pending = battle.getPendingReaction()!;
@@ -320,15 +319,13 @@ describe("reação com tempo (~5s)", () => {
     battle.executePassAction("player2");
     const declared2 = battle.executeSkillAction(
       "player1",
-      battle.getAvailableSkills("player1")[0],
-      "nexian"
+      battle.getAvailableSkills("player1")[0]
     );
     expect(declared2.pendingReaction).toBe(true);
     expect(battle.getPendingReaction()!.id).toBeGreaterThan(pending.id);
     const used = battle.resolveReaction("player2", {
       type: "reactive",
       card: shield,
-      wearer: "nexian",
     });
     expect(battle.getPendingReaction()).toBeNull();
     expect(used.defenseAbsorbed).toBeGreaterThan(0);

@@ -84,7 +84,7 @@ describe("conjunto reorganizado (decisões de 22/12)", () => {
   test("nome promete o efeito: envenenada envenena, forja queima, âncora ancora", () => {
     expect(cardByName("Lâmina Envenenada")?.modifiers?.onHit?.effectName).toMatch(/Veneno/);
     expect(cardByName("Lâmina de Forja")?.modifiers?.onHit?.effectName).toMatch(/Queimadura/);
-    expect(cardByName("Armadura de Âncora")?.modifiers?.guardSpeedBonus).toBeGreaterThan(0);
+    expect(cardByName("Armadura de Âncora")?.modifiers?.humanAmplificationBonusPercent).toBe(6);
     expect(cardByName("Espada Sombria")?.modifiers?.executeBonus?.percent).toBe(20);
   });
 

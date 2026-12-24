@@ -36,13 +36,15 @@ export const CARD_DROP_TOTAL_CHANCE = Object.values(CARD_DROP_CHANCES).reduce(
  */
 export function rollVictoryCardDrop(
   ownedNames: string[] = [],
-  rng: () => number = Math.random
+  rng: () => number = Math.random,
+  chanceMultiplier = 1
 ): NexianCard | null {
   const roll = rng() * 100;
   let acc = 0;
   let rarity: CardRarity | null = null;
   for (const key of Object.keys(CARD_DROP_CHANCES) as CardRarity[]) {
-    acc += CARD_DROP_CHANCES[key];
+    // Training difficulty scales every rarity chance (24/12).
+    acc += CARD_DROP_CHANCES[key] * chanceMultiplier;
     if (roll < acc) {
       rarity = key;
       break;

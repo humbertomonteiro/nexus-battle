@@ -741,3 +741,36 @@
   .battleButton{min-width:148px;min-height:52px;padding:.6rem .8rem;font-size:.78rem;letter-spacing:2px}
   .tip{display:none}
 }
+
+/* ── Dificuldade do treino (Humberto, 24/12): menor, menos drop ── */
+.difficultySelector{display:flex;flex-direction:column;align-items:center;gap:.45rem}
+.difficultySelectorTitle{font-family:'Cinzel',serif;font-size:.72rem;font-weight:800;letter-spacing:2.4px;text-transform:uppercase;color:rgba(217,185,104,.85)}
+.difficultyOptions{display:flex;gap:.4rem;flex-wrap:wrap;justify-content:center}
+.difficultyOption{
+  min-height:44px;padding:.5rem .95rem;cursor:pointer;
+  font-family:'Cinzel',serif;font-size:.8rem;font-weight:800;letter-spacing:1px;
+  color:#cfc4a8;background:rgba(10,6,8,.88);
+  border:1px solid rgba(176,141,62,.35);border-radius:4px;
+  transition:border-color .2s,color .2s,background .2s;
+}
+.difficultyOption:hover{border-color:rgba(217,185,104,.75);color:#ffe9a3}
+.difficultyOptionActive{
+  color:#ffe9a3;border-color:#d9b968;
+  background:linear-gradient(180deg,rgba(87,16,26,.95),rgba(40,6,10,.95));
+  box-shadow:0 0 14px rgba(163,22,33,.35),inset 0 1px 0 rgba(240,216,144,.2);
+}
+.difficultyOption[data-difficulty="elite"].difficultyOptionActive{
+  background:linear-gradient(180deg,rgba(74,32,110,.95),rgba(30,10,52,.95));
+  box-shadow:0 0 14px rgba(150,100,230,.4),inset 0 1px 0 rgba(220,200,255,.25);
+}
+.difficultyReward{
+  max-width:300px;text-align:center;
+  font-size:.78rem;line-height:1.45;color:rgba(220,200,160,.75);
+}
+@media (max-height:500px) and (orientation:landscape){
+  .difficultySelector{gap:.3rem}
+  .difficultySelectorTitle{font-size:.6rem;letter-spacing:1.8px}
+  .difficultyOptions{display:grid;grid-template-columns:1fr 1fr;gap:.3rem;width:148px}
+  .difficultyOption{min-height:38px;padding:.35rem .2rem;font-size:.68rem}
+  .difficultyReward{max-width:148px;font-size:.62rem;line-height:1.35}
+}
