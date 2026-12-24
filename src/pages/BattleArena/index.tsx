@@ -52,6 +52,10 @@ import type { NexianElement, People } from "../../core/types/Types";
 import { getWeaknesses } from "../../core/utils/elementChart";
 import { calcBattleXP, rollBattleDrop } from "../../data/BattleDrops";
 import { rollVictoryCardDrop } from "../../core/services/CardReward";
+import {
+  trainingDifficultyById,
+  type TrainingDifficulty,
+} from "../../core/services/TrainingDifficulty";
 import { cardSynergyGain } from "../../core/services/CardManager";
 import { cardByName } from "../../data/NexianCards";
 
@@ -145,6 +149,8 @@ interface BattleArenaProps {
   onChooseOpponent?: () => void;
   /** Leave mid-battle without reward or recorded result. */
   onLeaveBattle?: () => void;
+  /** Training difficulty: scales XP/material/card rewards (24/12). */
+  difficulty?: TrainingDifficulty;
 }
 
 export default function BattleArena(props: BattleArenaProps) {
@@ -158,6 +164,7 @@ function BattleArenaInner({
   onRematch,
   onChooseOpponent,
   onLeaveBattle,
+  difficulty = trainingDifficultyById("normal"),
   player,
 }: BattleArenaProps & { player: Player }) {
   const { createPlayer } = usePlayer();
@@ -369,6 +376,7 @@ function BattleArenaInner({
   const [rewards, setRewards] = useState<{
     xp: number;
     drop: string | null;
+    dropQuantity: number;
     levelsGained: number;
     newLevel: number;
     humanPointsGained: number;
@@ -792,21 +800,37 @@ function BattleArenaInner({
     if (winner !== "player1" || !player || rewardsApplied.current) return;
     rewardsApplied.current = true;
 
-    const xp = calcBattleXP(battleState!.round);
-    const drop = rollBattleDrop(battleState!.player2.activeNexian.people);
+    // Training difficulty scales the reward (24/12): lower
+    // difficulty, less drop; higher, more.
+    const xp = Math.round(
+      calcBattleXP(battleState!.round) * difficulty.xpMultiplier
+    );
+    const drop = rollBattleDrop(
+      battleState!.player2.activeNexian.people,
+      difficulty.materialChanceMultiplier
+    );
 
     const { levelsGained, newLevel } = player.mainNexian.gainExp(xp);
     // Level up grants the HUMAN stat points to distribute (Fase 3).
     const humanPointsGained = player.grantHumanStatPoints(levelsGained);
-    if (drop) player.addItem(drop, 1);
+    if (drop) player.addItem(drop, difficulty.materialQuantity);
     player.registerWin();
     // Simple reward most wins; a card only drops occasionally.
     const droppedCard = rollVictoryCardDrop(
-      player.cardsAcquired.map((c) => c.name)
+      player.cardsAcquired.map((c) => c.name),
+      Math.random,
+      difficulty.cardDropMultiplier
     );
     if (droppedCard) player.addCard(droppedCard);
 
-    setRewards({ xp, drop, levelsGained, newLevel, humanPointsGained });
+    setRewards({
+      xp,
+      drop,
+      dropQuantity: difficulty.materialQuantity,
+      levelsGained,
+      newLevel,
+      humanPointsGained,
+    });
     setCardDrop(droppedCard);
 
     createPlayer({
@@ -1051,6 +1075,37 @@ function BattleArenaInner({
             : styles.plateDetailsRight
         }`}
         aria-label={`Detalhes de ${nexian.name}`}
+        // Mouse drag scrolls the details (24/12): wheel and touch
+        // pan-y are native; desktop drag needs this. A real drag
+        // suppresses the click so it never closes/selects by accident.
+        onPointerDown={(e) => {
+          if (e.pointerType !== "mouse" || e.button !== 0) return;
+          if ((e.target as HTMLElement).closest("button")) return;
+          const el = e.currentTarget;
+          // Capture so the drag keeps scrolling even when the
+          // pointer leaves the panel bounds mid-drag.
+          el.setPointerCapture(e.pointerId);
+          el.dataset.dragStartY = String(e.clientY);
+          el.dataset.dragStartScroll = String(el.scrollTop);
+          el.dataset.dragMoved = "";
+        }}
+        onPointerMove={(e) => {
+          const el = e.currentTarget;
+          if (e.pointerType !== "mouse" || !(e.buttons & 1)) return;
+          if (el.dataset.dragStartY === undefined) return;
+          const dy = e.clientY - Number(el.dataset.dragStartY);
+          if (Math.abs(dy) > 4) el.dataset.dragMoved = "1";
+          if (el.dataset.dragMoved)
+            el.scrollTop = Number(el.dataset.dragStartScroll) - dy;
+        }}
+        onClickCapture={(e) => {
+          const el = e.currentTarget;
+          if (el.dataset.dragMoved) {
+            e.preventDefault();
+            e.stopPropagation();
+            el.dataset.dragMoved = "";
+          }
+        }}
       >
         <div className={styles.plateDetailsHead}>
           <strong>
@@ -1435,6 +1490,9 @@ function BattleArenaInner({
                         {rewards.drop && (
                           <span className={styles.rewardChip}>
                             {rewards.drop}
+                            {rewards.dropQuantity > 1
+                              ? ` ×${rewards.dropQuantity}`
+                              : ""}
                           </span>
                         )}
                         {rewards.levelsGained > 0 && (

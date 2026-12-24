@@ -15,6 +15,37 @@ import {
   scaleNexianToLevel,
 } from "../../core/services/OpponentScaling";
 import { PEOPLE_LABELS, ELEMENT_LABELS } from "../../ui/labels";
+import {
+  TRAINING_DIFFICULTIES,
+  TRAINING_DIFFICULTY_STORAGE_KEY,
+  expectedReward,
+  opponentLevelForDifficulty,
+  trainingDifficultyById,
+  type TrainingDifficultyId,
+} from "../../core/services/TrainingDifficulty";
+import type { NexianProps } from "../../core/types/NexianTypes";
+
+/** Difficulty stat scaling on top of the level (felt even at Lv.1). */
+function applyStatMultiplier(
+  base: NexianProps,
+  multiplier: number
+): NexianProps {
+  if (multiplier === 1) return base;
+  const scale = (v: number) => Math.max(1, Math.round(v * multiplier));
+  const hpMax = scale(base.stats.hpMax);
+  return {
+    ...base,
+    stats: {
+      ...base.stats,
+      hp: hpMax,
+      hpMax,
+      physicalAtk: scale(base.stats.physicalAtk),
+      elementalAtk: scale(base.stats.elementalAtk),
+      def: scale(base.stats.def),
+      vel: scale(base.stats.vel),
+    },
+  };
+}
 import { balancedHumanStatPoints } from "../../core/entities/Human";
 import { Link } from "react-router-dom";
 import { ExitIcon } from "../../ui/icons";
@@ -25,6 +56,19 @@ export default function TrainingBattle() {
   const [isBattleStarting, setIsBattleStarting] = useState(false);
   const [battleStarted, setBattleStarted] = useState(false);
   const [battleKey, setBattleKey] = useState(0);
+  // Training difficulty (24/12): lower = weaker opponent, less drop.
+  // The last choice persists between sessions.
+  const [difficultyId, setDifficultyId] = useState<TrainingDifficultyId>(
+    () =>
+      trainingDifficultyById(
+        window.localStorage.getItem(TRAINING_DIFFICULTY_STORAGE_KEY)
+      ).id
+  );
+  const trainingDifficulty = trainingDifficultyById(difficultyId);
+  const chooseDifficulty = (id: TrainingDifficultyId) => {
+    setDifficultyId(id);
+    window.localStorage.setItem(TRAINING_DIFFICULTY_STORAGE_KEY, id);
+  };
 
   const handleRematch = () => setBattleKey((prev) => prev + 1);
 
@@ -37,11 +81,22 @@ export default function TrainingBattle() {
     : [];
   const selectedOpponent = availableOpponents[selectedOpponentIndex];
   const playerLevel = player?.mainNexian.level ?? 0;
-  const opponentLevel = calcOpponentLevel(playerLevel, player?.battleWins ?? 0);
+  const baseOpponentLevel = calcOpponentLevel(
+    playerLevel,
+    player?.battleWins ?? 0
+  );
+  const opponentLevel = opponentLevelForDifficulty(
+    baseOpponentLevel,
+    trainingDifficulty
+  );
   const difficulty = difficultyFor(opponentLevel, playerLevel);
   const scaledOpponent = selectedOpponent
-    ? scaleNexianToLevel(selectedOpponent, opponentLevel)
+    ? applyStatMultiplier(
+        scaleNexianToLevel(selectedOpponent, opponentLevel),
+        trainingDifficulty.statMultiplier
+      )
     : null;
+  const reward = expectedReward(trainingDifficulty);
 
   const handleNextOpponent = () => {
     setSelectedOpponentIndex((prev) =>
@@ -71,7 +126,10 @@ export default function TrainingBattle() {
   // oponente novo na revanche.
   const opponentData: PlayerProps | null = useMemo(() => {
     if (!selectedOpponent) return null;
-    const scaled = scaleNexianToLevel(selectedOpponent, opponentLevel);
+    const scaled = applyStatMultiplier(
+      scaleNexianToLevel(selectedOpponent, opponentLevel),
+      trainingDifficulty.statMultiplier
+    );
     const deck = opponentDeckForLevel(opponentLevel);
     return {
       id: crypto.randomUUID(),
@@ -87,7 +145,7 @@ export default function TrainingBattle() {
       humanStats: balancedHumanStatPoints(opponentLevel),
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedOpponent, battleKey, opponentLevel]);
+  }, [selectedOpponent, battleKey, opponentLevel, trainingDifficulty]);
 
   if (!player) {
     return (
@@ -106,6 +164,7 @@ export default function TrainingBattle() {
       <BattleArena
         key={battleKey}
         opponent={opponentData}
+        difficulty={trainingDifficulty}
         onRematch={handleRematch}
         onChooseOpponent={handleChooseOpponent}
         onLeaveBattle={handleChooseOpponent}
@@ -319,6 +378,44 @@ export default function TrainingBattle() {
             {/* VS Badge */}
             <div className={styles.vsBadge}>
               <span className={styles.vsText}>VS</span>
+            </div>
+
+            {/* Dificuldade do treino (24/12): menor, menos drop */}
+            <div
+              className={styles.difficultySelector}
+              role="radiogroup"
+              aria-label="Dificuldade do treino"
+            >
+              <div className={styles.difficultySelectorTitle}>
+                Dificuldade
+              </div>
+              <div className={styles.difficultyOptions}>
+                {TRAINING_DIFFICULTIES.map((option) => (
+                  <button
+                    key={option.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={option.id === difficultyId}
+                    data-difficulty={option.id}
+                    className={`${styles.difficultyOption} ${
+                      option.id === difficultyId
+                        ? styles.difficultyOptionActive
+                        : ""
+                    }`}
+                    onClick={() => chooseDifficulty(option.id)}
+                  >
+                    {option.label}
+                  </button>
+                ))}
+              </div>
+              <div className={styles.difficultyReward}>
+                Oponente Lv. {opponentLevel} · recompensa esperada: ~
+                {reward.xp} EXP · material {reward.materialChance}%
+                {reward.materialQuantity > 1
+                  ? ` ×${reward.materialQuantity}`
+                  : ""}{" "}
+                · card {reward.cardChance}%
+              </div>
             </div>
 
             {/* Botão de Iniciar Batalha */}

@@ -9,10 +9,20 @@ export const BATTLE_DROPS: Record<People, string[]> = {
   kheprid: ["Fragmento de Quitina", "Glândula de Veneno"],
 };
 
-export function rollBattleDrop(people: People): string | null {
-  if (Math.random() > 0.65) return null;
+/**
+ * Material drop roll. Base chance 65%; the training difficulty
+ * scales it (Fácil drops less, Elite drops more — Humberto, 24/12),
+ * capped at 95% so it never becomes a guarantee.
+ */
+export function rollBattleDrop(
+  people: People,
+  chanceMultiplier = 1,
+  rng: () => number = Math.random
+): string | null {
+  const chance = Math.min(0.95, 0.65 * chanceMultiplier);
+  if (rng() > chance) return null;
   const pool = BATTLE_DROPS[people] ?? [];
-  return pool[Math.floor(Math.random() * pool.length)] ?? null;
+  return pool[Math.floor(rng() * pool.length)] ?? null;
 }
 
 export function calcBattleXP(rounds: number): number {
