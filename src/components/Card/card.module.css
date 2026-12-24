@@ -35,10 +35,13 @@
     z-index: 1000;
     box-shadow: 0 24px 56px rgba(0, 0, 0, 0.96);
   }
-  .container:hover .name {
+  /* Preview/detail cards keep a stable size and text on hover:
+     expanding name/description (or resetting transform) inside a
+     scaled preview made the details card shrink (Humberto, 23/12). */
+  .container:not(.plain):not(.detail):hover .name {
     white-space: normal;
   }
-  .container:hover .description {
+  .container:not(.plain):not(.detail):hover .description {
     -webkit-line-clamp: unset;
   }
   .collection.container:hover {
@@ -270,8 +273,8 @@
   z-index: 6;
   display: flex;
   align-items: flex-start;
-  justify-content: flex-start;
-  padding: 6%;
+  justify-content: center;
+  padding: 4.5% 6%;
 }
 .inDeckBadge {
   background: rgba(217, 185, 104, 0.96);
@@ -315,7 +318,14 @@
   .hand { width: 76px; }
 }
 
-/* Plain: no hover zoom (collection grid + preview modal own the size) */
-@media (hover: hover) and (pointer: fine) {
-  .plain:hover { transform: none; }
+/* Plain/detail: previews own the size; hover must never resize.
+   No transform rule here on purpose — a transform:none on hover
+   used to override the details preview scale and shrink the card
+   under the cursor (Humberto's photo, 23/12). */
+.detail { width: 204px; }
+@media (max-width: 760px) and (orientation: portrait) {
+  .detail { width: min(190px, 62vw); }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .detail { width: 164px; }
 }

@@ -2060,7 +2060,7 @@
   overflow-y: auto;
   padding: .6rem;
 }
-.cardPreviewCard { transform: scale(1.32); margin: 2.6rem 0; }
+.cardPreviewCard { transform: scale(1.02); margin: 1rem 0; }
 .cardPreviewReason {
   font-weight: 700;
   color: #ffb59d;
@@ -2096,7 +2096,7 @@
   .opponentSkillRow { min-height: 44px; }
   .opponentSkillRow .skillOrb { width: 30px; height: 30px; }
   .handCards { padding-top: 1.2rem; }
-  .cardPreviewCard { transform: scale(1.08); margin: 1rem 0; }
+  .cardPreviewCard { transform: scale(.82); margin: .2rem 0; }
 }
 
 /* Phone portrait: still playable, bars/slots compact at the edges. */
@@ -2311,41 +2311,46 @@
   100% { opacity: 0; translate: 0 -190px; scale: 1.15; }
 }
 
-/* Card flying from the deck and condensing on the nexian. */
-.flyingCard {
-  position: absolute;
-  bottom: 6%;
-  z-index: 12;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: .25rem;
-  width: 96px;
-  padding: .65rem .4rem .55rem;
-  text-align: center;
-  font-family: var(--font-title);
-  font-size: .68rem;
-  font-weight: 700;
-  color: #ffe9b8;
-  background: linear-gradient(165deg, rgba(38,26,30,.97), rgba(10,6,8,.98));
-  border: 1.5px solid rgba(217,185,104,.85);
-  box-shadow: 0 18px 44px rgba(0,0,0,.9), 0 0 30px rgba(217,185,104,.5);
-  clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 14px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px);
+/* Card activation flight (Fase 1.2): the actual card leaves the
+   hand / opponent side and seats into its destination slot along
+   a measured arc (--flight-dx/dy set from real rects in code). */
+.cardFlight {
+  position: fixed;
+  z-index: 80;
   pointer-events: none;
+  filter: drop-shadow(0 18px 30px rgba(0,0,0,.85)) drop-shadow(0 0 18px rgba(217,185,104,.55));
+  animation: cardFlightToSlot .98s cubic-bezier(.35,.65,.3,1) forwards;
+  will-change: transform, opacity;
 }
-.flyingCardPlayer { left: 46%; animation: flyToPlayer 1.02s cubic-bezier(.4,.6,.3,1) forwards; }
-.flyingCardOpponent { left: 46%; animation: flyToOpponent 1.02s cubic-bezier(.4,.6,.3,1) forwards; }
-@keyframes flyToPlayer {
-  0% { translate: 0 60px; rotate: -7deg; scale: .8; opacity: 0; }
-  16% { opacity: 1; }
-  72% { translate: -30vw -34vh; rotate: 3deg; scale: .92; opacity: 1; }
-  100% { translate: -31vw -36vh; scale: 1.5; opacity: 0; filter: brightness(2.2); }
-}
-@keyframes flyToOpponent {
-  0% { translate: 0 60px; rotate: 7deg; scale: .8; opacity: 0; }
-  16% { opacity: 1; }
-  72% { translate: 30vw -34vh; rotate: -3deg; scale: .92; opacity: 1; }
-  100% { translate: 31vw -36vh; scale: 1.5; opacity: 0; filter: brightness(2.2); }
+@keyframes cardFlightToSlot {
+  0% {
+    transform: translate(-50%,-50%) rotate(-5deg) scale(1);
+    opacity: 0;
+  }
+  12% { opacity: 1; }
+  52% {
+    transform:
+      translate(calc(-50% + var(--flight-dx) * .52),
+                calc(-50% + var(--flight-dy) * .52 - 72px))
+      rotate(3deg) scale(.84);
+    opacity: 1;
+  }
+  82% {
+    transform:
+      translate(calc(-50% + var(--flight-dx)),
+                calc(-50% + var(--flight-dy)))
+      rotate(0deg) scale(.6);
+    opacity: 1;
+    filter: brightness(1.5);
+  }
+  100% {
+    transform:
+      translate(calc(-50% + var(--flight-dx)),
+                calc(-50% + var(--flight-dy)))
+      rotate(0deg) scale(.52);
+    opacity: 0;
+    filter: brightness(2.1);
+  }
 }
 .slotFlash {
   animation: slotFlash 1.3s ease;
@@ -2442,7 +2447,6 @@
   .feedMsg { font-size: .72rem; padding: .24rem .6rem; }
   .castName { font-size: .72rem; top: 2%; }
   .projectile { width: 42px; height: 42px; }
-  .flyingCard { width: 76px; font-size: .58rem; padding: .45rem .3rem .4rem; }
   .evoBannerArt { width: 38px; height: 46px; }
   .evoBanner strong { font-size: .8rem; }
   .evoBanner small { font-size: .68rem; }
@@ -2469,7 +2473,7 @@
   .impactBurst span, .healSparkles span {
     animation-duration: 0.8s !important; animation-iteration-count: 1 !important;
   }
-  .flyingCardPlayer, .flyingCardOpponent { animation-duration: 1.02s !important; animation-iteration-count: 1 !important; }
+  .cardFlight { animation-duration: .98s !important; animation-iteration-count: 1 !important; }
   .plateBarTrack > div, .humanHpFill { transition-duration: 0.85s !important; }
 }
 
@@ -3363,12 +3367,6 @@
   background: rgba(40,90,140,.22);
   color: #dff2ff;
   font-weight: 700;
-}
-.flyingWeapon {
-  box-shadow: 0 18px 44px rgba(0,0,0,.9), 0 0 42px rgba(255,190,90,.82);
-}
-.flyingDefense {
-  box-shadow: 0 18px 44px rgba(0,0,0,.9), 0 0 42px rgba(120,190,255,.78);
 }
 
 @media (max-height: 500px) and (orientation: landscape) {

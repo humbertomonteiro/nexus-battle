@@ -44,6 +44,7 @@ export default function EquipmentSlots({
       className={`${styles.fieldSlots} ${
         side === "player1" ? styles.fieldSlotsPlayer : styles.fieldSlotsOpponent
       }`}
+      data-equipment-side={side}
       aria-label={
         side === "player1"
           ? "Slots de equipamento do seu personagem"
@@ -66,6 +67,7 @@ export default function EquipmentSlots({
             <button
               key={slot}
               data-slot={slot}
+              data-slot-side={side}
               data-filled={item ? "true" : "false"}
               className={`${styles.equipmentSlot} ${
                 item ? styles.equipmentSlotFilled : styles.equipmentSlotEmpty

@@ -313,6 +313,87 @@ export function playElementSound(element: NexianElement, grade = 1): void {
   }
 }
 
+/**
+ * Card hover (Fase 1.2, Humberto 23/12): a subtle paper leafing as
+ * the cursor passes over a hand card. Throttled so sweeping the
+ * whole hand is one soft riffle, not a burst of repeats. Respects
+ * the effects mute; touch never calls it.
+ */
+let lastCardHoverAt = 0;
+export function playCardHoverSound(now = Date.now()): boolean {
+  if (isSoundMuted()) return false;
+  if (now - lastCardHoverAt < 160) return false;
+  lastCardHoverAt = now;
+  try {
+    unlockAudio();
+    // Two short paper strokes: filtered noise sweeping up then down.
+    noise({ dur: 0.09, filterFrom: 1400, filterTo: 3400, type: "bandpass", gain: 0.055, q: 1.1 });
+    noise({ dur: 0.07, filterFrom: 3000, filterTo: 1600, type: "bandpass", gain: 0.04, delay: 0.045, q: 1.1 });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export type CardUseSoundType = "weapon" | "shield" | "armor";
+
+/**
+ * Metal materialization (Fase 1.2): using a card sounds like forged
+ * metal condensing and seating into its slot — scrape and shimmer
+ * while it flies, inharmonic metal partials when it lands (~0.72s,
+ * matching the flight). Weapon rings bright, shield clangs deep,
+ * armor plates clank mid; a corrupted version turns the partials
+ * dissonant and dark over a low sub.
+ */
+export function playCardUseSound(
+  cardType: CardUseSoundType = "armor",
+  corrupted = false
+): void {
+  if (isSoundMuted()) return;
+  try {
+    unlockAudio();
+    // Flight: condensation shimmer + metal scrape.
+    [1175, 1568, 2093].forEach((f, i) =>
+      tone({ from: f, dur: 0.42, type: "triangle", gain: 0.12, delay: 0.08 + i * 0.09 })
+    );
+    noise({ dur: 0.5, filterFrom: 900, filterTo: 3800, type: "bandpass", gain: 0.11, q: 2.6 });
+    noise({ dur: 0.34, filterFrom: 5200, filterTo: 2400, type: "bandpass", gain: 0.07, delay: 0.3, q: 3.2 });
+    // Landing in the slot: metal partials by type.
+    const partials =
+      cardType === "weapon"
+        ? [1568, 2349, 3136, 4186]
+        : cardType === "shield"
+          ? [392, 587, 933, 1245]
+          : [659, 988, 1479, 1976];
+    partials.forEach((f, i) =>
+      tone({
+        from: corrupted ? f * 0.94 : f,
+        dur: 0.55 - i * 0.07,
+        type: "triangle",
+        gain: 0.16 - i * 0.025,
+        delay: 0.72,
+      })
+    );
+    noise({ dur: 0.16, filterFrom: 3600, filterTo: 900, type: "bandpass", gain: 0.2, delay: 0.72, q: 1.8 });
+    tone({
+      from: cardType === "shield" ? 164 : 220,
+      to: 82,
+      dur: 0.36,
+      type: "sine",
+      gain: 0.42,
+      delay: 0.72,
+    });
+    if (corrupted) {
+      // Dissonant pair + dread sub: the pact sounds wrong on purpose.
+      tone({ from: 466, dur: 0.8, type: "sawtooth", gain: 0.07, delay: 0.72 });
+      tone({ from: 494, dur: 0.8, type: "sawtooth", gain: 0.07, delay: 0.72 });
+      tone({ from: 55, dur: 0.9, type: "sine", gain: 0.4, delay: 0.72 });
+    }
+  } catch {
+    /* silent */
+  }
+}
+
 export function playBattleSound(kind: BattleSoundKind): void {
   if (isSoundMuted()) return;
   try {

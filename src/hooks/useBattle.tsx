@@ -2,10 +2,12 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { Battle, type BattleState, type TargetKind } from "../core/entities/Battle";
 import type { Skill, SkillAnimationKind } from "../core/types/NexianTypes";
-import type {
-  ArmorSubclass,
-  CardType,
-  NexianCard,
+import {
+  isCorruptedCard,
+  type ArmorSubclass,
+  type CardType,
+  type EquipmentSlot,
+  type NexianCard,
 } from "../core/types/CardsTypes";
 import type { Element } from "../core/types/Types";
 import type { PlayerProps } from "../core/entities/Player";
@@ -36,6 +38,9 @@ export interface BattleActionEvent {
   cardType?: CardType;
   armorSubclass?: ArmorSubclass;
   twoHanded?: boolean;
+  /** Destination body slot + corrupted version, for flight/sound. */
+  cardSlot?: EquipmentSlot;
+  cardCorrupted?: boolean;
   reactiveCardType?: CardType;
   /** Bond partner stepped in front of the human (x1.5). */
   defended?: boolean;
@@ -223,6 +228,8 @@ export const useBattle = (p1Props: PlayerProps, p2Props: PlayerProps) => {
           cardType: action.card.cardType,
           armorSubclass: action.card.armorSubclass,
           twoHanded: action.card.twoHanded,
+          cardSlot: action.card.slot,
+          cardCorrupted: isCorruptedCard(action.card),
           evolvedSide: evolvedSideSince(battle, stagesBefore),
         });
       } else if (action.type === "pass") {
@@ -278,6 +285,8 @@ export const useBattle = (p1Props: PlayerProps, p2Props: PlayerProps) => {
             cardType: card.cardType,
             armorSubclass: card.armorSubclass,
             twoHanded: card.twoHanded,
+            cardSlot: card.slot,
+            cardCorrupted: isCorruptedCard(card),
             evolvedSide: evolvedSideSince(battle, stagesBefore),
           });
         } else if (decision.type === "skill" && decision.data) {

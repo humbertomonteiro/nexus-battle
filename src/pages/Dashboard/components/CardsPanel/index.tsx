@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import type { Player } from "../../../../core/entities/Player";
 import type { PlayerProps } from "../../../../core/entities/Player";
 import { MAX_DECK_CARDS } from "../../../../core/entities/Player";
@@ -114,7 +115,11 @@ export default function CardsPanel({ player, createPlayer }: Props) {
         onPreview={setPreview}
       />
 
-      {preview && (
+      {/* Portal: a transformed ancestor would become the fixed
+          backdrop's containing block and push the details off-screen
+          on mobile landscape (Fase 1.2). */}
+      {preview &&
+        createPortal(
         <div
           className={styles.previewBackdrop}
           role="dialog"
@@ -131,7 +136,7 @@ export default function CardsPanel({ player, createPlayer }: Props) {
               ✕
             </button>
             <div className={styles.previewCardWrap}>
-              <Card card={preview} variant="plain" inDeck={previewInDeck > 0} />
+              <Card card={preview} variant="detail" inDeck={previewInDeck > 0} />
             </div>
             <div className={styles.previewInfo}>
               <h3 className={styles.previewName}>{preview.name}</h3>
@@ -189,8 +194,9 @@ export default function CardsPanel({ player, createPlayer }: Props) {
               )}
             </div>
           </div>
-        </div>
-      )}
+        </div>,
+        document.body
+        )}
     </div>
   );
 }
