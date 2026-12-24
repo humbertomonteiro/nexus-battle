@@ -228,6 +228,24 @@ function BattleArenaInner({
   /** After playing, cards slide under the still cursor and would
       instantly reopen the hover preview over the hand. */
   const hoverSuppressUntilRef = useRef(0);
+  /** Whole-card hover preview, fixed + clamped inside the viewport
+   *  (hand cards and filled equipment slots share it). */
+  const openHoverCard = useCallback((card: NexianCard, rect: DOMRect) => {
+    if (Date.now() < hoverSuppressUntilRef.current) return;
+    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches)
+      return;
+    const width = Math.min(
+      204,
+      window.innerWidth - 16,
+      (window.innerHeight - 16) * (1011 / 1600)
+    );
+    const left = Math.min(
+      Math.max(rect.left + rect.width / 2 - width / 2, 8),
+      window.innerWidth - width - 8
+    );
+    setHoverCard({ card, disabled: false, left, width });
+  }, []);
+
   const [handScrollEdges, setHandScrollEdges] = useState({ left: false, right: false });
   const syncHandScrollEdges = useCallback(() => {
     const el = handScrollRef.current;
@@ -1543,6 +1561,15 @@ function BattleArenaInner({
                   ✕
                 </button>
               </div>
+              {selectedEffect.cardName &&
+                cardByName(selectedEffect.cardName) && (
+                  <div className={styles.popupCardArt}>
+                    <Card
+                      card={cardByName(selectedEffect.cardName)!}
+                      variant="detail"
+                    />
+                  </div>
+                )}
               {selectedEffect.description && (
                 <p className={styles.popupDesc}>
                   {selectedEffect.description}
@@ -2134,6 +2161,8 @@ function BattleArenaInner({
             recentGear?.side === "player1" ? recentGear.name : undefined
           }
           onSelect={setSelectedEffect}
+          onHoverCard={openHoverCard}
+          onHoverEnd={() => setHoverCard(null)}
         />
         <EquipmentSlots
           side="player2"
@@ -2143,6 +2172,8 @@ function BattleArenaInner({
             recentGear?.side === "player2" ? recentGear.name : undefined
           }
           onSelect={setSelectedEffect}
+          onHoverCard={openHoverCard}
+          onHoverEnd={() => setHoverCard(null)}
         />
 
         {/* Center prompt: human target (evolution is automatic) */}

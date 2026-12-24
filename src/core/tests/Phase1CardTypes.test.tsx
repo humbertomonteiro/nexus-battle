@@ -258,6 +258,42 @@ describe("Fase 1 — slots SVG e carta corrompida", () => {
     expect(
       container.querySelector('[data-slot="rightHand"]')!.textContent
     ).toContain("Mão direita");
+    // Filled slots carry a miniature of the card itself; empty
+    // slots keep only the centered glyph + label.
+    expect(
+      container.querySelector('[data-slot-miniature="Lente de Mira"]')
+    ).not.toBeNull();
+    expect(
+      container.querySelector('[data-slot-miniature="Escudo de Ferro"]')
+    ).not.toBeNull();
+    expect(
+      container.querySelector('[data-slot="chest"] [data-slot-miniature]')
+    ).toBeNull();
+    // Shield resistance and rounds counter stay visible over it.
+    const shield = container.querySelector('[data-slot="leftHand"]')!;
+    expect(shield.textContent).toContain("24/24");
+    expect(shield.textContent).toContain("3");
+  });
+
+  test("hover no slot preenchido pede o preview do card inteiro", async () => {
+    const hovered: string[] = [];
+    await act(async () =>
+      root.render(
+        <EquipmentSlots
+          side="player2"
+          label="Equipamentos · Storm"
+          equipment={[effect({ slot: "head", cardName: "Lente de Mira" })]}
+          onSelect={() => undefined}
+          onHoverCard={(card) => hovered.push(card.name)}
+          onHoverEnd={() => hovered.push("end")}
+        />
+      )
+    );
+    const slot = container.querySelector('[data-slot="head"]')!;
+    await act(async () => {
+      slot.dispatchEvent(new MouseEvent("mouseover", { bubbles: true }));
+    });
+    expect(hovered).toContain("Lente de Mira");
   });
 
   test("carta corrompida: selo de caveira e tipo/subclasse no rótulo", async () => {

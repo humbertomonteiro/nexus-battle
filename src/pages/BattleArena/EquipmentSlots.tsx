@@ -1,4 +1,6 @@
+import Card from "../../components/Card";
 import { cardByName } from "../../data/NexianCards";
+import type { NexianCard } from "../../core/types/CardsTypes";
 import { isCorruptedCard, type EquipmentSlot } from "../../core/types/CardsTypes";
 import type { ActiveEffect } from "../../core/types/EffectTypes";
 import { SlotGlyph } from "../../ui/icons";
@@ -13,7 +15,12 @@ import styles from "./EquipmentSlots.module.css";
  * to the top-left corner once filled, so the subclass/type stays
  * identifiable either way. The glyph is essential information: it
  * never disappears under prefers-reduced-motion (only the shrink
- * transition calms down). Tapping a filled slot opens its detail.
+ * transition calms down). A filled slot shows a miniature of the
+ * materialized card itself (rarity frame, illustration, type orb —
+ * Humberto, 23/12), with the glyph in the corner, the rounds
+ * counter, shield resistance/wear and the corrupted purple all
+ * still visible. Hovering previews the whole card; tapping opens
+ * the detail with the whole card.
  */
 const SLOT_ORDER: EquipmentSlot[] = [
   "head",
@@ -30,6 +37,9 @@ interface Props {
   equipment: ActiveEffect[];
   recentGearName?: string;
   onSelect: (item: ActiveEffect) => void;
+  /** Hover preview of the whole card, fixed + clamped by the arena. */
+  onHoverCard?: (card: NexianCard, rect: DOMRect) => void;
+  onHoverEnd?: () => void;
 }
 
 export default function EquipmentSlots({
@@ -38,6 +48,8 @@ export default function EquipmentSlots({
   equipment,
   recentGearName,
   onSelect,
+  onHoverCard,
+  onHoverEnd,
 }: Props) {
   return (
     <div
@@ -77,12 +89,14 @@ export default function EquipmentSlots({
                   : ""
               }`}
               onClick={() => item && onSelect(item)}
+              onMouseEnter={(e) => {
+                if (card && onHoverCard) {
+                  onHoverCard(card, e.currentTarget.getBoundingClientRect());
+                }
+              }}
+              onMouseLeave={() => onHoverEnd?.()}
               disabled={!item}
-              title={
-                item
-                  ? `${item.cardName} — ${SLOT_LABELS[slot]}${item.twoHanded ? " (duas mãos)" : ""}: ${item.description}`
-                  : `${SLOT_LABELS[slot]} vazio`
-              }
+              title={item ? undefined : `${SLOT_LABELS[slot]} vazio`}
               aria-label={
                 item
                   ? `${item.cardName} em ${SLOT_LABELS[slot]}, ${counter} rounds restantes`
@@ -96,9 +110,19 @@ export default function EquipmentSlots({
               >
                 <SlotGlyph slot={slot} size={40} />
               </span>
-              <span className={styles.equipmentSlotName}>
-                {item ? item.cardName : SLOT_LABELS[slot]}
-              </span>
+              {item && card ? (
+                <span
+                  className={styles.equipmentSlotMiniature}
+                  data-slot-miniature={item.cardName}
+                  aria-hidden="true"
+                >
+                  <Card card={card} variant="mini" />
+                </span>
+              ) : (
+                <span className={styles.equipmentSlotName}>
+                  {item ? item.cardName : SLOT_LABELS[slot]}
+                </span>
+              )}
               {item && (
                 <span
                   className={`${styles.equipmentCounter} ${

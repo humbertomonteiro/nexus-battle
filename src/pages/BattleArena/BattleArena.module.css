@@ -3982,3 +3982,11 @@
   .plateDetails{width:min(320px,72vw)}
   .opponentSkills{top:5.6rem}
 }
+
+/* Whole card in the equipment detail (tap on a filled slot,
+   Humberto 23/12): centered, stable size, never cut. */
+.popupCardArt {
+  display: grid;
+  place-items: center;
+  margin: 0.6rem 0 0.2rem;
+}

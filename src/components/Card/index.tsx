@@ -15,7 +15,7 @@ interface CardProps {
   card: NexianCard;
   disabled?: boolean;
   /** "collection" — zoom in place (sem translateY), para grids com scroll */
-  variant?: "collection" | "hand" | "plain" | "detail";
+  variant?: "collection" | "hand" | "plain" | "detail" | "mini";
   /** destaca a carta como parte do deck atual */
   inDeck?: boolean;
   onClick?: () => void;
@@ -48,7 +48,7 @@ export default function Card({ card, disabled, variant, inDeck, onClick }: CardP
       className={[
         styles.container,
         disabled ? styles.disabled : "",
-        variant === "collection" ? styles.collection : variant === "hand" ? styles.hand : variant === "detail" ? styles.detail : variant === "plain" ? styles.plain : "",
+        variant === "collection" ? styles.collection : variant === "hand" ? styles.hand : variant === "detail" ? styles.detail : variant === "mini" ? styles.mini : variant === "plain" ? styles.plain : "",
         inDeck ? styles.inDeck : "",
       ].join(" ")}
       onClick={onClick}

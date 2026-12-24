@@ -329,3 +329,38 @@
 @media (max-height: 500px) and (orientation: landscape) {
   .detail { width: 164px; }
 }
+
+/* Miniature in a filled equipment slot (Humberto, 23/12: "tem como
+   ficar uma miniatura do card no slot?"): the whole card — rarity
+   frame, illustration, type orb — at slot size. Description/cost/
+   rounds rest (the slot counter shows remaining rounds; hover/tap
+   opens the whole card), name and orb grow relative to the width
+   so the piece stays identifiable at ~46px. Width comes from the
+   slot via --mini-card-width so breakpoints own the size. */
+.mini {
+  width: var(--mini-card-width, 46px);
+  border-radius: 5px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.85);
+  cursor: inherit;
+  pointer-events: none;
+}
+.mini .description,
+.mini .cost,
+.mini .rounds {
+  display: none;
+}
+.mini .name {
+  font-size: 12.5cqw;
+  top: 63.5%;
+  height: 9%;
+}
+.mini .orbSymbol svg {
+  width: 15cqw;
+  height: 15cqw;
+}
+@media (hover: hover) and (pointer: fine) {
+  .mini:hover {
+    transform: none;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.85);
+  }
+}

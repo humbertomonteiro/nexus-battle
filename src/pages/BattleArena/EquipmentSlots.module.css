@@ -40,8 +40,9 @@
 }
 .equipmentSlot {
   position: relative;
-  min-height: 58px;
+  min-height: 86px;
   padding: 0.28rem 0.2rem;
+  --mini-card-width: 46px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -103,7 +104,8 @@
 .equipmentSlotEmpty .equipmentSlotGlyph {
   opacity: 0.92;
 }
-/* …shrunk to the top-left corner once filled, still identifiable. */
+/* …shrunk to the top-left corner once filled, still identifiable,
+   on a dark disc so it reads over the card miniature. */
 .equipmentSlotFilled .equipmentSlotGlyph {
   left: 3px;
   top: 3px;
@@ -111,6 +113,26 @@
   height: 19px;
   transform: none;
   opacity: 1;
+  z-index: 3;
+  background: radial-gradient(circle at 38% 30%, rgba(43, 33, 38, 0.96), rgba(10, 7, 9, 0.96) 74%);
+  border: 1px solid rgba(217, 185, 104, 0.75);
+  border-radius: 50%;
+  padding: 2.5px;
+}
+.equipmentSlotCorrupted .equipmentSlotGlyph {
+  border-color: rgba(196, 141, 255, 0.9);
+}
+
+/* Card miniature in the filled slot (Humberto, 23/12): the whole
+   card — rarity frame, illustration, type orb — centered, with the
+   glyph corner, rounds counter and resistance badge over it. */
+.equipmentSlotMiniature {
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.equipmentSlotFilled {
+  justify-content: center;
 }
 
 .equipmentSlotName {
@@ -131,6 +153,7 @@
 
 .equipmentCounter {
   position: absolute;
+  z-index: 3;
   top: 0;
   right: 0;
   min-width: 22px;
@@ -160,15 +183,27 @@
   }
 }
 .equipmentResistance {
+  position: absolute;
+  left: 50%;
+  bottom: 3px;
+  transform: translateX(-50%);
+  z-index: 3;
+  white-space: nowrap;
   font-size: 0.66rem;
-  font-weight: 700;
-  color: #9fd8ff;
+  font-weight: 800;
+  color: #cfeaff;
   display: inline-flex;
   align-items: center;
   gap: 2px;
+  padding: 1px 6px;
+  background: rgba(4, 10, 18, 0.88);
+  border: 1px solid rgba(159, 216, 255, 0.55);
+  border-radius: 999px;
+  text-shadow: 0 1px 2px #000;
 }
 .equipmentResistanceWorn {
-  color: #ffb59d;
+  color: #ffd2c2;
+  border-color: rgba(255, 181, 157, 0.75);
 }
 
 .slotFlash {
@@ -205,8 +240,9 @@
     gap: 0.26rem;
   }
   .equipmentSlot {
-    min-height: 44px;
+    min-height: 64px;
     padding: 0.16rem 0.08rem;
+    --mini-card-width: 34px;
   }
   .equipmentSlotGlyph {
     top: 50%;
@@ -248,7 +284,8 @@
     letter-spacing: 0.8px;
   }
   .equipmentSlot {
-    min-height: 44px;
+    min-height: 60px;
+    --mini-card-width: 32px;
   }
   .equipmentSlotGlyph {
     top: 50%;
