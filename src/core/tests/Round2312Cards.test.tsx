@@ -4,7 +4,7 @@ import {
   ALL_CARDS,
   cardByName,
   starterCards,
-  FAMILY_ORDER,
+  CARD_TYPE_ORDER,
 } from "../../data/NexianCards";
 import { Nexians } from "../../data/NexiansData";
 import { Battle, synergyGlowTier, REACTION_WINDOW_MS } from "../entities/Battle";
@@ -47,9 +47,9 @@ function makeProps(
   };
 }
 
-describe("fim do tipo proteção: 6 famílias, 6 slots, 3 cartas transformadas", () => {
+describe("fim do tipo proteção: 3 tipos, 6 slots, 3 cartas transformadas", () => {
   test("nenhuma carta de proteção/barreira; reação só com escudo", () => {
-    expect(FAMILY_ORDER).toHaveLength(6);
+    expect(CARD_TYPE_ORDER).toEqual(["weapon", "shield", "armor"]);
     const slots = new Set(ALL_CARDS.map((c) => c.slot));
     expect([...slots].sort()).toEqual(
       ["arms", "chest", "head", "leftHand", "legs", "rightHand"].sort()
@@ -59,20 +59,22 @@ describe("fim do tipo proteção: 6 famílias, 6 slots, 3 cartas transformadas",
       expect(names).not.toContain(gone);
     }
     for (const card of ALL_CARDS) {
-      if (card.reactive) expect(card.family).toBe("shield");
+      if (card.reactive) expect(card.cardType).toBe("shield");
     }
     expect(ALL_CARDS).toHaveLength(41);
   });
 
   test("as 3 transformadas têm nome, tipo e efeito próprios", () => {
     const passos = cardByName("Passos Sincronizados")!;
-    expect(passos.family).toBe("movement");
+    // Fase 1: movimento virou perneiras; guarda do humano virou crítico.
+    expect(passos.cardType).toBe("armor");
+    expect(passos.armorSubclass).toBe("greaves");
     expect(passos.slot).toBe("legs");
-    expect(passos.modifiers?.guardSpeedBonus).toBe(2);
+    expect(passos.statsChanges.some((c) => c.stat === "critical" && c.value > 0)).toBe(true);
     expect(passos.statsChanges.some((c) => c.stat === "vel" && c.value > 0)).toBe(true);
 
     const basalto = cardByName("Escudo de Basalto")!;
-    expect(basalto.family).toBe("shield");
+    expect(basalto.cardType).toBe("shield");
     expect(basalto.slot).toBe("leftHand");
     expect(basalto.reactive).toBe(true);
     expect(basalto.resistancePool).toBe(44);
@@ -80,7 +82,8 @@ describe("fim do tipo proteção: 6 famílias, 6 slots, 3 cartas transformadas",
     expect(basalto.statsChanges.some((c) => c.stat === "vel" && c.value < 0)).toBe(true);
 
     const casulo = cardByName("Armadura Casulo")!;
-    expect(casulo.family).toBe("armor");
+    expect(casulo.cardType).toBe("armor");
+    expect(casulo.armorSubclass).toBe("chestplate");
     expect(casulo.slot).toBe("chest");
     expect(casulo.reactive).toBeFalsy();
     expect(casulo.statsChanges.some((c) => c.stat === "def" && c.value >= 50)).toBe(true);
@@ -227,14 +230,14 @@ describe("rara/lendária barata de pouca duração", () => {
 });
 
 describe("deck inicial de 10 para cada um", () => {
-  test("inicial: 10 cartas, todos os slots, escudo de reação, movimento e uma rara", () => {
+  test("inicial: 10 cartas, todos os slots, escudo de reação, perneiras e uma rara", () => {
     expect(starterCards).toHaveLength(10);
     const slots = new Set(starterCards.map((c) => c.slot));
     expect(slots.size).toBe(6);
-    expect(starterCards.some((c) => c.family === "shield" && c.reactive)).toBe(true);
-    expect(starterCards.some((c) => c.family === "movement")).toBe(true);
-    expect(starterCards.some((c) => c.family === "oneHandWeapon")).toBe(true);
-    expect(starterCards.some((c) => c.family === "armor")).toBe(true);
+    expect(starterCards.some((c) => c.cardType === "shield" && c.reactive)).toBe(true);
+    expect(starterCards.some((c) => c.armorSubclass === "greaves")).toBe(true);
+    expect(starterCards.some((c) => c.cardType === "weapon" && !c.twoHanded)).toBe(true);
+    expect(starterCards.some((c) => c.cardType === "armor")).toBe(true);
     expect(starterCards.filter((c) => c.rarity === "rare")).toHaveLength(1);
     expect(starterCards.map((c) => c.manaCost).sort()).toEqual([
       1, 1, 1, 1, 1, 2, 2, 2, 2, 2,
@@ -248,7 +251,7 @@ describe("deck inicial de 10 para cada um", () => {
       cards.map((c) => c.manaCost).sort((a, b) => a - b);
     expect(curve(opponent)).toEqual(curve(starterCards));
     expect(opponent.filter((c) => c.rarity === "rare")).toHaveLength(1);
-    expect(opponent.some((c) => c.family === "shield" && c.reactive)).toBe(true);
+    expect(opponent.some((c) => c.cardType === "shield" && c.reactive)).toBe(true);
   });
 
   test("save da era das 5 cartas é completado para 10 na coleção e no deck", () => {

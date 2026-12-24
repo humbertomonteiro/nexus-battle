@@ -2,7 +2,11 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { Battle, type BattleState, type TargetKind } from "../core/entities/Battle";
 import type { Skill, SkillAnimationKind } from "../core/types/NexianTypes";
-import type { NexianCard, CardFamily } from "../core/types/CardsTypes";
+import type {
+  ArmorSubclass,
+  CardType,
+  NexianCard,
+} from "../core/types/CardsTypes";
 import type { Element } from "../core/types/Types";
 import type { PlayerProps } from "../core/entities/Player";
 import { BattleAI } from "../core/services/BattleAI";
@@ -29,8 +33,10 @@ export interface BattleActionEvent {
   heal?: boolean;
   targetKind?: TargetKind;
   cardName?: string;
-  cardFamily?: CardFamily;
-  reactiveCardFamily?: CardFamily;
+  cardType?: CardType;
+  armorSubclass?: ArmorSubclass;
+  twoHanded?: boolean;
+  reactiveCardType?: CardType;
   /** Bond partner stepped in front of the human (x1.5). */
   defended?: boolean;
   /** Reactive shield materialized in the reaction window. */
@@ -214,7 +220,9 @@ export const useBattle = (p1Props: PlayerProps, p2Props: PlayerProps) => {
           actor: action.player,
           kind: "card",
           cardName: action.card.name,
-          cardFamily: action.card.family,
+          cardType: action.card.cardType,
+          armorSubclass: action.card.armorSubclass,
+          twoHanded: action.card.twoHanded,
           evolvedSide: evolvedSideSince(battle, stagesBefore),
         });
       } else if (action.type === "pass") {
@@ -267,7 +275,9 @@ export const useBattle = (p1Props: PlayerProps, p2Props: PlayerProps) => {
             actor: "player2",
             kind: "card",
             cardName: card.name,
-            cardFamily: card.family,
+            cardType: card.cardType,
+            armorSubclass: card.armorSubclass,
+            twoHanded: card.twoHanded,
             evolvedSide: evolvedSideSince(battle, stagesBefore),
           });
         } else if (decision.type === "skill" && decision.data) {
@@ -401,8 +411,8 @@ export const useBattle = (p1Props: PlayerProps, p2Props: PlayerProps) => {
         defended: choice.type === "defend" || (choice.type === "reactive" && pending?.targetKind === "human"),
         reactiveCardName:
           choice.type === "reactive" ? choice.card.name : undefined,
-        reactiveCardFamily:
-          choice.type === "reactive" ? choice.card.family : undefined,
+        reactiveCardType:
+          choice.type === "reactive" ? choice.card.cardType : undefined,
         missed: Boolean(result.missed),
         evolvedSide: evolvedSideSince(battle, stagesBefore),
       });

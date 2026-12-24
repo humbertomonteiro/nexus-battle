@@ -5,7 +5,12 @@
  * aged gold / stone gray by default; color only where it communicates
  * state (element orb glow, HP/mana bars).
  */
-import type { CardFamily, EquipmentSlot } from "../core/types/CardsTypes";
+import type {
+  ArmorSubclass,
+  CardType,
+  EquipmentSlot,
+  NexianCard,
+} from "../core/types/CardsTypes";
 import type { NexianElement } from "../core/types/Types";
 
 interface IconProps {
@@ -37,111 +42,188 @@ function Base({
   );
 }
 
-/** Equipment body-slot glyphs, all monochrome. */
-export function SlotIcon({
+function Base48({
+  size = 20,
+  className,
+  children,
+}: IconProps & { children: React.ReactNode }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 48 48"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.1"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+      focusable="false"
+    >
+      {children}
+    </svg>
+  );
+}
+
+/**
+ * Worked medieval slot glyphs (Humberto, Fase 1): one detailed,
+ * monochrome drawing per body slot so the piece is identifiable at
+ * a glance — helmet with crest and visor, chestplate with pauldrons,
+ * a pair of gauntlets, a pair of greaves, sword for the right hand,
+ * heater shield for the left. Large in the center of an empty slot,
+ * shrunk to its top-left corner once filled (see EquipmentSlots).
+ */
+export function SlotGlyph({
   slot,
   size,
   className,
 }: { slot: EquipmentSlot } & IconProps) {
   switch (slot) {
-    case "head": // helmet
+    case "head": // great helm: crest, brow band, eye slits, nasal, cheeks
       return (
-        <Base size={size} className={className}>
-          <path d="M5 20v-6a7 7 0 0 1 14 0v6" />
-          <path d="M5 20h14" />
-          <path d="M12 7v13" />
-          <path d="M8.5 13h7" />
-        </Base>
+        <Base48 size={size} className={className}>
+          <path d="M24 3c1.8 3.4 1.8 6.6 0 9.6C22.2 9.6 22.2 6.4 24 3Z" fill="currentColor" opacity=".28" />
+          <path d="M11 41V24a13 13 0 0 1 26 0v17" />
+          <path d="M11 41h26" />
+          <path d="M10 20.5h28" />
+          <path d="M14.5 25.5h6M27.5 25.5h6" strokeWidth="2.8" />
+          <path d="M24 20.5V41" />
+          <path d="M15 32.5h5M28 32.5h5M15 37h5M28 37h5" opacity=".65" />
+          <circle cx="14" cy="17" r="1.1" fill="currentColor" stroke="none" />
+          <circle cx="34" cy="17" r="1.1" fill="currentColor" stroke="none" />
+          <circle cx="24" cy="15.5" r="1.1" fill="currentColor" stroke="none" />
+        </Base48>
       );
-    case "chest": // breastplate
+    case "chest": // breastplate: pauldrons, neck curve, ridge, faulds
       return (
-        <Base size={size} className={className}>
-          <path d="M7 4 4 7l2 3v10h12V10l2-3-3-3a5 5 0 0 1-10 0Z" />
-          <path d="M12 9v11" />
-        </Base>
+        <Base48 size={size} className={className}>
+          <path d="M17 7 8.5 11 6 19l5 2.5V41h26V21.5L42 19l-2.5-8L31 7a8.5 8.5 0 0 1-14 0Z" />
+          <path d="M11 21.5c4.5 2.6 8.8 3.4 13 3.4s8.5-.8 13-3.4" opacity=".7" />
+          <path d="M24 15v26" />
+          <path d="M11 33h26M11 37.5h26" opacity=".65" />
+          <path d="M8.5 11c2.8 2.4 4.6 5.4 5.4 9M39.5 11c-2.8 2.4-4.6 5.4-5.4 9" opacity=".7" />
+          <circle cx="17" cy="29" r="1.1" fill="currentColor" stroke="none" />
+          <circle cx="31" cy="29" r="1.1" fill="currentColor" stroke="none" />
+        </Base48>
       );
-    case "arms": // gauntlet
+    case "arms": // pair of gauntlets: cuffs, knuckle plates, fingers
       return (
-        <Base size={size} className={className}>
-          <path d="M8 21v-8a2 2 0 0 1 4 0V6a2 2 0 0 1 4 0v3" />
-          <path d="M16 9a2 2 0 0 1 4 0v4a7 7 0 0 1-7 7h-1a5 5 0 0 1-4-3" />
-          <path d="M8 17h8" />
-        </Base>
+        <Base48 size={size} className={className}>
+          <path d="M9 42V27l-1.5-9a3 3 0 0 1 5.8-1.4L15 22V11a3 3 0 0 1 6 0v9" />
+          <path d="M21 20a3 3 0 0 1 6 0v7c0 8.5-4 15-10.5 15H9" />
+          <path d="M8 34h13M9.5 38.5H21" opacity=".65" />
+          <path d="M15 22h6M13.2 16.5l1.8 5.5" opacity=".7" />
+          <path d="M39 42V27l1.5-9a3 3 0 0 0-5.8-1.4L33 22V11a3 3 0 0 0-6 0v9" opacity=".55" />
+          <path d="M27 20a3 3 0 0 0-6 0v7c0 8.5 4 15 10.5 15H39" opacity=".55" />
+        </Base48>
       );
-    case "legs": // greave / boot
+    case "legs": // pair of greaves: knee cops, shin plates, sabatons
       return (
-        <Base size={size} className={className}>
-          <path d="M9 3v10l-3 4a2 2 0 0 0 1.6 3.2H19v-3h-6V3" />
-          <path d="M9 8h4" />
-        </Base>
+        <Base48 size={size} className={className}>
+          <path d="M13 5h9v14l1.5 13-1 6H12l-1-6L13 19V5Z" />
+          <circle cx="17.5" cy="19" r="3.6" />
+          <circle cx="17.5" cy="19" r="1" fill="currentColor" stroke="none" />
+          <path d="M13 10h9M12.5 27h10M12 33.5h10.5" opacity=".65" />
+          <path d="M11 43h13l3.5 1.8H10.5L11 43Z" />
+          <path d="M30 5h8v14l1.3 13-.9 6h-8.8l-.9-6L30 19V5Z" opacity=".55" />
+          <circle cx="34" cy="19" r="3.2" opacity=".55" />
+          <path d="M28.6 43h11.8l3.1 1.8H28L28.6 43Z" opacity=".55" />
+        </Base48>
       );
-    case "rightHand": // sword
+    case "rightHand": // arming sword: blade, fuller, guard, grip, pommel
       return (
-        <Base size={size} className={className}>
-          <path d="M5 19 17 7" />
-          <path d="M14 4l6-1-1 6-3 3-5-5 3-3Z" />
-          <path d="m13 11 2 2" />
-          <path d="M4 16l4 4" />
-        </Base>
+        <Base48 size={size} className={className}>
+          <path d="M24 3l3.4 6v19H20.6V9L24 3Z" />
+          <path d="M24 9v19" opacity=".65" />
+          <path d="M11 31.5c4.3-1.8 8.7-2.7 13-2.7s8.7.9 13 2.7c-4.3 1.9-8.7 2.8-13 2.8s-8.7-.9-13-2.8Z" />
+          <path d="M21.8 34.3h4.4v6h-4.4z" />
+          <path d="M21.8 36.3h4.4M21.8 38.3h4.4" opacity=".65" />
+          <circle cx="24" cy="43.6" r="2.6" />
+          <circle cx="24" cy="43.6" r=".9" fill="currentColor" stroke="none" />
+        </Base48>
       );
-    case "leftHand": // shield
+    case "leftHand": // heater shield: double border, boss, cross, rivets
       return (
-        <Base size={size} className={className}>
-          <path d="M12 3 5 5.5v6c0 4.4 3 7.4 7 9.5 4-2.1 7-5.1 7-9.5v-6L12 3Z" />
-          <path d="M12 7v9" />
-        </Base>
+        <Base48 size={size} className={className}>
+          <path d="M24 4 8.5 9v14c0 10 6.4 16.6 15.5 21C33.1 39.6 39.5 33 39.5 23V9L24 4Z" />
+          <path d="M24 8.6 12.7 12.2V23c0 8 4.8 13.4 11.3 17 6.5-3.6 11.3-9 11.3-17V12.2L24 8.6Z" opacity=".6" />
+          <path d="M24 8.6V40M12.7 20h22.6" opacity=".75" />
+          <circle cx="24" cy="20" r="3.4" />
+          <circle cx="24" cy="20" r="1.1" fill="currentColor" stroke="none" />
+          <circle cx="16" cy="13.5" r="1" fill="currentColor" stroke="none" />
+          <circle cx="32" cy="13.5" r="1" fill="currentColor" stroke="none" />
+          <circle cx="24" cy="35" r="1" fill="currentColor" stroke="none" />
+        </Base48>
       );
   }
 }
 
-/** Card-family symbols (Humberto's card reference): one glyph per family. */
-export function FamilyIcon({
-  family,
+/** Equipment body-slot glyphs, all monochrome (detailed SlotGlyph). */
+export function SlotIcon({
+  slot,
   size,
   className,
-}: { family: CardFamily } & IconProps) {
-  switch (family) {
-    case "oneHandWeapon": // single sword
-      return (
-        <Base size={size} className={className}>
-          <path d="M5 19 17 7" />
-          <path d="M14 4l6-1-1 6-3 3-5-5 3-3Z" />
-          <path d="m13 11 2 2M4 16l4 4" />
-        </Base>
-      );
-    case "twoHandWeapon": // greatsword, wider guard
-      return (
-        <Base size={size} className={className}>
-          <path d="M12 2.5v13" />
-          <path d="m9 5 3-2.5L15 5l-1 9h-4L9 5Z" />
-          <path d="M5 15.5h14M12 15.5V20M9.5 21.5h5" />
-        </Base>
-      );
-    case "shield":
-      return (
-        <Base size={size} className={className}>
-          <path d="M12 3 5 5.5v6c0 4.4 3 7.4 7 9.5 4-2.1 7-5.1 7-9.5v-6L12 3Z" />
-          <path d="M12 7v9M8.5 10h7" />
-        </Base>
-      );
-    case "armor": // breastplate
-      return (
-        <Base size={size} className={className}>
-          <path d="M7 4 4 7l2 3v10h12V10l2-3-3-3a5 5 0 0 1-10 0Z" />
-          <path d="M12 9v11M7 14h10" />
-        </Base>
-      );
-    case "movement": // winged boot
-      return (
-        <Base size={size} className={className}>
-          <path d="M9 3v10l-3 4a2 2 0 0 0 1.6 3.2H19v-3h-6V3" />
-          <path d="M13 6c2.5-2 5.5-2.5 8-2-1 2.8-3.2 4.5-6 5" />
-          <path d="M13 10c2-.8 4-.8 6 0" />
-        </Base>
-      );
-    case "corrupted":
-      return <SkullIcon size={size} className={className} />;
+}: { slot: EquipmentSlot } & IconProps) {
+  return <SlotGlyph slot={slot} size={size} className={className} />;
+}
+
+const SUBCLASS_SLOT: Record<ArmorSubclass, EquipmentSlot> = {
+  helmet: "head",
+  chestplate: "chest",
+  gauntlets: "arms",
+  greaves: "legs",
+};
+
+/**
+ * Card type symbol (Fase 1): sword for weapon (greatsword when
+ * two-handed), shield for shield, the subclass glyph for armor —
+ * the symbol identifies type/subclass on the card orb, in filters
+ * and in the deck list. Corrupted keeps its type symbol; its own
+ * purple color (and skull badge on the card) marks the version.
+ */
+export function CardTypeIcon({
+  card,
+  cardType,
+  armorSubclass,
+  twoHanded,
+  size,
+  className,
+}: {
+  card?: NexianCard;
+  cardType?: CardType;
+  armorSubclass?: ArmorSubclass;
+  twoHanded?: boolean;
+} & IconProps) {
+  const type = card?.cardType ?? cardType ?? "armor";
+  const subclass = card?.armorSubclass ?? armorSubclass;
+  const bothHands = card?.twoHanded ?? twoHanded;
+  if (type === "shield") {
+    return <SlotGlyph slot="leftHand" size={size} className={className} />;
   }
+  if (type === "armor") {
+    return (
+      <SlotGlyph
+        slot={subclass ? SUBCLASS_SLOT[subclass] : "chest"}
+        size={size}
+        className={className}
+      />
+    );
+  }
+  if (bothHands) {
+    // Greatsword: longer blade, wider guard, two-hand grip.
+    return (
+      <Base48 size={size} className={className}>
+        <path d="M24 2.5 27.6 9v17h-7.2V9L24 2.5Z" />
+        <path d="M24 9v17" opacity=".65" />
+        <path d="M7 29.5c5.7-2.2 11.3-3.3 17-3.3s11.3 1.1 17 3.3c-5.7 2.3-11.3 3.4-17 3.4S12.7 31.8 7 29.5Z" />
+        <path d="M21.6 32.9h4.8v8h-4.8z" />
+        <path d="M21.6 35.4h4.8M21.6 38h4.8" opacity=".65" />
+        <circle cx="24" cy="43.8" r="2.4" />
+      </Base48>
+    );
+  }
+  return <SlotGlyph slot="rightHand" size={size} className={className} />;
 }
 
 /**

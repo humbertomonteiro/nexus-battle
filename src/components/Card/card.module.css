@@ -48,30 +48,26 @@
   }
 }
 
-/* Muted family tint INSIDE the card (behind the frame's interior
-   texture, never outside the border) */
+/* Muted type tint INSIDE the card (behind the frame's interior
+   texture, never outside the border). Fase 1: one color per type —
+   weapon red, shield steel blue, armor bronze — and the corrupted
+   version's specific purple overrides its type color. */
 .innerTint {
   position: absolute;
   inset: 3.2% 4.5%;
   z-index: 0;
   border-radius: 6px;
 }
-.family_oneHandWeapon {
-  background: linear-gradient(170deg, #57141b, #1c050b 72%);
+.type_weapon {
+  background: linear-gradient(170deg, #64161c, #1a040a 72%);
 }
-.family_twoHandWeapon {
-  background: linear-gradient(170deg, #6b1114, #16040c 72%);
-}
-.family_shield {
+.type_shield {
   background: linear-gradient(170deg, #24395a, #070c16 72%);
 }
-.family_armor {
+.type_armor {
   background: linear-gradient(170deg, #4d381c, #180e05 72%);
 }
-.family_movement {
-  background: linear-gradient(170deg, #14423e, #04140f 72%);
-}
-.family_corrupted {
+.type_corrupted {
   background: linear-gradient(170deg, #471663, #10031d 72%);
 }
 
@@ -238,6 +234,27 @@
   filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.9));
 }
 .reactiveBadge svg {
+  width: 12.5cqw;
+  height: 12.5cqw;
+}
+/* Corrupted version badge: skull seal, top-left (reaction is top-right) */
+.corruptedBadge {
+  position: absolute;
+  top: 8.6%;
+  left: 9.5%;
+  z-index: 5;
+  width: 17.5cqw;
+  height: 17.5cqw;
+  display: grid;
+  place-items: center;
+  color: #e9d5ff;
+  background: radial-gradient(circle at 38% 30%, rgba(88, 28, 135, 0.95), rgba(24, 4, 40, 0.95) 72%);
+  border: 1px solid rgba(196, 141, 255, 0.85);
+  border-radius: 50%;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.85), inset 0 0 0 2px rgba(0, 0, 0, 0.55);
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.9));
+}
+.corruptedBadge svg {
   width: 12.5cqw;
   height: 12.5cqw;
 }

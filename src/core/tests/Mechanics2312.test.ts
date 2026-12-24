@@ -83,7 +83,7 @@ describe("mecânicas 23/12", () => {
   });
 
   test("escudo absorve por resistência, sem buff positivo", () => {
-    for (const card of ALL_CARDS.filter((c) => c.family === "shield")) {
+    for (const card of ALL_CARDS.filter((c) => c.cardType === "shield")) {
       expect(card.statsChanges.some((c) => c.value > 0)).toBe(false);
       expect(card.resistancePool).toBeGreaterThan(0);
     }

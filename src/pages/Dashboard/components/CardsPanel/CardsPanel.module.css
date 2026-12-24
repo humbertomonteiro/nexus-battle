@@ -30,8 +30,8 @@
 .curveCount{font-size:.72rem;font-weight:900;color:#ffe9a3;min-height:14px}
 .curveBar{width:20px;border-radius:4px 4px 0 0;background:linear-gradient(180deg,#c8a95c,#5c430f);border:1px solid rgba(232,200,120,.55)}
 .curveLabel{font-size:.7rem;color:rgba(240,220,175,.8);font-weight:800}
-.familyChips{display:flex;flex-wrap:wrap;gap:.35rem;flex-shrink:0}
-.familyChip{display:inline-flex;align-items:center;gap:.3rem;font-size:.72rem;font-weight:700;color:#f0e6d6;background:rgba(0,0,0,.5);border:1px solid rgba(217,185,104,.35);border-radius:999px;padding:.28rem .55rem}
+.typeChips{display:flex;flex-wrap:wrap;gap:.35rem;flex-shrink:0}
+.typeChip{display:inline-flex;align-items:center;gap:.3rem;font-size:.72rem;font-weight:700;color:#f0e6d6;background:rgba(0,0,0,.5);border:1px solid rgba(217,185,104,.35);border-radius:999px;padding:.28rem .55rem}
 
 /* Collection */
 .collectionWrapper{flex:1;min-width:0;display:flex;flex-direction:column;min-height:0}
@@ -73,7 +73,7 @@
   .panel{flex-direction:column;height:auto}
   .deckSection{width:100%;position:sticky;top:0;z-index:30;max-height:56dvh;overflow-y:auto;box-shadow:0 14px 30px rgba(0,0,0,.65)}
   .deckList{max-height:132px;flex:none}
-  .curve,.familyChips{display:none}
+  .curve,.typeChips{display:none}
   .scrollArea{overflow:visible;flex:none}
   .grid{justify-content:center;gap:1rem .7rem}
   .collectionItem{width:140px}

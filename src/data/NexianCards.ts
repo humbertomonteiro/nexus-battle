@@ -1,21 +1,32 @@
-import type {
-  CardFamily,
-  CardModifiers,
-  NexianCard,
+import {
+  isCorruptedCard,
+  type ArmorSubclass,
+  type CardModifiers,
+  type CardType,
+  type NexianCard,
 } from "../core/types/CardsTypes";
 import type { StatsChanges } from "../core/types/EffectTypes";
 import type { Element, People } from "../core/types/Types";
 
 /**
- * Organized card set (Humberto, 22-23/12): six families (the old
- * ward family is gone — its three cards were transformed into
- * movement/shield/armor pieces with their own names and effects),
- * rarity mostly tied to cost with a cheap rare/legendary band paid
- * for in short duration (2-3 rounds), corrupted pays high HP instead
- * of mana and never self-destructs, no human cards, every slot has
- * at least 3 options, and each name promises an effect that exists:
- * biological-passive amplifiers, elemental catalysts, build pieces
- * with real debuffs (heavy gear costs speed/agility/accuracy).
+ * Card set (Humberto, 22-23/12; Fase 1 types): only weapon, shield
+ * or armor. Armor subclasses are helmet/chestplate/gauntlets/
+ * greaves with his attribute map (see ARMOR_ATTRIBUTE_MAP): the old
+ * movement/perception pieces became helmets (perception) and
+ * greaves/chestplate (movement), with off-map positive attributes
+ * converted at the same magnitude (defense on a helmet/greaves/
+ * gauntlets became resistance, elemental attack on a chestplate
+ * became resistance, agility on a chestplate became resistance,
+ * critical on a helmet became resistance, the war crown's attack/
+ * critical became accuracy + human defense, synchronized steps'
+ * human defense became critical, and Vínculo Maligno moved from
+ * helmet to gauntlets, where its critical/elemental attack belong).
+ * Corrupted is a version of these types (own color, pays high HP
+ * instead of mana, never self-destructs). Rarity mostly tied to
+ * cost with a cheap rare/legendary band paid for in short duration
+ * (2-3 rounds), no human cards, every slot has at least 3 options,
+ * each name promises an effect that exists, and heavy gear keeps
+ * its real debuffs (speed/agility/accuracy).
  */
 
 const pct = (stat: StatsChanges["stat"], value: number): StatsChanges => ({
@@ -39,12 +50,22 @@ const ELEMENTAL_WEAPONS = new Set([
 
 const card = (spec: CardSpec): NexianCard => ({
   type: "equipment",
-  art: spec.art ?? spec.family,
+  // Existing artwork keys stay (no new binaries): one/two-handed
+  // weapon, shield, armor and corrupted family illustrations.
+  art:
+    spec.art ??
+    (spec.corrupted
+      ? "corrupted"
+      : spec.cardType === "weapon"
+        ? spec.twoHanded
+          ? "twoHandWeapon"
+          : "oneHandWeapon"
+        : spec.cardType),
   attackKind:
     spec.attackKind ??
     (ELEMENTAL_WEAPONS.has(spec.name) || spec.name.startsWith("Catalisador")
       ? "elemental"
-      : spec.family === "oneHandWeapon" || spec.family === "twoHandWeapon"
+      : spec.cardType === "weapon"
         ? "physical"
         : undefined),
   ...spec,
@@ -52,11 +73,11 @@ const card = (spec: CardSpec): NexianCard => ({
 
 export const ALL_CARDS: NexianCard[] = [
   // ── Arma de uma mão (rightHand) ──────────────────────────────────
-  card({ name: "Espada Curta", family: "oneHandWeapon", slot: "rightHand",
+  card({ name: "Espada Curta", cardType: "weapon", slot: "rightHand",
     rarity: "common", manaCost: 1, durationTurns: 4,
     statsChanges: [pct("physicalAtk", 12), flat("accuracy", 4)],
     description: "+12% de atk físico e +4 de precisão por 4 rounds." }),
-  card({ name: "Lâmina Envenenada", family: "oneHandWeapon", slot: "rightHand",
+  card({ name: "Lâmina Envenenada", cardType: "weapon", slot: "rightHand",
     rarity: "common", manaCost: 2, durationTurns: 4,
     statsChanges: [pct("physicalAtk", 10)],
     modifiers: { onHit: { chance: 35, effectName: "Veneno da lâmina",
@@ -64,16 +85,16 @@ export const ALL_CARDS: NexianCard[] = [
       statsChanges: [pct("hp", -2), pct("vel", -10)],
       description: "Veneno: -2% de HP por round e -10% de velocidade." } },
     description: "+10% de atk físico; ao acertar, 35% de envenenar (-2% de HP/round e -10% de velocidade por 2 rounds)." }),
-  card({ name: "Garra Dilaceradora", family: "oneHandWeapon", slot: "rightHand",
+  card({ name: "Garra Dilaceradora", cardType: "weapon", slot: "rightHand",
     rarity: "common", manaCost: 2, durationTurns: 4,
     statsChanges: [pct("physicalAtk", 16), pct("critical", 3)],
     description: "+16% de atk físico e +3% de crítico por 4 rounds." }),
-  card({ name: "Espada Sombria", family: "oneHandWeapon", slot: "leftHand",
+  card({ name: "Espada Sombria", cardType: "weapon", slot: "leftHand",
     rarity: "rare", manaCost: 2, durationTurns: 3,
     statsChanges: [pct("elementalAtk", 18)],
     modifiers: { executeBonus: { hpThresholdPercent: 50, percent: 20 } },
     description: "+18% de atk elemental e +20% de dano extra contra inimigos com menos de 50% de HP, por 3 rounds." }),
-  card({ name: "Maça de Impacto", art: "equipment/mace", family: "oneHandWeapon", slot: "rightHand",
+  card({ name: "Maça de Impacto", art: "equipment/mace", cardType: "weapon", slot: "rightHand",
     rarity: "rare", manaCost: 4, durationTurns: 4,
     statsChanges: [pct("physicalAtk", 20), flat("accuracy", -5)],
     modifiers: { onHit: { chance: 25, effectName: "Impacto atordoante",
@@ -81,7 +102,7 @@ export const ALL_CARDS: NexianCard[] = [
       statsChanges: [pct("vel", -15), pct("agility", -15)],
       description: "Impacto: -15% de velocidade e agilidade." } },
     description: "+20% de atk físico e -5 de precisão; ao acertar, 25% de atordoar o passo (-15% de velocidade/agilidade por 2 rounds)." }),
-  card({ name: "Lâmina de Forja", family: "oneHandWeapon", slot: "rightHand",
+  card({ name: "Lâmina de Forja", cardType: "weapon", slot: "rightHand",
     rarity: "legendary", manaCost: 3, durationTurns: 2,
     statsChanges: [pct("elementalAtk", 28), flat("accuracy", -5)],
     modifiers: { onHit: { chance: 40, effectName: "Queimadura da forja",
@@ -91,168 +112,168 @@ export const ALL_CARDS: NexianCard[] = [
     description: "+28% de atk elemental e -5 de precisão; ao acertar, 40% de queimar (-3% de HP/round), por 2 rounds." }),
 
   // ── Arma de duas mãos (rightHand + leftHand) ─────────────────────
-  card({ name: "Lâminas Gêmeas", family: "twoHandWeapon", slot: "rightHand",
+  card({ name: "Lâminas Gêmeas", cardType: "weapon", slot: "rightHand",
     twoHanded: true, rarity: "rare", manaCost: 2, durationTurns: 3,
     statsChanges: [pct("physicalAtk", 15), pct("agility", 10), flat("accuracy", 6)],
     description: "Duas mãos: +15% de atk físico, +10% de agilidade e +6 de precisão por 3 rounds." }),
-  card({ name: "Machado de Guerra", art: "equipment/axe", family: "twoHandWeapon", slot: "rightHand",
+  card({ name: "Machado de Guerra", art: "equipment/axe", cardType: "weapon", slot: "rightHand",
     twoHanded: true, rarity: "rare", manaCost: 4, durationTurns: 4,
     statsChanges: [pct("physicalAtk", 26), pct("vel", -10), flat("accuracy", -8)],
     description: "Duas mãos: +26% de atk físico, -10% de velocidade e -8 de precisão por 4 rounds." }),
-  card({ name: "Lança Etérea", family: "twoHandWeapon", slot: "rightHand",
+  card({ name: "Lança Etérea", cardType: "weapon", slot: "rightHand",
     twoHanded: true, rarity: "legendary", manaCost: 6, durationTurns: 4,
     statsChanges: [pct("elementalAtk", 22), pct("agility", 15), pct("critical", 10),
       flat("accuracy", 10)],
     description: "Duas mãos: +22% de atk elemental, +15% de agilidade, +10% de crítico e +10 de precisão por 4 rounds." }),
-  card({ name: "Espada Colossal", family: "twoHandWeapon", slot: "rightHand",
+  card({ name: "Espada Colossal", cardType: "weapon", slot: "rightHand",
     twoHanded: true, rarity: "legendary", manaCost: 4, durationTurns: 2,
     statsChanges: [pct("physicalAtk", 38), pct("vel", -15), pct("agility", -10),
       flat("accuracy", -10)],
     description: "Duas mãos: +38% de atk físico, -15% de velocidade, -10% de agilidade e -10 de precisão por 2 rounds." }),
 
   // ── Escudo de uma mão (leftHand, também reação) ──────────────────
-  card({ name: "Escudo de Ferro", family: "shield", slot: "leftHand",
+  card({ name: "Escudo de Ferro", cardType: "shield", slot: "leftHand",
     reactive: true, rarity: "common", manaCost: 1, durationTurns: 4,
     resistancePool: 24,
     statsChanges: [pct("vel", -10), pct("agility", -10)],
     description: "Reação: escudo com resistência 24 — absorve o dano antes do HP; peso: -10% de velocidade/agilidade, por 4 rounds." }),
-  card({ name: "Escudo Leve", family: "shield", slot: "leftHand",
+  card({ name: "Escudo Leve", cardType: "shield", slot: "leftHand",
     reactive: true, rarity: "common", manaCost: 2, durationTurns: 5,
     resistancePool: 20,
     statsChanges: [pct("vel", -5)],
     description: "Reação: escudo leve com resistência 20 — absorve o dano antes do HP; peso mínimo: -5% de velocidade, por 5 rounds." }),
-  card({ name: "Escudo de Metal Pesado", family: "shield", slot: "leftHand",
+  card({ name: "Escudo de Metal Pesado", cardType: "shield", slot: "leftHand",
     reactive: true, rarity: "rare", manaCost: 3, durationTurns: 4,
     resistancePool: 48,
     statsChanges: [pct("vel", -20), pct("agility", -15), flat("accuracy", -8)],
     description: "Reação: escudo pesado com resistência 48 — absorve o dano antes do HP; peso: -20% de velocidade, -15% de agilidade e -8 de precisão, por 4 rounds." }),
-  card({ name: "Escudo de Basalto", family: "shield", slot: "leftHand",
+  card({ name: "Escudo de Basalto", cardType: "shield", slot: "leftHand",
     reactive: true, rarity: "rare", manaCost: 2, durationTurns: 3,
     resistancePool: 44,
     statsChanges: [pct("vel", -15), pct("agility", -10), flat("accuracy", -5)],
     description: "Reação: escudo de pedra vulcânica com resistência 44 — absorve o dano antes do HP; peso: -15% de velocidade, -10% de agilidade e -5 de precisão, por 3 rounds." }),
-  card({ name: "Égide do Castelo", family: "shield", slot: "leftHand",
+  card({ name: "Égide do Castelo", cardType: "shield", slot: "leftHand",
     reactive: true, rarity: "legendary", manaCost: 3, durationTurns: 3,
     resistancePool: 72,
     statsChanges: [pct("vel", -10), pct("agility", -5)],
     description: "Reação: égide com resistência 72 — absorve o dano antes do HP; peso: -10% de velocidade e -5% de agilidade, por 3 rounds." }),
 
-  // ── Armadura (elmo, peitoral, manoplas, perneiras) ───────────────
-  card({ name: "Elmo de Ferro", art: "equipment/helmet", family: "armor", slot: "head",
+  // ── Armadura: elmo, peitoral, manoplas, perneiras ────────────────
+  card({ name: "Elmo de Ferro", art: "equipment/helmet", cardType: "armor", armorSubclass: "helmet", slot: "head",
     rarity: "common", manaCost: 1, durationTurns: 4,
-    statsChanges: [pct("def", 15), pct("agility", -5)],
-    description: "+15% de def e -5% de agilidade por 4 rounds." }),
-  card({ name: "Coroa de Guerra", art: "equipment/helmet", family: "armor", slot: "head",
+    statsChanges: [pct("resistanceElemental", 15), pct("agility", -5)],
+    description: "+15% de resistência e -5% de agilidade por 4 rounds." }),
+  card({ name: "Coroa de Guerra", art: "equipment/helmet", cardType: "armor", armorSubclass: "helmet", slot: "head",
     rarity: "rare", manaCost: 4, durationTurns: 4,
-    statsChanges: [pct("physicalAtk", 15), pct("critical", 10), pct("def", -10)],
-    description: "Build de crítico: +15% de atk físico e +10% de crítico, -10% de def, por 4 rounds." }),
-  card({ name: "Peitoral Leve", family: "armor", slot: "chest",
+    statsChanges: [flat("accuracy", 12), pct("def", -10)],
+    modifiers: { guardSpeedBonus: 2 },
+    description: "Coroa de comando: +12 de precisão e +2 de guarda do humano, -10% de def, por 4 rounds." }),
+  card({ name: "Peitoral Leve", cardType: "armor", armorSubclass: "chestplate", slot: "chest",
     rarity: "common", manaCost: 1, durationTurns: 4,
     statsChanges: [pct("def", 15)],
     description: "Peitoral de baixo nível: +15% de def por 4 rounds." }),
-  card({ name: "Peitoral de Raízes", family: "armor", slot: "chest",
+  card({ name: "Peitoral de Raízes", cardType: "armor", armorSubclass: "chestplate", slot: "chest",
     rarity: "rare", manaCost: 3, durationTurns: 4,
     statsChanges: [pct("def", 30), pct("resistanceElemental", 20),
       pct("vel", -10)],
     description: "+30% de def e +20% de resistência, -10% de velocidade, por 4 rounds." }),
-  card({ name: "Colete Elemental", family: "armor", slot: "chest",
+  card({ name: "Colete Elemental", cardType: "armor", armorSubclass: "chestplate", slot: "chest",
     rarity: "rare", manaCost: 4, durationTurns: 4,
-    statsChanges: [pct("def", 10), pct("elementalAtk", 15)],
-    description: "+10% de def e +15% de atk elemental por 4 rounds." }),
-  card({ name: "Armadura de Âncora", family: "armor", slot: "chest",
+    statsChanges: [pct("def", 10), pct("resistanceElemental", 15)],
+    description: "+10% de def e +15% de resistência elemental por 4 rounds." }),
+  card({ name: "Armadura de Âncora", cardType: "armor", armorSubclass: "chestplate", slot: "chest",
     rarity: "legendary", manaCost: 6, durationTurns: 4,
     statsChanges: [pct("def", 45), pct("vel", -20), pct("agility", -10),
       flat("accuracy", -5)],
     modifiers: { guardSpeedBonus: 3 },
     description: "Âncora: +45% de def e +3 de guarda do humano, mas -20% de velocidade, -10% de agilidade e -5 de precisão por 4 rounds." }),
-  card({ name: "Armadura Casulo", family: "armor", slot: "chest",
+  card({ name: "Armadura Casulo", cardType: "armor", armorSubclass: "chestplate", slot: "chest",
     rarity: "legendary", manaCost: 3, durationTurns: 2,
     statsChanges: [pct("def", 55), pct("resistanceElemental", 25),
       pct("vel", -25), pct("agility", -15), flat("accuracy", -5)],
     modifiers: { guardSpeedBonus: 2 },
     description: "Casulo de guerra: +55% de def, +25% de resistência e +2 de guarda do humano, mas -25% de velocidade, -15% de agilidade e -5 de precisão por 2 rounds." }),
-  card({ name: "Manoplas de Ferro", art: "equipment/gauntlets", family: "armor", slot: "arms",
+  card({ name: "Manoplas de Ferro", art: "equipment/gauntlets", cardType: "armor", armorSubclass: "gauntlets", slot: "arms",
     rarity: "common", manaCost: 2, durationTurns: 4,
-    statsChanges: [pct("physicalAtk", 10), pct("def", 10), pct("agility", -5)],
-    description: "+10% de atk físico e def, -5% de agilidade, por 4 rounds." }),
-  card({ name: "Manoplas do Ímpeto", art: "equipment/gauntlets", family: "armor", slot: "arms",
+    statsChanges: [pct("physicalAtk", 10), pct("resistanceElemental", 10), pct("agility", -5)],
+    description: "+10% de atk físico e resistência, -5% de agilidade, por 4 rounds." }),
+  card({ name: "Manoplas do Ímpeto", art: "equipment/gauntlets", cardType: "armor", armorSubclass: "gauntlets", slot: "arms",
     rarity: "rare", manaCost: 3, durationTurns: 4,
     statsChanges: [pct("physicalAtk", 8)], modifiers: passive("drakony"),
     description: "Drakony: Ímpeto 50% mais forte e +8% de atk físico por 4 rounds." }),
-  card({ name: "Garras do Dreno", art: "equipment/gauntlets", family: "armor", slot: "arms",
+  card({ name: "Garras do Dreno", art: "equipment/gauntlets", cardType: "armor", armorSubclass: "gauntlets", slot: "arms",
     rarity: "rare", manaCost: 3, durationTurns: 4,
     statsChanges: [pct("physicalAtk", 8)], modifiers: passive("nharuk"),
     description: "Nharuk: Dreno 50% mais forte (rouba também sinergia) e +8% de atk físico por 4 rounds." }),
-  card({ name: "Ferrões de Quitina", art: "equipment/gauntlets", family: "armor", slot: "arms",
+  card({ name: "Ferrões de Quitina", art: "equipment/gauntlets", cardType: "armor", armorSubclass: "gauntlets", slot: "arms",
     rarity: "rare", manaCost: 3, durationTurns: 4,
     statsChanges: [pct("physicalAtk", 8)], modifiers: passive("kheprid"),
     description: "Kheprid: Veneno 50% mais forte e +8% de atk físico por 4 rounds." }),
-  card({ name: "Catalisador Ígneo", art: "equipment/catalyst", family: "armor", slot: "arms",
+  card({ name: "Catalisador Ígneo", art: "equipment/catalyst", cardType: "armor", armorSubclass: "gauntlets", slot: "arms",
     rarity: "rare", manaCost: 3, durationTurns: 4,
     statsChanges: [pct("elementalAtk", 18)], modifiers: elements(["fire", "lightning"], 8),
     description: "+18% de atk elemental e +8% extra em Fogo/Raio por 4 rounds." }),
-  card({ name: "Catalisador Abissal", art: "equipment/catalyst", family: "armor", slot: "arms",
+  card({ name: "Catalisador Abissal", art: "equipment/catalyst", cardType: "armor", armorSubclass: "gauntlets", slot: "arms",
     rarity: "rare", manaCost: 3, durationTurns: 4,
     statsChanges: [pct("elementalAtk", 18)], modifiers: elements(["water", "ice", "darkness"], 8),
     description: "+18% de atk elemental e +8% extra em Água/Gelo/Trevas por 4 rounds." }),
-  card({ name: "Catalisador Primordial", art: "equipment/catalyst", family: "armor", slot: "arms",
+  card({ name: "Catalisador Primordial", art: "equipment/catalyst", cardType: "armor", armorSubclass: "gauntlets", slot: "arms",
     rarity: "rare", manaCost: 3, durationTurns: 4,
     statsChanges: [pct("elementalAtk", 18)], modifiers: elements(["earth", "forest", "wind", "light"], 8),
     description: "+18% de atk elemental e +8% extra em Terra/Floresta/Vento/Luz por 4 rounds." }),
-  card({ name: "Perneiras de Ferro", art: "equipment/greaves", family: "armor", slot: "legs",
+  card({ name: "Perneiras de Ferro", art: "equipment/greaves", cardType: "armor", armorSubclass: "greaves", slot: "legs",
     rarity: "common", manaCost: 2, durationTurns: 4,
-    statsChanges: [pct("def", 15), pct("vel", -10)],
-    description: "+15% de def e -10% de velocidade por 4 rounds." }),
+    statsChanges: [pct("resistanceElemental", 15), pct("vel", -10)],
+    description: "+15% de resistência e -10% de velocidade por 4 rounds." }),
 
-  // ── Movimento/Percepção ──────────────────────────────────────────
-  card({ name: "Lente de Mira", art: "equipment/amulet", family: "movement", slot: "head",
+  // ── Armadura (ex-movimento/percepção: elmo, peitoral, perneiras) ─
+  card({ name: "Lente de Mira", art: "equipment/amulet", cardType: "armor", armorSubclass: "helmet", slot: "head",
     rarity: "common", manaCost: 1, durationTurns: 4,
-    statsChanges: [flat("accuracy", 10), pct("critical", 5)],
-    description: "+10 de precisão e +5% de crítico por 4 rounds." }),
-  card({ name: "Amuleto da Maré", art: "equipment/amulet", family: "movement", slot: "head",
+    statsChanges: [flat("accuracy", 10), pct("resistanceElemental", 5)],
+    description: "+10 de precisão e +5% de resistência por 4 rounds." }),
+  card({ name: "Amuleto da Maré", art: "equipment/amulet", cardType: "armor", armorSubclass: "helmet", slot: "head",
     rarity: "rare", manaCost: 3, durationTurns: 4,
     statsChanges: [],
     modifiers: { ...passive("thalassai"), healPowerPercent: 20 },
     description: "Thalassai: Cura 50% mais forte; curas elementais +20%, por 4 rounds." }),
-  card({ name: "Manto da Ilusão", art: "equipment/mantle", family: "movement", slot: "chest",
+  card({ name: "Manto da Ilusão", art: "equipment/mantle", cardType: "armor", armorSubclass: "chestplate", slot: "chest",
     rarity: "rare", manaCost: 4, durationTurns: 4,
-    statsChanges: [pct("agility", 10), pct("def", -10)],
+    statsChanges: [pct("resistanceElemental", 10), pct("def", -10)],
     modifiers: passive("etheren"),
-    description: "Etheren: Ilusão 50% mais frequente, +10% de agilidade e -10% de def por 4 rounds." }),
-  card({ name: "Passos Sincronizados", art: "equipment/greaves", family: "movement", slot: "legs",
+    description: "Etheren: Ilusão 50% mais frequente, +10% de resistência e -10% de def por 4 rounds." }),
+  card({ name: "Passos Sincronizados", art: "equipment/greaves", cardType: "armor", armorSubclass: "greaves", slot: "legs",
     rarity: "common", manaCost: 2, durationTurns: 4,
-    statsChanges: [pct("vel", 12), pct("agility", 8)],
-    modifiers: { guardSpeedBonus: 2 },
-    description: "A dupla se move como um só: +12% de velocidade, +8% de agilidade e +2 de guarda do humano por 4 rounds." }),
-  card({ name: "Botas de Impulso", art: "equipment/greaves", family: "movement", slot: "legs",
+    statsChanges: [pct("vel", 12), pct("agility", 8), pct("critical", 5)],
+    description: "A dupla se move como um só: +12% de velocidade, +8% de agilidade e +5% de crítico por 4 rounds." }),
+  card({ name: "Botas de Impulso", art: "equipment/greaves", cardType: "armor", armorSubclass: "greaves", slot: "legs",
     rarity: "rare", manaCost: 2, durationTurns: 3,
     statsChanges: [pct("vel", 20), pct("agility", 10)],
     description: "+20% de velocidade e +10% de agilidade por 3 rounds." }),
-  card({ name: "Grevas do Instinto", art: "equipment/greaves", family: "movement", slot: "legs",
+  card({ name: "Grevas do Instinto", art: "equipment/greaves", cardType: "armor", armorSubclass: "greaves", slot: "legs",
     rarity: "rare", manaCost: 3, durationTurns: 4,
     statsChanges: [pct("agility", 10)], modifiers: passive("ferani"),
     description: "Ferani: Instinto 50% mais forte e +10% de agilidade por 4 rounds." }),
-  card({ name: "Propulsor Sônico", art: "equipment/greaves", family: "movement", slot: "legs",
+  card({ name: "Propulsor Sônico", art: "equipment/greaves", cardType: "armor", armorSubclass: "greaves", slot: "legs",
     rarity: "rare", manaCost: 4, durationTurns: 4,
     statsChanges: [pct("vel", 25), pct("agility", 15), pct("def", -10),
       flat("accuracy", -5)],
     description: "Build de velocidade: +25% de velocidade e +15% de agilidade, -10% de def e -5 de precisão, por 4 rounds." }),
 
-  // ── Corrompido (paga HP alto, não se destrói) ────────────────────
-  card({ name: "Alma Corrompida", art: "equipment/gauntlets", family: "corrupted", slot: "arms",
+  // ── Armadura corrompida (versão corrompida: paga HP, não se destrói) ─
+  card({ name: "Alma Corrompida", art: "equipment/gauntlets", cardType: "armor", armorSubclass: "gauntlets", corrupted: true, slot: "arms",
     rarity: "corrupted", manaCost: 0, hpCostPercent: 25, durationTurns: 3,
     statsChanges: [pct("physicalAtk", 35), pct("critical", 20), flat("accuracy", -10)],
     description: "Paga 25% do HP máximo: +35% de atk físico e +20% de crítico, -10 de precisão, por 3 rounds." }),
-  card({ name: "Sacrifício Eterno", art: "equipment/greaves", family: "corrupted", slot: "legs",
+  card({ name: "Sacrifício Eterno", art: "equipment/greaves", cardType: "armor", armorSubclass: "greaves", corrupted: true, slot: "legs",
     rarity: "corrupted", manaCost: 0, hpCostPercent: 25, durationTurns: 4,
     statsChanges: [pct("vel", 30), pct("agility", 30), pct("def", -20)],
     description: "Paga 25% do HP máximo: +30% de velocidade/agilidade, -20% de def, por 4 rounds." }),
-  card({ name: "Pacto das Sombras", family: "corrupted", slot: "chest",
+  card({ name: "Pacto das Sombras", cardType: "armor", armorSubclass: "chestplate", corrupted: true, slot: "chest",
     rarity: "corrupted", manaCost: 0, hpCostPercent: 30, durationTurns: 4,
     statsChanges: [pct("resistanceElemental", 40), pct("def", 20),
       pct("physicalAtk", -15), pct("elementalAtk", -15)],
     description: "Paga 30% do HP máximo: +40% de resistência e +20% de def, -15% de atk físico/elemental, por 4 rounds." }),
-  card({ name: "Vínculo Maligno", family: "corrupted", slot: "head",
+  card({ name: "Vínculo Maligno", cardType: "armor", armorSubclass: "gauntlets", corrupted: true, slot: "arms",
     rarity: "corrupted", manaCost: 0, hpCostPercent: 35, durationTurns: 4,
     statsChanges: [pct("critical", 30), pct("elementalAtk", 20), pct("vel", -15),
       flat("accuracy", -10)],
@@ -260,11 +281,9 @@ export const ALL_CARDS: NexianCard[] = [
 ];
 
 export const equipmentCards: NexianCard[] = ALL_CARDS.filter(
-  (c) => c.family !== "corrupted"
+  (c) => !isCorruptedCard(c)
 );
-export const corruptedCards: NexianCard[] = ALL_CARDS.filter(
-  (c) => c.family === "corrupted"
-);
+export const corruptedCards: NexianCard[] = ALL_CARDS.filter(isCorruptedCard);
 
 export function cardByName(name: string): NexianCard | undefined {
   return ALL_CARDS.find((c) => c.name === name);
@@ -273,7 +292,7 @@ export function cardByName(name: string): NexianCard | undefined {
 /**
  * Starter deck/collection: 10 cards from the first battle (Humberto,
  * 23/12) — five cost 1, five cost 2, every body slot covered, a
- * reaction shield, movement, and one rare touch (Espada Sombria,
+ * reaction shield, greaves, and one rare touch (Espada Sombria,
  * cheap band) so the first battles already teach real mana choices:
  * round 1 picks one piece, round 2 already combos.
  */
@@ -290,7 +309,10 @@ export const starterCards: NexianCard[] = [
   "Espada Sombria",
 ].map((name) => cardByName(name)!);
 
-export const FAMILY_ORDER: CardFamily[] = [
-  "oneHandWeapon", "twoHandWeapon", "shield", "armor",
-  "movement", "corrupted",
+/** The three types, in display order (weapon, shield, armor). */
+export const CARD_TYPE_ORDER: CardType[] = ["weapon", "shield", "armor"];
+
+/** Armor subclasses, in display order (helmet to greaves). */
+export const ARMOR_SUBCLASS_ORDER: ArmorSubclass[] = [
+  "helmet", "chestplate", "gauntlets", "greaves",
 ];

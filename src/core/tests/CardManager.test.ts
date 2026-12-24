@@ -80,7 +80,7 @@ const mockCards: NexianCard[] = [
   {
     name: "Fireball",
     type: "equipment",
-    family: "oneHandWeapon",
+    cardType: "weapon",
     art: "oneHandWeapon",
     slot: "rightHand",
     manaCost: 10,

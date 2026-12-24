@@ -448,7 +448,7 @@ export class Battle {
     return this.getAvailableCards(side).filter(
       (card) =>
         card.reactive &&
-        card.family === "shield" &&
+        card.cardType === "shield" &&
         card.manaCost <= owner.mana
     );
   }
@@ -1111,7 +1111,7 @@ export class Battle {
       this.messages = messages;
       return { messages, success: false, target: player };
     }
-    if (!card.reactive || card.family !== "shield") {
+    if (!card.reactive || card.cardType !== "shield") {
       messages.push("Só escudo pode ser materializado em reação.");
       this.messages = messages;
       return { messages, success: false, target: player };

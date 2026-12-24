@@ -57,7 +57,8 @@ describe("recompensa — drop ocasional por raridade (22/12)", () => {
       const card = rollVictoryCardDrop(allButOne, seededRng(seed));
       if (card?.rarity === "common") expect(card.name).not.toBe("Espada Curta");
     }
-    expect(isCorruptedCard({ family: "corrupted" } as never)).toBe(true);
+    expect(isCorruptedCard({ corrupted: true } as never)).toBe(true);
+    expect(isCorruptedCard({ rarity: "corrupted" } as never)).toBe(true);
   });
 });
 

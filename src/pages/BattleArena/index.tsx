@@ -3,11 +3,11 @@ import { motion, AnimatePresence } from "framer-motion";
 import styles from "./BattleArena.module.css";
 import { useBattle } from "../../hooks/useBattle";
 import type { Skill } from "../../core/types/NexianTypes";
-import type {
-  NexianCard,
-  EquipmentSlot,
+import {
+  isCorruptedCard,
+  type NexianCard,
 } from "../../core/types/CardsTypes";
-import { SLOT_LABELS, PEOPLE_LABELS, PASSIVE_LABELS } from "../../ui/labels";
+import { PEOPLE_LABELS, PASSIVE_LABELS } from "../../ui/labels";
 import { nexianArt, handleNexianArtError, shouldFlipArt, hasCutoutArt } from "../../ui/nexianArt";
 import {
   SlotIcon,
@@ -27,7 +27,7 @@ import {
   SoundMutedIcon,
   MusicIcon,
   MusicMutedIcon,
-  FamilyIcon,
+  CardTypeIcon,
 } from "../../ui/icons";
 import { stripEmoji } from "../../ui/logText";
 import ReactionCountdown from "../../ui/ReactionCountdown";
@@ -44,6 +44,7 @@ import {
 import type { Player, PlayerProps } from "../../core/entities/Player";
 import { usePlayer } from "../../contexts/PlayerContext";
 import Card from "../../components/Card";
+import EquipmentSlots from "./EquipmentSlots";
 import type { ActiveEffect } from "../../core/types/EffectTypes";
 import type { NexianElement } from "../../core/types/Types";
 import { getWeaknesses } from "../../core/utils/elementChart";
@@ -111,14 +112,6 @@ function getEffectStyle(effect: ActiveEffect): string {
 
 const MAX_MANA_DISPLAY = 10;
 
-const SLOT_ORDER: EquipmentSlot[] = [
-  "head",
-  "chest",
-  "arms",
-  "legs",
-  "rightHand",
-  "leftHand",
-];
 interface BattleArenaProps {
   opponent: PlayerProps;
   onRematch?: () => void;
@@ -539,8 +532,7 @@ function BattleArenaInner({
     if (!lastAction) return;
     if (lastAction.kind === "card") {
       playBattleSound(
-        lastAction.cardFamily === "oneHandWeapon" ||
-          lastAction.cardFamily === "twoHandWeapon"
+        lastAction.cardType === "weapon"
           ? "construction"
           : "card"
       );
@@ -1342,89 +1334,6 @@ function BattleArenaInner({
     </div>
   );
 
-  /**
-   * Equipment slots visible on the field (23/12): his bottom-left,
-   * the opponent's bottom-right, compact, duration counter on each
-   * piece; tapping a filled slot opens its detail.
-   */
-  const FieldSlots = ({ side }: { side: "player1" | "player2" }) => (
-    <div
-      className={`${styles.fieldSlots} ${
-        side === "player1" ? styles.fieldSlotsPlayer : styles.fieldSlotsOpponent
-      }`}
-      aria-label={
-        side === "player1"
-          ? "Slots de equipamento do seu personagem"
-          : "Slots de equipamento do oponente"
-      }
-    >
-      <span className={styles.fieldSlotsLabel}>
-        {side === "player1"
-          ? `Equipamentos · ${p1.activeNexian.name}`
-          : `Equipamentos · ${p2.activeNexian.name}`}
-      </span>
-      <div className={styles.equipmentSlots}>
-        {SLOT_ORDER.map((slot) => {
-          const item = battleState.equipment[side].find(
-            (e) =>
-              e.slot === slot ||
-              (e.twoHanded && (slot === "rightHand" || slot === "leftHand"))
-          );
-          const counter =
-            item?.remainingTurns === "all" ? "∞" : item?.remainingTurns;
-          return (
-            <button
-              key={slot}
-              className={`${styles.equipmentSlot} ${
-                item ? styles.equipmentSlotFilled : styles.equipmentSlotEmpty
-              } ${
-                item &&
-                recentGear?.side === side &&
-                recentGear.name === item.cardName
-                  ? styles.slotFlash
-                  : ""
-              }`}
-              onClick={() => item && setSelectedEffect(item)}
-              disabled={!item}
-              title={
-                item
-                  ? `${item.cardName} — ${SLOT_LABELS[slot]}${item.twoHanded ? " (duas mãos)" : ""}: ${item.description}`
-                  : `${SLOT_LABELS[slot]} vazio`
-              }
-              aria-label={
-                item
-                  ? `${item.cardName} em ${SLOT_LABELS[slot]}, ${counter} rounds restantes`
-                  : `${SLOT_LABELS[slot]} vazio`
-              }
-            >
-              <span className={styles.equipmentSlotIcon}>
-                <SlotIcon slot={slot} size={18} />
-              </span>
-              <span className={styles.equipmentSlotName}>
-                {item ? item.cardName : SLOT_LABELS[slot]}
-              </span>
-              {item && (
-                <span
-                  className={`${styles.equipmentCounter} ${
-                    counter === 1 ? styles.equipmentCounterLast : ""
-                  }`}
-                >
-                  {counter}
-                </span>
-              )}
-              {item?.resistance !== undefined && item.resistance > 0 && (
-                <span className={`${styles.equipmentResistance} ${(item.defenseWear ?? 0) > 0 ? styles.equipmentResistanceWorn : ""}`}>
-                  <SlotIcon slot="leftHand" size={11} /> {Math.round(item.resistance)}/{Math.round(item.resistanceMax ?? item.resistance)}
-                  {(item.defenseWear ?? 0) > 0 ? ` rachado −${item.defenseWear}t` : ""}
-                </span>
-              )}
-            </button>
-          );
-        })}
-      </div>
-    </div>
-  );
-
   return (
     <div className={styles.arenaContainer}>
       {/* ── Battle end / rewards ─────────────────── */}
@@ -2141,8 +2050,24 @@ function BattleArenaInner({
         })}
 
         <OpponentSkills />
-        <FieldSlots side="player1" />
-        <FieldSlots side="player2" />
+        <EquipmentSlots
+          side="player1"
+          label={`Equipamentos · ${p1.activeNexian.name}`}
+          equipment={battleState.equipment.player1}
+          recentGearName={
+            recentGear?.side === "player1" ? recentGear.name : undefined
+          }
+          onSelect={setSelectedEffect}
+        />
+        <EquipmentSlots
+          side="player2"
+          label={`Equipamentos · ${p2.activeNexian.name}`}
+          equipment={battleState.equipment.player2}
+          recentGearName={
+            recentGear?.side === "player2" ? recentGear.name : undefined
+          }
+          onSelect={setSelectedEffect}
+        />
 
         {/* Center prompt: human target (evolution is automatic) */}
         <div className={styles.centerPrompts}>
@@ -2187,17 +2112,21 @@ function BattleArenaInner({
                 ? styles.flyingCardPlayer
                 : styles.flyingCardOpponent
             } ${
-              anim.cardFamily === "oneHandWeapon" ||
-              anim.cardFamily === "twoHandWeapon"
+              anim.cardType === "weapon"
                 ? styles.flyingWeapon
-                : anim.cardFamily === "shield"
+                : anim.cardType === "shield"
                   ? styles.flyingDefense
                   : ""
             }`}
             aria-hidden="true"
           >
-            {anim.cardFamily && (
-              <FamilyIcon family={anim.cardFamily} size={22} />
+            {anim.cardType && (
+              <CardTypeIcon
+                cardType={anim.cardType}
+                armorSubclass={anim.armorSubclass}
+                twoHanded={anim.twoHanded}
+                size={22}
+              />
             )}
             <span>{anim.cardName}</span>
           </div>
@@ -2376,7 +2305,7 @@ function BattleArenaInner({
                       reactiveNames.has(card.name) ? styles.cardReactionUsable : ""
                     }`}
                     aria-disabled={cardDisabled}
-                    aria-label={`${card.name}, ${card.family === "corrupted" ? `custo ${card.hpCostPercent}% de HP` : `custo ${card.manaCost} de mana`}${reason ? `. ${reason}` : ""}`}
+                    aria-label={`${card.name}, ${isCorruptedCard(card) ? `custo ${card.hpCostPercent}% de HP` : `custo ${card.manaCost} de mana`}${reason ? `. ${reason}` : ""}`}
                   >
                     <Card card={card} disabled={cardDisabled} variant="hand" />
                   </button>
@@ -2471,7 +2400,7 @@ function BattleArenaInner({
                 return (
                   <div key={card.name} className={styles.reactionOption}>
                     <span className={styles.reactionOptionIcon}>
-                      <FamilyIcon family={card.family} size={18} />
+                      <CardTypeIcon card={card} size={18} />
                     </span>
                     <span className={styles.reactionOptionBody}>
                       <strong>{card.name}</strong>

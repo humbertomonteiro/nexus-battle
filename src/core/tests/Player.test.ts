@@ -115,7 +115,7 @@ const mockCard: NexianCard = {
   durationTurns: 2,
   statsChanges: [{ stat: "physicalAtk", type: "percentage", value: 20 }],
   type: "equipment",
-  family: "oneHandWeapon",
+  cardType: "weapon",
   art: "oneHandWeapon",
   slot: "rightHand",
   description: "+20% de atk por 2 turnos",

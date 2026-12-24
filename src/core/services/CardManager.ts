@@ -1,9 +1,10 @@
 import type { Nexian } from "../entities/Nexian";
 import type { Player } from "../entities/Player";
-import type {
-  NexianCard,
-  CardUseResult,
-  EquipmentSlot,
+import {
+  isCorruptedCard,
+  type NexianCard,
+  type CardUseResult,
+  type EquipmentSlot,
 } from "../types/CardsTypes";
 import type { ActiveEffect, EffectBearer } from "../types/EffectTypes";
 import type { EffectManager } from "./EffectManager";
@@ -22,7 +23,7 @@ const HAND_SLOTS: EquipmentSlot[] = ["rightHand", "leftHand"];
  * a well-played battle around rounds 5-7.
  */
 export function cardSynergyGain(card: NexianCard): number {
-  if (card.family === "corrupted") {
+  if (isCorruptedCard(card)) {
     return 8 + Math.floor((card.hpCostPercent ?? 0) / 5);
   }
   const base =

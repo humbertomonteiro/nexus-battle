@@ -1,0 +1,131 @@
+import { cardByName } from "../../data/NexianCards";
+import { isCorruptedCard, type EquipmentSlot } from "../../core/types/CardsTypes";
+import type { ActiveEffect } from "../../core/types/EffectTypes";
+import { SlotGlyph } from "../../ui/icons";
+import { SLOT_LABELS } from "../../ui/labels";
+import styles from "./EquipmentSlots.module.css";
+
+/**
+ * The six equipment slots on the field (Humberto, Fase 1): helmet,
+ * chestplate, gauntlets, greaves, left hand, right hand — on both
+ * sides of the arena. Each slot carries a worked monochrome
+ * medieval SVG: large in the center while the slot is empty, shrunk
+ * to the top-left corner once filled, so the subclass/type stays
+ * identifiable either way. The glyph is essential information: it
+ * never disappears under prefers-reduced-motion (only the shrink
+ * transition calms down). Tapping a filled slot opens its detail.
+ */
+const SLOT_ORDER: EquipmentSlot[] = [
+  "head",
+  "chest",
+  "arms",
+  "legs",
+  "leftHand",
+  "rightHand",
+];
+
+interface Props {
+  side: "player1" | "player2";
+  label: string;
+  equipment: ActiveEffect[];
+  recentGearName?: string;
+  onSelect: (item: ActiveEffect) => void;
+}
+
+export default function EquipmentSlots({
+  side,
+  label,
+  equipment,
+  recentGearName,
+  onSelect,
+}: Props) {
+  return (
+    <div
+      className={`${styles.fieldSlots} ${
+        side === "player1" ? styles.fieldSlotsPlayer : styles.fieldSlotsOpponent
+      }`}
+      aria-label={
+        side === "player1"
+          ? "Slots de equipamento do seu personagem"
+          : "Slots de equipamento do oponente"
+      }
+    >
+      <span className={styles.fieldSlotsLabel}>{label}</span>
+      <div className={styles.equipmentSlots}>
+        {SLOT_ORDER.map((slot) => {
+          const item = equipment.find(
+            (e) =>
+              e.slot === slot ||
+              (e.twoHanded && (slot === "rightHand" || slot === "leftHand"))
+          );
+          const counter =
+            item?.remainingTurns === "all" ? "∞" : item?.remainingTurns;
+          const card = item?.cardName ? cardByName(item.cardName) : undefined;
+          const corrupted = card ? isCorruptedCard(card) : false;
+          return (
+            <button
+              key={slot}
+              data-slot={slot}
+              data-filled={item ? "true" : "false"}
+              className={`${styles.equipmentSlot} ${
+                item ? styles.equipmentSlotFilled : styles.equipmentSlotEmpty
+              } ${corrupted ? styles.equipmentSlotCorrupted : ""} ${
+                item && recentGearName === item.cardName
+                  ? styles.slotFlash
+                  : ""
+              }`}
+              onClick={() => item && onSelect(item)}
+              disabled={!item}
+              title={
+                item
+                  ? `${item.cardName} — ${SLOT_LABELS[slot]}${item.twoHanded ? " (duas mãos)" : ""}: ${item.description}`
+                  : `${SLOT_LABELS[slot]} vazio`
+              }
+              aria-label={
+                item
+                  ? `${item.cardName} em ${SLOT_LABELS[slot]}, ${counter} rounds restantes`
+                  : `${SLOT_LABELS[slot]} vazio`
+              }
+            >
+              <span
+                className={styles.equipmentSlotGlyph}
+                data-glyph-position={item ? "corner" : "center"}
+                aria-hidden="true"
+              >
+                <SlotGlyph slot={slot} size={40} />
+              </span>
+              <span className={styles.equipmentSlotName}>
+                {item ? item.cardName : SLOT_LABELS[slot]}
+              </span>
+              {item && (
+                <span
+                  className={`${styles.equipmentCounter} ${
+                    counter === 1 ? styles.equipmentCounterLast : ""
+                  }`}
+                >
+                  {counter}
+                </span>
+              )}
+              {item?.resistance !== undefined && item.resistance > 0 && (
+                <span
+                  className={`${styles.equipmentResistance} ${
+                    (item.defenseWear ?? 0) > 0
+                      ? styles.equipmentResistanceWorn
+                      : ""
+                  }`}
+                >
+                  <SlotGlyph slot="leftHand" size={11} />{" "}
+                  {Math.round(item.resistance)}/
+                  {Math.round(item.resistanceMax ?? item.resistance)}
+                  {(item.defenseWear ?? 0) > 0
+                    ? ` rachado −${item.defenseWear}t`
+                    : ""}
+                </span>
+              )}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
