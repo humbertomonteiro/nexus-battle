@@ -297,10 +297,6 @@ export default function ForgePanel({
                 </p>
               ) : (
                 <>
-                  <p className={styles.forgeLine}>
-                    Próxima forja: <strong>+{range.min}% a +{range.max}%</strong>{" "}
-                    → {state.percent + range.min}%–{state.percent + range.max}%
-                  </p>
                   <ul className={styles.forgeEffectsAfter} aria-label="Efeito depois da forja">
                     {effectAfter.map((line, i) => (
                       <li
@@ -321,19 +317,25 @@ export default function ForgePanel({
                         : ""}
                     </p>
                   )}
-                  <button
-                    type="button"
-                    className={styles.forgeButton}
-                    disabled={!affordable}
-                    onClick={forge}
-                  >
-                    Forjar (+{range.min}% a +{range.max}%)
-                  </button>
-                  {!affordable && (
+                  <div className={styles.forgeAction}>
                     <p className={styles.forgeLine}>
-                      Falta material, moeda ou joia
+                      Ganho: <strong>+{range.min}% a +{range.max}%</strong>{" "}
+                      → {state.percent + range.min}%–{state.percent + range.max}%
                     </p>
-                  )}
+                    <button
+                      type="button"
+                      className={styles.forgeButton}
+                      disabled={!affordable}
+                      onClick={forge}
+                    >
+                      Forjar
+                    </button>
+                    {!affordable && (
+                      <p className={styles.forgeLine}>
+                        Falta material, moeda ou joia
+                      </p>
+                    )}
+                  </div>
                 </>
               )}
               {notice && (
