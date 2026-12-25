@@ -110,7 +110,9 @@ describe("telas da dupla", () => {
     expect(host.textContent).toContain("Espaço 3");
 
     await click(host, "Forja");
-    expect(host.textContent).toContain("Melhore um card");
+    expect(host.textContent).toContain("Aprimore um card");
+    expect(host.textContent).toContain("Aprimorar");
+    expect(host.textContent).not.toContain("Melhore um card");
     // Explicação longa fora da tela: só abre no "?" (25/12).
     expect(host.textContent).not.toContain("faixa garantida");
     const help = host.querySelector(
@@ -118,7 +120,14 @@ describe("telas da dupla", () => {
     ) as HTMLButtonElement;
     await act(async () => { help.click(); });
     expect(host.textContent).toContain("faixa garantida");
-    expect(host.textContent).toContain("Forja 0%");
+    // Forja simples (25/12): "% aprimorado" sob a barra, detalhes
+    // base -> agora, sem info embaixo do card nem em volta do botao.
+    expect(host.textContent).toContain("0% aprimorado");
+    expect(host.textContent).not.toContain("Em 100%");
+    expect(host.textContent).not.toContain("Ganho:");
+    expect(host.textContent).not.toContain("toque para ampliar");
+    expect(host.textContent).not.toContain("Capacidade");
+    expect(host.textContent).toContain("Custo:");
 
     // Mesmo popup de filtros do deck/inventário (25/12): botão
     // ao lado da busca, filtros fora da tela até abrir.

@@ -10,8 +10,6 @@ import {
   forgeCapacityPercent,
   forgeCost,
   forgeEffectLines,
-  forgeGainRange,
-  forgeProfile,
   nextCapacityLevel,
   type ForgeAffix,
   type ForgeQuality,
@@ -80,7 +78,7 @@ export default function ForgePanel({
     return (
       <div className={styles.centerInner}>
         <h3 className={styles.centerTitle}>Forja</h3>
-        <p className={styles.centerNote}>Você ainda não tem cards para forjar.</p>
+        <p className={styles.centerNote}>Você ainda não tem cards para aprimorar.</p>
       </div>
     );
   }
@@ -92,21 +90,19 @@ export default function ForgePanel({
   };
   const atCap = state.percent >= 100;
   const gated = !atCap && state.percent >= cap;
-  const range = forgeGainRange(selected, state.percent, humanLevel);
   const cost = atCap ? null : forgeCost(selected, state.percent);
   const affordable = cost ? canAffordForge(economy, cost) : false;
-  const profile = forgeProfile(selected);
   const base = cardByName(selected.name) ?? selected;
-  const afterMax =
-    atCap || gated
-      ? selected
-      : applyForge(base, {
-          percent: state.percent + range.max,
-          affixes: state.affixes,
-          pendingAffixes: 0,
-        });
+  // Simple details (Humberto, 25/12): only the values the forge
+  // changes, base on the left and how it stands now on the right.
+  const effectBase = forgeEffectLines(base);
   const effectNow = forgeEffectLines(selected);
-  const effectAfter = forgeEffectLines(afterMax);
+  const effectFull = forgeEffectLines(
+    applyForge(base, { percent: 100, affixes: state.affixes, pendingAffixes: 0 })
+  );
+  const detailRows = effectBase
+    .map((line, i) => ({ base: line, now: effectNow[i] ?? line, full: effectFull[i] ?? line }))
+    .filter((row) => row.full !== row.base || row.now !== row.base);
   const compare = compareCardsBySort(filters.sort);
   const visible = owned
     .filter((card) => matchesCardFilters(card, filters, search))
@@ -151,7 +147,7 @@ export default function ForgePanel({
       <div className={styles.centerTitleRow}>
         <h3 className={styles.centerTitle}>Forja</h3>
         <HelpTip label="Como funciona a forja">
-          Melhore um card com material e moeda. Cada forja sobe dentro
+          Aprimore um card com material e moeda. Cada aprimoramento sobe dentro
           de uma faixa garantida — a sorte decide se foi boa ou
           perfeita, nunca perdida. Seu alquimista (Nv. {humanLevel})
           alcança {cap}%
@@ -164,7 +160,7 @@ export default function ForgePanel({
         </HelpTip>
       </div>
       <p className={styles.centerNote}>
-        Melhore um card · teto do alquimista {cap}%
+        Aprimore um card · teto do alquimista {cap}%
       </p>
 
       <div className={styles.forgeLayout}>
@@ -176,7 +172,7 @@ export default function ForgePanel({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Buscar…"
-              aria-label="Buscar card para forjar"
+              aria-label="Buscar card para aprimorar"
             />
             <CardFilterPopup
               filters={filters}
@@ -189,7 +185,7 @@ export default function ForgePanel({
               Nenhum card encontrado. Limpe a busca ou troque o filtro.
             </p>
           )}
-          <ul className={styles.forgeList} aria-label="Cards para forjar">
+          <ul className={styles.forgeList} aria-label="Cards para aprimorar">
             {visible.map((card) => {
               const percent = record[card.name]?.percent ?? 0;
               return (
@@ -245,15 +241,6 @@ export default function ForgePanel({
                   </span>
                 )}
               </div>
-              <figcaption>
-                {selected.name} · Forja {state.percent}% — toque para ampliar
-              </figcaption>
-              {/* Efeito escrito embaixo do card (Humberto, 25/12). */}
-              <ul className={styles.forgeEffects} aria-label={`Efeito de ${selected.name}`}>
-                {effectNow.map((line) => (
-                  <li key={line}>{line}</li>
-                ))}
-              </ul>
             </figure>
 
             <div className={styles.forgeInfo}>
@@ -276,19 +263,22 @@ export default function ForgePanel({
                 />
               </div>
               <p className={styles.forgeLine}>
-                Capacidade <strong>{state.percent}%</strong> · teto {cap}%
+                <strong>{state.percent}% aprimorado</strong>
               </p>
+              <ul className={styles.forgeDetails} aria-label={`Valores de ${selected.name}: base e agora`}>
+                {detailRows.map((row) => (
+                  <li key={row.base}>
+                    <span>{row.base}</span>
+                    <span aria-hidden="true">→</span>
+                    <strong>{row.now}</strong>
+                  </li>
+                ))}
+              </ul>
               {state.affixes.length > 0 && (
                 <p className={styles.forgeLine}>
                   Afixos: {state.affixes.map((a) => FORGE_AFFIX_LABELS[a]).join(", ")}
                 </p>
               )}
-              <p className={styles.forgeLine}>
-                Em 100%: +{profile.mainPoints} no efeito principal
-                {profile.percentPush > 0
-                  ? ` · +${profile.percentPush}% de empurrão`
-                  : ""}
-              </p>
 
               {state.pendingAffixes > 0 ? (
                 <fieldset className={styles.forgeAffixes}>
@@ -317,16 +307,6 @@ export default function ForgePanel({
                 </p>
               ) : (
                 <>
-                  <ul className={styles.forgeEffectsAfter} aria-label="Efeito depois da forja">
-                    {effectAfter.map((line, i) => (
-                      <li
-                        key={line}
-                        className={line !== effectNow[i] ? styles.forgeEffectChanged : ""}
-                      >
-                        {line}
-                      </li>
-                    ))}
-                  </ul>
                   {cost && (
                     <p className={styles.forgeLine}>
                       Custo: {cost.material}× {cost.materialName} (você tem{" "}
@@ -338,23 +318,14 @@ export default function ForgePanel({
                     </p>
                   )}
                   <div className={styles.forgeAction}>
-                    <p className={styles.forgeGainLine}>
-                      Ganho: <strong>+{range.min}% a +{range.max}%</strong>{" "}
-                      → {state.percent + range.min}%–{state.percent + range.max}%
-                    </p>
                     <button
                       type="button"
                       className={styles.forgeButton}
                       disabled={!affordable}
                       onClick={forge}
                     >
-                      Forjar
+                      Aprimorar
                     </button>
-                    {!affordable && (
-                      <p className={styles.forgeLine}>
-                        Falta material, moeda ou joia
-                      </p>
-                    )}
                   </div>
                 </>
               )}
@@ -371,9 +342,9 @@ export default function ForgePanel({
       {zoom && (
         <CardZoom
           card={selected}
-          heading={`${selected.name} · Forja ${state.percent}%`}
-          meta={`${RARITY_LABELS[selected.rarity]} · teto do alquimista ${cap}%`}
-          effects={effectNow}
+          heading={selected.name}
+          meta={`${RARITY_LABELS[selected.rarity]} · ${state.percent}% aprimorado`}
+          effects={detailRows.map((row) => `${row.base} → ${row.now}`)}
           onClose={() => setZoom(false)}
         >
           {state.affixes.length > 0 && (
@@ -381,12 +352,6 @@ export default function ForgePanel({
               Afixos: {state.affixes.map((a) => FORGE_AFFIX_LABELS[a]).join(", ")}
             </p>
           )}
-          <p>
-            Em 100%: +{profile.mainPoints} no efeito principal
-            {profile.percentPush > 0
-              ? ` · +${profile.percentPush}% de empurrão`
-              : ""}
-          </p>
         </CardZoom>
       )}
     </div>
