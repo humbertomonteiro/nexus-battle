@@ -124,7 +124,7 @@ export class Nexian {
     let fixedTotal =
       stat === "accuracy"
         ? this.humanStatBonus.accuracy
-        : stat === "resistanceElemental"
+        : stat === "resistance"
           ? this.humanStatBonus.resistance
           : stat === "critical"
             ? this.humanStatBonus.critical
@@ -151,8 +151,15 @@ export class Nexian {
     // Multiplying the tiny base made most of those cards do almost
     // nothing (+15% resistance on base 3 rounded back to 3) — audit
     // finding, Fase 1.2. Percentage changes add as points here.
-    if (stat === "critical" || stat === "resistanceElemental") {
+    if (stat === "critical" || stat === "resistance") {
       return Math.max(0, Math.round(base + percentageTotal + fixedTotal));
+    }
+
+    // Defense cap (Fase 5.5): direct percent reduction tops at 50,
+    // so cards + level cannot flatten every hit.
+    if (stat === "def") {
+      const multiplier = Math.min(3, Math.max(0.25, 1 + percentageTotal / 100));
+      return Math.min(50, Math.max(0, Math.round(base * multiplier + fixedTotal)));
     }
 
     // Aplica o multiplicador percentual (limitado entre 0.25 e 3)
@@ -228,9 +235,8 @@ export class Nexian {
       "elementalAtk",
       "def",
       "vel",
-      "agility",
       "critical",
-      "resistanceElemental",
+      "resistance",
       "accuracy",
     ];
 
@@ -424,9 +430,8 @@ export class Nexian {
         typeof req.newStats.elementalAtk !== "number" ||
         typeof req.newStats.def !== "number" ||
         typeof req.newStats.vel !== "number" ||
-        typeof req.newStats.agility !== "number" ||
         typeof req.newStats.critical !== "number" ||
-        typeof req.newStats.resistanceElemental !== "number" ||
+        typeof req.newStats.resistance !== "number" ||
         typeof (req.newStats.accuracy ?? 100) !== "number"
       ) {
         throw new Error(`Invalid stats for stage ${req.stage}`);

@@ -125,7 +125,7 @@ export class BattleActor {
     const elementMatchup = getElementMultiplier(
       skill.element,
       target.element,
-      target.getEffectiveStat("resistanceElemental")
+      target.getEffectiveStat("resistance")
     );
 
     const elementBoost = 1 + attacker.elementBoostPercent(skill.element) / 100;
@@ -254,17 +254,8 @@ export class BattleActor {
     const isCritical = Math.random() * 100 < criticalChance;
 
     if (isCritical) {
-      const multiplierRoll = Math.random() * 100;
-      let criticalMultiplier: number;
-      if (multiplierRoll < 50) {
-        criticalMultiplier = 1.25;
-      } else if (multiplierRoll < 75) {
-        criticalMultiplier = 1.5;
-      } else if (multiplierRoll < 90) {
-        criticalMultiplier = 1.75;
-      } else {
-        criticalMultiplier = 2;
-      }
+      // Fixed multiplier (Fase 5.5): predictable for player and balance.
+      const criticalMultiplier = 1.5;
       return {
         multiplier: criticalMultiplier,
         message: `⚡ CRÍTICO X ${criticalMultiplier}!`,
@@ -283,10 +274,11 @@ export class BattleActor {
    * clamped so hits never become guaranteed or hopeless.
    */
   missChance(attacker: Nexian, target: Nexian): number {
+    // Fase 5.5: agility merged into speed (base vel absorbed half
+    // the old agility), so dodge reads speed alone at 0.34/point --
+    // calibrated to land near the old 0.4*agility + 0.2*vel feel.
     const dodgeChance =
-      (0.4 * target.getEffectiveStat("agility") +
-        0.2 * target.getEffectiveStat("vel")) *
-      (1 + target.level / 100);
+      0.34 * target.getEffectiveStat("vel") * (1 + target.level / 100);
     const accuracyShift = (100 - attacker.getEffectiveStat("accuracy")) * 0.7;
     return Math.max(0, Math.min(50, dodgeChance + accuracyShift));
   }

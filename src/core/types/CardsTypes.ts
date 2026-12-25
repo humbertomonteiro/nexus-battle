@@ -43,8 +43,8 @@ export const ARMOR_SUBCLASS_SLOT: Record<ArmorSubclass, EquipmentSlot> = {
  * Positive attributes each armor subclass may grant (Humberto's map,
  * 23/12): helmet accuracy/resistance/human amplification, chestplate
  * defense/resistance/human amplification, gauntlets physical attack/
- * elemental attack/resistance/critical, greaves agility/speed/
- * critical/resistance. "Resistance" is the resistanceElemental
+ * elemental attack/resistance/critical, greaves speed/
+ * critical/resistance. "Resistance" is the resistance
  * stat, as armor resistance already worked; human amplification is
  * the humanAmplificationBonusPercent modifier (helmet/chestplate
  * only, converted from the old human guard in Fase 3). Debuffs (the
@@ -52,10 +52,10 @@ export const ARMOR_SUBCLASS_SLOT: Record<ArmorSubclass, EquipmentSlot> = {
  * amplifiers) are not positive attributes and stay allowed.
  */
 export const ARMOR_ATTRIBUTE_MAP: Record<ArmorSubclass, readonly string[]> = {
-  helmet: ["accuracy", "resistanceElemental"],
-  chestplate: ["def", "resistanceElemental"],
-  gauntlets: ["physicalAtk", "elementalAtk", "resistanceElemental", "critical"],
-  greaves: ["agility", "vel", "critical", "resistanceElemental"],
+  helmet: ["accuracy", "resistance"],
+  chestplate: ["def", "resistance"],
+  gauntlets: ["physicalAtk", "elementalAtk", "resistance", "critical"],
+  greaves: ["vel", "critical", "resistance"],
 };
 
 export const AMPLIFICATION_SUBCLASSES: readonly ArmorSubclass[] = [

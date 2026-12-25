@@ -88,14 +88,14 @@ describe("Fase 1 — três tipos, subclasses de armadura", () => {
     // The converted pieces, at the same magnitude as before.
     const stat = (name: string, key: string) =>
       cardByName(name)!.statsChanges.find((c) => c.stat === key)?.value;
-    expect(stat("Elmo de Ferro", "resistanceElemental")).toBe(15);
+    expect(stat("Elmo de Ferro", "resistance")).toBe(15);
     expect(stat("Coroa de Guerra", "accuracy")).toBe(12);
     expect(cardByName("Coroa de Guerra")!.modifiers?.humanAmplificationBonusPercent).toBe(4);
-    expect(stat("Colete Elemental", "resistanceElemental")).toBe(15);
-    expect(stat("Manoplas de Ferro", "resistanceElemental")).toBe(10);
-    expect(stat("Perneiras de Ferro", "resistanceElemental")).toBe(15);
-    expect(stat("Lente de Mira", "resistanceElemental")).toBe(5);
-    expect(stat("Manto da Ilusão", "resistanceElemental")).toBe(10);
+    expect(stat("Colete Elemental", "resistance")).toBe(15);
+    expect(stat("Manoplas de Ferro", "resistance")).toBe(10);
+    expect(stat("Perneiras de Ferro", "resistance")).toBe(15);
+    expect(stat("Lente de Mira", "resistance")).toBe(5);
+    expect(stat("Manto da Ilusão", "resistance")).toBe(10);
     expect(stat("Passos Sincronizados", "critical")).toBe(5);
     // Vínculo Maligno moved to gauntlets, where crit/elemental belong.
     const vinculo = cardByName("Vínculo Maligno")!;

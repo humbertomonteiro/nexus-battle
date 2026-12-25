@@ -268,7 +268,8 @@ export class Battle {
 
   /**
    * Round order (design v3, section 4): effective speed desc; ties by
-   * agility, then pair synergy, then a draw recorded in the feed.
+   * pair synergy, then a draw recorded in the feed. (Fase 5.5:
+   * agility merged into speed, so speed alone decides order.)
    * Extra action when effective speed >= 2x the slowest opposing
    * nexian still standing — cap 1 per round, second pass after
    * everyone acted once. Recomputed every round.
@@ -277,11 +278,8 @@ export class Battle {
     const sides: BattleSide[] = ["player1", "player2"];
     const vel = (side: BattleSide) =>
       this.sidePlayer(side).activeNexian.getEffectiveStat("vel");
-    const agility = (side: BattleSide) =>
-      this.sidePlayer(side).activeNexian.getEffectiveStat("agility");
     const order = [...sides].sort((a, b) => {
       if (vel(b) !== vel(a)) return vel(b) - vel(a);
-      if (agility(b) !== agility(a)) return agility(b) - agility(a);
       if (this.battleSynergy[b] !== this.battleSynergy[a])
         return this.battleSynergy[b] - this.battleSynergy[a];
       const draw = Math.random() > 0.5 ? -1 : 1;

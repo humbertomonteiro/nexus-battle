@@ -168,8 +168,8 @@ export default function CreatePlayer({
                   { label: "DEF",  value: selectedNexian.stats.def,                 max: 100 },
                   { label: "VEL",  value: selectedNexian.stats.vel,                 max: 100 },
                   { label: "CRIT", value: selectedNexian.stats.critical,            max: 100 },
-                  { label: "AGIL", value: selectedNexian.stats.agility,             max: 100 },
-                  { label: "RES",  value: selectedNexian.stats.resistanceElemental, max: 100 },
+                  { label: "PREC", value: selectedNexian.stats.accuracy,            max: 120 },
+                  { label: "RES",  value: selectedNexian.stats.resistance, max: 100 },
                 ].map((stat, i) => (
                   <div key={stat.label} className={styles.statItem}>
                     <div className={styles.statHeader}>

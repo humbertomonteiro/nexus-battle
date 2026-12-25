@@ -10,13 +10,15 @@ import type { StatsChanges } from "../core/types/EffectTypes";
  * grade IV technique; there is no unique energy anymore.
  */
 
+// Fase 5.5: 8 stats -- agility merged into speed; each base vel
+// below absorbed half the old agility (Ignis 20 + 10/2 = 25).
 function stats(
   hp: number, physicalAtk: number, elementalAtk: number, def: number, vel: number,
-  critical: number, resistanceElemental: number, agility: number
+  critical: number, resistance: number
 ): Stats {
   return {
     hp, hpMax: hp, physicalAtk, elementalAtk, def, vel, critical,
-    resistanceElemental, agility, accuracy: 100,
+    resistance, accuracy: 100,
   };
 }
 
@@ -99,8 +101,7 @@ function evolution(people: People, base: Stats) {
   ): Stats => ({
     ...base, hp, hpMax: hp, physicalAtk, elementalAtk, def, vel,
     critical: base.critical + 2,
-    resistanceElemental: base.resistanceElemental + 2,
-    agility: base.agility + 2,
+    resistance: base.resistance + 2,
     accuracy: (base.accuracy ?? 100) + 1,
   });
   return [
@@ -128,7 +129,7 @@ function nexian(
 
 export const Nexians: NexianProps[] = [
   nexian("Ignis", "drakony", "fire", "lightning",
-    stats(155, 29, 25, 18, 20, 8, 3, 10), [
+    stats(155, 29, 25, 18, 25, 8, 3), [
       physical("Ataque de garras"),
       skill({ name: "Chama Incandescente", damage: 18, element: "fire", grade: 1,
         category: "projection", cooldown: 1, chance: 50, duration: 2,
@@ -148,7 +149,7 @@ export const Nexians: NexianProps[] = [
         description: "+15% de atk físico e crítico por 4 turnos." }),
     ]),
   nexian("Storm", "drakony", "lightning", "wind",
-    stats(165, 25, 27, 20, 19, 7, 4, 7), [
+    stats(165, 25, 27, 20, 23, 7, 4), [
       physical("Ataque de garras"),
       skill({ name: "Trovão Voraz", damage: 18, element: "lightning", grade: 1,
         category: "projection", cooldown: 1, chance: 50, duration: 2,
@@ -156,8 +157,8 @@ export const Nexians: NexianProps[] = [
         description: "50% de chance de -10% de velocidade do inimigo por 2 turnos." }),
       skill({ name: "Rajada Cortante", damage: 24, element: "wind", grade: 2,
         category: "propulsion", cooldown: 2, chance: 70, duration: 2,
-        changes: [pct("agility", 10)],
-        description: "70% de chance de +10% de agilidade por 2 turnos." }),
+        changes: [pct("vel", 5)],
+        description: "70% de chance de +5% de velocidade por 2 turnos." }),
       skill({ name: "Tempestade", damage: 30, element: "lightning", grade: 3,
         category: "field", cooldown: 3, chance: 70, duration: 2,
         changes: [pct("elementalAtk", 10)],
@@ -168,7 +169,7 @@ export const Nexians: NexianProps[] = [
         description: "-15% de def do inimigo por 3 turnos." }),
     ]),
   nexian("Lykara", "ferani", "forest", "earth",
-    stats(152, 24, 20, 20, 22, 6, 4, 12), [
+    stats(152, 24, 20, 20, 28, 6, 4), [
       physical("Investida frontal"),
       skill({ name: "Chicote de Espinhos", damage: 18, element: "forest", grade: 1,
         category: "manipulation", cooldown: 1, chance: 50, duration: 2,
@@ -187,7 +188,7 @@ export const Nexians: NexianProps[] = [
         description: "+15% de atk físico por 4 turnos." }),
     ]),
   nexian("Jeneryn", "ferani", "earth", undefined,
-    stats(158, 25, 19, 22, 13, 14, 6, 11), [
+    stats(158, 25, 19, 22, 19, 14, 6), [
       physical("Ataque físico"),
       skill({ name: "Garra de Pedra", damage: 18, element: "earth", grade: 1,
         category: "construction", animation: "construction", cooldown: 1, chance: 50, duration: 2,
@@ -207,7 +208,7 @@ export const Nexians: NexianProps[] = [
         description: "+12% de atk físico/elemental e crítico por 4 turnos." }),
     ]),
   nexian("Sylphira", "etheren", "light", undefined,
-    stats(147, 19, 27, 14, 22, 12, 6, 16), [
+    stats(147, 19, 27, 14, 30, 12, 6), [
       physical("Ataque físico"),
       skill({ name: "Clarão", damage: 18, element: "light", grade: 1,
         category: "projection", cooldown: 1, chance: 50, duration: 2,
@@ -226,7 +227,7 @@ export const Nexians: NexianProps[] = [
         description: "50% de chance de cegar: o inimigo não ataca no próximo turno." }),
     ]),
   nexian("Harold", "etheren", "light", "fire",
-    stats(165, 18, 24, 17, 22, 16, 8, 15), [
+    stats(165, 18, 24, 17, 30, 16, 8), [
       physical("Ataque físico"),
       skill({ name: "Luz Purificadora", damage: 18, element: "light", grade: 1,
         category: "projection", cooldown: 1, chance: 70, duration: 2,
@@ -245,7 +246,7 @@ export const Nexians: NexianProps[] = [
         description: "+12% de atk físico e crítico por 4 turnos." }),
     ]),
   nexian("Nerys", "thalassai", "water", "ice",
-    stats(146, 22, 26, 16, 18, 7, 6, 14), [
+    stats(146, 22, 26, 16, 25, 7, 6), [
       physical("Mordida"),
       skill({ name: "Jato de Água", damage: 18, element: "water", grade: 1,
         category: "projection", cooldown: 1, chance: 50, duration: 2,
@@ -256,15 +257,15 @@ export const Nexians: NexianProps[] = [
         description: "Cura elemental: restaura 15% do HP máximo do nexian, amplificada pelo humano." }),
       skill({ name: "Toque Glacial", damage: 24, element: "ice", grade: 3,
         category: "coating", cooldown: 3, chance: 70, duration: 2,
-        target: "enemy", changes: [pct("vel", -10), pct("agility", -10)],
-        description: "70% de chance de -10% de velocidade e agilidade do inimigo por 2 turnos." }),
+        target: "enemy", changes: [pct("vel", -15)],
+        description: "70% de chance de -15% de velocidade do inimigo por 2 turnos." }),
       skill({ name: "Maelstrom", damage: 38, element: "water", grade: 4,
         category: "field", cooldown: 4, chance: 100, duration: 3,
         target: "enemy", changes: [pct("physicalAtk", -15), pct("elementalAtk", -15)],
         description: "-15% de atk físico/elemental do inimigo por 3 turnos." }),
     ]),
   nexian("Varkoth", "nharuk", "darkness", "fire",
-    stats(150, 29, 24, 14, 20, 10, 4, 16), [
+    stats(150, 29, 24, 14, 28, 10, 4), [
       physical("Garra"),
       skill({ name: "Garra Dilacerante", damage: 18, element: "darkness", grade: 1,
         category: "coating", cooldown: 1, chance: 60, duration: 3,
@@ -284,16 +285,16 @@ export const Nexians: NexianProps[] = [
         description: "-15% de atk físico/elemental e def do inimigo por 3 turnos." }),
     ]),
   nexian("Mentis", "kheprid", "wind", undefined,
-    stats(141, 27, 23, 16, 19, 14, 4, 14), [
+    stats(141, 27, 23, 16, 26, 14, 4), [
       physical("Ferrão"),
       skill({ name: "Vendaval Cortante", damage: 18, element: "wind", grade: 1,
         category: "projection", cooldown: 1, chance: 50, duration: 2,
-        target: "enemy", changes: [pct("agility", -10)],
-        description: "50% de chance de -10% de agilidade do inimigo por 2 turnos." }),
+        target: "enemy", changes: [pct("vel", -5)],
+        description: "50% de chance de -5% de velocidade do inimigo por 2 turnos." }),
       skill({ name: "Asas Velozes", damage: 24, element: "wind", grade: 2,
         category: "propulsion", cooldown: 2, chance: 100, duration: 2,
-        changes: [pct("vel", 10), pct("agility", 10)],
-        description: "+10% de velocidade e agilidade por 2 turnos." }),
+        changes: [pct("vel", 15)],
+        description: "+15% de velocidade por 2 turnos." }),
       skill({ name: "Prisão de Vento", damage: 30, element: "wind", grade: 3,
         category: "manipulation", cooldown: 3, chance: 70, duration: 2,
         target: "enemy", changes: [pct("vel", -20)],

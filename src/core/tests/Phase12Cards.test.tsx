@@ -33,9 +33,8 @@ const BASE: Stats = {
   elementalAtk: 20,
   def: 20,
   vel: 20,
-  agility: 20,
   critical: 10,
-  resistanceElemental: 5,
+  resistance: 5,
   accuracy: 100,
 };
 
@@ -108,7 +107,7 @@ function expectedStat(card: NexianCard, stat: StatType): number {
   const fixedTotal = changes
     .filter((c) => c.type === "fixed")
     .reduce((sum, c) => sum + c.value, 0);
-  if (stat === "critical" || stat === "resistanceElemental") {
+  if (stat === "critical" || stat === "resistance") {
     return Math.max(0, Math.round(BASE[stat] + pctTotal + fixedTotal));
   }
   const multiplier = Math.min(3, Math.max(0.25, 1 + pctTotal / 100));
@@ -195,7 +194,7 @@ describe("Fase 1.2 — auditoria de efeitos dos 41 cards", () => {
     const elmo = cardByName("Elmo de Ferro")!;
     const b = freshSetup(elmo);
     b.manager.useCard(elmo);
-    expect(b.nexian.getEffectiveStat("resistanceElemental")).toBe(20);
+    expect(b.nexian.getEffectiveStat("resistance")).toBe(20);
   });
 
   test("modificadores são consumidos: passiva, elemento, execute, guarda, cura, on-hit", () => {
