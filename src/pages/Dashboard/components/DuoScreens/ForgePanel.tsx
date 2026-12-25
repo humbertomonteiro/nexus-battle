@@ -318,7 +318,7 @@ export default function ForgePanel({
                     </p>
                   )}
                   <div className={styles.forgeAction}>
-                    <p className={styles.forgeLine}>
+                    <p className={styles.forgeGainLine}>
                       Ganho: <strong>+{range.min}% a +{range.max}%</strong>{" "}
                       → {state.percent + range.min}%–{state.percent + range.max}%
                     </p>

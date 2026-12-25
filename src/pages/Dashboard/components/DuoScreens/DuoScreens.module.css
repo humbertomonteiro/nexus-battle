@@ -261,6 +261,7 @@
 .forgeBarFill{display:block;height:100%;border-radius:7px;background:linear-gradient(90deg,#6a1210,#c0401c,#d9a514);transition:width .7s ease}
 .forgeBarGate{position:absolute;top:-4px;bottom:-4px;width:2px;background:#cdb06a;box-shadow:0 0 8px rgba(217,185,104,.8)}
 .forgeLine{margin:0;font-size:.84rem;line-height:1.5;color:rgba(232,220,240,.88)}
+.forgeGainLine{margin:0;font-size:.74rem;line-height:1.35;color:rgba(232,220,240,.8)}
 .forgeNotice{margin:0;font-size:.86rem;font-weight:700;color:#cdb06a}
 .forgeAffixes{border:1px solid rgba(217,185,104,.55);border-radius:6px;padding:10px 14px;display:flex;flex-direction:column;gap:8px}
 .forgeAffixes legend{font-family:'Cinzel',serif;font-size:.78rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#b8934a;padding:0 6px}
@@ -320,6 +321,7 @@
   .forgeSearch{width:110px}
   .forgeEffects,.forgeEffectsAfter{font-size:.68rem}
   .forgeLine{font-size:.72rem}
+  .forgeGainLine{font-size:.66rem}
   .forgeAction{bottom:10px;padding-bottom:2px}
   .forgeButton{padding:.55rem .9rem;font-size:.74rem}
 }
