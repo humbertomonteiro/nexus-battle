@@ -228,3 +228,95 @@
   .trainingTitle{font-size:.8rem}
   .trainingDesc{font-size:.6rem}
 }
+
+/* Forge I refined (Fase 5, 25/12): capacity % with guaranteed
+   luck band, zoom card with effect written below, animation
+   sized by the roll. Essential motion stays under reduced
+   motion; only shake/flash soften. */
+.forgeLayout{display:grid;grid-template-columns:minmax(160px,190px) 1fr;gap:14px;min-height:0}
+.forgeListWrap{display:flex;flex-direction:column;gap:8px;min-height:0}
+.forgeSearch{min-height:42px;padding:.5rem .7rem;border-radius:6px;border:1px solid rgba(217,185,104,.4);background:rgba(0,0,0,.6);color:#fff7e0;font-family:inherit}
+.forgeList{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;max-height:540px;overflow-y:auto}
+.forgeRow{width:100%;display:flex;flex-direction:column;gap:3px;padding:9px 12px;text-align:left;cursor:pointer;background:rgba(5,3,5,.72);border:1px solid rgba(150,116,58,.28);border-radius:4px;color:rgba(220,200,160,.8);font-family:'Cinzel',serif}
+.forgeRow:hover{border-color:rgba(176,141,62,.55)}
+.forgeRowActive{border-color:rgba(217,185,104,.85);background:rgba(90,24,22,.45);color:#cdb06a}
+.forgeRowName{font-weight:700;font-size:.82rem}
+.forgeRowMeta{font-size:.7rem;color:rgba(220,200,160,.55)}
+.forgeMiniBar{display:block;height:5px;border-radius:3px;background:rgba(217,185,104,.15);overflow:hidden}
+.forgeMiniBar span{display:block;height:100%;background:linear-gradient(90deg,#8e1f30,#d9a514)}
+.forgeDetail{display:flex;flex-direction:column;gap:10px;min-width:0}
+.forgeStage{display:grid;grid-template-columns:195px 1fr;gap:16px;align-items:start}
+.forgeFigure{margin:0;display:flex;flex-direction:column;gap:8px;align-items:center}
+.forgeFigure figcaption{font-family:'Cinzel',serif;font-size:.72rem;font-weight:700;color:#b8934a;text-align:center}
+.forgeCardWrap{position:relative;width:195px;max-width:100%}
+.forgeCardWrap>*{width:100%}
+.forgeEffects,.forgeEffectsAfter{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px;font-size:.8rem;line-height:1.4;color:rgba(240,230,205,.92);width:100%}
+.forgeEffects li::before{content:"✦ ";color:#b8934a}
+.forgeEffectsAfter{padding-left:2px;color:rgba(220,200,160,.75);font-size:.78rem}
+.forgeEffectsAfter li::before{content:"› ";color:#93763a}
+.forgeEffectChanged{color:#e8d9ae;font-weight:700}
+.forgeInfo{display:flex;flex-direction:column;gap:10px;min-width:0}
+.forgeBar{position:relative;height:14px;border-radius:7px;background:rgba(10,5,15,.9);border:1px solid rgba(217,185,104,.4);overflow:visible}
+.forgeBarFill{display:block;height:100%;border-radius:7px;background:linear-gradient(90deg,#6a1210,#c0401c,#d9a514);transition:width .7s ease}
+.forgeBarGate{position:absolute;top:-4px;bottom:-4px;width:2px;background:#cdb06a;box-shadow:0 0 8px rgba(217,185,104,.8)}
+.forgeLine{margin:0;font-size:.84rem;line-height:1.5;color:rgba(232,220,240,.88)}
+.forgeNotice{margin:0;font-size:.86rem;font-weight:700;color:#cdb06a}
+.forgeAffixes{border:1px solid rgba(217,185,104,.55);border-radius:6px;padding:10px 14px;display:flex;flex-direction:column;gap:8px}
+.forgeAffixes legend{font-family:'Cinzel',serif;font-size:.78rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#b8934a;padding:0 6px}
+.forgeAffixButton{padding:10px 12px;text-align:left;cursor:pointer;background:rgba(90,24,22,.35);border:1px solid rgba(217,185,104,.45);border-radius:4px;color:rgba(240,230,205,.95);font-family:inherit;font-size:.84rem}
+.forgeAffixButton:hover{border-color:#cdb06a;background:rgba(90,24,22,.6)}
+.forgeButton{position:sticky;bottom:0;align-self:stretch;padding:12px 22px;cursor:pointer;background:linear-gradient(135deg,#5a1816,#8c2a28);border:1px solid rgba(217,185,104,.7);border-radius:4px;color:#ffe9a3;font-family:'Cinzel',serif;font-weight:800;letter-spacing:1px;text-transform:uppercase}
+.forgeButton:disabled{opacity:.45;cursor:not-allowed}
+.forgeZoomBackdrop{position:fixed;inset:0;z-index:2000;background:rgba(0,0,0,.86);display:grid;place-items:safe center;padding:1rem;overflow-y:auto}
+.forgeZoomBox{position:relative;display:flex;flex-direction:column;align-items:center;gap:12px;width:min(340px,92vw);padding:1.1rem;border:1px solid rgba(217,185,104,.55);border-radius:12px;background:linear-gradient(180deg,#1a0b0e,#070308)}
+.forgeZoomBox>*:nth-child(2){width:300px;max-width:100%}
+.forgeZoomClose{position:absolute;top:.5rem;right:.5rem;width:44px;height:44px;border-radius:50%;border:1px solid rgba(217,185,104,.6);background:rgba(0,0,0,.7);color:#cdb06a;cursor:pointer;z-index:1001}
+
+/* Roll animation: bigger gain, bigger show. The card pulse and
+   the rising gain badge are essential and always play; shake
+   and flash only soften under reduced motion. */
+.forgeGainBadge{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);z-index:3;font-family:'Cinzel Decorative',serif;font-weight:900;color:#ffe9a3;text-shadow:0 2px 14px rgba(0,0,0,.9),0 0 24px rgba(217,164,20,.75);pointer-events:none;animation:forgeGainRise 1.6s ease forwards}
+.forgeQuality1{animation:forgePulse1 1s ease}
+.forgeQuality2{animation:forgePulse2 1.2s ease}
+.forgeQuality3{animation:forgePulse3 1.45s ease}
+.forgeQuality4{animation:forgePulse4 1.7s ease}
+.forgeQuality1 .forgeGainBadge{font-size:1.5rem}
+.forgeQuality2 .forgeGainBadge{font-size:1.9rem}
+.forgeQuality3 .forgeGainBadge{font-size:2.4rem}
+.forgeQuality4 .forgeGainBadge{font-size:3rem}
+.forgeBurst{position:absolute;inset:0;z-index:2;pointer-events:none}
+.forgeBurst span{position:absolute;left:50%;top:45%;width:7px;height:7px;border-radius:50%;background:radial-gradient(circle,#ffe9a3,#d9a514 70%,transparent);opacity:0;animation:forgeSpark 1.3s ease-out forwards;transform:rotate(calc(var(--i)*30deg)) translateY(0)}
+.forgeQuality1 .forgeBurst span{animation-duration:.9s}
+.forgeQuality4 .forgeBurst span{width:10px;height:10px;animation-duration:1.6s}
+@keyframes forgeGainRise{0%{opacity:0;transform:translate(-50%,-30%) scale(.7)}25%{opacity:1;transform:translate(-50%,-55%) scale(1.12)}55%{transform:translate(-50%,-70%) scale(1)}100%{opacity:0;transform:translate(-50%,-110%) scale(1)}}
+@keyframes forgeSpark{0%{opacity:0;transform:rotate(calc(var(--i)*30deg)) translateY(-8px) scale(.6)}25%{opacity:1}100%{opacity:0;transform:rotate(calc(var(--i)*30deg)) translateY(-118px) scale(1.15)}}
+@keyframes forgePulse1{0%{filter:brightness(1)}35%{filter:brightness(1.35) drop-shadow(0 0 14px rgba(217,164,20,.55));transform:scale(1.02)}100%{filter:brightness(1);transform:scale(1)}}
+@keyframes forgePulse2{0%{filter:brightness(1)}35%{filter:brightness(1.55) drop-shadow(0 0 24px rgba(217,164,20,.75));transform:scale(1.04)}100%{filter:brightness(1);transform:scale(1)}}
+@keyframes forgePulse3{0%{filter:brightness(1)}30%{filter:brightness(1.85) drop-shadow(0 0 38px rgba(217,164,20,.95));transform:scale(1.07) rotate(-1deg)}55%{transform:scale(1.04) rotate(1deg)}100%{filter:brightness(1);transform:scale(1)}}
+@keyframes forgePulse4{0%{filter:brightness(1)}25%{filter:brightness(2.3) drop-shadow(0 0 56px rgba(255,233,163,1));transform:scale(1.11) rotate(-1.6deg)}50%{transform:scale(1.06) rotate(1.6deg)}75%{filter:brightness(1.5) drop-shadow(0 0 34px rgba(217,164,20,.9));transform:scale(1.03)}100%{filter:brightness(1);transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){
+  /* Essential pulse/badge/sparks stay; shake (rotate) and the
+     strongest flash soften. */
+  .forgeQuality3{animation-name:forgePulse2}
+  .forgeQuality4{animation-name:forgePulse2;animation-duration:1.4s}
+}
+@media (max-width:1100px){
+  .forgeLayout{grid-template-columns:1fr}
+  .forgeList{max-height:150px}
+  .forgeStage{grid-template-columns:180px 1fr}
+  .forgeCardWrap{width:180px}
+}
+@media (max-height:500px) and (orientation:landscape){
+  .forgeLayout{grid-template-columns:1fr;gap:.6rem}
+  .forgeListWrap{flex-direction:row;align-items:stretch}
+  .forgeSearch{min-height:36px;width:130px;flex:none}
+  .forgeList{flex-direction:row;max-height:none;overflow-x:auto;overflow-y:hidden;padding-bottom:4px}
+  .forgeList li{flex:none;width:132px}
+  .forgeStage{grid-template-columns:118px 1fr;gap:.7rem}
+  .forgeCardWrap{width:118px}
+  .forgeRow{padding:6px 8px}
+  .forgeSearch{width:110px}
+  .forgeEffects,.forgeEffectsAfter{font-size:.68rem}
+  .forgeLine{font-size:.72rem}
+  .forgeButton{padding:.55rem .9rem;font-size:.74rem}
+}

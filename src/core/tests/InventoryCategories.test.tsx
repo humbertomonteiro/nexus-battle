@@ -61,6 +61,9 @@ async function clickCategory(host: HTMLElement, label: string) {
 describe("inventário por categorias", () => {
   test("forja em duas colunas, sem revelar item nunca visto", async () => {
     const host = await render(<InventoryPanel player={makePlayer()} />);
+    // Abre nos Cards (biblioteca); materiais na porta da forja.
+    expect(host.textContent).toContain("TODOS OS CARDS");
+    await clickCategory(host, "Forjar equipamento");
 
     expect(host.textContent).toContain("Forjar equipamento");
     expect(host.textContent).toContain("Itens do Nexian");

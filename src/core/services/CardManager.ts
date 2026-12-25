@@ -23,12 +23,15 @@ const HAND_SLOTS: EquipmentSlot[] = ["rightHand", "leftHand"];
  * a well-played battle around rounds 5-7.
  */
 export function cardSynergyGain(card: NexianCard): number {
+  // Sinérgico affix (Fase 5): +5 synergy per chosen affix.
+  const affixBonus =
+    5 * (card.forge?.affixes.filter((a) => a === "synergic").length ?? 0);
   if (isCorruptedCard(card)) {
-    return 8 + Math.floor((card.hpCostPercent ?? 0) / 5);
+    return 8 + Math.floor((card.hpCostPercent ?? 0) / 5) + affixBonus;
   }
   const base =
     card.rarity === "legendary" ? 13 : card.rarity === "rare" ? 11 : 9;
-  return base + 2 * card.manaCost;
+  return base + 2 * card.manaCost + affixBonus;
 }
 
 /** Slots an active equipment effect occupies (two-handed = both hands). */
@@ -105,8 +108,11 @@ export class CardManager {
       };
     }
 
-    const cardIndex = this.player.deckBattle.indexOf(card);
-    if (cardIndex === -1 || this.usedCardIndices.has(cardIndex)) {
+    const cardIndex = this.player.deckBattle.findIndex(
+      (deckCard, index) =>
+        deckCard.name === card.name && !this.usedCardIndices.has(index)
+    );
+    if (cardIndex === -1) {
       return {
         canUse: false,
         reason: `Carta ${card.name} não encontrada no deck`,
@@ -241,7 +247,10 @@ export class CardManager {
   }
 
   markCardAsUsed(card: NexianCard): void {
-    const cardIndex = this.player.deckBattle.indexOf(card);
+    const cardIndex = this.player.deckBattle.findIndex(
+      (deckCard, index) =>
+        deckCard.name === card.name && !this.usedCardIndices.has(index)
+    );
     if (cardIndex !== -1) {
       this.usedCardIndices.add(cardIndex);
     }

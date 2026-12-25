@@ -18,6 +18,9 @@ interface CardProps {
   variant?: "collection" | "hand" | "plain" | "detail" | "mini";
   /** destaca a carta como parte do deck atual */
   inDeck?: boolean;
+  /** Library silhouette: identity hidden until obtained. */
+  silhouette?: boolean;
+  ariaLabel?: string;
   onClick?: () => void;
 }
 
@@ -35,7 +38,7 @@ interface CardProps {
  * skull badge). The orb symbol identifies type/subclass (no type
  * line). Degrades gracefully without the asset.
  */
-export default function Card({ card, disabled, variant, inDeck, onClick }: CardProps) {
+export default function Card({ card, disabled, variant, inDeck, silhouette, ariaLabel, onClick }: CardProps) {
   const corrupted = isCorruptedCard(card);
   const artSrc = card.art.includes("/")
     ? `/assets/cards/${card.art}.webp`
@@ -53,7 +56,18 @@ export default function Card({ card, disabled, variant, inDeck, onClick }: CardP
       ].join(" ")}
       onClick={onClick}
       role={onClick ? "button" : undefined}
-      aria-label={`${card.name} — ${cardTypeLabel(card)}, ${RARITY_LABELS[card.rarity]}, ${SLOT_LABELS[card.slot]}${card.reactive ? ", carta de reação" : ""}`}
+      tabIndex={onClick ? 0 : undefined}
+      onKeyDown={
+        onClick
+          ? (event) => {
+              if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                onClick();
+              }
+            }
+          : undefined
+      }
+      aria-label={ariaLabel ?? (silhouette ? `Card não obtido — ${cardTypeLabel(card)}, ${RARITY_LABELS[card.rarity]}` : `${card.name} — ${cardTypeLabel(card)}, ${RARITY_LABELS[card.rarity]}, ${SLOT_LABELS[card.slot]}${card.reactive ? ", carta de reação" : ""}`)}
     >
       {/* muted type tint inside the card, behind the frame texture;
           corrupted version overrides with its specific purple */}
@@ -91,10 +105,12 @@ export default function Card({ card, disabled, variant, inDeck, onClick }: CardP
         <CardTypeIcon card={card} size={20} />
       </div>
 
-      <div className={styles.name}>{card.name}</div>
+      <div className={styles.name}>{silhouette ? "???" : card.name}</div>
       {/* duration already lives in the rounds orb — drop the suffix */}
       <div className={styles.description}>
-        {card.description.replace(/,? por \d+ rounds\.?$/i, ".")}
+        {silhouette
+          ? "Venha descobrir em batalha."
+          : card.description.replace(/,? por \d+ rounds\.?$/i, ".")}
       </div>
 
       <div
@@ -126,6 +142,15 @@ export default function Card({ card, disabled, variant, inDeck, onClick }: CardP
           role="img"
         >
           <ReactionIcon size={20} />
+        </div>
+      )}
+      {card.forge && card.forge.percent > 0 && (
+        <div
+          className={styles.forgeBadge}
+          title={`Forja ${card.forge.percent}%`}
+          aria-label={`Forja ${card.forge.percent} por cento`}
+        >
+          {card.forge.percent}%
         </div>
       )}
       {inDeck && (

@@ -57,7 +57,7 @@ export default function UserPage() {
     { label: "Cartas na coleção", value: String(player.cardsAcquired.length) },
     {
       label: "Deck de batalha",
-      value: `${player.deckBattle.length}/${MAX_DECK_CARDS} cartas`,
+      value: `${player.activeDeck.name} · ${player.deckBattle.length}/${MAX_DECK_CARDS} cartas`,
     },
     { label: "Material", value: String(totalMaterials(player.economy)) },
     { label: "Nexians", value: String(player.nexiansAcquired.length) },
@@ -216,6 +216,52 @@ export default function UserPage() {
           <p className={styles.cardHint}>
             Som e música valem para o jogo inteiro e ficam lembrados
             neste aparelho.
+          </p>
+
+          <h3 className={styles.cardSubtitle}>Seus decks</h3>
+          <p className={styles.cardHint}>
+            Troque o deck de batalha aqui; montar é na tela do
+            Alquimista.
+          </p>
+          <div className={styles.deckSwitch}>
+            {player.decks.map((deck) => (
+              <button
+                key={deck.id}
+                type="button"
+                className={`${styles.deckSwitchButton} ${
+                  deck.id === player.activeDeckId ? styles.deckSwitchActive : ""
+                }`}
+                aria-pressed={deck.id === player.activeDeckId}
+                onClick={() => {
+                  if (player.setActiveDeck(deck.id)) {
+                    createPlayer(player.toProps());
+                  }
+                }}
+              >
+                <span>{deck.name}</span>
+                <span>
+                  {deck.cards.length}/{MAX_DECK_CARDS}
+                  {deck.id === player.activeDeckId ? " · em batalha" : ""}
+                </span>
+              </button>
+            ))}
+          </div>
+
+          <h3 className={styles.cardSubtitle}>Desenvolvimento</h3>
+          <button
+            type="button"
+            className={styles.saveButton}
+            aria-pressed={player.devAllCards}
+            onClick={() => {
+              player.setDevAllCards(!player.devAllCards);
+              createPlayer(player.toProps());
+            }}
+          >
+            Todos os cards liberados: {player.devAllCards ? "ligado" : "desligado"}
+          </button>
+          <p className={styles.cardHint}>
+            Chave de teste: com ela ligada, a biblioteca, a forja e a
+            montagem de deck enxergam todos os cards.
           </p>
         </section>
       </motion.main>

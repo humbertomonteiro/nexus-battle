@@ -5,20 +5,21 @@ import { motion, AnimatePresence } from "framer-motion";
 import styles from "./Dashboard.module.css";
 import NexianPanel from "./components/NexianPanel";
 import { DuoAccess, AlchemistScreen, NexianScreen } from "./components/DuoScreens";
-import CardsPanel from "./components/CardsPanel";
 import InventoryPanel from "./components/InventoryPanel";
-import { SwordsIcon, ScrollIcon, BagIcon } from "../../ui/icons";
+import { SwordsIcon, BagIcon } from "../../ui/icons";
 import GameHeader from "../../ui/GameHeader";
 import HumanGenderChoice from "../../ui/HumanGenderChoice";
 import type { HumanGender } from "../../core/entities/Human";
 
-type ActivePanel = "nexian" | "inventory" | "cards";
+type ActivePanel = "home" | "inventory";
 /** Twin screens of the duo (Humberto, 25/12). */
 type DuoScreen = "home" | "alchemist" | "nexian";
 
+// Left menu of the main page: only Início and Inventário for
+// now (Humberto, 25/12). Cards live inside the inventory,
+// decks/forge in the alchemist, training on the right.
 const NAV: { id: ActivePanel; icon: React.ReactNode; label: string }[] = [
-  { id: "nexian",    icon: <SwordsIcon size={18} />, label: "MEU NEXIAN" },
-  { id: "cards",     icon: <ScrollIcon size={18} />, label: "CARTAS E DECK" },
+  { id: "home",      icon: <SwordsIcon size={18} />, label: "INÍCIO" },
   { id: "inventory", icon: <BagIcon size={18} />,    label: "INVENTÁRIO" },
 ];
 
@@ -30,11 +31,8 @@ const NAV: { id: ActivePanel; icon: React.ReactNode; label: string }[] = [
 export default function Dashboard() {
   const { player, createPlayer } = usePlayer();
   const navigate = useNavigate();
-  const [activePanel, setActivePanel] = useState<ActivePanel>("nexian");
+  const [activePanel, setActivePanel] = useState<ActivePanel>("home");
   const [duoScreen, setDuoScreen] = useState<DuoScreen>("home");
-  // Host of the "Seu deck" right menu: CardsPanel owns the deck
-  // state and portals the menu into this column (Humberto, 24/12).
-  const [deckHost, setDeckHost] = useState<HTMLDivElement | null>(null);
   // Host of the inventory category menu, same right column.
   const [inventoryHost, setInventoryHost] = useState<HTMLDivElement | null>(null);
 
@@ -72,7 +70,7 @@ export default function Dashboard() {
           the two entrances on the right; each character screen
           puts the character on the left, actions in the center
           and the construction menu on the right. */}
-      <div className={`${styles.layout} ${activePanel === "cards" && duoScreen === "home" ? styles.layoutDeck : ""} ${activePanel === "inventory" && duoScreen === "home" ? styles.layoutInventory : ""}`}>
+      <div className={`${styles.layout} ${activePanel === "inventory" && duoScreen === "home" ? styles.layoutInventory : ""}`}>
         {duoScreen === "alchemist" ? (
           <AlchemistScreen
             player={player}
@@ -118,19 +116,12 @@ export default function Dashboard() {
           transition={{ delay: 0.35, duration: 0.5 }}
         >
           <AnimatePresence mode="wait">
-            {activePanel === "cards" ? (
-              <motion.div key="cards" className={styles.panelFill}
-                initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-                transition={{ duration: 0.2 }}
-              >
-                <CardsPanel player={player} createPlayer={createPlayer} deckHost={deckHost} />
-              </motion.div>
-            ) : activePanel === "inventory" ? (
+            {activePanel === "inventory" ? (
               <motion.div key="inventory" className={styles.panelFill}
                 initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
                 transition={{ duration: 0.2 }}
               >
-                <InventoryPanel player={player} inventoryHost={inventoryHost} />
+                <InventoryPanel player={player} createPlayer={createPlayer} inventoryHost={inventoryHost} />
               </motion.div>
             ) : (
               <motion.div key="nexian" className={styles.panelFill}
@@ -144,9 +135,9 @@ export default function Dashboard() {
         </motion.div>
 
         {/* Direita: menu separado igual ao esquerdo -- entradas
-            da dupla no Meu Nexian, "Seu deck" nas Cartas (portal),
-            categorias no Inventário. */}
-        {activePanel === "nexian" && (
+            da dupla e Treino no Início, categorias e filtros
+            no Inventário. */}
+        {activePanel === "home" && (
           <motion.div
             className={styles.rightColumn}
             initial={{ opacity: 0 }}
@@ -155,11 +146,6 @@ export default function Dashboard() {
           >
             <DuoAccess player={player} onOpen={setDuoScreen} onTraining={() => navigate("/training-battle")} />
           </motion.div>
-        )}
-        {activePanel === "cards" && (
-          // Plain div: a motion ref re-attaches every render and
-          // the callback setState loops (maximum update depth).
-          <div ref={setDeckHost} className={styles.rightColumn} />
         )}
         {activePanel === "inventory" && (
           <div ref={setInventoryHost} className={styles.rightColumn} />

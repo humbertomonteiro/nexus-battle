@@ -18,9 +18,70 @@ import {
   type EconomyReward,
   type EconomyState,
 } from "../services/Economy";
+import {
+  FORGE,
+  canAffordForge,
+  forgeCapacityPercent,
+  forgeCost,
+  forgedCard,
+  normalizeCardForge,
+  payForgeCost,
+  rollForgeGain,
+  type CardForgeRecord,
+  type ForgeAffix,
+  type ForgeQuality,
+} from "../services/Forge";
+import { ALL_CARDS, cardByName } from "../../data/NexianCards";
 
 /** Deck limit (Humberto, 22/12): collection can grow, deck cannot. */
 export const MAX_DECK_CARDS = 14;
+
+/**
+ * Three decks (Humberto, 25/12): the starter deck plus two of
+ * the player's own, built in the alchemist screen and switched
+ * on the player page. Stored as card names; deckBattle stays
+ * the active deck resolved to cards for battle.
+ */
+export interface DeckSlot {
+  id: string;
+  name: string;
+  cards: string[];
+}
+
+export const DECK_SLOT_DEFS = [
+  { id: "starter", name: "Deck Iniciante" },
+  { id: "deck-2", name: "Deck 2" },
+  { id: "deck-3", name: "Deck 3" },
+] as const;
+
+/** Sanitizes saved decks; legacy saves get their deck as starter. */
+export function normalizeDecks(
+  raw: unknown,
+  legacyDeckNames: string[]
+): DeckSlot[] {
+  const saved = Array.isArray(raw) ? raw : [];
+  return DECK_SLOT_DEFS.map((def, index) => {
+    const entry = saved.find(
+      (d) => d && typeof d === "object" && (d as DeckSlot).id === def.id
+    ) as DeckSlot | undefined;
+    const names =
+      entry && Array.isArray(entry.cards)
+        ? entry.cards
+        : index === 0
+          ? legacyDeckNames
+          : [];
+    return {
+      id: def.id,
+      name:
+        entry && typeof entry.name === "string" && entry.name.trim()
+          ? entry.name
+          : def.name,
+      cards: names.filter(
+        (name): name is string => typeof name === "string" && name.length > 0
+      ),
+    };
+  });
+}
 
 export interface PlayerProps {
   id: string;
@@ -44,6 +105,13 @@ export interface PlayerProps {
   humanGender?: HumanGender;
   /** Base economy (Fase 4): coins/jewels/energy/named materials. */
   economy?: EconomyState;
+  /** Forge I (Fase 5): card name -> capacity %/affixes. */
+  cardForge?: CardForgeRecord;
+  /** Three decks (starter + two); absent in old saves. */
+  decks?: DeckSlot[];
+  activeDeckId?: string;
+  /** Development key: every card unlocked for testing. */
+  devAllCards?: boolean;
 }
 
 export interface PlayerDTO {
@@ -60,6 +128,10 @@ export interface PlayerDTO {
   humanStats?: HumanStatPoints;
   humanGender?: HumanGender;
   economy?: EconomyState;
+  cardForge?: CardForgeRecord;
+  decks?: DeckSlot[];
+  activeDeckId?: string;
+  devAllCards?: boolean;
 }
 
 export class Player {
@@ -114,10 +186,24 @@ export class Player {
       economy: props.economy
         ? normalizeEconomy(props.economy, undefined, props.battleWins ?? 0)
         : emptyEconomy(),
+      cardForge: normalizeCardForge(props.cardForge),
+      decks: normalizeDecks(
+        props.decks,
+        (props.deckBattle ?? []).map((card) => card.name)
+      ),
+      activeDeckId: DECK_SLOT_DEFS.some((d) => d.id === props.activeDeckId)
+        ? props.activeDeckId
+        : DECK_SLOT_DEFS[0].id,
+      devAllCards: props.devAllCards === true,
       name: props.name,
     };
+    // Forge state applies over the base cards everywhere (Fase 5):
+    // collection and the active deck carry the forged result.
+    this.props.cardsAcquired = this.props.cardsAcquired.map((card) =>
+      forgedCard(card, this.props.cardForge ?? {})
+    );
+    this.syncActiveDeck();
 
-    // Valida se todas as cartas em deckBattle estão em cardsAcquired
     this.validateDeck();
   }
 
@@ -156,6 +242,115 @@ export class Player {
 
   get cardsAcquired() {
     return [...this.props.cardsAcquired];
+  }
+
+  /** The three decks, resolved to forged cards. */
+  get decks(): (DeckSlot & { resolved: NexianCard[] })[] {
+    return (this.props.decks ?? []).map((deck) => ({
+      ...deck,
+      cards: [...deck.cards],
+      resolved: this.resolveDeck(deck.cards),
+    }));
+  }
+
+  get activeDeckId(): string {
+    return this.props.activeDeckId ?? DECK_SLOT_DEFS[0].id;
+  }
+
+  get activeDeck(): DeckSlot {
+    const deck =
+      this.props.decks?.find((d) => d.id === this.activeDeckId) ??
+      this.props.decks?.[0];
+    return deck
+      ? { ...deck, cards: [...deck.cards] }
+      : { id: DECK_SLOT_DEFS[0].id, name: DECK_SLOT_DEFS[0].name, cards: [] };
+  }
+
+  /** Development key: every card unlocked for testing. */
+  get devAllCards(): boolean {
+    return this.props.devAllCards === true;
+  }
+
+  setDevAllCards(enabled: boolean): void {
+    this.props.devAllCards = enabled;
+    this.syncActiveDeck();
+  }
+
+  /**
+   * Collection the player can actually use: real copies plus,
+   * with the development key on, one dev copy of every card not
+   * yet owned (marked devOnly, never dismantles).
+   */
+  get effectiveCards(): NexianCard[] {
+    const owned = this.props.cardsAcquired;
+    if (!this.devAllCards) return [...owned];
+    const ownedNames = new Set(owned.map((c) => c.name));
+    const devCopies = ALL_CARDS.filter((c) => !ownedNames.has(c.name)).map(
+      (card) => ({
+        ...forgedCard(card, this.props.cardForge ?? {}),
+        devOnly: true,
+      })
+    );
+    return [...owned, ...devCopies];
+  }
+
+  /** Copies usable in a deck (real + dev), by card name. */
+  usableCopies(cardName: string): number {
+    return this.effectiveCards.filter((c) => c.name === cardName).length;
+  }
+
+  private resolveDeck(names: string[]): NexianCard[] {
+    const ownedNames = new Set(this.props.cardsAcquired.map((c) => c.name));
+    const seen = new Set<string>();
+    return names
+      .map(
+        (name) =>
+          this.props.cardsAcquired.find((c) => c.name === name) ??
+          cardByName(name)
+      )
+      .filter((card): card is NexianCard => !!card)
+      .map((card) => {
+        const forged = forgedCard(card, this.props.cardForge ?? {});
+        const devOnly = this.devAllCards && !ownedNames.has(card.name);
+        // First copy keeps its identity; duplicates get their own
+        // object so each deck slot stays usable.
+        if (!seen.has(card.name) && !devOnly && forged === card) {
+          seen.add(card.name);
+          return card;
+        }
+        seen.add(card.name);
+        return { ...forged, ...(devOnly ? { devOnly: true } : {}) };
+      });
+  }
+
+  private syncActiveDeck(): void {
+    this.props.deckBattle = this.resolveDeck(this.activeDeck.cards);
+  }
+
+  /** Switches the active deck (player page / alchemist). */
+  setActiveDeck(deckId: string): boolean {
+    if (!this.props.decks?.some((d) => d.id === deckId)) return false;
+    this.props.activeDeckId = deckId;
+    this.syncActiveDeck();
+    return true;
+  }
+
+  /** Saves one deck's cards; the active deck follows at once. */
+  updateDeck(deckId: string, cards: NexianCard[]): void {
+    if (!Array.isArray(cards)) throw new Error("O deck deve ser um array");
+    if (cards.some((card) => !card?.name))
+      throw new Error("Cartas inválidas no deck");
+    if (cards.length > MAX_DECK_CARDS)
+      throw new Error(`O deck pode ter no máximo ${MAX_DECK_CARDS} cartas`);
+    if (!this.deckFitsCollection(cards)) {
+      throw new Error("Algumas cartas do deck não estão em cardsAcquired");
+    }
+    const decks = this.props.decks ?? normalizeDecks(undefined, []);
+    const index = decks.findIndex((d) => d.id === deckId);
+    if (index === -1) throw new Error("Deck não encontrado");
+    decks[index] = { ...decks[index], cards: cards.map((c) => c.name) };
+    this.props.decks = decks;
+    if (deckId === this.activeDeckId) this.syncActiveDeck();
   }
 
   get battleWins() {
@@ -227,7 +422,14 @@ export class Player {
    */
   dismantleDuplicate(cardName: string): { materialId: string; quantity: number } | null {
     const owned = this.props.cardsAcquired.filter((c) => c.name === cardName);
-    const inDeck = this.props.deckBattle.filter((c) => c.name === cardName).length;
+    // A copy used by ANY of the three decks is kept; dev copies
+    // are not real and never dismantle.
+    const inDeck = Math.max(
+      0,
+      ...(this.props.decks ?? []).map(
+        (deck) => deck.cards.filter((name) => name === cardName).length
+      )
+    );
     if (owned.length <= Math.max(1, inDeck)) return null;
     const card = owned[owned.length - 1];
     const index = this.props.cardsAcquired.lastIndexOf(card);
@@ -235,6 +437,93 @@ export class Player {
     const gained = dismantleYield(card);
     this.applyEconomyReward({ coins: 0, materials: { [gained.materialId]: gained.quantity } });
     return gained;
+  }
+
+  get cardForge(): CardForgeRecord {
+    return JSON.parse(JSON.stringify(this.props.cardForge ?? {}));
+  }
+
+  /**
+   * One forge click (Fase 5 refined): rolls inside the guaranteed
+   * band, clamped by the alchemist capacity gate (30/70/100%).
+   * Crossing 50/100% earns an affix choice, picked right after
+   * via chooseForgeAffix. Honest reason when refused.
+   */
+  forgeCard(
+    cardName: string,
+    humanLevel: number,
+    random: () => number = Math.random
+  ):
+    | {
+        ok: true;
+        percent: number;
+        gain: number;
+        quality: ForgeQuality;
+        pendingAffixes: number;
+      }
+    | { ok: false; reason: string } {
+    const owned = this.effectiveCards.find((c) => c.name === cardName);
+    if (!owned) return { ok: false, reason: "Você não tem esse card." };
+    const record = this.cardForge;
+    const state = record[cardName] ?? { percent: 0, affixes: [], pendingAffixes: 0 };
+    if (state.percent >= 100)
+      return { ok: false, reason: "Esse card já está em 100% da forja." };
+    if (state.pendingAffixes > 0)
+      return { ok: false, reason: "Escolha o afixo ganho antes de forjar de novo." };
+    const cap = forgeCapacityPercent(humanLevel);
+    if (state.percent >= cap)
+      return {
+        ok: false,
+        reason: `Seu alquimista alcança ${cap}% até o nível ${humanLevel <= 10 ? 10 : 30}.`,
+      };
+    const cost = forgeCost(owned, state.percent);
+    if (!cost) return { ok: false, reason: "Esse card já está em 100% da forja." };
+    if (!canAffordForge(this.economy, cost))
+      return { ok: false, reason: "Material, moeda ou joia insuficiente." };
+    const roll = rollForgeGain(owned, state.percent, humanLevel, random);
+    this.props.economy = payForgeCost(this.economy, cost);
+    const earned =
+      FORGE.affixThresholds.filter((t) => roll.percentAfter >= t).length -
+      state.affixes.length;
+    record[cardName] = {
+      percent: roll.percentAfter,
+      affixes: state.affixes,
+      pendingAffixes: Math.max(0, earned),
+    };
+    this.props.cardForge = record;
+    this.refreshForgedCards(cardName);
+    return {
+      ok: true,
+      percent: roll.percentAfter,
+      gain: roll.gain,
+      quality: roll.quality,
+      pendingAffixes: record[cardName].pendingAffixes,
+    };
+  }
+
+  /** Picks an earned affix (crossed 50% or 100%). */
+  chooseForgeAffix(cardName: string, affix: ForgeAffix): boolean {
+    const record = this.cardForge;
+    const state = record[cardName];
+    if (!state || state.pendingAffixes <= 0) return false;
+    record[cardName] = {
+      percent: state.percent,
+      affixes: [...state.affixes, affix],
+      pendingAffixes: state.pendingAffixes - 1,
+    };
+    this.props.cardForge = record;
+    this.refreshForgedCards(cardName);
+    return true;
+  }
+
+  private refreshForgedCards(cardName: string): void {
+    const record = this.props.cardForge ?? {};
+    this.props.cardsAcquired = this.props.cardsAcquired.map((card) =>
+      card.name === cardName
+        ? forgedCard({ ...card, forge: undefined }, record)
+        : card
+    );
+    this.syncActiveDeck();
   }
 
   /** Full props for createPlayer, so no call site can drop a field. */
@@ -253,6 +542,10 @@ export class Player {
       humanStats: this.humanStats,
       humanGender: this.humanGender,
       economy: this.economy,
+      cardForge: this.cardForge,
+      decks: (this.props.decks ?? []).map((d) => ({ ...d, cards: [...d.cards] })),
+      activeDeckId: this.activeDeckId,
+      devAllCards: this.devAllCards,
     };
   }
 
@@ -355,27 +648,19 @@ export class Player {
 
   removeCard(cardName: string): void {
     if (!cardName) throw new Error("Nome da carta inválido");
-    // Remove do deckBattle se estiver presente
-    this.props.deckBattle = this.props.deckBattle.filter(
-      (c) => c.name !== cardName
-    );
-    // Remove de cardsAcquired
+    this.props.decks = (this.props.decks ?? []).map((deck) => ({
+      ...deck,
+      cards: deck.cards.filter((name) => name !== cardName),
+    }));
     this.props.cardsAcquired = this.props.cardsAcquired.filter(
       (c) => c.name !== cardName
     );
+    this.syncActiveDeck();
   }
 
+  /** Legacy entry: saves the active deck. */
   updateDeckBattle(newDeck: NexianCard[]): void {
-    if (!Array.isArray(newDeck)) throw new Error("O deck deve ser um array");
-    if (newDeck.some((card) => !card?.name))
-      throw new Error("Cartas inválidas no deck");
-    if (newDeck.length > MAX_DECK_CARDS)
-      throw new Error(`O deck pode ter no máximo ${MAX_DECK_CARDS} cartas`);
-    // Verifica se todas as cartas do novo deck estão em cardsAcquired
-    if (!this.deckFitsCollection(newDeck)) {
-      throw new Error("Algumas cartas do deck não estão em cardsAcquired");
-    }
-    this.props.deckBattle = newDeck;
+    this.updateDeck(this.activeDeckId, newDeck);
   }
 
   // Métodos de Nexians
@@ -432,7 +717,7 @@ export class Player {
   // Validação do deck
   private deckFitsCollection(deck: NexianCard[]): boolean {
     const owned = new Map<string, number>();
-    for (const card of this.props.cardsAcquired) {
+    for (const card of this.effectiveCards) {
       owned.set(card.name, (owned.get(card.name) ?? 0) + 1);
     }
     const used = new Map<string, number>();
@@ -445,15 +730,39 @@ export class Player {
   }
 
   private validateDeck(): void {
-    if (this.props.deckBattle.length > MAX_DECK_CARDS) {
-      throw new Error(
-        `O deck pode ter no máximo ${MAX_DECK_CARDS} cartas`
-      );
-    }
-    if (!this.deckFitsCollection(this.props.deckBattle)) {
-      throw new Error(
-        "Algumas cartas do deckBattle não estão em cardsAcquired"
-      );
+    for (const deck of this.props.decks ?? []) {
+      if (deck.cards.length > MAX_DECK_CARDS) {
+        throw new Error(
+          `O deck pode ter no máximo ${MAX_DECK_CARDS} cartas`
+        );
+      }
+      // A name that is neither a real card nor in the collection
+      // is invalid; a known card not owned yet (built with the
+      // dev key) is kept, never dropped when the key turns off.
+      const acquired = new Set(this.props.cardsAcquired.map((c) => c.name));
+      if (
+        deck.cards.some((name) => !cardByName(name) && !acquired.has(name))
+      ) {
+        throw new Error(
+          "Algumas cartas do deckBattle não estão em cardsAcquired"
+        );
+      }
+      const counts = new Map<string, number>();
+      for (const name of deck.cards) {
+        const count = (counts.get(name) ?? 0) + 1;
+        counts.set(name, count);
+        // One known-but-unowned copy survives the dev key
+        // turning off; beyond owned copies is invalid.
+        const allowance = Math.max(
+          this.usableCopies(name),
+          cardByName(name) ? 1 : 0
+        );
+        if (count > allowance) {
+          throw new Error(
+            "Algumas cartas do deckBattle não estão em cardsAcquired"
+          );
+        }
+      }
     }
   }
 
@@ -472,6 +781,10 @@ export class Player {
       humanStats: this.humanStats,
       humanGender: this.humanGender,
       economy: this.economy,
+      cardForge: this.cardForge,
+      decks: (this.props.decks ?? []).map((d) => ({ ...d, cards: [...d.cards] })),
+      activeDeckId: this.activeDeckId,
+      devAllCards: this.devAllCards,
     };
   }
 }

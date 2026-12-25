@@ -113,7 +113,8 @@ describe("telas principais", () => {
     expect(text).toContain("Seu progresso");
     expect(text).toContain("Vitórias");
     expect(text).toContain("7");
-    expect(text).toContain("5/14 cartas");
+    expect(text).toContain("Deck Iniciante · 5/14 cartas");
+    expect(text).toContain("Seus decks");
     expect(text).toContain("Pontos do humano");
     expect(text).toContain("Configurações");
     expect(container.querySelector('button[aria-label="Desligar o som"]')).toBeTruthy();
@@ -125,14 +126,24 @@ describe("telas principais", () => {
     expect(back!.getAttribute("href")).toBe("/");
   });
 
-  test("coleção e deck: buscar, ampliar, pôr e tirar carta", async () => {
+  test("início/inventário: biblioteca com filtros e deck no alquimista", async () => {
     const { default: Dashboard } = await import("../../pages/Dashboard");
     await renderWithPlayer(<Dashboard />, makePlayer());
-    await clickByText("CARTAS E DECK");
-    expect(container.textContent).toContain("SEU DECK (5/14)");
-    expect(container.textContent).toContain("Faltam 9 carta(s)");
+    // Left menu: only Início and Inventário (Humberto, 25/12).
+    const nav = container.querySelector('nav[aria-label="Áreas do jogo"]')!;
+    expect(nav.textContent).toContain("INÍCIO");
+    expect(nav.textContent).toContain("INVENTÁRIO");
+    expect(nav.textContent).not.toContain("BIBLIOTECA");
+    expect(nav.textContent).not.toContain("CARTAS");
 
-    // Search narrows the grid.
+    await clickByText("INVENTÁRIO");
+    expect(container.textContent).toContain("TODOS OS CARDS");
+    expect(container.textContent).toContain("Não obtido");
+    // Filters live in the right menu.
+    expect(container.textContent).toContain("Posse");
+    expect(container.textContent).toContain("Raridade");
+
+    // Search narrows the grid to the target card.
     const search = container.querySelector<HTMLInputElement>(
       'input[aria-label="Buscar carta pelo nome"]'
     )!;
@@ -146,45 +157,16 @@ describe("telas principais", () => {
       search.dispatchEvent(new Event("input", { bubbles: true }));
     });
     expect(container.textContent).toContain(target.name);
-    // Quick filters live behind one funnel icon, not chip rows.
-    expect(container.textContent).not.toContain("Todos os tipos");
-    const filterBtn = container.querySelector<HTMLButtonElement>(
-      'button[aria-label^="Filtros"]'
-    )!;
-    expect(filterBtn).toBeTruthy();
-    await act(async () => {
-      filterBtn.dispatchEvent(new MouseEvent("click", { bubbles: true }));
-    });
-    expect(container.textContent).toContain("Raridade");
-    const closeFilters = container.querySelector<HTMLButtonElement>(
-      'button[aria-label="Fechar filtros"]'
-    )!;
-    await act(async () => {
-      closeFilters.dispatchEvent(new MouseEvent("click", { bubbles: true }));
-    });
+    expect(container.textContent).toContain("TODOS OS CARDS (1)");
 
-    // Only the searched card remains in the grid (one icon-only "+").
-    const addButtons = [...container.querySelectorAll("button")].filter((b) =>
-      b.getAttribute("aria-label")?.startsWith("Pôr ")
-    );
-    expect(addButtons).toHaveLength(1);
-    expect(addButtons[0].textContent?.trim()).toBe("");
-
-    // Add it with the icon button.
-    await act(async () => {
-      addButtons[0].dispatchEvent(new MouseEvent("click", { bubbles: true }));
-    });
-    expect(container.textContent).toContain("SEU DECK (6/14)");
-    expect(container.textContent).toContain("1/1 no deck");
-
-    // Remove it again with the icon-only "−" in the grid.
-    const removeBtn = [...container.querySelectorAll("button")].find((b) =>
-      b.getAttribute("aria-label")?.startsWith("Tirar ")
-    )!;
-    await act(async () => {
-      removeBtn.dispatchEvent(new MouseEvent("click", { bubbles: true }));
-    });
-    expect(container.textContent).toContain("SEU DECK (5/14)");
+    // Deck building lives in the alchemist screen.
+    await clickByText("INÍCIO");
+    await clickByText("Alquimista");
+    await clickByText("Decks");
+    expect(container.textContent).toContain("Montagem de Deck");
+    expect(container.textContent).toContain("Deck Iniciante (5/14)");
+    expect(container.textContent).toContain("Deck 2");
+    expect(container.textContent).toContain("Deck 3");
   });
 
   test("escolher oponente tem botão voltar para a tela principal", async () => {

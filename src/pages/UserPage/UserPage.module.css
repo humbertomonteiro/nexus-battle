@@ -271,3 +271,9 @@
   .userName { font-size: 1.1rem; margin-bottom: 6px; }
   .identityText { margin-top: 8px; }
 }
+
+/* Decks + dev key on the player page (Humberto, 25/12). */
+.deckSwitch{display:flex;flex-direction:column;gap:8px;margin:10px 0 4px}
+.deckSwitchButton{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:48px;padding:.6rem .8rem;cursor:pointer;background:rgba(5,3,5,.72);border:1px solid rgba(150,116,58,.35);border-radius:6px;color:rgba(220,200,160,.85);font-family:'Cinzel',serif;font-weight:700;text-align:left}
+.deckSwitchButton:hover{border-color:rgba(217,185,104,.7)}
+.deckSwitchActive{background:linear-gradient(135deg,#5a1816,#8c2a28);border-color:rgba(217,185,104,.75);color:#ffe9a3}

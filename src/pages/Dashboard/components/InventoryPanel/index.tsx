@@ -1,12 +1,14 @@
 import { useState } from "react";
 import { createPortal } from "react-dom";
-import type { Player } from "../../../../core/entities/Player";
+import type { Player, PlayerProps } from "../../../../core/entities/Player";
+import LibraryPanel from "../LibraryPanel";
 import styles from "./InventoryPanel.module.css";
 import {
   BagIcon,
   ElementIcon,
   HumanIcon,
   MaterialIcon,
+  ScrollIcon,
   SkullIcon,
   SparkIcon,
 } from "../../../../ui/icons";
@@ -18,14 +20,15 @@ import {
 import { RARITY_LABELS } from "../../../../ui/labels";
 
 /**
- * Inventory by doors (Humberto, 24/12): the right menu offers
- * Forjar equipamento / Itens do Nexian / Itens do Alquimista and
- * the center shows only the chosen category. A novice never sees
- * an item they have not discovered; a known item at zero stays
- * visible, dimmed, as a goal.
+ * Inventory by doors (Humberto, 24-25/12): Cards (the library,
+ * filters in the right menu, silhouette for unobtained) plus
+ * Forjar equipamento / Itens do Nexian / Itens do Alquimista.
+ * The center shows only the chosen category. A novice never
+ * sees a material they have not discovered; a known item at
+ * zero stays visible, dimmed, as a goal.
  */
 
-type InventoryCategory = "forge" | "nexian" | "alchemist";
+type InventoryCategory = "cards" | "forge" | "nexian" | "alchemist";
 
 const CATEGORIES: {
   id: InventoryCategory;
@@ -33,6 +36,12 @@ const CATEGORIES: {
   hint: string;
   icon: React.ReactNode;
 }[] = [
+  {
+    id: "cards",
+    label: "Cards",
+    hint: "Biblioteca: todos os cards",
+    icon: <ScrollIcon size={20} />,
+  },
   {
     id: "forge",
     label: "Forjar equipamento",
@@ -64,6 +73,7 @@ function MaterialGlyph({ material }: { material: MaterialDef }) {
 
 interface Props {
   player: Player;
+  createPlayer?: (props: PlayerProps) => void;
   /**
    * Right-column host in the dashboard layout: the category menu
    * portals there, same width as the left menu. Without a host
@@ -72,9 +82,10 @@ interface Props {
   inventoryHost?: HTMLElement | null;
 }
 
-export default function InventoryPanel({ player, inventoryHost }: Props) {
+export default function InventoryPanel({ player, createPlayer, inventoryHost }: Props) {
   const economy = player.economy;
-  const [category, setCategory] = useState<InventoryCategory>("forge");
+  const [category, setCategory] = useState<InventoryCategory>("cards");
+  const [filterHost, setFilterHost] = useState<HTMLDivElement | null>(null);
 
   const seen = new Set(economy.seenMaterialIds);
   const known = MATERIALS.filter(
@@ -160,6 +171,9 @@ export default function InventoryPanel({ player, inventoryHost }: Props) {
           </button>
         ))}
       </div>
+      {/* Library filters live in this right menu, under the
+          categories, when Cards is chosen (Humberto, 25/12). */}
+      {category === "cards" && <div ref={setFilterHost} />}
     </nav>
   );
 
@@ -168,6 +182,14 @@ export default function InventoryPanel({ player, inventoryHost }: Props) {
       {inventoryHost ? createPortal(menu, inventoryHost) : menu}
 
       <div className={styles.content}>
+        {category === "cards" && (
+          <LibraryPanel
+            player={player}
+            createPlayer={createPlayer ?? (() => undefined)}
+            filterHost={filterHost}
+            embeddedFilters
+          />
+        )}
         {category === "forge" && (
           <div className={styles.forgeGrid}>
             {renderSection(
