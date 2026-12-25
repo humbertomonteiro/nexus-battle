@@ -586,3 +586,43 @@ export function MinusIcon({ size, className }: IconProps) {
     </Base>
   );
 }
+
+/** Coin: stamped circle with inner ring (Fase 4 economy). */
+export function CoinIcon({ size, className }: IconProps) {
+  return (
+    <Base size={size} className={className}>
+      <circle cx="12" cy="12" r="8.5" />
+      <circle cx="12" cy="12" r="5" />
+      <path d="M12 8.5v7M10 10.2c.6-.7 3.4-.7 4 0M10 13.8c.6.7 3.4.7 4 0" />
+    </Base>
+  );
+}
+
+/** Jewel: cut gem, only for things that give a lot of power. */
+export function JewelIcon({ size, className }: IconProps) {
+  return (
+    <Base size={size} className={className}>
+      <path d="M7 4h10l3.5 5L12 20 3.5 9 7 4Z" />
+      <path d="M3.5 9h17M12 20 8.5 9l2-5M12 20l3.5-11-2-5" />
+    </Base>
+  );
+}
+
+/** Energy bolt for playing/farming. */
+export function EnergyIcon({ size, className }: IconProps) {
+  return (
+    <Base size={size} className={className}>
+      <path d="M13 2.5 5 13.5h5L9.5 21.5 19 10h-5.5L13 2.5Z" />
+    </Base>
+  );
+}
+
+/** Forge material: ore chunk / ingot. */
+export function MaterialIcon({ size, className }: IconProps) {
+  return (
+    <Base size={size} className={className}>
+      <path d="M4 16.5 7.5 8 13 5l6 4.5L20.5 16.5 15 20H8L4 16.5Z" />
+      <path d="M7.5 8 12 12l7-2.5M12 12v8" />
+    </Base>
+  );
+}

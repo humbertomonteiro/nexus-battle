@@ -25,6 +25,8 @@ export interface TrainingDifficulty {
   materialQuantity: number;
   /** Card drop chance multiplier (base chances in CardReward). */
   cardDropMultiplier: number;
+  /** Coins every victory at this difficulty (Fase 4, ±20% roll). */
+  coins: number;
 }
 
 export const TRAINING_DIFFICULTIES: TrainingDifficulty[] = [
@@ -37,6 +39,7 @@ export const TRAINING_DIFFICULTIES: TrainingDifficulty[] = [
     materialChanceMultiplier: 0.5,
     materialQuantity: 1,
     cardDropMultiplier: 0.5,
+    coins: 15,
   },
   {
     id: "normal",
@@ -47,6 +50,7 @@ export const TRAINING_DIFFICULTIES: TrainingDifficulty[] = [
     materialChanceMultiplier: 1,
     materialQuantity: 1,
     cardDropMultiplier: 1,
+    coins: 30,
   },
   {
     id: "hard",
@@ -57,6 +61,7 @@ export const TRAINING_DIFFICULTIES: TrainingDifficulty[] = [
     materialChanceMultiplier: 1.3,
     materialQuantity: 1,
     cardDropMultiplier: 1.5,
+    coins: 50,
   },
   {
     id: "elite",
@@ -67,6 +72,7 @@ export const TRAINING_DIFFICULTIES: TrainingDifficulty[] = [
     materialChanceMultiplier: 1.45,
     materialQuantity: 2,
     cardDropMultiplier: 2.5,
+    coins: 90,
   },
 ];
 
@@ -98,6 +104,8 @@ export const TYPICAL_BATTLE_XP = 80;
 
 export interface ExpectedReward {
   xp: number;
+  /** Coins every victory (Fase 4 economy). */
+  coins: number;
   materialChance: number;
   materialQuantity: number;
   cardChance: number;
@@ -109,6 +117,7 @@ export function expectedReward(
 ): ExpectedReward {
   return {
     xp: Math.round(TYPICAL_BATTLE_XP * difficulty.xpMultiplier),
+    coins: difficulty.coins,
     materialChance: Math.min(
       95,
       Math.round(BASE_MATERIAL_DROP_CHANCE * difficulty.materialChanceMultiplier)

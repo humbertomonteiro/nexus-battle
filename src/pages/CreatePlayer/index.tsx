@@ -6,6 +6,8 @@ import type { PlayerProps } from "../../core/entities/Player";
 import styles from "./CreatePlayer.module.css";
 import { SparkIcon } from "../../ui/icons";
 import NexianFigure from "../../ui/NexianFigure";
+import HumanGenderChoice from "../../ui/HumanGenderChoice";
+import type { HumanGender } from "../../core/entities/Human";
 import { Nexian } from "../../core/entities/Nexian";
 import { starterCards } from "../../data/NexianCards";
 import { PEOPLE_LABELS, ELEMENT_LABELS, PASSIVE_LABELS } from "../../ui/labels";
@@ -18,6 +20,7 @@ export default function CreatePlayer({
   const [name, setName] = useState("");
   const [currentIndex, setCurrentIndex] = useState(0);
   const [error, setError] = useState("");
+  const [humanGender, setHumanGender] = useState<HumanGender | undefined>(undefined);
 
   const selectedNexian = Nexians[currentIndex];
 
@@ -27,6 +30,7 @@ export default function CreatePlayer({
   const handleCreate = () => {
     if (!name.trim()) { setError("Por favor, insira um nome para o guerreiro."); return; }
     if (!selectedNexian) { setError("Por favor, selecione um Nexian."); return; }
+    if (!humanGender) { setError("Escolha a aparência do alquimista."); return; }
 
     const nexianProps = {
       name: selectedNexian.name,
@@ -54,6 +58,7 @@ export default function CreatePlayer({
       cardsAcquired: starterCards,
       deckBattle: starterCards,
       battleWins: 0,
+      humanGender,
     };
 
     onCreatePlayer(player);
@@ -245,6 +250,10 @@ export default function CreatePlayer({
           transition={{ delay: 0.6, duration: 0.5 }}
         >
           <div className={styles.playerForm}>
+            <div className={styles.formGroup}>
+              <span className={styles.labelText}>APARÊNCIA DO ALQUIMISTA</span>
+              <HumanGenderChoice value={humanGender} onChoose={setHumanGender} />
+            </div>
             <div className={styles.formGroup}>
               <label className={styles.label}>
                 <span className={styles.labelText}>IDENTIFICAÇÃO DO GUERREIRO</span>

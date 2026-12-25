@@ -1,7 +1,11 @@
 import { Nexians } from "../../data/NexiansData";
 import { ALL_CARDS, cardByName, starterCards } from "../../data/NexianCards";
 import { MAX_DECK_CARDS } from "../entities/Player";
-import { normalizeHumanStatPoints } from "../entities/Human";
+import {
+  normalizeHumanGender,
+  normalizeHumanStatPoints,
+} from "../entities/Human";
+import { normalizeEconomy } from "./Economy";
 import type { NexianCard } from "../types/CardsTypes";
 import type { NexianProps } from "../types/NexianTypes";
 
@@ -159,7 +163,14 @@ export function migrateSavedPlayer(parsed: Record<string, unknown>) {
     cardsAcquired,
     deckBattle,
     mana: typeof parsed.mana === "number" ? Math.min(10, parsed.mana) : 0,
-    bag: Array.isArray(parsed.bag) ? parsed.bag : [],
+    // Fase 4: the generic bag migrates into named materials and is
+    // emptied so it never migrates twice.
+    bag: [],
+    economy: normalizeEconomy(
+      parsed.economy,
+      parsed.bag,
+      typeof parsed.battleWins === "number" ? parsed.battleWins : 0
+    ),
     battleWins: typeof parsed.battleWins === "number" ? parsed.battleWins : 0,
     humanLevel: typeof parsed.humanLevel === "number" ? parsed.humanLevel : 0,
     // Fase 3: human stat points belong to the human. Old saves get
@@ -168,5 +179,7 @@ export function migrateSavedPlayer(parsed: Record<string, unknown>) {
       parsed.humanStats,
       squad[0]?.level ?? 0
     ),
+    // Alchemist appearance: old saves choose once on the dashboard.
+    humanGender: normalizeHumanGender(parsed.humanGender),
   };
 }

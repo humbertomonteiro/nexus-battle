@@ -1,0 +1,363 @@
+import {
+  isCorruptedCard,
+  type CardRarity,
+  type NexianCard,
+} from "../types/CardsTypes";
+import type { NexianElement } from "../types/Types";
+import {
+  trainingDifficultyById,
+  type TrainingDifficultyId,
+} from "./TrainingDifficulty";
+
+/**
+ * Base economy (Fase 4, Humberto's decisions 24/12): every resource
+ * already has a named source and a named sink before it exists.
+ *
+ * - Forge materials: ores/metals for weapon+shield, fiber/leather
+ *   for armor, named world tiers, rarity common/rare/legendary.
+ * - Corrupted fragment: only creates corrupted cards (Fase 6),
+ *   scarce, mostly Elite.
+ * - Coins: general spending across the game. Jewels: only things
+ *   that give a lot of power, scarce by design (no training drop).
+ * - Energy: playing/farming (raid, Fase 12); regenerates over time,
+ *   never blocks training/story today.
+ * - Human artifacts build the human (Fase 6.5): type prepared here,
+ *   nothing drops or equips yet.
+ * - Elemental essence is GENERIC (improves a skill); elemental
+ *   crystals are SPECIFIC per element (swap a skill for another of
+ *   the same element — complicates the build on purpose).
+ *
+ * Every chance/number lives in ECONOMY below so he can approve or
+ * adjust in one place.
+ */
+
+export type MaterialFamily = "metal" | "fiber" | "leather";
+export type MaterialRarity = "common" | "rare" | "legendary";
+
+export interface MaterialDef {
+  id: string;
+  /** Front name (pt-BR), named world tier. */
+  name: string;
+  family: MaterialFamily | "corrupted" | "essence" | "crystal";
+  rarity: MaterialRarity | "corrupted";
+  /** What it is for, shown in the inventory. */
+  purpose: string;
+  element?: NexianElement;
+}
+
+const FORGE_PURPOSE = {
+  metal: "Forja: armas e escudos",
+  fiber: "Forja: armaduras",
+  leather: "Forja: armaduras",
+} as const;
+
+export const MATERIALS: MaterialDef[] = [
+  { id: "metal-common", name: "Metal Básico", family: "metal", rarity: "common", purpose: FORGE_PURPOSE.metal },
+  { id: "metal-rare", name: "Aço de Drakhar", family: "metal", rarity: "rare", purpose: FORGE_PURPOSE.metal },
+  { id: "metal-legendary", name: "Metal de Escama Antiga", family: "metal", rarity: "legendary", purpose: FORGE_PURPOSE.metal },
+  { id: "fiber-common", name: "Fibra Comum", family: "fiber", rarity: "common", purpose: FORGE_PURPOSE.fiber },
+  { id: "fiber-rare", name: "Fibra da Árvore Antiga", family: "fiber", rarity: "rare", purpose: FORGE_PURPOSE.fiber },
+  { id: "fiber-legendary", name: "Fibra de Seda de Kheprid", family: "fiber", rarity: "legendary", purpose: FORGE_PURPOSE.fiber },
+  { id: "leather-common", name: "Couro Curtido", family: "leather", rarity: "common", purpose: FORGE_PURPOSE.leather },
+  { id: "leather-rare", name: "Couro de Ferani", family: "leather", rarity: "rare", purpose: FORGE_PURPOSE.leather },
+  { id: "leather-legendary", name: "Couro de Drakony Ancião", family: "leather", rarity: "legendary", purpose: FORGE_PURPOSE.leather },
+  {
+    id: "corrupted-fragment",
+    name: "Fragmento Corrompido",
+    family: "corrupted",
+    rarity: "corrupted",
+    purpose: "Forja: só cria card corrompido",
+  },
+  {
+    id: "elemental-essence",
+    name: "Essência Elemental",
+    family: "essence",
+    rarity: "rare",
+    purpose: "Melhora habilidade elemental do nexian",
+  },
+];
+
+export const CRYSTAL_ELEMENTS: NexianElement[] = [
+  "fire", "water", "earth", "wind", "ice",
+  "lightning", "forest", "light", "darkness",
+];
+
+export const CRYSTAL_LABELS: Record<NexianElement, string> = {
+  fire: "Fogo", water: "Água", earth: "Terra", wind: "Vento",
+  ice: "Gelo", lightning: "Raio", forest: "Floresta", light: "Luz",
+  darkness: "Trevas",
+};
+
+for (const element of CRYSTAL_ELEMENTS) {
+  MATERIALS.push({
+    id: `crystal-${element}`,
+    name: `Cristal Elemental de ${CRYSTAL_LABELS[element]}`,
+    family: "crystal",
+    rarity: "rare",
+    purpose: `Troca habilidade de ${CRYSTAL_LABELS[element]} por outra do mesmo elemento`,
+    element,
+  });
+}
+
+export const materialById = (id: string): MaterialDef | undefined =>
+  MATERIALS.find((m) => m.id === id);
+
+export const forgeMaterialId = (
+  family: MaterialFamily,
+  rarity: MaterialRarity
+): string => `${family}-${rarity}`;
+
+/** Human artifact (Fase 6.5): type prepared, nothing drops yet. */
+export type ArtifactFamily =
+  | "accuracy" | "critical" | "resistance" | "mana"
+  | "synergy" | "forge" | "elementalAffinity";
+
+export interface HumanArtifact {
+  id: string;
+  name: string;
+  family: ArtifactFamily;
+  rarity: Exclude<CardRarity, "corrupted">;
+}
+
+export interface EconomyState {
+  coins: number;
+  jewels: number;
+  energy: number;
+  /** Epoch ms of the last energy accounting (regen anchor). */
+  energyUpdatedAt: number;
+  /** Material id -> quantity owned. */
+  materials: Record<string, number>;
+  artifacts: HumanArtifact[];
+}
+
+/** Every economy number in one place, for his approval. */
+export const ECONOMY = {
+  energyMax: 30,
+  /** 1 energy every 10 minutes. */
+  energyRegenMs: 10 * 60 * 1000,
+  // Coins per victory live on each TrainingDifficulty (coins field).
+  /** Forge-material drop chance % (same ladder as before Fase 4). */
+  materialChance: { easy: 33, normal: 65, hard: 85, elite: 94 },
+  materialQuantity: { easy: 1, normal: 1, hard: 1, elite: 2 },
+  /** Rarity split % when a forge material drops. */
+  materialRaritySplit: {
+    easy: { common: 95, rare: 5, legendary: 0 },
+    normal: { common: 75, rare: 23, legendary: 2 },
+    hard: { common: 50, rare: 42, legendary: 8 },
+    elite: { common: 30, rare: 50, legendary: 20 },
+  } as Record<TrainingDifficultyId, Record<MaterialRarity, number>>,
+  essenceChance: { easy: 10, normal: 18, hard: 28, elite: 40 },
+  crystalChance: { easy: 2, normal: 5, hard: 9, elite: 16 },
+  corruptedFragmentChance: { easy: 0, normal: 0.5, hard: 2, elite: 6 },
+  /** Dismantling a duplicate: units of its family material. */
+  dismantleYield: { common: 2, rare: 2, legendary: 1, corrupted: 1 } as Record<
+    CardRarity,
+    number
+  >,
+  /** Retroactive coins for wins earned before Fase 4. */
+  migrationCoinsPerWin: 10,
+} as const;
+
+export function emptyEconomy(now = Date.now()): EconomyState {
+  return {
+    coins: 0,
+    jewels: 0,
+    energy: ECONOMY.energyMax,
+    energyUpdatedAt: now,
+    materials: {},
+    artifacts: [],
+  };
+}
+
+const nonNegInt = (value: unknown): number =>
+  typeof value === "number" && Number.isFinite(value)
+    ? Math.max(0, Math.floor(value))
+    : 0;
+
+/** Energy after time-based regen, capped; anchor advances by whole units. */
+export function regenEnergy(state: EconomyState, now = Date.now()): EconomyState {
+  if (state.energy >= ECONOMY.energyMax) {
+    return { ...state, energy: ECONOMY.energyMax, energyUpdatedAt: now };
+  }
+  const elapsed = Math.max(0, now - state.energyUpdatedAt);
+  const gained = Math.floor(elapsed / ECONOMY.energyRegenMs);
+  if (gained <= 0) return state;
+  const energy = Math.min(ECONOMY.energyMax, state.energy + gained);
+  return {
+    ...state,
+    energy,
+    energyUpdatedAt:
+      energy >= ECONOMY.energyMax
+        ? now
+        : state.energyUpdatedAt + gained * ECONOMY.energyRegenMs,
+  };
+}
+
+/** Legacy generic bag items -> named materials (nothing is lost). */
+const LEGACY_ITEM_MAP: Record<string, string> = {
+  material: "metal-common",
+  "Escama de Drakony": "metal-rare",
+  "Essência de Drakony": "elemental-essence",
+  "Raiz Selvagem": "fiber-common",
+  "Essência Silvestre": "elemental-essence",
+  "Pó de Etheren": "elemental-essence",
+  "Orbe Luminosa": "crystal-light",
+  "Fragmento de Coral": "leather-common",
+  "Essência de Pérola": "elemental-essence",
+  "Fragmento Sombrio": "crystal-darkness",
+  "Essência do Vazio": "elemental-essence",
+  "Fragmento de Quitina": "leather-rare",
+  "Glândula de Veneno": "elemental-essence",
+};
+
+/**
+ * Sanitizes untrusted save data into a valid economy. A pre-Fase-4
+ * save has no economy: the old generic bag migrates into named
+ * materials and past wins pay retroactive coins.
+ */
+export function normalizeEconomy(
+  raw: unknown,
+  legacyBag: unknown,
+  battleWins = 0,
+  now = Date.now()
+): EconomyState {
+  const data = (raw ?? {}) as Record<string, unknown>;
+  const hasEconomy = raw != null && typeof raw === "object";
+  const materials: Record<string, number> = {};
+  if (data.materials && typeof data.materials === "object") {
+    for (const [id, qty] of Object.entries(
+      data.materials as Record<string, unknown>
+    )) {
+      const quantity = nonNegInt(qty);
+      if (quantity > 0 && materialById(id)) materials[id] = quantity;
+    }
+  }
+  if (!hasEconomy && Array.isArray(legacyBag)) {
+    for (const item of legacyBag as { name?: unknown; quantity?: unknown }[]) {
+      const quantity = nonNegInt(item?.quantity);
+      if (quantity <= 0 || typeof item?.name !== "string") continue;
+      const id = LEGACY_ITEM_MAP[item.name] ?? "metal-common";
+      materials[id] = (materials[id] ?? 0) + quantity;
+    }
+  }
+  const artifacts = Array.isArray(data.artifacts)
+    ? (data.artifacts as HumanArtifact[]).filter(
+        (a) => a && typeof a.id === "string" && typeof a.name === "string"
+      )
+    : [];
+  return regenEnergy(
+    {
+      coins: hasEconomy
+        ? nonNegInt(data.coins)
+        : nonNegInt(battleWins) * ECONOMY.migrationCoinsPerWin,
+      jewels: nonNegInt(data.jewels),
+      energy: hasEconomy
+        ? Math.min(ECONOMY.energyMax, nonNegInt(data.energy))
+        : ECONOMY.energyMax,
+      energyUpdatedAt:
+        typeof data.energyUpdatedAt === "number" &&
+        Number.isFinite(data.energyUpdatedAt)
+          ? data.energyUpdatedAt
+          : now,
+      materials,
+      artifacts,
+    },
+    now
+  );
+}
+
+export interface EconomyReward {
+  coins: number;
+  /** Material id -> quantity gained. */
+  materials: Record<string, number>;
+}
+
+const rollPercent = (chance: number, rng: () => number): boolean =>
+  rng() * 100 < chance;
+
+function rollRarity(
+  split: Record<MaterialRarity, number>,
+  rng: () => number
+): MaterialRarity {
+  const roll = rng() * 100;
+  if (roll < split.common) return "common";
+  if (roll < split.common + split.rare) return "rare";
+  return "legendary";
+}
+
+/**
+ * Victory economy reward by training difficulty: coins always,
+ * forge material on the approved ladder (Fácil common, Elite where
+ * legendary/fragment live), essence/crystal at smaller chances.
+ * Crystal element comes from the opponent's elements.
+ */
+export function rollVictoryEconomy(
+  difficulty: TrainingDifficultyId,
+  opponentElements: NexianElement[] = [],
+  rng: () => number = Math.random
+): EconomyReward {
+  const materials: Record<string, number> = {};
+  const add = (id: string, qty: number) => {
+    materials[id] = (materials[id] ?? 0) + qty;
+  };
+  const baseCoins = trainingDifficultyById(difficulty).coins;
+  const coins = Math.max(1, Math.round(baseCoins * (0.8 + rng() * 0.4)));
+
+  if (rollPercent(ECONOMY.materialChance[difficulty], rng)) {
+    const families: MaterialFamily[] = ["metal", "fiber", "leather"];
+    const family = families[Math.floor(rng() * families.length)];
+    const rarity = rollRarity(ECONOMY.materialRaritySplit[difficulty], rng);
+    add(forgeMaterialId(family, rarity), ECONOMY.materialQuantity[difficulty]);
+  }
+  if (rollPercent(ECONOMY.essenceChance[difficulty], rng)) {
+    add("elemental-essence", 1);
+  }
+  if (rollPercent(ECONOMY.crystalChance[difficulty], rng)) {
+    const pool =
+      opponentElements.length > 0 ? opponentElements : CRYSTAL_ELEMENTS;
+    add(`crystal-${pool[Math.floor(rng() * pool.length)]}`, 1);
+  }
+  if (rollPercent(ECONOMY.corruptedFragmentChance[difficulty], rng)) {
+    add("corrupted-fragment", 1);
+  }
+  return { coins, materials };
+}
+
+export function applyEconomyReward(
+  state: EconomyState,
+  reward: EconomyReward
+): EconomyState {
+  const materials = { ...state.materials };
+  for (const [id, qty] of Object.entries(reward.materials)) {
+    materials[id] = (materials[id] ?? 0) + qty;
+  }
+  return { ...state, coins: state.coins + reward.coins, materials };
+}
+
+/** Which forge family a card dismantles into. */
+export function dismantleFamily(card: NexianCard): MaterialFamily | "corrupted" {
+  if (isCorruptedCard(card)) return "corrupted";
+  if (card.cardType === "weapon" || card.cardType === "shield") return "metal";
+  // Armor: chestplate/greaves are leather work, helmet/gauntlets fiber.
+  return card.armorSubclass === "chestplate" || card.armorSubclass === "greaves"
+    ? "leather"
+    : "fiber";
+}
+
+/** Material a dismantled duplicate yields (family + its rarity). */
+export function dismantleYield(card: NexianCard): {
+  materialId: string;
+  quantity: number;
+} {
+  const family = dismantleFamily(card);
+  const quantity = ECONOMY.dismantleYield[card.rarity];
+  if (family === "corrupted") {
+    return { materialId: "corrupted-fragment", quantity };
+  }
+  const rarity: MaterialRarity =
+    card.rarity === "legendary" ? "legendary" : card.rarity === "rare" ? "rare" : "common";
+  return { materialId: forgeMaterialId(family, rarity), quantity };
+}
+
+export const totalMaterials = (state: EconomyState): number =>
+  Object.values(state.materials).reduce((sum, qty) => sum + qty, 0);

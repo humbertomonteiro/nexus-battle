@@ -1,0 +1,157 @@
+/* GameHeader — slim: user (clickable) left, jewels/coins/energy right. */
+.header {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .8rem;
+  flex-shrink: 0;
+  margin-bottom: .8rem;
+  padding: .5rem .7rem;
+  color: #c2a05a;
+  background:
+    linear-gradient(180deg, rgba(10, 6, 8, .94), rgba(5, 3, 6, .96)),
+    var(--menu-bg) center / cover no-repeat,
+    rgba(8, 7, 9, .94);
+  border: 1px solid rgba(217, 185, 104, .32);
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,.65), 0 12px 30px rgba(0,0,0,.5);
+  font-family: 'Cinzel', serif;
+}
+
+.header::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #b08d3e, #a31621, transparent);
+  pointer-events: none;
+}
+
+.identity {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  min-width: 0;
+}
+
+.userLink {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  min-height: 44px;
+  padding: .25rem .5rem .25rem .35rem;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  color: inherit;
+  text-decoration: none;
+  transition: border-color .2s, background .2s;
+}
+
+.userLink:hover,
+.userLink:focus-visible {
+  border-color: rgba(217,185,104,.45);
+  background: rgba(90,24,24,.35);
+  outline: none;
+}
+
+.identityText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.05;
+}
+
+.userLabel {
+  color: rgba(220,200,160,.58);
+  font-size: .58rem;
+  font-weight: 700;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+}
+
+.userName {
+  max-width: 220px;
+  overflow: hidden;
+  color: #b8934a;
+  font-family: 'Cinzel Decorative', serif;
+  font-size: 1.18rem;
+  letter-spacing: 1px;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.level {
+  flex-shrink: 0;
+  padding: .38rem .55rem;
+  color: #cdb06a;
+  background: linear-gradient(135deg, #4d0a10, #a31621);
+  border: 1px solid rgba(217,185,104,.45);
+  border-radius: 4px;
+  font-size: .68rem;
+  font-weight: 800;
+  letter-spacing: .7px;
+  white-space: nowrap;
+}
+
+.balances {
+  display: flex;
+  align-items: stretch;
+  gap: .45rem;
+}
+
+.balance {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+  min-width: 96px;
+  padding: .35rem .6rem;
+  color: #a8843c;
+  background: rgba(60,44,18,.42);
+  border: 1px solid rgba(217,185,104,.3);
+  border-radius: 5px;
+}
+
+.balanceText {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.05;
+}
+
+.balance small {
+  color: rgba(220,200,160,.56);
+  font-size: .56rem;
+  font-weight: 700;
+  letter-spacing: 1.1px;
+  text-transform: uppercase;
+}
+
+.balance strong {
+  color: #cdb06a;
+  font-size: .92rem;
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .header {
+    gap: .45rem;
+    margin-bottom: .4rem;
+    padding: .32rem .45rem;
+    border-radius: 6px;
+  }
+  .identity { gap: .4rem; }
+  .userLink { min-height: 40px; gap: .42rem; padding: .16rem .36rem .16rem .24rem; }
+  .userLabel { font-size: .46rem; letter-spacing: 1px; }
+  .userName { max-width: 130px; font-size: .86rem; }
+  .level { padding: .24rem .36rem; font-size: .56rem; }
+  .balances { gap: .3rem; }
+  .balance { min-width: 74px; gap: .3rem; padding: .22rem .42rem; }
+  .balance small { font-size: .44rem; letter-spacing: .7px; }
+  .balance strong { font-size: .74rem; }
+}
+
+@media (max-width: 900px) and (orientation: portrait) {
+  .userName { max-width: 120px; font-size: .95rem; }
+  .balance { min-width: 0; flex: 1; }
+}

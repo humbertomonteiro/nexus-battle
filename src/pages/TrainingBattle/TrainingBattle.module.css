@@ -774,3 +774,9 @@
   .difficultyOption{min-height:38px;padding:.35rem .2rem;font-size:.68rem}
   .difficultyReward{max-width:148px;font-size:.62rem;line-height:1.35}
 }
+
+/* Game header (24/12): back lives inside the header on this screen. */
+.headerBackButton{position:static;min-height:44px;padding:.45rem .7rem;box-shadow:none;white-space:nowrap}
+@media (max-height:500px) and (orientation:landscape){
+  .headerBackButton{min-height:38px;padding:.3rem .48rem;font-size:.66rem}
+}

@@ -621,6 +621,13 @@ describe("Player", () => {
         battleWins: 0,
         humanLevel: 0,
         humanStats: { accuracy: 0, resistance: 0, critical: 0, unspent: 0 },
+        economy: expect.objectContaining({
+          coins: 0,
+          jewels: 0,
+          energy: 30,
+          materials: {},
+          artifacts: [],
+        }),
       });
       expect(dto.nexianSquad[0]).toBeInstanceOf(Object); // NexianProps, não Nexian
     });

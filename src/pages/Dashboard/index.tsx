@@ -4,10 +4,13 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Link } from "react-router-dom";
 import styles from "./Dashboard.module.css";
 import NexianPanel from "./components/NexianPanel";
+import AlchemistPanel from "./components/AlchemistPanel";
 import CardsPanel from "./components/CardsPanel";
 import InventoryPanel from "./components/InventoryPanel";
-import { MAX_DECK_CARDS } from "../../core/entities/Player";
 import { SwordsIcon, ScrollIcon, BagIcon } from "../../ui/icons";
+import GameHeader from "../../ui/GameHeader";
+import HumanGenderChoice from "../../ui/HumanGenderChoice";
+import type { HumanGender } from "../../core/entities/Human";
 
 type ActivePanel = "nexian" | "inventory" | "cards";
 
@@ -35,7 +38,12 @@ export default function Dashboard() {
   }
 
   const partner = player.activeNexian;
-  const material = player.bag.reduce((sum, item) => sum + item.quantity, 0);
+
+  // Old save without an alchemist appearance: choose once, persist.
+  const chooseGender = (gender: HumanGender) => {
+    player.setHumanGender(gender);
+    createPlayer(player.toProps());
+  };
 
   return (
     <div className={styles.container}>
@@ -43,22 +51,19 @@ export default function Dashboard() {
         <div className={styles.particleField} />
       </div>
 
-      <motion.header
-        className={styles.header}
+      <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.6 }}
       >
-        <h1 className={styles.title}>NEXUS ARENA</h1>
-        <div className={styles.playerInfo}>
-          <span className={styles.playerName}>GUERREIRO: {player.name}</span>
-          <span className={styles.playerLevel}>NÍVEL: {partner.level}</span>
-        </div>
-      </motion.header>
+        <GameHeader player={player} />
+      </motion.div>
 
-      {/* Cards/deck takes the whole width: the right menu steps
-          aside so the grid shows more cards (Humberto, 23/12). */}
-      <div className={`${styles.layout} ${activePanel === "cards" ? styles.layoutCards : ""}`}>
+      {/* Three parts (Humberto, 24/12): left menu as it is,
+          center with the duo + EXP + stats, right alchemist menu
+          separated like the left. Cards/deck and inventory take
+          the whole width: the right menu steps aside. */}
+      <div className={`${styles.layout} ${activePanel !== "nexian" ? styles.layoutCards : ""}`}>
         {/* Coluna Esquerda */}
         <motion.div
           className={styles.leftPanel}
@@ -79,6 +84,17 @@ export default function Dashboard() {
               </button>
             ))}
           </nav>
+          {/* Botao vermelho de Treino por ultimo no menu
+              (Humberto, 24/12), mantendo o destaque de placa. */}
+          <Link to="/training-battle" className={`${styles.actionButton} ${styles.trainingLink}`}>
+            <span className={styles.actionIcon}><SwordsIcon size={30} /></span>
+            <span className={styles.actionContent}>
+              <span className={styles.actionTitle}>TREINO</span>
+              <span className={styles.actionDescription}>
+                Iniciar combate de treino com {partner.name}
+              </span>
+            </span>
+          </Link>
         </motion.div>
 
         {/* Centro */}
@@ -101,69 +117,43 @@ export default function Dashboard() {
                 initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
                 transition={{ duration: 0.2 }}
               >
-                <InventoryPanel player={player} />
+                <InventoryPanel player={player} createPlayer={createPlayer} />
               </motion.div>
             ) : (
               <motion.div key="nexian" className={styles.panelFill}
                 initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
                 transition={{ duration: 0.2 }}
               >
-                <NexianPanel player={player} createPlayer={createPlayer} />
+                <NexianPanel player={player} />
               </motion.div>
             )}
           </AnimatePresence>
         </motion.div>
 
-        {/* Coluna Direita: só o que existe — some em Cartas e Deck */}
-        {activePanel !== "cards" && (
-        <motion.div
-          className={styles.rightPanel}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.2, duration: 0.5 }}
-        >
-          <div className={styles.actionsSection}>
-            <h3 className={styles.actionsTitle}>BATALHA</h3>
-
-            <Link to="/training-battle" className={`${styles.actionButton} ${styles.trainingLink}`}>
-              <span className={styles.actionIcon}><SwordsIcon size={30} /></span>
-              <span className={styles.actionContent}>
-                <span className={styles.actionTitle}>TREINO</span>
-                <span className={styles.actionDescription}>
-                  Iniciar combate de treino com {partner.name}
-                </span>
-              </span>
-            </Link>
-          </div>
-
-          <div className={styles.missionStatus}>
-            <h3 className={styles.missionTitle}>SEU PROGRESSO</h3>
-            <dl className={styles.progressList}>
-              <div className={styles.progressRow}>
-                <dt>Parceiro</dt>
-                <dd>{partner.name} · Nv. {partner.level} · Est. {partner.stage}</dd>
-              </div>
-              <div className={styles.progressRow}>
-                <dt>Vitórias</dt>
-                <dd>{player.battleWins}</dd>
-              </div>
-              <div className={styles.progressRow}>
-                <dt>Cartas na coleção</dt>
-                <dd>{player.cardsAcquired.length}</dd>
-              </div>
-              <div className={styles.progressRow}>
-                <dt>Deck de batalha</dt>
-                <dd>{player.deckBattle.length}/{MAX_DECK_CARDS} cartas</dd>
-              </div>
-              <div className={styles.progressRow}>
-                <dt>Material</dt>
-                <dd>{material}</dd>
-              </div>
-            </dl>
-          </div>
-        </motion.div>
+        {/* Direita: menu do alquimista, separado igual ao esquerdo */}
+        {activePanel === "nexian" && (
+          <motion.div
+            className={styles.rightColumn}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.45, duration: 0.5 }}
+          >
+            <AlchemistPanel player={player} createPlayer={createPlayer} />
+          </motion.div>
         )}
       </div>
+
+      {!player.humanGender && (
+        <div className={styles.genderOverlay} role="dialog" aria-modal="true" aria-label="Escolher a aparência do alquimista">
+          <div className={styles.genderCard}>
+            <h2 className={styles.genderTitle}>Seu alquimista</h2>
+            <p className={styles.genderNote}>
+              Escolha a aparência do humano que luta ao lado do seu Nexian.
+            </p>
+            <HumanGenderChoice onChoose={chooseGender} />
+          </div>
+        </div>
+      )}
     </div>
   );
 }

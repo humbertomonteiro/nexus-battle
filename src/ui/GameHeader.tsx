@@ -1,0 +1,69 @@
+import type { ReactNode } from "react";
+import { Link } from "react-router-dom";
+import type { Player } from "../core/entities/Player";
+import { ECONOMY } from "../core/services/Economy";
+import { CoinIcon, EnergyIcon, JewelIcon } from "./icons";
+import styles from "./GameHeader.module.css";
+
+interface GameHeaderProps {
+  player: Player;
+  /** Optional screen action, e.g. the training back button. */
+  leftAction?: ReactNode;
+}
+
+/**
+ * Slim game header (Humberto, 24/12): on every screen except battle,
+ * only the user and the three balances. The full progress and the
+ * sound/music settings live on the user page, opened by clicking
+ * the user.
+ */
+export default function GameHeader({ player, leftAction }: GameHeaderProps) {
+  const partner = player.activeNexian;
+  const economy = player.economy;
+
+  return (
+    <header className={styles.header} aria-label="Usuário e saldos">
+      <div className={styles.identity}>
+        {leftAction}
+        <Link
+          to="/usuario"
+          className={styles.userLink}
+          aria-label={`Abrir página do usuário ${player.name}`}
+          title="Sua página: progresso e configurações"
+        >
+          <span className={styles.identityText}>
+            <span className={styles.userLabel}>Guerreiro</span>
+            <strong className={styles.userName}>{player.name}</strong>
+          </span>
+          <span className={styles.level}>NÍVEL {partner.level}</span>
+        </Link>
+      </div>
+
+      <div className={styles.balances} aria-label="Saldos">
+        <span className={styles.balance} title="Joias">
+          <JewelIcon size={17} />
+          <span className={styles.balanceText}>
+            <small>Joias</small>
+            <strong>{economy.jewels}</strong>
+          </span>
+        </span>
+        <span className={styles.balance} title="Moedas">
+          <CoinIcon size={17} />
+          <span className={styles.balanceText}>
+            <small>Moedas</small>
+            <strong>{economy.coins}</strong>
+          </span>
+        </span>
+        <span className={styles.balance} title="Energia">
+          <EnergyIcon size={17} />
+          <span className={styles.balanceText}>
+            <small>Energia</small>
+            <strong>
+              {economy.energy}/{ECONOMY.energyMax}
+            </strong>
+          </span>
+        </span>
+      </div>
+    </header>
+  );
+}

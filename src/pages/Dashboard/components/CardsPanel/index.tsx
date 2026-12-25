@@ -72,19 +72,7 @@ export default function CardsPanel({ player, createPlayer }: Props) {
   const save = () => {
     try {
       player.updateDeckBattle(deck);
-      createPlayer({
-        id: player.id,
-        name: player.name,
-        nexianSquad: player.nexianSquad,
-        deckBattle: player.deckBattle,
-        mana: player.mana,
-        bag: player.bag,
-        nexiansAcquired: player.nexiansAcquired,
-        cardsAcquired: player.cardsAcquired,
-        battleWins: player.battleWins,
-        humanLevel: player.humanLevel,
-        humanStats: player.humanStats,
-      });
+      createPlayer(player.toProps());
       setSaved(true);
       setNotice("");
       setTimeout(() => setSaved(false), 2500);

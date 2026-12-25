@@ -1,0 +1,234 @@
+/* UserPage — progress and settings spread over the central space. */
+.container {
+  min-height: 100vh;
+  height: 100vh;
+  padding: 20px;
+  background: linear-gradient(180deg, #050207 0%, #070309 50%, #060208 100%);
+  position: relative;
+  overflow: hidden;
+  font-family: 'Cinzel', serif;
+  display: flex;
+  flex-direction: column;
+}
+
+.backgroundEffects {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.particleField {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 90% 35% at 50% 0%, rgba(140, 25, 25, 0.25) 0%, transparent 100%),
+    radial-gradient(ellipse 60% 50% at 50% 100%, rgba(6, 3, 20, 0.5) 0%, transparent 100%),
+    radial-gradient(ellipse 100% 100% at 50% 50%, transparent 40%, rgba(0,0,0,0.4) 100%);
+}
+
+.loading {
+  margin: auto;
+  color: #d9b968;
+  letter-spacing: 2px;
+}
+
+.backButton {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  min-height: 44px;
+  padding: .45rem .8rem;
+  border: 1px solid rgba(217,185,104,.55);
+  border-radius: 6px;
+  background: rgba(10,4,6,.88);
+  color: #ffe9a3;
+  font-family: 'Cinzel', serif;
+  font-size: .8rem;
+  font-weight: 800;
+  letter-spacing: .6px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.backButton:hover {
+  border-color: #d9b968;
+  background: rgba(58,10,14,.92);
+}
+
+.layout {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(240px, .85fr) minmax(0, 1.5fr) minmax(260px, 1fr);
+  gap: 20px;
+  align-items: stretch;
+}
+
+.card {
+  min-height: 0;
+  overflow: auto;
+  padding: 22px;
+  color: #e8d9ae;
+  background: rgba(8, 7, 9, 0.90);
+  border: 1px solid rgba(176, 141, 62, 0.16);
+  border-radius: 8px;
+  backdrop-filter: blur(4px);
+  scrollbar-width: thin;
+  scrollbar-color: #8a6d2f rgba(0,0,0,.4);
+}
+
+.card::-webkit-scrollbar { width: 8px; }
+.card::-webkit-scrollbar-thumb { background: #8a6d2f; border-radius: 4px; }
+.card::-webkit-scrollbar-track { background: rgba(0,0,0,.4); }
+
+.identityIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 84px;
+  height: 84px;
+  margin-bottom: 14px;
+  color: #d9b968;
+  background: radial-gradient(circle, rgba(163,22,33,.35), rgba(10,6,8,.9) 72%);
+  border: 1px solid rgba(217,185,104,.4);
+  border-radius: 50%;
+}
+
+.userLabel {
+  color: rgba(220,200,160,.58);
+  font-size: .62rem;
+  font-weight: 700;
+  letter-spacing: 1.8px;
+  text-transform: uppercase;
+}
+
+.userName {
+  margin: 4px 0 12px;
+  color: #f0d890;
+  font-family: 'Cinzel Decorative', serif;
+  font-size: 2rem;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.level {
+  display: inline-block;
+  padding: .42rem .65rem;
+  color: #ffe9a3;
+  background: linear-gradient(135deg, #4d0a10, #a31621);
+  border: 1px solid rgba(217,185,104,.45);
+  border-radius: 4px;
+  font-size: .74rem;
+  font-weight: 800;
+  letter-spacing: .8px;
+}
+
+.identityText {
+  margin: 16px 0 0;
+  color: rgba(232,217,174,.78);
+  font-size: .92rem;
+  line-height: 1.55;
+}
+
+.cardTitle {
+  margin: 0 0 16px;
+  color: #f0d890;
+  font-size: 1.05rem;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+}
+
+.cardSubtitle {
+  margin: 22px 0 6px;
+  color: #c9a8e8;
+  font-size: .85rem;
+  letter-spacing: 1.3px;
+  text-transform: uppercase;
+}
+
+.cardHint {
+  margin: 0 0 14px;
+  color: rgba(220,200,160,.62);
+  font-size: .8rem;
+  line-height: 1.45;
+}
+
+.progressGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .6rem;
+  margin: 0;
+}
+
+.progressItem,
+.humanItem {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  padding: .65rem .75rem;
+  background: rgba(176,141,62,.055);
+  border: 1px solid rgba(176,141,62,.18);
+  border-radius: 6px;
+}
+
+.progressItem dt,
+.humanItem dt {
+  color: rgba(220,200,160,.58);
+  font-size: .6rem;
+  font-weight: 700;
+  letter-spacing: 1.1px;
+  text-transform: uppercase;
+}
+
+.progressItem dd,
+.humanItem dd {
+  margin: .18rem 0 0;
+  color: #ffe9a3;
+  font-size: 1rem;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.humanGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: .6rem;
+  margin: 0;
+}
+
+.humanItem {
+  background: rgba(109,63,166,.12);
+  border-color: rgba(167,120,220,.3);
+}
+
+.humanItem dd { color: #d9c2f5; }
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .container { padding: 10px 12px; }
+  .layout {
+    grid-template-columns: minmax(170px, .8fr) minmax(0, 1.55fr) minmax(210px, 1fr);
+    gap: 10px;
+  }
+  .card { padding: 12px 14px; }
+  .identityIcon { width: 52px; height: 52px; margin-bottom: 8px; }
+  .userName { font-size: 1.25rem; margin-bottom: 8px; }
+  .identityText { margin-top: 10px; font-size: .76rem; line-height: 1.4; }
+  .cardTitle { margin-bottom: 10px; font-size: .86rem; }
+  .cardSubtitle { margin-top: 12px; font-size: .72rem; }
+  .cardHint { margin-bottom: 9px; font-size: .68rem; }
+  .progressGrid, .humanGrid { gap: .4rem; }
+  .progressItem, .humanItem { padding: .42rem .5rem; }
+  .progressItem dd, .humanItem dd { font-size: .8rem; }
+  .backButton { min-height: 38px; padding: .3rem .55rem; font-size: .68rem; }
+}
+
+@media (max-width: 900px) and (orientation: portrait) {
+  .container { padding: 12px; }
+  .layout { grid-template-columns: 1fr; overflow: auto; }
+  .card { overflow: visible; }
+  .humanGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
