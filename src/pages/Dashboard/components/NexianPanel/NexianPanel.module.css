@@ -432,3 +432,12 @@
 }
 .humanPanel .humanStat{background:rgba(5,3,5,.72);border-color:rgba(150,116,58,.28)}
 .artifactSlot{background:rgba(5,3,5,.72)}
+
+/* ── Três partes (Humberto, 24/12): o menu do alquimista saiu
+   da cena para a coluna direita; o centro é só a dupla junta
+   no mesmo background, EXP e stats — sem reserva à direita. */
+@media (max-height:500px) and (orientation:landscape){
+  .stage{padding-right:0}
+  .info{padding-right:0}
+  .head{padding-right:0}
+}

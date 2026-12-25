@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Link } from "react-router-dom";
 import styles from "./Dashboard.module.css";
 import NexianPanel from "./components/NexianPanel";
+import AlchemistPanel from "./components/AlchemistPanel";
 import CardsPanel from "./components/CardsPanel";
 import InventoryPanel from "./components/InventoryPanel";
 import { SwordsIcon, ScrollIcon, BagIcon } from "../../ui/icons";
@@ -58,9 +59,10 @@ export default function Dashboard() {
         <GameHeader player={player} />
       </motion.div>
 
-      {/* Cards/deck and inventory take the whole width: the right
-          menu steps aside so their grids can use the central space
-          (Humberto, 23-24/12). */}
+      {/* Three parts (Humberto, 24/12): left menu as it is,
+          center with the duo + EXP + stats, right alchemist menu
+          separated like the left. Cards/deck and inventory take
+          the whole width: the right menu steps aside. */}
       <div className={`${styles.layout} ${activePanel !== "nexian" ? styles.layoutCards : ""}`}>
         {/* Coluna Esquerda */}
         <motion.div
@@ -122,12 +124,23 @@ export default function Dashboard() {
                 initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
                 transition={{ duration: 0.2 }}
               >
-                <NexianPanel player={player} createPlayer={createPlayer} />
+                <NexianPanel player={player} />
               </motion.div>
             )}
           </AnimatePresence>
         </motion.div>
 
+        {/* Direita: menu do alquimista, separado igual ao esquerdo */}
+        {activePanel === "nexian" && (
+          <motion.div
+            className={styles.rightColumn}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.45, duration: 0.5 }}
+          >
+            <AlchemistPanel player={player} createPlayer={createPlayer} />
+          </motion.div>
+        )}
       </div>
 
       {!player.humanGender && (

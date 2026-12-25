@@ -548,3 +548,18 @@
 .centerPanel{background:none;border:none;box-shadow:none;padding:0;backdrop-filter:none}
 .centerPanel::before{display:none}
 @media (max-height:500px) and (orientation:landscape){.centerPanel{padding:0}}
+
+/* ── Três partes (Humberto, 24/12) ──────────────────────────
+   Menu esquerdo como está | centro com a dupla, EXP e stats |
+   menu do alquimista separado à direita, igual ao esquerdo.
+   Cartas/inventário seguem usando a largura toda. */
+.layout{grid-template-columns:215px minmax(0,1fr) 255px}
+.layoutCards{grid-template-columns:215px minmax(0,1fr)}
+.rightColumn{min-height:0;min-width:0}
+@media (max-height:500px) and (orientation:landscape){
+  .layout{grid-template-columns:146px minmax(0,1fr) 178px}
+  .layoutCards{grid-template-columns:146px minmax(0,1fr)}
+}
+@media (max-width:900px) and (orientation:portrait){
+  .layout{grid-template-columns:1fr}
+}
