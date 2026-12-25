@@ -39,6 +39,7 @@ export default function CardsPanel({ player, createPlayer, deckHost }: Props) {
   const [saved, setSaved] = useState(false);
   const [notice, setNotice] = useState("");
   const [preview, setPreview] = useState<NexianCard | null>(null);
+  const [forgedWarning, setForgedWarning] = useState("");
 
   const ownedCount = (name: string) =>
     player.cardsAcquired.filter((c) => c.name === name).length;
@@ -100,6 +101,17 @@ export default function CardsPanel({ player, createPlayer, deckHost }: Props) {
     );
 
   const dismantle = (card: NexianCard) => {
+    // Forged duplicate (Fase 5): dismantling returns only the base
+    // material, never the forge cost -- warn once before doing it.
+    const forgeLevel = player.cardForge[card.name]?.level ?? 0;
+    if (forgeLevel > 0 && forgedWarning !== card.name) {
+      setForgedWarning(card.name);
+      setNotice(
+        `${card.name} tem forja +${forgeLevel}: desmontar devolve só o material base, sem o custo da forja. Toque de novo para confirmar.`
+      );
+      return;
+    }
+    setForgedWarning("");
     const gained = player.dismantleDuplicate(card.name);
     if (!gained) {
       setNotice(`Sem cópia sobrando de ${card.name} para desmontar.`);

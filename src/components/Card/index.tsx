@@ -128,6 +128,15 @@ export default function Card({ card, disabled, variant, inDeck, onClick }: CardP
           <ReactionIcon size={20} />
         </div>
       )}
+      {card.forge && card.forge.level > 0 && (
+        <div
+          className={styles.forgeBadge}
+          title={`Forja ${card.forge.level}/${card.forge.steps}`}
+          aria-label={`Forja ${card.forge.level} de ${card.forge.steps}`}
+        >
+          +{card.forge.level}
+        </div>
+      )}
       {inDeck && (
         <div className={styles.inDeckOverlay}>
           <span className={styles.inDeckBadge}>✓ DECK</span>

@@ -6,6 +6,7 @@ import {
   normalizeHumanStatPoints,
 } from "../entities/Human";
 import { normalizeEconomy } from "./Economy";
+import { normalizeCardForge } from "./Forge";
 import type { NexianCard } from "../types/CardsTypes";
 import type { NexianProps } from "../types/NexianTypes";
 
@@ -181,5 +182,7 @@ export function migrateSavedPlayer(parsed: Record<string, unknown>) {
     ),
     // Alchemist appearance: old saves choose once on the dashboard.
     humanGender: normalizeHumanGender(parsed.humanGender),
+    // Fase 5: forge record; old saves start every card at forge 0.
+    cardForge: normalizeCardForge(parsed.cardForge),
   };
 }

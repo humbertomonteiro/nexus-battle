@@ -389,3 +389,22 @@
   }
   .hand .cost, .hand .rounds { font-size: 13cqw; }
 }
+
+/* Forge level badge (Fase 5): bottom center over the frame. */
+.forgeBadge {
+  position: absolute;
+  bottom: 3.5%;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 6;
+  padding: 0.5cqw 3cqw;
+  color: #ffe9a3;
+  background: linear-gradient(180deg, rgba(90, 24, 22, 0.95), rgba(40, 8, 8, 0.95));
+  border: 1px solid rgba(217, 185, 104, 0.85);
+  border-radius: 999px;
+  font-family: 'Cinzel', serif;
+  font-size: 5.2cqw;
+  font-weight: 800;
+  line-height: 1.25;
+  pointer-events: none;
+}

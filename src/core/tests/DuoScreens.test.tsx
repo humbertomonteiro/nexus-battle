@@ -110,7 +110,7 @@ describe("telas da dupla", () => {
     expect(host.textContent).toContain("Espaço 3");
 
     await click(host, "Forja");
-    expect(host.textContent).toContain("Em construção");
+    expect(host.textContent).toContain("Melhore um card");
   });
 
   test("nexian: habilidades, atributos e progresso", async () => {

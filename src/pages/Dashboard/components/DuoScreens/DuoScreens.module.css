@@ -228,3 +228,29 @@
   .trainingTitle{font-size:.8rem}
   .trainingDesc{font-size:.6rem}
 }
+
+/* Forge I (Fase 5): list + before/after detail in the center. */
+.forgeLayout{display:grid;grid-template-columns:minmax(170px,240px) 1fr;gap:16px;min-height:0}
+.forgeList{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;max-height:560px;overflow-y:auto}
+.forgeRow{width:100%;display:flex;flex-direction:column;gap:2px;padding:9px 12px;text-align:left;cursor:pointer;background:rgba(5,3,5,.72);border:1px solid rgba(150,116,58,.28);border-radius:4px;color:rgba(220,200,160,.8);font-family:'Cinzel',serif}
+.forgeRow:hover{border-color:rgba(176,141,62,.55)}
+.forgeRowActive{border-color:rgba(217,185,104,.85);background:rgba(90,24,22,.45);color:#cdb06a}
+.forgeRowName{font-weight:700;font-size:.82rem}
+.forgeRowMeta{font-size:.7rem;color:rgba(220,200,160,.55)}
+.forgeDetail{display:flex;flex-direction:column;gap:10px;min-width:0}
+.forgeCards{display:flex;align-items:flex-start;gap:10px}
+.forgeFigure{margin:0;width:148px;flex-shrink:0;display:flex;flex-direction:column;gap:6px}
+.forgeFigure figcaption{font-family:'Cinzel',serif;font-size:.72rem;font-weight:700;color:#b8934a;text-align:center}
+.forgeArrow{align-self:center;font-size:1.6rem;color:#93763a}
+.forgeLine{margin:0;font-size:.82rem;line-height:1.5;color:rgba(232,220,240,.88)}
+.forgeNotice{margin:0;font-size:.84rem;font-weight:700;color:#cdb06a}
+.forgeAffixes{border:1px solid rgba(150,116,58,.4);border-radius:6px;padding:10px 14px;display:flex;flex-direction:column;gap:8px}
+.forgeAffixes legend{font-family:'Cinzel',serif;font-size:.78rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#b8934a;padding:0 6px}
+.forgeAffix{display:flex;gap:9px;align-items:flex-start;font-size:.83rem;color:rgba(232,220,240,.9);cursor:pointer}
+.forgeButton{align-self:flex-start;padding:12px 22px;cursor:pointer;background:linear-gradient(135deg,#5a1816,#8c2a28);border:1px solid rgba(217,185,104,.7);border-radius:4px;color:#ffe9a3;font-family:'Cinzel',serif;font-weight:800;letter-spacing:1px;text-transform:uppercase}
+.forgeButton:disabled{opacity:.45;cursor:not-allowed}
+@media (max-width:1100px){
+  .forgeLayout{grid-template-columns:1fr}
+  .forgeList{max-height:150px}
+  .forgeFigure{width:118px}
+}

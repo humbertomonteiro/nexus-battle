@@ -18,6 +18,18 @@ import {
   type EconomyReward,
   type EconomyState,
 } from "../services/Economy";
+import {
+  canAffordForge,
+  forgeCapacity,
+  forgeCost,
+  forgeSteps,
+  forgedCard,
+  isAffixStep,
+  normalizeCardForge,
+  payForgeCost,
+  type CardForgeRecord,
+  type ForgeAffix,
+} from "../services/Forge";
 
 /** Deck limit (Humberto, 22/12): collection can grow, deck cannot. */
 export const MAX_DECK_CARDS = 14;
@@ -44,6 +56,8 @@ export interface PlayerProps {
   humanGender?: HumanGender;
   /** Base economy (Fase 4): coins/jewels/energy/named materials. */
   economy?: EconomyState;
+  /** Forge I (Fase 5): card name -> forge level/affixes. */
+  cardForge?: CardForgeRecord;
 }
 
 export interface PlayerDTO {
@@ -60,6 +74,7 @@ export interface PlayerDTO {
   humanStats?: HumanStatPoints;
   humanGender?: HumanGender;
   economy?: EconomyState;
+  cardForge?: CardForgeRecord;
 }
 
 export class Player {
@@ -114,8 +129,17 @@ export class Player {
       economy: props.economy
         ? normalizeEconomy(props.economy, undefined, props.battleWins ?? 0)
         : emptyEconomy(),
+      cardForge: normalizeCardForge(props.cardForge),
       name: props.name,
     };
+    // Forge state applies over the base cards everywhere (Fase 5):
+    // collection and deck carry the forged result into battle.
+    this.props.cardsAcquired = this.props.cardsAcquired.map((card) =>
+      forgedCard(card, this.props.cardForge ?? {})
+    );
+    this.props.deckBattle = this.props.deckBattle.map((card) =>
+      forgedCard(card, this.props.cardForge ?? {})
+    );
 
     // Valida se todas as cartas em deckBattle estão em cardsAcquired
     this.validateDeck();
@@ -237,6 +261,57 @@ export class Player {
     return gained;
   }
 
+  get cardForge(): CardForgeRecord {
+    return JSON.parse(JSON.stringify(this.props.cardForge ?? {}));
+  }
+
+  /**
+   * Forges one step of an owned card (Fase 5). Deterministic cost,
+   * capacity gate by the alchemist level, affix choice required on
+   * the middle/cap steps. Returns an honest reason when refused.
+   */
+  forgeCard(
+    cardName: string,
+    humanLevel: number,
+    affix?: ForgeAffix
+  ): { ok: true; level: number } | { ok: false; reason: string } {
+    const owned = this.props.cardsAcquired.find((c) => c.name === cardName);
+    if (!owned) return { ok: false, reason: "Você não tem esse card." };
+    const record = this.cardForge;
+    const state = record[cardName] ?? { level: 0, affixes: [] };
+    const steps = forgeSteps(owned);
+    if (state.level >= steps)
+      return { ok: false, reason: "Esse card já está no teto da forja." };
+    const next = state.level + 1;
+    const capacity = forgeCapacity(owned, humanLevel);
+    if (next > capacity)
+      return {
+        ok: false,
+        reason: `Seu alquimista alcança ${capacity}/${steps} até o nível ${humanLevel <= 10 ? 10 : 30}.`,
+      };
+    if (isAffixStep(owned, next) && !affix)
+      return { ok: false, reason: "Escolha um afixo para esse degrau." };
+    const cost = forgeCost(owned, state.level);
+    if (!cost) return { ok: false, reason: "Esse card já está no teto da forja." };
+    if (!canAffordForge(this.economy, cost))
+      return { ok: false, reason: "Material, moeda ou joia insuficiente." };
+    this.props.economy = payForgeCost(this.economy, cost);
+    record[cardName] = {
+      level: next,
+      affixes: affix && isAffixStep(owned, next)
+        ? [...state.affixes, affix]
+        : state.affixes,
+    };
+    this.props.cardForge = record;
+    this.props.cardsAcquired = this.props.cardsAcquired.map((card) =>
+      card.name === cardName ? forgedCard({ ...card, forge: undefined }, record) : card
+    );
+    this.props.deckBattle = this.props.deckBattle.map((card) =>
+      card.name === cardName ? forgedCard({ ...card, forge: undefined }, record) : card
+    );
+    return { ok: true, level: next };
+  }
+
   /** Full props for createPlayer, so no call site can drop a field. */
   toProps(): PlayerProps {
     return {
@@ -253,6 +328,7 @@ export class Player {
       humanStats: this.humanStats,
       humanGender: this.humanGender,
       economy: this.economy,
+      cardForge: this.cardForge,
     };
   }
 
@@ -472,6 +548,7 @@ export class Player {
       humanStats: this.humanStats,
       humanGender: this.humanGender,
       economy: this.economy,
+      cardForge: this.cardForge,
     };
   }
 }

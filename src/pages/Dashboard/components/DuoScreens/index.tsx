@@ -8,6 +8,7 @@ import HumanFigure from "../../../../ui/HumanFigure";
 import NexianFigure from "../../../../ui/NexianFigure";
 import { ELEMENT_LABELS, PASSIVE_LABELS, PEOPLE_LABELS } from "../../../../ui/labels";
 import { GearIcon, HumanIcon, SparkIcon, SwordsIcon, TargetIcon } from "../../../../ui/icons";
+import ForgePanel from "./ForgePanel";
 import styles from "./DuoScreens.module.css";
 
 /**
@@ -240,19 +241,7 @@ export function AlchemistScreen({
         )}
 
         {section === "forge" && (
-          <div className={styles.centerInner}>
-            <h3 className={styles.centerTitle}>Forja</h3>
-            <p className={styles.centerNote}>
-              Aqui o alquimista vai melhorar os cards com os materiais
-              do inventário — arma, escudo e armadura mais fortes a
-              cada nível de forja.
-            </p>
-            <div className={styles.forgeSoon}>
-              <GearIcon size={34} />
-              <strong>Em construção</strong>
-              <span>A forja é a próxima fase do jogo.</span>
-            </div>
-          </div>
+          <ForgePanel player={player} createPlayer={createPlayer} />
         )}
       </section>
 

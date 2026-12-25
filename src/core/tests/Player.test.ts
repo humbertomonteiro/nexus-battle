@@ -620,6 +620,8 @@ describe("Player", () => {
         cardsAcquired: [mockCard],
         battleWins: 0,
         humanLevel: 0,
+        humanGender: undefined,
+        cardForge: {},
         humanStats: { accuracy: 0, resistance: 0, critical: 0, unspent: 0 },
         economy: expect.objectContaining({
           coins: 0,
