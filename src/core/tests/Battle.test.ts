@@ -13,9 +13,8 @@ const stats: Stats = {
   physicalAtk: 20, elementalAtk: 20,
   def: 10,
   vel: 15,
-  agility: 10,
   critical: 10,
-  resistanceElemental: 0,
+  resistance: 0,
   accuracy: 100,
 };
 

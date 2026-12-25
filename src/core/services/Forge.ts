@@ -413,10 +413,9 @@ const STAT_LABELS: Record<string, string> = {
   elementalAtk: "atk elemental",
   def: "def",
   vel: "velocidade",
-  agility: "agilidade",
   critical: "crítico",
   accuracy: "precisão",
-  resistanceElemental: "resistência elemental",
+  resistance: "resistência",
   hp: "HP",
 };
 

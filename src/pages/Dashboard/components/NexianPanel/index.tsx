@@ -16,7 +16,7 @@ const STATS = [
   { label: "ATK E", key: "elementalAtk" as const },
   { label: "DEF", key: "def"  as const },
   { label: "VEL", key: "vel"  as const },
-  { label: "RES", key: "resistanceElemental" as const },
+  { label: "RES", key: "resistance" as const },
   { label: "CRI", key: "critical" as const },
   { label: "PRE", key: "accuracy" as const },
 ];

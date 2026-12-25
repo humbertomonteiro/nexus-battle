@@ -3,8 +3,11 @@ import type { Element, NexianElement } from "../types/Types";
 /**
  * Element advantage table (design v3, section 1): only the 9 guide
  * elements, each beats 2 and loses to 2. Advantage x1.25, disadvantage
- * x0.75, softened by the target's elemental resistance. Physical
- * strikes are neutral. Kept as-is for now by decision; may change.
+ * x0.75, softened by the target's resistance. Fase 5.5: resistance
+ * always counts -- it also shaves every elemental hit by half its
+ * points in percent (resistance 10 = -5% elemental damage, capped
+ * at -30%), so the stat and the human's points in it always matter.
+ * Physical strikes are neutral and ignore resistance.
  */
 export const ADVANTAGES: Record<NexianElement, NexianElement[]> = {
   fire: ["forest", "ice"],
@@ -48,11 +51,12 @@ export function getElementMultiplier(
     label = "Não é muito eficaz...";
   }
 
-  if (baseMultiplier === 1) return { multiplier: 1, label: "" };
-
   const resistance = Math.min(75, Math.max(0, targetResistance));
-  const effectiveMultiplier =
-    1 + (baseMultiplier - 1) * (1 - resistance / 100);
+  const softened =
+    baseMultiplier === 1
+      ? 1
+      : 1 + (baseMultiplier - 1) * (1 - resistance / 100);
+  const alwaysShave = 1 - Math.min(30, resistance / 2) / 100;
 
-  return { multiplier: effectiveMultiplier, label };
+  return { multiplier: softened * alwaysShave, label };
 }

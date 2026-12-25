@@ -33,7 +33,7 @@ const NEXIAN_STATS = [
   { label: "ATK Elemental", key: "elementalAtk" as const },
   { label: "Defesa", key: "def" as const },
   { label: "Velocidade", key: "vel" as const },
-  { label: "Resistência Elemental", key: "resistanceElemental" as const },
+  { label: "Resistência", key: "resistance" as const },
   { label: "Crítico", key: "critical" as const },
   { label: "Precisão", key: "accuracy" as const },
 ];
@@ -354,6 +354,11 @@ export function NexianScreen({
                 </div>
               ))}
             </div>
+            <p className={styles.centerNote}>
+              Erro final {Math.min(50, Math.max(0, (100 - ((nexian.stats?.accuracy ?? 100) + player.humanStats.accuracy)) * 0.7)).toFixed(1).replace(".", ",")}%
+              {" · "}Esquiva {Math.min(50, 0.34 * (nexian.stats?.vel ?? 0) * (1 + nexian.level / 100)).toFixed(1).replace(".", ",")}%
+              {" · "}Crítico 1,5× · Defesa até 50
+            </p>
             <p className={styles.centerNote}>
               Precisão, resistência e crítico também recebem os pontos
               distribuídos pelo alquimista.

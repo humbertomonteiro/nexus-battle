@@ -14,9 +14,8 @@ const mockStats: Stats = {
   physicalAtk: 10, elementalAtk: 10,
   def: 10,
   vel: 10,
-  agility: 10,
   critical: 10,
-  resistanceElemental: 0,
+  resistance: 0,
   accuracy: 100,
 };
 
@@ -471,7 +470,7 @@ describe("Nexian", () => {
     //     name: "Aura",
     //     statsChanges: [
     //       {
-    //         stat: "resistanceElemental",
+    //         stat: "resistance",
     //         type: "fixed",
     //         value: 10,
     //         target: "all",

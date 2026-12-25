@@ -38,9 +38,8 @@ const baseStats: Stats = {
   elementalAtk: 20,
   def: 10,
   vel: 15,
-  agility: 0,
   critical: 0,
-  resistanceElemental: 0,
+  resistance: 0,
   accuracy: 100,
 };
 
@@ -254,11 +253,11 @@ describe("pontos de atributo do humano", () => {
     );
     const nexian = battle.getBattleState().player1.activeNexian;
     expect(nexian.getEffectiveStat("accuracy")).toBe(105);
-    expect(nexian.getEffectiveStat("resistanceElemental")).toBe(6);
+    expect(nexian.getEffectiveStat("resistance")).toBe(6);
     expect(nexian.getEffectiveStat("critical")).toBe(7);
     // The nexian's own stored attributes are untouched.
     expect(nexian.stats.accuracy).toBe(100);
-    expect(nexian.stats.resistanceElemental).toBe(0);
+    expect(nexian.stats.resistance).toBe(0);
     expect(nexian.stats.critical).toBe(0);
     expect(battle.getBattleState().humans.player1.statPoints).toEqual(humanStats);
   });

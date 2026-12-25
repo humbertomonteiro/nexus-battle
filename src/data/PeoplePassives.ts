@@ -19,7 +19,7 @@ export interface PeoplePassive {
 /**
  * The 6 biological abilities from the guides (design v3, section 6).
  * Fase 3: the human is an amplifier, never a target — Ferani
- * Instinto is agility only, Thalassai Cura heals the nexian itself;
+ * Instinto is speed only (Fase 5.5), Thalassai Cura heals the nexian itself;
  * Nharuk drain moves mana through Battle.
  */
 const effectManager = new EffectManager();
@@ -75,7 +75,7 @@ export const peoplePassives: Record<People, PeoplePassive> = {
   },
   kheprid: {
     name: "Veneno",
-    description: "Ao acertar: veneno de -3% de HP/turno e -15% de vel/agilidade por 3 turnos (a cada 2 rounds).",
+    description: "Ao acertar: veneno de -3% de HP/turno e -22% de velocidade por 3 turnos (a cada 2 rounds).",
     trigger: "onHit",
     chance: 100,
     apply: (nexian, target) => {
@@ -84,16 +84,15 @@ export const peoplePassives: Record<People, PeoplePassive> = {
       marker(nexian, "Veneno: recarga", 2);
       const boost = 1 + nexian.passiveBoostPercent() / 100;
       const hpTick = Math.round(3 * boost * 10) / 10;
-      const slow = Math.round(15 * boost);
+      const slow = Math.round(22 * boost); // Fase 5.5: old vel+agility slow merged
       effectManager.applyEffect(
         { name: "Veneno", duration: 3, chance: 100, target: "enemy",
           hpPerTurn: true,
-          description: `-${hpTick}% de HP por turno e -${slow}% de velocidade e agilidade.`,
+          description: `-${hpTick}% de HP por turno e -${slow}% de velocidade.`,
           statsChanges: [
             { stat: "hp", value: -hpTick, type: "percentage" },
             { stat: "vel", value: -slow, type: "percentage" },
-            { stat: "agility", value: -slow, type: "percentage" },
-          ] },
+            ] },
         target
       );
       return { message: `[Veneno] 🦂 ${target.name} foi envenenado e ficou entorpecido!`,
@@ -102,16 +101,16 @@ export const peoplePassives: Record<People, PeoplePassive> = {
   },
   ferani: {
     name: "Instinto",
-    description: "Sentidos intensificados: +15% de agilidade.",
+    description: "Sentidos intensificados: +8% de velocidade.",
     trigger: "turnStart",
     chance: 100,
     apply: (nexian) => {
       if (nexian.hasEffect("Instinto")) return none;
-      const agilityGain = Math.round(15 * (1 + nexian.passiveBoostPercent() / 100));
+      const speedGain = Math.round(8 * (1 + nexian.passiveBoostPercent() / 100));
       effectManager.applyEffect(
         { name: "Instinto", duration: 2, chance: 100, target: "self",
-          description: `+${agilityGain}% de agilidade.`,
-          statsChanges: [{ stat: "agility", value: agilityGain, type: "percentage" }] },
+          description: `+${speedGain}% de velocidade.`,
+          statsChanges: [{ stat: "vel", value: speedGain, type: "percentage" }] },
         nexian
       );
       return { message: `[Instinto] 🐾 Os sentidos de ${nexian.name} estão afiados!`,

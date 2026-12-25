@@ -45,8 +45,7 @@ export interface Stats {
   def: number;
   vel: number;
   critical: number;
-  agility: number;
-  resistanceElemental: number;
+  resistance: number;
   /** Hit chance points; 100 is the untrained baseline. */
   accuracy: number;
 }
@@ -58,6 +57,5 @@ export type StatType =
   | "def"
   | "vel"
   | "critical"
-  | "agility"
-  | "resistanceElemental"
+  | "resistance"
   | "accuracy";

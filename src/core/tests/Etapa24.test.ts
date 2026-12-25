@@ -19,9 +19,8 @@ const baseStats: Stats = {
   physicalAtk: 20, elementalAtk: 20,
   def: 10,
   vel: 15,
-  agility: 0,
   critical: 0,
-  resistanceElemental: 0,
+  resistance: 0,
   accuracy: 100,
 };
 
@@ -48,7 +47,6 @@ function makeSkill(damage = 10, healPercent?: number): Skill {
 
 interface Options {
   people?: People;
-  agility?: number;
   deck?: NexianCard[];
   heal?: boolean;
 }
@@ -58,7 +56,7 @@ function makePlayerProps(
   vel: number,
   options: Options = {}
 ): PlayerProps {
-  const stats = { ...baseStats, vel, agility: options.agility ?? 0 };
+  const stats = { ...baseStats, vel };
   const skills = Array.from({ length: 5 }, (_, i) =>
     options.heal && i === 2 ? makeSkill(0, 15) : makeSkill()
   );
@@ -108,12 +106,7 @@ describe("ordem de turno por velocidade (seção 4)", () => {
     expect(state.turnQueue[0].current).toBe(true);
   });
 
-  test("empate de vel: agilidade, depois sinergia", () => {
-    const agility = new Battle(
-      makePlayerProps("A", 15, { agility: 5 }),
-      makePlayerProps("B", 15, { agility: 9 })
-    );
-    expect(agility.getBattleState().currentTurn).toBe("player2");
+  test("empate de vel: sinergia desempata (Fase 5.5, sem agilidade)", () => {
 
     // Sinergia desempata no round seguinte: A equipa (+11) e passa na frente.
     const peitoral = cardByName("Peitoral Leve")!;

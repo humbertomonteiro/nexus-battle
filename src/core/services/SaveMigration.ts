@@ -98,13 +98,25 @@ export function migrateNexian(raw: unknown): NexianProps {
     Nexians.find((n) => n.name === "Ignis")!;
   const stats = (data.stats as NexianProps["stats"]) ?? template.stats;
   const legacyAtk = (stats as { atk?: number }).atk;
+  // Fase 5.5 migration: old saves carry agility (merged into speed,
+  // half of it) and resistanceElemental (renamed to resistance).
+  const legacy = stats as { agility?: number; resistanceElemental?: number };
+  const { agility: _agility, resistanceElemental: _resistanceElemental, ...cleanStats } =
+    stats as unknown as Record<string, unknown>;
+  void _agility; void _resistanceElemental;
   return {
     ...template,
     stats: {
       ...template.stats,
-      ...stats,
+      ...(cleanStats as unknown as NexianProps["stats"]),
       physicalAtk: stats.physicalAtk ?? legacyAtk ?? template.stats.physicalAtk,
       elementalAtk: stats.elementalAtk ?? legacyAtk ?? template.stats.elementalAtk,
+      vel:
+        typeof legacy.agility === "number"
+          ? (stats.vel ?? template.stats.vel) + Math.round(legacy.agility / 2)
+          : stats.vel ?? template.stats.vel,
+      resistance:
+        stats.resistance ?? legacy.resistanceElemental ?? template.stats.resistance,
       accuracy: stats.accuracy ?? 100,
     },
     level: typeof data.level === "number" ? data.level : 0,

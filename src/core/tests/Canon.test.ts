@@ -111,7 +111,7 @@ describe("Canon data (Etapa 2.1)", () => {
           name: "Kryon", race: "meca", element: "metal",
           level: 7, exp: 120, stage: 2, synergy: 10,
           stats: { hp: 100, hpMax: 180, physicalAtk: 25, elementalAtk: 25, def: 30, vel: 14,
-            critical: 5, resistanceElemental: 8, agility: 8 },
+            critical: 5, resistance: 8 },
           skills: [], uniqueSkill: { name: "Titanium Overload" },
           energyUniqueSkill: 3, energyUniqueSkillMax: 4,
           evolutionRequirements: [], activeEffects: [],
