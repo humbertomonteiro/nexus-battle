@@ -11,7 +11,6 @@ import {
 } from "../../../../ui/icons";
 import {
   MATERIALS,
-  materialById,
   totalMaterials,
   type MaterialDef,
 } from "../../../../core/services/Economy";
@@ -25,7 +24,7 @@ import { RARITY_LABELS } from "../../../../ui/labels";
 
 /**
  * Real inventory (Fase 4): materials grouped by category
- * with rarity and purpose, duplicate dismantling, and save
+ * with rarity and purpose, and save
  * export/import. Monochrome icons, medieval dark.
  */
 
@@ -56,34 +55,6 @@ export default function InventoryPanel({ player, createPlayer }: Props) {
   const economy = player.economy;
 
   const owned = MATERIALS.filter((m) => (economy.materials[m.id] ?? 0) > 0);
-
-  // Duplicate copies beyond deck use can dismantle into material.
-  const counts = new Map<string, number>();
-  for (const card of player.cardsAcquired) {
-    counts.set(card.name, (counts.get(card.name) ?? 0) + 1);
-  }
-  const inDeck = new Map<string, number>();
-  for (const card of player.deckBattle) {
-    inDeck.set(card.name, (inDeck.get(card.name) ?? 0) + 1);
-  }
-  const duplicates = [...counts.entries()]
-    .filter(([name, qty]) => qty > Math.max(1, inDeck.get(name) ?? 0))
-    .map(([name, qty]) => ({
-      name,
-      spare: qty - Math.max(1, inDeck.get(name) ?? 0),
-    }));
-
-  const dismantle = (name: string) => {
-    const gained = player.dismantleDuplicate(name);
-    if (!gained) {
-      setNotice(`Sem cópia sobrando de ${name} para desmontar.`);
-      return;
-    }
-    createPlayer(player.toProps());
-    setNotice(
-      `${name} desmontada: +${gained.quantity} ${materialById(gained.materialId)?.name ?? gained.materialId}.`
-    );
-  };
 
   const exportSave = () => {
     const file = buildSaveFile(
@@ -172,28 +143,6 @@ export default function InventoryPanel({ player, createPlayer }: Props) {
       )}
 
       <div className={styles.bottomBoard}>
-      {duplicates.length > 0 && (
-        <section className={`${styles.category} ${styles.bottomCategory}`}>
-          <h3 className={styles.categoryTitle}>Cards duplicados</h3>
-          <p className={styles.hint}>
-            Desmontar vira material da família do card. A última cópia e
-            as do deck nunca desmontam.
-          </p>
-          {duplicates.map(({ name, spare }) => (
-            <div key={name} className={styles.duplicateRow}>
-              <span>{name} · {spare} sobrando</span>
-              <button
-                type="button"
-                className={styles.actionButton}
-                onClick={() => dismantle(name)}
-              >
-                Desmontar 1
-              </button>
-            </div>
-          ))}
-        </section>
-      )}
-
       <section className={`${styles.category} ${styles.bottomCategory}`}>
         <h3 className={styles.categoryTitle}>Save</h3>
         <div className={styles.saveActions}>

@@ -137,7 +137,7 @@
 .category .grid{grid-template-columns:repeat(auto-fit,minmax(138px,1fr))}
 .category-forge .grid{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
 .item{min-height:132px;justify-content:center}
-.bottomBoard{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gap:.8rem;width:100%;margin-top:.8rem;align-items:start}
+.bottomBoard{display:grid;grid-template-columns:minmax(0,1fr);gap:.8rem;width:100%;margin-top:.8rem;align-items:start}
 .bottomCategory{width:100%}
 .bottomBoard .hint{text-align:left;margin-left:0}
 .empty{flex:1;justify-content:center;margin:0;width:100%}
@@ -155,7 +155,7 @@
   .category-corrupted,.category-essence,.category-crystal{grid-column:span 2}
   .category .grid,.category-forge .grid{grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:.45rem}
   .item{min-height:104px;padding:.45rem .3rem}
-  .bottomBoard{gap:.5rem;margin-top:.5rem;grid-template-columns:minmax(0,1.25fr) minmax(230px,.75fr)}
+  .bottomBoard{gap:.5rem;margin-top:.5rem;grid-template-columns:minmax(0,1fr)}
 }
 @media (max-width:900px) and (orientation:portrait){
   .materialsBoard{grid-template-columns:1fr}
