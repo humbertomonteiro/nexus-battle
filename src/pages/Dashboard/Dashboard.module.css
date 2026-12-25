@@ -563,3 +563,22 @@
 @media (max-width:900px) and (orientation:portrait){
   .layout{grid-template-columns:1fr}
 }
+
+/* ── Menus laterais iguais (Humberto, 24/12) ─────────────────
+   Os dois menus com a MESMA largura, alargando o esquerdo
+   (botão Treino espremido); painel central com a mesma borda
+   dos menus, padrão único nas três partes. */
+.layout{grid-template-columns:255px minmax(0,1fr) 255px}
+.layoutCards{grid-template-columns:255px minmax(0,1fr)}
+.centerPanel{
+  border:1px solid rgba(217,185,104,.28);border-radius:8px;
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.65), 0 14px 34px rgba(0,0,0,.55);
+  overflow:hidden;
+}
+@media (max-height:500px) and (orientation:landscape){
+  .layout{grid-template-columns:178px minmax(0,1fr) 178px}
+  .layoutCards{grid-template-columns:178px minmax(0,1fr)}
+}
+@media (max-width:900px) and (orientation:portrait){
+  .layout{grid-template-columns:1fr}
+}
