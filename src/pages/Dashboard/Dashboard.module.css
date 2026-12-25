@@ -609,3 +609,15 @@
 @media (max-width:900px) and (orientation:portrait){
   .layout{grid-template-columns:1fr}
 }
+
+
+/* ── Inventário por categorias (Humberto, 24/12) ─────────────
+   O inventário entra no padrão de três partes: menu esquerdo,
+   centro com a categoria escolhida, menu de categorias à
+   direita com a mesma largura do esquerdo (280px desktop /
+   192px paisagem, pelas colunas do .layout). No retrato o
+   menu de categorias vem antes do centro, como o deck. */
+@media (max-width:900px) and (orientation:portrait){
+  .layoutInventory .rightColumn{order:2}
+  .layoutInventory .centerPanel{order:3}
+}

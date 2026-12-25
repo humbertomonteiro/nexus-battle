@@ -208,7 +208,12 @@ export class Player {
   get economy(): EconomyState {
     const current = regenEnergy(this.props.economy ?? emptyEconomy());
     this.props.economy = current;
-    return { ...current, materials: { ...current.materials } };
+    return {
+      ...current,
+      materials: { ...current.materials },
+      seenMaterialIds: [...current.seenMaterialIds],
+      artifacts: current.artifacts.map((artifact) => ({ ...artifact })),
+    };
   }
 
   applyEconomyReward(reward: EconomyReward): void {

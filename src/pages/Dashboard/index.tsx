@@ -31,6 +31,8 @@ export default function Dashboard() {
   // Host of the "Seu deck" right menu: CardsPanel owns the deck
   // state and portals the menu into this column (Humberto, 24/12).
   const [deckHost, setDeckHost] = useState<HTMLDivElement | null>(null);
+  // Host of the inventory category menu, same right column.
+  const [inventoryHost, setInventoryHost] = useState<HTMLDivElement | null>(null);
 
   if (!player) {
     return (
@@ -64,9 +66,9 @@ export default function Dashboard() {
 
       {/* Three parts (Humberto, 24/12): left menu as it is,
           center, right menu separated like the left -- alchemist
-          on Meu Nexian, "Seu deck" on Cartas e Deck, same width
-          as the left menu. Inventory takes the whole width. */}
-      <div className={`${styles.layout} ${activePanel === "inventory" ? styles.layoutCards : ""} ${activePanel === "cards" ? styles.layoutDeck : ""}`}>
+          on Meu Nexian, "Seu deck" on Cartas e Deck, inventory
+          categories on Inventário, same width as the left menu. */}
+      <div className={`${styles.layout} ${activePanel === "cards" ? styles.layoutDeck : ""} ${activePanel === "inventory" ? styles.layoutInventory : ""}`}>
         {/* Coluna Esquerda */}
         <motion.div
           className={styles.leftPanel}
@@ -120,7 +122,7 @@ export default function Dashboard() {
                 initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
                 transition={{ duration: 0.2 }}
               >
-                <InventoryPanel player={player} />
+                <InventoryPanel player={player} inventoryHost={inventoryHost} />
               </motion.div>
             ) : (
               <motion.div key="nexian" className={styles.panelFill}
@@ -149,6 +151,9 @@ export default function Dashboard() {
           // Plain div: a motion ref re-attaches every render and
           // the callback setState loops (maximum update depth).
           <div ref={setDeckHost} className={styles.rightColumn} />
+        )}
+        {activePanel === "inventory" && (
+          <div ref={setInventoryHost} className={styles.rightColumn} />
         )}
       </div>
 
