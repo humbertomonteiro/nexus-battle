@@ -234,9 +234,11 @@
    luck band, zoom card with details beside it, animation
    sized by the roll. Essential motion stays under reduced
    motion; only shake/flash soften. */
-.forgeLayout{display:grid;grid-template-columns:minmax(160px,190px) minmax(0,1fr);gap:14px;min-height:0}
+.forgeLayout{display:grid;grid-template-columns:minmax(190px,220px) minmax(0,1fr);gap:14px;min-height:0}
 .forgeListWrap{display:flex;flex-direction:column;gap:8px;min-height:0}
-.forgeSearch{min-height:42px;padding:.5rem .7rem;border-radius:6px;border:1px solid rgba(217,185,104,.4);background:rgba(0,0,0,.6);color:#fff7e0;font-family:inherit}
+.forgeSearchRow{display:flex;gap:8px;align-items:stretch}
+.forgeSearch{flex:1;min-width:0;min-height:42px;padding:.5rem .7rem;border-radius:6px;border:1px solid rgba(217,185,104,.4);background:rgba(0,0,0,.6);color:#fff7e0;font-family:inherit}
+.forgeEmpty{margin:0;font-size:.78rem;line-height:1.45;color:rgba(220,200,160,.7)}
 .forgeList{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;max-height:540px;overflow-y:auto}
 .forgeRow{width:100%;display:flex;flex-direction:column;gap:3px;padding:9px 12px;text-align:left;cursor:pointer;background:rgba(5,3,5,.72);border:1px solid rgba(150,116,58,.28);border-radius:4px;color:rgba(220,200,160,.8);font-family:'Cinzel',serif}
 .forgeRow:hover{border-color:rgba(176,141,62,.55)}
@@ -308,7 +310,9 @@
 @media (max-height:500px) and (orientation:landscape){
   .forgeLayout{grid-template-columns:minmax(0,1fr);gap:.6rem}
   .forgeListWrap{flex-direction:row;align-items:stretch}
-  .forgeSearch{min-height:36px;width:130px;flex:none}
+  .forgeSearchRow{flex:none;align-items:center}
+  .forgeSearch{min-height:36px;width:110px;flex:none}
+  .forgeEmpty{align-self:center;max-width:180px}
   .forgeList{flex-direction:row;max-height:none;overflow-x:auto;overflow-y:hidden;padding-bottom:4px}
   .forgeList li{flex:none;width:132px}
   .forgeStage{grid-template-columns:118px minmax(0,1fr);gap:.7rem}

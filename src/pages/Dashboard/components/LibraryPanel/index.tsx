@@ -3,15 +3,16 @@ import { createPortal } from "react-dom";
 import type { Player, PlayerProps } from "../../../../core/entities/Player";
 import {
   isCorruptedCard,
-  type CardRarity,
   type NexianCard,
 } from "../../../../core/types/CardsTypes";
-import { ALL_CARDS, CARD_TYPE_ORDER } from "../../../../data/NexianCards";
+import { ALL_CARDS } from "../../../../data/NexianCards";
 import { forgeEffectLines } from "../../../../core/services/Forge";
 import { materialById } from "../../../../core/services/Economy";
 import Card from "../../../../components/Card";
 import CardFilterPopup, {
+  compareCardsBySort,
   defaultCardFilters,
+  matchesCardFilters,
   type CardFilters,
 } from "../../../../ui/CardFilterPopup";
 import CardZoom from "../../../../ui/CardZoom";
@@ -47,10 +48,6 @@ interface Props {
   embeddedFilters?: boolean;
 }
 
-const RARITY_ORDER: CardRarity[] = ["common", "rare", "legendary", "corrupted"];
-const normalize = (text: string) =>
-  text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-
 export default function LibraryPanel({ player, createPlayer, filterHost, embeddedFilters }: Props) {
   const [search, setSearch] = useState("");
   const [filters, setFilters] = useState<CardFilters>(() =>
@@ -73,46 +70,17 @@ export default function LibraryPanel({ player, createPlayer, filterHost, embedde
   }, [player]);
 
   const visible = useMemo(() => {
-    const term = normalize(search.trim());
-    const filtered = entries.filter(
-      ({ card, owned, devOnly }) =>
-        (filters.type === "all" || card.cardType === filters.type) &&
-        (filters.subclass === "all" ||
-          card.armorSubclass === filters.subclass) &&
-        (filters.rarity === "all" || card.rarity === filters.rarity) &&
-        (filters.cost === "all" ||
-          (filters.cost === "4+"
-            ? card.manaCost >= 4
-            : card.manaCost === filters.cost)) &&
-        (filters.possession === "all" ||
-          (filters.possession === "owned"
-            ? owned || devOnly
-            : !owned && !devOnly)) &&
-        (term === "" || normalize(card.name).includes(term))
-    );
-    const byCost = (a: NexianCard, b: NexianCard) =>
-      a.manaCost - b.manaCost || a.name.localeCompare(b.name);
-    return [...filtered].sort((a, b) => {
-      switch (filters.sort) {
-        case "cost":
-          return byCost(a.card, b.card);
-        case "rarity":
-          return (
-            RARITY_ORDER.indexOf(b.card.rarity) -
-              RARITY_ORDER.indexOf(a.card.rarity) || byCost(a.card, b.card)
-          );
-        case "name":
-          return a.card.name.localeCompare(b.card.name);
-        default:
-          return (
-            CARD_TYPE_ORDER.indexOf(a.card.cardType) -
-              CARD_TYPE_ORDER.indexOf(b.card.cardType) ||
-            RARITY_ORDER.indexOf(a.card.rarity) -
-              RARITY_ORDER.indexOf(b.card.rarity) ||
-            byCost(a.card, b.card)
-          );
-      }
-    });
+    const compare = compareCardsBySort(filters.sort);
+    return entries
+      .filter(
+        ({ card, owned, devOnly }) =>
+          matchesCardFilters(card, filters, search) &&
+          (filters.possession === "all" ||
+            (filters.possession === "owned"
+              ? owned || devOnly
+              : !owned && !devOnly))
+      )
+      .sort((a, b) => compare(a.card, b.card));
   }, [entries, search, filters]);
 
   const spareCount = (name: string) => {

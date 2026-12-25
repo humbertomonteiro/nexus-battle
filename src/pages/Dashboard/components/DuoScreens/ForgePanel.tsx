@@ -18,6 +18,12 @@ import {
 } from "../../../../core/services/Forge";
 import { cardByName } from "../../../../data/NexianCards";
 import Card from "../../../../components/Card";
+import CardFilterPopup, {
+  compareCardsBySort,
+  defaultCardFilters,
+  matchesCardFilters,
+  type CardFilters,
+} from "../../../../ui/CardFilterPopup";
 import HelpTip from "../../../../ui/HelpTip";
 import CardZoom from "../../../../ui/CardZoom";
 import { RARITY_LABELS } from "../../../../ui/labels";
@@ -27,6 +33,10 @@ import styles from "./DuoScreens.module.css";
  * Forge I refined (Fase 5, Humberto 25/12): improvement in
  * capacity % with luck inside a guaranteed band, gate 30/70/100
  * by alchemist level, zoom on the card with details beside it, and an animation sized by how good the roll was.
+ *
+ * Filters (25/12): same popup as deck building and the
+ * library -- filter button beside the search, filters off
+ * screen until it opens.
  */
 
 interface LastRoll {
@@ -59,6 +69,9 @@ export default function ForgePanel({
 
   const [selectedName, setSelectedName] = useState(owned[0]?.name ?? "");
   const [search, setSearch] = useState("");
+  const [filters, setFilters] = useState<CardFilters>(() =>
+    defaultCardFilters("cost")
+  );
   const [notice, setNotice] = useState("");
   const [zoom, setZoom] = useState(false);
   const [lastRoll, setLastRoll] = useState<LastRoll | null>(null);
@@ -94,9 +107,14 @@ export default function ForgePanel({
         });
   const effectNow = forgeEffectLines(selected);
   const effectAfter = forgeEffectLines(afterMax);
-  const visible = owned.filter((card) =>
-    card.name.toLowerCase().includes(search.trim().toLowerCase())
-  );
+  const compare = compareCardsBySort(filters.sort);
+  const visible = owned
+    .filter((card) => matchesCardFilters(card, filters, search))
+    .sort((a, b) => {
+      // Owned cards first; DEV-only test cards after them.
+      const devGroup = Number(!!a.devOnly) - Number(!!b.devOnly);
+      return devGroup !== 0 ? devGroup : compare(a, b);
+    });
   const rolling = lastRoll?.cardName === selected.name ? lastRoll : null;
 
   const forge = () => {
@@ -151,14 +169,26 @@ export default function ForgePanel({
 
       <div className={styles.forgeLayout}>
         <div className={styles.forgeListWrap}>
-          <input
-            className={styles.forgeSearch}
-            type="search"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Buscar card…"
-            aria-label="Buscar card para forjar"
-          />
+          <div className={styles.forgeSearchRow}>
+            <input
+              className={styles.forgeSearch}
+              type="search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Buscar…"
+              aria-label="Buscar card para forjar"
+            />
+            <CardFilterPopup
+              filters={filters}
+              onChange={setFilters}
+              defaultSort="cost"
+            />
+          </div>
+          {visible.length === 0 && (
+            <p className={styles.forgeEmpty}>
+              Nenhum card encontrado. Limpe a busca ou troque o filtro.
+            </p>
+          )}
           <ul className={styles.forgeList} aria-label="Cards para forjar">
             {visible.map((card) => {
               const percent = record[card.name]?.percent ?? 0;

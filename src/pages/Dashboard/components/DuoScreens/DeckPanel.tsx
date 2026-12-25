@@ -6,15 +6,15 @@ import {
 } from "../../../../core/entities/Player";
 import {
   isCorruptedCard,
-  type CardRarity,
   type NexianCard,
 } from "../../../../core/types/CardsTypes";
-import { CARD_TYPE_ORDER } from "../../../../data/NexianCards";
 import { forgeEffectLines } from "../../../../core/services/Forge";
 import { materialById } from "../../../../core/services/Economy";
 import Card from "../../../../components/Card";
 import CardFilterPopup, {
+  compareCardsBySort,
   defaultCardFilters,
+  matchesCardFilters,
   type CardFilters,
 } from "../../../../ui/CardFilterPopup";
 import CardZoom from "../../../../ui/CardZoom";
@@ -78,47 +78,13 @@ export default function DeckPanel({
     for (const card of player.effectiveCards) {
       if (!byName.has(card.name)) byName.set(card.name, card);
     }
-    const normalize = (text: string) =>
-      text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-    const term = normalize(search.trim());
-    const rarityOrder: CardRarity[] = ["common", "rare", "legendary", "corrupted"];
-    const byCost = (a: NexianCard, b: NexianCard) =>
-      a.manaCost - b.manaCost || a.name.localeCompare(b.name);
+    const compare = compareCardsBySort(filters.sort);
     return [...byName.values()]
-      .filter(
-        (card) =>
-          (term === "" || normalize(card.name).includes(term)) &&
-          (filters.type === "all" || card.cardType === filters.type) &&
-          (filters.subclass === "all" ||
-            card.armorSubclass === filters.subclass) &&
-          (filters.rarity === "all" || card.rarity === filters.rarity) &&
-          (filters.cost === "all" ||
-            (filters.cost === "4+"
-              ? card.manaCost >= 4
-              : card.manaCost === filters.cost))
-      )
+      .filter((card) => matchesCardFilters(card, filters, search))
       .sort((a, b) => {
         // Owned cards first; DEV-only test cards after them.
         const devGroup = Number(!!a.devOnly) - Number(!!b.devOnly);
-        if (devGroup !== 0) return devGroup;
-        switch (filters.sort) {
-          case "type":
-            return (
-              CARD_TYPE_ORDER.indexOf(a.cardType) -
-                CARD_TYPE_ORDER.indexOf(b.cardType) ||
-              rarityOrder.indexOf(a.rarity) - rarityOrder.indexOf(b.rarity) ||
-              byCost(a, b)
-            );
-          case "rarity":
-            return (
-              rarityOrder.indexOf(b.rarity) - rarityOrder.indexOf(a.rarity) ||
-              byCost(a, b)
-            );
-          case "name":
-            return a.name.localeCompare(b.name);
-          default:
-            return byCost(a, b);
-        }
+        return devGroup !== 0 ? devGroup : compare(a, b);
       });
   }, [player, search, filters]);
 

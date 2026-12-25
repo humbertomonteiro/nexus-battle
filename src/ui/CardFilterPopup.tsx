@@ -4,6 +4,7 @@ import type {
   ArmorSubclass,
   CardRarity,
   CardType,
+  NexianCard,
 } from "../core/types/CardsTypes";
 import {
   ARMOR_SUBCLASS_ORDER,
@@ -20,7 +21,9 @@ import styles from "./CardFilterPopup.module.css";
  * botão de filtro do lado da busca para abrir um pop up de
  * filtros." Filters stay off screen until the popup opens;
  * the button carries a badge with how many are active. Shared
- * by deck building and the inventory library: one standard.
+ * by deck building, the inventory library and the forge
+ * ("usa o componente de filtro no forjar também", 25/12):
+ * one standard, matching/sorting helpers included.
  */
 
 export type CardPossession = "all" | "owned" | "missing";
@@ -53,6 +56,54 @@ const RARITY_CHIP_LABELS: Record<CardRarity, string> = {
   legendary: "Lendária",
   corrupted: "Corrompida",
 };
+
+const normalizeSearch = (text: string) =>
+  text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
+/** Search + type/subclass/rarity/cost match. Possession stays
+ * with the library, the only screen that knows copies. */
+export function matchesCardFilters(
+  card: NexianCard,
+  filters: CardFilters,
+  search: string
+): boolean {
+  const term = normalizeSearch(search.trim());
+  return (
+    (term === "" || normalizeSearch(card.name).includes(term)) &&
+    (filters.type === "all" || card.cardType === filters.type) &&
+    (filters.subclass === "all" ||
+      card.armorSubclass === filters.subclass) &&
+    (filters.rarity === "all" || card.rarity === filters.rarity) &&
+    (filters.cost === "all" ||
+      (filters.cost === "4+"
+        ? card.manaCost >= 4
+        : card.manaCost === filters.cost))
+  );
+}
+
+/** Shared card ordering for every filterable list. */
+export function compareCardsBySort(
+  sort: CardSortMode
+): (a: NexianCard, b: NexianCard) => number {
+  const byCost = (a: NexianCard, b: NexianCard) =>
+    a.manaCost - b.manaCost || a.name.localeCompare(b.name);
+  switch (sort) {
+    case "type":
+      return (a, b) =>
+        CARD_TYPE_ORDER.indexOf(a.cardType) -
+          CARD_TYPE_ORDER.indexOf(b.cardType) ||
+        RARITY_ORDER.indexOf(a.rarity) - RARITY_ORDER.indexOf(b.rarity) ||
+        byCost(a, b);
+    case "rarity":
+      return (a, b) =>
+        RARITY_ORDER.indexOf(b.rarity) - RARITY_ORDER.indexOf(a.rarity) ||
+        byCost(a, b);
+    case "name":
+      return (a, b) => a.name.localeCompare(b.name);
+    default:
+      return byCost;
+  }
+}
 
 function activeCount(filters: CardFilters, defaultSort: CardSortMode): number {
   return (

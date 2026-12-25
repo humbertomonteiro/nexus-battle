@@ -120,6 +120,46 @@ describe("telas da dupla", () => {
     expect(host.textContent).toContain("faixa garantida");
     expect(host.textContent).toContain("Forja 0%");
 
+    // Mesmo popup de filtros do deck/inventário (25/12): botão
+    // ao lado da busca, filtros fora da tela até abrir.
+    expect(host.textContent).not.toContain("Custo de mana");
+    const openFilters = host.querySelector(
+      '[aria-label="Abrir filtros"]'
+    ) as HTMLButtonElement;
+    expect(openFilters).toBeTruthy();
+    await act(async () => { openFilters.click(); });
+    expect(document.body.querySelector('[role="dialog"]')).toBeTruthy();
+    expect(document.body.textContent).toContain("Custo de mana");
+    // Lendária: nenhum card inicial é lendário, lista esvazia.
+    const legendary = [...document.body.querySelectorAll("button")].find(
+      (b) => b.textContent?.trim() === "Lendária"
+    ) as HTMLButtonElement;
+    await act(async () => { legendary.click(); });
+    const done = [...document.body.querySelectorAll("button")].find(
+      (b) => b.textContent?.trim() === "Pronto"
+    ) as HTMLButtonElement;
+    await act(async () => { done.click(); });
+    expect(document.body.querySelector('[role="dialog"]')).toBeNull();
+    expect(host.textContent).toContain("Nenhum card encontrado");
+    expect(
+      host.querySelector('[aria-label="Abrir filtros, 1 ativo"]')
+    ).toBeTruthy();
+    // Limpar volta a lista.
+    const reopen = host.querySelector(
+      '[aria-label="Abrir filtros, 1 ativo"]'
+    ) as HTMLButtonElement;
+    await act(async () => { reopen.click(); });
+    const clear = [...document.body.querySelectorAll("button")].find(
+      (b) => b.textContent?.trim() === "Limpar filtros"
+    ) as HTMLButtonElement;
+    await act(async () => { clear.click(); });
+    const doneAgain = [...document.body.querySelectorAll("button")].find(
+      (b) => b.textContent?.trim() === "Pronto"
+    ) as HTMLButtonElement;
+    await act(async () => { doneAgain.click(); });
+    expect(host.textContent).not.toContain("Nenhum card encontrado");
+    expect(host.querySelector('[aria-label="Abrir filtros"]')).toBeTruthy();
+
     await click(host, "Decks");
     expect(host.textContent).toContain("Montagem de Deck");
     expect(host.textContent).toContain("Deck Iniciante");
