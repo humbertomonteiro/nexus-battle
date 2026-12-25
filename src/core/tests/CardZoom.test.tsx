@@ -4,8 +4,10 @@ import CardZoom from "../../ui/CardZoom";
 import { cardByName } from "../../data/NexianCards";
 
 /**
- * Zoom reutilizável (Humberto, 25/12): card ampliado com os
- * detalhes na lateral, fecha no ✕, no Escape e no fundo.
+ * Zoom padrão do inventário (Humberto, 25/12): mesmo componente
+ * na biblioteca, na forja e na montagem de deck -- nome, meta,
+ * efeito escrito ao lado do card e extras abaixo; fecha no ✕,
+ * no Escape e no fundo.
  */
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT =
@@ -23,11 +25,13 @@ describe("CardZoom", () => {
         <CardZoom
           card={card}
           heading="Espada Curta · Forja 0%"
+          meta="Comum · teto do alquimista 30%"
+          effects={["+12% de ataque físico"]}
           onClose={() => {
             closes += 1;
           }}
         >
-          <p>Efeito detalhado do card.</p>
+          <p>Em 100%: +4 no efeito principal</p>
         </CardZoom>
       );
     });
@@ -35,10 +39,12 @@ describe("CardZoom", () => {
     const dialog = document.body.querySelector('[role="dialog"]');
     expect(dialog?.getAttribute("aria-label")).toContain("Espada Curta");
     expect(document.body.textContent).toContain("Espada Curta · Forja 0%");
-    expect(document.body.textContent).toContain("Efeito detalhado do card.");
+    expect(document.body.textContent).toContain("Comum · teto do alquimista 30%");
+    expect(document.body.textContent).toContain("+12% de ataque físico");
+    expect(document.body.textContent).toContain("Em 100%: +4 no efeito principal");
 
     const close = document.body.querySelector<HTMLButtonElement>(
-      'button[aria-label="Fechar card ampliado"]'
+      'button[aria-label="Fechar carta ampliada"]'
     );
     await act(async () => close?.click());
     expect(closes).toBe(1);

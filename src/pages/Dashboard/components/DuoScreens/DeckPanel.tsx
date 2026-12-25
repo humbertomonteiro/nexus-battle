@@ -1,5 +1,4 @@
 import { useMemo, useState } from "react";
-import { createPortal } from "react-dom";
 import {
   MAX_DECK_CARDS,
   type Player,
@@ -11,6 +10,7 @@ import {
 } from "../../../../core/types/CardsTypes";
 import { forgeEffectLines } from "../../../../core/services/Forge";
 import Card from "../../../../components/Card";
+import CardZoom from "../../../../ui/CardZoom";
 import { cardTypeLabel, RARITY_LABELS } from "../../../../ui/labels";
 import { CardTypeIcon, MinusIcon, PlusIcon } from "../../../../ui/icons";
 import styles from "./DeckPanel.module.css";
@@ -287,41 +287,15 @@ export default function DeckPanel({
         </p>
       )}
 
-      {preview &&
-        createPortal(
-          <div
-            className={styles.previewBackdrop}
-            role="dialog"
-            aria-modal="true"
-            aria-label={`Carta ${preview.name}`}
-            onClick={() => setPreview(null)}
-          >
-            <div className={styles.previewBox} onClick={(e) => e.stopPropagation()}>
-              <button
-                type="button"
-                className={styles.previewClose}
-                onClick={() => setPreview(null)}
-                aria-label="Fechar carta ampliada"
-              >
-                ✕
-              </button>
-              <Card card={preview} variant="detail" />
-              <div className={styles.previewInfo}>
-                <h4 className={styles.previewName}>{preview.name}</h4>
-                <p className={styles.previewMeta}>
-                  {cardTypeLabel(preview)} · {RARITY_LABELS[preview.rarity]}
-                  {preview.devOnly ? " · DEV" : ""}
-                </p>
-                <ul className={styles.previewEffects}>
-                  {forgeEffectLines(preview).map((line) => (
-                    <li key={line}>{line}</li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-          </div>,
-          document.body
-        )}
+      {preview && (
+        <CardZoom
+          card={preview}
+          heading={preview.name}
+          meta={`${cardTypeLabel(preview)} · ${RARITY_LABELS[preview.rarity]}${preview.devOnly ? " · DEV" : ""}`}
+          effects={forgeEffectLines(preview)}
+          onClose={() => setPreview(null)}
+        />
+      )}
     </div>
   );
 }

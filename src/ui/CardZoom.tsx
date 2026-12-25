@@ -5,22 +5,28 @@ import type { NexianCard } from "../core/types/CardsTypes";
 import styles from "./CardZoom.module.css";
 
 /**
- * Reusable card zoom (Humberto, 25/12): enlarged card with the
- * details BESIDE it, not below. Side-by-side on desktop and on
- * mobile landscape; only a narrow portrait stacks details under
- * the card. Any screen can reuse it: pass the card, a heading
- * and the detail content as children.
+ * Standard card zoom (Humberto, 25/12): the inventory/library
+ * zoom is the pattern everywhere a card enlarges -- library,
+ * forge, deck building. Enlarged card with name, meta and the
+ * written effect beside it; extra content (forge percent and
+ * affixes, dismantle action) comes as children below the
+ * effect, in the same meta voice. Closes on ✕, Escape and
+ * backdrop.
  */
 export default function CardZoom({
   card,
   heading,
+  meta,
+  effects,
   onClose,
   children,
 }: {
   card: NexianCard;
   heading: string;
+  meta?: string;
+  effects?: string[];
   onClose: () => void;
-  children: ReactNode;
+  children?: ReactNode;
 }) {
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -35,7 +41,7 @@ export default function CardZoom({
       className={styles.backdrop}
       role="dialog"
       aria-modal="true"
-      aria-label={`Card ${card.name} ampliado`}
+      aria-label={`Carta ${card.name}`}
       onClick={onClose}
     >
       <div className={styles.box} onClick={(e) => e.stopPropagation()}>
@@ -43,15 +49,23 @@ export default function CardZoom({
           type="button"
           className={styles.close}
           onClick={onClose}
-          aria-label="Fechar card ampliado"
+          aria-label="Fechar carta ampliada"
         >
           ✕
         </button>
         <div className={styles.cardWrap}>
           <Card card={card} variant="detail" />
         </div>
-        <div className={styles.details}>
-          <h3 className={styles.heading}>{heading}</h3>
+        <div className={styles.info}>
+          <h3 className={styles.name}>{heading}</h3>
+          {meta && <p className={styles.meta}>{meta}</p>}
+          {effects && effects.length > 0 && (
+            <ul className={styles.effects} aria-label={`Efeito de ${card.name}`}>
+              {effects.map((line) => (
+                <li key={line}>{line}</li>
+              ))}
+            </ul>
+          )}
           {children}
         </div>
       </div>

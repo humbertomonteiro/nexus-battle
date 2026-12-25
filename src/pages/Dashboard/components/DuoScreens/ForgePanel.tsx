@@ -342,22 +342,16 @@ export default function ForgePanel({
         <CardZoom
           card={selected}
           heading={`${selected.name} · Forja ${state.percent}%`}
+          meta={`${RARITY_LABELS[selected.rarity]} · teto do alquimista ${cap}%`}
+          effects={effectNow}
           onClose={() => setZoom(false)}
         >
-          <p className={styles.forgeLine}>
-            {RARITY_LABELS[selected.rarity]} · teto do alquimista {cap}%
-          </p>
-          <ul className={styles.forgeEffects} aria-label={`Efeito de ${selected.name}`}>
-            {effectNow.map((line) => (
-              <li key={line}>{line}</li>
-            ))}
-          </ul>
           {state.affixes.length > 0 && (
-            <p className={styles.forgeLine}>
+            <p>
               Afixos: {state.affixes.map((a) => FORGE_AFFIX_LABELS[a]).join(", ")}
             </p>
           )}
-          <p className={styles.forgeLine}>
+          <p>
             Em 100%: +{profile.mainPoints} no efeito principal
             {profile.percentPush > 0
               ? ` · +${profile.percentPush}% de empurrão`
