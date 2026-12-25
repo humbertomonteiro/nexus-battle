@@ -35,6 +35,7 @@ import {
   playCardHoverSound,
   playCardUseSound,
   playElementSound,
+  playEffectSound,
   isSoundMuted,
   setSoundMuted,
   isMusicMuted,
@@ -46,7 +47,10 @@ import type { Player, PlayerProps } from "../../core/entities/Player";
 import { usePlayer } from "../../contexts/PlayerContext";
 import Card from "../../components/Card";
 import EquipmentSlots from "./EquipmentSlots";
-import type { ActiveEffect } from "../../core/types/EffectTypes";
+import type {
+  ActiveEffect,
+  EffectAnimationKind,
+} from "../../core/types/EffectTypes";
 import type { NexianElement, People } from "../../core/types/Types";
 import { getWeaknesses } from "../../core/utils/elementChart";
 import { calcBattleXP } from "../../data/BattleDrops";
@@ -144,6 +148,93 @@ function getEffectStyle(effect: ActiveEffect): string {
   const hasNeg = effect.statsChanges.some((c) => c.value < 0);
   if (hasPos && hasNeg) return styles.effectMixed;
   return hasPos ? styles.effectPositive : styles.effectNegative;
+}
+
+
+/**
+ * Field animations for the 15 biological/elemental effects
+ * (Humberto, 25/12: "quero ter uma forma de ver acontecendo").
+ * Proc burst + name tag when it lands; statuses that stay on the
+ * body keep a discreet particle overlay while active. Essential
+ * motion: plays under reduced-motion too (CSS restates durations).
+ */
+const EFFECT_FX_META: Record<
+  EffectAnimationKind,
+  { label: string; className: string }
+> = {
+  impeto: { label: "Ímpeto!", className: "fxImpeto" },
+  dreno: { label: "Dreno −1 mana", className: "fxDreno" },
+  veneno: { label: "Veneno!", className: "fxVeneno" },
+  instinto: { label: "Instinto!", className: "fxInstinto" },
+  cura: { label: "Cura", className: "fxCura" },
+  ilusao: { label: "Ilusão!", className: "fxIlusao" },
+  queimadura: { label: "Queimadura!", className: "fxQueimadura" },
+  lentidao: { label: "Lentidão!", className: "fxLentidao" },
+  eletrocutado: { label: "Eletrocutado!", className: "fxEletrocutado" },
+  drenoSinergia: { label: "−sinergia", className: "fxDrenoSinergia" },
+  purificacao: { label: "Purificação!", className: "fxPurificacao" },
+  luzVeloz: { label: "Luz Veloz!", className: "fxLuzVeloz" },
+  ventoOlhos: { label: "Vento nos Olhos!", className: "fxVentoOlhos" },
+  peleTerra: { label: "Pele de Terra!", className: "fxPeleTerra" },
+  seivaViva: { label: "Seiva Viva", className: "fxSeivaViva" },
+};
+
+/** Active status name -> persistent overlay kind, while it lasts. */
+const PERSISTENT_FX: Record<string, EffectAnimationKind> = {
+  "Ímpeto": "impeto",
+  Veneno: "veneno",
+  Queimadura: "queimadura",
+  "Lentidão": "lentidao",
+  Eletrocutado: "eletrocutado",
+  "Luz Veloz": "luzVeloz",
+  "Vento nos Olhos": "ventoOlhos",
+  "Pele de Terra": "peleTerra",
+};
+
+function EffectFx({
+  kind,
+  persistent = false,
+  ghostArt,
+  ghostFlip = false,
+}: {
+  kind: EffectAnimationKind;
+  persistent?: boolean;
+  /** Ilusão: the nexian's own art as the fading double. */
+  ghostArt?: string;
+  ghostFlip?: boolean;
+}) {
+  const meta = EFFECT_FX_META[kind];
+  return (
+    <div
+      className={`${styles.effectFx} ${styles[meta.className]} ${
+        persistent ? styles.effectFxPersistent : ""
+      }`}
+      data-effect-fx={kind}
+      data-effect-fx-persistent={persistent || undefined}
+      aria-hidden="true"
+    >
+      {kind === "ilusao" && ghostArt && (
+        <img
+          src={ghostArt}
+          alt=""
+          className={`${styles.fxGhost} ${ghostFlip ? styles.nexianImgFlipped : ""}`}
+        />
+      )}
+      {Array.from({ length: 10 }).map((_, i) => (
+        <span
+          key={i}
+          style={
+            {
+              "--i": i,
+              left: `${14 + (i % 5) * 18}%`,
+              animationDelay: `${(i % 5) * 0.13}s`,
+            } as CSSProperties
+          }
+        />
+      ))}
+      {!persistent && <em className={styles.effectFxLabel}>{meta.label}</em>}
+    </div>
+  );
 }
 
 const MAX_MANA_DISPLAY = 10;
@@ -662,6 +753,8 @@ function BattleArenaInner({
   // Sound follows the choreography: what moves, sounds (23/12).
   useEffect(() => {
     if (!lastAction) return;
+    // Effect proc sounds land with their field animation (25/12).
+    lastAction.effectAnimations?.forEach((e) => playEffectSound(e.kind));
     if (lastAction.kind === "card") {
       // Metal condensing into the slot, timbre by type (Fase 1.2).
       playCardUseSound(lastAction.cardType ?? "armor", lastAction.cardCorrupted);
@@ -2215,6 +2308,32 @@ function BattleArenaInner({
                     ))}
                 </div>
               )}
+              {/* Persistent status overlay: discreet particles while
+                  the effect stays on the body (25/12). */}
+              {nexian.activeEffects
+                .filter((e) => !e.slot && PERSISTENT_FX[e.name])
+                .map((e) => (
+                  <EffectFx
+                    key={`fx-persist-${e.name}`}
+                    kind={PERSISTENT_FX[e.name]}
+                    persistent
+                  />
+                ))}
+              {/* Proc burst: the moment the effect lands, named. */}
+              {anim?.effectAnimations
+                ?.filter((e) => e.side === side)
+                .map((e, i) => (
+                  <EffectFx
+                    key={`fx-${anim.id}-${e.kind}-${i}`}
+                    kind={e.kind}
+                    ghostArt={
+                      e.kind === "ilusao"
+                        ? nexianArt(nexian.name, nexian.stage)
+                        : undefined
+                    }
+                    ghostFlip={shouldFlipArt(nexian.name, side)}
+                  />
+                ))}
               {anim && anim.actor === side && animPhysical && !anim.declared && (
                 <div key={`slash-${anim.id}`} className={`${styles.slashTrail} ${side === "player1" ? styles.slashTrailRight : styles.slashTrailLeft}`} aria-hidden="true"><span /><span /><span /></div>
               )}

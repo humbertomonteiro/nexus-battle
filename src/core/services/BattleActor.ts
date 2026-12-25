@@ -4,6 +4,13 @@ import type { EffectManager } from "./EffectManager";
 import type { PassiveManager } from "./PassiveManager";
 import { getElementMultiplier } from "../utils/elementChart";
 import { applyElementalEffect } from "./ElementalEffects";
+import type { EffectAnimationKind } from "../types/EffectTypes";
+
+/** Effect proc to animate, relative to the strike (25/12). */
+export interface RelativeEffectAnimation {
+  kind: EffectAnimationKind;
+  bearer: "attacker" | "defender";
+}
 
 interface BattleResult {
   /** Damage that reached HP (after shield absorption). */
@@ -21,6 +28,8 @@ interface BattleResult {
   criticalMultiplier: number;
   /** Attack missed entirely (evasion / Ilusão) — arena dodges. */
   missed?: boolean;
+  /** Biological/elemental procs to show on the field (25/12). */
+  effectAnimations: RelativeEffectAnimation[];
 }
 
 export class BattleActor {
@@ -57,6 +66,7 @@ export class BattleActor {
       defenseBlockedAll: false,
       defenseWear: 0,
       criticalMultiplier: 1,
+      effectAnimations: [],
     };
 
     // Elemental healing technique (water/forest/light support): the
@@ -65,7 +75,7 @@ export class BattleActor {
     // amplification feeds the technique like any elemental one.
     if (skill.healPercent) {
       if (attacker.stats.hp > 0) {
-        const charge = this.consumeCharge(attacker, result.messages);
+        const charge = this.consumeCharge(attacker, result);
         const heal = attacker.stats.hpMax * (skill.healPercent / 100) *
           (1 + attacker.healPowerPercent(skill.element) / 100) *
           (1 + amplificationPercent / 100) *
@@ -87,6 +97,11 @@ export class BattleActor {
         this.effectManager, attacker, target, skill, 0
       );
       result.messages.push(...elemental.messages);
+      if (elemental.animation)
+        result.effectAnimations.push({
+          kind: elemental.animation,
+          bearer: elemental.animationBearer ?? "attacker",
+        });
       result.effectApplied = true;
       result.synergyGain = 4;
       return result;
@@ -116,7 +131,7 @@ export class BattleActor {
     const executeBoost =
       1 + attacker.executeBonusPercent((target.stats.hp / target.stats.hpMax) * 100) / 100;
     // Ímpeto charge intensifies this skill, whatever its kind (25/12).
-    const charge = this.consumeCharge(attacker, result.messages);
+    const charge = this.consumeCharge(attacker, result);
     let finalDamage = Math.max(
       1,
       baseDamage *
@@ -144,6 +159,8 @@ export class BattleActor {
     );
     if (dodge.dodged) {
       result.messages.push(dodge.message);
+      if (dodge.animation)
+        result.effectAnimations.push({ kind: dodge.animation, bearer: "defender" });
       if (dodge.reflectPercent) {
         const reflected = Math.max(
           1,
@@ -201,7 +218,14 @@ export class BattleActor {
         finalDamage,
         { hpDamage: finalDamage }
       );
-      if (onHpDamage.effectApplied) result.messages.push(onHpDamage.message);
+      if (onHpDamage.effectApplied) {
+        result.messages.push(onHpDamage.message);
+        if (onHpDamage.animation)
+          result.effectAnimations.push({
+            kind: onHpDamage.animation,
+            bearer: "defender",
+          });
+      }
     }
     if (finalDamage > 0) {
       const passiveResultOnHit = this.passiveManager.applyPeoplePassive(
@@ -214,8 +238,17 @@ export class BattleActor {
           contact: BattleActor.attackStatFor(skill) === "physicalAtk",
         }
       );
-      if (passiveResultOnHit.effectApplied)
+      if (passiveResultOnHit.effectApplied) {
         result.messages.push(passiveResultOnHit.message);
+        if (passiveResultOnHit.animation)
+          result.effectAnimations.push({
+            kind: passiveResultOnHit.animation,
+            bearer:
+              passiveResultOnHit.animation === "veneno"
+                ? "defender"
+                : "attacker",
+          });
+      }
       result.drainMana = passiveResultOnHit.drainMana ?? false;
       result.messages.push(...this.applyOnHitRiders(attacker, target));
     }
@@ -225,6 +258,11 @@ export class BattleActor {
       this.effectManager, attacker, target, skill, finalDamage
     );
     result.messages.push(...elemental.messages);
+    if (elemental.animation)
+      result.effectAnimations.push({
+        kind: elemental.animation,
+        bearer: elemental.animationBearer ?? "defender",
+      });
     result.synergySteal = elemental.synergySteal;
     if (elemental.procced) result.effectApplied = true;
 
@@ -272,15 +310,16 @@ export class BattleActor {
   }
 
   /** Spends an Ímpeto charge, returning its +% (0 when none). */
-  private consumeCharge(attacker: Nexian, messages: string[]): number {
+  private consumeCharge(attacker: Nexian, result: BattleResult): number {
     const charge = attacker.activeEffects.find(
       (e) => e.kind === "charge" && (e.nextSkillBoostPercent ?? 0) > 0
     );
     if (!charge) return 0;
     attacker.setEffects(attacker.activeEffects.filter((e) => e !== charge));
-    messages.push(
+    result.messages.push(
       `🔥 Ímpeto: a habilidade de ${attacker.name} saiu ${charge.nextSkillBoostPercent}% mais forte!`
     );
+    result.effectAnimations.push({ kind: "impeto", bearer: "attacker" });
     return charge.nextSkillBoostPercent ?? 0;
   }
 

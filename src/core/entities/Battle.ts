@@ -8,7 +8,10 @@ import {
 } from "../services/ArmorReaction";
 import type { Skill } from "../types/NexianTypes";
 import type { NexianCard } from "../types/CardsTypes";
-import type { ActiveEffect } from "../types/EffectTypes";
+import type {
+  ActiveEffect,
+  EffectAnimationEvent,
+} from "../types/EffectTypes";
 
 /**
  * Evolution (design v3, section 6; Humberto, 23/12): the moment
@@ -140,6 +143,15 @@ export class Battle {
     player2: false,
   };
   private messages: string[] = [];
+  /** Turn-start effect procs (Cura, DoT ticks) waiting for the arena. */
+  private effectAnimationQueue: EffectAnimationEvent[] = [];
+
+  /** Effect animations queued since the last drain (25/12). */
+  drainEffectAnimations(): EffectAnimationEvent[] {
+    const queued = this.effectAnimationQueue;
+    this.effectAnimationQueue = [];
+    return queued;
+  }
 
   private effectManager: EffectManager;
   private passiveManager: PassiveManager;
@@ -675,6 +687,7 @@ export class Battle {
     criticalMultiplier?: number;
     defenseAbsorbed?: number;
     defenseWear?: number;
+    effectAnimations?: EffectAnimationEvent[];
   } {
     const messages: string[] = [];
     const targetPlayer = this.otherSide(player);
@@ -714,7 +727,16 @@ export class Battle {
       messages.push(resultCanAttack.message);
       if (!this.isBattleOver()) messages.push(...this.switchTurn());
       this.messages = messages;
-      return { messages, success: false, target: targetPlayer };
+      return {
+        messages,
+        success: false,
+        target: targetPlayer,
+        // The blocked attack itself is the eletrocutado moment.
+        effectAnimations: [
+          { kind: "eletrocutado" as const, side: player },
+          ...this.drainEffectAnimations(),
+        ],
+      };
     }
 
     // Reaction window (Humberto, 23/12): whenever the defender holds
@@ -758,6 +780,7 @@ export class Battle {
     criticalMultiplier?: number;
     defenseAbsorbed?: number;
     defenseWear?: number;
+    effectAnimations?: EffectAnimationEvent[];
   } {
     const messages: string[] = [];
     if (!this.pending || this.otherSide(this.pending.attacker) !== defender) {
@@ -828,6 +851,7 @@ export class Battle {
       criticalMultiplier: resolved.criticalMultiplier,
       defenseAbsorbed: resolved.defenseAbsorbed,
       defenseWear: resolved.defenseWear,
+      effectAnimations: resolved.effectAnimations,
     };
   }
 
@@ -842,6 +866,7 @@ export class Battle {
     criticalMultiplier?: number;
     defenseAbsorbed?: number;
     defenseWear?: number;
+    effectAnimations?: EffectAnimationEvent[];
   } {
     const messages: string[] = [];
     const targetPlayer = this.otherSide(player);
@@ -890,6 +915,14 @@ export class Battle {
       }
     }
 
+    // Effect procs for the field (25/12), mapped to sides. A drain
+    // that finds no mana / no synergy shows nothing — it did not land.
+    let effectAnimations: EffectAnimationEvent[] =
+      battleResult.effectAnimations.map((e) => ({
+        kind: e.kind,
+        side: e.bearer === "attacker" ? player : targetPlayer,
+      }));
+
     if (battleResult.drainMana) {
       // Dreno (25/12): steals 1 mana only if the opponent has it —
       // never synergy, never creates mana from nothing.
@@ -899,6 +932,7 @@ export class Battle {
         opponentPlayer.consumeMana(1);
         ownPlayer.addMana(1);
       } else {
+        effectAnimations = effectAnimations.filter((e) => e.kind !== "dreno");
         messages.push(
           `🌑 Dreno sem efeito: a dupla oponente não tinha mana para roubar.`
         );
@@ -912,6 +946,10 @@ export class Battle {
         battleResult.synergySteal,
         this.battleSynergy[targetPlayer]
       );
+      if (stolen <= 0)
+        effectAnimations = effectAnimations.filter(
+          (e) => e.kind !== "drenoSinergia"
+        );
       if (stolen > 0) {
         this.battleSynergy[targetPlayer] -= stolen;
         this.syncSynergyPower();
@@ -954,6 +992,7 @@ export class Battle {
       criticalMultiplier: battleResult.criticalMultiplier,
       defenseAbsorbed: battleResult.defenseAbsorbed,
       defenseWear: battleResult.defenseWear,
+      effectAnimations: [...effectAnimations, ...this.drainEffectAnimations()],
     };
   }
 
@@ -1311,8 +1350,19 @@ export class Battle {
       const passive = this.passiveManager.applyPeoplePassive(
         "turnStart", nexian
       );
-      if (passive.effectApplied && passive.message)
+      if (passive.effectApplied && passive.message) {
         messages.push(passive.message);
+        if (passive.animation)
+          this.effectAnimationQueue.push({ kind: passive.animation, side });
+      }
+      // Continuous damage ticks show on the body (25/12).
+      for (const effect of nexian.activeEffects) {
+        if (!effect.hpPerTurn) continue;
+        if (effect.name === "Queimadura")
+          this.effectAnimationQueue.push({ kind: "queimadura", side });
+        else if (effect.name === "Veneno")
+          this.effectAnimationQueue.push({ kind: "veneno", side });
+      }
       messages.push(...this.effectManager.processActiveEffects(nexian));
     }
     return messages;

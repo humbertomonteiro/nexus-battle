@@ -3239,7 +3239,7 @@
 .constructedWeaponLeft { left: 2%; animation: constructLeft .98s ease-out forwards; }
 .constructedWeapon span {
   position: absolute; left: 50%; top: 50%;
-  width: 8px; height: 8px; border-radius: 50%;
+  width: 10px; height: 10px; border-radius: 50%;
   background: radial-gradient(circle,#fff8ec,var(--fx,#d9b968) 65%,transparent);
   box-shadow: 0 0 14px var(--fx,#d9b968);
   animation: constructParticle .72s ease-out forwards;
@@ -4406,3 +4406,205 @@
 .cardDrawerMana .manaCrystalFuture{opacity:.4}
 .cardDrawerMana .manaCrystalSpent{opacity:.58}
 .cardDrawerHead .cardDrawerClose{margin-left:0}
+
+/* ── Effect animations: 15 biological/elemental procs (25/12) ─────
+   Humberto: "quero ter uma forma de ver acontecendo". Proc burst
+   with a name tag when the effect lands; statuses that stay on the
+   body keep discreet particles while active. Priority reading:
+   eletrocutado (tremor + sparks), ilusão (fading double), instinto
+   (claw counter), purificação (expanding water ring). Essential
+   motion: durations restated under reduced-motion at the end. */
+.effectFx {
+  position: absolute;
+  inset: 4% 2% 0;
+  z-index: 8;
+  pointer-events: none;
+  --fxc: #d9b968;
+}
+.effectFx span {
+  position: absolute;
+  bottom: 8%;
+  width: 15px; height: 15px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff8ec, var(--fxc) 62%, transparent);
+  box-shadow: 0 0 18px var(--fxc), 0 0 6px #fff8ec;
+  opacity: 0;
+  animation: effectFxRise 1.05s ease-out .38s forwards;
+}
+.effectFxPersistent span {
+  animation: effectFxRise 2.6s ease-out infinite;
+  width: 10px; height: 10px;
+  opacity: 0;
+}
+@keyframes effectFxRise {
+  0% { opacity: 0; translate: 0 0; scale: .55; }
+  22% { opacity: .95; }
+  100% { opacity: 0; translate: 0 -210px; scale: 1.1; }
+}
+.effectFxLabel {
+  position: absolute;
+  left: 50%; top: 2%;
+  translate: -50% 0;
+  padding: .18rem .8rem;
+  font-family: var(--font-title);
+  font-style: normal;
+  font-size: .86rem;
+  font-weight: 700;
+  letter-spacing: .6px;
+  white-space: nowrap;
+  color: #fff3da;
+  text-shadow: 0 2px 6px #000;
+  background: linear-gradient(90deg, transparent, rgba(5,5,7,.88) 24%, rgba(5,5,7,.88) 76%, transparent);
+  border-top: 1px solid var(--fxc);
+  border-bottom: 1px solid var(--fxc);
+  opacity: 0;
+  animation: effectFxLabelIn 1.25s ease .34s forwards;
+}
+@keyframes effectFxLabelIn {
+  0% { opacity: 0; translate: -50% 12px; scale: .9; }
+  18%, 76% { opacity: 1; translate: -50% 0; scale: 1; }
+  100% { opacity: 0; translate: -50% -10px; scale: .96; }
+}
+/* Ring that expands from the body (purificação, pele de terra, ímpeto). */
+.effectFx::before {
+  content: "";
+  position: absolute;
+  left: 50%; top: 46%;
+  width: 46%; aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  border: 3px solid var(--fxc);
+  box-shadow: 0 0 22px var(--fxc), inset 0 0 22px var(--fxc);
+  opacity: 0;
+}
+.fxImpeto { --fxc: #e07b39; }
+.fxImpeto::before { animation: effectFxRing .95s ease-out .36s forwards; }
+.fxDreno { --fxc: #9a7fd4; }
+.fxDreno span, .fxDrenoSinergia span { animation-name: effectFxSuck; }
+.fxDrenoSinergia { --fxc: #b18cff; }
+@keyframes effectFxSuck {
+  0% { opacity: 0; translate: 0 -190px; scale: 1.15; }
+  25% { opacity: .95; }
+  100% { opacity: 0; translate: 0 10px; scale: .4; }
+}
+.fxVeneno { --fxc: #7fae3f; }
+.fxVeneno span { border-radius: 45% 55% 60% 40%; }
+.fxInstinto { --fxc: #d9b968; }
+.fxInstinto span {
+  width: 34px; height: 5px;
+  border-radius: 999px;
+  bottom: 42%;
+  rotate: -38deg;
+  animation-name: effectFxClaw;
+}
+@keyframes effectFxClaw {
+  0% { opacity: 0; translate: -46px 30px; }
+  30% { opacity: 1; }
+  100% { opacity: 0; translate: 70px -44px; }
+}
+.fxCura { --fxc: #7ed37e; }
+.fxSeivaViva { --fxc: #5da85d; }
+.fxSeivaViva span { border-radius: 80% 4px 80% 4px; rotate: 40deg; }
+.fxIlusao { --fxc: #cbb2e8; }
+.fxGhost {
+  position: absolute;
+  inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover;
+  object-position: center 14%;
+  opacity: 0;
+  filter: brightness(1.7) saturate(.35) drop-shadow(0 0 26px rgba(203,178,232,.85));
+  -webkit-mask-image: radial-gradient(ellipse 68% 76% at 50% 44%, #000 48%, transparent 92%);
+  mask-image: radial-gradient(ellipse 68% 76% at 50% 44%, #000 48%, transparent 92%);
+  animation: effectFxGhost 1.05s ease-out .28s forwards;
+}
+@keyframes effectFxGhost {
+  0% { opacity: .85; translate: 0 0; }
+  55% { opacity: .55; translate: 13% -2%; }
+  100% { opacity: 0; translate: 24% -4%; scale: 1.04; }
+}
+.fxQueimadura { --fxc: #d8542e; }
+.fxQueimadura span { border-radius: 50% 50% 50% 50% / 68% 68% 34% 34%; }
+.fxLentidao { --fxc: #8fb4c4; }
+.fxLentidao span {
+  bottom: 2%;
+  border-radius: 2px;
+  rotate: 45deg;
+  animation-name: effectFxFrost;
+}
+@keyframes effectFxFrost {
+  0% { opacity: 0; translate: 0 14px; scale: .5; }
+  30% { opacity: .95; }
+  100% { opacity: 0; translate: 0 -64px; scale: 1.05; }
+}
+.fxEletrocutado { --fxc: #e8cf4a; animation: effectFxTremor .72s ease-in-out .36s; }
+.fxEletrocutado span {
+  width: 5px; height: 30px;
+  border-radius: 2px;
+  bottom: 30%;
+  rotate: 24deg;
+  animation-name: effectFxSpark;
+}
+.effectFxPersistent.fxEletrocutado { animation: effectFxTremor 1.5s ease-in-out infinite; }
+@keyframes effectFxTremor {
+  0%, 100% { translate: 0 0; }
+  18% { translate: -7px 2px; }
+  36% { translate: 6px -3px; }
+  54% { translate: -5px -2px; }
+  72% { translate: 5px 3px; }
+  88% { translate: -3px 0; }
+}
+@keyframes effectFxSpark {
+  0% { opacity: 0; translate: 0 26px; scale: .6; }
+  30% { opacity: 1; }
+  100% { opacity: 0; translate: 0 -120px; scale: 1; }
+}
+.fxPurificacao { --fxc: #6fb6d9; }
+.fxPurificacao::before { animation: effectFxRing 1.05s ease-out .36s forwards; }
+@keyframes effectFxRing {
+  0% { opacity: .9; scale: .35; }
+  100% { opacity: 0; scale: 1.65; }
+}
+.fxLuzVeloz { --fxc: #e6cf7e; }
+.fxLuzVeloz span {
+  width: 40px; height: 4px;
+  border-radius: 999px;
+  bottom: 34%;
+  animation-name: effectFxStreak;
+}
+@keyframes effectFxStreak {
+  0% { opacity: 0; translate: -60px 0; }
+  30% { opacity: 1; }
+  100% { opacity: 0; translate: 90px -26px; }
+}
+.fxVentoOlhos { --fxc: #7fae9d; }
+.fxVentoOlhos span {
+  width: 30px; height: 4px;
+  border-radius: 999px;
+  bottom: 62%;
+  animation-name: effectFxSwirl;
+}
+@keyframes effectFxSwirl {
+  0% { opacity: 0; translate: -44px 10px; rotate: -14deg; }
+  35% { opacity: .95; }
+  100% { opacity: 0; translate: 58px -16px; rotate: 18deg; }
+}
+.fxPeleTerra { --fxc: #b08d3e; }
+.fxPeleTerra::before {
+  border-radius: 46% 54% 52% 48%;
+  animation: effectFxRing .95s ease-out .36s forwards;
+}
+.fxPeleTerra span { border-radius: 3px; rotate: 30deg; }
+
+@media (prefers-reduced-motion: reduce) {
+  /* Effect animations are game information (25/12): they always
+     play, even with Windows animation effects off — only the
+     aggressive tremor calms to a short readable shake. */
+  .effectFx span { animation-duration: 1.05s !important; animation-iteration-count: 1 !important; }
+  .effectFxPersistent span { animation-duration: 2.6s !important; animation-iteration-count: infinite !important; }
+  .effectFxLabel { animation-duration: 1.25s !important; animation-iteration-count: 1 !important; }
+  .effectFx::before { animation-duration: 1s !important; animation-iteration-count: 1 !important; }
+  .fxGhost { animation-duration: 1.05s !important; animation-iteration-count: 1 !important; }
+  .fxEletrocutado { animation-duration: .72s !important; animation-iteration-count: 1 !important; }
+  .effectFxPersistent.fxEletrocutado { animation-duration: 1.5s !important; animation-iteration-count: infinite !important; }
+}
