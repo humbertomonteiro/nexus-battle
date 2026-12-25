@@ -111,6 +111,12 @@ describe("telas da dupla", () => {
 
     await click(host, "Forja");
     expect(host.textContent).toContain("Melhore um card");
+    // Explicação longa fora da tela: só abre no "?" (25/12).
+    expect(host.textContent).not.toContain("faixa garantida");
+    const help = host.querySelector(
+      '[aria-label="Como funciona a forja"]'
+    ) as HTMLButtonElement;
+    await act(async () => { help.click(); });
     expect(host.textContent).toContain("faixa garantida");
     expect(host.textContent).toContain("Forja 0%");
 

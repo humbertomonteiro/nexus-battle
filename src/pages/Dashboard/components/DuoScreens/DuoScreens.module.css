@@ -96,6 +96,7 @@
   margin:0;font-family:'Cinzel Decorative',serif;font-size:1.1rem;
   letter-spacing:2px;text-transform:uppercase;color:#b8934a;
 }
+.centerTitleRow{display:flex;align-items:center;gap:8px}
 .centerNote{margin:0;font-size:.84rem;line-height:1.5;color:rgba(232,220,240,.85)}
 .unspent{margin:0;color:#b8934a;font-size:.8rem;font-weight:700}
 

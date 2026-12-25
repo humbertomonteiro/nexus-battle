@@ -1,0 +1,29 @@
+/* Botão "?" + balão de explicação — padrão único das telas. */
+.wrap{position:relative;display:inline-flex;flex:none}
+.button{
+  width:22px;height:22px;min-width:22px;padding:0;border-radius:50%;cursor:pointer;
+  border:1px solid rgba(180,144,80,.65);background:rgba(74,32,28,.55);
+  color:#cdb06a;font-family:'Cinzel',serif;font-size:.72rem;font-weight:800;line-height:1;
+}
+.button:hover,.button:focus-visible{background:rgba(106,18,16,.75);color:#e8dcc0}
+.balloon{
+  position:absolute;top:calc(100% + 8px);left:0;z-index:60;
+  width:min(320px,78vw);padding:12px 30px 12px 14px;
+  background:rgba(8,4,10,.97);border:1px solid rgba(217,185,104,.45);border-radius:8px;
+  box-shadow:0 16px 38px rgba(0,0,0,.7);
+  font-size:.82rem;line-height:1.55;color:rgba(238,228,244,.94);text-align:left;
+  white-space:normal;letter-spacing:normal;text-transform:none;
+}
+.balloon::before{
+  content:"";position:absolute;top:-6px;left:7px;width:10px;height:10px;
+  background:rgba(8,4,10,.97);border-left:1px solid rgba(217,185,104,.45);
+  border-top:1px solid rgba(217,185,104,.45);transform:rotate(45deg);
+}
+.close{
+  position:absolute;top:4px;right:4px;width:26px;height:26px;padding:0;cursor:pointer;
+  border:0;background:transparent;color:#b8934a;font-size:.8rem;line-height:1;
+}
+@media (max-height:500px) and (orientation:landscape){
+  .button{width:19px;height:19px;min-width:19px;font-size:.64rem}
+  .balloon{width:min(290px,80vw);font-size:.72rem;line-height:1.45;padding:9px 26px 9px 11px}
+}

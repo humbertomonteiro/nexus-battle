@@ -19,6 +19,7 @@ import {
 } from "../../../../core/services/Forge";
 import { cardByName } from "../../../../data/NexianCards";
 import Card from "../../../../components/Card";
+import HelpTip from "../../../../ui/HelpTip";
 import { RARITY_LABELS } from "../../../../ui/labels";
 import styles from "./DuoScreens.module.css";
 
@@ -139,14 +140,23 @@ export default function ForgePanel({
 
   return (
     <div className={styles.centerInner}>
-      <h3 className={styles.centerTitle}>Forja</h3>
+      <div className={styles.centerTitleRow}>
+        <h3 className={styles.centerTitle}>Forja</h3>
+        <HelpTip label="Como funciona a forja">
+          Melhore um card com material e moeda. Cada forja sobe dentro
+          de uma faixa garantida — a sorte decide se foi boa ou
+          perfeita, nunca perdida. Seu alquimista (Nv. {humanLevel})
+          alcança {cap}%
+          {nextCapacityLevel(humanLevel)
+            ? `; no nível ${nextCapacityLevel(humanLevel)} o teto sobe`
+            : ""}
+          . Aos 50% e 100% o card ganha um afixo à sua escolha.
+          Lendária e corrompida pedem joias perto do teto; a
+          corrompida usa Fragmento Corrompido no lugar do material.
+        </HelpTip>
+      </div>
       <p className={styles.centerNote}>
-        Melhore um card com material e moeda. Cada forja sobe dentro de
-        uma faixa garantida — a sorte decide se foi boa ou perfeita,
-        nunca perdida. Seu alquimista (Nv. {humanLevel}) alcança {cap}%
-        {nextCapacityLevel(humanLevel)
-          ? `; no nível ${nextCapacityLevel(humanLevel)} o teto sobe.`
-          : "."}
+        Melhore um card · teto do alquimista {cap}%
       </p>
 
       <div className={styles.forgeLayout}>
@@ -246,8 +256,7 @@ export default function ForgePanel({
                 />
               </div>
               <p className={styles.forgeLine}>
-                Capacidade <strong>{state.percent}%</strong> · teto do
-                alquimista {cap}% · afixo aos 50% e 100%
+                Capacidade <strong>{state.percent}%</strong> · teto {cap}%
               </p>
               {state.affixes.length > 0 && (
                 <p className={styles.forgeLine}>
@@ -255,12 +264,10 @@ export default function ForgePanel({
                 </p>
               )}
               <p className={styles.forgeLine}>
-                Melhoria deste card: +{profile.mainPoints} no efeito
-                principal em 100%
+                Em 100%: +{profile.mainPoints} no efeito principal
                 {profile.percentPush > 0
-                  ? `, mais ${profile.percentPush}% de empurrão percentual`
+                  ? ` · +${profile.percentPush}% de empurrão`
                   : ""}
-                .
               </p>
 
               {state.pendingAffixes > 0 ? (
@@ -286,16 +293,13 @@ export default function ForgePanel({
                 </p>
               ) : gated ? (
                 <p className={styles.forgeLine} role="status">
-                  Seu alquimista alcança {cap}% até o nível{" "}
-                  {humanLevel <= 10 ? 10 : 30}. Suba de nível para forjar
-                  mais fundo.
+                  Teto de {cap}% até o nível {humanLevel <= 10 ? 10 : 30}
                 </p>
               ) : (
                 <>
                   <p className={styles.forgeLine}>
                     Próxima forja: <strong>+{range.min}% a +{range.max}%</strong>{" "}
-                    garantidos — {selected.name} vai para{" "}
-                    {state.percent + range.min}%–{state.percent + range.max}%.
+                    → {state.percent + range.min}%–{state.percent + range.max}%
                   </p>
                   <ul className={styles.forgeEffectsAfter} aria-label="Efeito depois da forja">
                     {effectAfter.map((line, i) => (
@@ -327,8 +331,7 @@ export default function ForgePanel({
                   </button>
                   {!affordable && (
                     <p className={styles.forgeLine}>
-                      Falta material, moeda ou joia — vença treinos para
-                      juntar.
+                      Falta material, moeda ou joia
                     </p>
                   )}
                 </>
