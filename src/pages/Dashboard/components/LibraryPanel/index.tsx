@@ -271,7 +271,7 @@ export default function LibraryPanel({ player, createPlayer, filterHost, embedde
         onClick={toggleDev}
         aria-pressed={player.devAllCards}
       >
-        Desenvolvimento: todos os cards {player.devAllCards ? "ligado" : "desligado"}
+        Desenvolvimento: cards e saldos {player.devAllCards ? "ligado" : "desligado"}
       </button>
     </nav>
   );

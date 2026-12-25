@@ -164,6 +164,39 @@ export const ECONOMY = {
   migrationCoinsPerWin: 10,
 } as const;
 
+/**
+ * Development balances (Humberto, 25/12): generous overlay shown
+ * and spent while the DEV key is on. It never writes into the
+ * real save — turning the key off restores the real balances
+ * exactly as they were.
+ */
+export const DEV_ECONOMY = {
+  coins: 99999,
+  jewels: 999,
+  energy: ECONOMY.energyMax,
+  materialQuantity: 999,
+} as const;
+
+/** Real economy with the DEV overlay on top (display/spending). */
+export function devEconomyOverlay(state: EconomyState): EconomyState {
+  const materials: Record<string, number> = {};
+  for (const material of MATERIALS) {
+    materials[material.id] = Math.max(
+      state.materials[material.id] ?? 0,
+      DEV_ECONOMY.materialQuantity
+    );
+  }
+  return {
+    ...state,
+    coins: Math.max(state.coins, DEV_ECONOMY.coins),
+    jewels: Math.max(state.jewels, DEV_ECONOMY.jewels),
+    energy: DEV_ECONOMY.energy,
+    materials,
+    seenMaterialIds: MATERIALS.map((m) => m.id),
+    artifacts: state.artifacts.map((a) => ({ ...a })),
+  };
+}
+
 export function emptyEconomy(now = Date.now()): EconomyState {
   return {
     coins: 0,

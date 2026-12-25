@@ -257,11 +257,12 @@ export default function UserPage() {
               createPlayer(player.toProps());
             }}
           >
-            Todos os cards liberados: {player.devAllCards ? "ligado" : "desligado"}
+            Cards e saldos liberados: {player.devAllCards ? "ligado" : "desligado"}
           </button>
           <p className={styles.cardHint}>
-            Chave de teste: com ela ligada, a biblioteca, a forja e a
-            montagem de deck enxergam todos os cards.
+            Chave de teste: com ela ligada, todos os cards e saldos
+            generosos de moeda, joia, energia e materiais. Gastar não
+            mexe no save real; desligar volta aos saldos de verdade.
           </p>
         </section>
       </motion.main>
