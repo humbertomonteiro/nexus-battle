@@ -1,6 +1,6 @@
 import React, { act } from "react";
 import { createRoot } from "react-dom/client";
-import CardsPanel from "../../pages/Dashboard/components/CardsPanel";
+import LibraryPanel from "../../pages/Dashboard/components/LibraryPanel";
 import InventoryPanel from "../../pages/Dashboard/components/InventoryPanel";
 import { Nexian } from "../entities/Nexian";
 import { Player, type PlayerProps } from "../entities/Player";
@@ -8,9 +8,9 @@ import { cardByName, starterCards } from "../../data/NexianCards";
 import { Nexians } from "../../data/NexiansData";
 
 /**
- * Ajuste de páginas (Humberto, 24/12): desmontar card duplicado
- * saiu do Inventário e veio para a página de cards, junto da
- * carta duplicada. Última cópia e as do deck nunca desmontam.
+ * Biblioteca no Inventário (Humberto, 24-25/12): todos os cards
+ * para visualizar, desmontar duplicada junto da carta. Última
+ * cópia e as dos decks nunca desmontam.
  */
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT =
@@ -40,12 +40,12 @@ async function render(node: React.ReactNode): Promise<HTMLElement> {
   return host;
 }
 
-describe("desmontar na página de cards", () => {
+describe("desmontar na biblioteca", () => {
   test("botão aparece só na duplicada e desmonta virando material", async () => {
     const player = makePlayer();
     let saved: PlayerProps | null = null;
     const host = await render(
-      <CardsPanel
+      <LibraryPanel
         player={player}
         createPlayer={(props) => {
           saved = props;
@@ -72,12 +72,19 @@ describe("desmontar na página de cards", () => {
     expect(host.textContent).toContain("desmontada");
   });
 
-  test("inventário não tem mais a seção de desmontar", async () => {
+  test("inventário abre nos Cards; materiais sem desmontar/save", async () => {
     const player = makePlayer();
     const host = await render(
       <InventoryPanel player={player} />
     );
     expect(host.textContent).toContain("INVENTÁRIO");
+    expect(host.textContent).toContain("TODOS OS CARDS");
+    expect(host.textContent).toContain("Não obtido");
+    const forgeButton = [...host.querySelectorAll("button")].find((b) =>
+      b.textContent?.includes("Forjar equipamento")
+    ) as HTMLButtonElement;
+    await act(async () => { forgeButton.click(); });
+    expect(host.textContent).toContain("Forjar arma e escudo");
     expect(host.textContent).not.toContain("Cards duplicados");
     expect(host.textContent).not.toContain("Desmontar");
     // Save saiu do inventário para a página de user (24/12).

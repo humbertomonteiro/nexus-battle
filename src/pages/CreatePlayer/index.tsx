@@ -57,6 +57,9 @@ export default function CreatePlayer({
       bag: [],
       cardsAcquired: starterCards,
       deckBattle: starterCards,
+      // Development key on while the game is being built/tested;
+      // the player can turn it off on the player page.
+      devAllCards: true,
       battleWins: 0,
       humanGender,
     };

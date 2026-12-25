@@ -13,25 +13,28 @@ import {
 } from "./Economy";
 
 /**
- * Forge I (Fase 5, Humberto's decisions 25/12): the alchemist
- * improves a card the player already owns, in the alchemist screen.
+ * Forge I refined (Fase 5, Humberto's decisions 25/12):
  *
- * - Steps by rarity: common 5, rare 7, legendary/corrupted 10.
- *   Common is cheap and simple; rare costs more; legendary and
- *   corrupted also spend jewels, only on the last steps.
- * - INTEGER gains per step on the main effect, never percentage
- *   scaling: an integer helps a weak character early and naturally
- *   loses weight later (his observation, 25/12).
- * - Capacity gate: the alchemist reaches 30% of a card's capacity
- *   up to level 10, 70% up to level 30, the maximum after that.
- *   It is a ceiling, not a closed door: forging starts at level 1.
- * - Affix choice at the middle step and at the cap (Duradouro /
- *   Leve / Sinérgico), recorded on the card, no reroll.
- * - Corrupted forges with corrupted fragments instead of family
- *   material, and every positive effect improves, not only the main.
- * - No failure chance: cost and result show before confirming.
+ * - Improvement is a PERCENTAGE of the card's capacity, starting
+ *   at 0%. Each forge click rolls inside a guaranteed band by
+ *   rarity -- luck decides a good or great forge, never a lost
+ *   one. The alchemist gate caps the percentage: 30% up to his
+ *   level 10, 70% up to 30, 100% after that. Forging starts at
+ *   level 1; the gate is a ceiling, not a closed door.
+ * - INTEGER points on the effect, reviewed card by card from
+ *   rarity + cost (forgeProfile): an integer helps a weak
+ *   character early and naturally loses weight later. Only
+ *   legendary/corrupted -- the expensive cards -- also get a
+ *   small percentage push on top.
+ * - Affix choice when crossing 50% and 100% (Duradouro / Leve /
+ *   Sinérgico), chosen right after the roll that crossed.
+ * - Legendary/corrupted spend jewels only near the top;
+ *   corrupted forges with corrupted fragments.
+ * - No failure: the band, the cost and the effect range show
+ *   before confirming.
  *
- * Every number lives in FORGE below so he can adjust in one place.
+ * Every number lives in FORGE / forgeProfile so he can adjust
+ * in one place. Base battle balance is untouched.
  */
 
 export type ForgeAffix = "durable" | "light" | "synergic";
@@ -49,100 +52,134 @@ export const FORGE_AFFIX_DESCRIPTIONS: Record<ForgeAffix, string> = {
 };
 
 export interface CardForgeState {
-  level: number;
+  /** Capacity percentage reached, 0-100. */
+  percent: number;
   affixes: ForgeAffix[];
+  /** Affix choices earned (crossed 50/100%) but not yet picked. */
+  pendingAffixes: number;
 }
 
-/** Card name -> forge state. Absent means forge 0 (old saves). */
+/** Card name -> forge state. Absent means 0% (old saves). */
 export type CardForgeRecord = Record<string, CardForgeState>;
 
 export const FORGE = {
-  steps: { common: 5, rare: 7, legendary: 10, corrupted: 10 } as Record<
-    CardRarity,
-    number
-  >,
-  /** Integer points added to the main effect per step. */
-  mainEffectPoints: { common: 1, rare: 2, legendary: 3, corrupted: 3 } as Record<
-    CardRarity,
-    number
-  >,
-  /** Integer resistance-pool points per step for shields. */
-  poolPoints: { common: 2, rare: 4, legendary: 6, corrupted: 6 } as Record<
-    CardRarity,
-    number
-  >,
-  /** Capacity fraction the alchemist reaches by his level. */
+  /** Guaranteed gain band per forge click, in capacity %. */
+  gainRange: {
+    common: { min: 8, max: 16 },
+    rare: { min: 6, max: 12 },
+    legendary: { min: 5, max: 10 },
+    corrupted: { min: 5, max: 10 },
+  } as Record<CardRarity, { min: number; max: number }>,
+  /** Capacity % the alchemist reaches by his level. */
   capacity: [
-    { upToLevel: 10, fraction: 0.3 },
-    { upToLevel: 30, fraction: 0.7 },
-    { upToLevel: Number.POSITIVE_INFINITY, fraction: 1 },
+    { upToLevel: 10, percent: 30 },
+    { upToLevel: 30, percent: 70 },
+    { upToLevel: Number.POSITIVE_INFINITY, percent: 100 },
   ],
-  /** Cost per step (1-based index into each rarity ladder). */
+  /** Percentages where an affix choice is earned. */
+  affixThresholds: [50, 100],
+  /** Relative % push at 100% capacity, expensive cards only. */
+  percentPush: { common: 0, rare: 0, legendary: 10, corrupted: 10 } as Record<
+    CardRarity,
+    number
+  >,
+  /**
+   * Cost by capacity band (index = floor(percent / 10), 0..9):
+   * common stays cheap, rare costs more, legendary/corrupted
+   * spend jewels only in the last bands (70%+).
+   */
   costs: {
-    common: [
-      { materialRarity: "common", material: 2, coins: 20, jewels: 0 },
-      { materialRarity: "common", material: 3, coins: 35, jewels: 0 },
-      { materialRarity: "rare", material: 2, coins: 60, jewels: 0 },
-      { materialRarity: "rare", material: 3, coins: 90, jewels: 0 },
-      { materialRarity: "legendary", material: 2, coins: 140, jewels: 0 },
-    ],
-    rare: [
-      { materialRarity: "rare", material: 2, coins: 40, jewels: 0 },
-      { materialRarity: "rare", material: 3, coins: 60, jewels: 0 },
-      { materialRarity: "rare", material: 3, coins: 90, jewels: 0 },
-      { materialRarity: "legendary", material: 2, coins: 130, jewels: 0 },
-      { materialRarity: "legendary", material: 2, coins: 180, jewels: 0 },
-      { materialRarity: "legendary", material: 3, coins: 240, jewels: 0 },
-      { materialRarity: "legendary", material: 4, coins: 320, jewels: 0 },
-    ],
-    legendary: [
-      { materialRarity: "legendary", material: 2, coins: 80, jewels: 0 },
-      { materialRarity: "legendary", material: 2, coins: 120, jewels: 0 },
-      { materialRarity: "legendary", material: 3, coins: 170, jewels: 0 },
-      { materialRarity: "legendary", material: 3, coins: 230, jewels: 0 },
-      { materialRarity: "legendary", material: 4, coins: 300, jewels: 0 },
-      { materialRarity: "legendary", material: 4, coins: 380, jewels: 0 },
-      { materialRarity: "legendary", material: 5, coins: 470, jewels: 0 },
-      { materialRarity: "legendary", material: 5, coins: 570, jewels: 1 },
-      { materialRarity: "legendary", material: 6, coins: 680, jewels: 2 },
-      { materialRarity: "legendary", material: 6, coins: 800, jewels: 3 },
-    ],
+    common: {
+      coins: [15, 20, 25, 35, 45, 60, 75, 95, 120, 150],
+      material: [2, 2, 2, 3, 3, 3, 3, 4, 4, 5],
+      materialRarity: [
+        "common", "common", "common", "common",
+        "rare", "rare", "rare", "rare",
+        "legendary", "legendary",
+      ] as MaterialRarity[],
+      jewels: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    },
+    rare: {
+      coins: [35, 45, 60, 80, 105, 135, 175, 225, 285, 360],
+      material: [2, 2, 3, 3, 3, 4, 4, 5, 5, 6],
+      materialRarity: [
+        "rare", "rare", "rare", "rare", "rare",
+        "legendary", "legendary", "legendary", "legendary", "legendary",
+      ] as MaterialRarity[],
+      jewels: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    },
+    legendary: {
+      coins: [70, 90, 120, 160, 210, 270, 350, 450, 570, 720],
+      material: [2, 2, 3, 3, 4, 4, 5, 5, 6, 7],
+      materialRarity: Array(10).fill("legendary") as MaterialRarity[],
+      jewels: [0, 0, 0, 0, 0, 0, 0, 1, 2, 3],
+    },
     // Corrupted: material column counts corrupted fragments.
-    corrupted: [
-      { materialRarity: "legendary", material: 1, coins: 80, jewels: 0 },
-      { materialRarity: "legendary", material: 1, coins: 120, jewels: 0 },
-      { materialRarity: "legendary", material: 2, coins: 170, jewels: 0 },
-      { materialRarity: "legendary", material: 2, coins: 230, jewels: 0 },
-      { materialRarity: "legendary", material: 3, coins: 300, jewels: 0 },
-      { materialRarity: "legendary", material: 3, coins: 380, jewels: 0 },
-      { materialRarity: "legendary", material: 4, coins: 470, jewels: 0 },
-      { materialRarity: "legendary", material: 4, coins: 570, jewels: 1 },
-      { materialRarity: "legendary", material: 5, coins: 680, jewels: 2 },
-      { materialRarity: "legendary", material: 6, coins: 800, jewels: 3 },
-    ],
+    corrupted: {
+      coins: [70, 90, 120, 160, 210, 270, 350, 450, 570, 720],
+      material: [1, 1, 2, 2, 3, 3, 4, 4, 5, 6],
+      materialRarity: Array(10).fill("legendary") as MaterialRarity[],
+      jewels: [0, 0, 0, 0, 0, 0, 0, 1, 2, 3],
+    },
   } as Record<
     CardRarity,
-    { materialRarity: MaterialRarity; material: number; coins: number; jewels: number }[]
+    {
+      coins: number[];
+      material: number[];
+      materialRarity: MaterialRarity[];
+      jewels: number[];
+    }
   >,
 } as const;
 
-export const forgeSteps = (card: NexianCard): number => FORGE.steps[card.rarity];
-
-/** Steps where the player chooses an affix: middle and cap. */
-export function affixSteps(card: NexianCard): number[] {
-  const steps = forgeSteps(card);
-  return [Math.ceil(steps / 2), steps];
+export interface ForgeProfile {
+  /** Integer points on the main effect at 100% capacity. */
+  mainPoints: number;
+  /** Integer resistance-pool points at 100% (shields). */
+  poolPoints: number;
+  /** Relative % push at 100% (legendary/corrupted only). */
+  percentPush: number;
+  gainRange: { min: number; max: number };
 }
 
-export const isAffixStep = (card: NexianCard, step: number): boolean =>
-  affixSteps(card).includes(step);
+/**
+ * Improvement values reviewed for every card from rarity + cost
+ * (25/12): a costlier card of the same rarity improves more, and
+ * only the expensive bands also scale by percentage.
+ */
+export function forgeProfile(card: NexianCard): ForgeProfile {
+  const corrupted = isCorruptedCard(card);
+  const cost = corrupted
+    ? Math.ceil((card.hpCostPercent ?? 25) / 10)
+    : card.manaCost;
+  const mainPoints =
+    card.rarity === "common"
+      ? 3 + cost
+      : card.rarity === "rare"
+        ? 6 + cost
+        : card.rarity === "legendary"
+          ? 10 + cost * 2
+          : 8 + Math.ceil((card.hpCostPercent ?? 25) / 5);
+  const poolPoints =
+    card.rarity === "common"
+      ? 8 + cost * 2
+      : card.rarity === "rare"
+        ? 16 + cost * 3
+        : 28 + cost * 4;
+  return {
+    mainPoints,
+    poolPoints,
+    percentPush: FORGE.percentPush[card.rarity],
+    gainRange: FORGE.gainRange[card.rarity],
+  };
+}
 
-/** Highest forge step the alchemist reaches at his level (≥1). */
-export function forgeCapacity(card: NexianCard, humanLevel: number): number {
+/** Capacity % ceiling for the alchemist level (30 / 70 / 100). */
+export function forgeCapacityPercent(humanLevel: number): number {
   const tier =
     FORGE.capacity.find((c) => humanLevel <= c.upToLevel) ??
     FORGE.capacity[FORGE.capacity.length - 1];
-  return Math.max(1, Math.floor(forgeSteps(card) * tier.fraction));
+  return tier.percent;
 }
 
 /** Human level where the capacity next grows, for the honest gate. */
@@ -150,6 +187,64 @@ export function nextCapacityLevel(humanLevel: number): number | null {
   if (humanLevel <= 10) return 11;
   if (humanLevel <= 30) return 31;
   return null;
+}
+
+/**
+ * Gain band of the next forge click, clamped by the gate and by
+ * 100%: the minimum is guaranteed, luck lives inside the band.
+ */
+export function forgeGainRange(
+  card: NexianCard,
+  percent: number,
+  humanLevel: number
+): { min: number; max: number; cap: number } {
+  const cap = forgeCapacityPercent(humanLevel);
+  const room = Math.max(0, Math.min(cap, 100) - percent);
+  const band = forgeProfile(card).gainRange;
+  return {
+    min: Math.min(band.min, room),
+    max: Math.min(band.max, room),
+    cap,
+  };
+}
+
+export type ForgeQuality = 1 | 2 | 3 | 4;
+
+export const FORGE_QUALITY_LABELS: Record<ForgeQuality, string> = {
+  1: "Forja firme",
+  2: "Forja boa",
+  3: "Forja excelente",
+  4: "Forja perfeita",
+};
+
+export interface ForgeRoll {
+  gain: number;
+  percentAfter: number;
+  quality: ForgeQuality;
+}
+
+/** Rolls one forge click inside the guaranteed band. */
+export function rollForgeGain(
+  card: NexianCard,
+  percent: number,
+  humanLevel: number,
+  random: () => number = Math.random
+): ForgeRoll {
+  const { min, max } = forgeGainRange(card, percent, humanLevel);
+  if (max <= 0) return { gain: 0, percentAfter: percent, quality: 1 };
+  const roll = Math.min(0.999999, Math.max(0, random()));
+  const gain = Math.min(max, min + Math.floor(roll * (max - min + 1)));
+  const span = Math.max(1, max - min);
+  const quality = (
+    gain - min >= span * 0.9
+      ? 4
+      : gain - min >= span * 0.6
+        ? 3
+        : gain - min >= span * 0.3
+          ? 2
+          : 1
+  ) as ForgeQuality;
+  return { gain, percentAfter: percent + gain, quality };
 }
 
 export interface ForgeCost {
@@ -160,21 +255,22 @@ export interface ForgeCost {
   jewels: number;
 }
 
-/** Cost of forging from `level` to `level + 1`; null at the cap. */
-export function forgeCost(card: NexianCard, level: number): ForgeCost | null {
-  const entry = FORGE.costs[card.rarity][level];
-  if (!entry) return null;
+/** Cost of one forge click at the current capacity %; null at 100%. */
+export function forgeCost(card: NexianCard, percent: number): ForgeCost | null {
+  if (percent >= 100) return null;
+  const band = Math.min(9, Math.max(0, Math.floor(percent / 10)));
+  const table = FORGE.costs[card.rarity];
   const family = dismantleFamily(card);
   const materialId =
     family === "corrupted"
       ? "corrupted-fragment"
-      : forgeMaterialId(family, entry.materialRarity);
+      : forgeMaterialId(family, table.materialRarity[band]);
   return {
     materialId,
     materialName: materialById(materialId)?.name ?? materialId,
-    material: entry.material,
-    coins: entry.coins,
-    jewels: entry.jewels,
+    material: table.material[band],
+    coins: table.coins[band],
+    jewels: table.jewels[band],
   };
 }
 
@@ -198,64 +294,92 @@ export function payForgeCost(economy: EconomyState, cost: ForgeCost): EconomySta
   };
 }
 
+/** Integer points earned at a capacity % (never 0 once forged). */
+const scaled = (total: number, percent: number): number =>
+  percent <= 0 ? 0 : Math.min(total, Math.ceil((total * percent) / 100));
+
 /**
- * Applies a forge state to the BASE card, returning the forged
- * card: integer points on the main effect (every positive effect
- * for corrupted), pool points for shields, affixes on duration /
- * cost / synergy. The description gains an honest forge line; the
- * frame badge shows +N everywhere the card appears.
+ * Applies a forge state to the BASE card: integer points scaled
+ * by capacity % on the main effect (every positive effect for
+ * legendary/corrupted, plus their percentage push), pool points
+ * for shields, affixes on duration / cost / synergy.
  */
 export function applyForge(base: NexianCard, state: CardForgeState): NexianCard {
-  const level = Math.max(0, Math.min(forgeSteps(base), Math.floor(state.level)));
-  if (level === 0) return base;
-  const points = FORGE.mainEffectPoints[base.rarity] * level;
-  const corrupted = isCorruptedCard(base);
+  const percent = Math.max(0, Math.min(100, Math.round(state.percent)));
+  if (percent === 0) return base;
+  const profile = forgeProfile(base);
+  const points = scaled(profile.mainPoints, percent);
+  const secondaryPoints = scaled(Math.ceil(profile.mainPoints / 2), percent);
+  const push = (baseValue: number): number =>
+    Math.round((baseValue * profile.percentPush * percent) / 10000);
+  const expensive = profile.percentPush > 0;
 
   const statsChanges = base.statsChanges.map((change) => ({ ...change }));
   const positive = statsChanges.filter((c) => c.value > 0);
-  if (corrupted) {
-    for (const change of positive) change.value += points;
-  } else if (positive.length > 0) {
+  if (positive.length > 0) {
     const main = positive.reduce((a, b) => (b.value > a.value ? b : a));
-    main.value += points;
+    for (const change of positive) {
+      const isMain = change === main;
+      if (!isMain && !expensive) continue;
+      const baseValue = change.value;
+      change.value += isMain ? points : secondaryPoints;
+      if (expensive && change.type === "percentage") change.value += push(baseValue);
+    }
   }
 
   const modifiers = base.modifiers
-    ? JSON.parse(JSON.stringify(base.modifiers)) as NexianCard["modifiers"]
+    ? (JSON.parse(JSON.stringify(base.modifiers)) as NexianCard["modifiers"])
     : undefined;
-  if (positive.length === 0 && modifiers) {
-    // No flat stat to raise (e.g. Amuleto da Maré): the identity
-    // modifier is the main effect and takes the integer points.
-    if (modifiers.passiveBoost) modifiers.passiveBoost.percent += points;
-    if (modifiers.healPowerPercent != null) modifiers.healPowerPercent += points;
+  if (modifiers) {
+    const identityPoints = positive.length === 0 ? points : secondaryPoints;
+    const raise = (value: number, pts: number): number =>
+      value + pts + (expensive ? push(value) : 0);
+    if (modifiers.passiveBoost)
+      modifiers.passiveBoost.percent = raise(modifiers.passiveBoost.percent, identityPoints);
+    if (modifiers.elementBoost)
+      modifiers.elementBoost.percent = raise(modifiers.elementBoost.percent, identityPoints);
+    if (modifiers.healPowerPercent != null)
+      modifiers.healPowerPercent = raise(modifiers.healPowerPercent, identityPoints);
     if (modifiers.elementalPowerPercent != null)
-      modifiers.elementalPowerPercent += points;
-    if (modifiers.elementBoost) modifiers.elementBoost.percent += points;
+      modifiers.elementalPowerPercent = raise(
+        modifiers.elementalPowerPercent,
+        identityPoints
+      );
+    if (modifiers.executeBonus)
+      modifiers.executeBonus.percent = raise(modifiers.executeBonus.percent, secondaryPoints);
     if (modifiers.humanAmplificationBonusPercent != null)
-      modifiers.humanAmplificationBonusPercent += level;
-  } else if (corrupted && modifiers) {
-    if (modifiers.passiveBoost) modifiers.passiveBoost.percent += points;
-    if (modifiers.elementBoost) modifiers.elementBoost.percent += points;
-    if (modifiers.executeBonus) modifiers.executeBonus.percent += points;
-    if (modifiers.onHit) modifiers.onHit.chance = Math.min(95, modifiers.onHit.chance + points);
+      modifiers.humanAmplificationBonusPercent += scaled(3, percent);
+    if (modifiers.onHit) {
+      modifiers.onHit.chance = Math.min(
+        95,
+        modifiers.onHit.chance + scaled(10, percent)
+      );
+      if (expensive) {
+        for (const change of modifiers.onHit.statsChanges) {
+          if (change.value < 0) change.value -= scaled(5, percent);
+        }
+      }
+    }
   }
 
-  const affixes = state.affixes.slice(0, affixSteps(base).filter((s) => s <= level).length);
+  const affixes = state.affixes.slice(0, 2);
   const count = (affix: ForgeAffix) => affixes.filter((a) => a === affix).length;
+  const corrupted = isCorruptedCard(base);
   const durationTurns = base.durationTurns + count("durable");
   const manaCost = corrupted
     ? base.manaCost
     : Math.max(1, base.manaCost - count("light"));
   const hpCostPercent = corrupted
-    ? Math.max(
-        1,
-        Math.round((base.hpCostPercent ?? 0) * Math.pow(0.95, count("light")))
-      )
+    ? Math.max(1, Math.round((base.hpCostPercent ?? 0) * Math.pow(0.95, count("light"))))
     : base.hpCostPercent;
 
   const affixText = affixes.length
     ? ` · ${affixes.map((a) => FORGE_AFFIX_LABELS[a]).join(", ")}`
     : "";
+  const mainText =
+    base.resistancePool != null
+      ? `+${scaled(profile.poolPoints, percent)} de resistência do escudo`
+      : `+${points} no efeito principal`;
   return {
     ...base,
     statsChanges,
@@ -265,45 +389,112 @@ export function applyForge(base: NexianCard, state: CardForgeState): NexianCard 
     hpCostPercent,
     resistancePool:
       base.resistancePool != null
-        ? base.resistancePool + FORGE.poolPoints[base.rarity] * level
+        ? base.resistancePool + scaled(profile.poolPoints, percent)
         : undefined,
-    description: `${base.description} Forja ${level}/${forgeSteps(base)}: +${points} no efeito principal${affixText}.`,
-    forge: { level, steps: forgeSteps(base), affixes },
+    description: `${base.description} Forja ${percent}%: ${mainText}${affixText}.`,
+    forge: { percent, affixes, pendingAffixes: state.pendingAffixes ?? 0 },
   };
 }
 
 /** Forged version of a card by name + record (base when unforged). */
 export function forgedCard(card: NexianCard, record: CardForgeRecord): NexianCard {
   const state = record[card.name];
-  if (!state || state.level <= 0) return card;
-  if (card.forge?.level === state.level) return card;
+  if (!state || state.percent <= 0) return card;
+  if (
+    card.forge?.percent === state.percent &&
+    card.forge.affixes.length === state.affixes.length
+  )
+    return card;
   return applyForge(cardByName(card.name) ?? card, state);
 }
 
-/** Sanitizes untrusted save data; old saves get an empty record. */
+const STAT_LABELS: Record<string, string> = {
+  physicalAtk: "atk físico",
+  elementalAtk: "atk elemental",
+  def: "def",
+  vel: "velocidade",
+  agility: "agilidade",
+  critical: "crítico",
+  accuracy: "precisão",
+  resistanceElemental: "resistência elemental",
+  hp: "HP",
+};
+
+/** Readable effect lines of a (possibly forged) card, for the forge. */
+export function forgeEffectLines(card: NexianCard): string[] {
+  const lines: string[] = [];
+  if (card.resistancePool != null)
+    lines.push(`Escudo com resistência ${card.resistancePool} — absorve o dano antes do HP`);
+  for (const change of card.statsChanges) {
+    const sign = change.value > 0 ? "+" : "";
+    const suffix = change.type === "percentage" ? "%" : "";
+    lines.push(`${sign}${change.value}${suffix} de ${STAT_LABELS[change.stat] ?? change.stat}`);
+  }
+  const m = card.modifiers;
+  if (m?.passiveBoost) lines.push(`Passiva do povo ${m.passiveBoost.percent}% mais forte`);
+  if (m?.elementBoost) lines.push(`+${m.elementBoost.percent}% nos elementos do catalisador`);
+  if (m?.healPowerPercent != null) lines.push(`Curas elementais +${m.healPowerPercent}%`);
+  if (m?.elementalPowerPercent != null)
+    lines.push(`Técnicas elementais +${m.elementalPowerPercent}%`);
+  if (m?.executeBonus)
+    lines.push(
+      `+${m.executeBonus.percent}% de dano contra inimigo abaixo de ${m.executeBonus.hpThresholdPercent}% de HP`
+    );
+  if (m?.humanAmplificationBonusPercent != null)
+    lines.push(`+${m.humanAmplificationBonusPercent}% de amplificação do humano`);
+  if (m?.onHit) lines.push(`Ao acertar, ${m.onHit.chance}%: ${m.onHit.description}`);
+  lines.push(
+    isCorruptedCard(card)
+      ? `Paga ${card.hpCostPercent}% do HP do parceiro · dura ${card.durationTurns} rounds`
+      : `Custa ${card.manaCost} de mana · dura ${card.durationTurns} rounds`
+  );
+  return lines;
+}
+
+/**
+ * Sanitizes untrusted save data. The first Fase 5 shape
+ * ({level, affixes} in steps) converts to capacity % so no
+ * forge progress is lost; old saves get an empty record.
+ */
 export function normalizeCardForge(raw: unknown): CardForgeRecord {
   const record: CardForgeRecord = {};
   if (!raw || typeof raw !== "object") return record;
+  const legacySteps: Record<CardRarity, number> = {
+    common: 5, rare: 7, legendary: 10, corrupted: 10,
+  };
   for (const [name, value] of Object.entries(raw as Record<string, unknown>)) {
     const base = cardByName(name);
     if (!base || !value || typeof value !== "object") continue;
-    const data = value as { level?: unknown; affixes?: unknown };
-    const level = Math.max(
-      0,
-      Math.min(
-        forgeSteps(base),
-        typeof data.level === "number" ? Math.floor(data.level) : 0
-      )
-    );
-    if (level <= 0) continue;
-    const allowed = affixSteps(base).filter((s) => s <= level).length;
+    const data = value as {
+      percent?: unknown;
+      level?: unknown;
+      affixes?: unknown;
+      pendingAffixes?: unknown;
+    };
+    let percent =
+      typeof data.percent === "number"
+        ? Math.round(data.percent)
+        : typeof data.level === "number"
+          ? Math.round((data.level / legacySteps[base.rarity]) * 100)
+          : 0;
+    percent = Math.max(0, Math.min(100, percent));
+    if (percent <= 0) continue;
+    const earned = FORGE.affixThresholds.filter((t) => percent >= t).length;
     const affixes = Array.isArray(data.affixes)
       ? (data.affixes.filter(
           (a): a is ForgeAffix =>
             a === "durable" || a === "light" || a === "synergic"
-        ) as ForgeAffix[]).slice(0, allowed)
+        ) as ForgeAffix[]).slice(0, earned)
       : [];
-    record[name] = { level, affixes };
+    const pendingRaw =
+      typeof data.pendingAffixes === "number"
+        ? Math.floor(data.pendingAffixes)
+        : earned - affixes.length;
+    const pendingAffixes = Math.max(
+      0,
+      Math.min(earned - affixes.length, pendingRaw)
+    );
+    record[name] = { percent, affixes, pendingAffixes };
   }
   return record;
 }

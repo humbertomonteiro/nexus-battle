@@ -135,14 +135,18 @@ export interface NexianCard {
   attackKind?: "physical" | "elemental";
   /** Artwork key under public/assets/cards/. */
   art: string;
-  /** Forge state applied by the alchemist (Fase 5); absent = +0.
+  /** Forge state applied by the alchemist (Fase 5); absent = 0%.
    *  The record of truth lives on the player (cardForge); this is
    *  the applied result the battle and the frame read. */
   forge?: {
-    level: number;
-    steps: number;
+    /** Capacity percentage reached, 0-100. */
+    percent: number;
     affixes: ("durable" | "light" | "synergic")[];
+    pendingAffixes?: number;
   };
+  /** Development access copy (all cards unlocked for testing);
+   *  not a real owned copy -- never dismantles. */
+  devOnly?: boolean;
 }
 
 export function isCorruptedCard(card: NexianCard): boolean {

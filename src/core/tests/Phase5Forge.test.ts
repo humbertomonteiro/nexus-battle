@@ -1,19 +1,27 @@
 import { Player } from "../entities/Player";
 import { Nexian } from "../entities/Nexian";
 import { Nexians } from "../../data/NexiansData";
-import { cardByName, starterCards } from "../../data/NexianCards";
+import { ALL_CARDS, cardByName, starterCards } from "../../data/NexianCards";
 import { emptyEconomy } from "../services/Economy";
 import {
-  affixSteps,
   applyForge,
-  forgeCapacity,
+  forgeCapacityPercent,
   forgeCost,
+  forgeGainRange,
+  forgeProfile,
   normalizeCardForge,
+  rollForgeGain,
 } from "../services/Forge";
 import { cardSynergyGain } from "../services/CardManager";
 import { migrateSavedPlayer } from "../services/SaveMigration";
 
-/** Fase 5 — Forja I (decisões do Humberto, 25/12). */
+/**
+ * Fase 5 refinada (Humberto, 25/12): forja em % de capacidade
+ * com sorte em faixa garantida, inteiros por raridade/custo,
+ * empurrão percentual só em lendária/corrompida, portão
+ * 30/70/100, afixo ao cruzar 50/100%. Bloco 2: três decks,
+ * biblioteca e chave de desenvolvimento.
+ */
 
 const richEconomy = () => ({
   ...emptyEconomy(0),
@@ -27,122 +35,173 @@ const richEconomy = () => ({
   },
 });
 
-function makePlayer(cards = starterCards) {
+function makePlayer(cards = starterCards, extra = {}) {
   return new Player({
     id: "1", name: "Humberto",
     nexianSquad: [new Nexian(Nexians[0])],
     deckBattle: cards, mana: 0, bag: [], nexiansAcquired: [],
     cardsAcquired: cards, humanGender: "male",
     economy: richEconomy(),
+    ...extra,
   });
 }
 
-describe("degraus e portão por capacidade", () => {
-  test("comum 5, rara 7, lendária/corrompida 10; afixo no meio e no teto", () => {
-    expect(affixSteps(cardByName("Espada Curta")!)).toEqual([3, 5]);
-    expect(affixSteps(cardByName("Espada Sombria")!)).toEqual([4, 7]);
-    expect(affixSteps(cardByName("Lâmina de Forja")!)).toEqual([5, 10]);
-    expect(affixSteps(cardByName("Alma Corrompida")!)).toEqual([5, 10]);
+describe("capacidade e faixa garantida", () => {
+  test("portão: 30% até nível 10, 70% até 30, 100% depois", () => {
+    expect(forgeCapacityPercent(1)).toBe(30);
+    expect(forgeCapacityPercent(10)).toBe(30);
+    expect(forgeCapacityPercent(11)).toBe(70);
+    expect(forgeCapacityPercent(30)).toBe(70);
+    expect(forgeCapacityPercent(31)).toBe(100);
   });
 
-  test("até nível 10 alcança 30%, até 30 alcança 70%, depois o máximo", () => {
+  test("faixa por raridade, clampada pelo portão", () => {
     const common = cardByName("Espada Curta")!;
-    expect(forgeCapacity(common, 1)).toBe(1);
-    expect(forgeCapacity(common, 10)).toBe(1);
-    expect(forgeCapacity(common, 11)).toBe(3);
-    expect(forgeCapacity(common, 30)).toBe(3);
-    expect(forgeCapacity(common, 31)).toBe(5);
-    const legendary = cardByName("Lâmina de Forja")!;
-    expect(forgeCapacity(legendary, 5)).toBe(3);
-    expect(forgeCapacity(legendary, 20)).toBe(7);
-    expect(forgeCapacity(legendary, 40)).toBe(10);
+    expect(forgeGainRange(common, 0, 1)).toEqual({ min: 8, max: 16, cap: 30 });
+    expect(forgeGainRange(common, 25, 1)).toEqual({ min: 5, max: 5, cap: 30 });
+    expect(forgeGainRange(cardByName("Espada Sombria")!, 0, 40).max).toBe(12);
+    expect(forgeGainRange(cardByName("Lâmina de Forja")!, 0, 40).max).toBe(10);
+  });
+
+  test("sorte nunca abaixo do mínimo; qualidade cresce com o ganho", () => {
+    const common = cardByName("Espada Curta")!;
+    expect(rollForgeGain(common, 0, 40, () => 0)).toMatchObject({ gain: 8, quality: 1 });
+    expect(rollForgeGain(common, 0, 40, () => 0.999).gain).toBe(16);
+    expect(rollForgeGain(common, 0, 40, () => 0.999).quality).toBe(4);
+    for (let i = 0; i < 50; i++) {
+      const roll = rollForgeGain(common, 0, 1);
+      expect(roll.gain).toBeGreaterThanOrEqual(8);
+      expect(roll.percentAfter).toBeLessThanOrEqual(30);
+    }
   });
 });
 
-describe("inteiros no efeito principal", () => {
-  test("Espada Curta +1: +12% vira +13%, sem porcentagem sobre porcentagem", () => {
-    const forged = applyForge(cardByName("Espada Curta")!, { level: 1, affixes: [] });
-    expect(forged.statsChanges[0].value).toBe(13);
-    expect(forged.statsChanges[1].value).toBe(4);
-    expect(forged.forge).toEqual({ level: 1, steps: 5, affixes: [] });
+describe("valores inteiros revisados por raridade/custo", () => {
+  test("perfil: comum fácil, rara maior, lendária/corrompida com %", () => {
+    expect(forgeProfile(cardByName("Espada Curta")!)).toMatchObject({
+      mainPoints: 4, percentPush: 0,
+    });
+    expect(forgeProfile(cardByName("Garra Dilaceradora")!).mainPoints).toBe(5);
+    expect(forgeProfile(cardByName("Espada Sombria")!)).toMatchObject({
+      mainPoints: 8, percentPush: 0,
+    });
+    expect(forgeProfile(cardByName("Lâmina de Forja")!)).toMatchObject({
+      mainPoints: 16, percentPush: 10,
+    });
+    expect(forgeProfile(cardByName("Alma Corrompida")!)).toMatchObject({
+      mainPoints: 13, percentPush: 10,
+    });
+    // Todos os cards têm perfil válido.
+    for (const card of ALL_CARDS) {
+      const profile = forgeProfile(card);
+      expect(profile.mainPoints).toBeGreaterThan(0);
+      expect(profile.gainRange.min).toBeGreaterThan(0);
+    }
   });
 
-  test("escudo ganha resistência inteira; corrompida melhora todos os positivos", () => {
-    const shield = applyForge(cardByName("Escudo de Ferro")!, { level: 2, affixes: [] });
-    expect(shield.resistancePool).toBe(28);
-    const corrupted = applyForge(cardByName("Alma Corrompida")!, { level: 2, affixes: [] });
-    expect(corrupted.statsChanges[0].value).toBe(41);
-    expect(corrupted.statsChanges[1].value).toBe(26);
+  test("100%: inteiro cheio; lendária soma empurrão percentual", () => {
+    const common = applyForge(cardByName("Espada Curta")!, {
+      percent: 100, affixes: [], pendingAffixes: 0,
+    });
+    expect(common.statsChanges[0].value).toBe(16); // 12 + 4
+    expect(common.statsChanges[1].value).toBe(4); // secundário intacto
+    const legendary = applyForge(cardByName("Lâmina de Forja")!, {
+      percent: 100, affixes: [], pendingAffixes: 0,
+    });
+    expect(legendary.statsChanges[0].value).toBe(28 + 16 + 3); // +10% de 28
+    const shield = applyForge(cardByName("Escudo de Ferro")!, {
+      percent: 100, affixes: [], pendingAffixes: 0,
+    });
+    expect(shield.resistancePool).toBe(24 + 10);
+    const corrupted = applyForge(cardByName("Alma Corrompida")!, {
+      percent: 100, affixes: [], pendingAffixes: 0,
+    });
+    expect(corrupted.statsChanges[0].value).toBe(35 + 13 + 4);
+    expect(corrupted.statsChanges[1].value).toBeGreaterThan(20);
   });
 
-  test("afixos: duradouro +1 rodada, leve −1 mana, sinérgico +5 sinergia", () => {
-    const durable = applyForge(cardByName("Garra Dilaceradora")!, { level: 3, affixes: ["durable"] });
-    expect(durable.durationTurns).toBe(5);
-    const light = applyForge(cardByName("Garra Dilaceradora")!, { level: 3, affixes: ["light"] });
-    expect(light.manaCost).toBe(1);
-    const synergic = applyForge(cardByName("Garra Dilaceradora")!, { level: 3, affixes: ["synergic"] });
-    expect(cardSynergyGain(synergic)).toBe(cardSynergyGain(cardByName("Garra Dilaceradora")!) + 5);
-    const corruptedLight = applyForge(cardByName("Alma Corrompida")!, { level: 5, affixes: ["light"] });
+  test("afixos: duradouro, leve, sinérgico; corrompida paga menos HP", () => {
+    const at = (affix: "durable" | "light" | "synergic") =>
+      applyForge(cardByName("Garra Dilaceradora")!, {
+        percent: 50, affixes: [affix], pendingAffixes: 0,
+      });
+    expect(at("durable").durationTurns).toBe(5);
+    expect(at("light").manaCost).toBe(1);
+    expect(cardSynergyGain(at("synergic"))).toBe(
+      cardSynergyGain(cardByName("Garra Dilaceradora")!) + 5
+    );
+    const corruptedLight = applyForge(cardByName("Alma Corrompida")!, {
+      percent: 50, affixes: ["light"], pendingAffixes: 0,
+    });
     expect(corruptedLight.hpCostPercent).toBe(24);
   });
 });
 
 describe("custos por raridade", () => {
-  test("comum fácil; lendária só gasta joia nos últimos degraus", () => {
+  test("comum barato; lendária só gasta joia perto do teto", () => {
     expect(forgeCost(cardByName("Espada Curta")!, 0)).toMatchObject({
-      materialId: "metal-common", material: 2, coins: 20, jewels: 0,
+      materialId: "metal-common", material: 2, coins: 15, jewels: 0,
     });
     const legendary = cardByName("Lâmina de Forja")!;
-    expect(forgeCost(legendary, 6)?.jewels).toBe(0);
-    expect(forgeCost(legendary, 7)?.jewels).toBe(1);
-    expect(forgeCost(legendary, 9)?.jewels).toBe(3);
-    expect(forgeCost(legendary, 10)).toBeNull();
+    expect(forgeCost(legendary, 65)?.jewels).toBe(0);
+    expect(forgeCost(legendary, 70)?.jewels).toBe(1);
+    expect(forgeCost(legendary, 95)?.jewels).toBe(3);
+    expect(forgeCost(legendary, 100)).toBeNull();
   });
 
-  test("corrompida forja com fragmento, não material da família", () => {
+  test("corrompida forja com fragmento", () => {
     expect(forgeCost(cardByName("Alma Corrompida")!, 0)?.materialId)
       .toBe("corrupted-fragment");
   });
 });
 
 describe("forjar pelo jogador", () => {
-  test("nível 1 já forja +1 e paga o custo; portão trava o +2", () => {
+  test("nível 1 já forja dentro da faixa e paga; portão trava nos 30%", () => {
     const player = makePlayer();
-    expect(player.forgeCard("Espada Curta", 1)).toEqual({ ok: true, level: 1 });
-    expect(player.economy.coins).toBe(100000 - 20);
-    expect(player.economy.materials["metal-common"]).toBe(97);
+    const first = player.forgeCard("Espada Curta", 1, () => 0);
+    expect(first).toMatchObject({ ok: true, gain: 8, percent: 8 });
+    expect(player.economy.coins).toBe(100000 - 15);
+    player.forgeCard("Espada Curta", 1, () => 0.999); // +16 -> 24%
+    const clamped = player.forgeCard("Espada Curta", 1, () => 0.999);
+    expect(clamped).toMatchObject({ ok: true, percent: 30 });
     const gated = player.forgeCard("Espada Curta", 1);
     expect(gated.ok).toBe(false);
-    if (!gated.ok) expect(gated.reason).toContain("alcança 1/5");
+    if (!gated.ok) expect(gated.reason).toContain("alcança 30%");
     const inDeck = player.deckBattle.find((c) => c.name === "Espada Curta")!;
-    expect(inDeck.forge?.level).toBe(1);
-    expect(inDeck.statsChanges[0].value).toBe(13);
+    expect(inDeck.forge?.percent).toBe(30);
   });
 
-  test("degrau de afixo exige escolha e grava o afixo", () => {
+  test("cruzar 50% ganha afixo pendente; escolher grava e libera", () => {
     const player = makePlayer();
-    player.forgeCard("Espada Curta", 40);
-    player.forgeCard("Espada Curta", 40);
+    for (let i = 0; i < 4; i++) player.forgeCard("Espada Curta", 40, () => 0.999);
+    // 16+16+16+16 = 64%: cruzou 50 no caminho.
+    expect(player.cardForge["Espada Curta"].pendingAffixes).toBe(1);
     expect(player.forgeCard("Espada Curta", 40).ok).toBe(false);
-    expect(player.forgeCard("Espada Curta", 40, "durable"))
-      .toEqual({ ok: true, level: 3 });
+    expect(player.chooseForgeAffix("Espada Curta", "durable")).toBe(true);
     expect(player.cardForge["Espada Curta"].affixes).toEqual(["durable"]);
+    expect(player.deckBattle.find((c) => c.name === "Espada Curta")!.durationTurns).toBe(5);
   });
 
   test("sem recurso não forja nem cobra", () => {
-    const player = makePlayer();
-    const poor = new Player({
-      ...player.toProps(),
-      economy: emptyEconomy(0),
-      cardForge: {},
-    });
-    expect(poor.forgeCard("Espada Curta", 40).ok).toBe(false);
-    expect(poor.cardForge).toEqual({});
+    const player = makePlayer(starterCards, { economy: emptyEconomy(0) });
+    expect(player.forgeCard("Espada Curta", 40).ok).toBe(false);
+    expect(player.cardForge).toEqual({});
   });
 });
 
 describe("save e migração", () => {
-  test("save antigo entra com forja 0; registro inválido é saneado", () => {
+  test("forja antiga em degraus converte para % sem perder progresso", () => {
+    expect(normalizeCardForge({
+      "Espada Curta": { level: 3, affixes: ["durable"] },
+      "Lâmina de Forja": { level: 10, affixes: ["light", "synergic"] },
+      "Card Inexistente": { level: 3, affixes: [] },
+    })).toEqual({
+      "Espada Curta": { percent: 60, affixes: ["durable"], pendingAffixes: 0 },
+      "Lâmina de Forja": { percent: 100, affixes: ["light", "synergic"], pendingAffixes: 0 },
+    });
+  });
+
+  test("save antigo: deck vira Deck Iniciante, chave DEV ligada", () => {
     const migrated = migrateSavedPlayer({
       name: "Humberto",
       nexianSquad: [{ name: "Ignis", level: 3 }],
@@ -150,18 +209,70 @@ describe("save e migração", () => {
       deckBattle: [{ name: "Espada Curta" }],
     });
     expect(migrated.cardForge).toEqual({});
-    expect(normalizeCardForge({
-      "Espada Curta": { level: 99, affixes: ["durable", "bogus", "light", "synergic"] },
-      "Card Inexistente": { level: 3, affixes: [] },
-    })).toEqual({ "Espada Curta": { level: 5, affixes: ["durable", "light"] } });
+    expect(migrated.devAllCards).toBe(true);
+    expect(migrated.decks).toHaveLength(3);
+    expect(migrated.decks[0]).toMatchObject({
+      id: "starter", name: "Deck Iniciante",
+    });
+    expect(migrated.decks[0].cards).toContain("Espada Curta");
+    expect(migrated.decks[1].cards).toEqual([]);
+    expect(migrated.decks[2].cards).toEqual([]);
   });
 
   test("forja sobrevive ao DTO e reaplica sobre o card base", () => {
     const player = makePlayer();
-    player.forgeCard("Espada Curta", 40);
+    player.forgeCard("Espada Curta", 40, () => 0);
     const restored = new Player(player.toProps());
     const card = restored.deckBattle.find((c) => c.name === "Espada Curta")!;
-    expect(card.forge?.level).toBe(1);
-    expect(card.statsChanges[0].value).toBe(13);
+    expect(card.forge?.percent).toBe(8);
+    expect(card.statsChanges[0].value).toBe(13); // 12 + ceil(4*8%)
+  });
+});
+
+describe("três decks e chave de desenvolvimento", () => {
+  test("editar um deck não desfaz o outro; trocar ativo muda a batalha", () => {
+    const player = makePlayer();
+    const deck2 = [cardByName("Garra Dilaceradora")!, cardByName("Escudo Leve")!];
+    player.updateDeck("deck-2", deck2);
+    expect(player.decks[0].cards).toHaveLength(starterCards.length);
+    expect(player.decks[1].cards).toEqual(["Garra Dilaceradora", "Escudo Leve"]);
+    expect(player.setActiveDeck("deck-2")).toBe(true);
+    expect(player.deckBattle.map((c) => c.name)).toEqual([
+      "Garra Dilaceradora", "Escudo Leve",
+    ]);
+    const restored = new Player(player.toProps());
+    expect(restored.activeDeckId).toBe("deck-2");
+    expect(restored.decks).toHaveLength(3);
+  });
+
+  test("chave DEV libera todos os cards; desligada, deck montado não some", () => {
+    const player = makePlayer(starterCards, { devAllCards: true });
+    expect(player.effectiveCards).toHaveLength(ALL_CARDS.length);
+    const legendary = player.effectiveCards.find((c) => c.name === "Lâmina de Forja")!;
+    expect(legendary.devOnly).toBe(true);
+    player.updateDeck("deck-3", [legendary]);
+    player.setActiveDeck("deck-3");
+    expect(player.deckBattle[0].name).toBe("Lâmina de Forja");
+    // Forjar card DEV funciona para teste.
+    expect(player.forgeCard("Lâmina de Forja", 40, () => 0).ok).toBe(true);
+    player.setDevAllCards(false);
+    expect(player.effectiveCards).toHaveLength(starterCards.length);
+    expect(player.decks[2].cards).toEqual(["Lâmina de Forja"]);
+    expect(player.deckBattle[0].name).toBe("Lâmina de Forja");
+    const restored = new Player(player.toProps());
+    expect(restored.decks[2].cards).toEqual(["Lâmina de Forja"]);
+  });
+
+  test("desmontar respeita cópia usada em qualquer deck", () => {
+    const cards = [...starterCards, cardByName("Espada Curta")!];
+    const player = makePlayer(cards, { deckBattle: starterCards });
+    // Segunda cópia entra no Deck 2: não sobra para desmontar.
+    player.updateDeck("deck-2", [
+      cardByName("Espada Curta")!,
+      cardByName("Espada Curta")!,
+    ]);
+    expect(player.dismantleDuplicate("Espada Curta")).toBeNull();
+    player.updateDeck("deck-2", [cardByName("Espada Curta")!]);
+    expect(player.dismantleDuplicate("Espada Curta")).not.toBeNull();
   });
 });

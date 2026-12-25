@@ -73,7 +73,7 @@ describe("telas da dupla", () => {
     await click(host, "TREINO");
     expect(training).toBe(1);
     expect(host.textContent).toContain("Alquimista");
-    expect(host.textContent).toContain("Relíquias · Forja · Pontos");
+    expect(host.textContent).toContain("Relíquias · Forja · Decks · Pontos");
     expect(host.textContent).toContain(Nexians[0].name);
     expect(host.textContent).not.toContain("Distribua os pontos");
     await click(host, "Alquimista");
@@ -111,6 +111,14 @@ describe("telas da dupla", () => {
 
     await click(host, "Forja");
     expect(host.textContent).toContain("Melhore um card");
+    expect(host.textContent).toContain("faixa garantida");
+    expect(host.textContent).toContain("Forja 0%");
+
+    await click(host, "Decks");
+    expect(host.textContent).toContain("Montagem de Deck");
+    expect(host.textContent).toContain("Deck Iniciante");
+    expect(host.textContent).toContain("Deck 2");
+    expect(host.textContent).toContain("Deck 3");
   });
 
   test("nexian: habilidades, atributos e progresso", async () => {

@@ -1,0 +1,84 @@
+/* Library (Humberto, 25/12): every card to look at, filters in
+   the right menu (same width/style as the left), silhouette for
+   unobtained, four cards per row in the center. */
+.panel{display:flex;flex-direction:column;height:100%;min-height:0;width:100%;padding:1rem;box-sizing:border-box}
+.content{flex:1;min-height:0;display:flex;flex-direction:column}
+.sectionTitle{font-family:'Cinzel Decorative',serif;font-size:.78rem;color:#b8934a;letter-spacing:1.2px;margin:0;display:flex;align-items:center;gap:.45rem}
+.hint{margin:.3rem 0 .55rem;font-size:.8rem;color:rgba(240,220,175,.72);line-height:1.35}
+.notice{margin:0 0 .55rem;font-size:.82rem;line-height:1.4;color:#f0e6d6;background:rgba(20,12,6,.8);border:1px solid rgba(217,185,104,.55);border-radius:8px;padding:.55rem .65rem}
+.scrollArea{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:.2rem .2rem 1rem 0}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.1rem .9rem;align-content:start}
+.item{display:flex;flex-direction:column;align-items:center;gap:.45rem;min-width:0}
+.cardSlot,.silhouette{position:relative;width:100%}
+.cardSlot>*,.silhouette>*{width:100%}
+.silhouette>*{filter:brightness(.34) saturate(.2) contrast(1.1)}
+.silhouetteLabel{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);font-family:'Cinzel',serif;font-size:.72rem;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;color:rgba(220,200,160,.85);background:rgba(0,0,0,.55);border:1px solid rgba(217,185,104,.4);border-radius:999px;padding:.25rem .7rem;pointer-events:none;white-space:nowrap}
+.badge{font-size:.74rem;font-weight:900;color:#cdb06a;background:rgba(0,0,0,.72);border:1px solid rgba(217,185,104,.6);border-radius:999px;padding:.18rem .6rem;text-align:center}
+.dismantleBtn{min-height:44px;width:100%;display:inline-flex;align-items:center;justify-content:center;gap:.4rem;border:1px solid rgba(184,147,74,.55);background:linear-gradient(180deg,rgba(46,32,14,.92),rgba(14,9,5,.96));color:#cdb06a;font-family:'Cinzel',serif;font-weight:800;letter-spacing:.6px;cursor:pointer;clip-path:polygon(9px 0,calc(100% - 9px) 0,100% 9px,100% calc(100% - 9px),calc(100% - 9px) 100%,9px 100%,0 calc(100% - 9px),0 9px)}
+.emptyMsg{font-size:.95rem;color:rgba(240,220,175,.75);padding:1.2rem .4rem}
+
+/* Right filter menu: same standard as the other side menus. */
+.filterMenu{
+  height:100%;min-height:0;overflow-y:auto;box-sizing:border-box;
+  padding:20px;display:flex;flex-direction:column;gap:8px;
+  background:
+    linear-gradient(180deg, rgba(6,4,6,.86), rgba(6,4,6,.93)),
+    var(--menu-bg) center / cover no-repeat,
+    var(--arena-bg) center / cover no-repeat,
+    rgba(8,7,9,.92);
+  border:1px solid rgba(217,185,104,.28);border-radius:8px;
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.65), 0 14px 34px rgba(0,0,0,.55);
+  backdrop-filter:blur(4px);
+}
+.menuTitle{margin:0;font-family:'Cinzel Decorative',serif;font-size:.9rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#b8934a;text-align:center;display:flex;align-items:center;justify-content:center;gap:.45rem}
+.menuSummary{margin:0;font-size:.74rem;color:rgba(220,200,160,.65);text-align:center}
+.searchInput{min-height:40px;padding:.55rem .75rem;border-radius:8px;border:1px solid rgba(217,185,104,.45);background:rgba(0,0,0,.62);color:#fff7e0;font-size:.9rem;font-family:inherit;width:100%;box-sizing:border-box}
+.filterLabel{margin:.45rem 0 0;font-size:.68rem;font-weight:900;letter-spacing:1.6px;text-transform:uppercase;color:rgba(240,220,175,.75)}
+.chips{display:flex;flex-wrap:wrap;gap:.35rem}
+.chip,.chipActive{display:inline-flex;align-items:center;gap:.3rem;min-height:34px;padding:.28rem .55rem;border-radius:999px;border:1px solid rgba(217,185,104,.4);background:rgba(0,0,0,.5);color:#f0e6d6;font-family:inherit;font-size:.76rem;font-weight:800;cursor:pointer}
+.chipActive{background:linear-gradient(135deg,#5c430f,#8a6414);border-color:#cdb06a;color:#fff7e0}
+.sortLabel{display:flex;align-items:center;gap:.45rem;font-size:.8rem;font-weight:800;color:#cdb06a;margin-top:.4rem}
+.sortSelect{flex:1;min-height:42px;padding:.45rem .55rem;border-radius:8px;border:1px solid rgba(217,185,104,.45);background:#160a0c;color:#fff7e0;font-size:.86rem;font-family:inherit}
+.devToggle{margin-top:auto;min-height:48px;padding:.6rem;border:1px dashed rgba(217,185,104,.55);border-radius:6px;background:rgba(0,0,0,.55);color:rgba(220,200,160,.8);font-family:'Cinzel',serif;font-size:.74rem;font-weight:800;letter-spacing:.6px;cursor:pointer}
+.devToggleOn{border-style:solid;background:linear-gradient(135deg,rgba(90,24,22,.75),rgba(60,14,12,.85));color:#ffe9a3}
+
+/* Preview: card big enough to read, effect written beside it. */
+.previewBackdrop{position:fixed;inset:0;z-index:2000;background:rgba(0,0,0,.82);display:grid;place-items:safe center;padding:1rem;overflow-y:auto}
+.previewBox{position:relative;display:flex;gap:1.4rem;align-items:center;max-width:680px;width:100%;max-height:94dvh;overflow-y:auto;padding:1.2rem;border:1px solid rgba(217,185,104,.55);border-radius:14px;background:linear-gradient(180deg,#1a0b0e,#070308);box-shadow:0 30px 80px rgba(0,0,0,.9)}
+.previewClose{position:absolute;top:.6rem;right:.6rem;width:48px;height:48px;border-radius:50%;border:1px solid rgba(217,185,104,.6);background:rgba(0,0,0,.7);color:#cdb06a;font-size:1.1rem;cursor:pointer;z-index:2}
+.previewCardWrap{flex-shrink:0;display:grid;place-items:center}
+.previewInfo{flex:1;min-width:0;display:flex;flex-direction:column;gap:.55rem}
+.previewName{margin:0;font-family:'Cinzel Decorative',serif;font-size:1.5rem;color:#cdb06a;line-height:1.15;padding-right:2.6rem}
+.previewMeta{margin:0;font-size:.9rem;color:rgba(240,220,175,.85);line-height:1.45}
+.previewEffects{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;font-size:.95rem;line-height:1.5;color:#fff7e0}
+.previewEffects li::before{content:"✦ ";color:#b8934a}
+
+@media (max-height:500px) and (orientation:landscape){
+  .panel{padding:.55rem .7rem}
+  .hint{display:none}
+  .grid{gap:.7rem .55rem}
+  .badge{font-size:.64rem;padding:.1rem .45rem}
+  .dismantleBtn{min-height:38px;font-size:.72rem}
+  .filterMenu{padding:.55rem .6rem;gap:.35rem}
+  .menuTitle{font-size:.72rem}
+  .searchInput{min-height:38px;font-size:.8rem}
+  .chip,.chipActive{min-height:32px;font-size:.68rem;padding:.25rem .5rem}
+  .filterLabel{margin-top:.25rem;font-size:.6rem}
+  .sortSelect{min-height:36px}
+  .devToggle{min-height:40px;font-size:.64rem}
+  .previewBox{gap:.9rem;padding:.7rem .9rem;max-height:96dvh}
+  .previewName{font-size:1.1rem}
+  .previewEffects{font-size:.82rem}
+}
+@media (max-width:900px) and (orientation:portrait){
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .filterMenu{height:auto}
+  .previewBox{flex-direction:column}
+}
+
+/* Embedded in the inventory menu: filters without a second box. */
+.filterMenuEmbedded{display:flex;flex-direction:column;gap:8px;margin-top:10px;padding-top:12px;border-top:1px solid rgba(217,185,104,.22)}
+.filterMenuEmbedded .menuTitle{font-size:.78rem}
+@media (max-height:500px) and (orientation:landscape){
+  .filterMenuEmbedded{gap:.35rem;margin-top:.4rem;padding-top:.5rem}
+}

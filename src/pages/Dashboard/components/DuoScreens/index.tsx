@@ -9,6 +9,7 @@ import NexianFigure from "../../../../ui/NexianFigure";
 import { ELEMENT_LABELS, PASSIVE_LABELS, PEOPLE_LABELS } from "../../../../ui/labels";
 import { GearIcon, HumanIcon, SparkIcon, SwordsIcon, TargetIcon } from "../../../../ui/icons";
 import ForgePanel from "./ForgePanel";
+import DeckPanel from "./DeckPanel";
 import styles from "./DuoScreens.module.css";
 
 /**
@@ -58,7 +59,7 @@ export function DuoAccess({
         <span className={styles.accessIcon}><HumanIcon size={26} /></span>
         <span className={styles.accessBody}>
           <span className={styles.accessName}>Alquimista</span>
-          <span className={styles.accessDesc}>Relíquias · Forja · Pontos</span>
+          <span className={styles.accessDesc}>Relíquias · Forja · Decks · Pontos</span>
         </span>
         {unspent > 0 && (
           <span className={styles.badge} aria-label={`${unspent} ponto(s) para distribuir`}>
@@ -139,7 +140,7 @@ function SideMenu({
   );
 }
 
-type AlchemistSection = "relics" | "forge" | "points";
+type AlchemistSection = "relics" | "forge" | "decks" | "points";
 
 export function AlchemistScreen({
   player,
@@ -243,6 +244,10 @@ export function AlchemistScreen({
         {section === "forge" && (
           <ForgePanel player={player} createPlayer={createPlayer} />
         )}
+
+        {section === "decks" && (
+          <DeckPanel player={player} createPlayer={createPlayer} />
+        )}
       </section>
 
       <SideMenu
@@ -255,6 +260,7 @@ export function AlchemistScreen({
         options={[
           { id: "relics", label: "Relíquias", desc: "Build do humano", icon: <SparkIcon size={22} /> },
           { id: "forge", label: "Forja", desc: "Melhorar cards", icon: <GearIcon size={22} /> },
+          { id: "decks", label: "Decks", desc: "Montagem de deck", icon: <SwordsIcon size={22} /> },
           { id: "points", label: "Pontos", desc: "Precisão · Resistência · Crítico", icon: <TargetIcon size={22} /> },
         ]}
       />

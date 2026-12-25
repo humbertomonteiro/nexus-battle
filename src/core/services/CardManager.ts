@@ -108,8 +108,11 @@ export class CardManager {
       };
     }
 
-    const cardIndex = this.player.deckBattle.indexOf(card);
-    if (cardIndex === -1 || this.usedCardIndices.has(cardIndex)) {
+    const cardIndex = this.player.deckBattle.findIndex(
+      (deckCard, index) =>
+        deckCard.name === card.name && !this.usedCardIndices.has(index)
+    );
+    if (cardIndex === -1) {
       return {
         canUse: false,
         reason: `Carta ${card.name} não encontrada no deck`,
@@ -244,7 +247,10 @@ export class CardManager {
   }
 
   markCardAsUsed(card: NexianCard): void {
-    const cardIndex = this.player.deckBattle.indexOf(card);
+    const cardIndex = this.player.deckBattle.findIndex(
+      (deckCard, index) =>
+        deckCard.name === card.name && !this.usedCardIndices.has(index)
+    );
     if (cardIndex !== -1) {
       this.usedCardIndices.add(cardIndex);
     }

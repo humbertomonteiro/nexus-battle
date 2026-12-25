@@ -1,6 +1,6 @@
 import { Nexians } from "../../data/NexiansData";
 import { ALL_CARDS, cardByName, starterCards } from "../../data/NexianCards";
-import { MAX_DECK_CARDS } from "../entities/Player";
+import { MAX_DECK_CARDS, normalizeDecks } from "../entities/Player";
 import {
   normalizeHumanGender,
   normalizeHumanStatPoints,
@@ -134,11 +134,15 @@ export function migrateSavedPlayer(parsed: Record<string, unknown>) {
     ownedCount.set(card.name, (ownedCount.get(card.name) ?? 0) + 1);
   }
   const usedCount = new Map<string, number>();
+  // Development key (25/12): absent in old saves means ON for
+  // testing, so decks built with unowned cards survive intact.
+  const devAllCards = parsed.devAllCards !== false;
   const deckBattle = migrateCards(parsed.deckBattle)
-    .filter((c) => acquiredNames.has(c.name))
+    .filter((c) => devAllCards || acquiredNames.has(c.name))
     .filter((c) => {
       const used = (usedCount.get(c.name) ?? 0) + 1;
-      if (used > (ownedCount.get(c.name) ?? 0)) return false;
+      const allowed = Math.max(ownedCount.get(c.name) ?? 0, devAllCards ? 1 : 0);
+      if (used > allowed) return false;
       usedCount.set(c.name, used);
       return true;
     })
@@ -182,7 +186,29 @@ export function migrateSavedPlayer(parsed: Record<string, unknown>) {
     ),
     // Alchemist appearance: old saves choose once on the dashboard.
     humanGender: normalizeHumanGender(parsed.humanGender),
-    // Fase 5: forge record; old saves start every card at forge 0.
+    // Fase 5: forge record (capacity %); old saves start at 0%.
     cardForge: normalizeCardForge(parsed.cardForge),
+    // Three decks (25/12): legacy deck becomes Deck Iniciante,
+    // nothing is lost; names refresh through the rename map.
+    decks: normalizeDecks(
+      Array.isArray(parsed.decks)
+        ? parsed.decks.map((deck) => {
+            const entry = deck as { id?: unknown; name?: unknown; cards?: unknown };
+            return {
+              id: entry.id,
+              name: entry.name,
+              cards: migrateCards(
+                Array.isArray(entry.cards)
+                  ? entry.cards.map((name) => ({ name }))
+                  : []
+              ).map((c) => c.name),
+            };
+          })
+        : undefined,
+      deckBattle.map((c) => c.name)
+    ),
+    activeDeckId:
+      typeof parsed.activeDeckId === "string" ? parsed.activeDeckId : undefined,
+    devAllCards,
   };
 }

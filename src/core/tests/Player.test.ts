@@ -622,6 +622,13 @@ describe("Player", () => {
         humanLevel: 0,
         humanGender: undefined,
         cardForge: {},
+        decks: [
+          { id: "starter", name: "Deck Iniciante", cards: [] },
+          { id: "deck-2", name: "Deck 2", cards: [] },
+          { id: "deck-3", name: "Deck 3", cards: [] },
+        ],
+        activeDeckId: "starter",
+        devAllCards: false,
         humanStats: { accuracy: 0, resistance: 0, critical: 0, unspent: 0 },
         economy: expect.objectContaining({
           coins: 0,
