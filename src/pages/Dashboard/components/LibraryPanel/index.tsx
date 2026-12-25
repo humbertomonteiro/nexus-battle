@@ -17,6 +17,8 @@ import { forgeEffectLines } from "../../../../core/services/Forge";
 import { materialById } from "../../../../core/services/Economy";
 import Card from "../../../../components/Card";
 import CardZoom from "../../../../ui/CardZoom";
+import DismantleConfirm from "../../../../ui/DismantleConfirm";
+import GameButton from "../../../../ui/GameButton";
 import HelpTip from "../../../../ui/HelpTip";
 import {
   ARMOR_SUBCLASS_LABELS,
@@ -25,14 +27,15 @@ import {
   SLOT_LABELS,
   TYPE_LABELS,
 } from "../../../../ui/labels";
-import { CardTypeIcon, MaterialIcon, ScrollIcon } from "../../../../ui/icons";
+import { CardTypeIcon, DismantleIcon, ScrollIcon } from "../../../../ui/icons";
 import styles from "./LibraryPanel.module.css";
 
 /**
  * Library (Humberto, 25/12): every card to look at, filters in
  * the right menu, silhouette for a card not obtained yet. Deck
  * building moved to the alchemist; here is consultation (plus
- * dismantling a spare duplicate beside the card itself). The
+ * dismantling a spare duplicate beside the card itself, icon-only
+ * with the same confirm notice as deck building). The
  * development key unlocks every card for testing.
  */
 
@@ -59,7 +62,7 @@ export default function LibraryPanel({ player, createPlayer, filterHost, embedde
   const [sort, setSort] = useState<SortMode>("type");
   const [preview, setPreview] = useState<NexianCard | null>(null);
   const [notice, setNotice] = useState("");
-  const [forgedWarning, setForgedWarning] = useState("");
+  const [dismantling, setDismantling] = useState<NexianCard | null>(null);
 
   const entries = useMemo(() => {
     const effective = new Map<string, NexianCard>();
@@ -120,16 +123,12 @@ export default function LibraryPanel({ player, createPlayer, filterHost, embedde
     return copies - Math.max(1, inDecks);
   };
 
-  const dismantle = (card: NexianCard) => {
-    const forgePercent = player.cardForge[card.name]?.percent ?? 0;
-    if (forgePercent > 0 && forgedWarning !== card.name) {
-      setForgedWarning(card.name);
-      setNotice(
-        `${card.name} tem forja ${forgePercent}%: desmontar devolve só o material base, sem o custo da forja. Toque de novo para confirmar.`
-      );
-      return;
-    }
-    setForgedWarning("");
+  /** Same as deck building: icon-only button opens the confirm
+   * notice with a "?" explaining dismantling. */
+  const confirmDismantle = () => {
+    if (!dismantling) return;
+    const card = dismantling;
+    setDismantling(null);
     const gained = player.dismantleDuplicate(card.name);
     if (!gained) {
       setNotice(`Sem cópia sobrando de ${card.name} para desmontar.`);
@@ -333,15 +332,15 @@ export default function LibraryPanel({ player, createPlayer, filterHost, embedde
                         : `${copies} cópia(s)${spare > 0 ? ` · ${spare} sobrando` : ""}`}
                   </span>
                   {spare > 0 && (
-                    <button
-                      type="button"
+                    <GameButton
+                      variant="icon"
                       className={styles.dismantleBtn}
-                      onClick={() => dismantle(card)}
-                      aria-label={`Desmontar 1 cópia duplicada de ${card.name}`}
-                      title="Desmontar cópia duplicada (vira material)"
+                      onClick={() => setDismantling(card)}
+                      aria-label={`Desmontar uma cópia sobrando de ${card.name}`}
+                      title="Desmontar cópia sobrando"
                     >
-                      <MaterialIcon size={18} /> Desmontar
-                    </button>
+                      <DismantleIcon size={16} />
+                    </GameButton>
                   )}
                 </div>
               );
@@ -369,14 +368,15 @@ export default function LibraryPanel({ player, createPlayer, filterHost, embedde
               : "Materializado pelo alquimista no parceiro."}
           </p>
           {spareCount(preview.name) > 0 && (
-            <button
-              type="button"
+            <GameButton
+              variant="icon"
               className={styles.dismantleBtn}
-              onClick={() => dismantle(preview)}
-              aria-label={`Desmontar 1 cópia duplicada de ${preview.name}`}
+              onClick={() => setDismantling(preview)}
+              aria-label={`Desmontar uma cópia sobrando de ${preview.name}`}
+              title="Desmontar cópia sobrando"
             >
-              <MaterialIcon size={18} /> Desmontar duplicada
-            </button>
+              <DismantleIcon size={16} />
+            </GameButton>
           )}
           {notice && (
             <p className={styles.notice} role="alert">
@@ -384,6 +384,14 @@ export default function LibraryPanel({ player, createPlayer, filterHost, embedde
             </p>
           )}
         </CardZoom>
+      )}
+
+      {dismantling && (
+        <DismantleConfirm
+          cardName={dismantling.name}
+          onCancel={() => setDismantling(null)}
+          onConfirm={confirmDismantle}
+        />
       )}
     </div>
   );

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import {
   MAX_DECK_CARDS,
   type Player,
@@ -12,6 +12,7 @@ import { forgeEffectLines } from "../../../../core/services/Forge";
 import { materialById } from "../../../../core/services/Economy";
 import Card from "../../../../components/Card";
 import CardZoom from "../../../../ui/CardZoom";
+import DismantleConfirm from "../../../../ui/DismantleConfirm";
 import GameButton from "../../../../ui/GameButton";
 import HelpTip from "../../../../ui/HelpTip";
 import ManaOrb from "../../../../ui/ManaOrb";
@@ -86,14 +87,6 @@ export default function DeckPanel({
     );
   }, [pending]);
 
-  useEffect(() => {
-    if (!dismantling) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setDismantling(null);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [dismantling]);
 
   if (!editing) return null;
 
@@ -382,36 +375,11 @@ export default function DeckPanel({
       )}
 
       {dismantling && (
-        <div
-          className={styles.confirmBackdrop}
-          onClick={() => setDismantling(null)}
-        >
-          <div
-            className={styles.confirmBox}
-            role="alertdialog"
-            aria-label={`Desmontar ${dismantling.name}`}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <p className={styles.confirmText}>
-              Deseja realmente desmontar esse card?
-              <HelpTip label="O que é desmontar">
-                Desmontar transforma uma cópia sobrando do card em
-                material de forja. A última cópia e as cópias que estão
-                nos decks nunca desmontam. Se o card tem forja, devolve
-                só o material base, sem o custo da forja.
-              </HelpTip>
-            </p>
-            <p className={styles.confirmCard}>{dismantling.name}</p>
-            <div className={styles.confirmActions}>
-              <GameButton variant="ghost" onClick={() => setDismantling(null)}>
-                Cancelar
-              </GameButton>
-              <GameButton variant="primary" onClick={confirmDismantle}>
-                Desmontar
-              </GameButton>
-            </div>
-          </div>
-        </div>
+        <DismantleConfirm
+          cardName={dismantling.name}
+          onCancel={() => setDismantling(null)}
+          onConfirm={confirmDismantle}
+        />
       )}
 
       {preview && (

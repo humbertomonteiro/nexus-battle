@@ -14,7 +14,8 @@
 .silhouette>*{filter:brightness(.34) saturate(.2) contrast(1.1)}
 .silhouetteLabel{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);font-family:'Cinzel',serif;font-size:.72rem;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;color:rgba(220,200,160,.85);background:rgba(0,0,0,.55);border:1px solid rgba(217,185,104,.4);border-radius:999px;padding:.25rem .7rem;pointer-events:none;white-space:nowrap}
 .badge{font-size:.74rem;font-weight:900;color:#cdb06a;background:rgba(0,0,0,.72);border:1px solid rgba(217,185,104,.6);border-radius:999px;padding:.18rem .6rem;text-align:center}
-.dismantleBtn{min-height:44px;width:100%;display:inline-flex;align-items:center;justify-content:center;gap:.4rem;border:1px solid rgba(184,147,74,.55);background:linear-gradient(180deg,rgba(46,32,14,.92),rgba(14,9,5,.96));color:#cdb06a;font-family:'Cinzel',serif;font-weight:800;letter-spacing:.6px;cursor:pointer;clip-path:polygon(9px 0,calc(100% - 9px) 0,100% 9px,100% calc(100% - 9px),calc(100% - 9px) 100%,9px 100%,0 calc(100% - 9px),0 9px)}
+/* Desmontar só de ícone, igual ao deck (GameButton icon) */
+.dismantleBtn{width:52px;max-width:100%}
 .emptyMsg{font-size:.95rem;color:rgba(240,220,175,.75);padding:1.2rem .4rem}
 
 /* Right filter menu: same standard as the other side menus. */
@@ -49,7 +50,6 @@
   .hint{display:none}
   .grid{gap:.7rem .55rem}
   .badge{font-size:.64rem;padding:.1rem .45rem}
-  .dismantleBtn{min-height:38px;font-size:.72rem}
   .filterMenu{padding:.55rem .6rem;gap:.35rem}
   .menuTitle{font-size:.72rem}
   .searchInput{min-height:38px;font-size:.8rem}

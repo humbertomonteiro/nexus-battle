@@ -41,7 +41,7 @@ async function render(node: React.ReactNode): Promise<HTMLElement> {
 }
 
 describe("desmontar na biblioteca", () => {
-  test("botão aparece só na duplicada e desmonta virando material", async () => {
+  test("ícone só na duplicada, aviso com ? e desmonta virando material", async () => {
     const player = makePlayer();
     let saved: PlayerProps | null = null;
     const host = await render(
@@ -54,15 +54,33 @@ describe("desmontar na biblioteca", () => {
     );
 
     const buttons = host.querySelectorAll(
-      'button[aria-label^="Desmontar 1 cópia duplicada"]'
+      'button[aria-label^="Desmontar uma cópia sobrando"]'
     );
     expect(buttons).toHaveLength(1);
     expect(buttons[0].getAttribute("aria-label")).toContain("Espada Curta");
     expect(host.textContent).toContain("1 sobrando");
 
+    // Ícone sem texto escrito, igual ao deck.
+    expect(buttons[0].textContent?.trim()).toBe("");
+
     await act(async () => {
       (buttons[0] as HTMLButtonElement).click();
     });
+    // Aviso de confirmação com "?" explicando, igual ao deck.
+    expect(host.textContent).toContain(
+      "Deseja realmente desmontar esse card?"
+    );
+    const help = host.querySelector(
+      'button[aria-label="O que é desmontar"]'
+    ) as HTMLButtonElement;
+    expect(help).toBeTruthy();
+    await act(async () => { help.click(); });
+    expect(host.textContent).toContain("material de forja");
+
+    const confirm = [...host.querySelectorAll("button")].find(
+      (b) => b.textContent?.trim() === "Desmontar"
+    ) as HTMLButtonElement;
+    await act(async () => { confirm.click(); });
 
     expect(
       player.cardsAcquired.filter((c) => c.name === "Espada Curta")
