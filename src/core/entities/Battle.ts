@@ -2,6 +2,10 @@ import { BattleActor } from "../services/BattleActor";
 import { EffectManager } from "../services/EffectManager";
 import { PassiveManager } from "../services/PassiveManager";
 import { CardManager, cardSynergyGain } from "../services/CardManager";
+import {
+  armorReactionForEffect,
+  type ArmorReaction,
+} from "../services/ArmorReaction";
 import type { Skill } from "../types/NexianTypes";
 import type { NexianCard } from "../types/CardsTypes";
 import type { ActiveEffect } from "../types/EffectTypes";
@@ -14,8 +18,12 @@ import type { ActiveEffect } from "../types/EffectTypes";
 export const EVOLUTION_SYNERGY = 100;
 export const EVOLUTION_DURATION_ROUNDS = 2;
 
-/** Reaction window length: ~5s to decide, then the hit lands. */
-export const REACTION_WINDOW_MS = 5000;
+/**
+ * Reaction window has NO timer (Humberto, 25/12): with armor
+ * reactions it is a strategic decision, one per turn per pair.
+ * 0 = wait for the defender's choice.
+ */
+export const REACTION_WINDOW_MS = 0;
 
 /**
  * Synergy glow tiers on the character (Humberto, 23/12):
@@ -52,6 +60,8 @@ export interface PendingReaction {
   estimatedDamage: number;
   /** Affordable reactive shields in the defender's hand. */
   reactiveCards: NexianCard[];
+  /** Equipped armor pieces that can react (duration + synergy). */
+  armorReactions: ArmorReaction[];
 }
 
 /** Rising mana (design v3, section 5): round cap = round number, max 10. */
@@ -144,7 +154,11 @@ export class Battle {
     player1: 0,
     player2: 0,
   };
-  private reactiveUsedThisRound = { player1: false, player2: false };
+  /** Turn key of each side's last reaction (one per turn, 25/12). */
+  private reactionUsedTurn: { player1: string | null; player2: string | null } = {
+    player1: null,
+    player2: null,
+  };
   /** Mana spent on reactive cards since that player's last turn. */
   private reactiveSpent = { player1: 0, player2: 0 };
   private evolvedThisBattle = { player1: false, player2: false };
@@ -367,8 +381,32 @@ export class Battle {
       : amp.physicalPercent;
   }
 
+  private turnKey(): string {
+    return `${this.round}:${this.queueIndex}`;
+  }
+
+  private reactionAvailable(side: BattleSide): boolean {
+    return this.reactionUsedTurn[side] !== this.turnKey();
+  }
+
+  /** Equipped armor that can react now (synergy pays the slice). */
+  armorReactionOptions(side: BattleSide): ArmorReaction[] {
+    if (!this.reactionAvailable(side)) return [];
+    const nexian = this.sidePlayer(side).activeNexian;
+    return nexian.activeEffects
+      .filter(
+        (e) =>
+          e.armorSubclass &&
+          e.remainingTurns !== "all" &&
+          e.remainingTurns >= 1
+      )
+      .map((e) => armorReactionForEffect(e))
+      .filter((r): r is ArmorReaction => Boolean(r))
+      .filter((r) => this.battleSynergy[side] >= r.synergyCost);
+  }
+
   private reactiveOptions(side: BattleSide): NexianCard[] {
-    if (this.reactiveUsedThisRound[side]) return [];
+    if (!this.reactionAvailable(side)) return [];
     const owner = this.sidePlayer(side);
     // Only shields react, always on the partner nexian.
     return this.getAvailableCards(side).filter(
@@ -401,6 +439,7 @@ export class Battle {
       skill: this.pending.skill,
       estimatedDamage: this.estimateFor(this.pending.attacker, this.pending.skill),
       reactiveCards: this.reactiveOptions(defender),
+      armorReactions: this.armorReactionOptions(defender),
     };
   }
 
@@ -537,7 +576,6 @@ export class Battle {
   private endRound(messages: string[]): void {
     this.round++;
     this.hasUsedSkillOrPassed = { player1: false, player2: false };
-    this.reactiveUsedThisRound = { player1: false, player2: false };
     this.updateCooldowns("player1");
     this.updateCooldowns("player2");
     // Order is recomputed every round from effective speed (buffs and
@@ -684,7 +722,10 @@ export class Battle {
     // damaging hit, not only strong ones.
     if (!skill.healPercent && skill.damage > 0) {
       const estimated = this.estimateFor(player, skill);
-      if (this.reactiveOptions(targetPlayer).length > 0) {
+      if (
+        this.reactiveOptions(targetPlayer).length > 0 ||
+        this.armorReactionOptions(targetPlayer).length > 0
+      ) {
         this.pending = { id: ++this.pendingSeq, attacker: player, skill };
         messages.push(
           `⚠️ ${attacker.name} declarou ${skill.name} contra ${defender.name} (dano estimado ~${estimated}). Janela de reação!`
@@ -704,7 +745,10 @@ export class Battle {
    */
   resolveReaction(
     defender: BattleSide,
-    choice: { type: "reactive"; card: NexianCard } | { type: "pass" }
+    choice:
+      | { type: "reactive"; card: NexianCard }
+      | { type: "armor"; cardName: string }
+      | { type: "pass" }
   ): {
     messages: string[];
     success: boolean;
@@ -723,6 +767,8 @@ export class Battle {
     }
     const { attacker, skill } = this.pending;
 
+    let counter: { damage: number; percent: number; cardName: string } | null =
+      null;
     if (choice.type === "reactive") {
       const result = this.executeReactiveCardAction(defender, choice.card);
       messages.push(...result.messages);
@@ -735,10 +781,45 @@ export class Battle {
           pendingReaction: true,
         };
       }
+    } else if (choice.type === "armor") {
+      const result = this.executeArmorReaction(defender, choice.cardName);
+      messages.push(...result.messages);
+      if (!result.success) {
+        this.messages = messages;
+        return {
+          messages,
+          success: false,
+          target: defender,
+          pendingReaction: true,
+        };
+      }
+      counter = result.counter;
     }
 
     this.pending = null;
     const resolved = this.resolveSkill(attacker, skill);
+    if (counter && !this.isBattleOver()) {
+      const defenderNexian = this.sidePlayer(defender).activeNexian;
+      const attackerNexian = this.sidePlayer(attacker).activeNexian;
+      if (defenderNexian.stats.hp > 0 && attackerNexian.stats.hp > 0) {
+        const atk = Math.max(
+          defenderNexian.getEffectiveStat("physicalAtk"),
+          defenderNexian.getEffectiveStat("elementalAtk")
+        );
+        const damage = Math.max(
+          1,
+          Math.round(counter.damage + (atk * counter.percent) / 100)
+        );
+        attackerNexian.stats.hp = Math.max(0, attackerNexian.stats.hp - damage);
+        resolved.messages.push(
+          `🧤 Contra-ataque de ${counter.cardName}: ${attackerNexian.name} sofreu ${damage} de dano!`
+        );
+        if (this.isBattleOver()) {
+          this.endReason = this.derivedEndReason();
+          if (this.endReason) resolved.messages.push(`☠️ ${this.endReason}`);
+        }
+      }
+    }
     return {
       messages: [...messages, ...resolved.messages],
       success: resolved.success,
@@ -777,6 +858,37 @@ export class Battle {
       this.amplificationPercentFor(player, skill)
     );
     messages.push(...battleResult.messages);
+
+    // Critical hit knocks 1 extra duration off the defender's
+    // armor pieces (Humberto, 25/12 — only critical, no hidden
+    // pressure wear).
+    if (
+      battleResult.criticalMultiplier > 1 &&
+      !battleResult.missed &&
+      (battleResult.finalDamage > 0 || battleResult.defenseAbsorbed > 0)
+    ) {
+      const worn: string[] = [];
+      for (const effect of [...defender.activeEffects]) {
+        if (!effect.armorSubclass || effect.remainingTurns === "all") continue;
+        effect.defenseWear = (effect.defenseWear ?? 0) + 1;
+        effect.remainingTurns -= 1;
+        worn.push(effect.cardName ?? effect.name);
+        if (effect.remainingTurns <= 0) {
+          defender.setEffects(
+            defender.activeEffects.filter((e) => e !== effect)
+          );
+          messages.push(
+            `💥 O crítico derrubou a última duração de ${effect.cardName ?? effect.name}!`
+          );
+        }
+      }
+      if (worn.length > 0) {
+        battleResult.defenseWear += worn.length;
+        messages.push(
+          `💥 Crítico! A armadura de ${defender.name} perdeu 1 de duração (${worn.join(", ")}).`
+        );
+      }
+    }
 
     if (battleResult.drainMana) {
       // Dreno (25/12): steals 1 mana only if the opponent has it —
@@ -921,8 +1033,8 @@ export class Battle {
       this.messages = messages;
       return { messages, success: false, target: player };
     }
-    if (this.reactiveUsedThisRound[player]) {
-      messages.push("Já houve uma reação neste round.");
+    if (!this.reactionAvailable(player)) {
+      messages.push("Já houve uma reação neste turno.");
       this.messages = messages;
       return { messages, success: false, target: player };
     }
@@ -937,13 +1049,95 @@ export class Battle {
     const cardResult = cardManager.useCard(card, wearer);
     messages.push(cardResult.message);
     if (cardResult.success) {
-      this.reactiveUsedThisRound[player] = true;
+      this.reactionUsedTurn[player] = this.turnKey();
       this.reactiveSpent[player] += card.manaCost;
       const gain = cardSynergyGain(card);
       this.addBattleSynergy(player, gain, messages);
       messages.push(`💜 +${gain} de sinergia da dupla.`);
     }
     return { messages, success: cardResult.success, target: player };
+  }
+
+  /**
+   * Armor reaction (Humberto, 25/12): equipped armor reacts with
+   * its own effect +30%, spending 1 duration and a synergy slice
+   * (synergy the card generated / its duration, rounded up).
+   * Greaves speed, chestplate defense, helmet accuracy (buff for
+   * the round/next attack); gauntlets counterattack after the hit.
+   * One reaction per turn per pair, no timer.
+   */
+  executeArmorReaction(
+    player: BattleSide,
+    cardName: string
+  ): {
+    messages: string[];
+    success: boolean;
+    counter: { damage: number; percent: number; cardName: string } | null;
+  } {
+    const messages: string[] = [];
+    const fail = (message: string) => {
+      messages.push(message);
+      return { messages, success: false, counter: null };
+    };
+    if (this.isBattleOver()) return fail("A batalha já acabou.");
+    if (this.currentTurn === player)
+      return fail("Reação de armadura só no turno do oponente.");
+    if (!this.reactionAvailable(player))
+      return fail("Já houve uma reação neste turno.");
+    const nexian = this.sidePlayer(player).activeNexian;
+    const effect = nexian.activeEffects.find(
+      (e) => e.cardName === cardName && e.armorSubclass
+    );
+    if (!effect) return fail(`${cardName} não está equipado.`);
+    const reaction = armorReactionForEffect(effect);
+    if (!reaction) return fail(`${cardName} não tem reação de armadura.`);
+    if (this.battleSynergy[player] < reaction.synergyCost)
+      return fail(
+        `Sinergia insuficiente para a reação de ${cardName} (custa ${reaction.synergyCost}, dupla tem ${this.battleSynergy[player]}).`
+      );
+    // Pay: 1 duration off the piece (it may expire right there;
+    // the reaction buff is its own effect) and the synergy slice.
+    if (effect.remainingTurns !== "all") {
+      effect.remainingTurns -= 1;
+      if (effect.remainingTurns <= 0) {
+        nexian.setEffects(nexian.activeEffects.filter((e) => e !== effect));
+        messages.push(`⏳ ${cardName} gastou a última duração na reação e caiu!`);
+      }
+    }
+    this.battleSynergy[player] -= reaction.synergyCost;
+    this.syncSynergyPower();
+    this.reactionUsedTurn[player] = this.turnKey();
+    messages.push(
+      `🛡️ Reação de ${cardName}: ${reaction.label.replace(/^Reação: /, "")}`
+    );
+    if (reaction.statsChanges.length > 0) {
+      this.effectManager.applyEffect(
+        {
+          name: `Reação: ${cardName}`,
+          target: "self",
+          // Accuracy must survive until the defender's own attack;
+          // defense/speed only cover the incoming hit.
+          duration: reaction.armorSubclass === "helmet" ? 2 : 1,
+          statsChanges: reaction.statsChanges,
+          description: reaction.label,
+          chance: 100,
+          refreshable: true,
+        },
+        nexian
+      );
+    }
+    return {
+      messages,
+      success: true,
+      counter:
+        reaction.counterDamage > 0 || reaction.counterPercent > 0
+          ? {
+              damage: reaction.counterDamage,
+              percent: reaction.counterPercent,
+              cardName,
+            }
+          : null,
+    };
   }
 
   executePassAction(player: "player1" | "player2"): {

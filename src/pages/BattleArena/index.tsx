@@ -30,7 +30,6 @@ import {
   PeopleIcon,
 } from "../../ui/icons";
 import { stripEmoji } from "../../ui/logText";
-import ReactionCountdown from "../../ui/ReactionCountdown";
 import {
   playBattleSound,
   playCardHoverSound,
@@ -762,8 +761,17 @@ function BattleArenaInner({
 
   // Anchor the small reaction popover just above the usable card.
   useEffect(() => {
-    if (!showReaction || !battleState?.pendingReaction?.reactiveCards.length) {
+    if (!showReaction || !battleState?.pendingReaction) {
       setReactionAnchor(null);
+      return;
+    }
+    if (!battleState.pendingReaction.reactiveCards.length) {
+      // Armor-only reaction: center the popover above the hand.
+      const width = Math.min(360, window.innerWidth - 16);
+      setReactionAnchor({
+        left: Math.max(8, window.innerWidth / 2 - width / 2),
+        bottom: 120,
+      });
       return;
     }
     const first = battleState.pendingReaction.reactiveCards[0];
@@ -2760,11 +2768,9 @@ function BattleArenaInner({
             <div className={styles.reactionPopoverTitle}>
               <WarningIcon size={15} /> Usar reação?
             </div>
-            <ReactionCountdown
-              key={pendingForPlayer.id}
-              windowMs={pendingForPlayer.windowMs}
-              onExpire={() => resolveReaction({ type: "pass" })}
-            />
+            <p className={styles.reactionPopoverText}>
+              Uma reação por turno, sem tempo — escolha com calma.
+            </p>
             <p className={styles.reactionPopoverText}>
               {p2.activeNexian.name} usa <strong>{pendingForPlayer.skill.name}</strong> em{" "}
               {p1.activeNexian.name}
@@ -2800,6 +2806,28 @@ function BattleArenaInner({
                   </div>
                 );
               })}
+              {pendingForPlayer.armorReactions.map((reaction) => (
+                <div key={reaction.cardName} className={styles.reactionOption}>
+                  <span className={styles.reactionOptionIcon}>
+                    <CardTypeIcon
+                      card={{ cardType: "armor", armorSubclass: reaction.armorSubclass } as NexianCard}
+                      size={18}
+                    />
+                  </span>
+                  <span className={styles.reactionOptionBody}>
+                    <strong>{reaction.cardName}</strong>
+                    <small>{reaction.label.replace(/^Reação: /, "")}</small>
+                  </span>
+                  <button
+                    className={styles.reactionUseBtn}
+                    onClick={() =>
+                      resolveReaction({ type: "armor", cardName: reaction.cardName })
+                    }
+                  >
+                    Reagir
+                  </button>
+                </div>
+              ))}
             </div>
             <button className={styles.reactionPassBtn} onClick={() => resolveReaction({ type: "pass" })}>
               Não usar — deixar acertar

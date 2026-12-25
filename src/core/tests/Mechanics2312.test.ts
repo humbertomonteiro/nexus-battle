@@ -119,7 +119,7 @@ describe("mecânicas 23/12", () => {
     expect(elementalWeapon.statsChanges.some((c) => c.stat === "elementalAtk" && c.value > 0)).toBe(true);
   });
 
-  test("golpe fraco preserva counter; golpe absurdo desgasta e racha", () => {
+  test("sem desgaste por pressão: só crítico derruba duração (25/12)", () => {
     const weakNexian = freshNexian();
     const weakEffects = new EffectManager();
     const shield = cardByName("Escudo de Metal Pesado")!;
@@ -136,9 +136,8 @@ describe("mecânicas 23/12", () => {
     strongManager.useCard(shield, strongNexian);
     const strong = strongEffects.absorbDefense(strongNexian, 40, { criticalMultiplier: 1.5 });
     expect(strong.absorbed).toBe(40);
-    expect(strong.wear).toBe(1);
-    expect(strongManager.getEquipped()[0].remainingTurns).toBe(3);
-    expect(strongManager.getEquipped()[0].defenseWear).toBe(1);
+    expect(strong.wear).toBe(0);
+    expect(strongManager.getEquipped()[0].remainingTurns).toBe(4);
   });
 
   test("reação só abre com mana; usar fecha a janela e resolve o golpe", () => {
@@ -184,7 +183,7 @@ describe("mecânicas 23/12", () => {
       expect(card.description.toLowerCase()).not.toContain("proporcional à sinergia");
       expect(cardSynergyGain(card)).toBeGreaterThan(0);
     }
-    expect(cardByName("Escudo de Basalto")!.resistancePool).toBe(44);
+    expect(cardByName("Escudo de Basalto")!.resistancePool).toBe(40);
   });
 
   test("materializar soma a sinergia da carta na dupla", () => {

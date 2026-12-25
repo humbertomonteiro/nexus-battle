@@ -193,10 +193,10 @@ describe("mana crescente (curva do round)", () => {
     const reactive = battle.executeReactiveCardAction("player1", escudoLeve);
     expect(reactive.success).toBe(true);
     expect(battle.getBattleState().player1.mana).toBe(0);
-    // Escudo Leve: resistência fixa 20, sem escalar com sinergia.
+    // Escudo Leve: resistência fixa 22, sem escalar com sinergia.
     expect(
       battle.getBattleState().equipment.player1[0].resistance
-    ).toBe(20);
+    ).toBe(22);
 
     // Um reativo por round; só escudo reage.
     const basalto = cardByName("Escudo de Basalto")!;
@@ -256,8 +256,8 @@ describe("slots do corpo e substituição com descarte", () => {
     expect(equipped).toHaveLength(1);
     expect(equipped[0].cardName).toBe("Peitoral de Raízes");
     expect(equipped[0].slot).toBe("chest");
-    // Buff do descartado não soma: só +30% de def das Raízes.
-    expect(nexian.getEffectiveStat("def")).toBe(Math.round(10 * 1.3));
+    // Buff do descartado não soma: só +7 de def das Raízes.
+    expect(nexian.getEffectiveStat("def")).toBe(17);
   });
 
   test("duas armas de uma mão ocupam as duas mãos", () => {

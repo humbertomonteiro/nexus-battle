@@ -44,12 +44,13 @@ describe("conjunto reorganizado (decisões de 22/12)", () => {
         expect(card.manaCost).toBeGreaterThanOrEqual(2);
         expect(card.manaCost).toBeLessThanOrEqual(4);
         // Faixa barata rara (2 de mana) paga com duração curta.
-        if (card.manaCost === 2) expect(card.durationTurns).toBeLessThanOrEqual(3);
+        if (card.manaCost === 2) expect(card.durationTurns).toBeLessThanOrEqual(4);
       }
       if (card.rarity === "legendary") {
         expect(card.manaCost).toBeGreaterThanOrEqual(3);
         // Faixa barata lendária (3-4 de mana) paga com duração curta.
-        if (card.manaCost <= 4) expect(card.durationTurns).toBeLessThanOrEqual(3);
+        if (card.manaCost <= 3) expect(card.durationTurns).toBe(3);
+        if (card.manaCost >= 4) expect(card.durationTurns).toBeGreaterThanOrEqual(4);
       }
       if (isCorruptedCard(card)) {
         expect(card.rarity).toBe("corrupted");
@@ -85,7 +86,7 @@ describe("conjunto reorganizado (decisões de 22/12)", () => {
     expect(cardByName("Lâmina Envenenada")?.modifiers?.onHit?.effectName).toMatch(/Veneno/);
     expect(cardByName("Lâmina de Forja")?.modifiers?.onHit?.effectName).toMatch(/Queimadura/);
     expect(cardByName("Armadura de Âncora")?.modifiers?.humanAmplificationBonusPercent).toBe(6);
-    expect(cardByName("Espada Sombria")?.modifiers?.executeBonus?.percent).toBe(20);
+    expect(cardByName("Espada Sombria")?.modifiers?.executeBonus?.percent).toBe(15);
   });
 
   test("builds: amplificadores de passiva e catalisadores elementais existem", () => {
@@ -187,9 +188,9 @@ describe("precisão (accuracy)", () => {
     const player = playerWith(deck, deck, nexian);
     const manager = new CardManager(player, nexian, new EffectManager());
     manager.useCard(deck[0], nexian);
-    expect(nexian.getEffectiveStat("accuracy")).toBe(110);
+    expect(nexian.getEffectiveStat("accuracy")).toBe(105);
     manager.useCard(deck[1], nexian);
-    expect(nexian.getEffectiveStat("accuracy")).toBe(100);
+    expect(nexian.getEffectiveStat("accuracy")).toBe(95);
   });
 
   test("precisão baixa aumenta a chance de errar; alta reduz", () => {
@@ -241,7 +242,7 @@ describe("amplificadores em batalha", () => {
     const player = playerWith(deck, deck, nexian);
     const manager = new CardManager(player, nexian, new EffectManager());
     manager.useCard(deck[0], nexian);
-    expect(nexian.elementBoostPercent("fire")).toBe(8);
+    expect(nexian.elementBoostPercent("fire")).toBe(6);
     expect(nexian.getEffectiveStat("elementalAtk")).toBeGreaterThan(nexian.stats.elementalAtk);
     expect(nexian.elementBoostPercent("water")).toBe(0);
   });

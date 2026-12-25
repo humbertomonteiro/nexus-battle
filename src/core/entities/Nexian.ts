@@ -181,18 +181,23 @@ export class Nexian {
     }
 
     // Percent multiplier capped at 3x up and 0.5x down (reduction cap).
+    // Percentage applies over the CURRENT battle stat — base plus
+    // fixed equipment/build bonuses — not the bare base (Humberto,
+    // 25/12, same rule as biological/elemental effects). The caps
+    // (defense 50, critical 50%, reduction floor) keep stacking sane.
     const multiplier = Math.min(3, Math.max(0.5, 1 + percentageTotal / 100));
+    const battleStat = base + fixedTotal;
 
     // Defense cap (Fase 5.5): direct percent reduction tops at 50,
     // so cards + level cannot flatten every hit.
     if (stat === "def") {
       return Math.min(
         50,
-        Math.max(reductionFloor, Math.round(base * multiplier + fixedTotal))
+        Math.max(reductionFloor, Math.round(battleStat * multiplier))
       );
     }
 
-    const effectiveValue = base * multiplier + fixedTotal;
+    const effectiveValue = battleStat * multiplier;
     return Math.max(reductionFloor, Math.max(1, Math.round(effectiveValue)));
   }
 

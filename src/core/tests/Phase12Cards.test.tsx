@@ -111,7 +111,7 @@ function expectedStat(card: NexianCard, stat: StatType): number {
     return Math.max(0, Math.round(BASE[stat] + pctTotal + fixedTotal));
   }
   const multiplier = Math.min(3, Math.max(0.25, 1 + pctTotal / 100));
-  return Math.max(1, Math.round(BASE[stat] * multiplier + fixedTotal));
+  return Math.max(1, Math.round((BASE[stat] + fixedTotal) * multiplier));
 }
 
 describe("Fase 1.2 — auditoria de efeitos dos 41 cards", () => {
@@ -184,17 +184,17 @@ describe("Fase 1.2 — auditoria de efeitos dos 41 cards", () => {
   });
 
   test("crítico e resistência somam pontos, não multiplicam a base", () => {
-    // Alma Corrompida: +20% de crítico sobre base 10 -> 30, não 12.
+    // Alma Corrompida: +8 de crítico sobre base 10 -> 18.
     const alma = cardByName("Alma Corrompida")!;
     const a = freshSetup(alma);
     a.manager.useCard(alma);
-    expect(a.nexian.getEffectiveStat("critical")).toBe(30);
+    expect(a.nexian.getEffectiveStat("critical")).toBe(18);
 
-    // Elmo de Ferro: +15% de resistência sobre base 5 -> 20, não 6.
+    // Elmo de Ferro: +3 de resistência sobre base 5 -> 8.
     const elmo = cardByName("Elmo de Ferro")!;
     const b = freshSetup(elmo);
     b.manager.useCard(elmo);
-    expect(b.nexian.getEffectiveStat("resistance")).toBe(20);
+    expect(b.nexian.getEffectiveStat("resistance")).toBe(8);
   });
 
   test("modificadores são consumidos: passiva, elemento, execute, guarda, cura, on-hit", () => {
@@ -209,13 +209,13 @@ describe("Fase 1.2 — auditoria de efeitos dos 41 cards", () => {
         expect(n.healPowerPercent("water")).toBe(20);
       }],
       ["Catalisador Ígneo", (n) => {
-        expect(n.elementBoostPercent("fire")).toBe(8);
+        expect(n.elementBoostPercent("fire")).toBe(6);
         expect(n.elementBoostPercent("water")).toBe(0);
       }],
-      ["Catalisador Abissal", (n) => expect(n.elementBoostPercent("darkness")).toBe(8)],
-      ["Catalisador Primordial", (n) => expect(n.elementBoostPercent("forest")).toBe(8)],
+      ["Catalisador Abissal", (n) => expect(n.elementBoostPercent("darkness")).toBe(6)],
+      ["Catalisador Primordial", (n) => expect(n.elementBoostPercent("forest")).toBe(6)],
       ["Espada Sombria", (n) => {
-        expect(n.executeBonusPercent(40)).toBe(20);
+        expect(n.executeBonusPercent(40)).toBe(15);
         expect(n.executeBonusPercent(80)).toBe(0);
       }],
       ["Coroa de Guerra", (n) => expect(n.amplificationBonusPercent()).toBe(4)],

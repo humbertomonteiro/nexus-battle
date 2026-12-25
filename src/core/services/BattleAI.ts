@@ -129,7 +129,7 @@ export class BattleAI {
   static decideReaction(
     battle: Battle,
     defenderId: "player1" | "player2"
-  ): { reactiveCard?: NexianCard } {
+  ): { reactiveCard?: NexianCard; armorCardName?: string } {
     const pending = battle.getPendingReaction();
     if (!pending || pending.defender !== defenderId) return {};
     const state = battle.getBattleState();
@@ -145,6 +145,23 @@ export class BattleAI {
         const score = (c: NexianCard) => c.resistancePool ?? 0;
         return score(b) - score(a);
       })[0];
+    }
+    if (!reactiveCard && pending.armorReactions.length > 0) {
+      // Armor reaction on a strong hit: defense first, then
+      // counterattack, then speed (accuracy does not help now).
+      const order = ["chestplate", "gauntlets", "greaves"];
+      const useful = pending.armorReactions
+        .filter((r) => order.includes(r.armorSubclass))
+        .sort(
+          (a, b) =>
+            order.indexOf(a.armorSubclass) - order.indexOf(b.armorSubclass)
+        );
+      if (
+        useful.length > 0 &&
+        pending.estimatedDamage >= partner.stats.hpMax * 0.15
+      ) {
+        return { armorCardName: useful[0].cardName };
+      }
     }
     return { reactiveCard };
   }

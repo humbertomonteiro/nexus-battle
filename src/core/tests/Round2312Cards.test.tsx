@@ -77,7 +77,7 @@ describe("fim do tipo proteção: 3 tipos, 6 slots, 3 cartas transformadas", () 
     expect(basalto.cardType).toBe("shield");
     expect(basalto.slot).toBe("leftHand");
     expect(basalto.reactive).toBe(true);
-    expect(basalto.resistancePool).toBe(44);
+    expect(basalto.resistancePool).toBe(40);
     // Peso real: o custo de mão/velocidade que a barreira não tinha.
     expect(basalto.statsChanges.some((c) => c.stat === "vel" && c.value < 0)).toBe(true);
 
@@ -86,7 +86,7 @@ describe("fim do tipo proteção: 3 tipos, 6 slots, 3 cartas transformadas", () 
     expect(casulo.armorSubclass).toBe("chestplate");
     expect(casulo.slot).toBe("chest");
     expect(casulo.reactive).toBeFalsy();
-    expect(casulo.statsChanges.some((c) => c.stat === "def" && c.value >= 50)).toBe(true);
+    expect(casulo.statsChanges.some((c) => c.stat === "def" && c.value >= 10)).toBe(true);
   });
 
   test("migração: quem tinha as antigas recebe as transformadas (coleção e deck)", () => {
@@ -197,7 +197,7 @@ describe("sinergia: brilho por patamar e evolução automática", () => {
 });
 
 describe("rara/lendária barata de pouca duração", () => {
-  test("existe a faixa: rara 2 de mana e lendária 3-4, durando 2-3 rounds", () => {
+  test("existe a faixa: rara 2 de mana e lendária 3-4, durando 3-4 rounds (25/12)", () => {
     const cheapRare = ALL_CARDS.filter(
       (c) => c.rarity === "rare" && c.manaCost === 2
     );
@@ -217,8 +217,9 @@ describe("rara/lendária barata de pouca duração", () => {
       "Égide do Castelo",
     ]);
     for (const card of [...cheapRare, ...cheapLegendary]) {
-      expect(card.durationTurns).toBeGreaterThanOrEqual(2);
-      expect(card.durationTurns).toBeLessThanOrEqual(3);
+      expect(card.durationTurns).toBeGreaterThanOrEqual(3);
+      expect(card.durationTurns).toBeLessThanOrEqual(4);
+      if (card.manaCost <= 3) expect(card.durationTurns).toBe(3);
     }
     // E continua existindo lendária cara e longa para o fim de jogo.
     expect(
@@ -299,7 +300,7 @@ describe("reação com tempo (~5s)", () => {
     expect(declared.pendingReaction).toBe(true);
     const pending = battle.getPendingReaction()!;
     expect(pending.windowMs).toBe(REACTION_WINDOW_MS);
-    expect(pending.windowMs).toBe(5000);
+    expect(pending.windowMs).toBe(0); // sem tempo (25/12)
     expect(pending.reactiveCards.map((c) => c.name)).toEqual(["Escudo de Ferro"]);
 
     // Timer expirou = pass: o golpe acerta e a janela fecha.

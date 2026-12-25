@@ -4,6 +4,7 @@ import {
   type NexianCard,
 } from "../types/CardsTypes";
 import { cardByName } from "../../data/NexianCards";
+import { armorReactionForCard } from "./ArmorReaction";
 import {
   dismantleFamily,
   forgeMaterialId,
@@ -317,7 +318,14 @@ export function applyForge(base: NexianCard, state: CardForgeState): NexianCard 
   const statsChanges = base.statsChanges.map((change) => ({ ...change }));
   const positive = statsChanges.filter((c) => c.value > 0);
   if (positive.length > 0) {
-    const main = positive.reduce((a, b) => (b.value > a.value ? b : a));
+    // Main effect is the integer one (25/12 ruler: legendary/
+    // corrupted carry flat + %; forge points land on the flat).
+    const flatPositive = positive.filter((c) => c.type === "fixed");
+    const mainStats = ["physicalAtk", "elementalAtk", "def", "vel"];
+    const mainPool = flatPositive.filter((c) => mainStats.includes(c.stat));
+    const main = (
+      mainPool.length ? mainPool : flatPositive.length ? flatPositive : positive
+    ).reduce((a, b) => (b.value > a.value ? b : a));
     for (const change of positive) {
       const isMain = change === main;
       if (!isMain && !expensive) continue;
@@ -442,6 +450,8 @@ export function forgeEffectLines(card: NexianCard): string[] {
   if (m?.humanAmplificationBonusPercent != null)
     lines.push(`+${m.humanAmplificationBonusPercent}% de amplificação do humano`);
   if (m?.onHit) lines.push(`Ao acertar, ${m.onHit.chance}%: ${m.onHit.description}`);
+  const reaction = armorReactionForCard(card);
+  if (reaction) lines.push(reaction.label);
   lines.push(
     isCorruptedCard(card)
       ? `Paga ${card.hpCostPercent}% do HP do parceiro · dura ${card.durationTurns} rounds`
