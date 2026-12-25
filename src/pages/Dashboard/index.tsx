@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Link } from "react-router-dom";
 import styles from "./Dashboard.module.css";
 import NexianPanel from "./components/NexianPanel";
-import AlchemistPanel from "./components/AlchemistPanel";
+import { DuoAccess, AlchemistScreen, NexianScreen } from "./components/DuoScreens";
 import CardsPanel from "./components/CardsPanel";
 import InventoryPanel from "./components/InventoryPanel";
 import { SwordsIcon, ScrollIcon, BagIcon } from "../../ui/icons";
@@ -13,6 +13,8 @@ import HumanGenderChoice from "../../ui/HumanGenderChoice";
 import type { HumanGender } from "../../core/entities/Human";
 
 type ActivePanel = "nexian" | "inventory" | "cards";
+/** Twin screens of the duo (Humberto, 25/12). */
+type DuoScreen = "home" | "alchemist" | "nexian";
 
 const NAV: { id: ActivePanel; icon: React.ReactNode; label: string }[] = [
   { id: "nexian",    icon: <SwordsIcon size={18} />, label: "MEU NEXIAN" },
@@ -28,6 +30,7 @@ const NAV: { id: ActivePanel; icon: React.ReactNode; label: string }[] = [
 export default function Dashboard() {
   const { player, createPlayer } = usePlayer();
   const [activePanel, setActivePanel] = useState<ActivePanel>("nexian");
+  const [duoScreen, setDuoScreen] = useState<DuoScreen>("home");
   // Host of the "Seu deck" right menu: CardsPanel owns the deck
   // state and portals the menu into this column (Humberto, 24/12).
   const [deckHost, setDeckHost] = useState<HTMLDivElement | null>(null);
@@ -65,10 +68,22 @@ export default function Dashboard() {
       </motion.div>
 
       {/* Three parts (Humberto, 24/12): left menu as it is,
-          center, right menu separated like the left -- alchemist
-          on Meu Nexian, "Seu deck" on Cartas e Deck, inventory
-          categories on Inventário, same width as the left menu. */}
-      <div className={`${styles.layout} ${activePanel === "cards" ? styles.layoutDeck : ""} ${activePanel === "inventory" ? styles.layoutInventory : ""}`}>
+          center, right menu separated like the left, same width.
+          Twin screens (25/12): home keeps the duo together with
+          the two entrances on the right; each character screen
+          puts the character on the left, actions in the center
+          and the construction menu on the right. */}
+      <div className={`${styles.layout} ${activePanel === "cards" && duoScreen === "home" ? styles.layoutDeck : ""} ${activePanel === "inventory" && duoScreen === "home" ? styles.layoutInventory : ""}`}>
+        {duoScreen === "alchemist" ? (
+          <AlchemistScreen
+            player={player}
+            createPlayer={createPlayer}
+            onBack={() => setDuoScreen("home")}
+          />
+        ) : duoScreen === "nexian" ? (
+          <NexianScreen player={player} onBack={() => setDuoScreen("home")} />
+        ) : (
+        <>
         {/* Coluna Esquerda */}
         <motion.div
           className={styles.leftPanel}
@@ -135,8 +150,9 @@ export default function Dashboard() {
           </AnimatePresence>
         </motion.div>
 
-        {/* Direita: menu separado igual ao esquerdo -- alquimista
-            no Meu Nexian, "Seu deck" nas Cartas (portal). */}
+        {/* Direita: menu separado igual ao esquerdo -- entradas
+            da dupla no Meu Nexian, "Seu deck" nas Cartas (portal),
+            categorias no Inventário. */}
         {activePanel === "nexian" && (
           <motion.div
             className={styles.rightColumn}
@@ -144,7 +160,7 @@ export default function Dashboard() {
             animate={{ opacity: 1 }}
             transition={{ delay: 0.45, duration: 0.5 }}
           >
-            <AlchemistPanel player={player} createPlayer={createPlayer} />
+            <DuoAccess player={player} onOpen={setDuoScreen} />
           </motion.div>
         )}
         {activePanel === "cards" && (
@@ -154,6 +170,8 @@ export default function Dashboard() {
         )}
         {activePanel === "inventory" && (
           <div ref={setInventoryHost} className={styles.rightColumn} />
+        )}
+        </>
         )}
       </div>
 
