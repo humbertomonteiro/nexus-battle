@@ -67,7 +67,7 @@ describe("inventário por categorias", () => {
     expect(host.textContent).toContain("Itens do Alquimista");
     expect(host.textContent).toContain("Forjar arma e escudo");
     expect(host.textContent).toContain(
-      "Materiais para criar novas armas e escudos"
+      "Materiais para melhorar e criar armas e escudos"
     );
     expect(host.textContent).toContain("Forjar armadura");
     expect(host.textContent).toContain("Metal Básico");
@@ -93,14 +93,15 @@ describe("inventário por categorias", () => {
     expect(host.textContent).not.toContain("Forjar arma e escudo");
   });
 
-  test("itens do alquimista: três espaços vazios honestos", async () => {
+  test("itens do alquimista: só consulta, sem espaços de montar", async () => {
     const host = await render(<InventoryPanel player={makePlayer()} />);
     await clickCategory(host, "Itens do Alquimista");
 
-    expect(host.textContent).toContain("Artefatos do Alquimista");
-    expect(host.textContent).toContain("Nenhum artefato ainda");
-    expect(
-      host.querySelector('[aria-label="Espaços de artefato vazios"]')?.children
-    ).toHaveLength(3);
+    expect(host.textContent).toContain("Relíquias do Alquimista");
+    expect(host.textContent).toContain("Nenhuma relíquia ainda");
+    // Inventario e so consulta (Humberto, 25/12): montar e na
+    // tela do alquimista, aqui nao ha espacos/configuracao.
+    expect(host.querySelector('[aria-label="Espaços de relíquia vazios"]')).toBeNull();
+    expect(host.textContent).toContain("Montar a build é na tela do alquimista");
   });
 });

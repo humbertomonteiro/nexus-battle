@@ -1,0 +1,137 @@
+import React, { act } from "react";
+import { createRoot } from "react-dom/client";
+import {
+  AlchemistScreen,
+  DuoAccess,
+  NexianScreen,
+} from "../../pages/Dashboard/components/DuoScreens";
+import { Nexian } from "../entities/Nexian";
+import { Player } from "../entities/Player";
+import { emptyEconomy } from "../services/Economy";
+import { starterCards } from "../../data/NexianCards";
+import { Nexians } from "../../data/NexiansData";
+
+/**
+ * Telas gêmeas da dupla (Humberto, 25/12): principal com as
+ * duas entradas; alquimista com Relíquias/Forja/Pontos; nexian
+ * com Habilidades/Atributos/Progresso.
+ */
+
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT =
+  true;
+
+function makePlayer(): Player {
+  return new Player({
+    id: "1",
+    name: "Humberto",
+    nexianSquad: [new Nexian(Nexians[0])],
+    deckBattle: starterCards,
+    mana: 0,
+    bag: [],
+    nexiansAcquired: [],
+    cardsAcquired: starterCards,
+    humanGender: "male",
+    humanStats: { accuracy: 1, resistance: 0, critical: 0, unspent: 2 },
+    economy: emptyEconomy(0),
+  });
+}
+
+async function render(node: React.ReactNode): Promise<HTMLElement> {
+  const host = document.createElement("div");
+  document.body.appendChild(host);
+  const root = createRoot(host);
+  await act(async () => {
+    root.render(<>{node}</>);
+  });
+  return host;
+}
+
+async function click(host: HTMLElement, label: string) {
+  const button = [...host.querySelectorAll("button")].find((candidate) =>
+    candidate.textContent?.includes(label)
+  );
+  expect(button).toBeTruthy();
+  await act(async () => {
+    (button as HTMLButtonElement).click();
+  });
+}
+
+describe("telas da dupla", () => {
+  test("principal oferece as duas entradas, sem distribuir pontos", async () => {
+    const opened: string[] = [];
+    let training = 0;
+    const host = await render(
+      <DuoAccess
+        player={makePlayer()}
+        onOpen={(s) => opened.push(s)}
+        onTraining={() => { training += 1; }}
+      />
+    );
+    // Treino por ultimo no menu direito (Humberto, 25/12).
+    const buttons = [...host.querySelectorAll("button")];
+    expect(buttons[buttons.length - 1].textContent).toContain("TREINO");
+    await click(host, "TREINO");
+    expect(training).toBe(1);
+    expect(host.textContent).toContain("Alquimista");
+    expect(host.textContent).toContain("Relíquias · Forja · Pontos");
+    expect(host.textContent).toContain(Nexians[0].name);
+    expect(host.textContent).not.toContain("Distribua os pontos");
+    await click(host, "Alquimista");
+    expect(opened).toEqual(["alchemist"]);
+  });
+
+  test("alquimista: pontos funcionam, relíquias e forja honestas", async () => {
+    const player = makePlayer();
+    let saved = 0;
+    let switched = 0;
+    const host = await render(
+      <AlchemistScreen
+        player={player}
+        createPlayer={() => { saved += 1; }}
+        onBack={() => undefined}
+        onSwitch={() => { switched += 1; }}
+      />
+    );
+    // Botao ao lado do Voltar troca direto para o nexian (Humberto, 25/12).
+    await click(host, `${Nexians[0].name} ›`);
+    expect(switched).toBe(1);
+    expect(host.textContent).toContain("Pontos do Alquimista");
+    expect(host.textContent).toContain("2 ponto(s) para distribuir");
+    const add = host.querySelector(
+      '[aria-label="Distribuir 1 ponto do humano em Precisão"]'
+    ) as HTMLButtonElement;
+    await act(async () => { add.click(); });
+    expect(player.humanStats.accuracy).toBe(2);
+    expect(player.humanStats.unspent).toBe(1);
+    expect(saved).toBe(1);
+
+    await click(host, "Relíquias");
+    expect(host.textContent).toContain("Espaço 1");
+    expect(host.textContent).toContain("Espaço 3");
+
+    await click(host, "Forja");
+    expect(host.textContent).toContain("Em construção");
+  });
+
+  test("nexian: habilidades, atributos e progresso", async () => {
+    let switched = 0;
+    const host = await render(
+      <NexianScreen
+        player={makePlayer()}
+        onBack={() => undefined}
+        onSwitch={() => { switched += 1; }}
+      />
+    );
+    await click(host, "Alquimista ›");
+    expect(switched).toBe(1);
+    expect(host.textContent).toContain("Habilidades");
+    expect(host.textContent).toContain(Nexians[0].skills[0].name);
+
+    await click(host, "Atributos");
+    expect(host.textContent).toContain("ATK Elemental");
+
+    await click(host, "Progresso");
+    expect(host.textContent).toContain("Experiência");
+    expect(host.textContent).toContain("Estágio atual");
+  });
+});

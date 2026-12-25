@@ -1,0 +1,230 @@
+/* Twin screens of the duo (Humberto, 25/12): character on the
+   left, actions in the center, construction menu on the right.
+   Same standard as the other pages: side menus 280px desktop /
+   192px landscape (grid columns), standard border, dark
+   yellows, no box inside a box. */
+
+.sideMenu,.characterPanel{
+  height:100%;min-height:0;min-width:0;overflow-y:auto;
+  padding:20px;text-align:left;
+  display:flex;flex-direction:column;gap:10px;
+  background:
+    linear-gradient(180deg, rgba(6,4,6,.86), rgba(6,4,6,.93)),
+    var(--menu-bg) center / cover no-repeat,
+    var(--arena-bg) center / cover no-repeat,
+    rgba(8,7,9,.92);
+  border:1px solid rgba(217,185,104,.28);border-radius:8px;
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.65), 0 14px 34px rgba(0,0,0,.55);
+  backdrop-filter:blur(4px);
+}
+.menuTitle{
+  margin:0 0 4px;font-family:'Cinzel Decorative',serif;
+  font-size:.95rem;font-weight:700;letter-spacing:2px;
+  text-transform:uppercase;color:#b8934a;text-align:center;
+}
+.menuNote{margin:auto 0 0;font-size:.76rem;line-height:1.45;color:rgba(220,200,160,.6);text-align:center}
+
+.accessButton,.menuButton{
+  display:flex;align-items:center;gap:12px;width:100%;
+  padding:14px 15px;text-align:left;cursor:pointer;
+  background:rgba(8,5,7,.72);
+  border:1px solid rgba(176,141,62,.18);border-radius:4px;
+  color:rgba(220,200,160,.75);font-family:'Cinzel',serif;
+  transition:border-color .25s, background .25s, color .25s, box-shadow .25s;
+}
+.accessButton:hover,.menuButton:hover{
+  background:rgba(176,141,62,.07);border-color:rgba(176,141,62,.3);color:#cdb06a;
+}
+.menuButtonActive{
+  background:linear-gradient(135deg,#5a1816 0%,#8c2a28 100%);
+  border-color:rgba(168,50,48,.5);color:#cdb06a;
+  box-shadow:0 0 16px rgba(168,50,48,.3), inset 0 1px 0 rgba(255,180,180,.07);
+}
+.accessIcon{color:#93763a;display:grid;place-items:center;flex-shrink:0}
+.menuButtonActive .accessIcon{color:#cdb06a}
+.accessBody{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.accessName{font-weight:700;font-size:.86rem;letter-spacing:.6px;text-transform:uppercase}
+.accessDesc{font-size:.72rem;color:rgba(220,200,160,.55)}
+.badge{
+  min-width:22px;height:22px;display:grid;place-items:center;padding:0 6px;
+  border-radius:11px;background:#6d1420;color:#cdb06a;
+  border:1px solid rgba(217,185,104,.6);font-size:.72rem;font-weight:800;
+}
+.backRow{display:flex;gap:8px;flex-wrap:wrap}
+.backButton{
+  align-self:flex-start;padding:8px 14px;cursor:pointer;
+  background:rgba(8,5,7,.72);color:#c2a05a;
+  border:1px solid rgba(217,185,104,.45);border-radius:4px;
+  font-family:'Cinzel',serif;font-size:.78rem;font-weight:700;letter-spacing:1px;
+}
+.backButton:hover{border-color:rgba(217,185,104,.85);color:#cdb06a}
+
+/* Character on the left, standing in the scene. */
+.characterPanel{align-items:center;text-align:center;overflow:hidden}
+.characterScene{
+  flex:1;min-height:0;width:100%;
+  display:flex;align-items:flex-end;justify-content:center;
+  border-radius:6px;overflow:hidden;
+  background:
+    linear-gradient(180deg, rgba(0,0,0,.10) 55%, rgba(0,0,0,.55) 100%),
+    var(--nexian-scene-bg) center 58% / cover no-repeat,
+    var(--arena-bg) center 58% / cover no-repeat,
+    #0a0508;
+  box-shadow:inset 0 0 50px rgba(0,0,0,.55);
+}
+.characterFigure{height:96%}
+.characterName{
+  margin:4px 0 0;font-family:'Cinzel Decorative',serif;font-size:1.25rem;font-weight:700;
+  background:linear-gradient(135deg,#b8934a 0%,#b08d3e 50%,#a8843c 100%);
+  background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.characterMeta{margin:0;font-size:.78rem;color:rgba(220,200,160,.7)}
+
+/* Center: the chosen action, standard border like the menus. */
+.centerContent{
+  min-height:0;min-width:0;overflow-y:auto;
+  border:1px solid rgba(217,185,104,.28);border-radius:8px;
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.65), 0 14px 34px rgba(0,0,0,.55);
+  background:
+    linear-gradient(180deg, rgba(5,3,5,.78), rgba(5,3,5,.92)),
+    var(--menu-bg) center / cover no-repeat,
+    var(--arena-bg) center / cover no-repeat,
+    rgba(3,1,7,.92);
+}
+.centerInner{padding:22px 26px;display:flex;flex-direction:column;gap:12px}
+.centerTitle{
+  margin:0;font-family:'Cinzel Decorative',serif;font-size:1.1rem;
+  letter-spacing:2px;text-transform:uppercase;color:#b8934a;
+}
+.centerNote{margin:0;font-size:.84rem;line-height:1.5;color:rgba(232,220,240,.85)}
+.unspent{margin:0;color:#b8934a;font-size:.8rem;font-weight:700}
+
+.statList{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}
+.statRow{
+  display:flex;align-items:center;gap:10px;padding:10px 14px;
+  background:rgba(5,3,5,.72);border:1px solid rgba(150,116,58,.28);border-radius:4px;
+}
+.statLabel{flex:1;font-family:'Cinzel',serif;font-size:.76rem;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:rgba(220,200,240,.8)}
+.statValue{font-family:'Cinzel',serif;font-size:1.05rem;font-weight:800;color:#cdb06a}
+.addButton{
+  width:44px;height:44px;min-width:44px;border-radius:4px;cursor:pointer;
+  border:1px solid rgba(180,144,80,.55);background:rgba(74,32,28,.6);
+  color:#e8dcc0;font-size:1.2rem;font-weight:700;
+}
+.addButton:disabled{opacity:.3;cursor:default}
+
+.infoBlock{
+  display:flex;flex-direction:column;gap:5px;
+  padding-top:12px;border-top:1px solid rgba(150,116,58,.3);
+  font-size:.84rem;color:rgba(232,220,240,.88);
+}
+.infoTitle{font-family:'Cinzel',serif;font-size:.7rem;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:#b8934a}
+.expBar{display:block;height:6px;border-radius:3px;overflow:hidden;background:rgba(10,5,15,.9);border:1px solid rgba(176,141,62,.15)}
+.expFill{display:block;height:100%;background:linear-gradient(90deg,#6a1210,#c0401c,#d88020)}
+
+.relicSlots{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.relicSlot{
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+  padding:26px 10px;text-align:center;
+  background:rgba(5,3,5,.72);border:1px dashed rgba(150,116,58,.45);border-radius:6px;
+  font-family:'Cinzel',serif;font-size:.8rem;font-weight:700;color:rgba(220,200,160,.75);
+}
+.relicGlyph{font-size:1.6rem;color:rgba(180,144,80,.5)}
+.relicEmpty{font-size:.7rem;font-weight:400;color:rgba(220,200,160,.5)}
+
+.forgeSoon{
+  display:flex;flex-direction:column;align-items:center;gap:8px;
+  padding:34px 16px;text-align:center;color:#93763a;
+  background:rgba(5,3,5,.72);border:1px dashed rgba(150,116,58,.45);border-radius:6px;
+}
+.forgeSoon strong{font-family:'Cinzel',serif;letter-spacing:2px;text-transform:uppercase;color:#b8934a}
+.forgeSoon span{font-size:.82rem;color:rgba(220,200,160,.65)}
+
+.skillList{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}
+.skillRow{
+  display:flex;flex-direction:column;gap:4px;padding:12px 16px;
+  background:rgba(5,3,5,.72);border:1px solid rgba(150,116,58,.28);border-radius:4px;
+}
+.skillHead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.skillHead strong{font-family:'Cinzel',serif;font-size:.92rem;color:#cdb06a}
+.skillMeta{font-size:.76rem;color:rgba(220,200,160,.65)}
+.skillEffect{font-size:.82rem;line-height:1.45;color:rgba(232,220,240,.85)}
+
+.statGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.statSquare{
+  display:flex;flex-direction:column;align-items:center;gap:4px;
+  padding:16px 8px;text-align:center;
+  background:rgba(5,3,5,.72);border:1px solid rgba(150,116,58,.28);border-radius:4px;
+}
+.statSquare .statLabel{flex:none}
+
+/* Mobile paisagem = desktop em escala, sem scroll de página. */
+@media (max-height:500px) and (orientation:landscape){
+  .sideMenu,.characterPanel{padding:.55rem .6rem;gap:.45rem}
+  .menuTitle{font-size:.72rem;margin-bottom:0}
+  .menuNote{display:none}
+  .accessButton,.menuButton{padding:.5rem .55rem;gap:.5rem}
+  .accessName{font-size:.68rem}
+  .accessDesc{font-size:.6rem}
+  .backButton{padding:.3rem .6rem;font-size:.66rem}
+  .characterName{font-size:.95rem}
+  .characterMeta{font-size:.64rem}
+  .centerInner{padding:.7rem .9rem;gap:.5rem}
+  .centerTitle{font-size:.85rem}
+  .centerNote{font-size:.7rem}
+  .statRow{padding:.35rem .6rem}
+  .addButton{width:34px;height:34px;min-width:34px}
+  .skillRow{padding:.45rem .7rem}
+  .skillHead strong{font-size:.78rem}
+  .skillEffect{font-size:.7rem}
+  .statGrid{gap:.45rem}
+  .statSquare{padding:.5rem .3rem}
+  .relicSlot{padding:.8rem .4rem}
+  .forgeSoon{padding:1rem .6rem}
+  .infoBlock{padding-top:.5rem;font-size:.72rem}
+}
+@media (max-width:900px) and (orientation:portrait){
+  .sideMenu,.characterPanel{height:auto}
+  .characterScene{min-height:300px}
+  .statGrid{grid-template-columns:repeat(2,1fr)}
+  .relicSlots{grid-template-columns:1fr}
+}
+
+/* Treino: placa vermelha por ultimo no menu direito (25/12). */
+.trainingLink{
+  text-decoration:none;min-height:88px;box-sizing:border-box;
+  padding:.6rem .7rem;gap:.55rem;overflow:hidden;color:#cdb06a;
+  background:
+    radial-gradient(ellipse 90% 130% at 18% 0%, rgba(215,38,61,.5), transparent 60%),
+    linear-gradient(180deg,#57101a 0%,#3d0a10 48%,#1c0407 100%);
+  border:none;
+  clip-path:polygon(16px 0,calc(100% - 16px) 0,100% 50%,calc(100% - 16px) 100%,16px 100%,0 50%);
+  filter:drop-shadow(0 12px 24px rgba(0,0,0,.72)) drop-shadow(0 0 14px rgba(163,22,33,.35));
+  transition:filter .25s, transform .25s;
+}
+.trainingLink:hover{
+  background:
+    radial-gradient(ellipse 90% 130% at 18% 0%, rgba(215,38,61,.55), transparent 60%),
+    linear-gradient(180deg,#57101a 0%,#3d0a10 48%,#1c0407 100%);
+  color:#fff3cf;transform:translateY(-1px);
+  filter:drop-shadow(0 14px 28px rgba(0,0,0,.78)) drop-shadow(0 0 22px rgba(215,38,61,.55));
+}
+.trainingIcon{
+  width:38px;height:38px;flex:0 0 auto;display:grid;place-items:center;
+  color:#cdb06a;
+  background:radial-gradient(circle at 50% 36%,#6d1420,#22050a 78%);
+  border:1px solid rgba(217,185,104,.75);
+  clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);
+}
+.trainingTitle{
+  font-family:'Cinzel Decorative',serif;font-size:.92rem;font-weight:800;
+  letter-spacing:1px;white-space:nowrap;color:#cdb06a;
+  text-shadow:0 2px 10px rgba(0,0,0,.85),0 0 18px rgba(215,38,61,.45);
+}
+.trainingDesc{font-size:.68rem;line-height:1.3;color:rgba(255,233,163,.82);overflow-wrap:break-word}
+@media (max-height:500px) and (orientation:landscape){
+  .trainingLink{min-height:58px;padding:.45rem .5rem;gap:.4rem}
+  .trainingIcon{width:30px;height:30px}
+  .trainingTitle{font-size:.8rem}
+  .trainingDesc{font-size:.6rem}
+}

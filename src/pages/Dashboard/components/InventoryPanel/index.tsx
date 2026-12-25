@@ -36,7 +36,7 @@ const CATEGORIES: {
   {
     id: "forge",
     label: "Forjar equipamento",
-    hint: "Armas, escudos e armaduras",
+    hint: "Melhorar e criar equipamentos",
     icon: <MaterialIcon size={20} />,
   },
   {
@@ -48,7 +48,7 @@ const CATEGORIES: {
   {
     id: "alchemist",
     label: "Itens do Alquimista",
-    hint: "Artefatos do humano",
+    hint: "Relíquias do humano",
     icon: <HumanIcon size={20} />,
   },
 ];
@@ -172,12 +172,12 @@ export default function InventoryPanel({ player, inventoryHost }: Props) {
           <div className={styles.forgeGrid}>
             {renderSection(
               "Forjar arma e escudo",
-              "Materiais para criar novas armas e escudos",
+              "Materiais para melhorar e criar armas e escudos",
               weaponShield
             )}
             {renderSection(
               "Forjar armadura",
-              "Forja elmo, peitoral, manoplas e perneiras. Materiais para criar novas peças de armadura",
+              "Elmo, peitoral, manoplas e perneiras. Materiais para melhorar e criar peças de armadura",
               armor
             )}
             {corrupted.length > 0 &&
@@ -231,9 +231,9 @@ export default function InventoryPanel({ player, inventoryHost }: Props) {
         {category === "alchemist" && (
           <div className={styles.alchemistBoard}>
             <section className={styles.section}>
-              <h3 className={styles.sectionTitle}>Artefatos do Alquimista</h3>
+              <h3 className={styles.sectionTitle}>Relíquias do Alquimista</h3>
               <p className={styles.sectionDescription}>
-                Artefatos buildam o humano ao lado do nexian
+                As relíquias que o alquimista já tem. Montar a build é na tela do alquimista
               </p>
               {economy.artifacts.length > 0 ? (
                 <div className={styles.itemGrid}>
@@ -255,19 +255,9 @@ export default function InventoryPanel({ player, inventoryHost }: Props) {
                   ))}
                 </div>
               ) : (
-                <>
-                  <div className={styles.artifactSlots} aria-label="Espaços de artefato vazios">
-                    {[0, 1, 2].map((slot) => (
-                      <span key={slot} className={styles.artifactSlot}>
-                        <HumanIcon size={30} />
-                      </span>
-                    ))}
-                  </div>
-                  <p className={styles.sectionEmpty}>
-                    Nenhum artefato ainda. Os três espaços aguardam a forja do
-                    alquimista.
-                  </p>
-                </>
+                <p className={styles.sectionEmpty}>
+                  Nenhuma relíquia ainda.
+                </p>
               )}
             </section>
           </div>

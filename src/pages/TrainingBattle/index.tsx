@@ -1,7 +1,7 @@
 import { usePlayer } from "../../contexts/PlayerContext";
 import { Nexians } from "../../data/NexiansData";
 import { motion, AnimatePresence } from "framer-motion";
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import BattleArena from "../BattleArena";
 import styles from "./TrainingBattle.module.css";
 import NexianFigure from "../../ui/NexianFigure";
@@ -51,12 +51,173 @@ import { Link } from "react-router-dom";
 import { ExitIcon } from "../../ui/icons";
 import GameHeader from "../../ui/GameHeader";
 
+
+type ChoiceNexian = Pick<
+  NexianProps,
+  "name" | "people" | "element" | "stage" | "stats" | "skills"
+> & { level?: number };
+
+function ChoiceDetails({
+  id,
+  nexian,
+  stats,
+  extra,
+}: {
+  id: string;
+  nexian: ChoiceNexian;
+  stats: NexianProps["stats"];
+  extra?: ReactNode;
+}) {
+  const rows = [
+    ["HP", stats.hpMax, stats.hpMax],
+    ["ATK FÍSICO", stats.physicalAtk, stats.physicalAtk],
+    ["ATK ELEMENTAL", stats.elementalAtk, stats.elementalAtk],
+    ["DEF", stats.def, stats.def],
+    ["VEL", stats.vel, stats.vel],
+    ["CRIT", `${stats.critical}%`, stats.critical],
+  ] as const;
+  return (
+    <div id={id} className={styles.detailsPanel} tabIndex={0}>
+      {extra}
+      <div className={styles.statsGrid}>
+        {rows.map(([label, value, width]) => (
+          <div key={label} className={styles.statItem}>
+            <span className={styles.statLabel}>{label}</span>
+            <span className={styles.statValue}>{value}</span>
+            <div className={styles.statBar}>
+              <div
+                className={styles.statFill}
+                style={{ width: `${Math.min(100, Math.max(0, width))}%` }}
+              />
+            </div>
+          </div>
+        ))}
+      </div>
+      <div className={styles.skillsSection}>
+        <h4 className={styles.skillsTitle}>HABILIDADES</h4>
+        <div className={styles.skillsList}>
+          {nexian.skills.map((skill) => (
+            <div key={skill.name} className={styles.skillItem}>
+              <div className={styles.skillHeader}>
+                <span className={styles.skillName}>{skill.name}</span>
+                <span className={styles.skillDamage}>{skill.damage}</span>
+              </div>
+              <p className={styles.skillDescription}>
+                {skill.effect.description || "Habilidade de combate"}
+              </p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ChoicePanel({
+  title,
+  nexian,
+  stats,
+  level,
+  flip,
+  detailsOpen,
+  onToggleDetails,
+  detailsExtra,
+  stageChildren,
+  figureKey,
+  animateFigure = false,
+}: {
+  title: string;
+  nexian: ChoiceNexian;
+  stats: NexianProps["stats"];
+  level: number;
+  flip: boolean;
+  detailsOpen: boolean;
+  onToggleDetails: () => void;
+  detailsExtra?: ReactNode;
+  stageChildren?: ReactNode;
+  figureKey?: string | number;
+  animateFigure?: boolean;
+}) {
+  const detailsId = `choice-details-${title.toLowerCase().replace(/\s+/g, "-")}`;
+  const figure = (
+    <NexianFigure
+      name={nexian.name}
+      stage={nexian.stage}
+      element={nexian.element}
+      flip={flip}
+      className={styles.figure}
+    />
+  );
+  return (
+    <>
+      <h2 className={styles.columnTitle}>{title}</h2>
+      <div className={styles.characterStage}>
+        {animateFigure ? (
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={figureKey}
+              className={styles.characterFigureMotion}
+              initial={{ opacity: 0, x: 36 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -36 }}
+              transition={{ duration: 0.25 }}
+            >
+              {figure}
+            </motion.div>
+          </AnimatePresence>
+        ) : (
+          figure
+        )}
+        {stageChildren}
+      </div>
+      <div className={styles.identity}>
+        <div className={styles.identityMain}>
+          <h3 className={styles.nexianName}>{nexian.name}</h3>
+          <span className={styles.levelLine}>Nv. {level}</span>
+        </div>
+        <div className={styles.nexianMeta}>
+          <span className={styles.metaTag} data-type="race">
+            {PEOPLE_LABELS[nexian.people]}
+          </span>
+          <span
+            className={styles.metaTag}
+            data-type="element"
+            data-element={nexian.element}
+          >
+            {ELEMENT_LABELS[nexian.element]}
+          </span>
+        </div>
+      </div>
+      <button
+        type="button"
+        className={styles.detailsButton}
+        aria-expanded={detailsOpen}
+        aria-controls={detailsId}
+        onClick={onToggleDetails}
+      >
+        {detailsOpen ? "Ocultar detalhes" : "Detalhes"}
+        <span aria-hidden="true">{detailsOpen ? "⌃" : "⌄"}</span>
+      </button>
+      {detailsOpen && (
+        <ChoiceDetails
+          id={detailsId}
+          nexian={nexian}
+          stats={stats}
+          extra={detailsExtra}
+        />
+      )}
+    </>
+  );
+}
+
 export default function TrainingBattle() {
   const { player } = usePlayer();
   const [selectedOpponentIndex, setSelectedOpponentIndex] = useState(0);
   const [isBattleStarting, setIsBattleStarting] = useState(false);
   const [battleStarted, setBattleStarted] = useState(false);
   const [battleKey, setBattleKey] = useState(0);
+  const [showPlayerDetails, setShowPlayerDetails] = useState(false);
+  const [showOpponentDetails, setShowOpponentDetails] = useState(false);
   // Training difficulty (24/12): lower = weaker opponent, less drop.
   // The last choice persists between sessions.
   const [difficultyId, setDifficultyId] = useState<TrainingDifficultyId>(
@@ -210,165 +371,19 @@ export default function TrainingBattle() {
           animate={{ opacity: 1 }}
           transition={{ delay: 0.15, duration: 0.5 }}
         >
-          <div className={styles.playerCard}>
-            <h2 className={styles.columnTitle}>SEU NEXIAN</h2>
-
-            <div className={styles.scrollContent}>
-              <div className={styles.nexianDisplay}>
-                <NexianFigure
-                  name={player.activeNexian.name}
-                  stage={player.activeNexian.stage}
-                  element={player.activeNexian.element}
-                  flip={shouldFlipArt(player.activeNexian.name, "player1")}
-                  className={styles.figure}
-                />
-
-                <div className={styles.nexianInfo}>
-                  <h3 className={styles.nexianName}>
-                    {player.activeNexian.name}
-                  </h3>
-
-                  <div className={styles.nexianMeta}>
-                    <span className={styles.metaTag} data-type="race">
-                      {PEOPLE_LABELS[player.activeNexian.people]}
-                    </span>
-                    <span
-                      className={styles.metaTag}
-                      data-type="element"
-                      data-element={player.activeNexian.element}
-                    >
-                      {ELEMENT_LABELS[player.activeNexian.element]}
-                    </span>
-                  </div>
-
-                  {/* Estatísticas */}
-                  <div className={styles.statsGrid}>
-                    <div className={styles.statItem}>
-                      <span className={styles.statLabel}>HP</span>
-                      <div className={styles.statBar}>
-                        <div
-                          className={styles.statFill}
-                          style={{
-                            width: `${
-                              (player.activeNexian.stats.hpMax / 100) * 100
-                            }%`,
-                          }}
-                        ></div>
-                      </div>
-                      <span className={styles.statValue}>
-                        {player.activeNexian.stats.hpMax}
-                      </span>
-                    </div>
-
-                    <div className={styles.statItem}>
-                      <span className={styles.statLabel}>ATK FÍSICO</span>
-                      <div className={styles.statBar}>
-                        <div
-                          className={styles.statFill}
-                          style={{
-                            width: `${
-                              (player.activeNexian.stats.physicalAtk / 100) * 100
-                            }%`,
-                          }}
-                        ></div>
-                      </div>
-                      <span className={styles.statValue}>
-                        {player.activeNexian.stats.physicalAtk}
-                      </span>
-                    </div>
-
-                    <div className={styles.statItem}>
-                      <span className={styles.statLabel}>ATK ELEMENTAL</span>
-                      <div className={styles.statBar}>
-                        <div
-                          className={styles.statFill}
-                          style={{
-                            width: `${
-                              (player.activeNexian.stats.elementalAtk / 100) * 100
-                            }%`,
-                          }}
-                        ></div>
-                      </div>
-                      <span className={styles.statValue}>
-                        {player.activeNexian.stats.elementalAtk}
-                      </span>
-                    </div>
-
-                    <div className={styles.statItem}>
-                      <span className={styles.statLabel}>DEF</span>
-                      <div className={styles.statBar}>
-                        <div
-                          className={styles.statFill}
-                          style={{
-                            width: `${
-                              (player.activeNexian.stats.def / 100) * 100
-                            }%`,
-                          }}
-                        ></div>
-                      </div>
-                      <span className={styles.statValue}>
-                        {player.activeNexian.stats.def}
-                      </span>
-                    </div>
-
-                    <div className={styles.statItem}>
-                      <span className={styles.statLabel}>VEL</span>
-                      <div className={styles.statBar}>
-                        <div
-                          className={styles.statFill}
-                          style={{
-                            width: `${
-                              (player.activeNexian.stats.vel / 100) * 100
-                            }%`,
-                          }}
-                        ></div>
-                      </div>
-                      <span className={styles.statValue}>
-                        {player.activeNexian.stats.vel}
-                      </span>
-                    </div>
-
-                    <div className={styles.statItem}>
-                      <span className={styles.statLabel}>CRIT</span>
-                      <div className={styles.statBar}>
-                        <div
-                          className={styles.statFill}
-                          style={{
-                            width: `${player.activeNexian.stats.critical}%`,
-                          }}
-                        ></div>
-                      </div>
-                      <span className={styles.statValue}>
-                        {player.activeNexian.stats.critical}%
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Habilidades */}
-                  <div className={styles.skillsSection}>
-                    <h4 className={styles.skillsTitle}>HABILIDADES</h4>
-                    <div className={styles.skillsList}>
-                      {player.activeNexian.skills.map((skill) => (
-                        <div key={skill.name} className={styles.skillItem}>
-                          <div className={styles.skillHeader}>
-                            <span className={styles.skillName}>
-                              {skill.name}
-                            </span>
-                            <span className={styles.skillDamage}>
-                              {skill.damage}
-                            </span>
-                          </div>
-                          <p className={styles.skillDescription}>
-                            {skill.effect.description ||
-                              "Habilidade de combate"}
-                          </p>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
+          <div
+            className={styles.playerCard}
+            data-details-open={showPlayerDetails ? "true" : "false"}
+          >
+            <ChoicePanel
+              title="SEU NEXIAN"
+              nexian={player.activeNexian}
+              stats={player.activeNexian.stats}
+              level={player.activeNexian.level}
+              flip={shouldFlipArt(player.activeNexian.name, "player1")}
+              detailsOpen={showPlayerDetails}
+              onToggleDetails={() => setShowPlayerDetails((open) => !open)}
+            />
           </div>
         </motion.div>
 
@@ -466,214 +481,63 @@ export default function TrainingBattle() {
           animate={{ opacity: 1 }}
           transition={{ duration: 0.6 }}
         >
-          <div className={styles.opponentCard}>
-            <h2 className={styles.columnTitle}>OPONENTE</h2>
-
-            {/* Navegação do Oponente */}
-            <div className={styles.opponentNavigation}>
-              <motion.button
-                onClick={handlePrevOpponent}
-                className={styles.navButton}
-              >
-                ‹
-              </motion.button>
-
-              <div className={styles.opponentCounter}>
-                <span className={styles.counterText}>
-                  {selectedOpponentIndex + 1} / {availableOpponents.length}
-                </span>
-              </div>
-
-              <motion.button
-                onClick={handleNextOpponent}
-                className={styles.navButton}
-              >
-                ›
-              </motion.button>
-            </div>
-
-            <div className={styles.scrollContent}>
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={selectedOpponentIndex}
-                  className={styles.nexianDisplay}
-                  initial={{ opacity: 0, x: 50 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: -50 }}
-                  transition={{ duration: 0.3 }}
-                >
-                  <NexianFigure
-                    name={selectedOpponent.name}
-                    stage={selectedOpponent.stage}
-                    element={selectedOpponent.element}
-                    flip={shouldFlipArt(selectedOpponent.name, "player2")}
-                    className={styles.figure}
-                  />
-
-                  <div className={styles.nexianInfo}>
-                    <h3 className={styles.nexianName}>
-                      {selectedOpponent.name}
-                    </h3>
-
-                    <div className={styles.nexianMeta}>
-                      <span className={styles.metaTag} data-type="race">
-                        {PEOPLE_LABELS[selectedOpponent.people]}
-                      </span>
-                      <span
-                        className={styles.metaTag}
-                        data-type="element"
-                        data-element={selectedOpponent.element}
-                      >
-                        {ELEMENT_LABELS[selectedOpponent.element]}
-                      </span>
-                    </div>
-
-                    {/* Dificuldade */}
-                    <div className={styles.difficultyBadge}>
-                      <span className={styles.difficultyLabel}>
-                        NÍVEL {opponentLevel} · DIFICULDADE:
-                      </span>
-                      <span
-                        className={styles.difficultyValue}
-                        data-difficulty={difficulty}
-                      >
-                        {difficulty === "hard"
-                          ? "ALTA"
-                          : difficulty === "medium"
-                          ? "MÉDIA"
-                          : "BAIXA"}
-                      </span>
-                    </div>
-
-                    {/* Estatísticas */}
-                    <div className={styles.statsGrid}>
-                      <div className={styles.statItem}>
-                        <span className={styles.statLabel}>HP</span>
-                        <div className={styles.statBar}>
-                          <div
-                            className={styles.statFill}
-                            style={{
-                              width: `${
-                                ((scaledOpponent ?? selectedOpponent).stats.hpMax / 100) * 100
-                              }%`,
-                            }}
-                          ></div>
-                        </div>
-                        <span className={styles.statValue}>
-                          {(scaledOpponent ?? selectedOpponent).stats.hpMax}
-                        </span>
-                      </div>
-
-                      <div className={styles.statItem}>
-                        <span className={styles.statLabel}>ATK FÍSICO</span>
-                        <div className={styles.statBar}>
-                          <div
-                            className={styles.statFill}
-                            style={{
-                              width: `${
-                                ((scaledOpponent ?? selectedOpponent).stats.physicalAtk / 100) * 100
-                              }%`,
-                            }}
-                          ></div>
-                        </div>
-                        <span className={styles.statValue}>
-                          {(scaledOpponent ?? selectedOpponent).stats.physicalAtk}
-                        </span>
-                      </div>
-
-                      <div className={styles.statItem}>
-                        <span className={styles.statLabel}>ATK ELEMENTAL</span>
-                        <div className={styles.statBar}>
-                          <div
-                            className={styles.statFill}
-                            style={{
-                              width: `${
-                                ((scaledOpponent ?? selectedOpponent).stats.elementalAtk / 100) * 100
-                              }%`,
-                            }}
-                          ></div>
-                        </div>
-                        <span className={styles.statValue}>
-                          {(scaledOpponent ?? selectedOpponent).stats.elementalAtk}
-                        </span>
-                      </div>
-
-                      <div className={styles.statItem}>
-                        <span className={styles.statLabel}>DEF</span>
-                        <div className={styles.statBar}>
-                          <div
-                            className={styles.statFill}
-                            style={{
-                              width: `${
-                                ((scaledOpponent ?? selectedOpponent).stats.def / 100) * 100
-                              }%`,
-                            }}
-                          ></div>
-                        </div>
-                        <span className={styles.statValue}>
-                          {(scaledOpponent ?? selectedOpponent).stats.def}
-                        </span>
-                      </div>
-
-                      <div className={styles.statItem}>
-                        <span className={styles.statLabel}>VEL</span>
-                        <div className={styles.statBar}>
-                          <div
-                            className={styles.statFill}
-                            style={{
-                              width: `${
-                                ((scaledOpponent ?? selectedOpponent).stats.vel / 100) * 100
-                              }%`,
-                            }}
-                          ></div>
-                        </div>
-                        <span className={styles.statValue}>
-                          {(scaledOpponent ?? selectedOpponent).stats.vel}
-                        </span>
-                      </div>
-
-                      <div className={styles.statItem}>
-                        <span className={styles.statLabel}>CRIT</span>
-                        <div className={styles.statBar}>
-                          <div
-                            className={styles.statFill}
-                            style={{
-                              width: `${(scaledOpponent ?? selectedOpponent).stats.critical}%`,
-                            }}
-                          ></div>
-                        </div>
-                        <span className={styles.statValue}>
-                          {(scaledOpponent ?? selectedOpponent).stats.critical}%
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* Habilidades */}
-                    <div className={styles.skillsSection}>
-                      <h4 className={styles.skillsTitle}>HABILIDADES</h4>
-                      <div className={styles.skillsList}>
-                        {selectedOpponent.skills.map((skill) => (
-                          <div key={skill.name} className={styles.skillItem}>
-                            <div className={styles.skillHeader}>
-                              <span className={styles.skillName}>
-                                {skill.name}
-                              </span>
-                              <span className={styles.skillDamage}>
-                                {skill.damage}
-                              </span>
-                            </div>
-                            <p className={styles.skillDescription}>
-                              {skill.effect.description ||
-                                "Habilidade de combate"}
-                            </p>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
+          <div
+            className={styles.opponentCard}
+            data-details-open={showOpponentDetails ? "true" : "false"}
+          >
+            <ChoicePanel
+              title="OPONENTE"
+              nexian={selectedOpponent}
+              stats={(scaledOpponent ?? selectedOpponent).stats}
+              level={opponentLevel}
+              flip={shouldFlipArt(selectedOpponent.name, "player2")}
+              detailsOpen={showOpponentDetails}
+              onToggleDetails={() => setShowOpponentDetails((open) => !open)}
+              animateFigure
+              figureKey={selectedOpponentIndex}
+              detailsExtra={(
+                <div className={styles.difficultyBadge}>
+                  <span className={styles.difficultyLabel}>
+                    NÍVEL {opponentLevel} · DIFICULDADE:
+                  </span>
+                  <span
+                    className={styles.difficultyValue}
+                    data-difficulty={difficulty}
+                  >
+                    {difficulty === "hard"
+                      ? "ALTA"
+                      : difficulty === "medium"
+                      ? "MÉDIA"
+                      : "BAIXA"}
+                  </span>
+                </div>
+              )}
+              stageChildren={(
+                <>
+                  <button
+                    type="button"
+                    onClick={handlePrevOpponent}
+                    className={`${styles.navButton} ${styles.sideNavButton} ${styles.sideNavPrev}`}
+                    aria-label="Oponente anterior"
+                  >
+                    ‹
+                  </button>
+                  <div className={styles.opponentCounter}>
+                    <span className={styles.counterText}>
+                      {selectedOpponentIndex + 1} / {availableOpponents.length}
+                    </span>
                   </div>
-                </motion.div>
-              </AnimatePresence>
-            </div>
+                  <button
+                    type="button"
+                    onClick={handleNextOpponent}
+                    className={`${styles.navButton} ${styles.sideNavButton} ${styles.sideNavNext}`}
+                    aria-label="Próximo oponente"
+                  >
+                    ›
+                  </button>
+                </>
+              )}
+            />
           </div>
         </motion.div>
       </div>
