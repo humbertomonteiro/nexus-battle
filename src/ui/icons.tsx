@@ -626,3 +626,14 @@ export function MaterialIcon({ size, className }: IconProps) {
     </Base>
   );
 }
+
+/** Dismantle: hammer breaking a card into material (icon only). */
+export function DismantleIcon({ size, className }: IconProps) {
+  return (
+    <Base size={size} className={className}>
+      <path d="m13.5 4.5 6 6-2.8 2.8-6-6z" />
+      <path d="m11.8 8.8-7 7a1.8 1.8 0 0 0 2.6 2.6l7-7" />
+      <path d="M4 21h7" />
+    </Base>
+  );
+}

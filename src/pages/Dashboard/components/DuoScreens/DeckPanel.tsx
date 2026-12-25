@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   MAX_DECK_CARDS,
   type Player,
@@ -9,10 +9,19 @@ import {
   type NexianCard,
 } from "../../../../core/types/CardsTypes";
 import { forgeEffectLines } from "../../../../core/services/Forge";
+import { materialById } from "../../../../core/services/Economy";
 import Card from "../../../../components/Card";
 import CardZoom from "../../../../ui/CardZoom";
+import GameButton from "../../../../ui/GameButton";
+import HelpTip from "../../../../ui/HelpTip";
+import ManaOrb from "../../../../ui/ManaOrb";
 import { cardTypeLabel, RARITY_LABELS } from "../../../../ui/labels";
-import { CardTypeIcon, MinusIcon, PlusIcon } from "../../../../ui/icons";
+import {
+  CardTypeIcon,
+  DismantleIcon,
+  MinusIcon,
+  PlusIcon,
+} from "../../../../ui/icons";
 import styles from "./DeckPanel.module.css";
 
 /**
@@ -21,6 +30,14 @@ import styles from "./DeckPanel.module.css";
  * here without undoing the others, active deck switched here
  * or on the player page. With the development key every card
  * can be tested in a deck.
+ *
+ * Refinement (25/12, annotated screenshot): compact deck
+ * selector up top (Usar only on the selected deck), deck list
+ * as small plates with the mana sphere from the card, shared
+ * GameButton types everywhere, and dismantle as an icon-only
+ * third button under each grid card, behind a confirm notice
+ * with a "?" explaining what dismantling is. Long explanation
+ * lives behind the title HelpTip; only a brief subtitle shows.
  */
 export default function DeckPanel({
   player,
@@ -39,6 +56,7 @@ export default function DeckPanel({
   const [notice, setNotice] = useState("");
   const [saved, setSaved] = useState(false);
   const [preview, setPreview] = useState<NexianCard | null>(null);
+  const [dismantling, setDismantling] = useState<NexianCard | null>(null);
 
   const available = useMemo(() => {
     const byName = new Map<string, NexianCard>();
@@ -56,6 +74,27 @@ export default function DeckPanel({
       );
   }, [player, search]);
 
+  const grouped = useMemo(() => {
+    const byName = new Map<string, { card: NexianCard; count: number }>();
+    for (const card of pending) {
+      const entry = byName.get(card.name);
+      if (entry) entry.count += 1;
+      else byName.set(card.name, { card, count: 1 });
+    }
+    return [...byName.values()].sort(
+      (a, b) => a.card.manaCost - b.card.manaCost || a.card.name.localeCompare(b.card.name)
+    );
+  }, [pending]);
+
+  useEffect(() => {
+    if (!dismantling) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setDismantling(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [dismantling]);
+
   if (!editing) return null;
 
   const inPending = (name: string) =>
@@ -63,6 +102,20 @@ export default function DeckPanel({
   const dirty =
     pending.map((c) => c.name).sort().join("|") !==
     [...editing.cards].sort().join("|");
+
+  /** Spare copies that may dismantle: beyond the last copy, any
+   * saved deck and the deck being edited right now. */
+  const spareCount = (card: NexianCard) => {
+    if (card.devOnly) return 0;
+    const owned = player.cardsAcquired.filter((c) => c.name === card.name).length;
+    const inSavedDecks = Math.max(
+      0,
+      ...player.decks.map(
+        (deck) => deck.cards.filter((name) => name === card.name).length
+      )
+    );
+    return owned - Math.max(1, inSavedDecks, inPending(card.name));
+  };
 
   const selectDeck = (deckId: string) => {
     const deck = decks.find((d) => d.id === deckId);
@@ -96,6 +149,21 @@ export default function DeckPanel({
     });
   };
 
+  const confirmDismantle = () => {
+    if (!dismantling) return;
+    const card = dismantling;
+    setDismantling(null);
+    const gained = player.dismantleDuplicate(card.name);
+    if (!gained) {
+      setNotice(`Sem cópia sobrando de ${card.name} para desmontar.`);
+      return;
+    }
+    createPlayer(player.toProps());
+    setNotice(
+      `${card.name} desmontada: +${gained.quantity} ${materialById(gained.materialId)?.name ?? gained.materialId}.`
+    );
+  };
+
   const save = () => {
     try {
       player.updateDeck(editing.id, pending);
@@ -114,57 +182,62 @@ export default function DeckPanel({
     setNotice(`${deck?.name ?? "Deck"} agora é o deck de batalha.`);
   };
 
-  const grouped = useMemo(() => {
-    const byName = new Map<string, { card: NexianCard; count: number }>();
-    for (const card of pending) {
-      const entry = byName.get(card.name);
-      if (entry) entry.count += 1;
-      else byName.set(card.name, { card, count: 1 });
-    }
-    return [...byName.values()].sort(
-      (a, b) => a.card.manaCost - b.card.manaCost || a.card.name.localeCompare(b.card.name)
-    );
-  }, [pending]);
-
   return (
     <div className={styles.wrap}>
-      <h3 className={styles.title}>Montagem de Deck</h3>
+      <div className={styles.headRow}>
+        <h3 className={styles.title}>Montagem de Deck</h3>
+        <HelpTip label="Como funciona a montagem de deck">
+          Três decks: o iniciante e dois seus. Edite um sem desfazer o
+          outro. Toque num deck para editar; o botão Usar aparece só no
+          deck selecionado e faz dele o deck de batalha. Ponha e tire
+          cards com + e −, e salve para valer.
+          {player.devAllCards
+            ? " A chave DEV está ligada: todos os cards liberados para teste."
+            : ""}
+        </HelpTip>
+      </div>
       <p className={styles.note}>
-        Três decks: o iniciante e dois seus. Edite um sem desfazer o
-        outro{player.devAllCards ? " — chave DEV ligada, todos os cards liberados para teste" : ""}.
+        Três decks · edite sem desfazer o outro
+        {player.devAllCards ? " · DEV ligado" : ""}
       </p>
 
       <div className={styles.deckTabs} role="group" aria-label="Seus decks">
-        {decks.map((deck) => (
-          <div
-            key={deck.id}
-            className={`${styles.deckTab} ${deck.id === editing.id ? styles.deckTabActive : ""}`}
-          >
-            <button
-              type="button"
-              className={styles.deckTabMain}
-              onClick={() => selectDeck(deck.id)}
-              aria-pressed={deck.id === editing.id}
+        {decks.map((deck) => {
+          const selected = deck.id === editing.id;
+          const isActive = deck.id === player.activeDeckId;
+          return (
+            <div
+              key={deck.id}
+              className={`${styles.deckTab} ${selected ? styles.deckTabActive : ""}`}
             >
-              <span className={styles.deckTabName}>{deck.name}</span>
-              <span className={styles.deckTabMeta}>
-                {deck.id === editing.id ? pending.length : deck.cards.length}/
-                {MAX_DECK_CARDS} cartas
-                {deck.id === player.activeDeckId ? " · em batalha" : ""}
-              </span>
-            </button>
-            {deck.id !== player.activeDeckId && (
               <button
                 type="button"
-                className={styles.activateButton}
-                onClick={() => activate(deck.id)}
-                aria-label={`Usar ${deck.name} em batalha`}
+                className={styles.deckTabMain}
+                onClick={() => selectDeck(deck.id)}
+                aria-pressed={selected}
               >
-                Usar
+                <span className={styles.deckTabName}>{deck.name}</span>
+                <span className={styles.deckTabMeta}>
+                  {selected ? pending.length : deck.cards.length}/{MAX_DECK_CARDS}
+                  {isActive && !selected ? " · em batalha" : ""}
+                </span>
               </button>
-            )}
-          </div>
-        ))}
+              {selected &&
+                (isActive ? (
+                  <span className={styles.activeBadge}>Em batalha</span>
+                ) : (
+                  <GameButton
+                    variant="primary"
+                    small
+                    onClick={() => activate(deck.id)}
+                    aria-label={`Usar ${deck.name} em batalha`}
+                  >
+                    Usar
+                  </GameButton>
+                ))}
+            </div>
+          );
+        })}
       </div>
 
       <div className={styles.body}>
@@ -182,6 +255,7 @@ export default function DeckPanel({
               {available.map((card) => {
                 const count = inPending(card.name);
                 const usable = player.usableCopies(card.name);
+                const spare = spareCount(card);
                 return (
                   <div key={card.name} className={styles.item}>
                     <div className={styles.cardSlot}>
@@ -191,24 +265,31 @@ export default function DeckPanel({
                       {count}/{usable} no deck{card.devOnly ? " · DEV" : ""}
                     </span>
                     <div className={styles.itemActions}>
-                      <button
-                        type="button"
-                        className={styles.smallButton}
+                      <GameButton
+                        variant="icon"
                         onClick={() => removeOne(card)}
                         disabled={count === 0}
                         aria-label={`Tirar ${card.name} do deck`}
                       >
-                        <MinusIcon size={18} />
-                      </button>
-                      <button
-                        type="button"
-                        className={styles.smallButton}
+                        <MinusIcon size={16} />
+                      </GameButton>
+                      <GameButton
+                        variant="icon"
                         onClick={() => addOne(card)}
                         disabled={count >= usable || pending.length >= MAX_DECK_CARDS}
                         aria-label={`Pôr ${card.name} no deck`}
                       >
-                        <PlusIcon size={18} />
-                      </button>
+                        <PlusIcon size={16} />
+                      </GameButton>
+                      <GameButton
+                        variant="icon"
+                        onClick={() => setDismantling(card)}
+                        disabled={spare <= 0}
+                        aria-label={`Desmontar uma cópia sobrando de ${card.name}`}
+                        title="Desmontar cópia sobrando"
+                      >
+                        <DismantleIcon size={16} />
+                      </GameButton>
                     </div>
                   </div>
                 );
@@ -233,10 +314,11 @@ export default function DeckPanel({
           </div>
           <p className={styles.deckMsg}>
             {pending.length === 0
-              ? "Deck vazio: ponha cards com o botão +."
+              ? "Vazio — ponha com o +."
               : pending.length === MAX_DECK_CARDS
-                ? "Deck completo! Pronto para batalhar."
-                : `Faltam ${MAX_DECK_CARDS - pending.length} carta(s) para completar.`}
+                ? "Completo."
+                : `Faltam ${MAX_DECK_CARDS - pending.length}.`}
+            {dirty && !saved ? " Salve para valer." : ""}
           </p>
           <div className={styles.deckList}>
             {grouped.map(({ card, count }) => (
@@ -247,37 +329,49 @@ export default function DeckPanel({
                   onClick={() => setPreview(card)}
                   aria-label={`Ver ${card.name} ampliada`}
                 >
-                  <CardTypeIcon card={card} size={16} />
+                  <span className={styles.deckItemIcon}>
+                    <CardTypeIcon card={card} size={17} />
+                  </span>
                   <span className={styles.deckItemName}>
                     {card.name}
                     {count > 1 ? ` ×${count}` : ""}
                   </span>
-                  <span className={styles.deckItemCost}>
-                    {isCorruptedCard(card) ? `${card.hpCostPercent}% HP` : `${card.manaCost} mana`}
-                  </span>
+                  <ManaOrb
+                    manaCost={card.manaCost}
+                    hpCostPercent={isCorruptedCard(card) ? card.hpCostPercent : undefined}
+                  />
                 </button>
-                <button
-                  type="button"
-                  className={styles.deckItemRemove}
+                <GameButton
+                  variant="icon"
+                  small
+                  onClick={() => addOne(card)}
+                  disabled={
+                    count >= player.usableCopies(card.name) ||
+                    pending.length >= MAX_DECK_CARDS
+                  }
+                  aria-label={`Pôr outra cópia de ${card.name} no deck`}
+                >
+                  <PlusIcon size={14} />
+                </GameButton>
+                <GameButton
+                  variant="icon"
+                  small
                   onClick={() => removeOne(card)}
                   aria-label={`Remover uma cópia de ${card.name} do deck`}
                 >
-                  <MinusIcon size={16} />
-                </button>
+                  <MinusIcon size={14} />
+                </GameButton>
               </div>
             ))}
           </div>
-          {dirty && !saved && (
-            <p className={styles.deckMsg}>Você mudou o deck — salve para valer.</p>
-          )}
-          <button
-            type="button"
+          <GameButton
+            variant="gold"
             className={styles.saveButton}
             onClick={save}
             disabled={saved || !dirty}
           >
             {saved ? "✓ DECK SALVO!" : dirty ? "SALVAR DECK" : "DECK SALVO"}
-          </button>
+          </GameButton>
         </aside>
       </div>
 
@@ -285,6 +379,39 @@ export default function DeckPanel({
         <p className={styles.notice} role="status">
           {notice}
         </p>
+      )}
+
+      {dismantling && (
+        <div
+          className={styles.confirmBackdrop}
+          onClick={() => setDismantling(null)}
+        >
+          <div
+            className={styles.confirmBox}
+            role="alertdialog"
+            aria-label={`Desmontar ${dismantling.name}`}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <p className={styles.confirmText}>
+              Deseja realmente desmontar esse card?
+              <HelpTip label="O que é desmontar">
+                Desmontar transforma uma cópia sobrando do card em
+                material de forja. A última cópia e as cópias que estão
+                nos decks nunca desmontam. Se o card tem forja, devolve
+                só o material base, sem o custo da forja.
+              </HelpTip>
+            </p>
+            <p className={styles.confirmCard}>{dismantling.name}</p>
+            <div className={styles.confirmActions}>
+              <GameButton variant="ghost" onClick={() => setDismantling(null)}>
+                Cancelar
+              </GameButton>
+              <GameButton variant="primary" onClick={confirmDismantle}>
+                Desmontar
+              </GameButton>
+            </div>
+          </div>
+        </div>
       )}
 
       {preview && (

@@ -1,0 +1,48 @@
+/* Botões padronizados do jogo (Humberto, 25/12): um CSS só,
+   reusado em todas as telas. */
+.button{
+  display:inline-flex;align-items:center;justify-content:center;gap:.35rem;
+  font-family:'Cinzel',serif;font-weight:800;letter-spacing:.6px;
+  border-radius:5px;cursor:pointer;color:#f0e6d6;
+  transition:filter .15s ease,border-color .15s ease;
+}
+.button:hover:not(:disabled){filter:brightness(1.18)}
+.button:active:not(:disabled){filter:brightness(.92)}
+.button:disabled{opacity:.35;cursor:default}
+.button:focus-visible{outline:2px solid rgba(217,185,104,.9);outline-offset:2px}
+
+/* Placa vermelha: ação principal */
+.primary{
+  min-height:38px;padding:.45rem .9rem;font-size:.74rem;text-transform:uppercase;
+  background:linear-gradient(180deg,#8c2a28,#5a1816);
+  border:1px solid rgba(217,185,104,.65);color:#ffe9a3;
+  box-shadow:inset 0 1px 0 rgba(255,233,163,.25),0 2px 6px rgba(0,0,0,.55);
+}
+/* Placa dourada: salvar / confirmar positivo */
+.gold{
+  min-height:42px;padding:.5rem 1rem;font-size:.8rem;letter-spacing:1.6px;text-transform:uppercase;
+  background:linear-gradient(180deg,rgba(96,68,24,.96),rgba(38,25,9,.98));
+  border:1px solid rgba(232,200,120,.8);color:#e8c878;
+  box-shadow:inset 0 1px 0 rgba(255,233,163,.3),0 2px 6px rgba(0,0,0,.55);
+}
+/* Placa escura discreta */
+.ghost{
+  min-height:38px;padding:.45rem .9rem;font-size:.74rem;text-transform:uppercase;
+  background:linear-gradient(180deg,rgba(46,32,14,.92),rgba(14,9,5,.96));
+  border:1px solid rgba(217,185,104,.45);color:#cdb06a;
+}
+/* Quadradinho só de ícone: +, −, desmontar */
+.icon{
+  width:34px;height:34px;min-height:34px;padding:0;flex:none;
+  background:linear-gradient(180deg,rgba(52,36,16,.95),rgba(16,10,5,.97));
+  border:1px solid rgba(217,185,104,.55);color:#cdb06a;
+  box-shadow:inset 0 1px 0 rgba(255,233,163,.18),0 1px 4px rgba(0,0,0,.5);
+}
+.small{min-height:30px;padding:.3rem .65rem;font-size:.68rem}
+.icon.small{width:28px;height:28px;min-height:28px;padding:0}
+@media (max-height:500px) and (orientation:landscape){
+  .primary,.ghost{min-height:32px}
+  .gold{min-height:36px}
+  .icon{width:30px;height:30px;min-height:30px}
+  .icon.small{width:26px;height:26px;min-height:26px}
+}

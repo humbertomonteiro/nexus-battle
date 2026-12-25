@@ -1,54 +1,70 @@
 /* Deck building in the alchemist screen (25/12): three decks,
-   available cards left, editing deck right, same dark standard. */
-.wrap{padding:22px 26px;display:flex;flex-direction:column;gap:12px;min-height:0}
-.title{margin:0;font-family:'Cinzel Decorative',serif;font-size:1.1rem;letter-spacing:2px;text-transform:uppercase;color:#b8934a}
-.note{margin:0;font-size:.84rem;line-height:1.5;color:rgba(232,220,240,.85)}
-.notice{margin:0;font-size:.84rem;font-weight:700;color:#cdb06a}
-.deckTabs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.deckTab{display:flex;align-items:stretch;gap:6px;padding:8px;background:rgba(5,3,5,.72);border:1px solid rgba(150,116,58,.3);border-radius:6px}
+   available cards left, editing deck right, same dark standard.
+   Refinement (25/12): compact selector up top, small plates with
+   mana sphere, shared GameButton types, icon-only dismantle. */
+.wrap{padding:14px 20px;display:flex;flex-direction:column;gap:8px;min-height:0}
+.headRow{display:flex;align-items:center;gap:.5rem}
+.title{margin:0;font-family:'Cinzel Decorative',serif;font-size:1.05rem;letter-spacing:2px;text-transform:uppercase;color:#b8934a}
+.note{margin:0;font-size:.76rem;color:rgba(232,220,240,.75)}
+.notice{margin:0;font-size:.82rem;font-weight:700;color:#cdb06a}
+
+/* Seletor de decks compacto, colado no topo: sem descrição,
+   Usar só no selecionado — mais espaço para os cards. */
+.deckTabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.deckTab{display:flex;align-items:center;gap:6px;padding:4px 8px;background:rgba(5,3,5,.72);border:1px solid rgba(150,116,58,.3);border-radius:6px;min-height:44px}
 .deckTabActive{border-color:rgba(217,185,104,.85);background:rgba(90,24,22,.4)}
-.deckTabMain{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;align-items:flex-start;background:none;border:none;color:rgba(220,200,160,.85);cursor:pointer;font-family:'Cinzel',serif;text-align:left;padding:4px}
-.deckTabName{font-weight:800;font-size:.84rem;color:#cdb06a}
-.deckTabMeta{font-size:.7rem;color:rgba(220,200,160,.65)}
-.activateButton{align-self:center;padding:8px 12px;cursor:pointer;background:linear-gradient(135deg,#5a1816,#8c2a28);border:1px solid rgba(217,185,104,.6);border-radius:4px;color:#ffe9a3;font-family:'Cinzel',serif;font-size:.72rem;font-weight:800;letter-spacing:.6px}
-.body{display:grid;grid-template-columns:1fr 230px;gap:16px;min-height:0}
+.deckTabMain{flex:1;min-width:0;display:flex;flex-direction:column;gap:0;align-items:flex-start;background:none;border:none;color:rgba(220,200,160,.85);cursor:pointer;font-family:'Cinzel',serif;text-align:left;padding:2px}
+.deckTabName{font-weight:800;font-size:.74rem;color:#cdb06a;line-height:1.15}
+.deckTabMeta{font-size:.66rem;color:rgba(220,200,160,.65)}
+.activeBadge{flex:none;font-family:'Cinzel',serif;font-size:.62rem;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:#ffe9a3;border:1px solid rgba(217,185,104,.55);border-radius:999px;padding:.2rem .5rem;background:rgba(90,24,22,.55)}
+
+.body{display:grid;grid-template-columns:1fr 248px;gap:16px;min-height:0}
 .available{display:flex;flex-direction:column;gap:8px;min-height:0;min-width:0}
-.search{min-height:42px;padding:.5rem .7rem;border-radius:6px;border:1px solid rgba(217,185,104,.4);background:rgba(0,0,0,.6);color:#fff7e0;font-family:inherit}
-.gridScroll{overflow-y:auto;min-height:0;max-height:520px;padding-right:2px}
+.search{min-height:38px;padding:.45rem .7rem;border-radius:6px;border:1px solid rgba(217,185,104,.4);background:rgba(0,0,0,.6);color:#fff7e0;font-family:inherit}
+.gridScroll{overflow-y:auto;min-height:0;max-height:560px;padding-right:2px}
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.9rem .7rem;align-content:start}
 .item{display:flex;flex-direction:column;align-items:center;gap:.35rem;min-width:0}
 .cardSlot{width:100%}
 .cardSlot>*{width:100%}
-.badge{font-size:.68rem;font-weight:900;color:#cdb06a;background:rgba(0,0,0,.72);border:1px solid rgba(217,185,104,.55);border-radius:999px;padding:.12rem .5rem;text-align:center}
-.itemActions{display:flex;gap:.4rem;width:100%}
-.smallButton{flex:1;min-height:40px;display:grid;place-items:center;border:1px solid rgba(217,185,104,.55);background:linear-gradient(180deg,rgba(46,32,14,.92),rgba(14,9,5,.96));color:#b8934a;cursor:pointer}
-.smallButton:disabled{opacity:.35;cursor:default}
-.deckListWrap{display:flex;flex-direction:column;gap:8px;min-height:0;border-left:1px solid rgba(217,185,104,.22);padding-left:14px}
-.deckListTitle{margin:0;font-family:'Cinzel',serif;font-size:.82rem;letter-spacing:1px;text-transform:uppercase;color:#b8934a}
-.meter{height:10px;border-radius:999px;background:rgba(217,185,104,.14);border:1px solid rgba(217,185,104,.35);overflow:hidden}
+.badge{font-size:.66rem;font-weight:900;color:#cdb06a;background:rgba(0,0,0,.72);border:1px solid rgba(217,185,104,.55);border-radius:999px;padding:.12rem .5rem;text-align:center}
+/* Três botões pequenos lado a lado: tirar, pôr, desmontar (ícone) */
+.itemActions{display:flex;gap:.35rem;justify-content:center;width:100%}
+.itemActions>*{flex:1;max-width:52px}
+
+.deckListWrap{display:flex;flex-direction:column;gap:7px;min-height:0;border-left:1px solid rgba(217,185,104,.22);padding-left:14px}
+.deckListTitle{margin:0;font-family:'Cinzel',serif;font-size:.8rem;letter-spacing:1px;text-transform:uppercase;color:#b8934a}
+.meter{height:8px;border-radius:999px;background:rgba(217,185,104,.14);border:1px solid rgba(217,185,104,.35);overflow:hidden}
 .meter span{display:block;height:100%;background:linear-gradient(90deg,#8e1f30,#d9a514)}
-.deckMsg{margin:0;font-size:.78rem;color:rgba(232,220,240,.85);line-height:1.4}
-.deckList{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:.35rem;max-height:380px}
-.deckItem{display:flex;gap:.35rem}
-.deckItemMain{flex:1;min-width:0;display:flex;align-items:center;gap:.45rem;min-height:42px;padding:.35rem .5rem;background:rgba(217,185,104,.07);border:1px solid rgba(217,185,104,.28);border-radius:6px;color:#f0e6d6;cursor:pointer;text-align:left;font-family:inherit}
-.deckItemName{flex:1;min-width:0;font-size:.78rem;font-weight:700}
-.deckItemCost{font-size:.68rem;color:#d8c49a;white-space:nowrap;font-weight:800}
-.deckItemRemove{width:40px;min-height:42px;display:grid;place-items:center;border:1px solid rgba(217,185,104,.5);background:rgba(20,12,6,.9);color:#b8934a;cursor:pointer}
-.saveButton{width:100%;min-height:50px;padding:.65rem;background:linear-gradient(180deg,rgba(70,50,18,.95),rgba(26,17,7,.98));border:1px solid rgba(232,200,120,.75);color:#cdb06a;font-family:'Cinzel',serif;font-size:.86rem;font-weight:900;letter-spacing:2px;cursor:pointer}
-.saveButton:disabled{opacity:.55;cursor:default}
+.deckMsg{margin:0;font-size:.74rem;color:rgba(232,220,240,.8)}
+.deckList{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:.32rem;max-height:420px;padding-right:2px}
+/* Placa do deck: ícone, nome menor, esfera de mana, +/− ao lado */
+.deckItem{display:flex;align-items:center;gap:.3rem}
+.deckItemMain{flex:1;min-width:0;display:flex;align-items:center;gap:.5rem;min-height:40px;padding:.28rem .45rem .28rem .55rem;background:linear-gradient(180deg,rgba(46,32,14,.85),rgba(14,9,5,.92));border:1px solid rgba(217,185,104,.4);border-radius:6px;color:#f0e6d6;cursor:pointer;text-align:left;font-family:inherit;box-shadow:inset 0 1px 0 rgba(255,233,163,.14)}
+.deckItemMain:hover{border-color:rgba(217,185,104,.75)}
+.deckItemIcon{flex:none;display:grid;place-items:center;color:#cdb06a}
+.deckItemName{flex:1;min-width:0;font-size:.74rem;font-weight:700;line-height:1.15}
+.saveButton{width:100%}
+
+/* Aviso de desmontar */
+.confirmBackdrop{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(2,1,3,.72);padding:1rem}
+.confirmBox{width:min(380px,100%);background:linear-gradient(180deg,rgba(38,26,12,.98),rgba(12,8,4,.98));border:1px solid rgba(217,185,104,.65);border-radius:10px;padding:1.1rem 1.2rem;box-shadow:0 18px 50px rgba(0,0,0,.8);text-align:center}
+.confirmText{margin:0;display:flex;align-items:center;justify-content:center;gap:.45rem;font-family:'Cinzel',serif;font-size:.92rem;font-weight:800;color:#f0e6d6}
+.confirmCard{margin:.5rem 0 0;font-size:.82rem;color:#cdb06a;font-weight:700}
+.confirmActions{display:flex;gap:.6rem;justify-content:center;margin-top:1rem}
+
 @media (max-height:500px) and (orientation:landscape){
-  .wrap{padding:.7rem .9rem;gap:.5rem}
+  .wrap{padding:.55rem .8rem;gap:.45rem}
   .title{font-size:.85rem}
   .note{display:none}
   .deckTabs{gap:.45rem}
-  .deckTab{padding:.35rem}
-  .body{grid-template-columns:1fr 185px;gap:.7rem}
-  .gridScroll{max-height:210px}
+  .deckTab{min-height:38px;padding:2px 6px}
+  .body{grid-template-columns:1fr 205px;gap:.7rem}
+  .gridScroll{max-height:250px}
   .grid{gap:.6rem .5rem}
-  .search{min-height:36px}
-  .smallButton{min-height:34px}
-  .deckList{max-height:150px}
-  .saveButton{min-height:40px;font-size:.74rem}
+  .search{min-height:34px}
+  .deckList{max-height:175px}
+  .deckItemMain{min-height:34px}
+  .deckItemName{font-size:.68rem}
 }
 @media (max-width:900px) and (orientation:portrait){
   .body{grid-template-columns:1fr}
