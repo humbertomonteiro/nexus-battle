@@ -18,6 +18,7 @@ import {
 import {
   CardTypeIcon,
   FilterIcon,
+  MaterialIcon,
   MinusIcon,
   PlusIcon,
   ScrollIcon,
@@ -31,6 +32,8 @@ interface Props {
   onAdd: (card: NexianCard) => void;
   onRemove: (card: NexianCard) => void;
   onPreview: (card: NexianCard) => void;
+  spareCount: (name: string) => number;
+  onDismantle: (card: NexianCard) => void;
 }
 
 const RARITY_ORDER: CardRarity[] = ["common", "rare", "legendary", "corrupted"];
@@ -52,6 +55,8 @@ export default function CardCollection({
   onAdd,
   onRemove,
   onPreview,
+  spareCount,
+  onDismantle,
 }: Props) {
   const [typeFilter, setTypeFilter] = useState<CardType | "all">("all");
   const [subclassFilter, setSubclassFilter] = useState<ArmorSubclass | "all">(
@@ -122,7 +127,7 @@ export default function CardCollection({
         <ScrollIcon size={16} /> SUA COLEÇÃO ({cards.length} cartas)
       </h3>
       <p className={styles.hint}>
-        Toque numa carta para ver grande. O + põe no deck, o − tira.
+        Toque numa carta para ver grande. O + põe no deck, o − tira. Cópia sobrando desmonta e vira material — a última e as do deck nunca desmontam.
       </p>
 
       <div className={styles.toolbar}>
@@ -281,16 +286,20 @@ export default function CardCollection({
               (c) => c.name === card.name
             ).length;
             const allInDeck = inDeckCount >= copies;
+            const spare = spareCount(card.name);
             return (
               <div key={card.name} className={styles.collectionItem}>
-                <Card
-                  card={card}
-                  variant="plain"
-                  inDeck={inDeckCount > 0}
-                  onClick={() => onPreview(card)}
-                />
+                <div className={styles.cardSlot}>
+                  <Card
+                    card={card}
+                    variant="plain"
+                    inDeck={inDeckCount > 0}
+                    onClick={() => onPreview(card)}
+                  />
+                </div>
                 <span className={styles.copiesBadge}>
                   {inDeckCount}/{copies} no deck
+                  {spare > 0 ? ` · ${spare} sobrando` : ""}
                 </span>
                 <div className={styles.itemActions}>
                   <button
@@ -317,6 +326,16 @@ export default function CardCollection({
                   >
                     <PlusIcon size={20} />
                   </button>
+                  {spare > 0 && (
+                    <button
+                      className={styles.dismantleBtn}
+                      onClick={() => onDismantle(card)}
+                      aria-label={`Desmontar 1 cópia duplicada de ${card.name}`}
+                      title="Desmontar cópia duplicada (vira material)"
+                    >
+                      <MaterialIcon size={20} />
+                    </button>
+                  )}
                 </div>
               </div>
             );

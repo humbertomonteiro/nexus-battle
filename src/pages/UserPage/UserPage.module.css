@@ -61,7 +61,9 @@
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: minmax(240px, .85fr) minmax(0, 1.5fr) minmax(260px, 1fr);
+  /* Largura única dos menus laterais (Humberto, 24/12): 280px,
+     o mesmo padrão da principal/cards/inventário. */
+  grid-template-columns: 280px minmax(0, 1fr) 280px;
   gap: 20px;
   align-items: stretch;
 }
@@ -210,7 +212,7 @@
 @media (max-height: 500px) and (orientation: landscape) {
   .container { padding: 10px 12px; }
   .layout {
-    grid-template-columns: minmax(170px, .8fr) minmax(0, 1.55fr) minmax(210px, 1fr);
+    grid-template-columns: 192px minmax(0, 1fr) 192px;
     gap: 10px;
   }
   .card { padding: 12px 14px; }
@@ -231,4 +233,41 @@
   .layout { grid-template-columns: 1fr; overflow: auto; }
   .card { overflow: visible; }
   .humanGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Save export/import (Humberto, 24/12): saiu do inventário e
+   veio para o menu esquerdo da página de user, abaixo da
+   frase do parceiro. */
+.saveBlock { margin-top: 20px; }
+.saveTitle {
+  margin: 0 0 10px;
+  color: #b8934a;
+  font-size: .82rem;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+}
+.saveActions { display: flex; flex-direction: column; gap: .55rem; }
+.saveButton {
+  min-height: 44px;
+  padding: .5rem .8rem;
+  border: 1px solid rgba(176,141,62,.55);
+  border-radius: 6px;
+  background: rgba(60,44,18,.65);
+  color: #e8d9ae;
+  font-family: 'Cinzel', serif;
+  font-size: .74rem;
+  letter-spacing: .5px;
+  cursor: pointer;
+}
+.saveButton:hover { background: rgba(90,66,26,.75); }
+.saveNotice { color: #cdb06a; font-size: .76rem; margin: 10px 0 0; line-height: 1.45; }
+@media (max-height: 500px) and (orientation: landscape) {
+  .saveBlock { margin-top: 10px; }
+  .saveTitle { margin-bottom: 6px; font-size: .72rem; }
+  .saveActions { gap: .4rem; }
+  .saveButton { min-height: 38px; font-size: .68rem; }
+  /* Identidade compacta para Exportar/Importar caberem no menu. */
+  .identityIcon { width: 40px; height: 40px; margin-bottom: 6px; }
+  .userName { font-size: 1.1rem; margin-bottom: 6px; }
+  .identityText { margin-top: 8px; }
 }

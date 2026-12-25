@@ -1,227 +1,277 @@
-import { useRef, useState } from "react";
-import type { Player, PlayerProps } from "../../../../core/entities/Player";
-import { Nexian } from "../../../../core/entities/Nexian";
+import { useState } from "react";
+import { createPortal } from "react-dom";
+import type { Player } from "../../../../core/entities/Player";
 import styles from "./InventoryPanel.module.css";
 import {
   BagIcon,
   ElementIcon,
+  HumanIcon,
   MaterialIcon,
   SkullIcon,
   SparkIcon,
 } from "../../../../ui/icons";
 import {
   MATERIALS,
-  materialById,
   totalMaterials,
   type MaterialDef,
 } from "../../../../core/services/Economy";
-import { migrateSavedPlayer } from "../../../../core/services/SaveMigration";
-import {
-  buildSaveFile,
-  parseSaveFile,
-  saveFileName,
-} from "../../../../core/services/SaveFile";
 import { RARITY_LABELS } from "../../../../ui/labels";
 
 /**
- * Real inventory (Fase 4): materials grouped by category
- * with rarity and purpose, duplicate dismantling, and save
- * export/import. Monochrome icons, medieval dark.
+ * Inventory by doors (Humberto, 24/12): the right menu offers
+ * Forjar equipamento / Itens do Nexian / Itens do Alquimista and
+ * the center shows only the chosen category. A novice never sees
+ * an item they have not discovered; a known item at zero stays
+ * visible, dimmed, as a goal.
  */
 
-const CATEGORIES: { id: string; label: string; families: string[] }[] = [
-  { id: "forge", label: "Materiais da forja", families: ["metal", "fiber", "leather"] },
-  { id: "corrupted", label: "Corrompido", families: ["corrupted"] },
-  { id: "essence", label: "Essência", families: ["essence"] },
-  { id: "crystal", label: "Cristais elementais", families: ["crystal"] },
+type InventoryCategory = "forge" | "nexian" | "alchemist";
+
+const CATEGORIES: {
+  id: InventoryCategory;
+  label: string;
+  hint: string;
+  icon: React.ReactNode;
+}[] = [
+  {
+    id: "forge",
+    label: "Forjar equipamento",
+    hint: "Armas, escudos e armaduras",
+    icon: <MaterialIcon size={20} />,
+  },
+  {
+    id: "nexian",
+    label: "Itens do Nexian",
+    hint: "Essência e cristais elementais",
+    icon: <SparkIcon size={20} />,
+  },
+  {
+    id: "alchemist",
+    label: "Itens do Alquimista",
+    hint: "Artefatos do humano",
+    icon: <HumanIcon size={20} />,
+  },
 ];
 
 function MaterialGlyph({ material }: { material: MaterialDef }) {
   if (material.family === "crystal" && material.element) {
-    return <ElementIcon element={material.element} size={26} />;
+    return <ElementIcon element={material.element} size={28} />;
   }
-  if (material.family === "corrupted") return <SkullIcon size={26} />;
-  if (material.family === "essence") return <SparkIcon size={26} />;
-  return <MaterialIcon size={26} />;
+  if (material.family === "corrupted") return <SkullIcon size={28} />;
+  if (material.family === "essence") return <SparkIcon size={28} />;
+  return <MaterialIcon size={28} />;
 }
 
 interface Props {
   player: Player;
-  createPlayer: (props: PlayerProps) => void;
+  /**
+   * Right-column host in the dashboard layout: the category menu
+   * portals there, same width as the left menu. Without a host
+   * (tests) the menu renders inline above the center.
+   */
+  inventoryHost?: HTMLElement | null;
 }
 
-export default function InventoryPanel({ player, createPlayer }: Props) {
-  const [notice, setNotice] = useState("");
-  const fileRef = useRef<HTMLInputElement>(null);
+export default function InventoryPanel({ player, inventoryHost }: Props) {
   const economy = player.economy;
+  const [category, setCategory] = useState<InventoryCategory>("forge");
 
-  const owned = MATERIALS.filter((m) => (economy.materials[m.id] ?? 0) > 0);
+  const seen = new Set(economy.seenMaterialIds);
+  const known = MATERIALS.filter(
+    (material) => seen.has(material.id) || (economy.materials[material.id] ?? 0) > 0
+  );
+  const quantity = (material: MaterialDef) => economy.materials[material.id] ?? 0;
 
-  // Duplicate copies beyond deck use can dismantle into material.
-  const counts = new Map<string, number>();
-  for (const card of player.cardsAcquired) {
-    counts.set(card.name, (counts.get(card.name) ?? 0) + 1);
-  }
-  const inDeck = new Map<string, number>();
-  for (const card of player.deckBattle) {
-    inDeck.set(card.name, (inDeck.get(card.name) ?? 0) + 1);
-  }
-  const duplicates = [...counts.entries()]
-    .filter(([name, qty]) => qty > Math.max(1, inDeck.get(name) ?? 0))
-    .map(([name, qty]) => ({
-      name,
-      spare: qty - Math.max(1, inDeck.get(name) ?? 0),
-    }));
+  const weaponShield = known.filter((m) => m.family === "metal");
+  const armor = known.filter((m) => m.family === "fiber" || m.family === "leather");
+  const corrupted = known.filter((m) => m.family === "corrupted");
+  const essence = known.filter((m) => m.family === "essence");
+  const crystals = known.filter((m) => m.family === "crystal");
 
-  const dismantle = (name: string) => {
-    const gained = player.dismantleDuplicate(name);
-    if (!gained) {
-      setNotice(`Sem cópia sobrando de ${name} para desmontar.`);
-      return;
-    }
-    createPlayer(player.toProps());
-    setNotice(
-      `${name} desmontada: +${gained.quantity} ${materialById(gained.materialId)?.name ?? gained.materialId}.`
+  const renderItem = (material: MaterialDef, featured = false) => {
+    const qty = quantity(material);
+    return (
+      <div
+        key={material.id}
+        className={`${styles.item} ${featured ? styles.itemFeatured : ""} ${
+          styles[`rarity-${material.rarity}`]
+        } ${qty === 0 ? styles.itemKnownEmpty : ""}`}
+        aria-label={`${material.name}: ${qty}`}
+        title={material.purpose}
+      >
+        <span className={styles.itemIcon}>
+          <MaterialGlyph material={material} />
+        </span>
+        <span className={styles.itemText}>
+          <span className={styles.itemName}>{material.name}</span>
+          <span className={styles.itemMeta}>
+            {RARITY_LABELS[material.rarity]}
+            {featured ? ` · ${material.purpose}` : ""}
+          </span>
+        </span>
+        <span className={styles.itemQty}>×{qty}</span>
+      </div>
     );
   };
 
-  const exportSave = () => {
-    const file = buildSaveFile(
-      player.toDTO() as unknown as Record<string, unknown>
-    );
-    const blob = new Blob([JSON.stringify(file, null, 2)], {
-      type: "application/json",
-    });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = saveFileName(player.name);
-    link.click();
-    URL.revokeObjectURL(url);
-    setNotice("Save exportado. Guarde o arquivo em lugar seguro.");
-  };
+  const renderSection = (
+    title: string,
+    description: string,
+    items: MaterialDef[],
+    className = ""
+  ) => (
+    <section className={`${styles.section} ${className}`}>
+      <h3 className={styles.sectionTitle}>{title}</h3>
+      <p className={styles.sectionDescription}>{description}</p>
+      {items.length > 0 ? (
+        <div className={styles.itemGrid}>{items.map((item) => renderItem(item))}</div>
+      ) : (
+        <p className={styles.sectionEmpty}>
+          Nenhum material conhecido ainda. Vença batalhas para descobrir.
+        </p>
+      )}
+    </section>
+  );
 
-  const importSave = async (file: File) => {
-    const result = parseSaveFile(await file.text());
-    if (!result.ok) {
-      setNotice(result.error);
-      return;
-    }
-    try {
-      const migrated = migrateSavedPlayer(result.player);
-      createPlayer({
-        ...(migrated as unknown as PlayerProps),
-        nexianSquad: migrated.nexianSquad.map((n) => new Nexian(n)),
-      });
-      setNotice("Save importado com sucesso.");
-    } catch {
-      setNotice("Save inválido: não foi possível carregar o jogador.");
-    }
-  };
+  const menu = (
+    <nav className={styles.categoryMenu} aria-label="Categorias do inventário">
+      <h2 className={styles.menuTitle}>
+        <BagIcon size={18} /> INVENTÁRIO
+      </h2>
+      <p className={styles.menuSummary}>
+        {totalMaterials(economy)} materiais · {known.length} tipos conhecidos
+      </p>
+      <div className={styles.categoryButtons}>
+        {CATEGORIES.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            className={`${styles.categoryButton} ${
+              category === item.id ? styles.categoryButtonActive : ""
+            }`}
+            onClick={() => setCategory(item.id)}
+            aria-pressed={category === item.id}
+          >
+            <span className={styles.categoryIcon}>{item.icon}</span>
+            <span className={styles.categoryText}>
+              <span className={styles.categoryLabel}>{item.label}</span>
+              <span className={styles.categoryHint}>{item.hint}</span>
+            </span>
+          </button>
+        ))}
+      </div>
+    </nav>
+  );
 
   return (
     <div className={styles.panel}>
-      <div className={styles.panelHeader}>
-        <h2 className={styles.title}><BagIcon size={18} /> INVENTÁRIO</h2>
-        <span className={styles.summary}>
-          {totalMaterials(economy)} materiais · {owned.length} tipos
-        </span>
-      </div>
+      {inventoryHost ? createPortal(menu, inventoryHost) : menu}
 
-      {owned.length === 0 ? (
-        <div className={styles.empty}>
-          <span className={styles.emptyIcon}><BagIcon size={40} /></span>
-          <p>Nenhum material ainda.</p>
-          <p className={styles.emptyHint}>Vença batalhas para obter materiais.</p>
-        </div>
-      ) : (
-        <div className={styles.materialsBoard}>
-          {CATEGORIES.map((category) => {
-            const items = owned.filter((m) => category.families.includes(m.family));
-            if (items.length === 0) return null;
-            return (
-              <section
-                key={category.id}
-                className={`${styles.category} ${styles[`category-${category.id}`]}`}
-              >
-                <h3 className={styles.categoryTitle}>{category.label}</h3>
-                <div className={styles.grid}>
-                  {items.map((material) => (
+      <div className={styles.content}>
+        {category === "forge" && (
+          <div className={styles.forgeGrid}>
+            {renderSection(
+              "Forjar arma e escudo",
+              "Materiais para criar novas armas e escudos",
+              weaponShield
+            )}
+            {renderSection(
+              "Forjar armadura",
+              "Forja elmo, peitoral, manoplas e perneiras. Materiais para criar novas peças de armadura",
+              armor
+            )}
+            {corrupted.length > 0 &&
+              renderSection(
+                "Fragmento Corrompido",
+                "Cria cards corrompidos",
+                corrupted,
+                styles.sectionWide
+              )}
+          </div>
+        )}
+
+        {category === "nexian" && (
+          <div className={styles.nexianBoard}>
+            {essence.length > 0 && (
+              <section className={styles.section}>
+                <h3 className={styles.sectionTitle}>Essência Elemental</h3>
+                <p className={styles.sectionDescription}>
+                  Melhora uma habilidade elemental do nexian
+                </p>
+                <div className={styles.featuredGrid}>
+                  {essence.map((item) => renderItem(item, true))}
+                </div>
+              </section>
+            )}
+            {crystals.length > 0 && (
+              <section className={styles.section}>
+                <h3 className={styles.sectionTitle}>Cristais elementais</h3>
+                <p className={styles.sectionDescription}>
+                  Trocam uma habilidade por outra do mesmo elemento
+                </p>
+                <div className={styles.crystalGrid}>
+                  {crystals.map((item) => renderItem(item))}
+                </div>
+              </section>
+            )}
+            {essence.length === 0 && crystals.length === 0 && (
+              <div className={styles.empty}>
+                <span className={styles.emptyIcon}>
+                  <SparkIcon size={40} />
+                </span>
+                <p>Nenhum item do nexian conhecido ainda.</p>
+                <p className={styles.emptyHint}>
+                  Vença batalhas para descobrir essência e cristais.
+                </p>
+              </div>
+            )}
+          </div>
+        )}
+
+        {category === "alchemist" && (
+          <div className={styles.alchemistBoard}>
+            <section className={styles.section}>
+              <h3 className={styles.sectionTitle}>Artefatos do Alquimista</h3>
+              <p className={styles.sectionDescription}>
+                Artefatos buildam o humano ao lado do nexian
+              </p>
+              {economy.artifacts.length > 0 ? (
+                <div className={styles.itemGrid}>
+                  {economy.artifacts.map((artifact) => (
                     <div
-                      key={material.id}
-                      className={`${styles.item} ${styles[`rarity-${material.rarity}`]}`}
+                      key={artifact.id}
+                      className={`${styles.item} ${styles[`rarity-${artifact.rarity}`]}`}
                     >
                       <span className={styles.itemIcon}>
-                        <MaterialGlyph material={material} />
+                        <HumanIcon size={28} />
                       </span>
-                      <span className={styles.itemName}>{material.name}</span>
-                      <span className={styles.itemRarity}>
-                        {RARITY_LABELS[material.rarity]}
-                      </span>
-                      <span className={styles.itemPurpose}>{material.purpose}</span>
-                      <span className={styles.itemQty}>
-                        ×{economy.materials[material.id]}
+                      <span className={styles.itemText}>
+                        <span className={styles.itemName}>{artifact.name}</span>
+                        <span className={styles.itemMeta}>
+                          {RARITY_LABELS[artifact.rarity]}
+                        </span>
                       </span>
                     </div>
                   ))}
                 </div>
-              </section>
-            );
-          })}
-        </div>
-      )}
-
-      <div className={styles.bottomBoard}>
-      {duplicates.length > 0 && (
-        <section className={`${styles.category} ${styles.bottomCategory}`}>
-          <h3 className={styles.categoryTitle}>Cards duplicados</h3>
-          <p className={styles.hint}>
-            Desmontar vira material da família do card. A última cópia e
-            as do deck nunca desmontam.
-          </p>
-          {duplicates.map(({ name, spare }) => (
-            <div key={name} className={styles.duplicateRow}>
-              <span>{name} · {spare} sobrando</span>
-              <button
-                type="button"
-                className={styles.actionButton}
-                onClick={() => dismantle(name)}
-              >
-                Desmontar 1
-              </button>
-            </div>
-          ))}
-        </section>
-      )}
-
-      <section className={`${styles.category} ${styles.bottomCategory}`}>
-        <h3 className={styles.categoryTitle}>Save</h3>
-        <div className={styles.saveActions}>
-          <button type="button" className={styles.actionButton} onClick={exportSave}>
-            Exportar save
-          </button>
-          <button
-            type="button"
-            className={styles.actionButton}
-            onClick={() => fileRef.current?.click()}
-          >
-            Importar save
-          </button>
-          <input
-            ref={fileRef}
-            type="file"
-            accept="application/json,.json"
-            hidden
-            aria-label="Arquivo de save para importar"
-            onChange={(event) => {
-              const file = event.target.files?.[0];
-              event.target.value = "";
-              if (file) void importSave(file);
-            }}
-          />
-        </div>
-        {notice && <p className={styles.notice} role="status">{notice}</p>}
-      </section>
+              ) : (
+                <>
+                  <div className={styles.artifactSlots} aria-label="Espaços de artefato vazios">
+                    {[0, 1, 2].map((slot) => (
+                      <span key={slot} className={styles.artifactSlot}>
+                        <HumanIcon size={30} />
+                      </span>
+                    ))}
+                  </div>
+                  <p className={styles.sectionEmpty}>
+                    Nenhum artefato ainda. Os três espaços aguardam a forja do
+                    alquimista.
+                  </p>
+                </>
+              )}
+            </section>
+          </div>
+        )}
       </div>
     </div>
   );

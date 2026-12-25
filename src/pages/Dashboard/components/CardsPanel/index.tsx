@@ -12,11 +12,18 @@ import Card from "../../../../components/Card";
 import CardCollection from "./CardCollection";
 import DeckBuilder from "./DeckBuilder";
 import styles from "./CardsPanel.module.css";
-import { MinusIcon, PlusIcon, ReactionIcon } from "../../../../ui/icons";
+import { MaterialIcon, MinusIcon, PlusIcon, ReactionIcon } from "../../../../ui/icons";
+import { materialById } from "../../../../core/services/Economy";
 
 interface Props {
   player: Player;
   createPlayer: (props: PlayerProps) => void;
+  /**
+   * Right-column host in the dashboard layout: the "Seu deck" menu
+   * portals there, same width as the left menu (Humberto, 24/12).
+   * Without a host (tests) the menu renders inline.
+   */
+  deckHost?: HTMLElement | null;
 }
 
 /**
@@ -25,7 +32,7 @@ interface Props {
  * deck always visible beside (desktop) or above (mobile) the grid.
  * Save format unchanged -- the existing collection/deck stay valid.
  */
-export default function CardsPanel({ player, createPlayer }: Props) {
+export default function CardsPanel({ player, createPlayer, deckHost }: Props) {
   const [deck, setDeck] = useState<NexianCard[]>(() =>
     [...player.deckBattle].slice(0, MAX_DECK_CARDS)
   );
@@ -81,20 +88,47 @@ export default function CardsPanel({ player, createPlayer }: Props) {
     }
   };
 
+  // Spare copies beyond the deck (pending or saved) can dismantle
+  // into material -- moved here from the inventory (Humberto, 24/12),
+  // beside the duplicate itself. Last copy/deck copies never go.
+  const spareCount = (name: string) =>
+    ownedCount(name) -
+    Math.max(
+      1,
+      inDeckCount(name),
+      player.deckBattle.filter((c) => c.name === name).length
+    );
+
+  const dismantle = (card: NexianCard) => {
+    const gained = player.dismantleDuplicate(card.name);
+    if (!gained) {
+      setNotice(`Sem cópia sobrando de ${card.name} para desmontar.`);
+      return;
+    }
+    createPlayer(player.toProps());
+    setNotice(
+      `${card.name} desmontada: +${gained.quantity} ${materialById(gained.materialId)?.name ?? gained.materialId}.`
+    );
+  };
+
   const previewInDeck = preview ? inDeckCount(preview.name) : 0;
   const previewOwned = preview ? ownedCount(preview.name) : 0;
 
+  const deckMenu = (
+    <DeckBuilder
+      deck={deck}
+      saved={saved}
+      dirty={dirty}
+      notice={notice}
+      onRemove={removeOne}
+      onPreview={setPreview}
+      onSave={save}
+    />
+  );
+
   return (
     <div className={styles.panel}>
-      <DeckBuilder
-        deck={deck}
-        saved={saved}
-        dirty={dirty}
-        notice={notice}
-        onRemove={removeOne}
-        onPreview={setPreview}
-        onSave={save}
-      />
+      {deckHost ? createPortal(deckMenu, deckHost) : deckMenu}
       <CardCollection
         cards={player.cardsAcquired}
         pendingDeck={deck}
@@ -102,6 +136,8 @@ export default function CardsPanel({ player, createPlayer }: Props) {
         onAdd={addOne}
         onRemove={removeOne}
         onPreview={setPreview}
+        spareCount={spareCount}
+        onDismantle={dismantle}
       />
 
       {/* Portal: a transformed ancestor would become the fixed
@@ -177,6 +213,16 @@ export default function CardsPanel({ player, createPlayer }: Props) {
                 >
                   <PlusIcon size={22} />
                 </button>
+                {spareCount(preview.name) > 0 && (
+                  <button
+                    className={styles.dismantleBtn}
+                    onClick={() => dismantle(preview)}
+                    aria-label={`Desmontar 1 cópia duplicada de ${preview.name}`}
+                    title="Desmontar cópia duplicada (vira material)"
+                  >
+                    <MaterialIcon size={20} /> Desmontar
+                  </button>
+                )}
               </div>
               {notice && (
                 <p className={styles.deckNotice} role="alert">{notice}</p>

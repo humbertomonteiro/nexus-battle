@@ -1,178 +1,401 @@
+/* Inventory by doors (Humberto, 24/12): right category menu in
+   the same style/width as the left menu; the center shows only
+   the chosen category. Dark aged gold, no box inside a box --
+   sections are separated by a hairline, not nested panels. */
+
 .panel {
+  height: 100%;
+  min-height: 0;
+  width: 100%;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  height: 100%;
-  padding: 1rem;
+}
+
+.content {
+  flex: 1;
+  min-height: 0;
   overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  padding: 1rem;
+  box-sizing: border-box;
 }
 
-.title {
+/* Right category menu: same hall/border as the other side menus. */
+.categoryMenu {
+  height: 100%;
+  min-height: 0;
+  box-sizing: border-box;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background:
+    linear-gradient(180deg, rgba(6, 4, 6, .86), rgba(6, 4, 6, .93)),
+    var(--menu-bg) center / cover no-repeat,
+    var(--arena-bg) center / cover no-repeat,
+    rgba(8, 7, 9, .92);
+  border: 1px solid rgba(217, 185, 104, .28);
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .65), 0 14px 34px rgba(0, 0, 0, .55);
+  backdrop-filter: blur(4px);
+}
+
+.menuTitle {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: .5rem;
   font-family: 'Cinzel Decorative', serif;
-  font-size: 1rem;
-  color: #b08d3e;
-  letter-spacing: 2px;
-  margin-bottom: 1.2rem;
-  text-shadow: 0 0 10px rgba(176, 141, 62, 0.3);
+  font-size: .92rem;
+  letter-spacing: 1.6px;
+  color: #b8934a;
 }
 
-.grid {
+.menuSummary {
+  margin: .45rem 0 1rem;
+  font-family: 'Cinzel', serif;
+  font-size: .72rem;
+  letter-spacing: .5px;
+  color: rgba(220, 200, 160, .68);
+}
+
+.categoryButtons {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.categoryButton {
+  min-height: 64px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  text-align: left;
+  cursor: pointer;
+  color: rgba(220, 200, 160, .72);
+  background: rgba(8, 5, 7, .72);
+  border: 1px solid rgba(217, 185, 104, .18);
+  border-radius: 4px;
+  font-family: 'Cinzel', serif;
+  transition: border-color .25s, background .25s, color .25s, box-shadow .25s;
+}
+
+.categoryButton:hover {
+  color: #cdb06a;
+  border-color: rgba(217, 185, 104, .42);
+  background: rgba(176, 141, 62, .07);
+}
+
+.categoryButtonActive {
+  color: #cdb06a;
+  background: linear-gradient(135deg, #5a1816 0%, #8c2a28 100%);
+  border-color: rgba(168, 50, 48, .55);
+  box-shadow: 0 0 16px rgba(168, 50, 48, .3), inset 0 1px 0 rgba(255, 180, 180, .07);
+}
+
+.categoryIcon {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
-  gap: 0.75rem;
-  width: 100%;
+  place-items: center;
+  flex-shrink: 0;
+  color: #a8843c;
+}
+
+.categoryText {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.categoryLabel {
+  font-size: .84rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.categoryHint {
+  font-family: 'IM Fell English', serif;
+  font-size: .72rem;
+  font-style: italic;
+  line-height: 1.3;
+  color: rgba(220, 200, 160, .55);
+}
+
+.categoryButtonActive .categoryHint {
+  color: rgba(255, 233, 163, .78);
+}
+
+/* Center boards */
+.forgeGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem 1.25rem;
+  align-items: start;
+}
+
+.sectionWide {
+  grid-column: 1 / -1;
+}
+
+.nexianBoard,
+.alchemistBoard {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.section {
+  min-width: 0;
+  padding-top: .15rem;
+}
+
+.section + .section {
+  border-top: 1px solid rgba(217, 185, 104, .16);
+  padding-top: 1rem;
+}
+
+.forgeGrid .section + .section {
+  border-top: none;
+  padding-top: .15rem;
+}
+
+.forgeGrid .sectionWide {
+  border-top: 1px solid rgba(217, 185, 104, .16);
+  padding-top: 1rem;
+}
+
+.sectionTitle {
+  margin: 0;
+  font-family: 'Cinzel Decorative', serif;
+  font-size: .86rem;
+  letter-spacing: 1.2px;
+  color: #b8934a;
+}
+
+.sectionDescription {
+  margin: .35rem 0 .8rem;
+  max-width: 560px;
+  font-size: .8rem;
+  line-height: 1.45;
+  color: rgba(220, 200, 160, .66);
+}
+
+.sectionEmpty {
+  margin: 0;
+  padding: .8rem 0;
+  font-size: .82rem;
+  line-height: 1.5;
+  color: rgba(220, 200, 160, .5);
+}
+
+.itemGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr));
+  gap: .65rem;
+}
+
+.featuredGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.crystalGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .65rem;
 }
 
 .item {
+  min-width: 0;
+  min-height: 76px;
+  box-sizing: border-box;
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 0.3rem;
-  padding: 0.8rem 0.5rem;
-  background: rgba(176, 141, 62, 0.04);
-  border: 1px solid rgba(176, 141, 62, 0.18);
+  gap: .7rem;
+  padding: .7rem .8rem;
+  background: rgba(176, 141, 62, .045);
+  border: 1px solid rgba(176, 141, 62, .18);
   border-radius: 6px;
-  cursor: default;
-  transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+  transition: border-color .2s, background .2s, box-shadow .2s, opacity .2s;
 }
 
 .item:hover {
-  background: rgba(176, 141, 62, 0.09);
-  border-color: rgba(176, 141, 62, 0.4);
-  box-shadow: 0 0 10px rgba(176, 141, 62, 0.08);
+  background: rgba(176, 141, 62, .085);
+  border-color: rgba(176, 141, 62, .38);
+}
+
+.itemFeatured {
+  min-height: 96px;
+  padding: 1rem;
+  background:
+    radial-gradient(ellipse 70% 120% at 12% 0%, rgba(176, 141, 62, .16), transparent 62%),
+    rgba(176, 141, 62, .05);
+}
+
+.itemKnownEmpty {
+  opacity: .42;
+  filter: grayscale(.65);
 }
 
 .itemIcon {
-  font-size: 1.8rem;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  color: #a8843c;
+}
+
+.itemFeatured .itemIcon {
+  width: 52px;
+  height: 52px;
+  border: 1px solid rgba(217, 185, 104, .35);
+  border-radius: 50%;
+  background: rgba(5, 3, 5, .72);
+}
+
+.itemText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: .22rem;
 }
 
 .itemName {
   font-family: 'Cinzel', serif;
-  font-size: 0.62rem;
-  color: #dcc88a;
-  text-align: center;
+  font-size: .78rem;
+  font-weight: 700;
   line-height: 1.3;
-  letter-spacing: 0.4px;
+  color: #dcc88a;
+  overflow-wrap: anywhere;
+}
+
+.itemFeatured .itemName {
+  font-size: 1rem;
+}
+
+.itemMeta {
+  font-size: .66rem;
+  line-height: 1.35;
+  letter-spacing: .4px;
+  color: rgba(220, 200, 160, .58);
 }
 
 .itemQty {
+  flex-shrink: 0;
   font-family: 'Cinzel', serif;
-  font-size: 0.8rem;
-  font-weight: 700;
-  color: #b08d3e;
+  font-size: 1rem;
+  font-weight: 800;
+  color: #b8934a;
+}
+
+.rarity-rare { border-color: rgba(178, 74, 60, .5); }
+.rarity-legendary {
+  border-color: rgba(184, 147, 74, .78);
+  box-shadow: 0 0 10px rgba(184, 147, 74, .1);
+}
+.rarity-corrupted {
+  border-color: rgba(138, 79, 191, .7);
+  box-shadow: 0 0 10px rgba(138, 79, 191, .13);
 }
 
 .empty {
+  min-height: 260px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.5rem;
-  margin-top: 3rem;
-  color: rgba(220, 200, 160, 0.35);
-  font-size: 0.85rem;
+  justify-content: center;
+  gap: .5rem;
   text-align: center;
+  color: rgba(220, 200, 160, .55);
+  font-size: .9rem;
 }
 
 .emptyIcon {
-  font-size: 2.5rem;
-  margin-bottom: 0.4rem;
+  display: grid;
+  place-items: center;
+  color: #a8843c;
 }
 
 .emptyHint {
-  font-size: 0.72rem;
-  color: rgba(220, 200, 160, 0.2);
+  margin: 0;
+  font-size: .76rem;
+  color: rgba(220, 200, 160, .42);
 }
 
-/* Mobile medieval (2026-12-22) */
-@media (max-width:900px){
-  .grid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}
+.artifactSlots {
+  display: flex;
+  gap: .8rem;
+  margin: .4rem 0 .8rem;
 }
 
-/* Scroll/UX pass */
-*{overscroll-behavior:contain}
-
-/* Monochrome gold glyphs (2026-12-22 photo feedback) */
-.itemIcon, .emptyIcon { color: #c8a95c; display: grid; place-items: center; }
-.title { display: flex; align-items: center; gap: .5rem; }
-
-/* Fase 1.3: inventário paisagem na grade do desktop, rolagem interna. */
-@media (max-height:500px) and (orientation:landscape){
-  .panel{padding:.4rem;overflow-y:auto}
-  .title{font-size:.8rem;margin-bottom:.6rem}
-  .grid{grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:.5rem}
-  .item{padding:.5rem .35rem}
-  .empty{margin-top:1rem}
+.artifactSlot {
+  width: 76px;
+  height: 76px;
+  display: grid;
+  place-items: center;
+  color: rgba(168, 132, 60, .42);
+  background: rgba(5, 3, 5, .72);
+  border: 1px dashed rgba(168, 132, 60, .45);
+  border-radius: 8px;
 }
 
-/* Fase 4: balances, categories, rarity, dismantle, save */
-.balances{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;margin-bottom:.4rem}
-.balance{display:inline-flex;align-items:center;gap:.35rem;padding:.35rem .6rem;border:1px solid rgba(176,141,62,.35);border-radius:6px;background:rgba(176,141,62,.07);color:#e8d9ae;font-family:'Cinzel',serif;font-size:.72rem}
-.hint{color:rgba(220,200,160,.55);font-size:.7rem;text-align:center;margin:.2rem 0 .8rem;max-width:520px}
-.category{width:100%;margin-bottom:1rem}
-.categoryTitle{font-family:'Cinzel Decorative',serif;font-size:.78rem;color:#b08d3e;letter-spacing:1.5px;margin:0 0 .5rem;text-align:left}
-.itemRarity{font-family:'Cinzel',serif;font-size:.55rem;letter-spacing:1px;color:rgba(220,200,160,.6)}
-.itemPurpose{font-size:.6rem;color:rgba(220,200,160,.5);text-align:center;line-height:1.25}
-.rarity-rare{border-color:rgba(178,74,60,.55)}
-.rarity-legendary{border-color:rgba(212,175,55,.8);box-shadow:0 0 10px rgba(212,175,55,.12)}
-.rarity-corrupted{border-color:rgba(138,79,191,.75);box-shadow:0 0 10px rgba(138,79,191,.15)}
-.duplicateRow{display:flex;align-items:center;justify-content:space-between;gap:.6rem;padding:.45rem .6rem;border:1px solid rgba(176,141,62,.2);border-radius:6px;margin-bottom:.4rem;color:#e8d9ae;font-size:.78rem}
-.actionButton{min-height:44px;padding:.45rem .8rem;border:1px solid rgba(176,141,62,.55);border-radius:6px;background:rgba(60,44,18,.65);color:#e8d9ae;font-family:'Cinzel',serif;font-size:.7rem;letter-spacing:.5px;cursor:pointer}
-.actionButton:hover{background:rgba(90,66,26,.75)}
-.saveActions{display:flex;gap:.6rem;flex-wrap:wrap}
-.notice{color:#dcc88a;font-size:.75rem;margin-top:.6rem}
-
-/* Header + full central space (Humberto, 24/12): balances moved to
-   GameHeader; categories spread across the whole central panel
-   instead of stacking in the left corner. */
-.panel{align-items:stretch;width:100%;padding:.35rem .2rem}
-.panelHeader{display:flex;align-items:center;justify-content:space-between;gap:1rem;width:100%;margin-bottom:.75rem;padding:0 .25rem}
-.panelHeader .title{margin:0}
-.summary{color:rgba(220,200,160,.68);font-family:'Cinzel',serif;font-size:.72rem;letter-spacing:.6px;white-space:nowrap}
-.materialsBoard{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:.8rem;width:100%;align-items:start}
-.category{margin:0;padding:.8rem;background:rgba(5,3,6,.58);border:1px solid rgba(176,141,62,.2);border-radius:7px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.5)}
-.category-forge{grid-column:span 6}
-.category-corrupted{grid-column:span 2}
-.category-essence{grid-column:span 2}
-.category-crystal{grid-column:span 2}
-.category .grid{grid-template-columns:repeat(auto-fit,minmax(138px,1fr))}
-.category-forge .grid{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
-.item{min-height:132px;justify-content:center}
-.bottomBoard{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gap:.8rem;width:100%;margin-top:.8rem;align-items:start}
-.bottomCategory{width:100%}
-.bottomBoard .hint{text-align:left;margin-left:0}
-.empty{flex:1;justify-content:center;margin:0;width:100%}
-@media (max-width:1100px){
-  .category-forge{grid-column:span 12}
-  .category-corrupted,.category-essence,.category-crystal{grid-column:span 4}
-}
-@media (max-height:500px) and (orientation:landscape){
-  .panel{padding:.15rem}
-  .panelHeader{margin-bottom:.45rem}
-  .summary{font-size:.62rem}
-  .materialsBoard{gap:.5rem}
-  .category{padding:.5rem}
-  .category-forge{grid-column:span 6}
-  .category-corrupted,.category-essence,.category-crystal{grid-column:span 2}
-  .category .grid,.category-forge .grid{grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:.45rem}
-  .item{min-height:104px;padding:.45rem .3rem}
-  .bottomBoard{gap:.5rem;margin-top:.5rem;grid-template-columns:minmax(0,1.25fr) minmax(230px,.75fr)}
-}
-@media (max-width:900px) and (orientation:portrait){
-  .materialsBoard{grid-template-columns:1fr}
-  .category-forge,.category-corrupted,.category-essence,.category-crystal{grid-column:auto}
-  .bottomBoard{grid-template-columns:1fr}
+/* Inline menu fallback (tests / no right-column host). */
+.panel > .categoryMenu {
+  height: auto;
+  margin-bottom: .8rem;
 }
 
-/* Fit pass from screenshots: no horizontal clipping, desktop fits. */
-.panel{overflow-x:hidden}
-.category{min-width:0}
-.category .grid,.category-forge .grid{grid-template-columns:repeat(auto-fit,minmax(min(138px,100%),1fr))}
-.item{min-width:0;min-height:108px}
-.duplicateRow{min-width:0}
-.duplicateRow span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-@media (max-height:500px) and (orientation:landscape){
-  .category .grid,.category-forge .grid{grid-template-columns:repeat(auto-fit,minmax(min(104px,100%),1fr))}
-  .item{min-height:96px}
-  .itemName{font-size:.58rem;overflow-wrap:anywhere}
-  .itemPurpose{font-size:.54rem}
+@media (max-width: 900px) and (orientation: portrait) {
+  .content { padding: .8rem; }
+  .categoryMenu { height: auto; padding: .8rem; }
+  .forgeGrid { grid-template-columns: 1fr; }
+  .sectionWide { grid-column: auto; }
+  .crystalGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Mobile landscape = desktop in scale: same three doors and
+   two-column forge, compacted; page never scrolls. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .content { padding: .55rem .7rem; }
+  .categoryMenu { padding: .55rem .6rem; }
+  .menuTitle { font-size: .68rem; }
+  .menuSummary { margin: .25rem 0 .5rem; font-size: .6rem; }
+  .categoryButtons { gap: .4rem; }
+  .categoryButton {
+    min-height: 52px;
+    gap: .5rem;
+    padding: .45rem .55rem;
+  }
+  .categoryLabel { font-size: .68rem; }
+  .categoryHint { font-size: .6rem; }
+  .forgeGrid { gap: .55rem .8rem; }
+  .nexianBoard, .alchemistBoard { gap: .7rem; }
+  .sectionTitle { font-size: .68rem; }
+  .sectionDescription {
+    margin: .2rem 0 .45rem;
+    font-size: .66rem;
+    line-height: 1.35;
+  }
+  .section + .section,
+  .forgeGrid .sectionWide { padding-top: .55rem; }
+  .itemGrid, .crystalGrid { gap: .45rem; }
+  .itemGrid { grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); }
+  .item {
+    min-height: 56px;
+    gap: .5rem;
+    padding: .45rem .55rem;
+  }
+  .itemFeatured { min-height: 68px; padding: .55rem .7rem; }
+  .itemFeatured .itemIcon { width: 38px; height: 38px; }
+  .itemName { font-size: .66rem; }
+  .itemFeatured .itemName { font-size: .82rem; }
+  .itemMeta { font-size: .56rem; }
+  .itemQty { font-size: .82rem; }
+  .sectionEmpty { padding: .4rem 0; font-size: .7rem; }
+  .empty { min-height: 150px; }
+  .artifactSlots { gap: .5rem; margin-bottom: .45rem; }
+  .artifactSlot { width: 48px; height: 48px; }
 }

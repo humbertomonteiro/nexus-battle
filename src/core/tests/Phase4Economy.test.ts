@@ -1,4 +1,5 @@
 import {
+  applyEconomyReward,
   ECONOMY,
   dismantleYield,
   emptyEconomy,
@@ -71,6 +72,36 @@ describe("migração do save antigo", () => {
     expect(economy.jewels).toBe(2);
     expect(economy.energy).toBe(ECONOMY.energyMax);
     expect(economy.materials).toEqual({ "metal-common": 3 });
+  });
+
+  test("o que ele tem hoje conta como visto; conhecido zerado fica", () => {
+    const migrated = normalizeEconomy(
+      {
+        materials: { "metal-common": 3 },
+        seenMaterialIds: ["fiber-rare", "nao-existe", "fiber-rare"],
+      },
+      undefined,
+      0,
+      1000
+    );
+    expect(migrated.seenMaterialIds).toEqual(["metal-common", "fiber-rare"]);
+    expect(migrated.materials["fiber-rare"]).toBeUndefined();
+
+    const legacy = normalizeEconomy(
+      undefined,
+      [{ name: "Raiz Selvagem", quantity: 2 }],
+      0,
+      1000
+    );
+    expect(legacy.seenMaterialIds).toEqual(["fiber-common"]);
+  });
+
+  test("ganhar material descobre o item no save", () => {
+    const economy = applyEconomyReward(emptyEconomy(0), {
+      coins: 0,
+      materials: { "crystal-fire": 1, "nao-existe": 1 },
+    });
+    expect(economy.seenMaterialIds).toEqual(["crystal-fire"]);
   });
 });
 

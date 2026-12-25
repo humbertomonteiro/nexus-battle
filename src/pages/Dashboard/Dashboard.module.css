@@ -582,3 +582,42 @@
 @media (max-width:900px) and (orientation:portrait){
   .layout{grid-template-columns:1fr}
 }
+
+/* ── Deck à direita (Humberto, 24/12) ────────────────────────
+   Cartas e Deck no padrão de três partes: menu esquerdo,
+   coleção no centro, menu "Seu deck" à direita com a MESMA
+   largura do esquerdo (255px desktop / 178px paisagem, pelas
+   colunas do .layout). Só o inventário usa a largura toda.
+   No retrato o deck vem antes da coleção, como era. */
+@media (max-width:900px) and (orientation:portrait){
+  .layoutDeck .rightColumn{order:2}
+  .layoutDeck .centerPanel{order:3}
+}
+
+/* ── Largura única dos menus laterais (Humberto, 24/12) ─────
+   A página de user tinha laterais mais largas (304/358px
+   desktop) que a principal/cards (255px). Padrão único no
+   meio-termo: 280px desktop, 192px paisagem — um pouco menos
+   que o user antigo, mais que os 255/178 de antes. Vale para
+   principal, cards, inventário e user. */
+.layout{grid-template-columns:280px minmax(0,1fr) 280px}
+.layoutCards{grid-template-columns:280px minmax(0,1fr)}
+@media (max-height:500px) and (orientation:landscape){
+  .layout{grid-template-columns:192px minmax(0,1fr) 192px}
+  .layoutCards{grid-template-columns:192px minmax(0,1fr)}
+}
+@media (max-width:900px) and (orientation:portrait){
+  .layout{grid-template-columns:1fr}
+}
+
+
+/* ── Inventário por categorias (Humberto, 24/12) ─────────────
+   O inventário entra no padrão de três partes: menu esquerdo,
+   centro com a categoria escolhida, menu de categorias à
+   direita com a mesma largura do esquerdo (280px desktop /
+   192px paisagem, pelas colunas do .layout). No retrato o
+   menu de categorias vem antes do centro, como o deck. */
+@media (max-width:900px) and (orientation:portrait){
+  .layoutInventory .rightColumn{order:2}
+  .layoutInventory .centerPanel{order:3}
+}

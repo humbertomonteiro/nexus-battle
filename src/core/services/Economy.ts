@@ -127,6 +127,12 @@ export interface EconomyState {
   energyUpdatedAt: number;
   /** Material id -> quantity owned. */
   materials: Record<string, number>;
+  /**
+   * Material ids the player has already discovered. Inventory hides
+   * never-seen items from a novice; a known item at zero stays
+   * visible, dimmed, as a goal (Humberto, 24/12).
+   */
+  seenMaterialIds: string[];
   artifacts: HumanArtifact[];
 }
 
@@ -165,6 +171,7 @@ export function emptyEconomy(now = Date.now()): EconomyState {
     energy: ECONOMY.energyMax,
     energyUpdatedAt: now,
     materials: {},
+    seenMaterialIds: [],
     artifacts: [],
   };
 }
@@ -240,6 +247,18 @@ export function normalizeEconomy(
       materials[id] = (materials[id] ?? 0) + quantity;
     }
   }
+  const seen = new Set<string>();
+  if (Array.isArray(data.seenMaterialIds)) {
+    for (const id of data.seenMaterialIds) {
+      if (typeof id === "string" && materialById(id)) seen.add(id);
+    }
+  }
+  // Migration: whatever the player owns today already counts as
+  // seen, including materials converted from the legacy bag.
+  for (const id of Object.keys(materials)) seen.add(id);
+  const seenMaterialIds = MATERIALS.filter((m) => seen.has(m.id)).map(
+    (m) => m.id
+  );
   const artifacts = Array.isArray(data.artifacts)
     ? (data.artifacts as HumanArtifact[]).filter(
         (a) => a && typeof a.id === "string" && typeof a.name === "string"
@@ -260,6 +279,7 @@ export function normalizeEconomy(
           ? data.energyUpdatedAt
           : now,
       materials,
+      seenMaterialIds,
       artifacts,
     },
     now
@@ -328,10 +348,21 @@ export function applyEconomyReward(
   reward: EconomyReward
 ): EconomyState {
   const materials = { ...state.materials };
+  const seen = new Set(state.seenMaterialIds ?? []);
   for (const [id, qty] of Object.entries(reward.materials)) {
     materials[id] = (materials[id] ?? 0) + qty;
+    // Gaining an item discovers it, even if it is spent to zero later.
+    if (qty > 0 && materialById(id)) seen.add(id);
   }
-  return { ...state, coins: state.coins + reward.coins, materials };
+  const seenMaterialIds = MATERIALS.filter((m) => seen.has(m.id)).map(
+    (m) => m.id
+  );
+  return {
+    ...state,
+    coins: state.coins + reward.coins,
+    materials,
+    seenMaterialIds,
+  };
 }
 
 /** Which forge family a card dismantles into. */
