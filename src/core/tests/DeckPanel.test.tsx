@@ -11,7 +11,8 @@ import { Nexians } from "../../data/NexiansData";
  * Montagem de deck refinada (Humberto, 25/12): seletor compacto
  * com Usar só no selecionado, placas com esfera de mana (sem
  * "1 mana" escrito), três botões sob o card e desmontar atrás
- * de aviso com "?" explicando.
+ * de aviso com "?" explicando. Filtros atrás de botão ao lado
+ * da busca, popup fora da tela até abrir (25/12).
  */
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT =
@@ -103,5 +104,50 @@ describe("montagem de deck refinada", () => {
     ).toBe(before - 1);
     expect(host.textContent).toContain("Elmo de Ferro desmontada");
     expect(saved).toBeGreaterThan(0);
+  });
+
+  test("filtros no popup ao lado da busca, fora da tela até abrir", async () => {
+    const player = makePlayer();
+    const host = await render(
+      <DeckPanel player={player} createPlayer={() => {}} />
+    );
+
+    // Filtros fora da tela: só o botão ao lado da busca.
+    expect(host.textContent).not.toContain("Custo de mana");
+    const open = byLabel(host, "Abrir filtros");
+    expect(open).toBeTruthy();
+    expect(open!.textContent).toContain("Filtros");
+
+    await act(async () => { open!.click(); });
+    // Popup vai para o body (portal), fora de qualquer menu lateral.
+    expect(document.body.querySelector('[role="dialog"]')).toBeTruthy();
+    expect(document.body.textContent).toContain("Custo de mana");
+
+    // Lendária: nenhum card inicial é lendário, grade esvazia.
+    const legendary = [...document.body.querySelectorAll("button")].find(
+      (b) => b.textContent?.trim() === "Lendária"
+    ) as HTMLButtonElement;
+    await act(async () => { legendary.click(); });
+    const done = [...document.body.querySelectorAll("button")].find(
+      (b) => b.textContent?.trim() === "Pronto"
+    ) as HTMLButtonElement;
+    await act(async () => { done.click(); });
+    expect(document.body.querySelector('[role="dialog"]')).toBeNull();
+    expect(host.textContent).toContain("Nenhum card encontrado");
+    // Botão mostra quantos filtros estão ativos.
+    expect(byLabel(host, "Abrir filtros, 1 ativo")).toBeTruthy();
+
+    // Limpar volta tudo.
+    await act(async () => { byLabel(host, "Abrir filtros, 1 ativo")!.click(); });
+    const clear = [...document.body.querySelectorAll("button")].find(
+      (b) => b.textContent?.trim() === "Limpar filtros"
+    ) as HTMLButtonElement;
+    await act(async () => { clear.click(); });
+    const doneAgain = [...document.body.querySelectorAll("button")].find(
+      (b) => b.textContent?.trim() === "Pronto"
+    ) as HTMLButtonElement;
+    await act(async () => { doneAgain.click(); });
+    expect(host.textContent).not.toContain("Nenhum card encontrado");
+    expect(byLabel(host, "Abrir filtros")).toBeTruthy();
   });
 });

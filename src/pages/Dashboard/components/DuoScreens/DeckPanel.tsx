@@ -6,11 +6,17 @@ import {
 } from "../../../../core/entities/Player";
 import {
   isCorruptedCard,
+  type CardRarity,
   type NexianCard,
 } from "../../../../core/types/CardsTypes";
+import { CARD_TYPE_ORDER } from "../../../../data/NexianCards";
 import { forgeEffectLines } from "../../../../core/services/Forge";
 import { materialById } from "../../../../core/services/Economy";
 import Card from "../../../../components/Card";
+import CardFilterPopup, {
+  defaultCardFilters,
+  type CardFilters,
+} from "../../../../ui/CardFilterPopup";
 import CardZoom from "../../../../ui/CardZoom";
 import DismantleConfirm from "../../../../ui/DismantleConfirm";
 import GameButton from "../../../../ui/GameButton";
@@ -39,6 +45,11 @@ import styles from "./DeckPanel.module.css";
  * third button under each grid card, behind a confirm notice
  * with a "?" explaining what dismantling is. Long explanation
  * lives behind the title HelpTip; only a brief subtitle shows.
+ *
+ * Filters (25/12): finding cards was hard with search alone,
+ * so a filter button beside the search opens the shared
+ * CardFilterPopup (type, armor subclass, rarity, mana cost,
+ * sort); filters stay off screen until it opens.
  */
 export default function DeckPanel({
   player,
@@ -54,6 +65,9 @@ export default function DeckPanel({
     editing ? [...editing.resolved] : []
   );
   const [search, setSearch] = useState("");
+  const [filters, setFilters] = useState<CardFilters>(() =>
+    defaultCardFilters("cost")
+  );
   const [notice, setNotice] = useState("");
   const [saved, setSaved] = useState(false);
   const [preview, setPreview] = useState<NexianCard | null>(null);
@@ -64,16 +78,49 @@ export default function DeckPanel({
     for (const card of player.effectiveCards) {
       if (!byName.has(card.name)) byName.set(card.name, card);
     }
-    const term = search.trim().toLowerCase();
+    const normalize = (text: string) =>
+      text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    const term = normalize(search.trim());
+    const rarityOrder: CardRarity[] = ["common", "rare", "legendary", "corrupted"];
+    const byCost = (a: NexianCard, b: NexianCard) =>
+      a.manaCost - b.manaCost || a.name.localeCompare(b.name);
     return [...byName.values()]
-      .filter((card) => term === "" || card.name.toLowerCase().includes(term))
-      .sort(
-        (a, b) =>
-          Number(!!a.devOnly) - Number(!!b.devOnly) ||
-          a.manaCost - b.manaCost ||
-          a.name.localeCompare(b.name)
-      );
-  }, [player, search]);
+      .filter(
+        (card) =>
+          (term === "" || normalize(card.name).includes(term)) &&
+          (filters.type === "all" || card.cardType === filters.type) &&
+          (filters.subclass === "all" ||
+            card.armorSubclass === filters.subclass) &&
+          (filters.rarity === "all" || card.rarity === filters.rarity) &&
+          (filters.cost === "all" ||
+            (filters.cost === "4+"
+              ? card.manaCost >= 4
+              : card.manaCost === filters.cost))
+      )
+      .sort((a, b) => {
+        // Owned cards first; DEV-only test cards after them.
+        const devGroup = Number(!!a.devOnly) - Number(!!b.devOnly);
+        if (devGroup !== 0) return devGroup;
+        switch (filters.sort) {
+          case "type":
+            return (
+              CARD_TYPE_ORDER.indexOf(a.cardType) -
+                CARD_TYPE_ORDER.indexOf(b.cardType) ||
+              rarityOrder.indexOf(a.rarity) - rarityOrder.indexOf(b.rarity) ||
+              byCost(a, b)
+            );
+          case "rarity":
+            return (
+              rarityOrder.indexOf(b.rarity) - rarityOrder.indexOf(a.rarity) ||
+              byCost(a, b)
+            );
+          case "name":
+            return a.name.localeCompare(b.name);
+          default:
+            return byCost(a, b);
+        }
+      });
+  }, [player, search, filters]);
 
   const grouped = useMemo(() => {
     const byName = new Map<string, { card: NexianCard; count: number }>();
@@ -235,14 +282,21 @@ export default function DeckPanel({
 
       <div className={styles.body}>
         <div className={styles.available}>
-          <input
-            className={styles.search}
-            type="search"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Buscar card…"
-            aria-label="Buscar card para o deck"
-          />
+          <div className={styles.searchRow}>
+            <input
+              className={styles.search}
+              type="search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Buscar card…"
+              aria-label="Buscar card para o deck"
+            />
+            <CardFilterPopup
+              filters={filters}
+              onChange={setFilters}
+              defaultSort="cost"
+            />
+          </div>
           <div className={styles.gridScroll}>
             <div className={styles.grid}>
               {available.map((card) => {
@@ -288,6 +342,11 @@ export default function DeckPanel({
                 );
               })}
             </div>
+            {available.length === 0 && (
+              <p className={styles.emptyMsg}>
+                Nenhum card encontrado. Limpe a busca ou troque o filtro.
+              </p>
+            )}
           </div>
         </div>
 
