@@ -199,5 +199,33 @@ describe("telas principais", () => {
     expect(container.textContent).toContain("Berto");
     expect(container.textContent).toContain("Moedas");
     expect(container.textContent).not.toContain("MODO TREINO - SIMULAÇÃO DE BATALHA");
+    // Protagonist choice (25/12): details start closed on both sides.
+    const detailButtons = [...container.querySelectorAll("button")].filter(
+      (b) => b.textContent?.includes("Detalhes")
+    );
+    expect(detailButtons).toHaveLength(2);
+    expect(container.textContent).not.toContain("HABILIDADES");
+    await act(async () => {
+      detailButtons[0].dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    });
+    expect(container.textContent).toContain("HABILIDADES");
+    expect(container.textContent).toContain("Ocultar detalhes");
+    // Opponent navigation is lateral and changes the counter.
+    const next = container.querySelector<HTMLButtonElement>(
+      'button[aria-label="Próximo oponente"]'
+    )!;
+    expect(next).toBeTruthy();
+    expect(container.textContent).toContain(`1 / ${Nexians.length - 1}`);
+    await act(async () => {
+      next.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    });
+    expect(container.textContent).toContain(`2 / ${Nexians.length - 1}`);
+    const opponentDetails = [...container.querySelectorAll("button")].filter(
+      (b) => b.textContent?.includes("Detalhes")
+    );
+    await act(async () => {
+      opponentDetails[0].dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    });
+    expect(container.textContent).toContain("DIFICULDADE:");
   });
 });
