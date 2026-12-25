@@ -97,6 +97,7 @@ export const peoplePassives: Record<People, PeoplePassive> = {
       return {
         message: `[Ímpeto] 🔥 ${nexian.name} concentrou mana no corpo: próxima habilidade +${percent}%!`,
         effectApplied: true,
+        animation: "impeto",
       };
     },
   },
@@ -117,6 +118,7 @@ export const peoplePassives: Record<People, PeoplePassive> = {
       return {
         message: `[Dreno] 🌑 ${nexian.name} drenou a mana do alquimista oponente!`,
         effectApplied: true,
+        animation: "dreno",
         drainMana: true,
       };
     },
@@ -156,6 +158,7 @@ export const peoplePassives: Record<People, PeoplePassive> = {
       return {
         message: `[Veneno] 🦂 ${target.name} foi envenenado e ficou entorpecido!`,
         effectApplied: true,
+        animation: "veneno",
       };
     },
   },
@@ -168,6 +171,7 @@ export const peoplePassives: Record<People, PeoplePassive> = {
     apply: (nexian) => ({
       message: `[Instinto] 🐾 ${nexian.name} desviou por reflexo e devolveu parte do golpe!`,
       effectApplied: true,
+        animation: "instinto",
       dodged: true,
       reflectPercent: PASSIVE_VALUES.instinto.reflectPercent,
     }),
@@ -191,6 +195,7 @@ export const peoplePassives: Record<People, PeoplePassive> = {
           nexian.stats.hp - before
         )} de HP.`,
         effectApplied: true,
+        animation: "cura",
       };
     },
   },
@@ -206,6 +211,7 @@ export const peoplePassives: Record<People, PeoplePassive> = {
       return {
         message: `[Ilusão] ✨ ${nexian.name} trocou de lugar com a ilusão!`,
         effectApplied: true,
+        animation: "ilusao",
         dodged: true,
       };
     },

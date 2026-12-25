@@ -1,4 +1,5 @@
 import type { NexianElement } from "../core/types/Types";
+import type { EffectAnimationKind } from "../core/types/EffectTypes";
 
 /**
  * Battle sound effects synthesized with WebAudio — no audio files
@@ -514,6 +515,81 @@ export function playBattleSound(kind: BattleSoundKind): void {
   }
 }
 
+
+
+/**
+ * Discreet proc sounds for the 15 biological/elemental effects
+ * (25/12), delayed to land with the field animation (~0.45s, when
+ * the strike connects). Same mute/volume rules as every battle
+ * sound; failure is silent.
+ */
+export function playEffectSound(kind: EffectAnimationKind): void {
+  if (isSoundMuted()) return;
+  try {
+    unlockAudio();
+    const d = 0.45;
+    switch (kind) {
+      case "impeto":
+        tone({ from: 196, to: 392, dur: 0.4, type: "triangle", gain: 0.2, delay: d });
+        noise({ dur: 0.35, filterFrom: 500, filterTo: 1800, type: "bandpass", gain: 0.1, delay: d, q: 1.4 });
+        break;
+      case "dreno":
+      case "drenoSinergia":
+        tone({ from: 880, to: 330, dur: 0.45, type: "sine", gain: 0.16, delay: d });
+        tone({ from: 1320, to: 494, dur: 0.4, type: "triangle", gain: 0.08, delay: d + 0.05 });
+        break;
+      case "veneno":
+        tone({ from: 311, to: 233, dur: 0.5, type: "sine", gain: 0.14, delay: d });
+        noise({ dur: 0.4, filterFrom: 900, filterTo: 300, gain: 0.08, delay: d });
+        break;
+      case "instinto":
+        noise({ dur: 0.22, filterFrom: 700, filterTo: 3400, type: "bandpass", gain: 0.22, delay: 0.3, q: 2.4 });
+        noise({ dur: 0.18, filterFrom: 2600, filterTo: 900, type: "bandpass", gain: 0.16, delay: 0.48, q: 2 });
+        break;
+      case "cura":
+      case "seivaViva":
+        [659, 880].forEach((fr, i) =>
+          tone({ from: fr, dur: 0.45, type: "sine", gain: 0.14, delay: d + i * 0.1 })
+        );
+        break;
+      case "ilusao":
+        [1568, 1175, 1568].forEach((fr, i) =>
+          tone({ from: fr, dur: 0.3, type: "triangle", gain: 0.1, delay: 0.3 + i * 0.09 })
+        );
+        break;
+      case "queimadura":
+        noise({ dur: 0.55, filterFrom: 1600, filterTo: 500, gain: 0.13, delay: d });
+        crackle(6, d, 0.45, 2400, 0.07);
+        break;
+      case "lentidao":
+        tone({ from: 1175, to: 587, dur: 0.5, type: "triangle", gain: 0.12, delay: d });
+        noise({ dur: 0.4, filterFrom: 4200, filterTo: 1600, type: "bandpass", gain: 0.08, delay: d, q: 3 });
+        break;
+      case "eletrocutado":
+        crackle(12, d, 0.55, 5200, 0.14);
+        tone({ from: 140, to: 90, dur: 0.4, type: "square", gain: 0.07, delay: d });
+        break;
+      case "purificacao":
+        noise({ dur: 0.6, filterFrom: 700, filterTo: 2600, type: "bandpass", gain: 0.14, delay: d, q: 1.2 });
+        [784, 1047].forEach((fr, i) =>
+          tone({ from: fr, dur: 0.45, type: "sine", gain: 0.13, delay: d + 0.08 + i * 0.1 })
+        );
+        break;
+      case "luzVeloz":
+        tone({ from: 1047, to: 2093, dur: 0.35, type: "triangle", gain: 0.12, delay: d });
+        break;
+      case "ventoOlhos":
+        noise({ dur: 0.55, filterFrom: 500, filterTo: 2400, type: "bandpass", gain: 0.15, delay: d, q: 2.2 });
+        break;
+      case "peleTerra":
+        tone({ from: 98, to: 147, dur: 0.5, type: "triangle", gain: 0.24, delay: d });
+        noise({ dur: 0.35, filterFrom: 500, filterTo: 180, gain: 0.14, delay: d });
+        break;
+    }
+  } catch {
+    /* silent */
+  }
+}
 
 /**
  * Music (Humberto, 23/12, Fase 0): two synthesized WebAudio themes,

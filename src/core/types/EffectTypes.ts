@@ -1,4 +1,21 @@
 import type { StatType, Target } from "./Types";
+
+/**
+ * The 15 biological/elemental effects with a field animation
+ * (Humberto, 25/12: "quero ter uma forma de ver acontecendo").
+ * The core emits these as structured events; the arena renders
+ * particles/movement per kind — never by parsing log text.
+ */
+export type EffectAnimationKind =
+  | "impeto" | "dreno" | "veneno" | "instinto" | "cura" | "ilusao"
+  | "queimadura" | "lentidao" | "eletrocutado" | "drenoSinergia"
+  | "purificacao" | "luzVeloz" | "ventoOlhos" | "peleTerra" | "seivaViva";
+
+/** One effect proc to show on the field, on the bearer's side. */
+export interface EffectAnimationEvent {
+  kind: EffectAnimationKind;
+  side: "player1" | "player2";
+}
 import type { ArmorSubclass, CardModifiers, CardRarity, EquipmentSlot } from "./CardsTypes";
 
 export interface Effect {

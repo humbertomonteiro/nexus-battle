@@ -10,6 +10,7 @@ import {
   type NexianCard,
 } from "../core/types/CardsTypes";
 import type { Element } from "../core/types/Types";
+import type { EffectAnimationEvent } from "../core/types/EffectTypes";
 import type { PlayerProps } from "../core/entities/Player";
 import { BattleAI } from "../core/services/BattleAI";
 
@@ -49,6 +50,8 @@ export interface BattleActionEvent {
   missed?: boolean;
   /** Side whose nexian auto-evolved during this action (synergy 100). */
   evolvedSide?: "player1" | "player2";
+  /** Biological/elemental procs to animate on the field (25/12). */
+  effectAnimations?: EffectAnimationEvent[];
 }
 
 export interface BattleLog {
@@ -205,6 +208,10 @@ export const useBattle = (p1Props: PlayerProps, p2Props: PlayerProps) => {
           declared: Boolean(result?.pendingReaction),
           missed: Boolean(result?.missed),
           evolvedSide: evolvedSideSince(battle, stagesBefore),
+          effectAnimations: [
+            ...(result?.effectAnimations ?? []),
+            ...battle.drainEffectAnimations(),
+          ],
         });
       } else if (action.type === "card" && action.card) {
         emitAction({
@@ -219,7 +226,7 @@ export const useBattle = (p1Props: PlayerProps, p2Props: PlayerProps) => {
           evolvedSide: evolvedSideSince(battle, stagesBefore),
         });
       } else if (action.type === "pass") {
-        emitAction({ actor: action.player, kind: "pass" });
+        emitAction({ actor: action.player, kind: "pass", effectAnimations: battle.drainEffectAnimations() });
       }
 
       updateBattleState();
@@ -289,10 +296,14 @@ export const useBattle = (p1Props: PlayerProps, p2Props: PlayerProps) => {
             declared: Boolean(result?.pendingReaction),
             missed: Boolean(result?.missed),
             evolvedSide: evolvedSideSince(battle, stagesBefore),
+            effectAnimations: [
+              ...(result?.effectAnimations ?? []),
+              ...battle.drainEffectAnimations(),
+            ],
           });
         } else if (decision.type === "pass") {
           result = battle.executePassAction("player2");
-          emitAction({ actor: "player2", kind: "pass" });
+          emitAction({ actor: "player2", kind: "pass", effectAnimations: battle.drainEffectAnimations() });
         }
         if (result?.messages?.length) {
           addBattleLog("player2", result.messages, roundBefore);
@@ -407,6 +418,10 @@ export const useBattle = (p1Props: PlayerProps, p2Props: PlayerProps) => {
               : undefined,
         missed: Boolean(result.missed),
         evolvedSide: evolvedSideSince(battle, stagesBefore),
+        effectAnimations: [
+          ...(result.effectAnimations ?? []),
+          ...battle.drainEffectAnimations(),
+        ],
       });
       updateBattleState();
     },

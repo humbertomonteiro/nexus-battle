@@ -2,6 +2,7 @@ import type { Nexian } from "../entities/Nexian";
 import type { Skill } from "../types/NexianTypes";
 import type { Element, NexianElement } from "../types/Types";
 import type { EffectManager } from "./EffectManager";
+import type { EffectAnimationKind } from "../types/EffectTypes";
 
 /**
  * Inherent elemental effects (Humberto, 25/12): every elemental
@@ -85,7 +86,23 @@ export interface ElementalProcResult {
   /** Synergy to move from the defender's pair to the attacker's. */
   synergySteal: number;
   procced: boolean;
+  /** Field animation kind when the effect procced (25/12). */
+  animation?: EffectAnimationKind;
+  /** Whose body shows it: self buffs on the attacker. */
+  animationBearer?: "attacker" | "defender";
 }
+
+const ANIMATION_BY_ELEMENT: Record<NexianElement, EffectAnimationKind> = {
+  fire: "queimadura",
+  ice: "lentidao",
+  lightning: "eletrocutado",
+  darkness: "drenoSinergia",
+  water: "purificacao",
+  light: "luzVeloz",
+  wind: "ventoOlhos",
+  earth: "peleTerra",
+  forest: "seivaViva",
+};
 
 const pct = (stat: "vel" | "def" | "accuracy" | "hp", value: number) => ({
   stat,
@@ -211,7 +228,13 @@ export function applyElementalEffect(
       break;
     }
   }
-  return { messages, synergySteal, procced: true };
+  return {
+    messages,
+    synergySteal,
+    procced: true,
+    animation: ANIMATION_BY_ELEMENT[element],
+    animationBearer: info.target === "self" ? "attacker" : "defender",
+  };
 }
 
 export function elementalEffectDescription(element: Element): string | null {

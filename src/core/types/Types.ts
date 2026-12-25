@@ -1,3 +1,5 @@
+import type { EffectAnimationKind } from "./EffectTypes";
+
 export type TypeEffect = "equipment";
 
 export type Target = "self" | "team" | "enemy" | "teamEnemy" | "all";
@@ -37,6 +39,8 @@ export interface PassiveResult {
   dodged?: boolean;
   /** Instinto: share of the would-be damage returned to the attacker. */
   reflectPercent?: number;
+  /** Field animation for this proc (25/12). */
+  animation?: EffectAnimationKind;
 }
 
 export interface Stats {
