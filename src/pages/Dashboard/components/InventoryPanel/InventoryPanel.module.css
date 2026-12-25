@@ -1,7 +1,7 @@
-/* Inventory by doors (Humberto, 24/12): right category menu in
-   the same style/width as the left menu; the center shows only
-   the chosen category. Dark aged gold, no box inside a box --
-   sections are separated by a hairline, not nested panels. */
+/* Inventory (Humberto, 24-25/12): simple equal squares in the
+   right menu -- icon on top, only the name; below them the use
+   button, below it the filters. Same style/width as the left
+   menu; dark aged gold, no box inside a box. */
 
 .panel {
   height: 100%;
@@ -42,6 +42,13 @@
   backdrop-filter: blur(4px);
 }
 
+.menuTitleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+}
+
 .menuTitle {
   margin: 0;
   display: flex;
@@ -67,18 +74,22 @@
   gap: 8px;
 }
 
+/* Quadradinhos simples, todos do mesmo tamanho: ícone em cima,
+   só o nome embaixo (Humberto, 25/12). */
 .categoryButton {
-  min-height: 50px;
+  height: 78px;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 8px;
-  padding: 9px 10px;
-  text-align: left;
+  justify-content: center;
+  gap: 7px;
+  padding: 8px 6px;
+  text-align: center;
   cursor: pointer;
   color: rgba(220, 200, 160, .72);
   background: rgba(8, 5, 7, .72);
   border: 1px solid rgba(217, 185, 104, .18);
-  border-radius: 4px;
+  border-radius: 6px;
   font-family: 'Cinzel', serif;
   transition: border-color .25s, background .25s, color .25s, box-shadow .25s;
 }
@@ -99,33 +110,71 @@
 .categoryIcon {
   display: grid;
   place-items: center;
-  flex-shrink: 0;
   color: #a8843c;
 }
 
-.categoryText {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
+.categoryButtonActive .categoryIcon {
+  color: #cdb06a;
 }
 
 .categoryLabel {
-  font-size: .84rem;
+  font-size: .8rem;
   font-weight: 700;
-  line-height: 1.25;
+  line-height: 1.15;
 }
 
-.categoryHint {
-  font-family: 'IM Fell English', serif;
-  font-size: .72rem;
-  font-style: italic;
-  line-height: 1.3;
-  color: rgba(220, 200, 160, .55);
+/* Botão de encaminhar ao uso, logo abaixo dos quadrados. */
+.useButton {
+  margin-top: 10px;
+  min-height: 46px;
+  width: 100%;
+  cursor: pointer;
+  color: #ffe9a3;
+  background: linear-gradient(135deg, #5a1816 0%, #8c2a28 100%);
+  border: 1px solid rgba(168, 50, 48, .55);
+  border-radius: 6px;
+  font-family: 'Cinzel', serif;
+  font-size: .84rem;
+  font-weight: 800;
+  letter-spacing: .8px;
+  box-shadow: 0 0 14px rgba(168, 50, 48, .25), inset 0 1px 0 rgba(255, 180, 180, .07);
+  transition: filter .2s, box-shadow .2s;
 }
 
-.categoryButtonActive .categoryHint {
-  color: rgba(255, 233, 163, .78);
+.useButton:hover {
+  filter: brightness(1.15);
+}
+
+/* Filtros abaixo do botão de uso (busca simples fora dos Cards). */
+.itemFilters {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(217, 185, 104, .22);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.filterLabel {
+  margin: 0;
+  font-size: .68rem;
+  font-weight: 900;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  color: rgba(240, 220, 175, .75);
+}
+
+.searchInput {
+  min-height: 40px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: .55rem .75rem;
+  border-radius: 8px;
+  border: 1px solid rgba(217, 185, 104, .45);
+  background: rgba(0, 0, 0, .62);
+  color: #fff7e0;
+  font-size: .9rem;
+  font-family: inherit;
 }
 
 /* Center boards */
@@ -345,16 +394,25 @@
 @media (max-height: 500px) and (orientation: landscape) {
   .content { padding: .55rem .7rem; }
   .categoryMenu { padding: .55rem .6rem; }
-  .menuTitle { font-size: .68rem; }
+  .menuTitleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+}
+
+.menuTitle { font-size: .68rem; }
   .menuSummary { margin: .25rem 0 .5rem; font-size: .6rem; }
   .categoryButtons { gap: .4rem; }
   .categoryButton {
-    min-height: 52px;
-    gap: .5rem;
-    padding: .45rem .55rem;
+    height: 56px;
+    gap: 4px;
+    padding: .35rem .3rem;
   }
-  .categoryLabel { font-size: .68rem; }
-  .categoryHint { font-size: .6rem; }
+  .categoryLabel { font-size: .66rem; }
+  .useButton { margin-top: .45rem; min-height: 38px; font-size: .72rem; }
+  .itemFilters { margin-top: .5rem; padding-top: .5rem; gap: .35rem; }
+  .searchInput { min-height: 36px; font-size: .8rem; }
   .forgeGrid { gap: .55rem .8rem; }
   .nexianBoard, .alchemistBoard { gap: .7rem; }
   .sectionTitle { font-size: .68rem; }
@@ -382,6 +440,3 @@
   .empty { min-height: 150px; }
 }
 
-@media (max-height: 500px) and (orientation: landscape) {
-  .categoryButtons { grid-template-columns: 1fr; }
-}

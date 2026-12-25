@@ -4,7 +4,8 @@ import { usePlayer } from "../../contexts/PlayerContext";
 import { motion, AnimatePresence } from "framer-motion";
 import styles from "./Dashboard.module.css";
 import NexianPanel from "./components/NexianPanel";
-import { DuoAccess, AlchemistScreen, NexianScreen } from "./components/DuoScreens";
+import { DuoAccess, AlchemistScreen, NexianScreen, type AlchemistSection, type NexianSection } from "./components/DuoScreens";
+import type { InventoryUseTarget } from "./components/InventoryPanel";
 import InventoryPanel from "./components/InventoryPanel";
 import { SwordsIcon, BagIcon } from "../../ui/icons";
 import GameHeader from "../../ui/GameHeader";
@@ -33,6 +34,26 @@ export default function Dashboard() {
   const navigate = useNavigate();
   const [activePanel, setActivePanel] = useState<ActivePanel>("home");
   const [duoScreen, setDuoScreen] = useState<DuoScreen>("home");
+  const [alchemistSection, setAlchemistSection] = useState<AlchemistSection>("points");
+  const [nexianSection, setNexianSection] = useState<NexianSection>("skills");
+
+  const openDuo = (screen: "alchemist" | "nexian") => {
+    setAlchemistSection("points");
+    setNexianSection("skills");
+    setDuoScreen(screen);
+  };
+
+  // Botão de uso do inventário: leva direto ao lugar de usar
+  // (forja, habilidades ou relíquias) -- Humberto, 25/12.
+  const openFromInventory = (target: InventoryUseTarget) => {
+    if (target === "nexian-skills") {
+      setNexianSection("skills");
+      setDuoScreen("nexian");
+    } else {
+      setAlchemistSection(target === "relics" ? "relics" : "forge");
+      setDuoScreen("alchemist");
+    }
+  };
   // Host of the inventory category menu, same right column.
   const [inventoryHost, setInventoryHost] = useState<HTMLDivElement | null>(null);
 
@@ -77,12 +98,14 @@ export default function Dashboard() {
             createPlayer={createPlayer}
             onBack={() => setDuoScreen("home")}
             onSwitch={() => setDuoScreen("nexian")}
+            initialSection={alchemistSection}
           />
         ) : duoScreen === "nexian" ? (
           <NexianScreen
             player={player}
             onBack={() => setDuoScreen("home")}
             onSwitch={() => setDuoScreen("alchemist")}
+            initialSection={nexianSection}
           />
         ) : (
         <>
@@ -121,7 +144,7 @@ export default function Dashboard() {
                 initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
                 transition={{ duration: 0.2 }}
               >
-                <InventoryPanel player={player} createPlayer={createPlayer} inventoryHost={inventoryHost} />
+                <InventoryPanel player={player} createPlayer={createPlayer} inventoryHost={inventoryHost} onUse={openFromInventory} />
               </motion.div>
             ) : (
               <motion.div key="nexian" className={styles.panelFill}
@@ -144,7 +167,7 @@ export default function Dashboard() {
             animate={{ opacity: 1 }}
             transition={{ delay: 0.45, duration: 0.5 }}
           >
-            <DuoAccess player={player} onOpen={setDuoScreen} onTraining={() => navigate("/training-battle")} />
+            <DuoAccess player={player} onOpen={openDuo} onTraining={() => navigate("/training-battle")} />
           </motion.div>
         )}
         {activePanel === "inventory" && (

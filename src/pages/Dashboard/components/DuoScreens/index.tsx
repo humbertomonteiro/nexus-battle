@@ -140,20 +140,23 @@ function SideMenu({
   );
 }
 
-type AlchemistSection = "relics" | "forge" | "decks" | "points";
+export type AlchemistSection = "relics" | "forge" | "decks" | "points";
 
 export function AlchemistScreen({
   player,
   createPlayer,
   onBack,
   onSwitch,
+  initialSection = "points",
 }: {
   player: Player;
   createPlayer: (props: PlayerProps) => void;
   onBack: () => void;
   onSwitch: () => void;
+  /** Entrada direta vinda do inventário (forja/relíquias). */
+  initialSection?: AlchemistSection;
 }) {
-  const [section, setSection] = useState<AlchemistSection>("points");
+  const [section, setSection] = useState<AlchemistSection>(initialSection);
   const humanStats = player.humanStats;
   const level = player.activeNexian.level;
 
@@ -268,18 +271,21 @@ export function AlchemistScreen({
   );
 }
 
-type NexianSection = "skills" | "stats" | "progress";
+export type NexianSection = "skills" | "stats" | "progress";
 
 export function NexianScreen({
   player,
   onBack,
   onSwitch,
+  initialSection = "skills",
 }: {
   player: Player;
   onBack: () => void;
   onSwitch: () => void;
+  /** Entrada direta vinda do inventário (habilidades). */
+  initialSection?: NexianSection;
 }) {
-  const [section, setSection] = useState<NexianSection>("skills");
+  const [section, setSection] = useState<NexianSection>(initialSection);
   const nexian = player.activeNexian;
   const expNeeded = nexian.level * 50 + 100;
   const expPercent = Math.min(100, (nexian.exp / expNeeded) * 100);

@@ -8,9 +8,10 @@ import { starterCards } from "../../data/NexianCards";
 import { Nexians } from "../../data/NexiansData";
 
 /**
- * Inventário por categorias (Humberto, 24/12): menu direito com
- * Forjar equipamento / Itens do Nexian / Itens do Alquimista;
- * item nunca visto não aparece, conhecido zerado fica apagado.
+ * Inventário por categorias (Humberto, 24-25/12): quadradinhos
+ * simples (Cards / Equipamentos / Nexian / Alquimista), botão
+ * de uso encaminhando para forja/habilidades/relíquias, filtros
+ * abaixo; item nunca visto não aparece, conhecido zerado fica.
  */
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT =
@@ -49,8 +50,8 @@ async function render(node: React.ReactNode): Promise<HTMLElement> {
 }
 
 async function clickCategory(host: HTMLElement, label: string) {
-  const button = [...host.querySelectorAll("button")].find((candidate) =>
-    candidate.textContent?.includes(label)
+  const button = [...host.querySelectorAll("button")].find(
+    (candidate) => candidate.textContent?.trim() === label
   );
   expect(button).toBeTruthy();
   await act(async () => {
@@ -63,16 +64,17 @@ describe("inventário por categorias", () => {
     const host = await render(<InventoryPanel player={makePlayer()} />);
     // Abre nos Cards (biblioteca); materiais na porta da forja.
     expect(host.textContent).toContain("TODOS OS CARDS");
-    await clickCategory(host, "Forjar equipamento");
+    await clickCategory(host, "Equipamentos");
 
-    expect(host.textContent).toContain("Forjar equipamento");
-    expect(host.textContent).toContain("Itens do Nexian");
-    expect(host.textContent).toContain("Itens do Alquimista");
-    expect(host.textContent).toContain("Forjar arma e escudo");
-    expect(host.textContent).toContain(
-      "Materiais para melhorar e criar armas e escudos"
-    );
-    expect(host.textContent).toContain("Forjar armadura");
+    expect(host.textContent).toContain("Cards");
+    expect(host.textContent).toContain("Equipamentos");
+    expect(host.textContent).toContain("Nexian");
+    expect(host.textContent).toContain("Alquimista");
+    expect(host.textContent).toContain("Armas e escudos");
+    expect(host.textContent).toContain("Melhorar e criar");
+    expect(host.textContent).toContain("Armadura");
+    // Explicação longa atrás do ?, não na tela.
+    expect(host.textContent).not.toContain("Aqui é só consulta: veja");
     expect(host.textContent).toContain("Metal Básico");
     expect(host.textContent).toContain("×2");
     // Conhecido zerado continua visível como objetivo.
@@ -85,7 +87,7 @@ describe("inventário por categorias", () => {
 
   test("itens do nexian: essência em destaque e cristais conhecidos", async () => {
     const host = await render(<InventoryPanel player={makePlayer()} />);
-    await clickCategory(host, "Itens do Nexian");
+    await clickCategory(host, "Nexian");
 
     expect(host.textContent).toContain("Essência Elemental");
     expect(host.textContent).toContain("Cristal Elemental de Fogo");
@@ -93,18 +95,63 @@ describe("inventário por categorias", () => {
     expect(host.textContent).toContain("Cristal Elemental de Água");
     expect(host.textContent).toContain("×0");
     expect(host.textContent).not.toContain("Cristal Elemental de Terra");
-    expect(host.textContent).not.toContain("Forjar arma e escudo");
+    expect(host.textContent).not.toContain("Armas e escudos");
   });
 
   test("itens do alquimista: só consulta, sem espaços de montar", async () => {
     const host = await render(<InventoryPanel player={makePlayer()} />);
-    await clickCategory(host, "Itens do Alquimista");
+    await clickCategory(host, "Alquimista");
 
-    expect(host.textContent).toContain("Relíquias do Alquimista");
+    expect(host.textContent).toContain("Relíquias");
     expect(host.textContent).toContain("Nenhuma relíquia ainda");
     // Inventario e so consulta (Humberto, 25/12): montar e na
     // tela do alquimista, aqui nao ha espacos/configuracao.
     expect(host.querySelector('[aria-label="Espaços de relíquia vazios"]')).toBeNull();
-    expect(host.textContent).toContain("Montar a build é na tela do alquimista");
+    expect(host.textContent).toContain("Consulta — montar é no Alquimista");
+  });
+
+  test("botão de uso encaminha conforme a categoria", async () => {
+    const targets: string[] = [];
+    const host = await render(
+      <InventoryPanel player={makePlayer()} onUse={(t) => targets.push(t)} />
+    );
+    const clickUse = async (label: string) => {
+      const button = [...host.querySelectorAll("button")].find((b) =>
+        b.textContent?.includes(label)
+      );
+      expect(button).toBeTruthy();
+      await act(async () => {
+        (button as HTMLButtonElement).click();
+      });
+    };
+    // Cards abre com botão para a forja.
+    await clickUse("Ir para a Forja");
+    await clickCategory(host, "Equipamentos");
+    await clickUse("Ir para a Forja");
+    await clickCategory(host, "Nexian");
+    await clickUse("Ver Habilidades");
+    await clickCategory(host, "Alquimista");
+    await clickUse("Ver Relíquias");
+    expect(targets).toEqual(["forge", "forge", "nexian-skills", "relics"]);
+  });
+
+  test("busca filtra itens fora dos cards", async () => {
+    const host = await render(<InventoryPanel player={makePlayer()} />);
+    await clickCategory(host, "Equipamentos");
+    expect(host.textContent).toContain("Metal Básico");
+    const input = host.querySelector(
+      'input[aria-label="Buscar item pelo nome"]'
+    ) as HTMLInputElement;
+    expect(input).toBeTruthy();
+    const setter = Object.getOwnPropertyDescriptor(
+      window.HTMLInputElement.prototype,
+      "value"
+    )?.set;
+    await act(async () => {
+      setter?.call(input, "fibra");
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    expect(host.textContent).toContain("Fibra da Árvore Antiga");
+    expect(host.textContent).not.toContain("Metal Básico");
   });
 });

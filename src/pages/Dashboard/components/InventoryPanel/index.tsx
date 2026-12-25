@@ -2,6 +2,7 @@ import { useState } from "react";
 import { createPortal } from "react-dom";
 import type { Player, PlayerProps } from "../../../../core/entities/Player";
 import LibraryPanel from "../LibraryPanel";
+import HelpTip from "../../../../ui/HelpTip";
 import styles from "./InventoryPanel.module.css";
 import {
   BagIcon,
@@ -20,47 +21,61 @@ import {
 import { RARITY_LABELS } from "../../../../ui/labels";
 
 /**
- * Inventory by doors (Humberto, 24-25/12): Cards (the library,
- * filters in the right menu, silhouette for unobtained) plus
- * Forjar equipamento / Itens do Nexian / Itens do Alquimista.
- * The center shows only the chosen category. A novice never
- * sees a material they have not discovered; a known item at
- * zero stays visible, dimmed, as a goal.
+ * Inventory (Humberto, 24-25/12): simple equal squares --
+ * icon on top, only the name (Cards / Equipamentos / Nexian /
+ * Alquimista). Right below, always a button that forwards to
+ * where the thing is used (forge, skills, relics); below it,
+ * filters to find things. The center shows only the chosen
+ * category. A novice never sees a material they have not
+ * discovered; a known item at zero stays visible, dimmed.
+ * Long explanations live behind the "?" -- brief subtitles
+ * only on screen.
  */
 
-type InventoryCategory = "cards" | "forge" | "nexian" | "alchemist";
+type InventoryCategory = "cards" | "equipment" | "nexian" | "alchemist";
+
+/** Where the use button of each category forwards to. */
+export type InventoryUseTarget = "forge" | "nexian-skills" | "relics";
 
 const CATEGORIES: {
   id: InventoryCategory;
   label: string;
-  hint: string;
   icon: React.ReactNode;
+  useLabel: string;
+  useTarget: InventoryUseTarget;
 }[] = [
   {
     id: "cards",
     label: "Cards",
-    hint: "Biblioteca: todos os cards",
-    icon: <ScrollIcon size={20} />,
+    icon: <ScrollIcon size={24} />,
+    useLabel: "Ir para a Forja",
+    useTarget: "forge",
   },
   {
-    id: "forge",
-    label: "Forjar equipamento",
-    hint: "Melhorar e criar equipamentos",
-    icon: <MaterialIcon size={20} />,
+    id: "equipment",
+    label: "Equipamentos",
+    icon: <MaterialIcon size={24} />,
+    useLabel: "Ir para a Forja",
+    useTarget: "forge",
   },
   {
     id: "nexian",
-    label: "Itens do Nexian",
-    hint: "Essência e cristais elementais",
-    icon: <SparkIcon size={20} />,
+    label: "Nexian",
+    icon: <SparkIcon size={24} />,
+    useLabel: "Ver Habilidades",
+    useTarget: "nexian-skills",
   },
   {
     id: "alchemist",
-    label: "Itens do Alquimista",
-    hint: "Relíquias do humano",
-    icon: <HumanIcon size={20} />,
+    label: "Alquimista",
+    icon: <HumanIcon size={24} />,
+    useLabel: "Ver Relíquias",
+    useTarget: "relics",
   },
 ];
+
+const normalize = (text: string) =>
+  text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
 function MaterialGlyph({ material }: { material: MaterialDef }) {
   if (material.family === "crystal" && material.element) {
@@ -80,12 +95,15 @@ interface Props {
    * (tests) the menu renders inline above the center.
    */
   inventoryHost?: HTMLElement | null;
+  /** Botão de uso: encaminha para forja/habilidades/relíquias. */
+  onUse?: (target: InventoryUseTarget) => void;
 }
 
-export default function InventoryPanel({ player, createPlayer, inventoryHost }: Props) {
+export default function InventoryPanel({ player, createPlayer, inventoryHost, onUse }: Props) {
   const economy = player.economy;
   const [category, setCategory] = useState<InventoryCategory>("cards");
   const [filterHost, setFilterHost] = useState<HTMLDivElement | null>(null);
+  const [search, setSearch] = useState("");
 
   const seen = new Set(economy.seenMaterialIds);
   const known = MATERIALS.filter(
@@ -93,11 +111,16 @@ export default function InventoryPanel({ player, createPlayer, inventoryHost }: 
   );
   const quantity = (material: MaterialDef) => economy.materials[material.id] ?? 0;
 
-  const weaponShield = known.filter((m) => m.family === "metal");
-  const armor = known.filter((m) => m.family === "fiber" || m.family === "leather");
-  const corrupted = known.filter((m) => m.family === "corrupted");
-  const essence = known.filter((m) => m.family === "essence");
-  const crystals = known.filter((m) => m.family === "crystal");
+  const term = normalize(search.trim());
+  const matches = (name: string) => term === "" || normalize(name).includes(term);
+  const found = known.filter((material) => matches(material.name));
+  const weaponShield = found.filter((m) => m.family === "metal");
+  const armor = found.filter((m) => m.family === "fiber" || m.family === "leather");
+  const corrupted = found.filter((m) => m.family === "corrupted");
+  const essence = found.filter((m) => m.family === "essence");
+  const crystals = found.filter((m) => m.family === "crystal");
+  const artifacts = economy.artifacts.filter((artifact) => matches(artifact.name));
+  const activeCategory = CATEGORIES.find((item) => item.id === category) ?? CATEGORIES[0];
 
   const renderItem = (material: MaterialDef, featured = false) => {
     const qty = quantity(material);
@@ -138,7 +161,9 @@ export default function InventoryPanel({ player, createPlayer, inventoryHost }: 
         <div className={styles.itemGrid}>{items.map((item) => renderItem(item))}</div>
       ) : (
         <p className={styles.sectionEmpty}>
-          Nenhum material conhecido ainda. Vença batalhas para descobrir.
+          {term
+            ? "Nada encontrado com esse nome."
+            : "Nenhum material conhecido ainda."}
         </p>
       )}
     </section>
@@ -146,11 +171,21 @@ export default function InventoryPanel({ player, createPlayer, inventoryHost }: 
 
   const menu = (
     <nav className={styles.categoryMenu} aria-label="Categorias do inventário">
-      <h2 className={styles.menuTitle}>
-        <BagIcon size={18} /> INVENTÁRIO
-      </h2>
+      <div className={styles.menuTitleRow}>
+        <h2 className={styles.menuTitle}>
+          <BagIcon size={18} /> INVENTÁRIO
+        </h2>
+        <HelpTip label="Como funciona o inventário" align="right">
+          Aqui é só consulta: veja o que você já tem. O botão abaixo
+          das categorias leva ao lugar de usar — Cards e Equipamentos
+          vão para a Forja do alquimista, Nexian para as Habilidades e
+          Alquimista para as Relíquias. Material que você ainda não
+          descobriu não aparece; o que já conheceu continua visível
+          mesmo zerado, como objetivo.
+        </HelpTip>
+      </div>
       <p className={styles.menuSummary}>
-        {totalMaterials(economy)} materiais · {known.length} tipos conhecidos{player.devAllCards ? " · saldos DEV" : ""}
+        {totalMaterials(economy)} materiais · {known.length} tipos{player.devAllCards ? " · DEV" : ""}
       </p>
       <div className={styles.categoryButtons}>
         {CATEGORIES.map((item) => (
@@ -164,16 +199,35 @@ export default function InventoryPanel({ player, createPlayer, inventoryHost }: 
             aria-pressed={category === item.id}
           >
             <span className={styles.categoryIcon}>{item.icon}</span>
-            <span className={styles.categoryText}>
-              <span className={styles.categoryLabel}>{item.label}</span>
-              <span className={styles.categoryHint}>{item.hint}</span>
-            </span>
+            <span className={styles.categoryLabel}>{item.label}</span>
           </button>
         ))}
       </div>
-      {/* Library filters live in this right menu, under the
-          categories, when Cards is chosen (Humberto, 25/12). */}
-      {category === "cards" && <div ref={setFilterHost} />}
+      {/* Sempre um botão para encaminhar ao uso (Humberto, 25/12). */}
+      <button
+        type="button"
+        className={styles.useButton}
+        onClick={() => onUse?.(activeCategory.useTarget)}
+      >
+        {activeCategory.useLabel} ›
+      </button>
+      {/* Abaixo do botão, os filtros para achar: completos nos
+          Cards (biblioteca), busca simples nas outras categorias. */}
+      {category === "cards" ? (
+        <div ref={setFilterHost} />
+      ) : (
+        <div className={styles.itemFilters}>
+          <p className={styles.filterLabel}>Filtros</p>
+          <input
+            className={styles.searchInput}
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Buscar pelo nome…"
+            aria-label="Buscar item pelo nome"
+          />
+        </div>
+      )}
     </nav>
   );
 
@@ -190,22 +244,18 @@ export default function InventoryPanel({ player, createPlayer, inventoryHost }: 
             embeddedFilters
           />
         )}
-        {category === "forge" && (
+        {category === "equipment" && (
           <div className={styles.forgeGrid}>
+            {renderSection("Armas e escudos", "Melhorar e criar", weaponShield)}
             {renderSection(
-              "Forjar arma e escudo",
-              "Materiais para melhorar e criar armas e escudos",
-              weaponShield
-            )}
-            {renderSection(
-              "Forjar armadura",
-              "Elmo, peitoral, manoplas e perneiras. Materiais para melhorar e criar peças de armadura",
+              "Armadura",
+              "Elmo · peitoral · manoplas · perneiras",
               armor
             )}
             {corrupted.length > 0 &&
               renderSection(
                 "Fragmento Corrompido",
-                "Cria cards corrompidos",
+                "Cards corrompidos",
                 corrupted,
                 styles.sectionWide
               )}
@@ -218,7 +268,7 @@ export default function InventoryPanel({ player, createPlayer, inventoryHost }: 
               <section className={styles.section}>
                 <h3 className={styles.sectionTitle}>Essência Elemental</h3>
                 <p className={styles.sectionDescription}>
-                  Melhora uma habilidade elemental do nexian
+                  Melhora habilidade elemental
                 </p>
                 <div className={styles.featuredGrid}>
                   {essence.map((item) => renderItem(item, true))}
@@ -229,7 +279,7 @@ export default function InventoryPanel({ player, createPlayer, inventoryHost }: 
               <section className={styles.section}>
                 <h3 className={styles.sectionTitle}>Cristais elementais</h3>
                 <p className={styles.sectionDescription}>
-                  Trocam uma habilidade por outra do mesmo elemento
+                  Troca habilidade do mesmo elemento
                 </p>
                 <div className={styles.crystalGrid}>
                   {crystals.map((item) => renderItem(item))}
@@ -241,9 +291,10 @@ export default function InventoryPanel({ player, createPlayer, inventoryHost }: 
                 <span className={styles.emptyIcon}>
                   <SparkIcon size={40} />
                 </span>
-                <p>Nenhum item do nexian conhecido ainda.</p>
-                <p className={styles.emptyHint}>
-                  Vença batalhas para descobrir essência e cristais.
+                <p>
+                  {term
+                    ? "Nada encontrado com esse nome."
+                    : "Nenhum item conhecido ainda."}
                 </p>
               </div>
             )}
@@ -253,13 +304,13 @@ export default function InventoryPanel({ player, createPlayer, inventoryHost }: 
         {category === "alchemist" && (
           <div className={styles.alchemistBoard}>
             <section className={styles.section}>
-              <h3 className={styles.sectionTitle}>Relíquias do Alquimista</h3>
+              <h3 className={styles.sectionTitle}>Relíquias</h3>
               <p className={styles.sectionDescription}>
-                As relíquias que o alquimista já tem. Montar a build é na tela do alquimista
+                Consulta — montar é no Alquimista
               </p>
-              {economy.artifacts.length > 0 ? (
+              {artifacts.length > 0 ? (
                 <div className={styles.itemGrid}>
-                  {economy.artifacts.map((artifact) => (
+                  {artifacts.map((artifact) => (
                     <div
                       key={artifact.id}
                       className={`${styles.item} ${styles[`rarity-${artifact.rarity}`]}`}
@@ -278,7 +329,9 @@ export default function InventoryPanel({ player, createPlayer, inventoryHost }: 
                 </div>
               ) : (
                 <p className={styles.sectionEmpty}>
-                  Nenhuma relíquia ainda.
+                  {term && economy.artifacts.length > 0
+                    ? "Nada encontrado com esse nome."
+                    : "Nenhuma relíquia ainda."}
                 </p>
               )}
             </section>

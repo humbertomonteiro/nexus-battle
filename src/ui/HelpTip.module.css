@@ -19,6 +19,8 @@
   background:rgba(8,4,10,.97);border-left:1px solid rgba(217,185,104,.45);
   border-top:1px solid rgba(217,185,104,.45);transform:rotate(45deg);
 }
+.balloonRight{left:auto;right:0}
+.balloonRight::before{left:auto;right:7px}
 .close{
   position:absolute;top:4px;right:4px;width:26px;height:26px;padding:0;cursor:pointer;
   border:0;background:transparent;color:#b8934a;font-size:.8rem;line-height:1;
