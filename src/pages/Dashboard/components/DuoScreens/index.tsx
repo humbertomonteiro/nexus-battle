@@ -262,7 +262,7 @@ export function AlchemistScreen({
         onSwitch={onSwitch}
         options={[
           { id: "relics", label: "Relíquias", desc: "Build do humano", icon: <SparkIcon size={22} /> },
-          { id: "forge", label: "Forja", desc: "Melhorar cards", icon: <GearIcon size={22} /> },
+          { id: "forge", label: "Forja", desc: "Aprimorar cards", icon: <GearIcon size={22} /> },
           { id: "decks", label: "Decks", desc: "Montagem de deck", icon: <SwordsIcon size={22} /> },
           { id: "points", label: "Pontos", desc: "Precisão · Resistência · Crítico", icon: <TargetIcon size={22} /> },
         ]}

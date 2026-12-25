@@ -78,7 +78,7 @@ export default function ForgePanel({
     return (
       <div className={styles.centerInner}>
         <h3 className={styles.centerTitle}>Forja</h3>
-        <p className={styles.centerNote}>Você ainda não tem cards para forjar.</p>
+        <p className={styles.centerNote}>Você ainda não tem cards para aprimorar.</p>
       </div>
     );
   }
@@ -147,7 +147,7 @@ export default function ForgePanel({
       <div className={styles.centerTitleRow}>
         <h3 className={styles.centerTitle}>Forja</h3>
         <HelpTip label="Como funciona a forja">
-          Melhore um card com material e moeda. Cada forja sobe dentro
+          Aprimore um card com material e moeda. Cada aprimoramento sobe dentro
           de uma faixa garantida — a sorte decide se foi boa ou
           perfeita, nunca perdida. Seu alquimista (Nv. {humanLevel})
           alcança {cap}%
@@ -160,7 +160,7 @@ export default function ForgePanel({
         </HelpTip>
       </div>
       <p className={styles.centerNote}>
-        Melhore um card · teto do alquimista {cap}%
+        Aprimore um card · teto do alquimista {cap}%
       </p>
 
       <div className={styles.forgeLayout}>
@@ -172,7 +172,7 @@ export default function ForgePanel({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Buscar…"
-              aria-label="Buscar card para forjar"
+              aria-label="Buscar card para aprimorar"
             />
             <CardFilterPopup
               filters={filters}
@@ -185,7 +185,7 @@ export default function ForgePanel({
               Nenhum card encontrado. Limpe a busca ou troque o filtro.
             </p>
           )}
-          <ul className={styles.forgeList} aria-label="Cards para forjar">
+          <ul className={styles.forgeList} aria-label="Cards para aprimorar">
             {visible.map((card) => {
               const percent = record[card.name]?.percent ?? 0;
               return (
@@ -324,7 +324,7 @@ export default function ForgePanel({
                       disabled={!affordable}
                       onClick={forge}
                     >
-                      Forjar
+                      Aprimorar
                     </button>
                   </div>
                 </>

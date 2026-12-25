@@ -484,7 +484,7 @@ export class Player {
     if (state.percent >= 100)
       return { ok: false, reason: "Esse card já está em 100% da forja." };
     if (state.pendingAffixes > 0)
-      return { ok: false, reason: "Escolha o afixo ganho antes de forjar de novo." };
+      return { ok: false, reason: "Escolha o afixo ganho antes de aprimorar de novo." };
     const cap = forgeCapacityPercent(humanLevel);
     if (state.percent >= cap)
       return {

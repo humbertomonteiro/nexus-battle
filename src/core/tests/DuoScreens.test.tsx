@@ -110,7 +110,9 @@ describe("telas da dupla", () => {
     expect(host.textContent).toContain("Espaço 3");
 
     await click(host, "Forja");
-    expect(host.textContent).toContain("Melhore um card");
+    expect(host.textContent).toContain("Aprimore um card");
+    expect(host.textContent).toContain("Aprimorar");
+    expect(host.textContent).not.toContain("Melhore um card");
     // Explicação longa fora da tela: só abre no "?" (25/12).
     expect(host.textContent).not.toContain("faixa garantida");
     const help = host.querySelector(
