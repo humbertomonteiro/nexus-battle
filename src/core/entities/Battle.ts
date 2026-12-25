@@ -114,7 +114,7 @@ export interface BattleState {
   synergyPower: { player1: number; player2: number };
   /** Character glow tier from synergy: >30 light, >60 strong aura. */
   synergyGlow: { player1: SynergyGlowTier; player2: SynergyGlowTier };
-  /** Probable enemy target this round (exact with Ferani Instinto). */
+  /** Probable enemy target this round (never exact: Instinto is a reflex now). */
   enemyIntent: EnemyIntent;
   enemyIntentExact: boolean;
 }
@@ -334,8 +334,8 @@ export class Battle {
 
   /**
    * Probable enemy intent for the round (design v3, section 7):
-   * partial information, exact when the player's nexian is Ferani
-   * (Instinto reveals the target).
+   * partial information only — revealing intent was discarded in
+   * the Instinto redesign (25/12), it changed no decision.
    */
   private enemyIntent(): EnemyIntent {
     const enemy = this.player2.activeNexian;
@@ -512,31 +512,26 @@ export class Battle {
     return turnMessages;
   }
 
-  private canAttack(attacker: Nexian): { message: string; success: boolean } {
-    if (attacker.activeEffects.find((e) => e.name === "blind")) {
+  /**
+   * Eletrocutado (Raio, 25/12): the bearer cannot attack this turn
+   * but may still materialize cards (and use a heal technique).
+   * The old blind/freeze/paralyze statuses are gone — Luz speeds
+   * its bearer up instead of blinding.
+   */
+  private canAttack(
+    attacker: Nexian,
+    skill: Skill
+  ): { message: string; success: boolean } {
+    if (
+      skill.damage > 0 &&
+      attacker.activeEffects.find((e) => e.blocksAttack)
+    ) {
       return {
-        message: `😵 ${attacker.name} errou o ataque porque está cego!`,
+        message: `⚡ ${attacker.name} está eletrocutado e não consegue atacar neste turno (cards ainda pode materializar)!`,
         success: false,
       };
     }
-    if (attacker.activeEffects.find((e) => e.name === "freeze")) {
-      return {
-        message: `❄️ ${attacker.name} não pode atacar pois está congelado!`,
-        success: false,
-      };
-    }
-    if (attacker.activeEffects.find((e) => e.name === "paralyze")) {
-      return {
-        message: `⚡ ${attacker.name} não pode atacar pois está paralizado!`,
-
-        success: false,
-      };
-    }
-
-    return {
-      message: "",
-      success: true,
-    };
+    return { message: "", success: true };
   }
 
   private endRound(messages: string[]): void {
@@ -601,7 +596,7 @@ export class Battle {
         player2: synergyGlowTier(this.battleSynergy.player2),
       },
       enemyIntent: this.enemyIntent(),
-      enemyIntentExact: this.player1.activeNexian.people === "ferani",
+      enemyIntentExact: false,
     };
   }
 
@@ -675,7 +670,7 @@ export class Battle {
       return { messages, success: false, target: targetPlayer };
     }
 
-    const resultCanAttack = this.canAttack(attacker);
+    const resultCanAttack = this.canAttack(attacker, skill);
     if (!resultCanAttack.success) {
       this.hasUsedSkillOrPassed[player] = true;
       messages.push(resultCanAttack.message);
@@ -784,27 +779,31 @@ export class Battle {
     messages.push(...battleResult.messages);
 
     if (battleResult.drainMana) {
+      // Dreno (25/12): steals 1 mana only if the opponent has it —
+      // never synergy, never creates mana from nothing.
       const opponentPlayer = this.sidePlayer(targetPlayer);
       const ownPlayer = this.sidePlayer(player);
       if (opponentPlayer.mana > 0) {
         opponentPlayer.consumeMana(1);
+        ownPlayer.addMana(1);
       } else {
-        this.battleSynergy[targetPlayer] = Math.max(
-          0,
-          this.battleSynergy[targetPlayer] - 5
-        );
-        this.syncSynergyPower();
-      }
-      ownPlayer.addMana(1);
-      if (battleResult.drainSynergy) {
-        this.battleSynergy[targetPlayer] = Math.max(
-          0,
-          this.battleSynergy[targetPlayer] - battleResult.drainSynergy
-        );
-        this.syncSynergyPower();
         messages.push(
-          `🌑 Dreno amplificado roubou ${battleResult.drainSynergy} de sinergia da dupla oponente.`
+          `🌑 Dreno sem efeito: a dupla oponente não tinha mana para roubar.`
         );
+      }
+    }
+
+    if (battleResult.synergySteal > 0) {
+      // Trevas inherent effect: synergy moves between the pairs,
+      // only what the defender pair actually has.
+      const stolen = Math.min(
+        battleResult.synergySteal,
+        this.battleSynergy[targetPlayer]
+      );
+      if (stolen > 0) {
+        this.battleSynergy[targetPlayer] -= stolen;
+        this.syncSynergyPower();
+        this.addBattleSynergy(player, stolen, messages);
       }
     }
 
@@ -1116,9 +1115,10 @@ export class Battle {
     const nexian = this.sidePlayer(side).activeNexian;
     if (nexian.stats.hp > 0) {
       const passive = this.passiveManager.applyPeoplePassive(
-        "turnStart", nexian, undefined, undefined, messages
+        "turnStart", nexian
       );
-      if (passive.effectApplied) messages.push(passive.message);
+      if (passive.effectApplied && passive.message)
+        messages.push(passive.message);
       messages.push(...this.effectManager.processActiveEffects(nexian));
     }
     return messages;

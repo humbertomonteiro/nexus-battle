@@ -681,7 +681,7 @@ describe("Nexian", () => {
       expect(nexian.getEffectiveStat("physicalAtk")).toBe(70); // 50 * (1 + 20/100) + 10 = 70
     });
 
-    test("should limit multiplier to minimum 0.25", () => {
+    test("teto de redução: stat nunca abaixo de 50% do valor com build (25/12)", () => {
       const effect: ActiveEffect = {
         name: "Debuff",
         target: "self",
@@ -692,7 +692,7 @@ describe("Nexian", () => {
         remainingTurns: 2,
       };
       const nexian = createNexian({ physicalAtk: 50, elementalAtk: 50 }, [effect]);
-      expect(nexian.getEffectiveStat("physicalAtk")).toBe(13); // 50 * 0.25 = 12.5, arredondado para 13
+      expect(nexian.getEffectiveStat("physicalAtk")).toBe(25); // -80% limitado a -50%: 50 * 0.5
     });
 
     test("should limit multiplier to maximum 3", () => {
@@ -740,7 +740,7 @@ describe("Nexian", () => {
     //   expect(nexian.getEffectiveStat("physicalAtk")).toBe(50); // Ignora efeito com target: "team"
     // });
 
-    test("should return minimum value of 1", () => {
+    test("teto de redução segura mesmo com debuff fixo junto", () => {
       const effect: ActiveEffect = {
         name: "Debuff",
         target: "self",
@@ -754,7 +754,7 @@ describe("Nexian", () => {
         remainingTurns: 2,
       };
       const nexian = createNexian({ physicalAtk: 50, elementalAtk: 50 }, [effect]);
-      expect(nexian.getEffectiveStat("physicalAtk")).toBe(1); // 50 * 0.25 - 49 = -36.5, mas retorna 1
+      expect(nexian.getEffectiveStat("physicalAtk")).toBe(25); // piso de 50% do build (50/2)
     });
   });
 });

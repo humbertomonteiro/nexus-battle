@@ -142,6 +142,9 @@ describe("mecânicas 23/12", () => {
   });
 
   test("reação só abre com mana; usar fecha a janela e resolve o golpe", () => {
+    // Sem esquiva/crítico sorteados: o teste é da janela de reação.
+    const random = jest.spyOn(Math, "random").mockReturnValue(0.99);
+    try {
     const shield = cardByName("Escudo de Ferro")!; // custo 1
     const noMana = new Battle(battleProps("A", 18), battleProps("B", 10, [shield]));
     const declaredNoMana = noMana.executeSkillAction("player1", noMana.getAvailableSkills("player1")[0]);
@@ -162,6 +165,9 @@ describe("mecânicas 23/12", () => {
     expect(battle.getPendingReaction()).toBeNull();
     expect(resolved.defenseAbsorbed).toBeGreaterThan(0);
     expect(battle.getBattleState().player2.activeNexian.stats.hp).toBe(hpBefore);
+    } finally {
+      random.mockRestore();
+    }
   });
 
   test("carta gera sinergia por raridade e mana; corrompida pelo HP", () => {

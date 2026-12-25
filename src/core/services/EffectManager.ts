@@ -6,7 +6,19 @@ export class EffectManager {
     target: EffectBearer
   ): { success: boolean; messages: string[] } {
     const messages: string[] = [];
+    // A skill with no effect (physical strike, heal technique) must
+    // not announce a failed application every hit (25/12).
+    const hasEffect =
+      effect.statsChanges.length > 0 ||
+      effect.blocksAttack ||
+      effect.kind === "charge" ||
+      effect.kind === "cooldown" ||
+      effect.slot !== undefined;
+    if (!hasEffect || effect.duration === 0) {
+      return { success: false, messages };
+    }
     const chance = effect.chance ?? 100;
+    if (chance <= 0) return { success: false, messages };
     const roll = Math.random() * 100;
     if (roll > chance) {
       messages.push(`❌ Falha ao aplicar ${effect.name} em ${target.name}`);
@@ -16,10 +28,21 @@ export class EffectManager {
       };
     }
 
-    if (target.activeEffects.some((e) => e.name === effect.name)) {
-      messages.push(
-        `⚠️ ${effect.name} já está ativo em ${target.name}, não reaplicado.`
-      );
+    const existing = target.activeEffects.find((e) => e.name === effect.name);
+    if (existing) {
+      // Self buffs/debuffs refresh instead of stacking (25/12 cap).
+      if (effect.refreshable && !existing.slot) {
+        existing.remainingTurns = effect.duration;
+        existing.duration = effect.duration;
+        existing.statsChanges = effect.statsChanges;
+        existing.description = effect.description;
+        return { success: true, messages };
+      }
+      if (effect.kind !== "cooldown") {
+        messages.push(
+          `⚠️ ${effect.name} já está ativo em ${target.name}, não reaplicado.`
+        );
+      }
       return {
         success: false,
         messages,
@@ -78,7 +101,9 @@ export class EffectManager {
     };
 
     target.setEffects([...target.activeEffects, active]);
-    messages.push(`💫 Efeito ${effect.name} aplicado em ${target.name}`);
+    if (effect.kind !== "cooldown" && effect.kind !== "charge") {
+      messages.push(`💫 Efeito ${effect.name} aplicado em ${target.name}`);
+    }
     return {
       success: true,
       messages,
@@ -177,14 +202,27 @@ export class EffectManager {
     return messages;
   }
 
-  removeNegativeEffects(bearer: EffectBearer): string[] {
+  /**
+   * Purification (Água, 25/12): removes up to `limit` harmful status
+   * effects. Equipment, cooldown markers and charges never count as
+   * negative; eletrocutado counts via its negative flag.
+   */
+  removeNegativeEffects(
+    bearer: EffectBearer,
+    limit: number = Number.POSITIVE_INFINITY
+  ): string[] {
     const messages: string[] = [];
+    let removed = 0;
     const newEffects = bearer.activeEffects.filter((effect) => {
-      const hasNegative = effect.statsChanges.some((e) => e.value < 0);
+      if (removed >= limit) return true;
+      if (effect.slot || effect.kind === "cooldown" || effect.kind === "charge")
+        return true;
+      const hasNegative =
+        effect.negative || effect.statsChanges.some((e) => e.value < 0);
       const hasPositive = effect.statsChanges.some((e) => e.value > 0);
-
       if (hasNegative && !hasPositive) {
-        messages.push(`🧹 Efeito puramente negativo ${effect.name} removido!`);
+        removed++;
+        messages.push(`🧹 Efeito negativo ${effect.name} removido de ${bearer.name}!`);
         return false;
       }
       return true;
@@ -230,31 +268,27 @@ export class EffectManager {
         );
         if (value > 0) {
           messages.push(
-            `🌿 ${effect.name} curou ${value.toFixed(2)} de HP em ${
-              bearer.name
-            }!`
+            `🌿 ${effect.name} curou ${Math.round(value)} de HP em ${bearer.name}!`
           );
-        } else {
+        } else if (value < 0) {
           messages.push(
-            `🔥 ${effect.name} causou ${Math.abs(value).toFixed(
-              2
-            )} de dano em ${bearer.name}!`
+            `🔥 ${effect.name} causou ${Math.round(Math.abs(value))} de dano em ${bearer.name}!`
           );
         }
       }
 
-      // Decrementar remainingTurns e remover se expirar
+      // Decrementar remainingTurns e remover se expirar. Sem spam de
+      // contagem regressiva: o contador fica no ícone do efeito.
       if (effect.remainingTurns !== "all") {
         effect.remainingTurns = (effect.remainingTurns as number) - 1;
-
-        if (effect.remainingTurns > 0) {
-          messages.push(
-            `Faltam ${effect.remainingTurns} para o efeito ${effect.name} acabar`
-          );
-        }
         if (effect.remainingTurns <= 0) {
-          const messagesRemovedEffect = this.removeEffect(effect.name, bearer);
-          messages.push(...messagesRemovedEffect);
+          if (effect.kind === "cooldown") {
+            bearer.setEffects(
+              bearer.activeEffects.filter((e) => e !== effect)
+            );
+          } else {
+            messages.push(...this.removeEffect(effect.name, bearer));
+          }
         }
       }
     }

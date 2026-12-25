@@ -3955,6 +3955,7 @@
   border:1px solid var(--border-gold);font-size:1rem;
 }
 .plateDetails .plateSub{white-space:normal;overflow:visible;font-size:.76rem;margin:.3rem 0}
+.platePassive{font-size:.76rem;line-height:1.45;margin:.25rem 0 .4rem;color:var(--ink)}
 .plateDetails .plateAttackRow{display:flex;flex-wrap:wrap;gap:.35rem .8rem;font-size:.8rem}
 .plateDetails .humanRow{margin-top:.55rem}
 .plateDetails .humanName{max-width:none;overflow:visible}

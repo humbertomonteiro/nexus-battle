@@ -204,7 +204,7 @@ export const ALL_CARDS: NexianCard[] = [
   card({ name: "Garras do Dreno", art: "equipment/gauntlets", cardType: "armor", armorSubclass: "gauntlets", slot: "arms",
     rarity: "rare", manaCost: 3, durationTurns: 4,
     statsChanges: [pct("physicalAtk", 8)], modifiers: passive("nharuk"),
-    description: "Nharuk: Dreno 50% mais forte (rouba também sinergia) e +8% de atk físico por 4 rounds." }),
+    description: "Nharuk: Dreno com recarga de 1 round em vez de 2, e +8% de atk físico por 4 rounds." }),
   card({ name: "Ferrões de Quitina", art: "equipment/gauntlets", cardType: "armor", armorSubclass: "gauntlets", slot: "arms",
     rarity: "rare", manaCost: 3, durationTurns: 4,
     statsChanges: [pct("physicalAtk", 8)], modifiers: passive("kheprid"),
