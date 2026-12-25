@@ -46,9 +46,9 @@ export interface MaterialDef {
 }
 
 const FORGE_PURPOSE = {
-  metal: "Forja: armas e escudos",
-  fiber: "Forja: armaduras",
-  leather: "Forja: armaduras",
+  metal: "Forja: melhorar e criar armas e escudos",
+  fiber: "Forja: melhorar e criar armaduras",
+  leather: "Forja: melhorar e criar armaduras",
 } as const;
 
 export const MATERIALS: MaterialDef[] = [

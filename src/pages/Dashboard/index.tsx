@@ -1,7 +1,7 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { usePlayer } from "../../contexts/PlayerContext";
 import { motion, AnimatePresence } from "framer-motion";
-import { Link } from "react-router-dom";
 import styles from "./Dashboard.module.css";
 import NexianPanel from "./components/NexianPanel";
 import { DuoAccess, AlchemistScreen, NexianScreen } from "./components/DuoScreens";
@@ -29,6 +29,7 @@ const NAV: { id: ActivePanel; icon: React.ReactNode; label: string }[] = [
  */
 export default function Dashboard() {
   const { player, createPlayer } = usePlayer();
+  const navigate = useNavigate();
   const [activePanel, setActivePanel] = useState<ActivePanel>("nexian");
   const [duoScreen, setDuoScreen] = useState<DuoScreen>("home");
   // Host of the "Seu deck" right menu: CardsPanel owns the deck
@@ -44,8 +45,6 @@ export default function Dashboard() {
       </div>
     );
   }
-
-  const partner = player.activeNexian;
 
   // Old save without an alchemist appearance: choose once, persist.
   const chooseGender = (gender: HumanGender) => {
@@ -104,17 +103,6 @@ export default function Dashboard() {
               </button>
             ))}
           </nav>
-          {/* Botao vermelho de Treino por ultimo no menu
-              (Humberto, 24/12), mantendo o destaque de placa. */}
-          <Link to="/training-battle" className={`${styles.actionButton} ${styles.trainingLink}`}>
-            <span className={styles.actionIcon}><SwordsIcon size={30} /></span>
-            <span className={styles.actionContent}>
-              <span className={styles.actionTitle}>TREINO</span>
-              <span className={styles.actionDescription}>
-                Iniciar combate de treino com {partner.name}
-              </span>
-            </span>
-          </Link>
         </motion.div>
 
         {/* Centro */}
@@ -160,7 +148,7 @@ export default function Dashboard() {
             animate={{ opacity: 1 }}
             transition={{ delay: 0.45, duration: 0.5 }}
           >
-            <DuoAccess player={player} onOpen={setDuoScreen} />
+            <DuoAccess player={player} onOpen={setDuoScreen} onTraining={() => navigate("/training-battle")} />
           </motion.div>
         )}
         {activePanel === "cards" && (

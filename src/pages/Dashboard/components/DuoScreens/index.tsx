@@ -42,9 +42,11 @@ const GRADES = ["", "I", "II", "III", "IV"];
 export function DuoAccess({
   player,
   onOpen,
+  onTraining,
 }: {
   player: Player;
   onOpen: (screen: "alchemist" | "nexian") => void;
+  onTraining: () => void;
 }) {
   const partner = player.activeNexian;
   const unspent = player.humanStats.unspent;
@@ -73,6 +75,17 @@ export function DuoAccess({
       <p className={styles.menuNote}>
         O humano constrói e equipa; o Nexian luta e evolui.
       </p>
+      {/* Botao vermelho de Treino por ultimo no menu direito
+          (Humberto, 25/12), mantendo o destaque de placa. */}
+      <button type="button" onClick={onTraining} className={`${styles.accessButton} ${styles.trainingLink}`}>
+        <span className={styles.trainingIcon}><SwordsIcon size={26} /></span>
+        <span className={styles.accessBody}>
+          <span className={styles.trainingTitle}>TREINO</span>
+          <span className={styles.trainingDesc}>
+            Iniciar combate de treino com {partner.name}
+          </span>
+        </span>
+      </button>
     </section>
   );
 }

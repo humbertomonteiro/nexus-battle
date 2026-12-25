@@ -67,7 +67,7 @@ describe("inventário por categorias", () => {
     expect(host.textContent).toContain("Itens do Alquimista");
     expect(host.textContent).toContain("Forjar arma e escudo");
     expect(host.textContent).toContain(
-      "Materiais para criar novas armas e escudos"
+      "Materiais para melhorar e criar armas e escudos"
     );
     expect(host.textContent).toContain("Forjar armadura");
     expect(host.textContent).toContain("Metal Básico");
@@ -97,10 +97,10 @@ describe("inventário por categorias", () => {
     const host = await render(<InventoryPanel player={makePlayer()} />);
     await clickCategory(host, "Itens do Alquimista");
 
-    expect(host.textContent).toContain("Artefatos do Alquimista");
-    expect(host.textContent).toContain("Nenhum artefato ainda");
+    expect(host.textContent).toContain("Relíquias do Alquimista");
+    expect(host.textContent).toContain("Nenhuma relíquia ainda");
     expect(
-      host.querySelector('[aria-label="Espaços de artefato vazios"]')?.children
+      host.querySelector('[aria-label="Espaços de relíquia vazios"]')?.children
     ).toHaveLength(3);
   });
 });

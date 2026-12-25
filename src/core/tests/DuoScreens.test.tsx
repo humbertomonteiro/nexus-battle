@@ -59,9 +59,19 @@ async function click(host: HTMLElement, label: string) {
 describe("telas da dupla", () => {
   test("principal oferece as duas entradas, sem distribuir pontos", async () => {
     const opened: string[] = [];
+    let training = 0;
     const host = await render(
-      <DuoAccess player={makePlayer()} onOpen={(s) => opened.push(s)} />
+      <DuoAccess
+        player={makePlayer()}
+        onOpen={(s) => opened.push(s)}
+        onTraining={() => { training += 1; }}
+      />
     );
+    // Treino por ultimo no menu direito (Humberto, 25/12).
+    const buttons = [...host.querySelectorAll("button")];
+    expect(buttons[buttons.length - 1].textContent).toContain("TREINO");
+    await click(host, "TREINO");
+    expect(training).toBe(1);
     expect(host.textContent).toContain("Alquimista");
     expect(host.textContent).toContain("Relíquias · Forja · Pontos");
     expect(host.textContent).toContain(Nexians[0].name);
