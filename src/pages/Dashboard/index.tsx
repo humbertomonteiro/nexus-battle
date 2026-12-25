@@ -78,9 +78,14 @@ export default function Dashboard() {
             player={player}
             createPlayer={createPlayer}
             onBack={() => setDuoScreen("home")}
+            onSwitch={() => setDuoScreen("nexian")}
           />
         ) : duoScreen === "nexian" ? (
-          <NexianScreen player={player} onBack={() => setDuoScreen("home")} />
+          <NexianScreen
+            player={player}
+            onBack={() => setDuoScreen("home")}
+            onSwitch={() => setDuoScreen("alchemist")}
+          />
         ) : (
         <>
         {/* Coluna Esquerda */}

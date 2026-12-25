@@ -96,18 +96,28 @@ function SideMenu({
   active,
   onSelect,
   onBack,
+  switchLabel,
+  onSwitch,
 }: {
   title: string;
   options: { id: string; label: string; desc: string; icon: React.ReactNode }[];
   active: string;
   onSelect: (id: string) => void;
   onBack: () => void;
+  switchLabel: string;
+  onSwitch: () => void;
 }) {
   return (
     <nav className={styles.sideMenu} aria-label={title}>
-      <button type="button" className={styles.backButton} onClick={onBack}>
-        ‹ Voltar
-      </button>
+      {/* Voltar + trocar direto para o outro personagem (Humberto, 25/12). */}
+      <div className={styles.backRow}>
+        <button type="button" className={styles.backButton} onClick={onBack}>
+          ‹ Voltar
+        </button>
+        <button type="button" className={styles.backButton} onClick={onSwitch}>
+          {switchLabel} ›
+        </button>
+      </div>
       <h2 className={styles.menuTitle}>{title}</h2>
       {options.map(({ id, label, desc, icon }) => (
         <button
@@ -134,10 +144,12 @@ export function AlchemistScreen({
   player,
   createPlayer,
   onBack,
+  onSwitch,
 }: {
   player: Player;
   createPlayer: (props: PlayerProps) => void;
   onBack: () => void;
+  onSwitch: () => void;
 }) {
   const [section, setSection] = useState<AlchemistSection>("points");
   const humanStats = player.humanStats;
@@ -249,6 +261,8 @@ export function AlchemistScreen({
         active={section}
         onSelect={(id) => setSection(id as AlchemistSection)}
         onBack={onBack}
+        switchLabel={player.activeNexian.name}
+        onSwitch={onSwitch}
         options={[
           { id: "relics", label: "Relíquias", desc: "Build do humano", icon: <SparkIcon size={22} /> },
           { id: "forge", label: "Forja", desc: "Melhorar cards", icon: <GearIcon size={22} /> },
@@ -264,9 +278,11 @@ type NexianSection = "skills" | "stats" | "progress";
 export function NexianScreen({
   player,
   onBack,
+  onSwitch,
 }: {
   player: Player;
   onBack: () => void;
+  onSwitch: () => void;
 }) {
   const [section, setSection] = useState<NexianSection>("skills");
   const nexian = player.activeNexian;
@@ -383,6 +399,8 @@ export function NexianScreen({
         active={section}
         onSelect={(id) => setSection(id as NexianSection)}
         onBack={onBack}
+        switchLabel="Alquimista"
+        onSwitch={onSwitch}
         options={[
           { id: "skills", label: "Habilidades", desc: "Técnicas em batalha", icon: <SparkIcon size={22} /> },
           { id: "stats", label: "Atributos", desc: "Stats do Nexian", icon: <TargetIcon size={22} /> },

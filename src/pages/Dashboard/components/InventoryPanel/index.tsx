@@ -233,7 +233,7 @@ export default function InventoryPanel({ player, inventoryHost }: Props) {
             <section className={styles.section}>
               <h3 className={styles.sectionTitle}>Relíquias do Alquimista</h3>
               <p className={styles.sectionDescription}>
-                Relíquias montam a build do humano ao lado do nexian
+                As relíquias que o alquimista já tem. Montar a build é na tela do alquimista
               </p>
               {economy.artifacts.length > 0 ? (
                 <div className={styles.itemGrid}>
@@ -255,19 +255,9 @@ export default function InventoryPanel({ player, inventoryHost }: Props) {
                   ))}
                 </div>
               ) : (
-                <>
-                  <div className={styles.artifactSlots} aria-label="Espaços de relíquia vazios">
-                    {[0, 1, 2].map((slot) => (
-                      <span key={slot} className={styles.artifactSlot}>
-                        <HumanIcon size={30} />
-                      </span>
-                    ))}
-                  </div>
-                  <p className={styles.sectionEmpty}>
-                    Nenhuma relíquia ainda. Os três espaços aguardam as relíquias
-                    chegarem numa próxima fase.
-                  </p>
-                </>
+                <p className={styles.sectionEmpty}>
+                  Nenhuma relíquia ainda.
+                </p>
               )}
             </section>
           </div>

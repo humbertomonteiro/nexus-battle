@@ -325,22 +325,6 @@
   color: rgba(220, 200, 160, .42);
 }
 
-.artifactSlots {
-  display: flex;
-  gap: .8rem;
-  margin: .4rem 0 .8rem;
-}
-
-.artifactSlot {
-  width: 76px;
-  height: 76px;
-  display: grid;
-  place-items: center;
-  color: rgba(168, 132, 60, .42);
-  background: rgba(5, 3, 5, .72);
-  border: 1px dashed rgba(168, 132, 60, .45);
-  border-radius: 8px;
-}
 
 /* Inline menu fallback (tests / no right-column host). */
 .panel > .categoryMenu {
@@ -396,6 +380,4 @@
   .itemQty { font-size: .82rem; }
   .sectionEmpty { padding: .4rem 0; font-size: .7rem; }
   .empty { min-height: 150px; }
-  .artifactSlots { gap: .5rem; margin-bottom: .45rem; }
-  .artifactSlot { width: 48px; height: 48px; }
 }

@@ -83,13 +83,18 @@ describe("telas da dupla", () => {
   test("alquimista: pontos funcionam, relíquias e forja honestas", async () => {
     const player = makePlayer();
     let saved = 0;
+    let switched = 0;
     const host = await render(
       <AlchemistScreen
         player={player}
         createPlayer={() => { saved += 1; }}
         onBack={() => undefined}
+        onSwitch={() => { switched += 1; }}
       />
     );
+    // Botao ao lado do Voltar troca direto para o nexian (Humberto, 25/12).
+    await click(host, `${Nexians[0].name} ›`);
+    expect(switched).toBe(1);
     expect(host.textContent).toContain("Pontos do Alquimista");
     expect(host.textContent).toContain("2 ponto(s) para distribuir");
     const add = host.querySelector(
@@ -109,9 +114,16 @@ describe("telas da dupla", () => {
   });
 
   test("nexian: habilidades, atributos e progresso", async () => {
+    let switched = 0;
     const host = await render(
-      <NexianScreen player={makePlayer()} onBack={() => undefined} />
+      <NexianScreen
+        player={makePlayer()}
+        onBack={() => undefined}
+        onSwitch={() => { switched += 1; }}
+      />
     );
+    await click(host, "Alquimista ›");
+    expect(switched).toBe(1);
     expect(host.textContent).toContain("Habilidades");
     expect(host.textContent).toContain(Nexians[0].skills[0].name);
 

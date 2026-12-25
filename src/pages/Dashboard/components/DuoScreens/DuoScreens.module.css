@@ -50,6 +50,7 @@
   border-radius:11px;background:#6d1420;color:#cdb06a;
   border:1px solid rgba(217,185,104,.6);font-size:.72rem;font-weight:800;
 }
+.backRow{display:flex;gap:8px;flex-wrap:wrap}
 .backButton{
   align-self:flex-start;padding:8px 14px;cursor:pointer;
   background:rgba(8,5,7,.72);color:#c2a05a;
