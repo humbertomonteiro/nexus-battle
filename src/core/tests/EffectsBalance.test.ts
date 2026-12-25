@@ -311,3 +311,23 @@ describe("correções e teto (25/12)", () => {
     expect(result.messages.join(" ")).toContain("eletrocutado");
   });
 });
+
+describe("teto de crítico (25/12)", () => {
+  test("corrompido forjado empilhado não passa de 50% de crítico", () => {
+    const nexian = makeNexian("Harold", "etheren", "light");
+    nexian.stats.critical = 16;
+    nexian.setHumanStatBonus({ accuracy: 0, resistance: 0, critical: 10 });
+    nexian.setEffects([
+      { name: "[Card] Vínculo Maligno", cardName: "Vínculo Maligno", slot: "arms",
+        target: "self", duration: 4, chance: 100, description: "",
+        remainingTurns: 4,
+        statsChanges: [{ stat: "critical", value: 48, type: "percentage" }] },
+      { name: "[Card] Lança Etérea", cardName: "Lança Etérea", slot: "rightHand",
+        target: "self", duration: 4, chance: 100, description: "",
+        remainingTurns: 4,
+        statsChanges: [{ stat: "critical", value: 22, type: "percentage" }] },
+    ]);
+    // 16 base + 10 humano + 48 + 22 = 96 sem teto; com teto, 50.
+    expect(nexian.getEffectiveStat("critical")).toBe(50);
+  });
+});

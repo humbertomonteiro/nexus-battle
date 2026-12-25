@@ -169,10 +169,15 @@ export class Nexian {
     // nothing (+15% resistance on base 3 rounded back to 3) — audit
     // finding, Fase 1.2. Percentage changes add as points here.
     if (stat === "critical" || stat === "resistance") {
-      return Math.max(
+      const points = Math.max(
         reductionFloor,
         Math.round(base + percentageTotal + fixedTotal)
       );
+      // Critical cap 50 (25/12): corrupted cards alone add +20/+30
+      // points (+48 forged), so stacking them with legendary cards,
+      // human points and skill buffs passed 100% — guaranteed crit
+      // on every attack. Same ceiling as defense (Fase 5.5).
+      return stat === "critical" ? Math.min(50, points) : points;
     }
 
     // Percent multiplier capped at 3x up and 0.5x down (reduction cap).
