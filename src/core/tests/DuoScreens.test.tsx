@@ -118,7 +118,14 @@ describe("telas da dupla", () => {
     ) as HTMLButtonElement;
     await act(async () => { help.click(); });
     expect(host.textContent).toContain("faixa garantida");
-    expect(host.textContent).toContain("Forja 0%");
+    // Forja simples (25/12): "% aprimorado" sob a barra, detalhes
+    // base -> agora, sem info embaixo do card nem em volta do botao.
+    expect(host.textContent).toContain("0% aprimorado");
+    expect(host.textContent).not.toContain("Em 100%");
+    expect(host.textContent).not.toContain("Ganho:");
+    expect(host.textContent).not.toContain("toque para ampliar");
+    expect(host.textContent).not.toContain("Capacidade");
+    expect(host.textContent).toContain("Custo:");
 
     // Mesmo popup de filtros do deck/inventário (25/12): botão
     // ao lado da busca, filtros fora da tela até abrir.

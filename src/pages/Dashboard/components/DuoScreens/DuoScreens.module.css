@@ -250,20 +250,16 @@
 .forgeDetail{display:flex;flex-direction:column;gap:10px;min-width:0}
 .forgeStage{display:grid;grid-template-columns:195px minmax(0,1fr);gap:16px;align-items:start}
 .forgeFigure{margin:0;display:flex;flex-direction:column;gap:8px;align-items:center}
-.forgeFigure figcaption{font-family:'Cinzel',serif;font-size:.72rem;font-weight:700;color:#b8934a;text-align:center}
 .forgeCardWrap{position:relative;width:195px;max-width:100%}
 .forgeCardWrap>*{width:100%}
-.forgeEffects,.forgeEffectsAfter{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px;font-size:.8rem;line-height:1.4;color:rgba(240,230,205,.92);width:100%}
-.forgeEffects li::before{content:"✦ ";color:#b8934a}
-.forgeEffectsAfter{padding-left:2px;color:rgba(220,200,160,.75);font-size:.78rem}
-.forgeEffectsAfter li::before{content:"› ";color:#93763a}
-.forgeEffectChanged{color:#e8d9ae;font-weight:700}
+.forgeDetails{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;font-size:.84rem;line-height:1.45;color:rgba(220,200,160,.75)}
+.forgeDetails li{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.forgeDetails strong{color:#e8d9ae}
 .forgeInfo{display:flex;flex-direction:column;gap:10px;min-width:0}
 .forgeBar{position:relative;height:14px;border-radius:7px;background:rgba(10,5,15,.9);border:1px solid rgba(217,185,104,.4);overflow:visible}
 .forgeBarFill{display:block;height:100%;border-radius:7px;background:linear-gradient(90deg,#6a1210,#c0401c,#d9a514);transition:width .7s ease}
 .forgeBarGate{position:absolute;top:-4px;bottom:-4px;width:2px;background:#cdb06a;box-shadow:0 0 8px rgba(217,185,104,.8)}
 .forgeLine{margin:0;font-size:.84rem;line-height:1.5;color:rgba(232,220,240,.88)}
-.forgeGainLine{margin:0;font-size:.74rem;line-height:1.35;color:rgba(232,220,240,.8)}
 .forgeNotice{margin:0;font-size:.86rem;font-weight:700;color:#cdb06a}
 .forgeAffixes{border:1px solid rgba(217,185,104,.55);border-radius:6px;padding:10px 14px;display:flex;flex-direction:column;gap:8px}
 .forgeAffixes legend{font-family:'Cinzel',serif;font-size:.78rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#b8934a;padding:0 6px}
@@ -319,9 +315,8 @@
   .forgeCardWrap{width:118px}
   .forgeRow{padding:6px 8px}
   .forgeSearch{width:110px}
-  .forgeEffects,.forgeEffectsAfter{font-size:.68rem}
+  .forgeDetails{font-size:.72rem}
   .forgeLine{font-size:.72rem}
-  .forgeGainLine{font-size:.66rem}
   .forgeAction{bottom:10px;padding-bottom:2px}
   .forgeButton{padding:.55rem .9rem;font-size:.74rem}
 }
