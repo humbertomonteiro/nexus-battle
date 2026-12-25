@@ -145,6 +145,23 @@ export class Nexian {
       }
     }
 
+    // Total reduction cap (Humberto, 25/12): debuffs stacked in
+    // battle never push a stat below half its build value — speed
+    // included, so veneno + lentidão + cards cannot freeze a nexian
+    // out of the round order. Build value = base plus positive fixed
+    // bonuses (equipment); the human bonus counts for point stats.
+    const humanBonus =
+      stat === "accuracy"
+        ? this.humanStatBonus.accuracy
+        : stat === "resistance"
+          ? this.humanStatBonus.resistance
+          : stat === "critical"
+            ? this.humanStatBonus.critical
+            : 0;
+    const reductionFloor = Math.ceil(
+      0.5 * (base + Math.max(0, fixedTotal - humanBonus) + humanBonus)
+    );
+
     // Critical chance and elemental resistance are already
     // percentage-point stats (base 3-16, read as "% chance" / "%
     // softened"): a card's "+20% de crítico" means +20 points.
@@ -152,24 +169,26 @@ export class Nexian {
     // nothing (+15% resistance on base 3 rounded back to 3) — audit
     // finding, Fase 1.2. Percentage changes add as points here.
     if (stat === "critical" || stat === "resistance") {
-      return Math.max(0, Math.round(base + percentageTotal + fixedTotal));
+      return Math.max(
+        reductionFloor,
+        Math.round(base + percentageTotal + fixedTotal)
+      );
     }
+
+    // Percent multiplier capped at 3x up and 0.5x down (reduction cap).
+    const multiplier = Math.min(3, Math.max(0.5, 1 + percentageTotal / 100));
 
     // Defense cap (Fase 5.5): direct percent reduction tops at 50,
     // so cards + level cannot flatten every hit.
     if (stat === "def") {
-      const multiplier = Math.min(3, Math.max(0.25, 1 + percentageTotal / 100));
-      return Math.min(50, Math.max(0, Math.round(base * multiplier + fixedTotal)));
+      return Math.min(
+        50,
+        Math.max(reductionFloor, Math.round(base * multiplier + fixedTotal))
+      );
     }
 
-    // Aplica o multiplicador percentual (limitado entre 0.25 e 3)
-    const multiplier = Math.min(3, Math.max(0.25, 1 + percentageTotal / 100));
-
-    // Calcula o valor final: base * multiplicador + mudanças fixas
     const effectiveValue = base * multiplier + fixedTotal;
-
-    // Retorna o valor arredondado, garantindo um mínimo de 1
-    return Math.max(1, Math.round(effectiveValue));
+    return Math.max(reductionFloor, Math.max(1, Math.round(effectiveValue)));
   }
 
   /** Sum of equipped passive amplifiers for this nexian's people. */

@@ -62,6 +62,8 @@ import {
 } from "../../core/services/TrainingDifficulty";
 import { cardSynergyGain } from "../../core/services/CardManager";
 import { cardByName } from "../../data/NexianCards";
+import { peoplePassives } from "../../data/PeoplePassives";
+import { elementalEffectDescription } from "../../core/services/ElementalEffects";
 
 /**
  * BattleArena — medieval dark layout from Humberto's reference:
@@ -108,13 +110,13 @@ const PASSIVE_PEOPLE: Record<string, People> = {
 function effectElement(name: string): NexianElement | null {
   const n = name.toLowerCase();
   if (/burn|queimadura|chama|fogo|erupção|incandescente|solar/.test(n)) return "fire";
-  if (/freeze|gelo|congel|glacial/.test(n)) return "ice";
-  if (/paralyze|eletro|atordoante|trovão|tempestade/.test(n)) return "lightning";
-  if (/blind|ceg|sombra|abissal|trevas/.test(n)) return "darkness";
+  if (/lentidão|gelo|congel|glacial/.test(n)) return "ice";
+  if (/eletrocutado|eletro|atordoante|trovão|tempestade/.test(n)) return "lightning";
+  if (/dreno de sinergia|sombra|abissal|trevas/.test(n)) return "darkness";
   if (/veneno da lâmina|espinhos|seiva|floresta|restauradora/.test(n)) return "forest";
-  if (/pedra|rocha|terra|sismo|tremor|prisão/.test(n)) return "earth";
+  if (/pele de terra|pedra|rocha|terra|sismo|tremor|prisão/.test(n)) return "earth";
   if (/vento|vendaval|rajada|cortante|asas velozes/.test(n)) return "wind";
-  if (/água|maré|jato|maelstrom/.test(n)) return "water";
+  if (/purificação|água|maré|jato|maelstrom/.test(n)) return "water";
   if (/luz|clarão|aurora|radiante|celestial|purificadora/.test(n)) return "light";
   return null;
 }
@@ -1190,6 +1192,10 @@ function BattleArenaInner({
                 ? " · sinergia cheia"
                 : ""}
         </div>
+        <p className={styles.platePassive}>
+          <strong>Passiva {PASSIVE_LABELS[nexian.people]}:</strong>{" "}
+          {peoplePassives[nexian.people].description}
+        </p>
         {/* Stat squares like the dashboard (Humberto, 24/12): the
             amplification and the human bonus read as squares, not
             running text. */}
@@ -1311,6 +1317,13 @@ function BattleArenaInner({
               {expanded && (
                 <p className={styles.plateSkillEffect} data-skill-effect={skill.name} onClick={() => setExpandedSkill(null)} title="Toque para fechar">
                   <strong>Efeito:</strong> {skill.effect.description}
+                  {skill.grade > 0 && elementalEffectDescription(skill.element) && (
+                    <>
+                      {" "}
+                      <strong>Elemento:</strong>{" "}
+                      {elementalEffectDescription(skill.element)}
+                    </>
+                  )}
                   <span className={styles.plateSkillEffectMeta}>
                     {detail}
                     {skill.grade > 0

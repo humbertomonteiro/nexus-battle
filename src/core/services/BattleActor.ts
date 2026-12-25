@@ -3,6 +3,7 @@ import type { Skill } from "../types/NexianTypes";
 import type { EffectManager } from "./EffectManager";
 import type { PassiveManager } from "./PassiveManager";
 import { getElementMultiplier } from "../utils/elementChart";
+import { applyElementalEffect } from "./ElementalEffects";
 
 interface BattleResult {
   /** Damage that reached HP (after shield absorption). */
@@ -11,7 +12,8 @@ interface BattleResult {
   effectApplied: boolean;
   synergyGain: number;
   drainMana: boolean;
-  drainSynergy?: number;
+  /** Trevas inherent effect: synergy to steal from the defender pair. */
+  synergySteal: number;
   defenseAbsorbed: number;
   defenseBlockedAll: boolean;
   /** Extra defense-counter rounds lost to a powerful hit. */
@@ -50,6 +52,7 @@ export class BattleActor {
       effectApplied: false,
       synergyGain: 0,
       drainMana: false,
+      synergySteal: 0,
       defenseAbsorbed: 0,
       defenseBlockedAll: false,
       defenseWear: 0,
@@ -62,9 +65,11 @@ export class BattleActor {
     // amplification feeds the technique like any elemental one.
     if (skill.healPercent) {
       if (attacker.stats.hp > 0) {
+        const charge = this.consumeCharge(attacker, result.messages);
         const heal = attacker.stats.hpMax * (skill.healPercent / 100) *
           (1 + attacker.healPowerPercent(skill.element) / 100) *
           (1 + amplificationPercent / 100) *
+          (1 + charge / 100) *
           (1 + Math.max(0, attacker.getEffectiveStat("elementalAtk") - 20) / 200);
         const before = attacker.stats.hp;
         attacker.stats.hp = Math.min(
@@ -77,35 +82,14 @@ export class BattleActor {
           )} de HP!`
         );
       }
+      // Água/Floresta/Luz self effect can proc on the heal technique.
+      const elemental = applyElementalEffect(
+        this.effectManager, attacker, target, skill, 0
+      );
+      result.messages.push(...elemental.messages);
       result.effectApplied = true;
       result.synergyGain = 4;
       return result;
-    }
-
-    // Ilusão ativa: o golpe acerta a ilusão e erra o corpo.
-    if (target.activeEffects.find((e) => e.name === "Ilusão")) {
-      return {
-        ...result,
-        messages: [
-          ...result.messages,
-          `✨ ${target.name} desviou do ataque: atingiu a ilusão!`,
-        ],
-        finalDamage: 0,
-        missed: true,
-      };
-    }
-
-    // Verificar evasão
-    if (this.checkEvasion(attacker, target)) {
-      return {
-        ...result,
-        messages: [
-          ...result.messages,
-          `💨 ${target.name} desviou do ataque ${skill.name}!`,
-        ],
-        finalDamage: 0,
-        missed: true,
-      };
     }
 
     // Calcular dano
@@ -131,6 +115,8 @@ export class BattleActor {
     const elementBoost = 1 + attacker.elementBoostPercent(skill.element) / 100;
     const executeBoost =
       1 + attacker.executeBonusPercent((target.stats.hp / target.stats.hpMax) * 100) / 100;
+    // Ímpeto charge intensifies this skill, whatever its kind (25/12).
+    const charge = this.consumeCharge(attacker, result.messages);
     let finalDamage = Math.max(
       1,
       baseDamage *
@@ -138,6 +124,7 @@ export class BattleActor {
         elementMatchup.multiplier *
         elementBoost *
         (1 + amplificationPercent / 100) *
+        (1 + charge / 100) *
         executeBoost *
         (1 - target.getEffectiveStat("def") / 100)
     );
@@ -146,17 +133,45 @@ export class BattleActor {
       result.messages.push(`⚡ ${elementMatchup.label}`);
     }
 
-    // Aplicar passiva onReceiveDamage
-    const passiveRaceResultOnReceiveDamage =
-      this.passiveManager.applyPeoplePassive(
-        "onReceiveDamage",
-        target,
-        attacker,
-        finalDamage
-      );
+    // Dodge passives roll before the hit lands: Ilusão negates it,
+    // Instinto negates and returns part of the would-be damage
+    // (through the attacker's shield, like any hit).
+    const dodge = this.passiveManager.applyPeoplePassive(
+      "beforeHit",
+      target,
+      attacker,
+      finalDamage
+    );
+    if (dodge.dodged) {
+      result.messages.push(dodge.message);
+      if (dodge.reflectPercent) {
+        const reflected = Math.max(
+          1,
+          Math.round((finalDamage * dodge.reflectPercent) / 100)
+        );
+        const absorbed = this.effectManager.absorbDefense(attacker, reflected);
+        result.messages.push(...absorbed.messages);
+        attacker.stats.hp = Math.max(0, attacker.stats.hp - absorbed.remaining);
+        result.messages.push(
+          `🐾 ${attacker.name} sofreu ${Math.round(absorbed.remaining)} de dano devolvido pelo Instinto!`
+        );
+      }
+      return { ...result, finalDamage: 0, missed: true };
+    }
 
-    if (passiveRaceResultOnReceiveDamage.effectApplied)
-      result.messages.push(passiveRaceResultOnReceiveDamage.message);
+    // Speed evasion rolls after the dodge passives: Instinto/Ilusão
+    // are the defender's identity and get first claim on the miss.
+    if (this.checkEvasion(attacker, target)) {
+      return {
+        ...result,
+        messages: [
+          ...result.messages,
+          `💨 ${target.name} desviou do ataque ${skill.name}!`,
+        ],
+        finalDamage: 0,
+        missed: true,
+      };
+    }
 
     // Escudo absorve antes do HP.
     const resistance = this.effectManager.absorbDefense(target, finalDamage, {
@@ -176,19 +191,42 @@ export class BattleActor {
       )} de dano em ${target.name}!`
     );
 
-    const passiveResultOnHit = this.passiveManager.applyPeoplePassive(
-      "onHit",
-      attacker,
-      target,
-      finalDamage
-    );
-    if (passiveResultOnHit.effectApplied)
-      result.messages.push(passiveResultOnHit.message);
-    result.drainMana = passiveResultOnHit.drainMana ?? false;
-    result.drainSynergy = passiveResultOnHit.drainSynergy ?? 0;
+    // Biological passives only fire on real HP damage (25/12): a
+    // shield absorbing everything blocks Ímpeto, Veneno and Dreno.
+    if (finalDamage > 0 && target.stats.hp > 0) {
+      const onHpDamage = this.passiveManager.applyPeoplePassive(
+        "onHpDamage",
+        target,
+        attacker,
+        finalDamage,
+        { hpDamage: finalDamage }
+      );
+      if (onHpDamage.effectApplied) result.messages.push(onHpDamage.message);
+    }
     if (finalDamage > 0) {
+      const passiveResultOnHit = this.passiveManager.applyPeoplePassive(
+        "onHit",
+        attacker,
+        target,
+        finalDamage,
+        {
+          hpDamage: finalDamage,
+          contact: BattleActor.attackStatFor(skill) === "physicalAtk",
+        }
+      );
+      if (passiveResultOnHit.effectApplied)
+        result.messages.push(passiveResultOnHit.message);
+      result.drainMana = passiveResultOnHit.drainMana ?? false;
       result.messages.push(...this.applyOnHitRiders(attacker, target));
     }
+
+    // Inherent elemental effect (light chance / elite guaranteed).
+    const elemental = applyElementalEffect(
+      this.effectManager, attacker, target, skill, finalDamage
+    );
+    result.messages.push(...elemental.messages);
+    result.synergySteal = elemental.synergySteal;
+    if (elemental.procced) result.effectApplied = true;
 
     if (checkedCritical.multiplier > 1) {
       result.messages.push(checkedCritical.message);
@@ -198,28 +236,27 @@ export class BattleActor {
       result.messages.push(resultDamagePercentage.message);
     }
 
-    // Aplicar efeito da habilidade
-    if (skill.effect.target === "self") {
-      const effectApplied = this.effectManager.applyEffect(
-        skill.effect,
-        attacker
-      );
-      if (effectApplied.success) {
-        result.effectApplied = true;
-      }
-
-      result.messages.push(...effectApplied.messages);
-    } else if (skill.effect.target === "enemy") {
-      const effectApplied = this.effectManager.applyEffect(
-        skill.effect,
-        target
-      );
-      if (effectApplied.success) {
-        result.effectApplied = true;
-      }
-
-      result.messages.push(...effectApplied.messages);
-    }
+    // Skill's own effect, intensified by the Ímpeto charge when one
+    // was spent. Effectless skills stay silent (EffectManager).
+    const skillEffect =
+      charge > 0 && skill.effect.statsChanges.length > 0
+        ? {
+            ...skill.effect,
+            statsChanges: skill.effect.statsChanges.map((change) => ({
+              ...change,
+              value:
+                Math.round(change.value * (1 + charge / 100) * 10) / 10,
+            })),
+          }
+        : skill.effect;
+    const effectBearer =
+      skill.effect.target === "self" ? attacker : target;
+    const effectApplied = this.effectManager.applyEffect(
+      skillEffect,
+      effectBearer
+    );
+    if (effectApplied.success) result.effectApplied = true;
+    result.messages.push(...effectApplied.messages);
 
     // Synergy calibration (Humberto, 22/12): hit +5, critical +8 total.
     // With equip +12, a perfect round gains +17: evolution (100) around
@@ -232,6 +269,19 @@ export class BattleActor {
       finalDamage,
       synergyGain,
     };
+  }
+
+  /** Spends an Ímpeto charge, returning its +% (0 when none). */
+  private consumeCharge(attacker: Nexian, messages: string[]): number {
+    const charge = attacker.activeEffects.find(
+      (e) => e.kind === "charge" && (e.nextSkillBoostPercent ?? 0) > 0
+    );
+    if (!charge) return 0;
+    attacker.setEffects(attacker.activeEffects.filter((e) => e !== charge));
+    messages.push(
+      `🔥 Ímpeto: a habilidade de ${attacker.name} saiu ${charge.nextSkillBoostPercent}% mais forte!`
+    );
+    return charge.nextSkillBoostPercent ?? 0;
   }
 
   /**

@@ -9,6 +9,9 @@ import NexianFigure from "../../../../ui/NexianFigure";
 import { ELEMENT_LABELS, PASSIVE_LABELS, PEOPLE_LABELS } from "../../../../ui/labels";
 import { GearIcon, HumanIcon, SparkIcon, SwordsIcon, TargetIcon } from "../../../../ui/icons";
 import ForgePanel from "./ForgePanel";
+import { peoplePassives } from "../../../../data/PeoplePassives";
+import { elementalEffectDescription } from "../../../../core/services/ElementalEffects";
+import HelpTip from "../../../../ui/HelpTip";
 import DeckPanel from "./DeckPanel";
 import styles from "./DuoScreens.module.css";
 
@@ -316,6 +319,10 @@ export function NexianScreen({
         {section === "skills" && (
           <div className={styles.centerInner}>
             <h3 className={styles.centerTitle}>Habilidades</h3>
+            <p className={styles.centerNote}>
+              Passiva {PASSIVE_LABELS[nexian.people]} ({PEOPLE_LABELS[nexian.people]}):{" "}
+              {peoplePassives[nexian.people].description}
+            </p>
             <ul className={styles.skillList}>
               {nexian.skills.map((skill) => (
                 <li key={skill.name} className={styles.skillRow}>
@@ -331,7 +338,12 @@ export function NexianScreen({
                       {skill.turnCooldown > 0 ? ` · recarga ${skill.turnCooldown}` : ""}
                     </span>
                   </span>
-                  <span className={styles.skillEffect}>{skill.effect.description}</span>
+                  <span className={styles.skillEffect}>
+                    {skill.effect.description}
+                    {skill.grade > 0 && elementalEffectDescription(skill.element)
+                      ? ` Elemento: ${elementalEffectDescription(skill.element)}`
+                      : ""}
+                  </span>
                 </li>
               ))}
             </ul>
@@ -378,7 +390,16 @@ export function NexianScreen({
             </div>
             <div className={styles.infoBlock}>
               <span className={styles.infoTitle}>Identidade</span>
-              <span>{PEOPLE_LABELS[nexian.people]} — passiva {PASSIVE_LABELS[nexian.people]}</span>
+              <span>
+                {PEOPLE_LABELS[nexian.people]} — passiva {PASSIVE_LABELS[nexian.people]}{" "}
+                <HelpTip label={`Como funciona a passiva ${PASSIVE_LABELS[nexian.people]}`}>
+                  <strong>
+                    {PEOPLE_LABELS[nexian.people]} — {PASSIVE_LABELS[nexian.people]}
+                  </strong>{" "}
+                  {peoplePassives[nexian.people].description}
+                </HelpTip>
+              </span>
+              <span>{peoplePassives[nexian.people].description}</span>
               <span>Elementos: {elements}</span>
               <span>Estágio atual: {nexian.stage}</span>
             </div>

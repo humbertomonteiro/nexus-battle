@@ -2,7 +2,25 @@ import { Nexian } from "../core/entities/Nexian";
 import { EffectManager } from "../core/services/EffectManager";
 import type { PassiveResult, People } from "../core/types/Types";
 
-export type PassiveTrigger = "turnStart" | "onHit" | "onReceiveDamage";
+/**
+ * Biological passives, rebalanced 25/12 (Humberto's design):
+ * a passive only fires on real HP damage — a shield absorbing the
+ * whole hit blocks Ímpeto/Veneno/Dreno. Dodge passives (Instinto,
+ * Ilusão) roll before the hit lands. Values live in PASSIVE_VALUES
+ * so the front descriptions and the battle math never drift apart.
+ */
+export type PassiveTrigger =
+  | "turnStart"
+  | "onHit"
+  | "onHpDamage"
+  | "beforeHit";
+
+export interface PassiveContext {
+  /** Damage that reached HP (onHit / onHpDamage). */
+  hpDamage?: number;
+  /** Contact strike: body blow or physical-with-element technique. */
+  contact?: boolean;
+}
 
 export interface PeoplePassive {
   name: string;
@@ -12,140 +30,201 @@ export interface PeoplePassive {
   apply: (
     nexian: Nexian,
     target?: Nexian,
-    finalDamage?: number
+    finalDamage?: number,
+    context?: PassiveContext
   ) => PassiveResult;
 }
 
-/**
- * The 6 biological abilities from the guides (design v3, section 6).
- * Fase 3: the human is an amplifier, never a target — Ferani
- * Instinto is speed only (Fase 5.5), Thalassai Cura heals the nexian itself;
- * Nharuk drain moves mana through Battle.
- */
+export const PASSIVE_VALUES = {
+  impeto: { boostPercent: 15, boostCap: 25, cooldown: 3 },
+  dreno: { mana: 1, cooldown: 2, boostedCooldown: 1 },
+  veneno: { hpPercentPerRound: 2, rounds: 2, velPercent: 15, cooldown: 3 },
+  instinto: { dodgeChance: 15, dodgeCap: 25, reflectPercent: 30 },
+  cura: { hpPercentPerTurn: 2 },
+  ilusao: { dodgeChance: 18, dodgeCap: 30, cooldown: 2 },
+} as const;
+
 const effectManager = new EffectManager();
 const none: PassiveResult = { message: "", effectApplied: false };
 
-function marker(nexian: Nexian, name: string, turns: number) {
+function cooldownMarker(nexian: Nexian, passiveName: string, rounds: number) {
   effectManager.applyEffect(
-    { name, statsChanges: [], duration: turns, chance: 100,
-      description: "", target: "self" },
+    {
+      name: `${passiveName}: recarga`,
+      statsChanges: [],
+      duration: rounds,
+      chance: 100,
+      kind: "cooldown",
+      description: `Recarga da passiva ${passiveName} — ela só dispara de novo quando este contador acabar.`,
+      target: "self",
+    },
     nexian
   );
+}
+
+/** Passive amplifier cards scale the value, never past its cap. */
+function boosted(base: number, nexian: Nexian, cap: number): number {
+  return Math.min(cap, base * (1 + nexian.passiveBoostPercent() / 100));
 }
 
 export const peoplePassives: Record<People, PeoplePassive> = {
   drakony: {
     name: "Ímpeto",
-    description: "Ao ser atingido: +20% de atk físico/elemental por 2 turnos (1x a cada 3 rounds).",
-    trigger: "onReceiveDamage",
+    description:
+      "Ao sofrer dano no HP, a próxima habilidade fica 15% mais forte (dano, cura ou efeito), um uso só. Recarga de 3 rounds. Escudo que absorve tudo bloqueia.",
+    trigger: "onHpDamage",
     chance: 100,
-    apply: (nexian) => {
-      if (nexian.hasEffect("Ímpeto: recarga")) return none;
-      marker(nexian, "Ímpeto: recarga", 3);
-      const boost = 1 + nexian.passiveBoostPercent() / 100;
-      const atkGain = Math.round(20 * boost);
+    apply: (nexian, _target, _damage, context) => {
+      if ((context?.hpDamage ?? 0) <= 0) return none;
+      if (nexian.hasEffect("Ímpeto: recarga") || nexian.hasEffect("Ímpeto"))
+        return none;
+      const v = PASSIVE_VALUES.impeto;
+      const percent = Math.round(boosted(v.boostPercent, nexian, v.boostCap));
+      cooldownMarker(nexian, "Ímpeto", v.cooldown);
       effectManager.applyEffect(
-        { name: "Ímpeto", duration: 2, chance: 100, target: "self",
-          description: `+${atkGain}% de atk físico/elemental por 2 turnos.`,
-          statsChanges: [
-            { stat: "physicalAtk", value: atkGain, type: "percentage" },
-            { stat: "elementalAtk", value: atkGain, type: "percentage" },
-          ] },
+        {
+          name: "Ímpeto",
+          duration: "all",
+          chance: 100,
+          target: "self",
+          kind: "charge",
+          nextSkillBoostPercent: percent,
+          description: `Próxima habilidade +${percent}% (dano, cura ou efeito). Um uso só.`,
+          statsChanges: [],
+        },
         nexian
       );
-      return { message: `[Ímpeto] 🔥 ${nexian.name} concentrou mana no corpo: +${atkGain}% de atk físico/elemental!`,
-        effectApplied: true };
+      return {
+        message: `[Ímpeto] 🔥 ${nexian.name} concentrou mana no corpo: próxima habilidade +${percent}%!`,
+        effectApplied: true,
+      };
     },
   },
   nharuk: {
     name: "Dreno",
-    description: "Ao acertar: rouba 1 de mana do humano oponente (ou 5 de sinergia).",
+    description:
+      "Ao acertar em contato físico com dano no HP, rouba 1 de mana do oponente, se ele tiver. Não rouba sinergia nem cria mana. Recarga de 2 rounds.",
     trigger: "onHit",
     chance: 100,
-    apply: (nexian) => {
-      const boost = nexian.passiveBoostPercent();
-      const drainSynergy = boost > 0 ? Math.round(10 * (boost / 50)) : 0;
+    apply: (nexian, _target, _damage, context) => {
+      if ((context?.hpDamage ?? 0) <= 0) return none;
+      if (context && context.contact === false) return none;
+      if (nexian.hasEffect("Dreno: recarga")) return none;
+      const v = PASSIVE_VALUES.dreno;
+      const cooldown =
+        nexian.passiveBoostPercent() > 0 ? v.boostedCooldown : v.cooldown;
+      cooldownMarker(nexian, "Dreno", cooldown);
       return {
         message: `[Dreno] 🌑 ${nexian.name} drenou a mana do alquimista oponente!`,
         effectApplied: true,
         drainMana: true,
-        drainSynergy,
       };
     },
   },
   kheprid: {
     name: "Veneno",
-    description: "Ao acertar: veneno de -3% de HP/turno e -22% de velocidade por 3 turnos (a cada 2 rounds).",
+    description:
+      "Ao acertar com dano no HP, envenena: -2% do HP máximo por round por 2 rounds e -15% de velocidade. Recarga de 3 rounds.",
     trigger: "onHit",
     chance: 100,
-    apply: (nexian, target) => {
-      if (!target || nexian.hasEffect("Veneno: recarga")) return none;
+    apply: (nexian, target, _damage, context) => {
+      if (!target || (context?.hpDamage ?? 0) <= 0) return none;
+      if (nexian.hasEffect("Veneno: recarga")) return none;
       if (target.hasEffect("Veneno")) return none;
-      marker(nexian, "Veneno: recarga", 2);
-      const boost = 1 + nexian.passiveBoostPercent() / 100;
-      const hpTick = Math.round(3 * boost * 10) / 10;
-      const slow = Math.round(22 * boost); // Fase 5.5: old vel+agility slow merged
+      const v = PASSIVE_VALUES.veneno;
+      cooldownMarker(nexian, "Veneno", v.cooldown);
+      const hpTick =
+        Math.round(boosted(v.hpPercentPerRound, nexian, 4) * 10) / 10;
+      const slow = Math.round(boosted(v.velPercent, nexian, 25));
       effectManager.applyEffect(
-        { name: "Veneno", duration: 3, chance: 100, target: "enemy",
+        {
+          name: "Veneno",
+          duration: v.rounds,
+          chance: 100,
+          target: "enemy",
+          kind: "status",
+          negative: true,
           hpPerTurn: true,
-          description: `-${hpTick}% de HP por turno e -${slow}% de velocidade.`,
+          description: `-${hpTick}% do HP máximo por round e -${slow}% de velocidade, por ${v.rounds} rounds.`,
           statsChanges: [
             { stat: "hp", value: -hpTick, type: "percentage" },
             { stat: "vel", value: -slow, type: "percentage" },
-            ] },
+          ],
+        },
         target
       );
-      return { message: `[Veneno] 🦂 ${target.name} foi envenenado e ficou entorpecido!`,
-        effectApplied: true };
+      return {
+        message: `[Veneno] 🦂 ${target.name} foi envenenado e ficou entorpecido!`,
+        effectApplied: true,
+      };
     },
   },
   ferani: {
     name: "Instinto",
-    description: "Sentidos intensificados: +8% de velocidade.",
-    trigger: "turnStart",
-    chance: 100,
-    apply: (nexian) => {
-      if (nexian.hasEffect("Instinto")) return none;
-      const speedGain = Math.round(8 * (1 + nexian.passiveBoostPercent() / 100));
-      effectManager.applyEffect(
-        { name: "Instinto", duration: 2, chance: 100, target: "self",
-          description: `+${speedGain}% de velocidade.`,
-          statsChanges: [{ stat: "vel", value: speedGain, type: "percentage" }] },
-        nexian
-      );
-      return { message: `[Instinto] 🐾 Os sentidos de ${nexian.name} estão afiados!`,
-        effectApplied: true };
-    },
+    description:
+      "Reflexo selvagem: 15% de chance de desviar do golpe inteiro e devolver 30% do dano ao atacante.",
+    trigger: "beforeHit",
+    chance: PASSIVE_VALUES.instinto.dodgeChance,
+    apply: (nexian) => ({
+      message: `[Instinto] 🐾 ${nexian.name} desviou por reflexo e devolveu parte do golpe!`,
+      effectApplied: true,
+      dodged: true,
+      reflectPercent: PASSIVE_VALUES.instinto.reflectPercent,
+    }),
   },
   thalassai: {
     name: "Cura",
-    description: "No início do turno, o nexian recupera 2% do HP máximo.",
+    description:
+      "No início do turno, se estiver ferido, recupera 2% do HP máximo.",
     trigger: "turnStart",
     chance: 100,
     apply: (nexian) => {
       if (nexian.stats.hp >= nexian.stats.hpMax) return none;
-      const heal = nexian.stats.hpMax * 0.02 * (1 + nexian.passiveBoostPercent() / 100);
-      nexian.stats.hp = Math.min(
-        nexian.stats.hpMax,
-        nexian.stats.hp + heal
-      );
-      return { message: `[Cura] 💧 ${nexian.name} recuperou ${heal.toFixed(0)} de HP.`,
-        effectApplied: true };
+      const percent =
+        PASSIVE_VALUES.cura.hpPercentPerTurn *
+        (1 + nexian.passiveBoostPercent() / 100);
+      const heal = (nexian.stats.hpMax * percent) / 100;
+      const before = nexian.stats.hp;
+      nexian.stats.hp = Math.min(nexian.stats.hpMax, nexian.stats.hp + heal);
+      return {
+        message: `[Cura] 💧 ${nexian.name} recuperou ${Math.round(
+          nexian.stats.hp - before
+        )} de HP.`,
+        effectApplied: true,
+      };
     },
   },
   etheren: {
     name: "Ilusão",
-    description: "15% de chance de o ataque atingir a ilusão e errar.",
-    trigger: "onReceiveDamage",
-    chance: 15,
+    description:
+      "18% de chance de o golpe atingir a ilusão e errar. Depois de funcionar, recarga de 2 rounds.",
+    trigger: "beforeHit",
+    chance: PASSIVE_VALUES.ilusao.dodgeChance,
     apply: (nexian) => {
-      effectManager.applyEffect(
-        { name: "Ilusão", statsChanges: [], duration: 1, chance: 100,
-          description: "O ataque atinge a ilusão.", target: "self" },
-        nexian
-      );
-      return { message: `[Ilusão] ✨ ${nexian.name} trocou de lugar com a ilusão!`,
-        effectApplied: true };
+      if (nexian.hasEffect("Ilusão: recarga")) return none;
+      cooldownMarker(nexian, "Ilusão", PASSIVE_VALUES.ilusao.cooldown);
+      return {
+        message: `[Ilusão] ✨ ${nexian.name} trocou de lugar com a ilusão!`,
+        effectApplied: true,
+        dodged: true,
+      };
     },
   },
 };
+
+/** Dodge chance with amplifier cards, capped (Instinto/Ilusão). */
+export function passiveDodgeChance(nexian: Nexian): number {
+  if (nexian.people === "ferani")
+    return boosted(
+      PASSIVE_VALUES.instinto.dodgeChance,
+      nexian,
+      PASSIVE_VALUES.instinto.dodgeCap
+    );
+  if (nexian.people === "etheren")
+    return boosted(
+      PASSIVE_VALUES.ilusao.dodgeChance,
+      nexian,
+      PASSIVE_VALUES.ilusao.dodgeCap
+    );
+  return 0;
+}

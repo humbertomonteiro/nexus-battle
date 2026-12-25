@@ -31,10 +31,12 @@ export type ItemBag = { name: string; quantity: number };
 export interface PassiveResult {
   message: string;
   effectApplied: boolean;
-  /** Nharuk drain: Battle moves mana/synergy between the pairs. */
+  /** Nharuk drain: Battle moves 1 mana between the pairs, if any. */
   drainMana?: boolean;
-  /** Extra synergy stolen by an amplified Nharuk drain. */
-  drainSynergy?: number;
+  /** Defender passive negated the incoming hit (Ilusão/Instinto). */
+  dodged?: boolean;
+  /** Instinto: share of the would-be damage returned to the attacker. */
+  reflectPercent?: number;
 }
 
 export interface Stats {

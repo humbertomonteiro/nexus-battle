@@ -24,6 +24,20 @@ export interface Effect {
   defenseWear?: number;
   /** Card identity modifiers carried by equipped items. */
   modifiers?: CardModifiers;
+  /**
+   * Role in battle (efeitos 25/12): "cooldown" markers only gate a
+   * passive, "charge" waits to intensify the next skill, "status" is
+   * a plain buff/debuff. Equipment carries a slot instead.
+   */
+  kind?: "cooldown" | "charge" | "status";
+  /** Harmful status even without negative stat changes (eletrocutado). */
+  negative?: boolean;
+  /** Bearer cannot attack while active, but may materialize cards. */
+  blocksAttack?: boolean;
+  /** Reapplying refreshes the duration instead of stacking/refusing. */
+  refreshable?: boolean;
+  /** Charge strength: +% on the next skill (Ímpeto). */
+  nextSkillBoostPercent?: number;
 }
 
 export interface StatsChanges {

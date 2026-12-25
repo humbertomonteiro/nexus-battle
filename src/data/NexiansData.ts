@@ -222,9 +222,9 @@ export const Nexians: NexianProps[] = [
         changes: [pct("critical", 10)],
         description: "70% de chance de +10% de crítico por 2 turnos." }),
       skill({ name: "Julgamento Celestial", damage: 38, element: "light", grade: 4,
-        category: "projection", cooldown: 4, chance: 50, duration: 1,
-        target: "enemy", effectName: "blind",
-        description: "50% de chance de cegar: o inimigo não ataca no próximo turno." }),
+        category: "projection", cooldown: 4, chance: 100, duration: 2,
+        changes: [pct("vel", 18), pct("critical", 10)],
+        description: "+18% de velocidade e +10% de crítico por 2 turnos. Luz não cega mais: acelera." }),
     ]),
   nexian("Harold", "etheren", "light", "fire",
     stats(165, 18, 24, 17, 30, 16, 8), [
@@ -245,8 +245,11 @@ export const Nexians: NexianProps[] = [
         changes: [pct("physicalAtk", 12), pct("critical", 12)],
         description: "+12% de atk físico e crítico por 4 turnos." }),
     ]),
+  // Nerys stats raised 25/12 (hp 146->162, atkE 26->28, def 16->18): AI x AI sim
+  // had her at 5-10% wins at level 1 -- glaring outlier, water is
+  // weak to 3 roster elements and strong against 1. Playtest decides.
   nexian("Nerys", "thalassai", "water", "ice",
-    stats(146, 22, 26, 16, 25, 7, 6), [
+    stats(162, 22, 28, 18, 25, 7, 6), [
       physical("Mordida"),
       skill({ name: "Jato de Água", damage: 18, element: "water", grade: 1,
         category: "projection", cooldown: 1, chance: 50, duration: 2,

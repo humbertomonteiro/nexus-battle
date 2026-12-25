@@ -301,7 +301,7 @@ describe("pendências baratas do design", () => {
     expect(battle.getBattleState().battleSynergy.player1).toBe(13);
   });
 
-  test("intenção do inimigo: provável, exata com Ferani", () => {
+  test("intenção do inimigo: sempre provável (Instinto virou reflexo, 25/12)", () => {
     const battle = new Battle(makePlayerProps("A", 12), makePlayerProps("B", 18));
     let state = battle.getBattleState();
     expect(state.enemyIntent).toBe("nexian");
@@ -313,7 +313,7 @@ describe("pendências baratas do design", () => {
     );
     ferani.getBattleState().player2.activeNexian.stats.hp = 40; // 27%
     state = ferani.getBattleState();
-    expect(state.enemyIntentExact).toBe(true);
+    expect(state.enemyIntentExact).toBe(false);
     expect(state.enemyIntent).toBe("heal");
   });
 });
