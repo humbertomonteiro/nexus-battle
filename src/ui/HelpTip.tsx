@@ -10,10 +10,13 @@ import styles from "./HelpTip.module.css";
 export default function HelpTip({
   label,
   children,
+  align = "left",
 }: {
   /** Nome acessível do botão, ex.: "Como funciona a forja". */
   label: string;
   children: ReactNode;
+  /** Balão alinhado à direita quando o ? fica num menu lateral direito. */
+  align?: "left" | "right";
 }) {
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLSpanElement>(null);
@@ -48,7 +51,7 @@ export default function HelpTip({
         ?
       </button>
       {open && (
-        <span className={styles.balloon} id={balloonId} role="note">
+        <span className={`${styles.balloon} ${align === "right" ? styles.balloonRight : ""}`} id={balloonId} role="note">
           <button
             type="button"
             className={styles.close}

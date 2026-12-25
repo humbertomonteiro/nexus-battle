@@ -17,6 +17,7 @@ import { forgeEffectLines } from "../../../../core/services/Forge";
 import { materialById } from "../../../../core/services/Economy";
 import Card from "../../../../components/Card";
 import CardZoom from "../../../../ui/CardZoom";
+import HelpTip from "../../../../ui/HelpTip";
 import {
   ARMOR_SUBCLASS_LABELS,
   cardTypeLabel,
@@ -155,11 +156,11 @@ export default function LibraryPanel({ player, createPlayer, filterHost, embedde
   const filters = (
     <nav className={embeddedFilters ? styles.filterMenuEmbedded : styles.filterMenu} aria-label="Filtros da biblioteca">
       <h2 className={styles.menuTitle}>
-        <ScrollIcon size={18} /> BIBLIOTECA
+        <ScrollIcon size={18} /> {embeddedFilters ? "FILTROS" : "BIBLIOTECA"}
       </h2>
       <p className={styles.menuSummary}>
-        {ownedKinds} de {ALL_CARDS.length} cards obtidos
-        {player.devAllCards ? " · DEV ligado" : ""}
+        {ownedKinds}/{ALL_CARDS.length} obtidos
+        {player.devAllCards ? " · DEV" : ""}
       </p>
       <input
         className={styles.searchInput}
@@ -283,12 +284,18 @@ export default function LibraryPanel({ player, createPlayer, filterHost, embedde
       <div className={styles.content}>
         <h3 className={styles.sectionTitle}>
           <ScrollIcon size={16} /> TODOS OS CARDS ({visible.length})
+          <HelpTip label="Como funciona a biblioteca">
+            Toque num card para ver grande e ler o efeito. Aqui é só
+            consulta — montar deck e forjar é na tela do Alquimista.
+            Card ainda não obtido aparece em silhueta
+            {player.devAllCards
+              ? "; com a chave DEV ligada, todos estão liberados para teste"
+              : ""}
+            . Cópia duplicada sobrando pode ser desmontada aqui mesmo,
+            virando material.
+          </HelpTip>
         </h3>
-        <p className={styles.hint}>
-          Toque num card para ver grande e ler o efeito. Montar deck é na
-          tela do Alquimista; aqui é consulta
-          {player.devAllCards ? " — com a chave DEV, tudo liberado para teste" : ""}.
-        </p>
+        <p className={styles.hint}>Toque para ampliar · consulta</p>
         {notice && (
           <p className={styles.notice} role="status">
             {notice}

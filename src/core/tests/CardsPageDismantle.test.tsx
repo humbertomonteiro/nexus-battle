@@ -81,10 +81,10 @@ describe("desmontar na biblioteca", () => {
     expect(host.textContent).toContain("TODOS OS CARDS");
     expect(host.textContent).toContain("Não obtido");
     const forgeButton = [...host.querySelectorAll("button")].find((b) =>
-      b.textContent?.includes("Forjar equipamento")
+      b.textContent?.trim() === "Equipamentos"
     ) as HTMLButtonElement;
     await act(async () => { forgeButton.click(); });
-    expect(host.textContent).toContain("Forjar arma e escudo");
+    expect(host.textContent).toContain("Armas e escudos");
     expect(host.textContent).not.toContain("Cards duplicados");
     expect(host.textContent).not.toContain("Desmontar");
     // Save saiu do inventário para a página de user (24/12).
