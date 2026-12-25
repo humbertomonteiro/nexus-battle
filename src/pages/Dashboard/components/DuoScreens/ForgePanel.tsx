@@ -1,5 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
-import { createPortal } from "react-dom";
+import { useMemo, useState } from "react";
 import type { Player, PlayerProps } from "../../../../core/entities/Player";
 import type { NexianCard } from "../../../../core/types/CardsTypes";
 import {
@@ -20,14 +19,14 @@ import {
 import { cardByName } from "../../../../data/NexianCards";
 import Card from "../../../../components/Card";
 import HelpTip from "../../../../ui/HelpTip";
+import CardZoom from "../../../../ui/CardZoom";
 import { RARITY_LABELS } from "../../../../ui/labels";
 import styles from "./DuoScreens.module.css";
 
 /**
  * Forge I refined (Fase 5, Humberto 25/12): improvement in
  * capacity % with luck inside a guaranteed band, gate 30/70/100
- * by alchemist level, zoom on the card with the effect written
- * below it, and an animation sized by how good the roll was.
+ * by alchemist level, zoom on the card with details beside it, and an animation sized by how good the roll was.
  */
 
 interface LastRoll {
@@ -63,15 +62,6 @@ export default function ForgePanel({
   const [notice, setNotice] = useState("");
   const [zoom, setZoom] = useState(false);
   const [lastRoll, setLastRoll] = useState<LastRoll | null>(null);
-  useEffect(() => {
-    if (!zoom) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setZoom(false);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [zoom]);
-
   const selected = owned.find((c) => c.name === selectedName) ?? owned[0];
   if (!selected) {
     return (
@@ -348,34 +338,27 @@ export default function ForgePanel({
         </div>
       </div>
 
-      {zoom &&
-        createPortal(
-          <div
-            className={styles.forgeZoomBackdrop}
-            role="dialog"
-            aria-modal="true"
-            aria-label={`Card ${selected.name} ampliado`}
-            onClick={() => setZoom(false)}
-          >
-            <div className={styles.forgeZoomBox} onClick={(e) => e.stopPropagation()}>
-              <button
-                type="button"
-                className={styles.forgeZoomClose}
-                onClick={() => setZoom(false)}
-                aria-label="Fechar card ampliado"
-              >
-                ✕
-              </button>
-              <Card card={selected} variant="detail" />
-              <ul className={styles.forgeEffects}>
-                {effectNow.map((line) => (
-                  <li key={line}>{line}</li>
-                ))}
-              </ul>
-            </div>
-          </div>,
-          document.body
-        )}
+      {zoom && (
+        <CardZoom
+          card={selected}
+          heading={`${selected.name} · Forja ${state.percent}%`}
+          meta={`${RARITY_LABELS[selected.rarity]} · teto do alquimista ${cap}%`}
+          effects={effectNow}
+          onClose={() => setZoom(false)}
+        >
+          {state.affixes.length > 0 && (
+            <p>
+              Afixos: {state.affixes.map((a) => FORGE_AFFIX_LABELS[a]).join(", ")}
+            </p>
+          )}
+          <p>
+            Em 100%: +{profile.mainPoints} no efeito principal
+            {profile.percentPush > 0
+              ? ` · +${profile.percentPush}% de empurrão`
+              : ""}
+          </p>
+        </CardZoom>
+      )}
     </div>
   );
 }

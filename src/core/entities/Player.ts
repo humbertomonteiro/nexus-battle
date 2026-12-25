@@ -11,6 +11,7 @@ import {
 } from "./Human";
 import {
   applyEconomyReward,
+  devEconomyOverlay,
   dismantleYield,
   emptyEconomy,
   normalizeEconomy,
@@ -399,8 +400,12 @@ export class Player {
     return this.props.battleWins;
   }
 
-  /** Economy with energy regen applied for display/spending. */
-  get economy(): EconomyState {
+  /**
+   * Real economy, exactly as saved (energy regen applied).
+   * Persistence and rewards always use this — the DEV overlay
+   * never contaminates the save.
+   */
+  get realEconomy(): EconomyState {
     const current = regenEnergy(this.props.economy ?? emptyEconomy());
     this.props.economy = current;
     return {
@@ -411,8 +416,18 @@ export class Player {
     };
   }
 
+  /**
+   * Economy for display/spending: with the DEV key on, generous
+   * DEV balances overlay the real ones (Humberto, 25/12).
+   */
+  get economy(): EconomyState {
+    const real = this.realEconomy;
+    return this.devAllCards ? devEconomyOverlay(real) : real;
+  }
+
+  /** Rewards always land on the real save, DEV key or not. */
   applyEconomyReward(reward: EconomyReward): void {
-    this.props.economy = applyEconomyReward(this.economy, reward);
+    this.props.economy = applyEconomyReward(this.realEconomy, reward);
   }
 
   /**
@@ -481,7 +496,10 @@ export class Player {
     if (!canAffordForge(this.economy, cost))
       return { ok: false, reason: "Material, moeda ou joia insuficiente." };
     const roll = rollForgeGain(owned, state.percent, humanLevel, random);
-    this.props.economy = payForgeCost(this.economy, cost);
+    // DEV key on: forging spends the overlay, never the real save.
+    if (!this.devAllCards) {
+      this.props.economy = payForgeCost(this.realEconomy, cost);
+    }
     const earned =
       FORGE.affixThresholds.filter((t) => roll.percentAfter >= t).length -
       state.affixes.length;
@@ -541,7 +559,7 @@ export class Player {
       humanLevel: this.humanLevel,
       humanStats: this.humanStats,
       humanGender: this.humanGender,
-      economy: this.economy,
+      economy: this.realEconomy,
       cardForge: this.cardForge,
       decks: (this.props.decks ?? []).map((d) => ({ ...d, cards: [...d.cards] })),
       activeDeckId: this.activeDeckId,
@@ -780,7 +798,7 @@ export class Player {
       humanLevel: this.humanLevel,
       humanStats: this.humanStats,
       humanGender: this.humanGender,
-      economy: this.economy,
+      economy: this.realEconomy,
       cardForge: this.cardForge,
       decks: (this.props.decks ?? []).map((d) => ({ ...d, cards: [...d.cards] })),
       activeDeckId: this.activeDeckId,

@@ -39,7 +39,15 @@ export default function GameHeader({ player, leftAction }: GameHeaderProps) {
         </Link>
       </div>
 
-      <div className={styles.balances} aria-label="Saldos">
+      <div className={styles.balances} aria-label={player.devAllCards ? "Saldos DEV" : "Saldos"}>
+        {player.devAllCards && (
+          <span className={styles.balance} title="Saldos de desenvolvimento: não mexem no save real">
+            <span className={styles.balanceText}>
+              <small>DEV</small>
+              <strong>teste</strong>
+            </span>
+          </span>
+        )}
         <span className={styles.balance} title="Joias">
           <JewelIcon size={17} />
           <span className={styles.balanceText}>

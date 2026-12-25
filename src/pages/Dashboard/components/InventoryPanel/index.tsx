@@ -150,7 +150,7 @@ export default function InventoryPanel({ player, createPlayer, inventoryHost }: 
         <BagIcon size={18} /> INVENTÁRIO
       </h2>
       <p className={styles.menuSummary}>
-        {totalMaterials(economy)} materiais · {known.length} tipos conhecidos
+        {totalMaterials(economy)} materiais · {known.length} tipos conhecidos{player.devAllCards ? " · saldos DEV" : ""}
       </p>
       <div className={styles.categoryButtons}>
         {CATEGORIES.map((item) => (

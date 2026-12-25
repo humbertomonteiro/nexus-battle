@@ -16,6 +16,7 @@ import {
 import { forgeEffectLines } from "../../../../core/services/Forge";
 import { materialById } from "../../../../core/services/Economy";
 import Card from "../../../../components/Card";
+import CardZoom from "../../../../ui/CardZoom";
 import {
   ARMOR_SUBCLASS_LABELS,
   cardTypeLabel,
@@ -271,7 +272,7 @@ export default function LibraryPanel({ player, createPlayer, filterHost, embedde
         onClick={toggleDev}
         aria-pressed={player.devAllCards}
       >
-        Desenvolvimento: todos os cards {player.devAllCards ? "ligado" : "desligado"}
+        Desenvolvimento: cards e saldos {player.devAllCards ? "ligado" : "desligado"}
       </button>
     </nav>
   );
@@ -347,65 +348,36 @@ export default function LibraryPanel({ player, createPlayer, filterHost, embedde
         </div>
       </div>
 
-      {preview &&
-        createPortal(
-          <div
-            className={styles.previewBackdrop}
-            role="dialog"
-            aria-modal="true"
-            aria-label={`Carta ${preview.name}`}
-            onClick={() => setPreview(null)}
-          >
-            <div className={styles.previewBox} onClick={(e) => e.stopPropagation()}>
-              <button
-                type="button"
-                className={styles.previewClose}
-                onClick={() => setPreview(null)}
-                aria-label="Fechar carta ampliada"
-              >
-                ✕
-              </button>
-              <div className={styles.previewCardWrap}>
-                <Card card={preview} variant="detail" />
-              </div>
-              <div className={styles.previewInfo}>
-                <h3 className={styles.previewName}>{preview.name}</h3>
-                <p className={styles.previewMeta}>
-                  {cardTypeLabel(preview)} · {RARITY_LABELS[preview.rarity]} ·{" "}
-                  {SLOT_LABELS[preview.slot]}
-                  {preview.twoHanded ? " · duas mãos" : ""}
-                  {preview.devOnly ? " · DEV" : ""}
-                </p>
-                <ul className={styles.previewEffects}>
-                  {forgeEffectLines(preview).map((line) => (
-                    <li key={line}>{line}</li>
-                  ))}
-                </ul>
-                <p className={styles.previewMeta}>
-                  {isCorruptedCard(preview)
-                    ? "Versão corrompida: paga HP em vez de mana e não se destrói."
-                    : "Materializado pelo alquimista no parceiro."}
-                </p>
-                {spareCount(preview.name) > 0 && (
-                  <button
-                    type="button"
-                    className={styles.dismantleBtn}
-                    onClick={() => dismantle(preview)}
-                    aria-label={`Desmontar 1 cópia duplicada de ${preview.name}`}
-                  >
-                    <MaterialIcon size={18} /> Desmontar duplicada
-                  </button>
-                )}
-                {notice && (
-                  <p className={styles.notice} role="alert">
-                    {notice}
-                  </p>
-                )}
-              </div>
-            </div>
-          </div>,
-          document.body
-        )}
+      {preview && (
+        <CardZoom
+          card={preview}
+          heading={preview.name}
+          meta={`${cardTypeLabel(preview)} · ${RARITY_LABELS[preview.rarity]} · ${SLOT_LABELS[preview.slot]}${preview.twoHanded ? " · duas mãos" : ""}${preview.devOnly ? " · DEV" : ""}`}
+          effects={forgeEffectLines(preview)}
+          onClose={() => setPreview(null)}
+        >
+          <p>
+            {isCorruptedCard(preview)
+              ? "Versão corrompida: paga HP em vez de mana e não se destrói."
+              : "Materializado pelo alquimista no parceiro."}
+          </p>
+          {spareCount(preview.name) > 0 && (
+            <button
+              type="button"
+              className={styles.dismantleBtn}
+              onClick={() => dismantle(preview)}
+              aria-label={`Desmontar 1 cópia duplicada de ${preview.name}`}
+            >
+              <MaterialIcon size={18} /> Desmontar duplicada
+            </button>
+          )}
+          {notice && (
+            <p className={styles.notice} role="alert">
+              {notice}
+            </p>
+          )}
+        </CardZoom>
+      )}
     </div>
   );
 }
