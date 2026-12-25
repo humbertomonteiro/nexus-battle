@@ -75,12 +75,13 @@ describe("desmontar na página de cards", () => {
   test("inventário não tem mais a seção de desmontar", async () => {
     const player = makePlayer();
     const host = await render(
-      <InventoryPanel player={player} createPlayer={() => undefined} />
+      <InventoryPanel player={player} />
     );
     expect(host.textContent).toContain("INVENTÁRIO");
     expect(host.textContent).not.toContain("Cards duplicados");
     expect(host.textContent).not.toContain("Desmontar");
-    // Save continua no inventário, sem buraco no layout.
-    expect(host.textContent).toContain("Exportar save");
+    // Save saiu do inventário para a página de user (24/12).
+    expect(host.textContent).not.toContain("Exportar save");
+    expect(host.textContent).not.toContain("Importar save");
   });
 });

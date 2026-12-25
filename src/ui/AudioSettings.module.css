@@ -57,7 +57,8 @@
 }
 
 @media (max-height: 500px) and (orientation: landscape) {
-  .settings { gap: .4rem; }
+  /* Menu lateral de 192px: som e música empilham, sem cortar. */
+  .settings { grid-template-columns: 1fr; gap: .4rem; }
   .settingButton { min-height: 46px; gap: .45rem; padding: .42rem .55rem; }
   .settingText strong { font-size: .7rem; }
   .settingText small { font-size: .58rem; }

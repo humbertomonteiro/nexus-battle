@@ -1,7 +1,18 @@
+import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { usePlayer } from "../../contexts/PlayerContext";
-import { MAX_DECK_CARDS } from "../../core/entities/Player";
+import {
+  MAX_DECK_CARDS,
+  type PlayerProps,
+} from "../../core/entities/Player";
+import { Nexian } from "../../core/entities/Nexian";
+import { migrateSavedPlayer } from "../../core/services/SaveMigration";
+import {
+  buildSaveFile,
+  parseSaveFile,
+  saveFileName,
+} from "../../core/services/SaveFile";
 import { totalMaterials } from "../../core/services/Economy";
 import GameHeader from "../../ui/GameHeader";
 import AudioSettings from "../../ui/AudioSettings";
@@ -16,7 +27,9 @@ import styles from "./UserPage.module.css";
  * central space, with a clear way back.
  */
 export default function UserPage() {
-  const { player } = usePlayer();
+  const { player, createPlayer } = usePlayer();
+  const [saveNotice, setSaveNotice] = useState("");
+  const fileRef = useRef<HTMLInputElement>(null);
 
   if (!player) {
     return (
@@ -56,6 +69,42 @@ export default function UserPage() {
     { label: "Crítico", value: `+${human.critical}` },
     { label: "Pontos livres", value: String(human.unspent) },
   ];
+
+  // Save export/import (Humberto, 24/12): saiu do inventário e
+  // veio para o menu esquerdo daqui, abaixo da frase do parceiro.
+  const exportSave = () => {
+    const file = buildSaveFile(
+      player.toDTO() as unknown as Record<string, unknown>
+    );
+    const blob = new Blob([JSON.stringify(file, null, 2)], {
+      type: "application/json",
+    });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = saveFileName(player.name);
+    link.click();
+    URL.revokeObjectURL(url);
+    setSaveNotice("Save exportado. Guarde o arquivo em lugar seguro.");
+  };
+
+  const importSave = async (file: File) => {
+    const result = parseSaveFile(await file.text());
+    if (!result.ok) {
+      setSaveNotice(result.error);
+      return;
+    }
+    try {
+      const migrated = migrateSavedPlayer(result.player);
+      createPlayer({
+        ...(migrated as unknown as PlayerProps),
+        nexianSquad: migrated.nexianSquad.map((n) => new Nexian(n)),
+      });
+      setSaveNotice("Save importado com sucesso.");
+    } catch {
+      setSaveNotice("Save inválido: não foi possível carregar o jogador.");
+    }
+  };
 
   return (
     <div className={styles.container}>
@@ -99,6 +148,41 @@ export default function UserPage() {
             Alquimista parceiro de {partner.name}, {PEOPLE_LABELS[partner.people]}{" "}
             de {elements}, estágio {partner.stage}.
           </p>
+
+          <div className={styles.saveBlock}>
+            <h2 className={styles.saveTitle}>Save</h2>
+            <div className={styles.saveActions}>
+              <button
+                type="button"
+                className={styles.saveButton}
+                onClick={exportSave}
+              >
+                Exportar save
+              </button>
+              <button
+                type="button"
+                className={styles.saveButton}
+                onClick={() => fileRef.current?.click()}
+              >
+                Importar save
+              </button>
+              <input
+                ref={fileRef}
+                type="file"
+                accept="application/json,.json"
+                hidden
+                aria-label="Arquivo de save para importar"
+                onChange={(event) => {
+                  const file = event.target.files?.[0];
+                  event.target.value = "";
+                  if (file) void importSave(file);
+                }}
+              />
+            </div>
+            {saveNotice && (
+              <p className={styles.saveNotice} role="status">{saveNotice}</p>
+            )}
+          </div>
         </section>
 
         <section className={styles.card} aria-label="Seu progresso">

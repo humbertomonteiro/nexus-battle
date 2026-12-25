@@ -593,3 +593,19 @@
   .layoutDeck .rightColumn{order:2}
   .layoutDeck .centerPanel{order:3}
 }
+
+/* ── Largura única dos menus laterais (Humberto, 24/12) ─────
+   A página de user tinha laterais mais largas (304/358px
+   desktop) que a principal/cards (255px). Padrão único no
+   meio-termo: 280px desktop, 192px paisagem — um pouco menos
+   que o user antigo, mais que os 255/178 de antes. Vale para
+   principal, cards, inventário e user. */
+.layout{grid-template-columns:280px minmax(0,1fr) 280px}
+.layoutCards{grid-template-columns:280px minmax(0,1fr)}
+@media (max-height:500px) and (orientation:landscape){
+  .layout{grid-template-columns:192px minmax(0,1fr) 192px}
+  .layoutCards{grid-template-columns:192px minmax(0,1fr)}
+}
+@media (max-width:900px) and (orientation:portrait){
+  .layout{grid-template-columns:1fr}
+}

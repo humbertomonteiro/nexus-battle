@@ -120,7 +120,7 @@ export default function Dashboard() {
                 initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
                 transition={{ duration: 0.2 }}
               >
-                <InventoryPanel player={player} createPlayer={createPlayer} />
+                <InventoryPanel player={player} />
               </motion.div>
             ) : (
               <motion.div key="nexian" className={styles.panelFill}
