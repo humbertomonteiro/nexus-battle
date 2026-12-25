@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import {
   MAX_DECK_CARDS,
   type Player,
@@ -11,7 +11,14 @@ import {
 import { forgeEffectLines } from "../../../../core/services/Forge";
 import { materialById } from "../../../../core/services/Economy";
 import Card from "../../../../components/Card";
+import CardFilterPopup, {
+  compareCardsBySort,
+  defaultCardFilters,
+  matchesCardFilters,
+  type CardFilters,
+} from "../../../../ui/CardFilterPopup";
 import CardZoom from "../../../../ui/CardZoom";
+import DismantleConfirm from "../../../../ui/DismantleConfirm";
 import GameButton from "../../../../ui/GameButton";
 import HelpTip from "../../../../ui/HelpTip";
 import ManaOrb from "../../../../ui/ManaOrb";
@@ -38,6 +45,11 @@ import styles from "./DeckPanel.module.css";
  * third button under each grid card, behind a confirm notice
  * with a "?" explaining what dismantling is. Long explanation
  * lives behind the title HelpTip; only a brief subtitle shows.
+ *
+ * Filters (25/12): finding cards was hard with search alone,
+ * so a filter button beside the search opens the shared
+ * CardFilterPopup (type, armor subclass, rarity, mana cost,
+ * sort); filters stay off screen until it opens.
  */
 export default function DeckPanel({
   player,
@@ -53,6 +65,9 @@ export default function DeckPanel({
     editing ? [...editing.resolved] : []
   );
   const [search, setSearch] = useState("");
+  const [filters, setFilters] = useState<CardFilters>(() =>
+    defaultCardFilters("cost")
+  );
   const [notice, setNotice] = useState("");
   const [saved, setSaved] = useState(false);
   const [preview, setPreview] = useState<NexianCard | null>(null);
@@ -63,16 +78,15 @@ export default function DeckPanel({
     for (const card of player.effectiveCards) {
       if (!byName.has(card.name)) byName.set(card.name, card);
     }
-    const term = search.trim().toLowerCase();
+    const compare = compareCardsBySort(filters.sort);
     return [...byName.values()]
-      .filter((card) => term === "" || card.name.toLowerCase().includes(term))
-      .sort(
-        (a, b) =>
-          Number(!!a.devOnly) - Number(!!b.devOnly) ||
-          a.manaCost - b.manaCost ||
-          a.name.localeCompare(b.name)
-      );
-  }, [player, search]);
+      .filter((card) => matchesCardFilters(card, filters, search))
+      .sort((a, b) => {
+        // Owned cards first; DEV-only test cards after them.
+        const devGroup = Number(!!a.devOnly) - Number(!!b.devOnly);
+        return devGroup !== 0 ? devGroup : compare(a, b);
+      });
+  }, [player, search, filters]);
 
   const grouped = useMemo(() => {
     const byName = new Map<string, { card: NexianCard; count: number }>();
@@ -86,14 +100,6 @@ export default function DeckPanel({
     );
   }, [pending]);
 
-  useEffect(() => {
-    if (!dismantling) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setDismantling(null);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [dismantling]);
 
   if (!editing) return null;
 
@@ -242,14 +248,21 @@ export default function DeckPanel({
 
       <div className={styles.body}>
         <div className={styles.available}>
-          <input
-            className={styles.search}
-            type="search"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Buscar card…"
-            aria-label="Buscar card para o deck"
-          />
+          <div className={styles.searchRow}>
+            <input
+              className={styles.search}
+              type="search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Buscar card…"
+              aria-label="Buscar card para o deck"
+            />
+            <CardFilterPopup
+              filters={filters}
+              onChange={setFilters}
+              defaultSort="cost"
+            />
+          </div>
           <div className={styles.gridScroll}>
             <div className={styles.grid}>
               {available.map((card) => {
@@ -295,6 +308,11 @@ export default function DeckPanel({
                 );
               })}
             </div>
+            {available.length === 0 && (
+              <p className={styles.emptyMsg}>
+                Nenhum card encontrado. Limpe a busca ou troque o filtro.
+              </p>
+            )}
           </div>
         </div>
 
@@ -382,36 +400,11 @@ export default function DeckPanel({
       )}
 
       {dismantling && (
-        <div
-          className={styles.confirmBackdrop}
-          onClick={() => setDismantling(null)}
-        >
-          <div
-            className={styles.confirmBox}
-            role="alertdialog"
-            aria-label={`Desmontar ${dismantling.name}`}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <p className={styles.confirmText}>
-              Deseja realmente desmontar esse card?
-              <HelpTip label="O que é desmontar">
-                Desmontar transforma uma cópia sobrando do card em
-                material de forja. A última cópia e as cópias que estão
-                nos decks nunca desmontam. Se o card tem forja, devolve
-                só o material base, sem o custo da forja.
-              </HelpTip>
-            </p>
-            <p className={styles.confirmCard}>{dismantling.name}</p>
-            <div className={styles.confirmActions}>
-              <GameButton variant="ghost" onClick={() => setDismantling(null)}>
-                Cancelar
-              </GameButton>
-              <GameButton variant="primary" onClick={confirmDismantle}>
-                Desmontar
-              </GameButton>
-            </div>
-          </div>
-        </div>
+        <DismantleConfirm
+          cardName={dismantling.name}
+          onCancel={() => setDismantling(null)}
+          onConfirm={confirmDismantle}
+        />
       )}
 
       {preview && (

@@ -3,37 +3,41 @@ import { createPortal } from "react-dom";
 import type { Player, PlayerProps } from "../../../../core/entities/Player";
 import {
   isCorruptedCard,
-  type ArmorSubclass,
-  type CardRarity,
-  type CardType,
   type NexianCard,
 } from "../../../../core/types/CardsTypes";
-import {
-  ALL_CARDS,
-  ARMOR_SUBCLASS_ORDER,
-  CARD_TYPE_ORDER,
-} from "../../../../data/NexianCards";
+import { ALL_CARDS } from "../../../../data/NexianCards";
 import { forgeEffectLines } from "../../../../core/services/Forge";
 import { materialById } from "../../../../core/services/Economy";
 import Card from "../../../../components/Card";
+import CardFilterPopup, {
+  compareCardsBySort,
+  defaultCardFilters,
+  matchesCardFilters,
+  type CardFilters,
+} from "../../../../ui/CardFilterPopup";
 import CardZoom from "../../../../ui/CardZoom";
+import DismantleConfirm from "../../../../ui/DismantleConfirm";
+import GameButton from "../../../../ui/GameButton";
 import HelpTip from "../../../../ui/HelpTip";
 import {
-  ARMOR_SUBCLASS_LABELS,
   cardTypeLabel,
   RARITY_LABELS,
   SLOT_LABELS,
-  TYPE_LABELS,
 } from "../../../../ui/labels";
-import { CardTypeIcon, MaterialIcon, ScrollIcon } from "../../../../ui/icons";
+import { DismantleIcon, ScrollIcon } from "../../../../ui/icons";
 import styles from "./LibraryPanel.module.css";
 
 /**
  * Library (Humberto, 25/12): every card to look at, filters in
  * the right menu, silhouette for a card not obtained yet. Deck
  * building moved to the alchemist; here is consultation (plus
- * dismantling a spare duplicate beside the card itself). The
+ * dismantling a spare duplicate beside the card itself, icon-only
+ * with the same confirm notice as deck building). The
  * development key unlocks every card for testing.
+ *
+ * Filters (25/12): same popup as deck building -- filter
+ * button beside the search, filters off screen until it
+ * opens, instead of overflowing the right menu.
  */
 
 interface Props {
@@ -44,22 +48,14 @@ interface Props {
   embeddedFilters?: boolean;
 }
 
-type Possession = "all" | "owned" | "missing";
-type SortMode = "type" | "cost" | "rarity" | "name";
-const RARITY_ORDER: CardRarity[] = ["common", "rare", "legendary", "corrupted"];
-const normalize = (text: string) =>
-  text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-
 export default function LibraryPanel({ player, createPlayer, filterHost, embeddedFilters }: Props) {
   const [search, setSearch] = useState("");
-  const [typeFilter, setTypeFilter] = useState<CardType | "all">("all");
-  const [subclassFilter, setSubclassFilter] = useState<ArmorSubclass | "all">("all");
-  const [rarityFilter, setRarityFilter] = useState<CardRarity | "all">("all");
-  const [possession, setPossession] = useState<Possession>("all");
-  const [sort, setSort] = useState<SortMode>("type");
+  const [filters, setFilters] = useState<CardFilters>(() =>
+    defaultCardFilters("type")
+  );
   const [preview, setPreview] = useState<NexianCard | null>(null);
   const [notice, setNotice] = useState("");
-  const [forgedWarning, setForgedWarning] = useState("");
+  const [dismantling, setDismantling] = useState<NexianCard | null>(null);
 
   const entries = useMemo(() => {
     const effective = new Map<string, NexianCard>();
@@ -74,40 +70,18 @@ export default function LibraryPanel({ player, createPlayer, filterHost, embedde
   }, [player]);
 
   const visible = useMemo(() => {
-    const term = normalize(search.trim());
-    const filtered = entries.filter(
-      ({ card, owned, devOnly }) =>
-        (typeFilter === "all" || card.cardType === typeFilter) &&
-        (subclassFilter === "all" || card.armorSubclass === subclassFilter) &&
-        (rarityFilter === "all" || card.rarity === rarityFilter) &&
-        (possession === "all" ||
-          (possession === "owned" ? owned || devOnly : !owned && !devOnly)) &&
-        (term === "" || normalize(card.name).includes(term))
-    );
-    const byCost = (a: NexianCard, b: NexianCard) =>
-      a.manaCost - b.manaCost || a.name.localeCompare(b.name);
-    return [...filtered].sort((a, b) => {
-      switch (sort) {
-        case "cost":
-          return byCost(a.card, b.card);
-        case "rarity":
-          return (
-            RARITY_ORDER.indexOf(b.card.rarity) -
-              RARITY_ORDER.indexOf(a.card.rarity) || byCost(a.card, b.card)
-          );
-        case "name":
-          return a.card.name.localeCompare(b.card.name);
-        default:
-          return (
-            CARD_TYPE_ORDER.indexOf(a.card.cardType) -
-              CARD_TYPE_ORDER.indexOf(b.card.cardType) ||
-            RARITY_ORDER.indexOf(a.card.rarity) -
-              RARITY_ORDER.indexOf(b.card.rarity) ||
-            byCost(a.card, b.card)
-          );
-      }
-    });
-  }, [entries, search, typeFilter, subclassFilter, rarityFilter, possession, sort]);
+    const compare = compareCardsBySort(filters.sort);
+    return entries
+      .filter(
+        ({ card, owned, devOnly }) =>
+          matchesCardFilters(card, filters, search) &&
+          (filters.possession === "all" ||
+            (filters.possession === "owned"
+              ? owned || devOnly
+              : !owned && !devOnly))
+      )
+      .sort((a, b) => compare(a.card, b.card));
+  }, [entries, search, filters]);
 
   const spareCount = (name: string) => {
     const copies = player.cardsAcquired.filter((c) => c.name === name).length;
@@ -120,16 +94,12 @@ export default function LibraryPanel({ player, createPlayer, filterHost, embedde
     return copies - Math.max(1, inDecks);
   };
 
-  const dismantle = (card: NexianCard) => {
-    const forgePercent = player.cardForge[card.name]?.percent ?? 0;
-    if (forgePercent > 0 && forgedWarning !== card.name) {
-      setForgedWarning(card.name);
-      setNotice(
-        `${card.name} tem forja ${forgePercent}%: desmontar devolve só o material base, sem o custo da forja. Toque de novo para confirmar.`
-      );
-      return;
-    }
-    setForgedWarning("");
+  /** Same as deck building: icon-only button opens the confirm
+   * notice with a "?" explaining dismantling. */
+  const confirmDismantle = () => {
+    if (!dismantling) return;
+    const card = dismantling;
+    setDismantling(null);
     const gained = player.dismantleDuplicate(card.name);
     if (!gained) {
       setNotice(`Sem cópia sobrando de ${card.name} para desmontar.`);
@@ -153,7 +123,7 @@ export default function LibraryPanel({ player, createPlayer, filterHost, embedde
 
   const ownedKinds = entries.filter((e) => e.owned).length;
 
-  const filters = (
+  const filterMenu = (
     <nav className={embeddedFilters ? styles.filterMenuEmbedded : styles.filterMenu} aria-label="Filtros da biblioteca">
       <h2 className={styles.menuTitle}>
         <ScrollIcon size={18} /> {embeddedFilters ? "FILTROS" : "BIBLIOTECA"}
@@ -162,111 +132,22 @@ export default function LibraryPanel({ player, createPlayer, filterHost, embedde
         {ownedKinds}/{ALL_CARDS.length} obtidos
         {player.devAllCards ? " · DEV" : ""}
       </p>
-      <input
-        className={styles.searchInput}
-        type="search"
-        value={search}
-        onChange={(e) => setSearch(e.target.value)}
-        placeholder="Buscar carta pelo nome…"
-        aria-label="Buscar carta pelo nome"
-      />
-      <p className={styles.filterLabel}>Posse</p>
-      <div className={styles.chips} role="group" aria-label="Filtrar por posse">
-        {(
-          [
-            ["all", "Todos"],
-            ["owned", "Obtidos"],
-            ["missing", "Não obtidos"],
-          ] as [Possession, string][]
-        ).map(([id, label]) => (
-          <button
-            key={id}
-            type="button"
-            className={possession === id ? styles.chipActive : styles.chip}
-            onClick={() => setPossession(id)}
-            aria-pressed={possession === id}
-          >
-            {label}
-          </button>
-        ))}
+      <div className={styles.searchRow}>
+        <input
+          className={styles.searchInput}
+          type="search"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Buscar carta pelo nome…"
+          aria-label="Buscar carta pelo nome"
+        />
+        <CardFilterPopup
+          filters={filters}
+          onChange={setFilters}
+          defaultSort="type"
+          showPossession
+        />
       </div>
-      <p className={styles.filterLabel}>Tipo</p>
-      <div className={styles.chips} role="group" aria-label="Filtrar por tipo">
-        <button
-          type="button"
-          className={typeFilter === "all" ? styles.chipActive : styles.chip}
-          onClick={() => setTypeFilter("all")}
-        >
-          Todos
-        </button>
-        {CARD_TYPE_ORDER.map((cardType) => (
-          <button
-            key={cardType}
-            type="button"
-            className={typeFilter === cardType ? styles.chipActive : styles.chip}
-            onClick={() => setTypeFilter(cardType)}
-          >
-            <CardTypeIcon cardType={cardType} size={14} /> {TYPE_LABELS[cardType]}
-          </button>
-        ))}
-      </div>
-      <p className={styles.filterLabel}>Subclasse da armadura</p>
-      <div className={styles.chips} role="group" aria-label="Filtrar por subclasse">
-        <button
-          type="button"
-          className={subclassFilter === "all" ? styles.chipActive : styles.chip}
-          onClick={() => setSubclassFilter("all")}
-        >
-          Todas
-        </button>
-        {ARMOR_SUBCLASS_ORDER.map((subclass) => (
-          <button
-            key={subclass}
-            type="button"
-            className={subclassFilter === subclass ? styles.chipActive : styles.chip}
-            onClick={() => {
-              setSubclassFilter(subclass);
-              setTypeFilter("armor");
-            }}
-          >
-            {ARMOR_SUBCLASS_LABELS[subclass]}
-          </button>
-        ))}
-      </div>
-      <p className={styles.filterLabel}>Raridade</p>
-      <div className={styles.chips} role="group" aria-label="Filtrar por raridade">
-        <button
-          type="button"
-          className={rarityFilter === "all" ? styles.chipActive : styles.chip}
-          onClick={() => setRarityFilter("all")}
-        >
-          Todas
-        </button>
-        {RARITY_ORDER.map((rarity) => (
-          <button
-            key={rarity}
-            type="button"
-            className={rarityFilter === rarity ? styles.chipActive : styles.chip}
-            onClick={() => setRarityFilter(rarity)}
-          >
-            {RARITY_LABELS[rarity]}
-          </button>
-        ))}
-      </div>
-      <label className={styles.sortLabel}>
-        Ordenar
-        <select
-          className={styles.sortSelect}
-          value={sort}
-          onChange={(e) => setSort(e.target.value as SortMode)}
-          aria-label="Ordenar cartas"
-        >
-          <option value="type">Por tipo</option>
-          <option value="cost">Por custo</option>
-          <option value="rarity">Por raridade</option>
-          <option value="name">Por nome</option>
-        </select>
-      </label>
       <button
         type="button"
         className={`${styles.devToggle} ${player.devAllCards ? styles.devToggleOn : ""}`}
@@ -280,7 +161,7 @@ export default function LibraryPanel({ player, createPlayer, filterHost, embedde
 
   return (
     <div className={styles.panel}>
-      {filterHost ? createPortal(filters, filterHost) : filters}
+      {filterHost ? createPortal(filterMenu, filterHost) : filterMenu}
       <div className={styles.content}>
         <h3 className={styles.sectionTitle}>
           <ScrollIcon size={16} /> TODOS OS CARDS ({visible.length})
@@ -333,15 +214,15 @@ export default function LibraryPanel({ player, createPlayer, filterHost, embedde
                         : `${copies} cópia(s)${spare > 0 ? ` · ${spare} sobrando` : ""}`}
                   </span>
                   {spare > 0 && (
-                    <button
-                      type="button"
+                    <GameButton
+                      variant="icon"
                       className={styles.dismantleBtn}
-                      onClick={() => dismantle(card)}
-                      aria-label={`Desmontar 1 cópia duplicada de ${card.name}`}
-                      title="Desmontar cópia duplicada (vira material)"
+                      onClick={() => setDismantling(card)}
+                      aria-label={`Desmontar uma cópia sobrando de ${card.name}`}
+                      title="Desmontar cópia sobrando"
                     >
-                      <MaterialIcon size={18} /> Desmontar
-                    </button>
+                      <DismantleIcon size={16} />
+                    </GameButton>
                   )}
                 </div>
               );
@@ -369,14 +250,15 @@ export default function LibraryPanel({ player, createPlayer, filterHost, embedde
               : "Materializado pelo alquimista no parceiro."}
           </p>
           {spareCount(preview.name) > 0 && (
-            <button
-              type="button"
+            <GameButton
+              variant="icon"
               className={styles.dismantleBtn}
-              onClick={() => dismantle(preview)}
-              aria-label={`Desmontar 1 cópia duplicada de ${preview.name}`}
+              onClick={() => setDismantling(preview)}
+              aria-label={`Desmontar uma cópia sobrando de ${preview.name}`}
+              title="Desmontar cópia sobrando"
             >
-              <MaterialIcon size={18} /> Desmontar duplicada
-            </button>
+              <DismantleIcon size={16} />
+            </GameButton>
           )}
           {notice && (
             <p className={styles.notice} role="alert">
@@ -384,6 +266,14 @@ export default function LibraryPanel({ player, createPlayer, filterHost, embedde
             </p>
           )}
         </CardZoom>
+      )}
+
+      {dismantling && (
+        <DismantleConfirm
+          cardName={dismantling.name}
+          onCancel={() => setDismantling(null)}
+          onConfirm={confirmDismantle}
+        />
       )}
     </div>
   );

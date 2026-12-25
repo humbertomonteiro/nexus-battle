@@ -139,9 +139,23 @@ describe("telas principais", () => {
     await clickByText("INVENTÁRIO");
     expect(container.textContent).toContain("TODOS OS CARDS");
     expect(container.textContent).toContain("Não obtido");
-    // Filters live in the right menu.
-    expect(container.textContent).toContain("Posse");
-    expect(container.textContent).toContain("Raridade");
+    // Filters live in a popup behind the button beside the
+    // search (25/12), off screen until it opens -- same
+    // component as deck building.
+    expect(container.textContent).not.toContain("Posse");
+    const filterButton = container.querySelector(
+      'button[aria-label="Abrir filtros"]'
+    ) as HTMLButtonElement;
+    expect(filterButton).toBeTruthy();
+    await act(async () => { filterButton.click(); });
+    // Popup vai para o body (portal), fora do menu lateral.
+    expect(document.body.textContent).toContain("Posse");
+    expect(document.body.textContent).toContain("Raridade");
+    const closeFilters = document.body.querySelector(
+      'button[aria-label="Fechar filtros"]'
+    ) as HTMLButtonElement;
+    await act(async () => { closeFilters.click(); });
+    expect(document.body.textContent).not.toContain("Posse");
 
     // Search narrows the grid to the target card.
     const search = container.querySelector<HTMLInputElement>(
