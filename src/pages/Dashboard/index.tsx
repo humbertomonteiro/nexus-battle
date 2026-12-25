@@ -28,6 +28,9 @@ const NAV: { id: ActivePanel; icon: React.ReactNode; label: string }[] = [
 export default function Dashboard() {
   const { player, createPlayer } = usePlayer();
   const [activePanel, setActivePanel] = useState<ActivePanel>("nexian");
+  // Host of the "Seu deck" right menu: CardsPanel owns the deck
+  // state and portals the menu into this column (Humberto, 24/12).
+  const [deckHost, setDeckHost] = useState<HTMLDivElement | null>(null);
 
   if (!player) {
     return (
@@ -60,10 +63,10 @@ export default function Dashboard() {
       </motion.div>
 
       {/* Three parts (Humberto, 24/12): left menu as it is,
-          center with the duo + EXP + stats, right alchemist menu
-          separated like the left. Cards/deck and inventory take
-          the whole width: the right menu steps aside. */}
-      <div className={`${styles.layout} ${activePanel !== "nexian" ? styles.layoutCards : ""}`}>
+          center, right menu separated like the left -- alchemist
+          on Meu Nexian, "Seu deck" on Cartas e Deck, same width
+          as the left menu. Inventory takes the whole width. */}
+      <div className={`${styles.layout} ${activePanel === "inventory" ? styles.layoutCards : ""} ${activePanel === "cards" ? styles.layoutDeck : ""}`}>
         {/* Coluna Esquerda */}
         <motion.div
           className={styles.leftPanel}
@@ -110,7 +113,7 @@ export default function Dashboard() {
                 initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
                 transition={{ duration: 0.2 }}
               >
-                <CardsPanel player={player} createPlayer={createPlayer} />
+                <CardsPanel player={player} createPlayer={createPlayer} deckHost={deckHost} />
               </motion.div>
             ) : activePanel === "inventory" ? (
               <motion.div key="inventory" className={styles.panelFill}
@@ -130,7 +133,8 @@ export default function Dashboard() {
           </AnimatePresence>
         </motion.div>
 
-        {/* Direita: menu do alquimista, separado igual ao esquerdo */}
+        {/* Direita: menu separado igual ao esquerdo -- alquimista
+            no Meu Nexian, "Seu deck" nas Cartas (portal). */}
         {activePanel === "nexian" && (
           <motion.div
             className={styles.rightColumn}
@@ -140,6 +144,11 @@ export default function Dashboard() {
           >
             <AlchemistPanel player={player} createPlayer={createPlayer} />
           </motion.div>
+        )}
+        {activePanel === "cards" && (
+          // Plain div: a motion ref re-attaches every render and
+          // the callback setState loops (maximum update depth).
+          <div ref={setDeckHost} className={styles.rightColumn} />
         )}
       </div>
 

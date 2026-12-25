@@ -186,3 +186,43 @@
   .dismantleBtn{min-height:40px}
   .previewActions .dismantleBtn{min-height:42px}
 }
+
+/* ── Deck à direita + 4 cards por linha (Humberto, 24/12) ────
+   Padronização das três partes: o menu "Seu deck" sai de dentro
+   do centro e vira menu da direita, mesma largura do esquerdo e
+   mesmo estilo (salão gótico velado, borda dourada envelhecida,
+   scroll próprio na lista). A coleção ocupa todo o centro:
+   grade de quatro cards por linha com a margem padrão, carta
+   fluida ocupando a coluna inteira. */
+.panel{flex-direction:column}
+.collectionWrapper{padding:0}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.1rem .9rem;align-content:start}
+.collectionItem{width:auto;min-width:0}
+.cardSlot{width:100%}
+.collectionItem .cardSlot>*{width:100%}
+.copiesBadge{text-align:center}
+.deckSection{
+  width:100%;height:100%;box-sizing:border-box;
+  padding:20px;overflow:hidden;
+  background:
+    linear-gradient(180deg, rgba(6,4,6,.86), rgba(6,4,6,.93)),
+    var(--menu-bg) center / cover no-repeat,
+    var(--arena-bg) center / cover no-repeat,
+    rgba(8,7,9,.92);
+  border:1px solid rgba(217,185,104,.28);border-radius:8px;
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.65), 0 14px 34px rgba(0,0,0,.55);
+  backdrop-filter:blur(4px);
+}
+.curveBucket{min-width:20px}
+@media (max-height:500px) and (orientation:landscape){
+  .panel{padding:.55rem .7rem}
+  .collectionWrapper{padding:0}
+  .grid{gap:.7rem .55rem}
+  .collectionItem{width:auto}
+  .deckSection{width:100%;padding:.55rem .6rem}
+}
+@media (max-width:900px) and (orientation:portrait){
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem .7rem}
+  .deckSection{max-height:56dvh;padding:.8rem}
+  .collectionWrapper{padding:0}
+}

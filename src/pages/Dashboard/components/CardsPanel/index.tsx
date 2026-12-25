@@ -18,6 +18,12 @@ import { materialById } from "../../../../core/services/Economy";
 interface Props {
   player: Player;
   createPlayer: (props: PlayerProps) => void;
+  /**
+   * Right-column host in the dashboard layout: the "Seu deck" menu
+   * portals there, same width as the left menu (Humberto, 24/12).
+   * Without a host (tests) the menu renders inline.
+   */
+  deckHost?: HTMLElement | null;
 }
 
 /**
@@ -26,7 +32,7 @@ interface Props {
  * deck always visible beside (desktop) or above (mobile) the grid.
  * Save format unchanged -- the existing collection/deck stay valid.
  */
-export default function CardsPanel({ player, createPlayer }: Props) {
+export default function CardsPanel({ player, createPlayer, deckHost }: Props) {
   const [deck, setDeck] = useState<NexianCard[]>(() =>
     [...player.deckBattle].slice(0, MAX_DECK_CARDS)
   );
@@ -108,17 +114,21 @@ export default function CardsPanel({ player, createPlayer }: Props) {
   const previewInDeck = preview ? inDeckCount(preview.name) : 0;
   const previewOwned = preview ? ownedCount(preview.name) : 0;
 
+  const deckMenu = (
+    <DeckBuilder
+      deck={deck}
+      saved={saved}
+      dirty={dirty}
+      notice={notice}
+      onRemove={removeOne}
+      onPreview={setPreview}
+      onSave={save}
+    />
+  );
+
   return (
     <div className={styles.panel}>
-      <DeckBuilder
-        deck={deck}
-        saved={saved}
-        dirty={dirty}
-        notice={notice}
-        onRemove={removeOne}
-        onPreview={setPreview}
-        onSave={save}
-      />
+      {deckHost ? createPortal(deckMenu, deckHost) : deckMenu}
       <CardCollection
         cards={player.cardsAcquired}
         pendingDeck={deck}

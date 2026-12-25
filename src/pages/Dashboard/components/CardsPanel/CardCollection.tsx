@@ -289,12 +289,14 @@ export default function CardCollection({
             const spare = spareCount(card.name);
             return (
               <div key={card.name} className={styles.collectionItem}>
-                <Card
-                  card={card}
-                  variant="plain"
-                  inDeck={inDeckCount > 0}
-                  onClick={() => onPreview(card)}
-                />
+                <div className={styles.cardSlot}>
+                  <Card
+                    card={card}
+                    variant="plain"
+                    inDeck={inDeckCount > 0}
+                    onClick={() => onPreview(card)}
+                  />
+                </div>
                 <span className={styles.copiesBadge}>
                   {inDeckCount}/{copies} no deck
                   {spare > 0 ? ` · ${spare} sobrando` : ""}

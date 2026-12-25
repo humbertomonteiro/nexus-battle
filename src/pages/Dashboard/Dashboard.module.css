@@ -582,3 +582,14 @@
 @media (max-width:900px) and (orientation:portrait){
   .layout{grid-template-columns:1fr}
 }
+
+/* ── Deck à direita (Humberto, 24/12) ────────────────────────
+   Cartas e Deck no padrão de três partes: menu esquerdo,
+   coleção no centro, menu "Seu deck" à direita com a MESMA
+   largura do esquerdo (255px desktop / 178px paisagem, pelas
+   colunas do .layout). Só o inventário usa a largura toda.
+   No retrato o deck vem antes da coleção, como era. */
+@media (max-width:900px) and (orientation:portrait){
+  .layoutDeck .rightColumn{order:2}
+  .layoutDeck .centerPanel{order:3}
+}
