@@ -1,5 +1,5 @@
 import type { StatType, Target } from "./Types";
-import type { CardModifiers, EquipmentSlot } from "./CardsTypes";
+import type { ArmorSubclass, CardModifiers, CardRarity, EquipmentSlot } from "./CardsTypes";
 
 export interface Effect {
   name: string;
@@ -24,6 +24,13 @@ export interface Effect {
   defenseWear?: number;
   /** Card identity modifiers carried by equipped items. */
   modifiers?: CardModifiers;
+  /** Armor subclass of the equipped piece (armor reactions, 25/12). */
+  armorSubclass?: ArmorSubclass;
+  cardRarity?: CardRarity;
+  cardManaCost?: number;
+  cardHpCostPercent?: number;
+  /** Synergy this piece generated when materialized (reaction cost). */
+  synergyGain?: number;
   /**
    * Role in battle (efeitos 25/12): "cooldown" markers only gate a
    * passive, "charge" waits to intensify the next skill, "status" is

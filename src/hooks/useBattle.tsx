@@ -163,13 +163,19 @@ export const useBattle = (p1Props: PlayerProps, p2Props: PlayerProps) => {
         if (result?.pendingReaction && action.player === "player1") {
           const messages = [...result.messages];
           const decision = BattleAI.decideReaction(battle, "player2");
-          reactiveCardName = decision.reactiveCard?.name;
+          reactiveCardName =
+            decision.reactiveCard?.name ?? decision.armorCardName;
           const resolved = decision.reactiveCard
             ? battle.resolveReaction("player2", {
                 type: "reactive",
                 card: decision.reactiveCard,
               })
-            : battle.resolveReaction("player2", { type: "pass" });
+            : decision.armorCardName
+              ? battle.resolveReaction("player2", {
+                  type: "armor",
+                  cardName: decision.armorCardName,
+                })
+              : battle.resolveReaction("player2", { type: "pass" });
           messages.push(...resolved.messages);
           result = { ...resolved, messages };
         }
@@ -362,7 +368,10 @@ export const useBattle = (p1Props: PlayerProps, p2Props: PlayerProps) => {
   // --- Janela de reação do jogador (escudo reativo / deixar) ---
   const resolveReaction = useCallback(
     (
-      choice: { type: "reactive"; card: NexianCard } | { type: "pass" }
+      choice:
+        | { type: "reactive"; card: NexianCard }
+        | { type: "armor"; cardName: string }
+        | { type: "pass" }
     ) => {
       if (!battle || !isBattleActive || battle.isBattleOver()) return;
       const roundBefore = battle.getBattleState().round;
@@ -385,9 +394,17 @@ export const useBattle = (p1Props: PlayerProps, p2Props: PlayerProps) => {
         defenseAbsorbed: result.defenseAbsorbed,
         defenseWear: result.defenseWear,
         reactiveCardName:
-          choice.type === "reactive" ? choice.card.name : undefined,
+          choice.type === "reactive"
+            ? choice.card.name
+            : choice.type === "armor"
+              ? choice.cardName
+              : undefined,
         reactiveCardType:
-          choice.type === "reactive" ? choice.card.cardType : undefined,
+          choice.type === "reactive"
+            ? choice.card.cardType
+            : choice.type === "armor"
+              ? "armor"
+              : undefined,
         missed: Boolean(result.missed),
         evolvedSide: evolvedSideSince(battle, stagesBefore),
       });

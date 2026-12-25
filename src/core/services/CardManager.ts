@@ -223,6 +223,11 @@ export class CardManager {
       resistanceMax: this.resistancePoolFor(card),
       defenseWear: 0,
       modifiers: card.modifiers,
+      armorSubclass: card.armorSubclass,
+      cardRarity: card.rarity,
+      cardManaCost: card.manaCost,
+      cardHpCostPercent: card.hpCostPercent,
+      synergyGain: cardSynergyGain(card),
     };
 
     const result = this.effectManager.applyEffect(effectData, wearer);

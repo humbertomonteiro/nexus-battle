@@ -103,12 +103,12 @@ describe("valores inteiros revisados por raridade/custo", () => {
     const common = applyForge(cardByName("Espada Curta")!, {
       percent: 100, affixes: [], pendingAffixes: 0,
     });
-    expect(common.statsChanges[0].value).toBe(16); // 12 + 4
+    expect(common.statsChanges[0].value).toBe(7); // 3 + 4
     expect(common.statsChanges[1].value).toBe(4); // secundário intacto
     const legendary = applyForge(cardByName("Lâmina de Forja")!, {
       percent: 100, affixes: [], pendingAffixes: 0,
     });
-    expect(legendary.statsChanges[0].value).toBe(28 + 16 + 3); // +10% de 28
+    expect(legendary.statsChanges[0].value).toBe(8 + 16); // inteiro + pontos de forja
     const shield = applyForge(cardByName("Escudo de Ferro")!, {
       percent: 100, affixes: [], pendingAffixes: 0,
     });
@@ -116,8 +116,8 @@ describe("valores inteiros revisados por raridade/custo", () => {
     const corrupted = applyForge(cardByName("Alma Corrompida")!, {
       percent: 100, affixes: [], pendingAffixes: 0,
     });
-    expect(corrupted.statsChanges[0].value).toBe(35 + 13 + 4);
-    expect(corrupted.statsChanges[1].value).toBeGreaterThan(20);
+    expect(corrupted.statsChanges[0].value).toBe(10 + 13);
+    expect(corrupted.statsChanges[2].value).toBeGreaterThan(8);
   });
 
   test("afixos: duradouro, leve, sinérgico; corrompida paga menos HP", () => {
@@ -225,7 +225,7 @@ describe("save e migração", () => {
     const restored = new Player(player.toProps());
     const card = restored.deckBattle.find((c) => c.name === "Espada Curta")!;
     expect(card.forge?.percent).toBe(8);
-    expect(card.statsChanges[0].value).toBe(13); // 12 + ceil(4*8%)
+    expect(card.statsChanges[0].value).toBe(4); // 3 + ceil(4*8%)
   });
 });
 

@@ -678,7 +678,7 @@ describe("Nexian", () => {
         },
       ];
       const nexian = createNexian({ physicalAtk: 50, elementalAtk: 50 }, effects);
-      expect(nexian.getEffectiveStat("physicalAtk")).toBe(70); // 50 * (1 + 20/100) + 10 = 70
+      expect(nexian.getEffectiveStat("physicalAtk")).toBe(72); // (50 + 10) * 1.2 = 72 (% sobre stat de batalha, 25/12)
     });
 
     test("teto de redução: stat nunca abaixo de 50% do valor com build (25/12)", () => {
@@ -723,7 +723,7 @@ describe("Nexian", () => {
         remainingTurns: 2,
       };
       const nexian = createNexian({ physicalAtk: 0, elementalAtk: 0 }, [effect]);
-      expect(nexian.getEffectiveStat("physicalAtk")).toBe(10); // 0 * (1 + 20/100) + 10 = 10
+      expect(nexian.getEffectiveStat("physicalAtk")).toBe(12); // (0 + 10) * 1.2 = 12
     });
 
     // test("should ignore effects with target not 'self'", () => {
