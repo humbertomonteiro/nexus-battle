@@ -6,8 +6,11 @@ import type { EffectAnimationKind } from "../types/EffectTypes";
 
 /**
  * Inherent elemental effects (Humberto, 25/12): every elemental
- * technique carries a light effect with a chance; the grade IV
- * (elite) technique guarantees it, stronger. Self buffs never stack
+ * technique carries a light effect with a chance. Skill rarity
+ * raises that chance (common keeps the base, rare +10, legendary
+ * +20) and an elite skill guarantees it, stronger. This is the
+ * ELEMENT's effect, separate from the category stat bonus.
+ * Self buffs never stack
  * with themselves — reapplying refreshes a short 2-round duration.
  * Enemy effects only land on real HP damage (a shield absorbing
  * everything blocks them, same rule as the biological passives);
@@ -29,55 +32,55 @@ export const ELEMENTAL_EFFECTS: Record<NexianElement, ElementalEffectInfo> = {
     name: "Queimadura",
     target: "enemy",
     description:
-      "Fogo queima: 25% de chance de -1,5% do HP máximo por round por 2 rounds. Na técnica elite, garantido: -2,5% por round por 3 rounds.",
+      "Fogo queima: 25% de chance de -1,5% do HP máximo por round por 2 rounds. Habilidade elite garante: -2,5% por round por 3 rounds.",
   },
   ice: {
     name: "Lentidão",
     target: "enemy",
     description:
-      "Gelo deixa lento: 25% de chance de -10% de velocidade por 2 rounds. Na técnica elite, garantido: -20% de velocidade.",
+      "Gelo deixa lento: 25% de chance de -10% de velocidade por 2 rounds. Habilidade elite garante: -20% de velocidade.",
   },
   lightning: {
     name: "Eletrocutado",
     target: "enemy",
     description:
-      "Raio eletrocuta: 20% de chance de o oponente não atacar no próximo turno (ainda pode materializar cards). Na técnica elite, garantido.",
+      "Raio eletrocuta: 20% de chance de o oponente não atacar no próximo turno (ainda pode materializar cards). Habilidade elite garante.",
   },
   darkness: {
     name: "Dreno de Sinergia",
     target: "enemy",
     description:
-      "Trevas rouba sinergia: 25% de chance de roubar 4 de sinergia da dupla oponente. Na técnica elite, garantido: rouba 8.",
+      "Trevas rouba sinergia: 25% de chance de roubar 4 de sinergia da dupla oponente. Habilidade elite garante: rouba 8.",
   },
   water: {
     name: "Purificação",
     target: "self",
     description:
-      "Água purifica: 25% de chance de remover todos os efeitos negativos de si e recuperar 3% do HP máximo. Na técnica elite, garantido: recupera 6%.",
+      "Água purifica: 25% de chance de remover todos os efeitos negativos de si e recuperar 3% do HP máximo. Habilidade elite garante: recupera 6%.",
   },
   light: {
     name: "Luz Veloz",
     target: "self",
     description:
-      "Luz acelera: 25% de chance de +8% de velocidade por 2 rounds. Na técnica elite, garantido: +14% de velocidade. Luz não cega mais.",
+      "Luz acelera: 25% de chance de +8% de velocidade por 2 rounds. Habilidade elite garante: +14% de velocidade. Luz não cega mais.",
   },
   wind: {
     name: "Vento nos Olhos",
     target: "enemy",
     description:
-      "Vento atrapalha a mira: 25% de chance de -8% de precisão do oponente por 2 rounds. Na técnica elite, garantido: -15% de precisão.",
+      "Vento atrapalha a mira: 25% de chance de -8% de precisão do oponente por 2 rounds. Habilidade elite garante: -15% de precisão.",
   },
   earth: {
     name: "Pele de Terra",
     target: "self",
     description:
-      "Terra protege: 25% de chance de +10% de defesa por 2 rounds. Na técnica elite, garantido: +18% de defesa.",
+      "Terra protege: 25% de chance de +10% de defesa por 2 rounds. Habilidade elite garante: +18% de defesa.",
   },
   forest: {
     name: "Seiva Viva",
     target: "self",
     description:
-      "Floresta cura: 25% de chance de recuperar 2% do HP máximo. Na técnica elite, garantido: recupera 5%.",
+      "Floresta cura: 25% de chance de recuperar 2% do HP máximo. Habilidade elite garante: recupera 5%.",
   },
 };
 
@@ -126,10 +129,14 @@ export function applyElementalEffect(
   if (skill.element === "physical" || skill.grade === 0) return none;
   const element = skill.element as NexianElement;
   const info = ELEMENTAL_EFFECTS[element];
-  const elite = skill.grade === 4;
+  // Elite rarity guarantees the stronger version. Legacy skills
+  // without rarity keep the old rule (grade IV was the elite).
+  const elite =
+    skill.rarity === "elite" || (skill.rarity === undefined && skill.grade === 4);
   if (info.target === "enemy" && hpDamage <= 0) return none;
   const chance =
-    element === "lightning" ? ELECTROCUTED_CHANCE : ELEMENTAL_EFFECT_CHANCE;
+    (element === "lightning" ? ELECTROCUTED_CHANCE : ELEMENTAL_EFFECT_CHANCE) +
+    (skill.elementalChanceBonus ?? 0);
   if (!elite && Math.random() * 100 >= chance) return none;
 
   const messages: string[] = [];

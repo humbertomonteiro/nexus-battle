@@ -1,5 +1,16 @@
 import type { ActiveEffect } from "../types/EffectTypes";
-import { type NexianProps } from "../types/NexianTypes";
+import type {
+  NexianProps,
+  Skill,
+  SkillKitState,
+} from "../types/NexianTypes";
+import {
+  cloneSkillKit,
+  normalizeSkillKit,
+  resolveEquippedSkill,
+  skillStatBonuses,
+  unlockedSkillSlots,
+} from "../services/Skills";
 import type { Element, ItemBag, People, StatType } from "../types/Types";
 import {
   normalizeAttributeTraining,
@@ -24,6 +35,12 @@ export class Nexian {
    * skill power %. Set by Battle from the equipped relics; never
    * stored as nexian attributes.
    */
+  /**
+   * DEV kit overlay (25/12): with the DEV key on, skill edits land
+   * on devSkillKit and battle reads it; the real kit is untouched.
+   * Set by Player; never stored as a nexian attribute.
+   */
+  private devSkillsEnabled = false;
   private relicSpeedPercent = 0;
   private relicSkillPercent = 0;
   private relicAffinityPercent = 0;
@@ -92,6 +109,24 @@ export class Nexian {
       training: this.props.training
         ? normalizeAttributeTraining(this.props.training)
         : undefined,
+      skillKit: this.props.skillKit
+        ? normalizeSkillKit(
+            this.props.skillKit,
+            [this.props.element, this.props.secondaryElement].filter(
+              (e): e is NonNullable<typeof e> => Boolean(e)
+            ),
+            this.props.skillKit
+          )
+        : undefined,
+      devSkillKit: this.props.devSkillKit
+        ? normalizeSkillKit(
+            this.props.devSkillKit,
+            [this.props.element, this.props.secondaryElement].filter(
+              (e): e is NonNullable<typeof e> => Boolean(e)
+            ),
+            this.props.skillKit ?? this.props.devSkillKit
+          )
+        : undefined,
     };
 
     this.validation();
@@ -121,19 +156,74 @@ export class Nexian {
   get stats() {
     return this.props.temporaryStats || this.props.stats;
   }
-  get skills() {
-    // Physical strike + techniques unlocked by stage (grade IV at III+).
-    switch (this.stage) {
-      case 1:
-        return this.props.skills.slice(0, 3);
-      case 2:
-        return this.props.skills.slice(0, 4);
-      case 3:
-      case 4:
-        return this.props.skills;
-      default:
-        throw new Error("Invalid stage");
-    }
+  get skills(): Skill[] {
+    // Physical strike + mounted slots unlocked by stage
+    // (stage I: 2 slots, II: 3, III+: all 4).
+    const unlocked = 1 + unlockedSkillSlots(this.stage);
+    const kit = this.effectiveSkillKit;
+    if (!kit) return this.props.skills.slice(0, unlocked);
+    const physical = this.props.skills[0];
+    return [
+      physical,
+      ...kit.slots.map((slot, i) =>
+        resolveEquippedSkill(this.props.people, slot, i)
+      ),
+    ].slice(0, unlocked);
+  }
+
+  /** Real mounted kit, exactly as saved (undefined: legacy props). */
+  get skillKit(): SkillKitState | undefined {
+    return this.props.skillKit ? cloneSkillKit(this.props.skillKit) : undefined;
+  }
+
+  /** DEV kit overlay, exactly as saved. */
+  get devSkillKit(): SkillKitState | undefined {
+    return this.props.devSkillKit
+      ? cloneSkillKit(this.props.devSkillKit)
+      : undefined;
+  }
+
+  /** Kit battle/UI read now: DEV overlay when the key is on. */
+  get effectiveSkillKit(): SkillKitState | undefined {
+    const kit =
+      this.devSkillsEnabled && this.props.devSkillKit
+        ? this.props.devSkillKit
+        : this.props.skillKit;
+    return kit ? cloneSkillKit(kit) : undefined;
+  }
+
+  get devSkills(): boolean {
+    return this.devSkillsEnabled;
+  }
+
+  setDevSkillsEnabled(enabled: boolean): void {
+    this.devSkillsEnabled = enabled;
+  }
+
+  /**
+   * Writes a kit where the current mode belongs: DEV edits go to
+   * the overlay (copy-on-write from the real kit), real edits to
+   * the real kit. The other one is never touched.
+   */
+  setSkillKit(kit: SkillKitState): void {
+    if (this.devSkillsEnabled) this.props.devSkillKit = cloneSkillKit(kit);
+    else this.props.skillKit = cloneSkillKit(kit);
+  }
+
+  /** Category bonuses of the unlocked slots, summed per stat. */
+  skillBonus(stat: StatType): { fixed: number; percent: number } {
+    const kit = this.effectiveSkillKit;
+    if (!kit) return { fixed: 0, percent: 0 };
+    let fixedTotal = 0;
+    let percentTotal = 0;
+    kit.slots.slice(0, unlockedSkillSlots(this.stage)).forEach((slot) => {
+      for (const bonus of skillStatBonuses(slot)) {
+        if (bonus.stat !== stat) continue;
+        fixedTotal += bonus.fixed;
+        percentTotal += bonus.percent ?? 0;
+      }
+    });
+    return { fixed: fixedTotal, percent: percentTotal };
   }
   get synergy() {
     return this.props.synergy;
@@ -173,13 +263,17 @@ export class Nexian {
 
     // Calcula o total de modificadores percentuais e fixos.
     // Sinergia da dupla vira poder: +1% atk físico/elemental/def a cada 10 (teto +10%).
+    // Category bonuses of the mounted kit (build layer, 25/12):
+    // fixed points plus the contained percent of grades III-IV.
+    const skillBonus = this.skillBonus(stat);
     let percentageTotal =
-      stat === "physicalAtk" || stat === "elementalAtk" || stat === "def"
+      (stat === "physicalAtk" || stat === "elementalAtk" || stat === "def"
         ? this.synergyPowerPercent
         : stat === "vel"
           ? this.relicSpeedPercent
-          : 0;
+          : 0) + skillBonus.percent;
     let fixedTotal =
+      skillBonus.fixed +
       this.trainingBonus(stat as TrainableStat) +
       (stat === "accuracy"
         ? this.humanStatBonus.accuracy

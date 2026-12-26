@@ -250,7 +250,7 @@ describe("sinergia virando poder (seção 6)", () => {
   });
 });
 
-describe("cura elemental (seção 6; Fase 3: humano amplifica)", () => {
+describe("cura biológica thalassai (Fase 3: humano amplifica)", () => {
   test("cura o próprio nexian amplificada pelo humano, com cooldown", () => {
     const battle = new Battle(
       makePlayerProps("A", 18, { heal: true }),
@@ -272,14 +272,19 @@ describe("cura elemental (seção 6; Fase 3: humano amplifica)", () => {
     ).toBe(false);
   });
 
-  test("kits de Água/Floresta/Luz têm cura; máximo dois elementos", () => {
-    for (const name of ["Nerys", "Lykara", "Sylphira", "Harold"]) {
+  test("cura forte é biológica do thalassai; Floresta/Luz não curam", () => {
+    // Habilidades (25/12): só a Manipulação de Água da Nerys
+    // (thalassai) cura, 15% no grau II; Lykara/Sylphira/Harold
+    // perderam a cura elemental de 15% e ganharam técnica de dano.
+    const nerys = Nexians.find((n) => n.name === "Nerys")!;
+    const heal = nerys.skills.find((s) => s.healPercent);
+    expect(heal).toBeDefined();
+    expect(heal!.healPercent).toBe(15);
+    expect(heal!.turnCooldown).toBe(2);
+    expect(heal!.element).toBe("water");
+    for (const name of ["Lykara", "Sylphira", "Harold"]) {
       const props = Nexians.find((n) => n.name === name)!;
-      const heal = props.skills.find((s) => s.healPercent);
-      expect(heal).toBeDefined();
-      expect(heal!.healPercent).toBe(15);
-      expect(heal!.turnCooldown).toBe(3);
-      expect(["water", "forest", "light"]).toContain(heal!.element);
+      expect(props.skills.some((s) => s.healPercent)).toBe(false);
     }
   });
 });

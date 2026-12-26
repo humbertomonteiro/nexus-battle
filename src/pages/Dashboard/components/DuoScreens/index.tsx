@@ -10,11 +10,11 @@ import { ELEMENT_LABELS, PASSIVE_LABELS, PEOPLE_LABELS } from "../../../../ui/la
 import { GearIcon, HumanIcon, SparkIcon, SwordsIcon, TargetIcon } from "../../../../ui/icons";
 import ForgePanel from "./ForgePanel";
 import { peoplePassives } from "../../../../data/PeoplePassives";
-import { elementalEffectDescription } from "../../../../core/services/ElementalEffects";
 import HelpTip from "../../../../ui/HelpTip";
 import DeckPanel from "./DeckPanel";
 import RelicPanel from "./RelicPanel";
 import AttributePanel from "./AttributePanel";
+import SkillPanel from "./SkillPanel";
 import styles from "./DuoScreens.module.css";
 
 /**
@@ -31,8 +31,6 @@ const HUMAN_STATS: { label: string; key: HumanStatKey }[] = [
   { label: "Resistência", key: "resistance" },
   { label: "Crítico", key: "critical" },
 ];
-
-const GRADES = ["", "I", "II", "III", "IV"];
 
 /** Right menu of the home screen: the two entrances of the duo. */
 export function DuoAccess({
@@ -294,42 +292,7 @@ export function NexianScreen({
 
       <section className={styles.centerContent} aria-label={`Construção de ${nexian.name}`}>
         {section === "skills" && (
-          <div className={styles.centerInner}>
-            <h3 className={styles.centerTitle}>Habilidades</h3>
-            <p className={styles.centerNote}>
-              Passiva {PASSIVE_LABELS[nexian.people]} ({PEOPLE_LABELS[nexian.people]}):{" "}
-              {peoplePassives[nexian.people].description}
-            </p>
-            <ul className={styles.skillList}>
-              {nexian.skills.map((skill) => (
-                <li key={skill.name} className={styles.skillRow}>
-                  <span className={styles.skillHead}>
-                    <strong>{skill.name}</strong>
-                    <span className={styles.skillMeta}>
-                      {skill.grade === 0
-                        ? "Golpe físico"
-                        : `${ELEMENT_LABELS[skill.element]} · Grau ${GRADES[skill.grade]}`}
-                      {skill.healPercent
-                        ? ` · Cura ${skill.healPercent}%`
-                        : ` · ${skill.damage} dano`}
-                      {skill.turnCooldown > 0 ? ` · recarga ${skill.turnCooldown}` : ""}
-                    </span>
-                  </span>
-                  <span className={styles.skillEffect}>
-                    {skill.effect.description}
-                    {skill.grade > 0 && elementalEffectDescription(skill.element)
-                      ? ` Elemento: ${elementalEffectDescription(skill.element)}`
-                      : ""}
-                  </span>
-                </li>
-              ))}
-            </ul>
-            {nexian.stage < 3 && (
-              <p className={styles.centerNote}>
-                Novas técnicas abrem nos próximos estágios de evolução.
-              </p>
-            )}
-          </div>
+          <SkillPanel player={player} createPlayer={createPlayer} />
         )}
 
         {section === "stats" && (

@@ -9,6 +9,7 @@ import { normalizeEconomy } from "./Economy";
 import { normalizeCardForge } from "./Forge";
 import { normalizeRelics } from "./Relics";
 import { normalizeAttributeTraining } from "./AttributeTraining";
+import { normalizeSkillKit } from "./Skills";
 import type { NexianCard } from "../types/CardsTypes";
 import type { NexianProps } from "../types/NexianTypes";
 
@@ -129,6 +130,26 @@ export function migrateNexian(raw: unknown): NexianProps {
     // Attribute training (25/12): old saves start untrained,
     // trained saves keep bonus/locks exactly.
     training: normalizeAttributeTraining(data.training),
+    // Mounted skill kit (25/12): old saves start from the starter
+    // kit; a saved kit is sanitized inside the nexian's elements,
+    // invalid slots fall back to the starter slot. The DEV kit
+    // overlay migrates separately and never overwrites the real.
+    skillKit: normalizeSkillKit(
+      data.skillKit,
+      [template.element, template.secondaryElement].filter(
+        (e): e is NonNullable<typeof e> => Boolean(e)
+      ),
+      template.skillKit!
+    ),
+    devSkillKit: data.devSkillKit
+      ? normalizeSkillKit(
+          data.devSkillKit,
+          [template.element, template.secondaryElement].filter(
+            (e): e is NonNullable<typeof e> => Boolean(e)
+          ),
+          template.skillKit!
+        )
+      : undefined,
     temporaryStage: undefined,
     temporaryStats: undefined,
   };

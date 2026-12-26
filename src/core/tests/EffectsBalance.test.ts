@@ -248,8 +248,11 @@ describe("efeitos elementais inerentes (25/12)", () => {
     const sylphira = Nexians.find((n) => n.name === "Sylphira")!;
     const elite = sylphira.skills[4];
     expect(elite.effect.name).not.toBe("blind");
-    expect(elite.effect.description).toContain("não cega");
-    expect(elite.effect.statsChanges.some((c) => c.stat === "vel" && c.value > 0)).toBe(true);
+    // Habilidades (25/12): sem efeito próprio de chance; a Luz
+    // acelera pelo efeito elemental, descrito no elemento.
+    expect(elite.effect.statsChanges).toEqual([]);
+    expect(ELEMENTAL_EFFECTS.light.description).toContain("não cega");
+    expect(ELEMENTAL_EFFECTS.light.description).toContain("acelera");
     for (const nexian of Nexians) {
       for (const skill of nexian.skills) {
         expect(skill.effect.name).not.toBe("blind");

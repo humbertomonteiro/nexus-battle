@@ -26,9 +26,9 @@ import {
  * - Vigor crystal: attribute training fuel (Humberto, 25/12) --
  *   spent a lot per training session, so it drops often and in
  *   quantity, beside the essence in the nexian inventory.
- * - Elemental essence is GENERIC (improves a skill); elemental
- *   crystals are SPECIFIC per element (swap a skill for another of
- *   the same element — complicates the build on purpose).
+ * - Elemental essence is GENERIC (raises a skill's grade);
+ *   elemental crystals are SPECIFIC per element (swap a skill for
+ *   another of that crystal's element — complicates the build).
  *
  * Every chance/number lives in ECONOMY below so he can approve or
  * adjust in one place.
@@ -76,7 +76,7 @@ export const MATERIALS: MaterialDef[] = [
     name: "Essência Elemental",
     family: "essence",
     rarity: "rare",
-    purpose: "Melhora habilidade elemental do nexian",
+    purpose: "Sobe o grau de uma habilidade do nexian",
   },
   {
     id: "vigor-crystal",
@@ -104,7 +104,7 @@ for (const element of CRYSTAL_ELEMENTS) {
     name: `Cristal Elemental de ${CRYSTAL_LABELS[element]}`,
     family: "crystal",
     rarity: "rare",
-    purpose: `Troca habilidade de ${CRYSTAL_LABELS[element]} por outra do mesmo elemento`,
+    purpose: `Troca uma habilidade do nexian por outra de ${CRYSTAL_LABELS[element]}`,
     element,
   });
 }
