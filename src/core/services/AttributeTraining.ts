@@ -176,15 +176,14 @@ export function nextBreak(
 
 /**
  * Celebration at 80% of the cap (Humberto, 26/12): the pile
- * glows and pulses, but it is celebration only -- no protection
- * comes with it; only the 30% break lock protects.
+ * glows and pulses, locked or not. It is celebration only -- no
+ * protection comes with it; only the 30% break lock protects.
  */
 export function isCelebrating(
   state: AttributeTrainingState,
   stat: TrainableStat
 ): boolean {
   return (
-    !state.locked.includes(stat) &&
     state.bonus[stat] >= (TRAINING.cap[stat] * TRAINING.celebrationPercent) / 100
   );
 }

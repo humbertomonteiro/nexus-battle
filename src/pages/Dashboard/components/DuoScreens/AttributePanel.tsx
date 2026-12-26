@@ -16,9 +16,9 @@ import styles from "./AttributePanel.module.css";
  * Attribute training (Humberto, 25/12): each attribute in a pile
  * with its life bar toward the breaks. Locks open/close on click;
  * a closed lock protects the attribute and raises the vigor cost.
- * Every pile shows what is the nexian's own, what comes from the
- * alchemist's points, what training recorded, and what the next
- * session can gain or lose from that floor.
+ * Every pile shows what is the nexian's own and what training
+ * recorded -- the alchemist's points are not shown here
+ * (Humberto, 26/12).
  */
 
 const LABELS: Record<TrainableStat, string> = {
@@ -73,16 +73,6 @@ export default function AttributePanel({
   const cost = player.attributeTrainingCost;
   const vigor = player.economy.materials[TRAINING.materialId] ?? 0;
   const capacity = lockCapacity(training);
-  const human = player.humanStats;
-
-  const humanBonus = (stat: TrainableStat): number =>
-    stat === "accuracy"
-      ? human.accuracy
-      : stat === "resistance"
-        ? human.resistance
-        : stat === "critical"
-          ? human.critical
-          : 0;
 
   const train = () => {
     const result = player.trainAttributes();
@@ -131,8 +121,8 @@ export default function AttributePanel({
           Depois dos 30% não há outro break garantido: continuar
           treinando é por sua conta e risco, para nem todo mundo
           deixar o Nexian perfeito. Aos 80% a pilha brilha e pulsa
-          em celebração, mas sem proteção nenhuma: só o cadeado do
-          break de 30% protege.
+          em celebração, mesmo trancada, mas o brilho não protege:
+          só o cadeado do break de 30% protege.
         </HelpTip>
       </div>
       <p className={styles.subtitle}>
@@ -166,8 +156,7 @@ export default function AttributePanel({
         {TRAINABLE_STATS.map((stat) => {
           const base = nexian.stats[stat];
           const bonus = training.bonus[stat];
-          const fromHuman = humanBonus(stat);
-          const total = base + bonus + fromHuman;
+          const total = base + bonus;
           const cap = TRAINING.cap[stat];
           const locked = training.locked.includes(stat);
           const reached = breaksReached(training, stat);
@@ -213,7 +202,7 @@ export default function AttributePanel({
                 {celebrating && (
                   <span
                     className={styles.celebrationBadge}
-                    title="80% do teto: celebração, sem proteção"
+                    title="80% do teto: celebração"
                   >
                     80%
                   </span>
@@ -232,7 +221,6 @@ export default function AttributePanel({
               </span>
               <span className={styles.pileOrigin}>
                 Nexian {base} · Treino {signed(bonus)}
-                {fromHuman > 0 ? ` · Alquimista +${fromHuman}` : ""}
               </span>
               <span
                 className={styles.lifeBar}

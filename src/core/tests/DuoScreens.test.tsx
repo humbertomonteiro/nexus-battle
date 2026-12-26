@@ -209,10 +209,11 @@ describe("telas da dupla", () => {
     expect(host.textContent).toContain("Estágio atual");
   });
 
-  test("pilha aos 80% celebra com selo, sem proteção", async () => {
+  test("pilha aos 80% celebra com selo, mesmo trancada", async () => {
     const player = makePlayer();
     const training = emptyAttributeTraining();
     training.bonus.vel = 5; // teto 6: 83%
+    training.locked = ["vel"];
     player.activeNexian.setTraining(training);
     const host = await render(
       <NexianScreen
@@ -228,5 +229,9 @@ describe("telas da dupla", () => {
     expect(celebrating[0].getAttribute("data-celebration")).toBe("vel");
     expect(host.textContent).toContain("80%");
     expect(host.textContent).not.toContain("Celebração sem proteção");
+    // Origem da pilha: só Nexian e Treino, sem quanto vem do alquimista
+    // (o player de teste tem +1 de precisão do alquimista).
+    expect(host.textContent).toContain("Treino +5");
+    expect(host.textContent).not.toContain("Alquimista +");
   });
 });

@@ -77,8 +77,8 @@ describe("breaks e cadeados", () => {
     // Velocidade teto 6: 80% = 4,8, então +5 celebra, +4 não.
     expect(isCelebrating(trained({ vel: 5 }), "vel")).toBe(true);
     expect(isCelebrating(trained({ vel: 4 }), "vel")).toBe(false);
-    // Trancado não celebra: quem protege é o cadeado, não o brilho.
-    expect(isCelebrating(trained({ vel: 5 }, ["vel"]), "vel")).toBe(false);
+    // Trancado também celebra: o brilho é festa, quem protege é o cadeado.
+    expect(isCelebrating(trained({ vel: 5 }, ["vel"]), "vel")).toBe(true);
     // E celebrar não protege: destrancado aos 80% desce no random.
     const down = rollAttributeTraining(trained({ vel: 5 }), () => 0.99);
     expect(down.state.bonus.vel).toBe(4);
