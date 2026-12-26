@@ -29,7 +29,13 @@ import {
 import { peoplePassives } from "../../../../data/PeoplePassives";
 import { ELEMENT_LABELS, PASSIVE_LABELS, PEOPLE_LABELS } from "../../../../ui/labels";
 import HelpTip from "../../../../ui/HelpTip";
-import { ElementIcon, SkillCategoryIcon, SwordsIcon } from "../../../../ui/icons";
+import {
+  ElementIcon,
+  SkillCategoryIcon,
+  SwapIcon,
+  SwordsIcon,
+  TargetIcon,
+} from "../../../../ui/icons";
 import styles from "./SkillPanel.module.css";
 
 /**
@@ -75,12 +81,21 @@ const RARITY_SEAL: Record<
 };
 const GRADE_ROMAN: Record<SkillGrade, string> = { 1: "I", 2: "II", 3: "III", 4: "IV" };
 
-function plaqueStyle(color: string): React.CSSProperties {
+function plaqueStyle(
+  color: string,
+  opaque = false
+): React.CSSProperties {
+  // Plaque: element color present, low transparency (26/12).
+  // Train menu: fully opaque, no see-through over the screen.
   return {
     borderColor: `${color}aa`,
     backgroundColor: "#0d090b",
-    background: `linear-gradient(100deg, ${color}2e, rgba(8,5,7,.92) 55%, rgba(8,5,7,.96))`,
-    boxShadow: `inset 0 0 24px ${color}22`,
+    // Dark shade of the element icon color, dark gradient (26/12):
+    // the element tints the plaque without leaving the dark style.
+    background: opaque
+      ? `linear-gradient(100deg, color-mix(in srgb, ${color} 34%, #050304), color-mix(in srgb, ${color} 16%, #050304) 55%, #0a0608)`
+      : `linear-gradient(100deg, color-mix(in srgb, ${color} 42%, #050304), color-mix(in srgb, ${color} 22%, #050304) 48%, #0a0608 82%)`,
+    boxShadow: `inset 0 0 24px ${color}33`,
   };
 }
 
@@ -114,6 +129,50 @@ function CategoryTip({
         ? `um atributo à escolha, menor que o especialista; nesta habilidade: ${SKILL_STAT_LABELS[stat]}.`
         : `${CATEGORY_SUMMARY[category].charAt(0).toLowerCase()}${CATEGORY_SUMMARY[category].slice(1)} enquanto a habilidade está equipada.`}
     </HelpTip>
+  );
+}
+
+/**
+ * Rarity/grade/cooldown seals on the same line as the skill name
+ * (Humberto, 26/12): name a bit smaller, description gets the room
+ * the seals column used to take.
+ */
+function SkillSeals({
+  rarity,
+  grade,
+  cooldown,
+}: {
+  rarity: SkillRarity;
+  grade: SkillGrade;
+  cooldown: number;
+}) {
+  const seal = RARITY_SEAL[rarity];
+  return (
+    <span className={styles.seals}>
+      <span className={styles.sealWrap}>
+        <span className={styles.sealLabel}>Raridade</span>
+        <span
+          className={styles.seal}
+          style={{ background: seal.color, color: seal.text }}
+          title={RARITY_LABELS[rarity]}
+        >
+          {seal.letter}
+        </span>
+      </span>
+      <span className={styles.sealWrap}>
+        <span className={styles.sealLabel}>Grau</span>
+        <span
+          className={`${styles.seal} ${styles.sealGrade}`}
+          title={`Grau ${GRADE_LABELS[grade]}`}
+        >
+          {GRADE_ROMAN[grade]}
+        </span>
+      </span>
+      <span className={styles.sealWrap}>
+        <span className={styles.sealLabel}>Cooldown</span>
+        <span className={styles.seal}>{cooldown}</span>
+      </span>
+    </span>
   );
 }
 
@@ -254,7 +313,7 @@ export default function SkillPanel({
       {notice && <p className={styles.notice}>{notice}</p>}
 
       <ul className={styles.list}>
-        <li className={styles.plaque} style={plaqueStyle(PHYSICAL_COLOR)}>
+        <li className={styles.plaque} style={plaqueStyle("#8a7a5c")}>
           <span
             className={styles.orb}
             style={{ color: PHYSICAL_COLOR, borderColor: PHYSICAL_COLOR, boxShadow: `0 0 14px ${PHYSICAL_COLOR}55, inset 0 0 12px ${PHYSICAL_COLOR}40` }}
@@ -262,15 +321,17 @@ export default function SkillPanel({
             <SwordsIcon size={34} />
           </span>
           <span className={styles.plaqueBody}>
-            <span className={styles.plaqueName}>{physical.name}</span>
+            <span className={styles.nameRow}>
+              <span className={styles.plaqueName}>{physical.name}</span>
+              <span className={styles.seals}>
+                <span className={styles.sealWrap}>
+                  <span className={styles.sealLabel}>Cooldown</span>
+                  <span className={styles.seal}>0</span>
+                </span>
+              </span>
+            </span>
             <span className={styles.meta}>Golpe físico · sem elemento</span>
             <span className={styles.effect}>Efeito: {physical.effect.description}</span>
-          </span>
-          <span className={styles.seals}>
-            <span className={styles.sealWrap}>
-              <span className={styles.sealLabel}>Cooldown</span>
-              <span className={styles.seal}>0</span>
-            </span>
           </span>
           <span className={styles.damageBox}>
             <span className={styles.damageLabel}>Dano</span>
@@ -284,7 +345,6 @@ export default function SkillPanel({
           const crystal =
             player.economy.materials[`crystal-${swapElement}`] ?? 0;
           const color = ELEMENT_COLORS[slot.element];
-          const seal = RARITY_SEAL[slot.rarity];
           return (
             <li
               key={slotIndex}
@@ -304,6 +364,11 @@ export default function SkillPanel({
                     category={slot.category}
                     stat={slot.stat}
                     color={color}
+                  />
+                  <SkillSeals
+                    rarity={slot.rarity}
+                    grade={slot.grade}
+                    cooldown={resolved.turnCooldown}
                   />
                 </span>
                 <span className={styles.meta}>
@@ -333,31 +398,6 @@ export default function SkillPanel({
                   </span>
                 )}
               </span>
-              <span className={styles.seals}>
-                <span className={styles.sealWrap}>
-                  <span className={styles.sealLabel}>Raridade</span>
-                  <span
-                    className={styles.seal}
-                    style={{ background: seal.color, color: seal.text }}
-                    title={RARITY_LABELS[slot.rarity]}
-                  >
-                    {seal.letter}
-                  </span>
-                </span>
-                <span className={styles.sealWrap}>
-                  <span className={styles.sealLabel}>Grau</span>
-                  <span
-                    className={`${styles.seal} ${styles.sealGrade}`}
-                    title={`Grau ${GRADE_LABELS[slot.grade]}`}
-                  >
-                    {GRADE_ROMAN[slot.grade]}
-                  </span>
-                </span>
-                <span className={styles.sealWrap}>
-                  <span className={styles.sealLabel}>Cooldown</span>
-                  <span className={styles.seal}>{resolved.turnCooldown}</span>
-                </span>
-              </span>
               <span className={styles.damageBox}>
                 <span className={styles.damageLabel}>
                   {resolved.healPercent ? "Cura" : "Dano"}
@@ -373,6 +413,7 @@ export default function SkillPanel({
                   aria-label={`Treinar ${resolved.name}`}
                   onClick={() => setTrainSlot(slotIndex)}
                 >
+                  <TargetIcon size={15} />
                   Treinar
                 </button>
                 <button
@@ -382,6 +423,7 @@ export default function SkillPanel({
                   aria-label={`Trocar ${resolved.name}`}
                   onClick={() => openSwap(slotIndex)}
                 >
+                  <SwapIcon size={15} />
                   Trocar
                 </button>
               </span>
@@ -495,7 +537,6 @@ export default function SkillPanel({
           const resolved = resolveEquippedSkill(nexian.people, slot, trainSlot);
           const cost = skillUpgradeCost(slot);
           const color = ELEMENT_COLORS[slot.element];
-          const seal = RARITY_SEAL[slot.rarity];
           const nextSlot =
             cost === null
               ? null
@@ -510,7 +551,7 @@ export default function SkillPanel({
             >
               <div
                 className={styles.trainMenu}
-                style={plaqueStyle(color)}
+                style={plaqueStyle(color, true)}
                 role="dialog"
                 aria-modal="true"
                 aria-label={`Treinar ${resolved.name}`}
@@ -539,6 +580,11 @@ export default function SkillPanel({
                         stat={slot.stat}
                         color={color}
                       />
+                      <SkillSeals
+                        rarity={slot.rarity}
+                        grade={slot.grade}
+                        cooldown={resolved.turnCooldown}
+                      />
                     </span>
                     <span className={styles.meta}>
                       {ELEMENT_LABELS[slot.element]} ·{" "}
@@ -559,24 +605,6 @@ export default function SkillPanel({
                       >
                         {elementalEffectDescription(slot.element)}
                       </HelpTip>
-                    </span>
-                  </span>
-                  <span className={styles.seals}>
-                    <span className={styles.sealWrap}>
-                      <span className={styles.sealLabel}>Raridade</span>
-                      <span className={styles.seal} style={{ background: seal.color, color: seal.text }}>
-                        {seal.letter}
-                      </span>
-                    </span>
-                    <span className={styles.sealWrap}>
-                      <span className={styles.sealLabel}>Grau</span>
-                      <span className={`${styles.seal} ${styles.sealGrade}`}>
-                        {GRADE_ROMAN[slot.grade]}
-                      </span>
-                    </span>
-                    <span className={styles.sealWrap}>
-                      <span className={styles.sealLabel}>Cooldown</span>
-                      <span className={styles.seal}>{resolved.turnCooldown}</span>
                     </span>
                   </span>
                   <span className={styles.damageBox}>

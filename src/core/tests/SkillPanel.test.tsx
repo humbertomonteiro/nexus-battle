@@ -97,6 +97,14 @@ describe("tela de habilidades", () => {
     expect(host.textContent).not.toContain(
       "crítico + ATK elemental enquanto a habilidade está equipada"
     );
+    // Selos na mesma linha do nome.
+    const categoryButton = [...host.querySelectorAll("button")].find(
+      (b) => b.getAttribute("aria-label") === "Categoria Projeção"
+    );
+    const nameRow = categoryButton?.parentElement?.parentElement;
+    expect(nameRow?.textContent).toContain("Chama Incandescente");
+    expect(nameRow?.textContent).toContain("Raridade");
+    expect(nameRow?.textContent).toContain("Cooldown");
     await clickLabel(host, "Categoria Projeção");
     expect(host.textContent).toContain(
       "Projeção — crítico + ATK elemental enquanto a habilidade está equipada."

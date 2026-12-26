@@ -457,6 +457,16 @@ export function SwordsIcon({ size, className }: IconProps) {
   );
 }
 
+/** Swap: two opposite arrows (trocar habilidade, 26/12). */
+export function SwapIcon({ size, className }: IconProps) {
+  return (
+    <Base size={size} className={className}>
+      <path d="M4 8h13M14 5l3 3-3 3" />
+      <path d="M20 16H7M10 13l-3 3 3 3" />
+    </Base>
+  );
+}
+
 export function HourglassIcon({ size, className }: IconProps) {
   return (
     <Base size={size} className={className}>
