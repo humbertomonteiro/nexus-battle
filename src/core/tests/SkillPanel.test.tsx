@@ -114,6 +114,19 @@ describe("tela de habilidades", () => {
     expect(host.textContent).toContain(
       "Projeção — crítico + ATK elemental enquanto a habilidade está equipada."
     );
+    // Balão diz qual ataque a categoria usa (26/12), para a
+    // escolha de build física ou elemental ficar visível no kit.
+    expect(host.textContent).toContain(
+      "Usa ataque elemental — elemento e efeito."
+    );
+    await clickLabel(host, "Categoria Revestimento");
+    expect(host.textContent).toContain(
+      "Usa ataque físico — corpo e contato."
+    );
+    await clickLabel(host, "Categoria Campo");
+    expect(host.textContent).toContain(
+      "Sem dano direto — buff de área e efeito elemental."
+    );
   });
 
   test("subir grau gasta essência e atualiza a tela", async () => {

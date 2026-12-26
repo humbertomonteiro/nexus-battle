@@ -61,6 +61,23 @@ const CATEGORY_SUMMARY: Record<SkillCategory, string> = {
   manipulation: "Um atributo à escolha, menor que o especialista",
 };
 
+/**
+ * Which attack the category scales with in battle (Humberto,
+ * 26/12), mirroring BattleActor.attackStatFor: coating and
+ * propulsion are body/contact and scale with physical attack;
+ * projection, construction and manipulation scale with elemental
+ * attack; field deals no direct damage. Shown in the category
+ * balloon so physical vs elemental builds are a visible choice.
+ */
+const CATEGORY_ATTACK_LINE: Record<SkillCategory, string> = {
+  projection: "Usa ataque elemental — elemento e efeito.",
+  coating: "Usa ataque físico — corpo e contato.",
+  construction: "Usa ataque elemental — elemento e efeito.",
+  field: "Sem dano direto — buff de área e efeito elemental.",
+  propulsion: "Usa ataque físico — corpo e contato.",
+  manipulation: "Usa ataque elemental — elemento e efeito.",
+};
+
 /** Same element colors as the battle plaques (BattleArena). */
 const ELEMENT_COLORS: Record<NexianElement, string> = {
   fire: "#c65a3a",
@@ -117,7 +134,8 @@ function CategoryTip({
       <strong>{CATEGORY_LABELS[category]}</strong> —{" "}
       {category === "manipulation" && stat
         ? `um atributo à escolha, menor que o especialista; nesta habilidade: ${SKILL_STAT_LABELS[stat]}.`
-        : `${CATEGORY_SUMMARY[category].charAt(0).toLowerCase()}${CATEGORY_SUMMARY[category].slice(1)} enquanto a habilidade está equipada.`}
+        : `${CATEGORY_SUMMARY[category].charAt(0).toLowerCase()}${CATEGORY_SUMMARY[category].slice(1)} enquanto a habilidade está equipada.`}{" "}
+      {CATEGORY_ATTACK_LINE[category]}
     </HelpTip>
   );
 }
