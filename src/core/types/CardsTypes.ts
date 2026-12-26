@@ -147,6 +147,15 @@ export interface NexianCard {
   /** Development access copy (all cards unlocked for testing);
    *  not a real owned copy -- never dismantles. */
   devOnly?: boolean;
+  /** Forged by the player (Fase 6): path + biological identity. */
+  created?: {
+    path: string;
+    people?: People;
+    element?: Element;
+  };
+  /** Base snapshot of a created card, so improvement re-applies
+   *  over the forged base after save/load (no catalog entry). */
+  baseCard?: NexianCard;
 }
 
 export function isCorruptedCard(card: NexianCard): boolean {

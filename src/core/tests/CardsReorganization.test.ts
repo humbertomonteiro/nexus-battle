@@ -7,6 +7,7 @@ import { isCorruptedCard } from "../types/CardsTypes";
 import { Nexians } from "../../data/NexiansData";
 import { Nexian } from "../entities/Nexian";
 import { Player, MAX_DECK_CARDS } from "../entities/Player";
+import { forgeCreatedCard } from "../services/CardCreation";
 import { CardManager } from "../services/CardManager";
 import { EffectManager } from "../services/EffectManager";
 import { PassiveManager } from "../services/PassiveManager";
@@ -82,22 +83,21 @@ describe("conjunto reorganizado (decisões de 22/12)", () => {
     }
   });
 
-  test("nome promete o efeito: envenenada envenena, forja queima, âncora ancora", () => {
-    expect(cardByName("Lâmina Envenenada")?.modifiers?.onHit?.effectName).toMatch(/Veneno/);
-    expect(cardByName("Lâmina de Forja")?.modifiers?.onHit?.effectName).toMatch(/Queimadura/);
+  test("nome promete o efeito: âncora ancora; poder de povo/elemento só biológica", () => {
     expect(cardByName("Armadura de Âncora")?.modifiers?.humanAmplificationBonusPercent).toBe(6);
-    expect(cardByName("Espada Sombria")?.modifiers?.executeBonus?.percent).toBe(15);
+    for (const card of ALL_CARDS) {
+      if (card.rarity === "corrupted") continue;
+      expect(card.modifiers?.passiveBoost).toBeUndefined();
+      expect(card.modifiers?.elementBoost).toBeUndefined();
+      expect(card.modifiers?.onHit).toBeUndefined();
+    }
   });
 
-  test("builds: amplificadores de passiva e catalisadores elementais existem", () => {
+  test("builds: stats na régua, sem amplificador de povo/elemento", () => {
     const peoples = new Set(
       ALL_CARDS.map((c) => c.modifiers?.passiveBoost?.people).filter(Boolean)
     );
-    expect(peoples.size).toBe(6);
-    const elements = new Set(
-      ALL_CARDS.flatMap((c) => c.modifiers?.elementBoost?.elements ?? [])
-    );
-    expect(elements.size).toBe(9);
+    expect(peoples.size).toBe(0);
   });
 
   test("escudo é defesa absorvente, sem buff de atributo (23/12)", () => {
@@ -118,9 +118,9 @@ describe("conjunto reorganizado (decisões de 22/12)", () => {
   });
 });
 
-describe("corrompida: HP em vez de mana, sem se destruir", () => {
+describe("biológica: HP em vez de mana, sem se destruir", () => {
   test("paga HP alto, não gasta mana e continua no deck", () => {
-    const card = cardByName("Alma Corrompida")!;
+    const card = cardByName("Alma Biológica")!;
     const nexian = freshNexian();
     const player = playerWith([card], [card], nexian);
     const manager = new CardManager(player, nexian, new EffectManager());
@@ -134,9 +134,9 @@ describe("corrompida: HP em vez de mana, sem se destruir", () => {
     expect(nexian.stats.hp).toBe(hpBefore - manager.hpCostFor(card));
     expect(player.mana).toBe(manaBefore);
     // Não se destrói: continua no deck para a próxima batalha.
-    expect(player.deckBattle.map((c) => c.name)).toContain("Alma Corrompida");
+    expect(player.deckBattle.map((c) => c.name)).toContain("Alma Biológica");
     expect(
-      nexian.activeEffects.some((e) => e.cardName === "Alma Corrompida")
+      nexian.activeEffects.some((e) => e.cardName === "Alma Biológica")
     ).toBe(true);
   });
 
@@ -225,25 +225,27 @@ describe("precisão (accuracy)", () => {
 });
 
 describe("amplificadores em batalha", () => {
-  test("Manoplas do Ímpeto fortalecem a passiva do Drakony", () => {
+  test("biológica criada fortalece a passiva do povo, com teto", () => {
     const nexian = freshNexian(0); // Ignis, Drakony
-    expect(nexian.people).toBe("drakony");
-    expect(nexian.passiveBoostPercent("drakony")).toBe(0);
-    const deck = [cardByName("Manoplas do Ímpeto")!];
+    const bio = forgeCreatedCard(
+      { path: "weaponPhysical", rarity: "corrupted", people: "drakony", element: "fire", name: "Espada Viva" },
+      () => 0.5
+    );
+    const deck = [bio, { ...bio, name: "Espada Viva 2" }];
     const player = playerWith(deck, deck, nexian);
     const manager = new CardManager(player, nexian, new EffectManager());
     manager.useCard(deck[0], nexian);
     expect(nexian.passiveBoostPercent("drakony")).toBe(50);
+    expect(nexian.elementBoostPercent("fire")).toBe(10);
   });
 
-  test("catalisador fortalece só os elementos dele", () => {
-    const nexian = freshNexian(0); // Ignis, fogo
-    const deck = [cardByName("Catalisador Ígneo")!];
+  test("card comum não fortalece elemento", () => {
+    const nexian = freshNexian(0);
+    const deck = [cardByName("Manoplas Ígneas")!];
     const player = playerWith(deck, deck, nexian);
     const manager = new CardManager(player, nexian, new EffectManager());
     manager.useCard(deck[0], nexian);
-    expect(nexian.elementBoostPercent("fire")).toBe(6);
+    expect(nexian.elementBoostPercent("fire")).toBe(0);
     expect(nexian.getEffectiveStat("elementalAtk")).toBeGreaterThan(nexian.stats.elementalAtk);
-    expect(nexian.elementBoostPercent("water")).toBe(0);
   });
 });

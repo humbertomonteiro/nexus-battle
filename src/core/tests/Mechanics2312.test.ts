@@ -171,14 +171,14 @@ describe("mecânicas 23/12", () => {
     }
   });
 
-  test("carta gera sinergia por raridade e mana; corrompida pelo HP", () => {
+  test("carta gera sinergia por raridade e mana; biológica pelo HP", () => {
     expect(cardSynergyGain(cardByName("Peitoral Leve")!)).toBe(11); // comum 1
     expect(cardSynergyGain(cardByName("Passos Sincronizados")!)).toBe(13); // comum 2
     expect(cardSynergyGain(cardByName("Espada Sombria")!)).toBe(15); // rara barata 2
     expect(cardSynergyGain(cardByName("Maça de Impacto")!)).toBe(19); // rara 4
     expect(cardSynergyGain(cardByName("Égide do Castelo")!)).toBe(19); // lendária barata 3
     expect(cardSynergyGain(cardByName("Espada Colossal")!)).toBe(21); // lendária barata 4
-    expect(cardSynergyGain(cardByName("Alma Corrompida")!)).toBe(13); // 25% HP
+    expect(cardSynergyGain(cardByName("Alma Biológica")!)).toBe(13); // 25% HP
     expect(cardSynergyGain(cardByName("Vínculo Maligno")!)).toBe(15); // 35% HP
     // Nenhuma carta consome ou escala com sinergia.
     for (const card of ALL_CARDS) {

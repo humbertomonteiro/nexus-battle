@@ -147,7 +147,10 @@ describe("telas da dupla", () => {
     expect(host.querySelector('input[type="search"]')).toBeNull();
     expect(host.querySelector('[aria-label="Abrir filtros"]')).toBeNull();
     await click(host, "Criar card");
-    expect(host.textContent).toContain("Em breve");
+    // Fase 6 (26/12): criar funciona -- caminho, raridade, faixa, custo.
+    expect(host.textContent).toContain("Arma · dano físico");
+    expect(host.textContent).toContain("Faixa:");
+    expect(host.textContent).toContain("Criar na forja");
     await click(host, "Fundir relíquias");
     expect(host.textContent).toContain("Em breve");
     await click(host, "Melhorar card");

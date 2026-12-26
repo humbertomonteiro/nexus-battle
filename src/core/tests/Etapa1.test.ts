@@ -37,7 +37,7 @@ describe("recompensa — drop ocasional por raridade (22/12)", () => {
     expect(rate).toBeLessThan(0.4); // ~26% esperado
   });
 
-  test("comum dropa muito mais que lendária e corrompida", () => {
+  test("comum dropa muito mais que lendária e biológica", () => {
     const counts = { common: 0, rare: 0, legendary: 0, corrupted: 0 };
     for (let seed = 1; seed <= 4000; seed++) {
       const card = rollVictoryCardDrop([], seededRng(seed * 3));

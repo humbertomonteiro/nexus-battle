@@ -356,14 +356,16 @@ export class Nexian {
 
   /** Sum of equipped passive amplifiers for this nexian's people. */
   passiveBoostPercent(people: People = this.props.people): number {
-    return this.props.activeEffects.reduce(
+    // Stacking cap (26/12): biological pieces amplify the passive,
+    // never past +50% total however many are materialized.
+    return Math.min(50, this.props.activeEffects.reduce(
       (sum, e) =>
         sum +
         (e.modifiers?.passiveBoost?.people === people
           ? e.modifiers.passiveBoost.percent
           : 0),
       0
-    );
+    ));
   }
 
   /** Elemental technique power % from catalysts/colete (damage + heal). */

@@ -51,7 +51,7 @@ export class EffectManager {
 
     // HP do efeito aplica UMA vez, na aplicação (cura/dano imediato).
     // Antes aplicava aqui e de novo a cada turno em processActiveEffects
-    // (Fortaleza curava 2x; corrompida "permanente" drenava HP todo turno).
+    // (Fortaleza curava 2x; biológica "permanente" drenava HP todo turno).
     // DoT de verdade usa hpPerTurn e é tratado em processActiveEffects.
     if (
       !effect.hpPerTurn &&

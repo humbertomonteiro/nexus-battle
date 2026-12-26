@@ -52,6 +52,13 @@ import {
 } from "../services/Forge";
 import { ALL_CARDS, cardByName } from "../../data/NexianCards";
 import {
+  CREATION,
+  creationCost,
+  forgeCreatedCard,
+  type CreationRequest,
+} from "../services/CardCreation";
+import { materialById } from "../services/Economy";
+import {
   effectiveRelics,
   emptyRelicState,
   equippedRelicBonuses,
@@ -837,6 +844,69 @@ export class Player {
     return { ok: true, success, chance: terms.chance, jewelCost: terms.jewelCost };
   }
 
+  /**
+   * Forge II -- create card (Fase 6, 26/12): chosen rarity, cost
+   * in coins + 3 materials + 1 Pergaminho de Forja, level gate
+   * on the forge ruler, luck only inside the shown band. The new
+   * piece joins the collection and can be improved/decked like
+   * any other. DEV spends the overlay, never the real save.
+   */
+  createCard(
+    request: CreationRequest,
+    humanLevel: number,
+    random: () => number = Math.random
+  ):
+    | { ok: true; card: NexianCard }
+    | { ok: false; reason: string } {
+    const gate = CREATION.levelGate[request.rarity];
+    if (humanLevel < gate)
+      return {
+        ok: false,
+        reason: `Essa raridade abre no nível ${gate} do alquimista.`,
+      };
+    if (request.rarity === "corrupted" && (!request.people || !request.element))
+      return { ok: false, reason: "O pergaminho biológico define povo e elemento." };
+    const name = request.name.trim();
+    if (!name) return { ok: false, reason: "Dê um nome para a peça." };
+    if (this.props.cardsAcquired.some((c) => c.name === name) || cardByName(name))
+      return { ok: false, reason: "Já existe um card com esse nome. Escolha outro." };
+    const cost = creationCost(
+      request.path,
+      request.rarity,
+      request.armorSubclass,
+      request.people,
+      request.element
+    );
+    const economy = this.economy;
+    if (economy.coins < cost.coins)
+      return { ok: false, reason: `Moedas insuficientes: criar custa ${cost.coins}.` };
+    if ((economy.materials[cost.materialId] ?? 0) < cost.materialQuantity)
+      return {
+        ok: false,
+        reason: `${materialById(cost.materialId)?.name ?? cost.materialId} insuficiente: criar pede ${cost.materialQuantity}.`,
+      };
+    if ((economy.materials[cost.scrollId] ?? 0) < 1)
+      return {
+        ok: false,
+        reason: `Falta o ${materialById(cost.scrollId)?.name ?? "Pergaminho de Forja"}.`,
+      };
+    if (!this.devAllCards) {
+      const real = this.realEconomy;
+      const materials = { ...real.materials };
+      for (const [id, qty] of [
+        [cost.materialId, cost.materialQuantity],
+        [cost.scrollId, 1],
+      ] as const) {
+        materials[id] = (materials[id] ?? 0) - qty;
+        if (materials[id] <= 0) delete materials[id];
+      }
+      this.props.economy = { ...real, coins: real.coins - cost.coins, materials };
+    }
+    const card = forgeCreatedCard({ ...request, name }, random);
+    this.props.cardsAcquired = [...this.props.cardsAcquired, card];
+    return { ok: true, card };
+  }
+
   get cardForge(): CardForgeRecord {
     return JSON.parse(JSON.stringify(this.props.cardForge ?? {}));
   }
@@ -909,7 +979,10 @@ export class Player {
     if (!state || state.pendingAffixes <= 0) return false;
     // Leve on a card already at 1 mana would burn the choice
     // on nothing (Humberto, 26/12): refuse, keep it pending.
-    const base = cardByName(cardName);
+    const base =
+      cardByName(cardName) ??
+      this.props.cardsAcquired.find((c) => c.name === cardName)?.baseCard ??
+      this.props.cardsAcquired.find((c) => c.name === cardName);
     if (base && !forgeAffixOptions(base, state.affixes).includes(affix))
       return false;
     record[cardName] = {

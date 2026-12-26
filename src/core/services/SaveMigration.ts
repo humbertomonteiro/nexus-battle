@@ -25,7 +25,7 @@ const CARD_NAME_MAP: Record<string, string> = {
   "Raio Laser": "Lente de Mira",
   "Ataque pesado": "Núcleo de Massa",
   "Energia Cortante": "Garras Armazenadas",
-  "Veneno Sombrio": "Lâmina Envenenada Armazenada",
+  "Veneno Sombrio": "Lâmina Afiada Armazenada",
   "Cura Sinergica": "Sincronia Vital",
   "Cura Sinérgica": "Sincronia Vital",
   "Bênção da Floresta": "Peitoral de Raízes",
@@ -43,12 +43,25 @@ const CARD_NAME_MAP: Record<string, string> = {
   "Lente de Mira Armazenada": "Lente de Mira",
   "Núcleo de Massa": "Machado de Guerra",
   "Garras Armazenadas": "Garra Dilaceradora",
-  "Lâmina Envenenada Armazenada": "Lâmina Envenenada",
+  "Lâmina Afiada Armazenada": "Lâmina Afiada",
   "Manoplas de Ataque": "Manoplas de Ferro",
   "Amplificador de Impacto": "Coroa de Guerra",
   "Colete de Suporte Vital": "Colete Elemental",
   "Maça de Impacto Armazenada": "Maça de Impacto",
-  "Núcleo de Sobrecarga": "Alma Corrompida",
+  "Núcleo de Sobrecarga": "Alma Biológica",
+  "Alma Corrompida": "Alma Biológica",
+  // Fase 6 (26/12): people/elemental power only on biological
+  // pieces or skills -- renamed cards keep owners whole.
+  "Lâmina Envenenada": "Lâmina Afiada",
+  "Manoplas do Ímpeto": "Manoplas de Guerra",
+  "Garras do Dreno": "Garras de Aço",
+  "Ferrões de Quitina": "Manoplas de Quitina",
+  "Catalisador Ígneo": "Manoplas Ígneas",
+  "Catalisador Abissal": "Manoplas Abissais",
+  "Catalisador Primordial": "Manoplas Primordiais",
+  "Amuleto da Maré": "Amuleto da Mira",
+  "Manto da Ilusão": "Manto Reforçado",
+  "Grevas do Instinto": "Grevas Velozes",
   "Fortaleza Armazenada": "Égide do Castelo",
   // Human cards were removed: they become partner equipment.
   "Peitoral de Emergência": "Peitoral Leve",
@@ -77,11 +90,23 @@ export function migrateCard(raw: unknown): NexianCard | null {
   for (let hop = 0; hop < 4 && CARD_NAME_MAP[mapped]; hop++) {
     mapped = CARD_NAME_MAP[mapped];
   }
-  return (
+  const catalog =
     cardByName(mapped) ??
-    ALL_CARDS.find((c) => c.name.toLowerCase() === mapped.toLowerCase()) ??
-    null
-  );
+    ALL_CARDS.find((c) => c.name.toLowerCase() === mapped.toLowerCase());
+  if (catalog) return catalog;
+  // Player-forged piece (Fase 6): no catalog entry -- it survives
+  // as its own base snapshot, sanitized to the known shape.
+  const data = raw as Partial<NexianCard>;
+  if (
+    data.created &&
+    data.baseCard &&
+    typeof data.baseCard.name === "string" &&
+    Array.isArray(data.baseCard.statsChanges)
+  ) {
+    const base = JSON.parse(JSON.stringify(data.baseCard)) as NexianCard;
+    return { ...base, baseCard: base };
+  }
+  return null;
 }
 
 export function migrateCards(raw: unknown): NexianCard[] {
@@ -235,11 +260,11 @@ export function migrateSavedPlayer(parsed: Record<string, unknown>) {
             return {
               id: entry.id,
               name: entry.name,
-              cards: migrateCards(
-                Array.isArray(entry.cards)
-                  ? entry.cards.map((name) => ({ name }))
-                  : []
-              ).map((c) => c.name),
+              cards: (Array.isArray(entry.cards) ? entry.cards : []).filter(
+                (name): name is string =>
+                  typeof name === "string" &&
+                  (acquiredNames.has(name) || migrateCards([{ name }]).length > 0)
+              ).map((name) => migrateCards([{ name }])[0]?.name ?? name),
             };
           })
         : undefined,

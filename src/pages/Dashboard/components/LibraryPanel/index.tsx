@@ -246,7 +246,7 @@ export default function LibraryPanel({ player, createPlayer, filterHost, embedde
         >
           <p>
             {isCorruptedCard(preview)
-              ? "Versão corrompida: paga HP em vez de mana e não se destrói."
+              ? "Versão biológica: paga HP em vez de mana e não se destrói."
               : "Materializado pelo alquimista no parceiro."}
           </p>
           {spareCount(preview.name) > 0 && (

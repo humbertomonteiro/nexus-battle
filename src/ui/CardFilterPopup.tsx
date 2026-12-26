@@ -54,7 +54,7 @@ const RARITY_CHIP_LABELS: Record<CardRarity, string> = {
   common: "Comum",
   rare: "Rara",
   legendary: "Lendária",
-  corrupted: "Corrompida",
+  corrupted: "Biológica",
 };
 
 const normalizeSearch = (text: string) =>

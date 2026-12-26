@@ -263,10 +263,10 @@ describe("slots do corpo e substituição com descarte", () => {
   test("duas armas de uma mão ocupam as duas mãos", () => {
     const { manager, nexian } = managerWith([
       "Garra Dilaceradora",
-      "Lâmina Envenenada",
+      "Lâmina Afiada",
     ]);
     manager.useCard(cardByName("Garra Dilaceradora")!, nexian);
-    manager.useCard(cardByName("Lâmina Envenenada")!, nexian);
+    manager.useCard(cardByName("Lâmina Afiada")!, nexian);
     const slots = manager
       .getEquipped()
       .map((e) => e.slot)

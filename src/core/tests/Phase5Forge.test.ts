@@ -19,7 +19,7 @@ import { migrateSavedPlayer } from "../services/SaveMigration";
 /**
  * Fase 5 refinada (Humberto, 25/12): forja em % de capacidade
  * com sorte em faixa garantida, inteiros por raridade/custo,
- * empurrão percentual só em lendária/corrompida, portão
+ * empurrão percentual só em lendária/biológica, portão
  * 30/70/100, afixo ao cruzar 50/100%. Bloco 2: três decks,
  * biblioteca e chave de desenvolvimento.
  */
@@ -78,7 +78,7 @@ describe("capacidade e faixa garantida", () => {
 });
 
 describe("valores inteiros revisados por raridade/custo", () => {
-  test("perfil: comum fácil, rara maior, lendária/corrompida com %", () => {
+  test("perfil: comum fácil, rara maior, lendária/biológica com %", () => {
     expect(forgeProfile(cardByName("Espada Curta")!)).toMatchObject({
       mainPoints: 4, percentPush: 0,
     });
@@ -89,7 +89,7 @@ describe("valores inteiros revisados por raridade/custo", () => {
     expect(forgeProfile(cardByName("Lâmina de Forja")!)).toMatchObject({
       mainPoints: 16, percentPush: 10,
     });
-    expect(forgeProfile(cardByName("Alma Corrompida")!)).toMatchObject({
+    expect(forgeProfile(cardByName("Alma Biológica")!)).toMatchObject({
       mainPoints: 13, percentPush: 10,
     });
     // Todos os cards têm perfil válido.
@@ -114,14 +114,14 @@ describe("valores inteiros revisados por raridade/custo", () => {
       percent: 100, affixes: [], pendingAffixes: 0,
     });
     expect(shield.resistancePool).toBe(24 + 10);
-    const corrupted = applyForge(cardByName("Alma Corrompida")!, {
+    const corrupted = applyForge(cardByName("Alma Biológica")!, {
       percent: 100, affixes: [], pendingAffixes: 0,
     });
     expect(corrupted.statsChanges[0].value).toBe(10 + 13);
     expect(corrupted.statsChanges[2].value).toBeGreaterThan(8);
   });
 
-  test("afixos: duradouro, leve, sinérgico; corrompida paga menos HP", () => {
+  test("afixos: duradouro, leve, sinérgico; biológica paga menos HP", () => {
     const at = (affix: "durable" | "light" | "synergic") =>
       applyForge(cardByName("Garra Dilaceradora")!, {
         percent: 50, affixes: [affix], pendingAffixes: 0,
@@ -131,7 +131,7 @@ describe("valores inteiros revisados por raridade/custo", () => {
     expect(cardSynergyGain(at("synergic"))).toBe(
       cardSynergyGain(cardByName("Garra Dilaceradora")!) + 5
     );
-    const corruptedLight = applyForge(cardByName("Alma Corrompida")!, {
+    const corruptedLight = applyForge(cardByName("Alma Biológica")!, {
       percent: 50, affixes: ["light"], pendingAffixes: 0,
     });
     expect(corruptedLight.hpCostPercent).toBe(24);
@@ -139,7 +139,7 @@ describe("valores inteiros revisados por raridade/custo", () => {
 });
 
 describe("afixo Leve em card de custo 1 (Humberto, 26/12)", () => {
-  test("não oferece Leve quando já custa 1; corrompida mantém", () => {
+  test("não oferece Leve quando já custa 1; biológica mantém", () => {
     // Espada Curta custa 1: Leve não faria nada.
     expect(forgeAffixOptions(cardByName("Espada Curta")!)).toEqual([
       "durable", "synergic",
@@ -149,8 +149,8 @@ describe("afixo Leve em card de custo 1 (Humberto, 26/12)", () => {
     expect(
       forgeAffixOptions(cardByName("Garra Dilaceradora")!, ["light"])
     ).toEqual(["durable", "synergic"]);
-    // Corrompida paga HP: Leve continua útil.
-    expect(forgeAffixOptions(cardByName("Alma Corrompida")!)).toContain("light");
+    // Biológica paga HP: Leve continua útil.
+    expect(forgeAffixOptions(cardByName("Alma Biológica")!)).toContain("light");
   });
 
   test("escolher Leve em custo 1 é recusado e a escolha fica pendente", () => {
@@ -196,8 +196,8 @@ describe("custos por raridade", () => {
     expect(forgeCost(legendary, 100)).toBeNull();
   });
 
-  test("corrompida forja com fragmento", () => {
-    expect(forgeCost(cardByName("Alma Corrompida")!, 0)?.materialId)
+  test("biológica forja com fragmento", () => {
+    expect(forgeCost(cardByName("Alma Biológica")!, 0)?.materialId)
       .toBe("corrupted-fragment");
   });
 });

@@ -83,7 +83,7 @@ describe("inventário por categorias", () => {
     expect(host.textContent).toContain("×0");
     // Nunca vistos não aparecem para o novato.
     expect(host.textContent).not.toContain("Couro Curtido");
-    expect(host.textContent).not.toContain("Fragmento Corrompido");
+    expect(host.textContent).not.toContain("Fragmento Biológico");
   });
 
   test("itens do nexian: essência em destaque e cristais conhecidos", async () => {

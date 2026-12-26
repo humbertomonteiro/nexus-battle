@@ -54,12 +54,12 @@ describe("Fase 1 — três tipos, subclasses de armadura", () => {
 
   test("percepção virou elmo; movimento virou perneiras/peitoral", () => {
     expect(cardByName("Lente de Mira")!.armorSubclass).toBe("helmet");
-    expect(cardByName("Amuleto da Maré")!.armorSubclass).toBe("helmet");
-    expect(cardByName("Manto da Ilusão")!.armorSubclass).toBe("chestplate");
+    expect(cardByName("Amuleto da Mira")!.armorSubclass).toBe("helmet");
+    expect(cardByName("Manto Reforçado")!.armorSubclass).toBe("chestplate");
     for (const name of [
       "Passos Sincronizados",
       "Botas de Impulso",
-      "Grevas do Instinto",
+      "Grevas Velozes",
       "Propulsor Sônico",
     ]) {
       expect(cardByName(name)!.armorSubclass).toBe("greaves");
@@ -95,7 +95,7 @@ describe("Fase 1 — três tipos, subclasses de armadura", () => {
     expect(stat("Manoplas de Ferro", "resistance")).toBe(1);
     expect(stat("Perneiras de Ferro", "resistance")).toBe(3);
     expect(stat("Lente de Mira", "resistance")).toBe(1);
-    expect(stat("Manto da Ilusão", "resistance")).toBe(3);
+    expect(stat("Manto Reforçado", "resistance")).toBe(8);
     expect(stat("Passos Sincronizados", "critical")).toBe(2);
     // Vínculo Maligno moved to gauntlets, where crit/elemental belong.
     const vinculo = cardByName("Vínculo Maligno")!;
@@ -104,7 +104,7 @@ describe("Fase 1 — três tipos, subclasses de armadura", () => {
     expect(stat("Vínculo Maligno", "critical")).toBe(12);
   });
 
-  test("corrompida é versão do tipo: cor própria, HP em vez de mana", () => {
+  test("biológica é versão do tipo: cor própria, HP em vez de mana", () => {
     const corrupted = ALL_CARDS.filter(isCorruptedCard);
     expect(corrupted).toHaveLength(4);
     for (const card of corrupted) {
@@ -139,7 +139,7 @@ describe("Fase 1 — migração de save sem perder nada", () => {
     "Elmo de Ferro": "armor",
     "Lente de Mira": "movement",
     "Passos Sincronizados": "movement",
-    "Alma Corrompida": "corrupted",
+    "Alma Biológica": "corrupted",
     "Vínculo Maligno": "corrupted",
   };
 
@@ -152,7 +152,7 @@ describe("Fase 1 — migração de save sem perder nada", () => {
         slot: c.slot,
       })),
       { name: "Lente de Mira", family: "movement", slot: "head" },
-      { name: "Alma Corrompida", family: "corrupted", slot: "arms" },
+      { name: "Alma Biológica", family: "corrupted", slot: "arms" },
     ];
     const oldDeck = [
       { name: "Lente de Mira", family: "movement", slot: "head" },
@@ -187,7 +187,7 @@ describe("Fase 1 — migração de save sem perder nada", () => {
   });
 });
 
-describe("Fase 1 — slots SVG e carta corrompida", () => {
+describe("Fase 1 — slots SVG e carta biológica", () => {
   let container: HTMLDivElement;
   let root: Root;
   beforeEach(() => {
@@ -226,7 +226,7 @@ describe("Fase 1 — slots SVG e carta corrompida", () => {
               resistance: 24,
               resistanceMax: 24,
             }),
-            effect({ slot: "arms", cardName: "Alma Corrompida" }),
+            effect({ slot: "arms", cardName: "Alma Biológica" }),
           ]}
           onSelect={() => undefined}
         />
@@ -297,17 +297,17 @@ describe("Fase 1 — slots SVG e carta corrompida", () => {
     expect(hovered).toContain("Lente de Mira");
   });
 
-  test("carta corrompida: selo de caveira e tipo/subclasse no rótulo", async () => {
-    const alma = cardByName("Alma Corrompida")!;
+  test("carta biológica: selo de caveira e tipo/subclasse no rótulo", async () => {
+    const alma = cardByName("Alma Biológica")!;
     await act(async () => root.render(<Card card={alma} />));
     expect(
-      container.querySelector('[aria-label="Versão corrompida"]')
+      container.querySelector('[aria-label="Versão biológica"]')
     ).not.toBeNull();
-    expect(container.innerHTML).toContain("Armadura · Manoplas corrompida");
+    expect(container.innerHTML).toContain("Armadura · Manoplas biológica");
     const lente = cardByName("Lente de Mira")!;
     await act(async () => root.render(<Card card={lente} />));
     expect(
-      container.querySelector('[aria-label="Versão corrompida"]')
+      container.querySelector('[aria-label="Versão biológica"]')
     ).toBeNull();
     expect(container.innerHTML).toContain("Armadura · Elmo");
   });

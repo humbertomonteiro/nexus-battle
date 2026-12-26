@@ -183,7 +183,7 @@ describe("desmontar duplicado", () => {
       materialId: "leather-common",
       quantity: 2,
     });
-    expect(dismantleYield(cardByName("Alma Corrompida")!)).toEqual({
+    expect(dismantleYield(cardByName("Alma Biológica")!)).toEqual({
       materialId: "corrupted-fragment",
       quantity: 1,
     });

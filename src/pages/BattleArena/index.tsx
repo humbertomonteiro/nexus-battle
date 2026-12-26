@@ -967,7 +967,9 @@ function BattleArenaInner({
       [
         battleState!.player2.activeNexian.element,
         battleState!.player2.activeNexian.secondaryElement,
-      ].filter((e): e is NexianElement => Boolean(e))
+      ].filter((e): e is NexianElement => Boolean(e)),
+      Math.random,
+      battleState!.player2.activeNexian.people
     );
 
     const { levelsGained, newLevel } = player.mainNexian.gainExp(xp);

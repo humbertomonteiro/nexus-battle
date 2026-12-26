@@ -53,7 +53,7 @@ export const RARITY_LABELS: Record<CardRarity, string> = {
   common: "COMUM",
   rare: "RARA",
   legendary: "LENDÁRIA",
-  corrupted: "CORROMPIDA",
+  corrupted: "BIOLÓGICA",
 };
 
 export const TYPE_LABELS: Record<CardType, string> = {
@@ -84,6 +84,29 @@ export function cardTypeLabel(card: NexianCard): string {
         ? `Armadura · ${ARMOR_SUBCLASS_LABELS[card.armorSubclass]}`
         : TYPE_LABELS[card.cardType];
   return isCorruptedCard(card)
-    ? `${base} ${card.cardType === "shield" ? "corrompido" : "corrompida"}`
+    ? `${base} ${card.cardType === "shield" ? "biológico" : "biológica"}`
     : base;
+}
+
+/**
+ * Biological identity line (Humberto, 26/12): every biological
+ * piece shows which people/element it uses and what it changes,
+ * in the card, the list, the detail and the battle.
+ */
+export function biologicalIdentityText(card: NexianCard): string | null {
+  if (!isCorruptedCard(card)) return null;
+  const people = card.modifiers?.passiveBoost?.people ?? card.created?.people;
+  const element =
+    card.modifiers?.elementBoost?.elements[0] ?? card.created?.element;
+  if (!people && !element) return "Biológica: paga HP em vez de mana.";
+  const parts: string[] = [];
+  if (people)
+    parts.push(
+      `${PEOPLE_LABELS[people]}: ${PASSIVE_LABELS[people]} ${card.modifiers?.passiveBoost?.percent ?? 50}% mais forte`
+    );
+  if (element)
+    parts.push(
+      `habilidades de ${ELEMENT_LABELS[element]} +${card.modifiers?.elementBoost?.percent ?? 10}%`
+    );
+  return `Biológica ${parts.join(" · ")}`;
 }

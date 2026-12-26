@@ -429,3 +429,13 @@
   .forgeSourceButton{font-size:.62rem;padding:6px 2px}
   .forgeSourceButton span{display:none}
 }
+
+.createWrap{display:flex;flex-direction:column;gap:10px;min-height:0;overflow-y:auto;padding-right:2px}
+.createChoices{display:flex;flex-wrap:wrap;gap:8px}
+.createChoices .forgeSourceButton{flex:1;min-width:130px}
+@media (max-height:500px) and (orientation:landscape){.createChoices .forgeSourceButton{min-width:100px;padding:7px 8px;font-size:.72rem}}
+.createChoices .forgeSourceButton{overflow:hidden;text-overflow:ellipsis;white-space:normal;overflow-wrap:anywhere}
+.createChoices .forgeSourceButton span{display:block}
+.createScrolls{max-height:150px;overflow-y:auto}
+.createScrolls .forgeSourceButton{min-width:200px}
+.createChoices .forgeSourceButton{flex-direction:column;align-items:flex-start}

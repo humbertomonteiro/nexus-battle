@@ -79,7 +79,7 @@ export function opponentDeckForLevel(level: number): NexianCard[] {
   if (level <= 5)
     return pick(
       "Garra Dilaceradora", "Escudo Leve", "Peitoral Leve", "Lente de Mira",
-      "Elmo de Ferro", "Lâmina Envenenada", "Escudo de Basalto",
+      "Elmo de Ferro", "Lâmina Afiada", "Escudo de Basalto",
       "Manoplas de Ferro", "Botas de Impulso", "Espada Sombria"
     );
   if (level <= 9)
@@ -91,8 +91,8 @@ export function opponentDeckForLevel(level: number): NexianCard[] {
     );
   return pick(
     "Lâmina de Forja", "Égide do Castelo", "Armadura Casulo",
-    "Coroa de Guerra", "Catalisador Ígneo", "Propulsor Sônico",
+    "Coroa de Guerra", "Manoplas Ígneas", "Propulsor Sônico",
     "Espada Colossal", "Escudo de Metal Pesado", "Botas de Impulso",
-    "Alma Corrompida", "Colete Elemental", "Lança Etérea"
+    "Alma Biológica", "Colete Elemental", "Lança Etérea"
   );
 }

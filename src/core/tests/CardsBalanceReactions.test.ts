@@ -8,7 +8,7 @@ import type { Skill } from "../types/NexianTypes";
 import type { People, Stats } from "../types/Types";
 
 // Balanceamento dos 41 cards + reações de armadura (Humberto, 25/12):
-// comum/rara inteiros, lendária/corrompida inteiro + percentual,
+// comum/rara inteiros, lendária/biológica inteiro + percentual,
 // duração 4+ (3 só rara/lendária de mana baixa), debuff no próprio
 // usuário como pagamento, reação de armadura = efeito do card +30%
 // gastando 1 de duração e sinergia gerada/duração, uma por turno,
@@ -74,7 +74,7 @@ describe("régua dos cards (25/12)", () => {
     }
   });
 
-  test("comum e rara só inteiros; lendária e corrompida inteiro + %", () => {
+  test("comum e rara só inteiros; lendária e biológica inteiro + %", () => {
     for (const card of ALL_CARDS) {
       const positive = card.statsChanges.filter((c) => c.value > 0);
       if (card.rarity === "common" || card.rarity === "rare") {
@@ -96,7 +96,7 @@ describe("régua dos cards (25/12)", () => {
     expect(rulerValue("rare", 2)).toBe(7);
     expect(rulerValue("legendary", 6)).toBe(12);
     // Corrompido não garante crítico nem forjado: base no máximo +12.
-    for (const name of ["Alma Corrompida", "Vínculo Maligno"]) {
+    for (const name of ["Alma Biológica", "Vínculo Maligno"]) {
       const crit = cardByName(name)!.statsChanges.find(
         (c) => c.stat === "critical"
       );

@@ -51,7 +51,7 @@ export const FORGE_AFFIX_LABELS: Record<ForgeAffix, string> = {
 
 export const FORGE_AFFIX_DESCRIPTIONS: Record<ForgeAffix, string> = {
   durable: "+1 rodada de duração",
-  light: "−1 de mana (mínimo 1); corrompida paga −5% de HP",
+  light: "−1 de mana (mínimo 1); biológica paga −5% de HP",
   synergic: "+5 de sinergia ao materializar",
 };
 
@@ -442,7 +442,7 @@ export function forgedCard(card: NexianCard, record: CardForgeRecord): NexianCar
     card.forge.affixes.length === state.affixes.length
   )
     return card;
-  return applyForge(cardByName(card.name) ?? card, state);
+  return applyForge(card.baseCard ?? cardByName(card.name) ?? card, state);
 }
 
 const STAT_LABELS: Record<string, string> = {
@@ -467,8 +467,17 @@ export function forgeEffectLines(card: NexianCard): string[] {
     lines.push(`${sign}${change.value}${suffix} de ${STAT_LABELS[change.stat] ?? change.stat}`);
   }
   const m = card.modifiers;
-  if (m?.passiveBoost) lines.push(`Passiva do povo ${m.passiveBoost.percent}% mais forte`);
-  if (m?.elementBoost) lines.push(`+${m.elementBoost.percent}% nos elementos do catalisador`);
+  if (m?.passiveBoost || m?.elementBoost) {
+    const people = m.passiveBoost?.people;
+    const element = m.elementBoost?.elements[0];
+    lines.push(
+      `Biológica${people ? ` ${people[0].toUpperCase()}${people.slice(1)}` : ""}${element ? ` de ${{fire:"Fogo",water:"Água",earth:"Terra",wind:"Vento",ice:"Gelo",lightning:"Raio",forest:"Floresta",light:"Luz",darkness:"Trevas",physical:"Físico"}[element]}` : ""}: ` +
+        [
+          m.passiveBoost ? `passiva do povo ${m.passiveBoost.percent}% mais forte` : "",
+          m.elementBoost ? `habilidades do elemento +${m.elementBoost.percent}%` : "",
+        ].filter(Boolean).join(" · ")
+    );
+  }
   if (m?.healPowerPercent != null) lines.push(`Curas elementais +${m.healPowerPercent}%`);
   if (m?.elementalPowerPercent != null)
     lines.push(`Técnicas elementais +${m.elementalPowerPercent}%`);
@@ -502,7 +511,11 @@ export function normalizeCardForge(raw: unknown): CardForgeRecord {
   };
   for (const [name, value] of Object.entries(raw as Record<string, unknown>)) {
     const base = cardByName(name);
-    if (!base || !value || typeof value !== "object") continue;
+    if (!value || typeof value !== "object") continue;
+    // Unknown name only survives as a player-forged piece (percent
+    // shape); legacy step entries for unknown cards still drop.
+    if (!base && typeof (value as { percent?: unknown }).percent !== "number")
+      continue;
     const data = value as {
       percent?: unknown;
       level?: unknown;
@@ -513,7 +526,7 @@ export function normalizeCardForge(raw: unknown): CardForgeRecord {
       typeof data.percent === "number"
         ? Math.round(data.percent)
         : typeof data.level === "number"
-          ? Math.round((data.level / legacySteps[base.rarity]) * 100)
+          ? Math.round((data.level / legacySteps[base?.rarity ?? "common"]) * 100)
           : 0;
     percent = Math.max(0, Math.min(100, percent));
     if (percent <= 0) continue;
@@ -527,7 +540,7 @@ export function normalizeCardForge(raw: unknown): CardForgeRecord {
     // A stored Leve that does nothing (card already at 1 mana)
     // is dropped and its choice returns as pending, so the
     // player picks a replacement instead of losing the affix.
-    const affixes = validAffixes(base, stored);
+    const affixes = base ? validAffixes(base, stored) : stored;
     const pendingRaw =
       typeof data.pendingAffixes === "number"
         ? Math.floor(data.pendingAffixes)
