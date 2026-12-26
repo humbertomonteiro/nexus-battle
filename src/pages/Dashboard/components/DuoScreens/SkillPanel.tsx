@@ -27,7 +27,11 @@ import {
   elementalEffectShortText,
 } from "../../../../core/services/ElementalEffects";
 import { peoplePassives } from "../../../../data/PeoplePassives";
-import { ELEMENT_LABELS, PASSIVE_LABELS, PEOPLE_LABELS } from "../../../../ui/labels";
+import {
+  ELEMENT_LABELS,
+  PASSIVE_LABELS,
+  PEOPLE_LABELS,
+} from "../../../../ui/labels";
 import HelpTip from "../../../../ui/HelpTip";
 import {
   ElementIcon,
@@ -79,12 +83,14 @@ const RARITY_SEAL: Record<
   legendary: { letter: "L", color: "rgb(184,147,74)", text: "#2a1a00" },
   elite: { letter: "E", color: "rgb(138,79,191)", text: "#f3e8ff" },
 };
-const GRADE_ROMAN: Record<SkillGrade, string> = { 1: "I", 2: "II", 3: "III", 4: "IV" };
+const GRADE_ROMAN: Record<SkillGrade, string> = {
+  1: "I",
+  2: "II",
+  3: "III",
+  4: "IV",
+};
 
-function plaqueStyle(
-  color: string,
-  opaque = false
-): React.CSSProperties {
+function plaqueStyle(color: string, opaque = false): React.CSSProperties {
   // Plaque: element color present, low transparency (26/12).
   // Train menu: fully opaque, no see-through over the screen.
   return {
@@ -168,6 +174,7 @@ function SkillSeals({
           {GRADE_ROMAN[grade]}
         </span>
       </span>
+
       <span className={styles.sealWrap}>
         <span className={styles.sealLabel}>Cooldown</span>
         <span className={styles.seal}>{cooldown}</span>
@@ -186,7 +193,7 @@ export default function SkillPanel({
   const nexian = player.activeNexian;
   const kit = nexian.effectiveSkillKit;
   const elements = [nexian.element, nexian.secondaryElement].filter(
-    (e): e is NexianElement => Boolean(e)
+    (e): e is NexianElement => Boolean(e),
   );
   const essence = player.economy.materials[SKILLS.essenceMaterialId] ?? 0;
   const unlocked = unlockedSkillSlots(nexian.stage);
@@ -222,7 +229,7 @@ export default function SkillPanel({
     }
     setTrainSlot(null);
     refresh(
-      `${result.skill.name ?? "Habilidade"} subiu para o grau ${GRADE_LABELS[result.skill.grade]} por ${result.cost} de Essência Elemental.`
+      `${result.skill.name ?? "Habilidade"} subiu para o grau ${GRADE_LABELS[result.skill.grade]} por ${result.cost} de Essência Elemental.`,
     );
   };
 
@@ -238,7 +245,7 @@ export default function SkillPanel({
       slotIndex,
       swapElement,
       swapCategory,
-      swapCategory === "manipulation" ? swapStat : undefined
+      swapCategory === "manipulation" ? swapStat : undefined,
     );
     if (!result.ok) {
       setNotice(result.reason);
@@ -246,13 +253,13 @@ export default function SkillPanel({
     }
     setSwapSlot(null);
     refresh(
-      `Nova habilidade: ${result.skill.name}, raridade ${RARITY_LABELS[result.skill.rarity]}, grau ${GRADE_LABELS[result.skill.grade]}.`
+      `Nova habilidade: ${result.skill.name}, raridade ${RARITY_LABELS[result.skill.rarity]}, grau ${GRADE_LABELS[result.skill.grade]}.`,
     );
   };
 
   const devSet = (
     slotIndex: number,
-    patch: { rarity?: SkillRarity; grade?: SkillGrade }
+    patch: { rarity?: SkillRarity; grade?: SkillGrade },
   ) => {
     if (player.setDevSkill(slotIndex, patch))
       refresh("DEV: habilidade ajustada só no kit de teste.");
@@ -265,28 +272,26 @@ export default function SkillPanel({
       <div className={styles.headRow}>
         <h3 className={styles.title}>Habilidades</h3>
         <HelpTip label="Como funcionam as habilidades do nexian">
-          <strong>Habilidade = elemento + categoria + grau.</strong> A
-          categoria dá o bônus de atributos enquanto a habilidade está
-          equipada: Projeção (crítico + ATK elemental), Revestimento
-          (resistência + defesa), Construção (ATK elemental + ATK
-          físico), Campo (velocidade + precisão), Propulsão (crítico +
-          os dois ATKs) e Manipulação (um atributo à escolha, menor que
-          o especialista). Graus I Básico e II Desenvolvido são números
-          inteiros; III Avançado e IV Supremo somam um percentual
-          contido, sempre dentro dos tetos do jogo (defesa 50, crítico
-          50). <strong>Raridade</strong> limita o grau e aumenta a
-          chance do efeito do elemento: Comum até o grau II e chance
-          base, Rara até III e +10 pontos, Lendária até IV e +20, Elite
-          até IV e efeito do elemento garantido e mais forte. O efeito
-          do elemento é separado do bônus da categoria. Subir o grau
-          custa Essência Elemental (1, depois 2, depois 4). Trocar
-          custa 1 Cristal Elemental do elemento novo, sorteia a
-          raridade da habilidade nova (Comum 50%, Rara 32%, Lendária
-          14%, Elite 4%) e recomeça no grau I. O kit só monta dentro
-          dos elementos do nexian. Slots abrem com o estágio: 2 no
-          estágio I, 3 no II e 4 no III. Cura forte é biológica do
-          Thalassai: só a Manipulação de Água de um thalassai cura;
-          Floresta, Luz e Água mantêm só o efeito elemental leve.
+          <strong>Habilidade = elemento + categoria + grau.</strong> A categoria
+          dá o bônus de atributos enquanto a habilidade está equipada: Projeção
+          (crítico + ATK elemental), Revestimento (resistência + defesa),
+          Construção (ATK elemental + ATK físico), Campo (velocidade +
+          precisão), Propulsão (crítico + os dois ATKs) e Manipulação (um
+          atributo à escolha, menor que o especialista). Graus I Básico e II
+          Desenvolvido são números inteiros; III Avançado e IV Supremo somam um
+          percentual contido, sempre dentro dos tetos do jogo (defesa 50,
+          crítico 50). <strong>Raridade</strong> limita o grau e aumenta a
+          chance do efeito do elemento: Comum até o grau II e chance base, Rara
+          até III e +10 pontos, Lendária até IV e +20, Elite até IV e efeito do
+          elemento garantido e mais forte. O efeito do elemento é separado do
+          bônus da categoria. Subir o grau custa Essência Elemental (1, depois
+          2, depois 4). Trocar custa 1 Cristal Elemental do elemento novo,
+          sorteia a raridade da habilidade nova (Comum 50%, Rara 32%, Lendária
+          14%, Elite 4%) e recomeça no grau I. O kit só monta dentro dos
+          elementos do nexian. Slots abrem com o estágio: 2 no estágio I, 3 no
+          II e 4 no III. Cura forte é biológica do Thalassai: só a Manipulação
+          de Água de um thalassai cura; Floresta, Luz e Água mantêm só o efeito
+          elemental leve.
           {player.devAllCards
             ? " Com o DEV ligado, essência e cristais vêm do saldo de teste e as edições ficam só no kit DEV, sem tocar no save real."
             : ""}
@@ -302,13 +307,13 @@ export default function SkillPanel({
           (element) =>
             ` · Cristal de ${ELEMENT_LABELS[element]}: ${
               player.economy.materials[`crystal-${element}`] ?? 0
-            }`
+            }`,
         )}
         {player.devAllCards ? " · DEV: kit de teste" : ""}
       </p>
       <p className={styles.passive}>
-        Passiva {PASSIVE_LABELS[nexian.people]} ({PEOPLE_LABELS[nexian.people]}):{" "}
-        {peoplePassives[nexian.people].description}
+        Passiva {PASSIVE_LABELS[nexian.people]} ({PEOPLE_LABELS[nexian.people]}
+        ): {peoplePassives[nexian.people].description}
       </p>
       {notice && <p className={styles.notice}>{notice}</p>}
 
@@ -316,7 +321,11 @@ export default function SkillPanel({
         <li className={styles.plaque} style={plaqueStyle("#8a7a5c")}>
           <span
             className={styles.orb}
-            style={{ color: PHYSICAL_COLOR, borderColor: PHYSICAL_COLOR, boxShadow: `0 0 14px ${PHYSICAL_COLOR}55, inset 0 0 12px ${PHYSICAL_COLOR}40` }}
+            style={{
+              color: PHYSICAL_COLOR,
+              borderColor: PHYSICAL_COLOR,
+              boxShadow: `0 0 14px ${PHYSICAL_COLOR}55, inset 0 0 12px ${PHYSICAL_COLOR}40`,
+            }}
           >
             <SwordsIcon size={34} />
           </span>
@@ -330,8 +339,9 @@ export default function SkillPanel({
                 </span>
               </span>
             </span>
-            <span className={styles.meta}>Golpe físico · sem elemento</span>
-            <span className={styles.effect}>Efeito: {physical.effect.description}</span>
+            <span className={styles.effect}>
+              Efeito: {physical.effect.description}
+            </span>
           </span>
           <span className={styles.damageBox}>
             <span className={styles.damageLabel}>Dano</span>
@@ -353,7 +363,11 @@ export default function SkillPanel({
             >
               <span
                 className={styles.orb}
-                style={{ color, borderColor: color, boxShadow: `0 0 14px ${color}66, inset 0 0 12px ${color}44` }}
+                style={{
+                  color,
+                  borderColor: color,
+                  boxShadow: `0 0 14px ${color}66, inset 0 0 12px ${color}44`,
+                }}
               >
                 <ElementIcon element={slot.element} size={34} />
               </span>
@@ -371,10 +385,7 @@ export default function SkillPanel({
                     cooldown={resolved.turnCooldown}
                   />
                 </span>
-                <span className={styles.meta}>
-                  {ELEMENT_LABELS[slot.element]} · {RARITY_LABELS[slot.rarity]}{" "}
-                  · Grau {GRADE_LABELS[slot.grade]}
-                </span>
+
                 <span className={styles.effect}>
                   Efeito:{" "}
                   {resolved.healPercent
@@ -383,7 +394,7 @@ export default function SkillPanel({
                   {`. ${elementalEffectShortText(
                     slot.element,
                     resolved.elementalChanceBonus ?? 0,
-                    slot.rarity === "elite"
+                    slot.rarity === "elite",
                   )}.`}{" "}
                   <HelpTip
                     label={`O que faz o efeito de ${ELEMENT_LABELS[slot.element]}`}
@@ -403,7 +414,9 @@ export default function SkillPanel({
                   {resolved.healPercent ? "Cura" : "Dano"}
                 </span>
                 <strong className={styles.damageValue}>
-                  {resolved.healPercent ? `${resolved.healPercent}%` : resolved.damage}
+                  {resolved.healPercent
+                    ? `${resolved.healPercent}%`
+                    : resolved.damage}
                 </strong>
               </span>
               <span className={styles.plaqueActions}>
@@ -511,8 +524,8 @@ export default function SkillPanel({
                     </>
                   )}
                   <span className={styles.swapWarning}>
-                    A raridade da habilidade nova é sorteada e o grau
-                    recomeça no I Básico. A atual sai do kit.
+                    A raridade da habilidade nova é sorteada e o grau recomeça
+                    no I Básico. A atual sai do kit.
                   </span>
                   <button
                     type="button"
@@ -521,8 +534,7 @@ export default function SkillPanel({
                     aria-label={`Confirmar troca de ${resolved.name}`}
                     onClick={() => confirmSwap(slotIndex)}
                   >
-                    Trocar por 1 Cristal de {ELEMENT_LABELS[swapElement]}
-                    {crystal < SKILLS.crystalCostPerSwap ? " (sem cristal)" : ""}
+                    Trocar
                   </button>
                 </span>
               )}
@@ -568,7 +580,11 @@ export default function SkillPanel({
                 <span className={styles.trainHead}>
                   <span
                     className={styles.orb}
-                    style={{ color, borderColor: color, boxShadow: `0 0 14px ${color}66, inset 0 0 12px ${color}44` }}
+                    style={{
+                      color,
+                      borderColor: color,
+                      boxShadow: `0 0 14px ${color}66, inset 0 0 12px ${color}44`,
+                    }}
                   >
                     <ElementIcon element={slot.element} size={34} />
                   </span>
@@ -598,7 +614,7 @@ export default function SkillPanel({
                       {`. ${elementalEffectShortText(
                         slot.element,
                         resolved.elementalChanceBonus ?? 0,
-                        slot.rarity === "elite"
+                        slot.rarity === "elite",
                       )}.`}{" "}
                       <HelpTip
                         label={`O que faz o efeito de ${ELEMENT_LABELS[slot.element]}`}
@@ -657,14 +673,14 @@ export default function SkillPanel({
                       aria-label={`Subir grau de ${resolved.name}`}
                       onClick={() => upgrade(trainSlot)}
                     >
-                      Treinar por {cost} essência
+                      Treinar
                       {essence < cost ? " (sem essência)" : ""}
                     </button>
                   </>
                 ) : (
                   <p className={styles.trainCost}>
-                    Grau máximo da raridade {RARITY_LABELS[slot.rarity]} — troque
-                    a habilidade para tentar uma raridade maior.
+                    Grau máximo da raridade {RARITY_LABELS[slot.rarity]} —
+                    troque a habilidade para tentar uma raridade maior.
                   </p>
                 )}
               </div>
