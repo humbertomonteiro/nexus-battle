@@ -14,10 +14,14 @@ import { CRYSTAL_LABELS, forgeMaterialId, type MaterialRarity } from "./Economy"
  * - The piece is NEW, forged by the alchemist, not a copy of a
  *   card that has not dropped. The player names it (a suggested
  *   name fills the field).
- * - Rarity is CHOSEN by cost, never gambled: common 60 coins,
- *   rare 180, legendary 600, biological 700, always + 3 materials
- *   of the piece's family/rarity + 1 Pergaminho de Forja of that
- *   rarity. Luck lives only inside the effect band shown before
+ * - The Pergaminho de Forja IS the recipe, set before the forge:
+ *   piece type (weapon/shield/armor) + rarity set on the scroll
+ *   (common 60 coins, rare 180, legendary 600), never gambled and
+ *   never chosen below the scroll. Inside the recipe the player
+ *   only picks what the type leaves open: weapon physical or
+ *   elemental, armor subclass (and defense or duration), shield
+ *   nothing. Always + 3 materials of the piece's family/rarity.
+ *   Luck lives only inside the effect band shown before
  *   spending -- good or great, never a lost forge.
  * - Gates follow the forge capacity ruler: rare from alchemist
  *   level 10, legendary/biological from 30.
@@ -27,9 +31,10 @@ import { CRYSTAL_LABELS, forgeMaterialId, type MaterialRarity } from "./Economy"
  *   a people, pays HP instead of mana, one step stronger than
  *   legendary but beatable -- the HP price is paid on every
  *   materialization and the passive amplifier caps (see Nexian).
- *   Its scroll already carries the people + element: the piece
- *   is born with that people's passive amplifier and an elemental
- *   reaction (element boost for skills of that element).
+ *   Its scroll carries piece type + element OR people (no
+ *   rarity): the piece is born with that people's passive
+ *   amplifier, or with an elemental reaction (element boost for
+ *   skills of that element) -- one identity, set on the scroll.
  * - People-passive amplifiers live ONLY on biological pieces
  *   now; ordinary cards lost them (26/12).
  */
@@ -92,26 +97,73 @@ export const CREATION_PEOPLES: People[] = [
   "drakony", "nharuk", "kheprid", "thalassai", "ferani", "etheren",
 ];
 
-/** Scroll material id for a rarity (biological carries people+element). */
+/** Piece type a scroll recipe is set for. */
+export type CreationPieceType = "weapon" | "shield" | "armor";
+
+export const CREATION_PIECE_TYPES: CreationPieceType[] = [
+  "weapon", "shield", "armor",
+];
+
+/** Paths each piece type leaves open inside its recipe. */
+export const CREATION_PATHS_BY_TYPE: Record<CreationPieceType, CreationPath[]> = {
+  weapon: ["weaponPhysical", "weaponElemental"],
+  shield: ["shieldResistance"],
+  armor: ["armorDefense", "armorDuration"],
+};
+
+export function creationPieceType(path: CreationPath): CreationPieceType {
+  if (path === "shieldResistance") return "shield";
+  if (path === "armorDefense" || path === "armorDuration") return "armor";
+  return "weapon";
+}
+
+/**
+ * The recipe set on a scroll: piece type + rarity, or, for a
+ * biological scroll, piece type + element OR people (no rarity).
+ */
+export interface ScrollRecipe {
+  scrollId: string;
+  pieceType: CreationPieceType;
+  rarity: CardRarity;
+  people?: People;
+  element?: NexianElement;
+}
+
+/** Scroll material id for a set recipe. */
 export function scrollMaterialId(
+  pieceType: CreationPieceType,
   rarity: CardRarity,
   people?: People,
   element?: NexianElement
 ): string {
-  if (rarity === "corrupted") return `scroll-biological-${people}-${element}`;
-  return `scroll-${rarity}`;
+  if (rarity === "corrupted")
+    return people
+      ? `scroll-biological-${pieceType}-people-${people}`
+      : `scroll-biological-${pieceType}-element-${element}`;
+  return `scroll-${pieceType}-${rarity}`;
 }
 
-export function parseBiologicalScrollId(
-  id: string
-): { people: People; element: NexianElement } | null {
-  const match = /^scroll-biological-([a-z]+)-([a-z]+)$/.exec(id);
-  if (!match) return null;
-  const people = match[1] as People;
-  const element = match[2] as NexianElement;
-  if (!CREATION_PEOPLES.includes(people)) return null;
+/** Reads the set recipe back from a scroll id (null: not a scroll). */
+export function parseScrollId(id: string): ScrollRecipe | null {
+  const ordinary = /^scroll-(weapon|shield|armor)-(common|rare|legendary)$/.exec(id);
+  if (ordinary)
+    return {
+      scrollId: id,
+      pieceType: ordinary[1] as CreationPieceType,
+      rarity: ordinary[2] as CardRarity,
+    };
+  const biological =
+    /^scroll-biological-(weapon|shield|armor)-(people|element)-([a-z]+)$/.exec(id);
+  if (!biological) return null;
+  const pieceType = biological[1] as CreationPieceType;
+  if (biological[2] === "people") {
+    const people = biological[3] as People;
+    if (!CREATION_PEOPLES.includes(people)) return null;
+    return { scrollId: id, pieceType, rarity: "corrupted", people };
+  }
+  const element = biological[3] as NexianElement;
   if (!(element in CRYSTAL_LABELS)) return null;
-  return { people, element };
+  return { scrollId: id, pieceType, rarity: "corrupted", element };
 }
 
 export interface CreationBand {
@@ -192,8 +244,7 @@ export function creationCost(
   path: CreationPath,
   rarity: CardRarity,
   armorSubclass: ArmorSubclass = "chestplate",
-  people?: People,
-  element?: NexianElement
+  scrollId: string = scrollMaterialId(creationPieceType(path), rarity)
 ): CreationCost {
   const materialId =
     rarity === "corrupted"
@@ -212,7 +263,7 @@ export function creationCost(
     coins: CREATION.coins[rarity],
     materialId,
     materialQuantity: CREATION.materialQuantity,
-    scrollId: scrollMaterialId(rarity, people, element),
+    scrollId,
   };
 }
 
@@ -228,7 +279,8 @@ export function suggestedCreationName(
   path: CreationPath,
   rarity: CardRarity,
   armorSubclass: ArmorSubclass = "chestplate",
-  people?: People
+  people?: People,
+  element?: NexianElement
 ): string {
   const base =
     path === "weaponPhysical"
@@ -244,6 +296,8 @@ export function suggestedCreationName(
             }`;
   if (rarity === "corrupted" && people)
     return `${base} ${PEOPLE_LABELS_PT[people]}`;
+  if (rarity === "corrupted" && element)
+    return `${base} de ${CRYSTAL_LABELS[element]}`;
   return base;
 }
 
@@ -254,7 +308,9 @@ export interface CreationRequest {
   path: CreationPath;
   rarity: CardRarity;
   armorSubclass?: ArmorSubclass;
-  /** Biological only: from the scroll. */
+  /** The scroll whose set recipe this creation follows. */
+  scrollId?: string;
+  /** Biological only: element OR people, from the scroll. */
   people?: People;
   element?: NexianElement;
   name: string;
@@ -295,14 +351,17 @@ export function forgeCreatedCard(
     path === "shieldResistance"
       ? `Escudo com resistência ${main} — absorve o dano antes do HP`
       : `+${main} de ${MAIN_LABEL[path]}${percent > 0 ? ` e +${percent}% de ${MAIN_LABEL[path]}` : ""}`;
-  const biologicalText =
-    biological && request.people && request.element
-      ? ` Arma biológica ${PEOPLE_LABELS_PT[request.people]}: ${
+  const biologicalText = !biological
+    ? ""
+    : request.people
+      ? ` Biológica ${PEOPLE_LABELS_PT[request.people]}: ${
           PASSIVE_LABELS_PT[request.people]
-        } ${CREATION.biologicalPassiveBoostPercent}% mais forte e habilidades de ${
-          CRYSTAL_LABELS[request.element]
-        } +${CREATION.biologicalElementBoostPercent}%.`
-      : "";
+        } ${CREATION.biologicalPassiveBoostPercent}% mais forte.`
+      : request.element
+        ? ` Biológica de ${CRYSTAL_LABELS[request.element]}: habilidades de ${
+            CRYSTAL_LABELS[request.element]
+          } +${CREATION.biologicalElementBoostPercent}%.`
+        : "";
   const card: NexianCard = {
     name: request.name.trim(),
     cardType:

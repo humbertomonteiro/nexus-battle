@@ -54,7 +54,10 @@ import { ALL_CARDS, cardByName } from "../../data/NexianCards";
 import {
   CREATION,
   creationCost,
+  creationPieceType,
   forgeCreatedCard,
+  parseScrollId,
+  scrollMaterialId,
   type CreationRequest,
 } from "../services/CardCreation";
 import { materialById } from "../services/Economy";
@@ -845,11 +848,13 @@ export class Player {
   }
 
   /**
-   * Forge II -- create card (Fase 6, 26/12): chosen rarity, cost
-   * in coins + 3 materials + 1 Pergaminho de Forja, level gate
-   * on the forge ruler, luck only inside the shown band. The new
-   * piece joins the collection and can be improved/decked like
-   * any other. DEV spends the overlay, never the real save.
+   * Forge II -- create card (Fase 6, 26/12): the scroll is the
+   * set recipe (piece type + rarity, or type + element/people
+   * for biological), cost in coins + 3 materials + that scroll,
+   * level gate on the forge ruler, luck only inside the shown
+   * band. The new piece joins the collection and can be
+   * improved/decked like any other. DEV spends the overlay,
+   * never the real save.
    */
   createCard(
     request: CreationRequest,
@@ -864,8 +869,36 @@ export class Player {
         ok: false,
         reason: `Essa raridade abre no nível ${gate} do alquimista.`,
       };
-    if (request.rarity === "corrupted" && (!request.people || !request.element))
-      return { ok: false, reason: "O pergaminho biológico define povo e elemento." };
+    if (
+      request.rarity === "corrupted" &&
+      Boolean(request.people) === Boolean(request.element)
+    )
+      return {
+        ok: false,
+        reason: "O pergaminho biológico define o elemento ou o povo da peça.",
+      };
+    // The scroll is the set recipe: it must match the piece type,
+    // the rarity and the biological identity being forged.
+    const scrollId =
+      request.scrollId ??
+      scrollMaterialId(
+        creationPieceType(request.path),
+        request.rarity,
+        request.people,
+        request.element
+      );
+    const recipe = parseScrollId(scrollId);
+    if (
+      !recipe ||
+      recipe.pieceType !== creationPieceType(request.path) ||
+      recipe.rarity !== request.rarity ||
+      recipe.people !== request.people ||
+      recipe.element !== request.element
+    )
+      return {
+        ok: false,
+        reason: "Esse pergaminho não é a receita dessa peça.",
+      };
     const name = request.name.trim();
     if (!name) return { ok: false, reason: "Dê um nome para a peça." };
     if (this.props.cardsAcquired.some((c) => c.name === name) || cardByName(name))
@@ -874,8 +907,7 @@ export class Player {
       request.path,
       request.rarity,
       request.armorSubclass,
-      request.people,
-      request.element
+      scrollId
     );
     const economy = this.economy;
     if (economy.coins < cost.coins)

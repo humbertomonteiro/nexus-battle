@@ -83,7 +83,18 @@ describe("telas da dupla", () => {
   });
 
   test("alquimista: pontos funcionam, relíquias e forja honestas", async () => {
-    const player = makePlayer();
+    const player = makePlayer({
+      economy: {
+        ...emptyEconomy(0),
+        coins: 500,
+        materials: {
+          "metal-common": 9,
+          "scroll-weapon-common": 1,
+          "scroll-armor-legendary": 1,
+          "scroll-biological-armor-element-fire": 1,
+        },
+      },
+    });
     let saved = 0;
     let switched = 0;
     const host = await render(
@@ -147,10 +158,21 @@ describe("telas da dupla", () => {
     expect(host.querySelector('input[type="search"]')).toBeNull();
     expect(host.querySelector('[aria-label="Abrir filtros"]')).toBeNull();
     await click(host, "Criar card");
-    // Fase 6 (26/12): criar funciona -- caminho, raridade, faixa, custo.
+    // Fase 6 (26/12): criar funciona -- pergaminho é a receita
+    // setada (tipo + raridade), caminho dentro dela, faixa, custo.
+    expect(host.textContent).toContain("Pergaminho de Arma Comum");
+    expect(host.querySelector('[aria-label="Raridade da receita"]')).toBeNull();
     expect(host.textContent).toContain("Arma · dano físico");
     expect(host.textContent).toContain("Faixa:");
     expect(host.textContent).toContain("Criar na forja");
+    // Pergaminho de armadura lendária: subclasse à escolha, sem
+    // caminho de arma; biológico de Fogo: elemento, sem raridade.
+    await click(host, "Pergaminho de Armadura Lendária");
+    expect(host.textContent).toContain("Peitoral");
+    expect(host.textContent).not.toContain("Arma · dano físico");
+    await click(host, "Pergaminho Biológico de Armadura de Fogo");
+    expect(host.textContent).toContain("Receita:");
+    expect(host.textContent).toContain("paga 25% do HP");
     await click(host, "Fundir relíquias");
     expect(host.textContent).toContain("Em breve");
     await click(host, "Melhorar card");

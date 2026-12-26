@@ -110,31 +110,55 @@ for (const element of CRYSTAL_ELEMENTS) {
   });
 }
 
-// Pergaminhos de Forja (Fase 6, Humberto 26/12): the recipe is an
-// item. Common/rare/legendary scrolls are generic; the biological
-// scroll already carries the people + element of the piece.
+// Pergaminhos de Forja (Fase 6, Humberto 26/12): the scroll IS
+// the recipe, set before the forge -- piece type + rarity set on
+// it, never chosen below. Inside the recipe the player only
+// picks what the type leaves open (weapon physical/elemental,
+// armor subclass, shield nothing). The biological scroll has no
+// rarity: piece type + element OR people.
+const SCROLL_TYPES = [
+  ["weapon", "Arma", "físico ou elemental"],
+  ["shield", "Escudo", "resistência"],
+  ["armor", "Armadura", "subclasse à escolha"],
+] as const;
+const SCROLL_RARITY_LABEL = {
+  common: ["Comum", "Comum", "Comum"],
+  rare: ["Rara", "Raro", "Rara"],
+  legendary: ["Lendária", "Lendário", "Lendária"],
+} as const;
 for (const rarity of ["common", "rare", "legendary"] as const) {
-  MATERIALS.push({
-    id: `scroll-${rarity}`,
-    name: `Pergaminho de Forja ${rarity === "common" ? "Comum" : rarity === "rare" ? "Raro" : "Lendário"}`,
-    family: "scroll",
-    rarity,
-    purpose: "Forja: receita para criar um card dessa raridade",
+  SCROLL_TYPES.forEach(([type, label, choice], i) => {
+    MATERIALS.push({
+      id: `scroll-${type}-${rarity}`,
+      name: `Pergaminho de ${label} ${SCROLL_RARITY_LABEL[rarity][i]}`,
+      family: "scroll",
+      rarity,
+      purpose: `Forja: receita de ${label.toLowerCase()} ${SCROLL_RARITY_LABEL[rarity][i].toLowerCase()} — ${choice}`,
+    });
   });
 }
 const SCROLL_PEOPLES = [
   ["drakony", "Drakony"], ["nharuk", "Nharuk"], ["kheprid", "Kheprid"],
   ["thalassai", "Thalassai"], ["ferani", "Ferani"], ["etheren", "Etheren"],
 ] as const;
-for (const [people, label] of SCROLL_PEOPLES) {
-  for (const element of CRYSTAL_ELEMENTS) {
+for (const [type, label] of SCROLL_TYPES) {
+  for (const [people, peopleLabel] of SCROLL_PEOPLES) {
     MATERIALS.push({
-      id: `scroll-biological-${people}-${element}`,
-      name: `Pergaminho Biológico ${label} de ${CRYSTAL_LABELS[element]}`,
+      id: `scroll-biological-${type}-people-${people}`,
+      name: `Pergaminho Biológico de ${label} ${peopleLabel}`,
       family: "scroll",
       rarity: "corrupted",
-      purpose: `Forja: cria card biológico ${label} com reação de ${CRYSTAL_LABELS[element]}`,
+      purpose: `Forja: cria ${label.toLowerCase()} biológica ${peopleLabel} — efeito do povo`,
       people,
+    });
+  }
+  for (const element of CRYSTAL_ELEMENTS) {
+    MATERIALS.push({
+      id: `scroll-biological-${type}-element-${element}`,
+      name: `Pergaminho Biológico de ${label} de ${CRYSTAL_LABELS[element]}`,
+      family: "scroll",
+      rarity: "corrupted",
+      purpose: `Forja: cria ${label.toLowerCase()} biológica com reação de ${CRYSTAL_LABELS[element]}`,
       element,
     });
   }
@@ -316,7 +340,20 @@ export function normalizeEconomy(
       data.materials as Record<string, unknown>
     )) {
       const quantity = nonNegInt(qty);
-      if (quantity > 0 && materialById(id)) materials[id] = quantity;
+      if (quantity <= 0) continue;
+      // Old scrolls (before the set recipe, 26/12) convert to the
+      // weapon recipe of the same rarity; the old biological
+      // people+element scroll keeps the people identity. Quantity
+      // is preserved -- nothing the player owns disappears.
+      const legacyRarity = /^scroll-(common|rare|legendary)$/.exec(id);
+      const legacyBio = /^scroll-biological-([a-z]+)-[a-z]+$/.exec(id);
+      const converted = legacyRarity
+        ? `scroll-weapon-${legacyRarity[1]}`
+        : legacyBio
+          ? `scroll-biological-weapon-people-${legacyBio[1]}`
+          : id;
+      if (materialById(converted))
+        materials[converted] = (materials[converted] ?? 0) + quantity;
     }
   }
   if (!hasEconomy && Array.isArray(legacyBag)) {
@@ -330,7 +367,15 @@ export function normalizeEconomy(
   const seen = new Set<string>();
   if (Array.isArray(data.seenMaterialIds)) {
     for (const id of data.seenMaterialIds) {
-      if (typeof id === "string" && materialById(id)) seen.add(id);
+      if (typeof id !== "string") continue;
+      const legacyRarity = /^scroll-(common|rare|legendary)$/.exec(id);
+      const legacyBio = /^scroll-biological-([a-z]+)-[a-z]+$/.exec(id);
+      const converted = legacyRarity
+        ? `scroll-weapon-${legacyRarity[1]}`
+        : legacyBio
+          ? `scroll-biological-weapon-people-${legacyBio[1]}`
+          : id;
+      if (materialById(converted)) seen.add(converted);
     }
   }
   // Migration: whatever the player owns today already counts as
@@ -425,21 +470,31 @@ export function rollVictoryEconomy(
     add("corrupted-fragment", 1);
   }
   if (rollPercent(ECONOMY.scrollChance[difficulty], rng)) {
-    // Rarity ladder by difficulty; biological only on Elite and
-    // carries the opponent's people + element (provisional).
+    // The recipe is set on the scroll: piece type rolls, rarity
+    // follows the difficulty ladder; biological only on Elite,
+    // with the opponent's people OR element (provisional source
+    // until the story phases define the real drops).
+    const types = ["weapon", "shield", "armor"] as const;
+    const type = types[Math.floor(rng() * types.length)];
     const roll = rng() * 100;
-    if (difficulty === "easy") add("scroll-common", 1);
+    if (difficulty === "easy") add(`scroll-${type}-common`, 1);
     else if (difficulty === "normal")
-      add(roll < 70 ? "scroll-common" : "scroll-rare", 1);
+      add(`scroll-${type}-${roll < 70 ? "common" : "rare"}`, 1);
     else if (difficulty === "hard")
-      add(roll < 55 ? "scroll-rare" : roll < 90 ? "scroll-common" : "scroll-legendary", 1);
-    else if (roll < 15 && opponentPeople) {
-      const pool = opponentElements.length > 0 ? opponentElements : CRYSTAL_ELEMENTS;
       add(
-        `scroll-biological-${opponentPeople}-${pool[Math.floor(rng() * pool.length)]}`,
+        `scroll-${type}-${roll < 55 ? "rare" : roll < 90 ? "common" : "legendary"}`,
         1
       );
-    } else add(roll < 55 ? "scroll-rare" : "scroll-legendary", 1);
+    else if (roll < 15) {
+      const pool = opponentElements.length > 0 ? opponentElements : CRYSTAL_ELEMENTS;
+      if (opponentPeople && rng() < 0.5)
+        add(`scroll-biological-${type}-people-${opponentPeople}`, 1);
+      else
+        add(
+          `scroll-biological-${type}-element-${pool[Math.floor(rng() * pool.length)]}`,
+          1
+        );
+    } else add(`scroll-${type}-${roll < 55 ? "rare" : "legendary"}`, 1);
   }
   return { coins, materials };
 }

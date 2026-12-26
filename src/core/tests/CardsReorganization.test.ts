@@ -93,11 +93,17 @@ describe("conjunto reorganizado (decisões de 22/12)", () => {
     }
   });
 
-  test("builds: stats na régua, sem amplificador de povo/elemento", () => {
+  test("builds: amplificador de povo/elemento só nas biológicas", () => {
+    const ordinary = ALL_CARDS.filter((c) => c.rarity !== "corrupted");
+    expect(
+      ordinary.some(
+        (c) => c.modifiers?.passiveBoost || c.modifiers?.elementBoost
+      )
+    ).toBe(false);
     const peoples = new Set(
       ALL_CARDS.map((c) => c.modifiers?.passiveBoost?.people).filter(Boolean)
     );
-    expect(peoples.size).toBe(0);
+    expect(peoples.size).toBe(4); // identidades biológicas do catálogo
   });
 
   test("escudo é defesa absorvente, sem buff de atributo (23/12)", () => {

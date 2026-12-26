@@ -6,10 +6,14 @@ import {
   creationBand,
   creationCost,
   forgeCreatedCard,
-  parseBiologicalScrollId,
+  parseScrollId,
   scrollMaterialId,
 } from "../services/CardCreation";
-import { rollVictoryEconomy, materialById } from "../services/Economy";
+import {
+  normalizeEconomy,
+  rollVictoryEconomy,
+  materialById,
+} from "../services/Economy";
 import { migrateSavedPlayer } from "../services/SaveMigration";
 import { normalizeCardForge, forgedCard } from "../services/Forge";
 
@@ -35,12 +39,28 @@ function makePlayer(level = 30, materials: Record<string, number> = {}) {
 }
 
 describe("Fase 6 criar card (26/12)", () => {
-  it("raridade escolhida: custo e portões", () => {
+  it("receita setada no pergaminho: custo e portões", () => {
     expect(creationCost("weaponPhysical", "common").coins).toBe(60);
     expect(creationCost("weaponPhysical", "rare").coins).toBe(180);
     expect(creationCost("weaponPhysical", "legendary").coins).toBe(600);
-    expect(creationCost("weaponPhysical", "corrupted", "chestplate", "drakony", "fire").coins).toBe(700);
-    const player = makePlayer(5, { "metal-rare": 9, "scroll-rare": 1 });
+    expect(creationCost("weaponPhysical", "corrupted").coins).toBe(700);
+    // Tipo + raridade setados; biológico tipo + elemento OU povo.
+    expect(parseScrollId("scroll-armor-legendary")).toEqual({
+      scrollId: "scroll-armor-legendary", pieceType: "armor", rarity: "legendary",
+    });
+    expect(parseScrollId("scroll-biological-armor-element-fire")).toEqual({
+      scrollId: "scroll-biological-armor-element-fire",
+      pieceType: "armor", rarity: "corrupted", element: "fire",
+    });
+    expect(parseScrollId("scroll-biological-armor-people-kheprid")).toEqual({
+      scrollId: "scroll-biological-armor-people-kheprid",
+      pieceType: "armor", rarity: "corrupted", people: "kheprid",
+    });
+    expect(materialById("scroll-armor-legendary")?.name)
+      .toBe("Pergaminho de Armadura Lendária");
+    expect(materialById("scroll-biological-armor-element-fire")?.name)
+      .toBe("Pergaminho Biológico de Armadura de Fogo");
+    const player = makePlayer(5, { "metal-rare": 9, "scroll-weapon-rare": 1 });
     const refused = player.createCard(
       { path: "weaponPhysical", rarity: "rare", name: "Espada do Teste" }, 5
     );
@@ -56,7 +76,7 @@ describe("Fase 6 criar card (26/12)", () => {
     }
     for (const rarity of ["legendary", "corrupted"] as const) {
       const card = forgeCreatedCard(
-        { path: "weaponPhysical", rarity, people: "drakony", element: "fire", name: "X" },
+        { path: "weaponPhysical", rarity, people: "drakony", name: "X" },
         () => 0.5
       );
       expect(card.statsChanges.some((c) => c.type === "percentage")).toBe(true);
@@ -67,9 +87,12 @@ describe("Fase 6 criar card (26/12)", () => {
   });
 
   it("cria, gasta pergaminho/material/moeda e entra na coleção", () => {
-    const player = makePlayer(1, { "metal-common": 5, "scroll-common": 1 });
+    const player = makePlayer(1, { "metal-common": 5, "scroll-weapon-common": 1 });
     const result = player.createCard(
-      { path: "weaponPhysical", rarity: "common", name: "Espada do Humberto" },
+      {
+        path: "weaponPhysical", rarity: "common",
+        scrollId: "scroll-weapon-common", name: "Espada do Humberto",
+      },
       1, () => 0.99
     );
     expect(result.ok).toBe(true);
@@ -78,20 +101,18 @@ describe("Fase 6 criar card (26/12)", () => {
     expect(player.cardsAcquired.some((c) => c.name === "Espada do Humberto")).toBe(true);
     expect(player.realEconomy.coins).toBe(5000 - 60);
     expect(player.realEconomy.materials["metal-common"]).toBe(2);
-    expect(player.realEconomy.materials["scroll-common"]).toBeUndefined();
+    expect(player.realEconomy.materials["scroll-weapon-common"]).toBeUndefined();
   });
 
-  it("biológica: pergaminho povo+elemento, paga HP, passiva + reação", () => {
-    const scrollId = scrollMaterialId("corrupted", "kheprid", "forest");
-    expect(parseBiologicalScrollId(scrollId)).toEqual({
-      people: "kheprid", element: "forest",
-    });
-    expect(materialById(scrollId)?.name).toContain("Kheprid");
-    const player = makePlayer(30, { "corrupted-fragment": 3, [scrollId]: 1 });
+  it("biológica: pergaminho tipo + povo OU elemento, paga HP", () => {
+    const peopleScroll = scrollMaterialId("weapon", "corrupted", "kheprid");
+    expect(peopleScroll).toBe("scroll-biological-weapon-people-kheprid");
+    expect(materialById(peopleScroll)?.name).toContain("Kheprid");
+    const player = makePlayer(30, { "corrupted-fragment": 6, [peopleScroll]: 1 });
     const result = player.createCard(
       {
         path: "weaponPhysical", rarity: "corrupted",
-        people: "kheprid", element: "forest", name: "Ferrão Vivo",
+        scrollId: peopleScroll, people: "kheprid", name: "Ferrão Vivo",
       },
       30, () => 0.5
     );
@@ -100,7 +121,68 @@ describe("Fase 6 criar card (26/12)", () => {
     expect(result.card.hpCostPercent).toBe(25);
     expect(result.card.manaCost).toBe(0);
     expect(result.card.modifiers?.passiveBoost).toEqual({ people: "kheprid", percent: 50 });
-    expect(result.card.modifiers?.elementBoost?.elements).toEqual(["forest"]);
+    expect(result.card.modifiers?.elementBoost).toBeUndefined();
+    expect(result.card.description).toContain("Biológica Kheprid");
+
+    const elementScroll = scrollMaterialId("armor", "corrupted", undefined, "fire");
+    const player2 = makePlayer(30, { "corrupted-fragment": 3, [elementScroll]: 1 });
+    const result2 = player2.createCard(
+      {
+        path: "armorDefense", rarity: "corrupted", armorSubclass: "gauntlets",
+        scrollId: elementScroll, element: "fire", name: "Manoplas Vivas",
+      },
+      30, () => 0.5
+    );
+    expect(result2.ok).toBe(true);
+    if (!result2.ok) return;
+    expect(result2.card.armorSubclass).toBe("gauntlets");
+    expect(result2.card.modifiers?.elementBoost?.elements).toEqual(["fire"]);
+    expect(result2.card.modifiers?.passiveBoost).toBeUndefined();
+    expect(result2.card.description).toContain("Biológica de Fogo");
+  });
+
+  it("pergaminho de outro tipo/raridade não cria a peça", () => {
+    const player = makePlayer(30, {
+      "metal-common": 9, "scroll-armor-common": 1, "scroll-weapon-rare": 1,
+    });
+    const wrongType = player.createCard(
+      {
+        path: "weaponPhysical", rarity: "common",
+        scrollId: "scroll-armor-common", name: "Não Nasce",
+      },
+      30
+    );
+    expect(wrongType.ok).toBe(false);
+    const wrongRarity = player.createCard(
+      {
+        path: "weaponPhysical", rarity: "common",
+        scrollId: "scroll-weapon-rare", name: "Não Nasce 2",
+      },
+      30
+    );
+    expect(wrongRarity.ok).toBe(false);
+    expect(player.realEconomy.materials["scroll-armor-common"]).toBe(1);
+  });
+
+  it("migração: pergaminhos antigos viram receita de arma", () => {
+    const economy = normalizeEconomy(
+      {
+        coins: 0, jewels: 0, energy: 30, energyUpdatedAt: Date.now(),
+        materials: {
+          "scroll-common": 2,
+          "scroll-legendary": 1,
+          "scroll-biological-kheprid-forest": 1,
+        },
+        seenMaterialIds: ["scroll-rare"],
+        artifacts: [],
+      },
+      []
+    );
+    expect(economy.materials["scroll-weapon-common"]).toBe(2);
+    expect(economy.materials["scroll-weapon-legendary"]).toBe(1);
+    expect(economy.materials["scroll-biological-weapon-people-kheprid"]).toBe(1);
+    expect(economy.materials["scroll-common"]).toBeUndefined();
+    expect(economy.seenMaterialIds).toContain("scroll-weapon-rare");
   });
 
   it("cards não biológicos sem poder elemental/de povo", () => {
@@ -127,19 +209,27 @@ describe("Fase 6 criar card (26/12)", () => {
       let i = 0;
       return () => values[Math.min(i++, values.length - 1)];
     };
-    const easy = rollVictoryEconomy("easy", ["fire"], seq([0.5, 0.99, 0.99, 0.99, 0.99, 0.99, 0.01]));
-    expect(easy.materials["scroll-common"]).toBe(1);
+    const easy = rollVictoryEconomy("easy", ["fire"], seq([0.5, 0.99, 0.99, 0.99, 0.99, 0.99, 0.01, 0]));
+    expect(easy.materials["scroll-weapon-common"]).toBe(1);
     const elite = rollVictoryEconomy(
-      "elite", ["fire"], seq([0.5, 0.99, 0.99, 0.99, 0.99, 0.99, 0.01, 0.01, 0]),
+      "elite", ["fire"], seq([0.5, 0.99, 0.99, 0.99, 0.99, 0.99, 0.01, 0, 0.01, 0.01]),
       "drakony"
     );
-    expect(elite.materials["scroll-biological-drakony-fire"]).toBe(1);
+    expect(elite.materials["scroll-biological-weapon-people-drakony"]).toBe(1);
+    const eliteElement = rollVictoryEconomy(
+      "elite", ["fire"], seq([0.5, 0.99, 0.99, 0.99, 0.99, 0.99, 0.01, 0.99, 0.01, 0.99, 0]),
+      "drakony"
+    );
+    expect(eliteElement.materials["scroll-biological-armor-element-fire"]).toBe(1);
   });
 
   it("save: criada sobrevive migração, deck e forja de melhoria", () => {
-    const player = makePlayer(1, { "metal-common": 5, "scroll-common": 1 });
+    const player = makePlayer(1, { "metal-common": 5, "scroll-shield-common": 1 });
     const result = player.createCard(
-      { path: "shieldResistance", rarity: "common", name: "Escudo Meu" },
+      {
+        path: "shieldResistance", rarity: "common",
+        scrollId: "scroll-shield-common", name: "Escudo Meu",
+      },
       1, () => 0.5
     );
     expect(result.ok).toBe(true);
