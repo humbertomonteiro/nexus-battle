@@ -108,7 +108,9 @@ describe("mecânicas 23/12", () => {
     const actor = new BattleActor(new EffectManager(), new PassiveManager());
     expect(actor.estimateDamage(attacker, skill({ grade: 0, category: "coating", animation: "physical" }), 0)).toBe(20);
     expect(actor.estimateDamage(attacker, skill({ grade: 2, category: "coating", animation: "physical" }), 0)).toBe(20);
-    expect(actor.estimateDamage(attacker, skill({ grade: 1, category: "projection" }), 0)).toBe(50);
+    // 40 de ATK elemental + 10 da técnica + 1 do bônus de categoria
+    // da Projeção equipada no slot 1 (habilidades, 25/12).
+    expect(actor.estimateDamage(attacker, skill({ grade: 1, category: "projection" }), 0)).toBe(51);
     expect(BattleActor.attackStatFor(skill({ category: "construction", animation: "construction" }))).toBe("elementalAtk");
 
     const physicalWeapon = ALL_CARDS.find((c) => c.slot === "rightHand" && c.attackKind === "physical")!;

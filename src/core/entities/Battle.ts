@@ -701,7 +701,7 @@ export class Battle {
     if (currentPlayer.activeNexian.stats.hp <= 0) return [];
     const cooldowns = player === "player1" ? this.p1Cooldowns : this.p2Cooldowns;
     return currentPlayer.activeNexian.skills.filter(
-      (skill) => (cooldowns.get(skill.name) ?? 0) <= 0
+      (skill) => (cooldowns.get(skill.id ?? skill.name) ?? 0) <= 0
     );
   }
 
@@ -916,7 +916,7 @@ export class Battle {
     const defender = this.sidePlayer(targetPlayer).activeNexian;
 
     const cooldowns = player === "player1" ? this.p1Cooldowns : this.p2Cooldowns;
-    cooldowns.set(skill.name, skill.turnCooldown);
+    cooldowns.set(skill.id ?? skill.name, skill.turnCooldown);
 
     const battleResult = this.battleActor.attack(
       attacker,
@@ -1318,7 +1318,7 @@ export class Battle {
 
   private initializeCooldowns(nexian: Nexian, cooldowns: Map<string, number>) {
     cooldowns.clear();
-    nexian.skills.forEach((skill) => cooldowns.set(skill.name, 0));
+    nexian.skills.forEach((skill) => cooldowns.set(skill.id ?? skill.name, 0));
   }
 
   private addBattleSynergy(

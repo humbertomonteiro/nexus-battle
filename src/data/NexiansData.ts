@@ -1,13 +1,26 @@
-import type { NexianProps, Skill } from "../core/types/NexianTypes";
-import type { Element, People, Stats } from "../core/types/Types";
-import type { StatsChanges } from "../core/types/EffectTypes";
+import type {
+  EquippedSkill,
+  NexianProps,
+  Skill,
+  SkillKitState,
+} from "../core/types/NexianTypes";
+import type { NexianElement, People, Stats } from "../core/types/Types";
+import { resolveEquippedSkill } from "../core/services/Skills";
 
 /**
  * Canon roster (Etapa 2.1): 9 nexians in the 6 peoples from the guides.
  * Kryon (meca/metal) was removed, not converted. Each kit is a physical
- * body strike + techniques grades I-IV using at most two elements
- * (primary + optional secondary). The former unique skill became the
- * grade IV technique; there is no unique energy anymore.
+ * body strike + 4 mounted elemental skills (element + category +
+ * rarity + grade, Guia 3) using at most two elements (primary +
+ * optional secondary). The starter kit below keeps the old kit's
+ * names/elements/categories; grades I-II start common, III rare and
+ * IV legendary, so every grade respects its rarity cap. The player
+ * remounts the kit in the nexian screen (crystal swap, essence up).
+ *
+ * Strong healing is biological to the thalassai: only Nerys keeps a
+ * heal technique (water Manipulation). Lykara/Sylphira/Harold lost
+ * the old 15% elemental heal and gained a damage technique instead;
+ * forest/light/water keep only their light inherent effect.
  */
 
 // Fase 5.5: 8 stats -- agility merged into speed; each base vel
@@ -22,66 +35,46 @@ function stats(
   };
 }
 
-interface SkillSpec {
-  name: string;
-  damage: number;
-  element: Element;
-  grade: Skill["grade"];
-  category: Skill["category"];
-  animation?: Skill["animation"];
-  cooldown: number;
-  effectName?: string;
-  chance?: number;
-  target?: "self" | "enemy";
-  changes?: StatsChanges[];
-  duration?: number;
-  hpPerTurn?: boolean;
-  healPercent?: number;
-  description: string;
-}
-
-function skill(spec: SkillSpec): Skill {
-  const animation =
-    spec.animation ??
-    (spec.healPercent
-      ? "support"
-      : spec.grade === 0 || spec.category === "coating" || spec.category === "propulsion"
-        ? "physical"
-        : spec.category === "construction"
-          ? "construction"
-          : spec.category === "support"
-            ? "defensive"
-            : "projectile");
-  return {
-    name: spec.name,
-    animation,
-    damage: spec.damage,
-    element: spec.element,
-    grade: spec.grade,
-    category: spec.category,
-    turnCooldown: spec.cooldown,
-    healPercent: spec.healPercent,
-    effect: {
-      name: spec.effectName ?? spec.name,
-      chance: spec.chance ?? 0,
-      statsChanges: spec.changes ?? [],
-      duration: spec.duration ?? 0,
-      target: spec.target ?? "self",
-      description: spec.description,
-      hpPerTurn: spec.hpPerTurn,
-    },
-  };
-}
-
-const pct = (stat: StatsChanges["stat"], value: number): StatsChanges => ({
-  stat, value, type: "percentage",
+const physical = (name: string): Skill => ({
+  id: "physical",
+  name,
+  animation: "physical",
+  damage: 14,
+  element: "physical",
+  grade: 0,
+  category: "physical",
+  turnCooldown: 0,
+  effect: {
+    name,
+    chance: 0,
+    statsChanges: [],
+    duration: 0,
+    target: "self",
+    description: "Golpe físico do corpo, sem elemento.",
+  },
 });
 
-const physical = (name: string): Skill =>
-  skill({
-    name, damage: 14, element: "physical", grade: 0, category: "physical",
-    cooldown: 0, description: "Golpe físico do corpo, sem elemento.",
-  });
+type SlotSpec = [
+  name: string,
+  element: NexianElement,
+  category: EquippedSkill["category"],
+  stat?: EquippedSkill["stat"],
+];
+
+/** Starter slots in grade order I, II, III, IV. */
+function starterKit(slots: [SlotSpec, SlotSpec, SlotSpec, SlotSpec]): SkillKitState {
+  const rarity = ["common", "common", "rare", "legendary"] as const;
+  return {
+    slots: slots.map(([name, element, category, stat], i) => ({
+      name,
+      element,
+      category,
+      stat,
+      rarity: rarity[i],
+      grade: (i + 1) as EquippedSkill["grade"],
+    })),
+  };
+}
 
 const PEOPLE_DROPS: Record<People, [string, string, string]> = {
   drakony: ["Escama de Drakony", "Essência de Drakony", "Coração de Drakony"],
@@ -117,11 +110,18 @@ function evolution(people: People, base: Stats) {
 function nexian(
   name: string, people: People, element: NexianProps["element"],
   secondaryElement: NexianProps["secondaryElement"],
-  base: Stats, skills: Skill[]
+  base: Stats, physicalName: string,
+  slots: [SlotSpec, SlotSpec, SlotSpec, SlotSpec]
 ): NexianProps {
+  const skillKit = starterKit(slots);
   return {
     name, people, element, secondaryElement,
-    stats: base, skills,
+    stats: base,
+    skills: [
+      physical(physicalName),
+      ...skillKit.slots.map((slot, i) => resolveEquippedSkill(people, slot, i)),
+    ],
+    skillKit,
     evolutionRequirements: evolution(people, base),
     activeEffects: [], stage: 1, level: 0, synergy: 0, exp: 0,
   };
@@ -129,182 +129,73 @@ function nexian(
 
 export const Nexians: NexianProps[] = [
   nexian("Ignis", "drakony", "fire", "lightning",
-    stats(155, 29, 25, 18, 25, 8, 3), [
-      physical("Ataque de garras"),
-      skill({ name: "Chama Incandescente", damage: 18, element: "fire", grade: 1,
-        category: "projection", cooldown: 1, chance: 50, duration: 2,
-        changes: [pct("critical", 8)],
-        description: "50% de chance de +8% de crítico por 2 turnos." }),
-      skill({ name: "Garra Trovão", damage: 24, element: "lightning", grade: 2,
-        category: "coating", cooldown: 2, chance: 70, duration: 2,
-        changes: [pct("physicalAtk", 8), pct("critical", 8)],
-        description: "70% de chance de +8% de atk físico e crítico por 2 turnos." }),
-      skill({ name: "Erupção", damage: 30, element: "fire", grade: 3,
-        category: "field", cooldown: 3, chance: 60, duration: 3,
-        target: "enemy", hpPerTurn: true, changes: [pct("hp", -3)],
-        description: "60% de chance de queimar: -3% de HP por turno, por 3 turnos." }),
-      skill({ name: "Dragão de Fogo Eterno", damage: 38, element: "fire", grade: 4,
-        category: "coating", cooldown: 4, chance: 100, duration: 4,
-        changes: [pct("physicalAtk", 15), pct("critical", 15)],
-        description: "+15% de atk físico e crítico por 4 turnos." }),
+    stats(155, 29, 25, 18, 25, 8, 3), "Ataque de garras", [
+      ["Chama Incandescente", "fire", "projection"],
+      ["Garra Trovão", "lightning", "coating"],
+      ["Erupção", "fire", "field"],
+      ["Dragão de Fogo Eterno", "fire", "coating"],
     ]),
   nexian("Storm", "drakony", "lightning", "wind",
-    stats(165, 25, 27, 20, 23, 7, 4), [
-      physical("Ataque de garras"),
-      skill({ name: "Trovão Voraz", damage: 18, element: "lightning", grade: 1,
-        category: "projection", cooldown: 1, chance: 50, duration: 2,
-        target: "enemy", changes: [pct("vel", -10)],
-        description: "50% de chance de -10% de velocidade do inimigo por 2 turnos." }),
-      skill({ name: "Rajada Cortante", damage: 24, element: "wind", grade: 2,
-        category: "propulsion", cooldown: 2, chance: 70, duration: 2,
-        changes: [pct("vel", 5)],
-        description: "70% de chance de +5% de velocidade por 2 turnos." }),
-      skill({ name: "Tempestade", damage: 30, element: "lightning", grade: 3,
-        category: "field", cooldown: 3, chance: 70, duration: 2,
-        changes: [pct("elementalAtk", 10)],
-        description: "70% de chance de +10% de atk elemental por 2 turnos." }),
-      skill({ name: "Rugido do Trovão", damage: 38, element: "lightning", grade: 4,
-        category: "projection", cooldown: 4, chance: 100, duration: 3,
-        target: "enemy", changes: [pct("def", -15)],
-        description: "-15% de def do inimigo por 3 turnos." }),
+    stats(165, 25, 27, 20, 23, 7, 4), "Ataque de garras", [
+      ["Trovão Voraz", "lightning", "projection"],
+      ["Rajada Cortante", "wind", "propulsion"],
+      ["Tempestade", "lightning", "field"],
+      ["Rugido do Trovão", "lightning", "projection"],
     ]),
   nexian("Lykara", "ferani", "forest", "earth",
-    stats(152, 24, 20, 20, 28, 6, 4), [
-      physical("Investida frontal"),
-      skill({ name: "Chicote de Espinhos", damage: 18, element: "forest", grade: 1,
-        category: "manipulation", cooldown: 1, chance: 50, duration: 2,
-        changes: [pct("def", 8)],
-        description: "50% de chance de +8% de def por 2 turnos." }),
-      skill({ name: "Seiva Restauradora", damage: 0, element: "forest", grade: 2,
-        category: "support", cooldown: 3, healPercent: 15,
-        description: "Cura elemental: restaura 15% do HP máximo do nexian, amplificada pelo humano." }),
-      skill({ name: "Prisão de Pedra", damage: 24, element: "earth", grade: 3,
-        category: "construction", cooldown: 3, chance: 70, duration: 2,
-        target: "enemy", changes: [pct("vel", -15)],
-        description: "70% de chance de -15% de velocidade do inimigo por 2 turnos." }),
-      skill({ name: "Fúria da Floresta", damage: 38, element: "forest", grade: 4,
-        category: "coating", cooldown: 4, chance: 100, duration: 4,
-        changes: [pct("physicalAtk", 15)],
-        description: "+15% de atk físico por 4 turnos." }),
+    stats(152, 24, 20, 20, 28, 6, 4), "Investida frontal", [
+      ["Chicote de Espinhos", "forest", "manipulation", "accuracy"],
+      // Was the 15% forest heal; strong heal is thalassai biology.
+      ["Seiva Leve", "forest", "manipulation", "accuracy"],
+      ["Prisão de Pedra", "earth", "construction"],
+      ["Fúria da Floresta", "forest", "coating"],
     ]),
   nexian("Jeneryn", "ferani", "earth", undefined,
-    stats(158, 25, 19, 22, 19, 14, 6), [
-      physical("Ataque físico"),
-      skill({ name: "Garra de Pedra", damage: 18, element: "earth", grade: 1,
-        category: "construction", animation: "construction", cooldown: 1, chance: 50, duration: 2,
-        changes: [pct("def", 8)],
-        description: "50% de chance de +8% de def por 2 turnos." }),
-      skill({ name: "Pele de Rocha", damage: 24, element: "earth", grade: 2,
-        category: "coating", animation: "defensive", cooldown: 2, chance: 100, duration: 3,
-        changes: [pct("def", 20)],
-        description: "+20% de def por 3 turnos." }),
-      skill({ name: "Tremor", damage: 30, element: "earth", grade: 3,
-        category: "field", cooldown: 3, chance: 70, duration: 2,
-        target: "enemy", changes: [pct("vel", -15)],
-        description: "70% de chance de -15% de velocidade do inimigo por 2 turnos." }),
-      skill({ name: "Sismo Tectônico", damage: 38, element: "earth", grade: 4,
-        category: "field", cooldown: 4, chance: 100, duration: 4,
-        changes: [pct("physicalAtk", 12), pct("elementalAtk", 12), pct("critical", 12)],
-        description: "+12% de atk físico/elemental e crítico por 4 turnos." }),
+    stats(158, 25, 19, 22, 19, 14, 6), "Ataque físico", [
+      ["Garra de Pedra", "earth", "construction"],
+      ["Pele de Rocha", "earth", "coating"],
+      ["Tremor", "earth", "field"],
+      ["Sismo Tectônico", "earth", "field"],
     ]),
   nexian("Sylphira", "etheren", "light", undefined,
-    stats(147, 19, 27, 14, 30, 12, 6), [
-      physical("Ataque físico"),
-      skill({ name: "Clarão", damage: 18, element: "light", grade: 1,
-        category: "projection", cooldown: 1, chance: 50, duration: 2,
-        target: "enemy", changes: [pct("critical", -10)],
-        description: "50% de chance de -10% de crítico do inimigo por 2 turnos." }),
-      skill({ name: "Luz Restauradora", damage: 0, element: "light", grade: 2,
-        category: "support", cooldown: 3, healPercent: 15,
-        description: "Cura elemental: restaura 15% do HP máximo do nexian, amplificada pelo humano." }),
-      skill({ name: "Raio Radiante", damage: 24, element: "light", grade: 3,
-        category: "projection", cooldown: 3, chance: 70, duration: 2,
-        changes: [pct("critical", 10)],
-        description: "70% de chance de +10% de crítico por 2 turnos." }),
-      skill({ name: "Julgamento Celestial", damage: 38, element: "light", grade: 4,
-        category: "projection", cooldown: 4, chance: 100, duration: 2,
-        changes: [pct("vel", 18), pct("critical", 10)],
-        description: "+18% de velocidade e +10% de crítico por 2 turnos. Luz não cega mais: acelera." }),
+    stats(147, 19, 27, 14, 30, 12, 6), "Ataque físico", [
+      ["Clarão", "light", "coating"],
+      // Was the 15% light heal; light accelerates, it does not heal.
+      ["Aurora Serena", "light", "propulsion"],
+      ["Raio Radiante", "light", "projection"],
+      ["Julgamento Celestial", "light", "projection"],
     ]),
   nexian("Harold", "etheren", "light", "fire",
-    stats(165, 18, 24, 17, 30, 16, 8), [
-      physical("Ataque físico"),
-      skill({ name: "Luz Purificadora", damage: 18, element: "light", grade: 1,
-        category: "projection", cooldown: 1, chance: 70, duration: 2,
-        target: "enemy", changes: [pct("def", -10)],
-        description: "70% de chance de -10% de def do inimigo por 2 turnos." }),
-      skill({ name: "Manto Restaurador", damage: 0, element: "light", grade: 2,
-        category: "support", cooldown: 3, healPercent: 15,
-        description: "Cura elemental: restaura 15% do HP máximo do nexian, amplificada pelo humano." }),
-      skill({ name: "Chama do Solar", damage: 24, element: "fire", grade: 3,
-        category: "projection", cooldown: 3, chance: 60, duration: 3,
-        target: "enemy", hpPerTurn: true, changes: [pct("hp", -3)],
-        description: "60% de chance de queimar: -3% de HP por turno, por 3 turnos." }),
-      skill({ name: "Aurora Celestial", damage: 38, element: "light", grade: 4,
-        category: "coating", cooldown: 4, chance: 100, duration: 4,
-        changes: [pct("physicalAtk", 12), pct("critical", 12)],
-        description: "+12% de atk físico e crítico por 4 turnos." }),
+    stats(165, 18, 24, 17, 30, 16, 8), "Ataque físico", [
+      ["Luz Purificadora", "light", "coating"],
+      // Was the 15% light heal; strong heal is thalassai biology.
+      ["Manto Solar", "light", "propulsion"],
+      ["Chama do Solar", "fire", "projection"],
+      ["Aurora Celestial", "light", "coating"],
     ]),
   // Nerys stats raised 25/12 (hp 146->162, atkE 26->28, def 16->18): AI x AI sim
   // had her at 5-10% wins at level 1 -- glaring outlier, water is
   // weak to 3 roster elements and strong against 1. Playtest decides.
   nexian("Nerys", "thalassai", "water", "ice",
-    stats(162, 22, 28, 18, 25, 7, 6), [
-      physical("Mordida"),
-      skill({ name: "Jato de Água", damage: 18, element: "water", grade: 1,
-        category: "projection", cooldown: 1, chance: 50, duration: 2,
-        target: "enemy", changes: [pct("vel", -10)],
-        description: "50% de chance de -10% de velocidade do inimigo por 2 turnos." }),
-      skill({ name: "Maré Restauradora", damage: 0, element: "water", grade: 2,
-        category: "support", cooldown: 3, healPercent: 15,
-        description: "Cura elemental: restaura 15% do HP máximo do nexian, amplificada pelo humano." }),
-      skill({ name: "Toque Glacial", damage: 24, element: "ice", grade: 3,
-        category: "coating", cooldown: 3, chance: 70, duration: 2,
-        target: "enemy", changes: [pct("vel", -15)],
-        description: "70% de chance de -15% de velocidade do inimigo por 2 turnos." }),
-      skill({ name: "Maelstrom", damage: 38, element: "water", grade: 4,
-        category: "field", cooldown: 4, chance: 100, duration: 3,
-        target: "enemy", changes: [pct("physicalAtk", -15), pct("elementalAtk", -15)],
-        description: "-15% de atk físico/elemental do inimigo por 3 turnos." }),
+    stats(162, 22, 28, 18, 25, 7, 6), "Mordida", [
+      ["Jato de Água", "water", "construction"],
+      // Thalassai biological heal (water Manipulation), grade II = 15%.
+      ["Maré Restauradora", "water", "manipulation", "elementalAtk"],
+      ["Toque Glacial", "ice", "coating"],
+      ["Maelstrom", "water", "field"],
     ]),
   nexian("Varkoth", "nharuk", "darkness", "fire",
-    stats(150, 29, 24, 14, 28, 10, 4), [
-      physical("Garra"),
-      skill({ name: "Garra Dilacerante", damage: 18, element: "darkness", grade: 1,
-        category: "coating", cooldown: 1, chance: 60, duration: 3,
-        target: "enemy", hpPerTurn: true, changes: [pct("hp", -3)],
-        description: "60% de chance de sangramento: -3% de HP por turno, por 3 turnos." }),
-      skill({ name: "Chama Sombria", damage: 24, element: "fire", grade: 2,
-        category: "projection", cooldown: 2, chance: 60, duration: 3,
-        target: "enemy", hpPerTurn: true, changes: [pct("hp", -3)],
-        description: "60% de chance de queimar: -3% de HP por turno, por 3 turnos." }),
-      skill({ name: "Pulso Sombrio", damage: 30, element: "darkness", grade: 3,
-        category: "projection", cooldown: 3, chance: 70, duration: 2,
-        target: "enemy", changes: [pct("critical", -15)],
-        description: "70% de chance de -15% de crítico do inimigo por 2 turnos." }),
-      skill({ name: "Domínio Abissal", damage: 38, element: "darkness", grade: 4,
-        category: "field", cooldown: 4, chance: 100, duration: 3,
-        target: "enemy", changes: [pct("physicalAtk", -15), pct("elementalAtk", -15), pct("def", -15)],
-        description: "-15% de atk físico/elemental e def do inimigo por 3 turnos." }),
+    stats(150, 29, 24, 14, 28, 10, 4), "Garra", [
+      ["Garra Dilacerante", "darkness", "propulsion"],
+      ["Chama Sombria", "fire", "coating"],
+      ["Pulso Sombrio", "darkness", "projection"],
+      ["Domínio Abissal", "darkness", "field"],
     ]),
   nexian("Mentis", "kheprid", "wind", undefined,
-    stats(141, 27, 23, 16, 26, 14, 4), [
-      physical("Ferrão"),
-      skill({ name: "Vendaval Cortante", damage: 18, element: "wind", grade: 1,
-        category: "projection", cooldown: 1, chance: 50, duration: 2,
-        target: "enemy", changes: [pct("vel", -5)],
-        description: "50% de chance de -5% de velocidade do inimigo por 2 turnos." }),
-      skill({ name: "Asas Velozes", damage: 24, element: "wind", grade: 2,
-        category: "propulsion", cooldown: 2, chance: 100, duration: 2,
-        changes: [pct("vel", 15)],
-        description: "+15% de velocidade por 2 turnos." }),
-      skill({ name: "Prisão de Vento", damage: 30, element: "wind", grade: 3,
-        category: "manipulation", cooldown: 3, chance: 70, duration: 2,
-        target: "enemy", changes: [pct("vel", -20)],
-        description: "70% de chance de -20% de velocidade do inimigo por 2 turnos." }),
-      skill({ name: "Furacão", damage: 38, element: "wind", grade: 4,
-        category: "field", cooldown: 4, chance: 100, duration: 3,
-        target: "enemy", changes: [pct("def", -15)],
-        description: "-15% de def do inimigo por 3 turnos." }),
+    stats(141, 27, 23, 16, 26, 14, 4), "Ferrão", [
+      ["Vendaval Cortante", "wind", "projection"],
+      ["Asas Velozes", "wind", "propulsion"],
+      ["Prisão de Vento", "wind", "manipulation", "vel"],
+      ["Furacão", "wind", "field"],
     ]),
 ];

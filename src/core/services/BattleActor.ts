@@ -69,7 +69,7 @@ export class BattleActor {
       effectAnimations: [],
     };
 
-    // Elemental healing technique (water/forest/light support): the
+    // Thalassai biological healing (water Manipulation only): the
     // nexian's body restores its own HP; cards never heal and the
     // human is not a patient anymore (Fase 3). The human's
     // amplification feeds the technique like any elemental one.
@@ -279,27 +279,10 @@ export class BattleActor {
       result.messages.push(resultDamagePercentage.message);
     }
 
-    // Skill's own effect, intensified by the Ímpeto charge when one
-    // was spent. Effectless skills stay silent (EffectManager).
-    const skillEffect =
-      charge > 0 && skill.effect.statsChanges.length > 0
-        ? {
-            ...skill.effect,
-            statsChanges: skill.effect.statsChanges.map((change) => ({
-              ...change,
-              value:
-                Math.round(change.value * (1 + charge / 100) * 10) / 10,
-            })),
-          }
-        : skill.effect;
-    const effectBearer =
-      skill.effect.target === "self" ? attacker : target;
-    const effectApplied = this.effectManager.applyEffect(
-      skillEffect,
-      effectBearer
-    );
-    if (effectApplied.success) result.effectApplied = true;
-    result.messages.push(...effectApplied.messages);
+    // No per-skill chance effect anymore (25/12): the skill's own
+    // effect is its category stat bonus while equipped, and the
+    // element's inherent effect procced above. The old kit stacked
+    // a third chance effect on top of both; it is gone.
 
     // Synergy calibration (Humberto, 22/12): hit +5, critical +8 total.
     // With equip +12, a perfect round gains +17: evolution (100) around

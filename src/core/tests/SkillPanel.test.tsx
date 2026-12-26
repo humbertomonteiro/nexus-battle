@@ -1,0 +1,128 @@
+import React, { act } from "react";
+import { createRoot } from "react-dom/client";
+import SkillPanel from "../../pages/Dashboard/components/DuoScreens/SkillPanel";
+import { Nexian } from "../entities/Nexian";
+import { Player, type PlayerProps } from "../entities/Player";
+import { emptyEconomy } from "../services/Economy";
+import { Nexians } from "../../data/NexiansData";
+
+// Tela de habilidades (25/12): montar kit, subir grau com
+// essência, trocar com cristal, explicação atrás do "?", DEV
+// só no kit de teste.
+
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT =
+  true;
+
+function makePlayer(materials: Record<string, number>, dev = false): Player {
+  const template = JSON.parse(JSON.stringify(Nexians[0]));
+  return new Player({
+    id: "1",
+    name: "Humberto",
+    nexianSquad: [new Nexian(template)],
+    deckBattle: [],
+    mana: 0,
+    bag: [],
+    nexiansAcquired: [template],
+    cardsAcquired: [],
+    economy: { ...emptyEconomy(0), materials },
+    devAllCards: dev,
+  });
+}
+
+async function render(player: Player) {
+  const host = document.createElement("div");
+  document.body.appendChild(host);
+  const root = createRoot(host);
+  let current = player;
+  const draw = async () => {
+    await act(async () => {
+      root.render(
+        <SkillPanel
+          player={current}
+          createPlayer={(props: PlayerProps) => {
+            current = new Player(props);
+            void draw();
+          }}
+        />
+      );
+    });
+  };
+  await draw();
+  return { host, getPlayer: () => current };
+}
+
+async function clickLabel(host: HTMLElement, label: string) {
+  const button = [...host.querySelectorAll("button")].find(
+    (candidate) => candidate.getAttribute("aria-label") === label
+  );
+  expect(button).toBeTruthy();
+  await act(async () => {
+    (button as HTMLButtonElement).click();
+  });
+}
+
+async function clickText(host: HTMLElement, text: string) {
+  const button = [...host.querySelectorAll("button")].find((candidate) =>
+    candidate.textContent?.includes(text)
+  );
+  expect(button).toBeTruthy();
+  await act(async () => {
+    (button as HTMLButtonElement).click();
+  });
+}
+
+describe("tela de habilidades", () => {
+  test("mostra kit, raridade, grau, saldos e ajuda atrás do ?", async () => {
+    const { host } = await render(
+      makePlayer({ "elemental-essence": 5, "crystal-fire": 2 })
+    );
+    expect(host.textContent).toContain("Habilidades");
+    expect(host.textContent).toContain("Monte o kit nos elementos de Ignis");
+    expect(host.textContent).toContain("Essência Elemental: 5");
+    expect(host.textContent).toContain("Cristal de Fogo: 2");
+    expect(host.textContent).toContain("Chama Incandescente");
+    expect(host.textContent).toContain("Comum · Grau I Básico");
+    expect(host.textContent).toContain("Lendária · Grau IV Supremo");
+    expect(host.textContent).toContain("Abre no estágio");
+    // Explicação longa não fica na tela.
+    expect(host.textContent).not.toContain("sorteia a raridade");
+    await clickLabel(host, "Como funcionam as habilidades do nexian");
+    expect(host.textContent).toContain("Habilidade = elemento + categoria + grau");
+    expect(host.textContent).toContain("Cura forte é biológica do Thalassai");
+  });
+
+  test("subir grau gasta essência e atualiza a tela", async () => {
+    const { host, getPlayer } = await render(
+      makePlayer({ "elemental-essence": 5 })
+    );
+    await clickLabel(host, "Subir grau de Chama Incandescente");
+    expect(host.textContent).toContain("subiu para o grau II Desenvolvido");
+    expect(getPlayer().realEconomy.materials["elemental-essence"]).toBe(4);
+    expect(getPlayer().activeNexian.skillKit!.slots[0].grade).toBe(2);
+  });
+
+  test("trocar abre o formulário e confirma com cristal do elemento novo", async () => {
+    const { host, getPlayer } = await render(
+      makePlayer({ "crystal-lightning": 1 })
+    );
+    await clickLabel(host, "Trocar Chama Incandescente");
+    expect(host.textContent).toContain("Elemento novo");
+    expect(host.textContent).toContain("Categoria nova");
+    await clickText(host, "Raio");
+    await clickText(host, "Campo");
+    await clickLabel(host, "Confirmar troca de Chama Incandescente");
+    expect(host.textContent).toContain("Nova habilidade: Campo de Raio");
+    expect(getPlayer().activeNexian.skillKit!.slots[0].element).toBe("lightning");
+    expect(
+      getPlayer().realEconomy.materials["crystal-lightning"]
+    ).toBeUndefined();
+  });
+
+  test("DEV mostra ajustes de raridade/grau e não toca no kit real", async () => {
+    const { host, getPlayer } = await render(makePlayer({}, true));
+    expect(host.textContent).toContain("DEV: kit de teste");
+    await clickLabel(host, "DEV raridade Elite de Chama Incandescente");
+    expect(getPlayer().activeNexian.effectiveSkillKit!.slots[0].rarity).toBe("elite");
+    expect(getPlayer().activeNexian.skillKit!.slots[0].rarity).toBe("common");
+  });
+});

@@ -4,15 +4,60 @@ import type { AttributeTrainingState } from "../services/AttributeTraining";
 
 export type TechniqueGrade = 0 | 1 | 2 | 3 | 4;
 
-export type TechniqueCategory =
-  | "physical"
+/** Elemental technique grade (Guia 3): I Básico to IV Supremo. */
+export type SkillGrade = 1 | 2 | 3 | 4;
+
+/** The six technique categories from Guia 3. */
+export type SkillCategory =
   | "projection"
-  | "manipulation"
   | "coating"
   | "construction"
   | "field"
   | "propulsion"
+  | "manipulation";
+
+export type TechniqueCategory =
+  | "physical"
+  | SkillCategory
   | "support";
+
+/** Skill rarity: caps the grade, raises elemental effect chance. */
+export type SkillRarity = "common" | "rare" | "legendary" | "elite";
+
+/** Stats a category bonus may raise (hpMax is training's domain). */
+export type SkillStat =
+  | "physicalAtk"
+  | "elementalAtk"
+  | "def"
+  | "vel"
+  | "critical"
+  | "resistance"
+  | "accuracy";
+
+export interface SkillStatBonus {
+  stat: SkillStat;
+  /** Whole points, always present (grades I-II are integers only). */
+  fixed: number;
+  /** Contained percent, grades III-IV only (atk/def/vel). */
+  percent?: number;
+}
+
+/** One mounted skill: element + category + rarity + grade. */
+export interface EquippedSkill {
+  element: NexianElement;
+  category: SkillCategory;
+  rarity: SkillRarity;
+  grade: SkillGrade;
+  /** Manipulation only: the chosen stat. */
+  stat?: SkillStat;
+  /** Legacy starter name; swapped skills use the catalog name. */
+  name?: string;
+}
+
+/** The mounted kit: 4 elemental slots beside the physical strike. */
+export interface SkillKitState {
+  slots: EquippedSkill[];
+}
 
 export type SkillAnimationKind =
   | "physical"
@@ -22,6 +67,9 @@ export type SkillAnimationKind =
   | "support";
 
 export interface Skill {
+  /** Unique per kit slot, so duplicate names keep own cooldowns. */
+  id?: string;
+  slotIndex?: number;
   name: string;
   /** Field choreography: body displacement, projectile, guard stance,
    *  condensed weapon/object construction, or support glow. */
@@ -33,7 +81,12 @@ export interface Skill {
   /** 0 = physical body strike; I-IV = elemental technique grades. */
   grade: TechniqueGrade;
   category: TechniqueCategory;
-  /** Elemental healing technique: restores this % of hpMax (self). */
+  rarity?: SkillRarity;
+  /** Category stat bonuses while equipped (the skill's own effect). */
+  statBonuses?: SkillStatBonus[];
+  /** Extra points of chance for the element's inherent effect. */
+  elementalChanceBonus?: number;
+  /** Thalassai biological healing: restores this % of hpMax (self). */
   healPercent?: number;
 }
 
@@ -64,4 +117,11 @@ export interface NexianProps {
   activeEffects: ActiveEffect[];
   /** Attribute training build (25/12); absent in old saves. */
   training?: AttributeTrainingState;
+  /** Mounted skill kit (25/12); absent in old saves (starter kit). */
+  skillKit?: SkillKitState;
+  /**
+   * DEV kit overlay: edits made with the DEV key land here and
+   * never touch the real kit, like the DEV relics.
+   */
+  devSkillKit?: SkillKitState;
 }

@@ -1051,8 +1051,8 @@ function BattleArenaInner({
       Number(canAfford(b)) - Number(canAfford(a)) ||
       a.manaCost - b.manaCost
   );
-  const availableSkillNames = new Set(
-    getAvailableSkills("player1").map((s) => s.name)
+  const availableSkillIds = new Set(
+    getAvailableSkills("player1").map((s) => s.id ?? s.name)
   );
 
 
@@ -1350,7 +1350,7 @@ function BattleArenaInner({
               : `${skill.damage} dano ${attackKind} · amp +${ampPct}%`;
             const expanded = expandedSkill === `${side}:${skill.name}`;
             return (
-              <div key={skill.name} className={styles.plateSkillItem}>
+              <div key={skill.id ?? skill.name} className={styles.plateSkillItem}>
               <button
                 type="button"
                 className={`${styles.opponentSkillRow} ${styles.plateSkillRow}`}
@@ -1404,7 +1404,7 @@ function BattleArenaInner({
                   <span className={styles.skillPlaqueDetail}>
                     {detail}
                     {skill.grade > 0
-                      ? ` · Grau ${["", "I", "II", "III", "IV"][skill.grade]}`
+                      ? ` · Grau ${["", "I", "II", "III", "IV"][skill.grade]}${skill.rarity ? ` ${{ common: "Comum", rare: "Rara", legendary: "Lendária", elite: "Elite" }[skill.rarity]}` : ""}`
                       : ""}
                     {skill.turnCooldown > 0
                       ? ` · CD ${skill.turnCooldown}`
@@ -1428,7 +1428,7 @@ function BattleArenaInner({
                   <span className={styles.plateSkillEffectMeta}>
                     {detail}
                     {skill.grade > 0
-                      ? ` · Grau ${["", "I", "II", "III", "IV"][skill.grade]}`
+                      ? ` · Grau ${["", "I", "II", "III", "IV"][skill.grade]}${skill.rarity ? ` ${{ common: "Comum", rare: "Rara", legendary: "Lendária", elite: "Elite" }[skill.rarity]}` : ""}`
                       : " · golpe físico"}
                     {skill.turnCooldown > 0
                       ? ` · recarga ${skill.turnCooldown} turnos`
@@ -1614,7 +1614,7 @@ function BattleArenaInner({
               ELEMENT_META[skill.element as NexianElement] ??
               ELEMENT_META.fire;
             const isPhysical = skill.grade === 0;
-            const onCooldown = !availableSkillNames.has(skill.name);
+            const onCooldown = !availableSkillIds.has(skill.id ?? skill.name);
             const attackKind =
               skill.grade === 0 || skill.category === "coating" || skill.category === "propulsion"
                 ? "físico"
@@ -1629,7 +1629,7 @@ function BattleArenaInner({
               : `${skill.damage} dano ${attackKind} · amp +${ampPct}%`;
             return (
               <button
-                key={skill.name}
+                key={skill.id ?? skill.name}
                 className={`${styles.skillPlaque} ${
                   onCooldown ? styles.skillCooldown : ""
                 }`}
@@ -1662,7 +1662,7 @@ function BattleArenaInner({
                       ? "em recarga"
                       : `${detail}${
                           skill.grade > 0
-                            ? ` · Grau ${["", "I", "II", "III", "IV"][skill.grade]}`
+                            ? ` · Grau ${["", "I", "II", "III", "IV"][skill.grade]}${skill.rarity ? ` ${{ common: "Comum", rare: "Rara", legendary: "Lendária", elite: "Elite" }[skill.rarity]}` : ""}`
                             : ""
                         }${skill.turnCooldown > 0 ? ` · CD ${skill.turnCooldown}` : ""}`}
                   </span>

@@ -1,5 +1,23 @@
 import type { NexianCard } from "../types/CardsTypes";
-import type { NexianProps } from "../types/NexianTypes";
+import type {
+  EquippedSkill,
+  NexianProps,
+  SkillCategory,
+  SkillGrade,
+  SkillRarity,
+  SkillStat,
+} from "../types/NexianTypes";
+import {
+  catalogSkillName,
+  cloneSkillKit,
+  MANIPULATION_STATS,
+  GRADE_LABELS,
+  RARITY_LABELS,
+  rollSwapRarity,
+  SKILL_CATEGORIES,
+  SKILLS,
+  skillUpgradeCost,
+} from "../services/Skills";
 import type { ItemBag } from "../types/Types";
 import { Nexian } from "./Nexian";
 import {
@@ -185,6 +203,10 @@ export class Player {
       return new Nexian(nexian);
     });
 
+    // DEV kit overlay follows the DEV key (25/12).
+    for (const nexian of this.nexians)
+      nexian.setDevSkillsEnabled(props.devAllCards === true);
+
     // Inicializa nexiansAcquired com os Nexians do esquadrão, se não estiverem presentes
     const nexianSquadProps = this.nexians.map((nexian) => nexian.toDTO());
     const uniqueNexiansAcquired = [
@@ -303,7 +325,134 @@ export class Player {
 
   setDevAllCards(enabled: boolean): void {
     this.props.devAllCards = enabled;
+    for (const nexian of this.nexians) nexian.setDevSkillsEnabled(enabled);
     this.syncActiveDeck();
+  }
+
+  /** Spends materials from the real save, unless DEV overlay pays. */
+  private payMaterials(costs: Record<string, number>): boolean {
+    for (const [id, qty] of Object.entries(costs))
+      if ((this.economy.materials[id] ?? 0) < qty) return false;
+    if (!this.devAllCards) {
+      const economy = this.realEconomy;
+      const materials = { ...economy.materials };
+      for (const [id, qty] of Object.entries(costs)) {
+        materials[id] = (materials[id] ?? 0) - qty;
+        if (materials[id] <= 0) delete materials[id];
+      }
+      this.props.economy = { ...economy, materials };
+    }
+    return true;
+  }
+
+  /**
+   * Raises one mounted skill a grade with Essência Elemental
+   * (generic). Rarity caps the grade. DEV edits land on the DEV
+   * kit overlay and spend the DEV balances, never the real save.
+   */
+  upgradeSkill(
+    slotIndex: number
+  ):
+    | { ok: true; skill: EquippedSkill; cost: number }
+    | { ok: false; reason: string } {
+    const nexian = this.activeNexian;
+    const kit = nexian.effectiveSkillKit;
+    const slot = kit?.slots[slotIndex];
+    if (!kit || !slot) return { ok: false, reason: "Habilidade não encontrada." };
+    const cost = skillUpgradeCost(slot);
+    if (cost === null)
+      return {
+        ok: false,
+        reason: `Habilidade ${RARITY_LABELS[slot.rarity]} não passa do grau ${GRADE_LABELS[SKILLS.gradeCapByRarity[slot.rarity]]}. Troque a habilidade para tentar uma raridade maior.`,
+      };
+    if (!this.payMaterials({ [SKILLS.essenceMaterialId]: cost }))
+      return {
+        ok: false,
+        reason: `Essência Elemental insuficiente: subir o grau custa ${cost}.`,
+      };
+    const upgraded: EquippedSkill = {
+      ...slot,
+      grade: (slot.grade + 1) as SkillGrade,
+    };
+    kit.slots[slotIndex] = upgraded;
+    nexian.setSkillKit(kit);
+    return { ok: true, skill: upgraded, cost };
+  }
+
+  /**
+   * Swaps one mounted skill for another element + category inside
+   * the nexian's own elements. Costs 1 Cristal Elemental of the
+   * NEW element, rolls the new rarity and restarts at grade I.
+   */
+  swapSkill(
+    slotIndex: number,
+    element: EquippedSkill["element"],
+    category: SkillCategory,
+    stat?: SkillStat,
+    random: () => number = Math.random
+  ):
+    | { ok: true; skill: EquippedSkill }
+    | { ok: false; reason: string } {
+    const nexian = this.activeNexian;
+    const kit = nexian.effectiveSkillKit;
+    if (!kit?.slots[slotIndex])
+      return { ok: false, reason: "Habilidade não encontrada." };
+    const elements = [nexian.element, nexian.secondaryElement].filter(Boolean);
+    if (!elements.includes(element))
+      return {
+        ok: false,
+        reason: "O kit só monta dentro dos elementos do nexian.",
+      };
+    if (!SKILL_CATEGORIES.includes(category))
+      return { ok: false, reason: "Categoria desconhecida." };
+    if (
+      category === "manipulation" &&
+      stat !== undefined &&
+      !MANIPULATION_STATS.includes(stat)
+    )
+      return { ok: false, reason: "Atributo desconhecido para Manipulação." };
+    const crystalId = `crystal-${element}`;
+    if (!this.payMaterials({ [crystalId]: SKILLS.crystalCostPerSwap }))
+      return {
+        ok: false,
+        reason: `Falta Cristal Elemental desse elemento para trocar.`,
+      };
+    const skill: EquippedSkill = {
+      element,
+      category,
+      rarity: rollSwapRarity(random),
+      grade: 1,
+      stat: category === "manipulation" ? stat ?? "elementalAtk" : undefined,
+      name: catalogSkillName(element, category),
+    };
+    const next = cloneSkillKit(kit);
+    next.slots[slotIndex] = skill;
+    nexian.setSkillKit(next);
+    return { ok: true, skill };
+  }
+
+  /**
+   * DEV only: sets rarity/grade directly for testing. Writes the
+   * DEV kit overlay only; the real kit and save stay untouched.
+   */
+  setDevSkill(
+    slotIndex: number,
+    patch: { rarity?: SkillRarity; grade?: SkillGrade }
+  ): boolean {
+    if (!this.devAllCards) return false;
+    const nexian = this.activeNexian;
+    const kit = nexian.effectiveSkillKit;
+    const slot = kit?.slots[slotIndex];
+    if (!kit || !slot) return false;
+    const rarity = patch.rarity ?? slot.rarity;
+    const grade = Math.min(
+      patch.grade ?? slot.grade,
+      SKILLS.gradeCapByRarity[rarity]
+    ) as SkillGrade;
+    const next = cloneSkillKit(kit);
+    next.slots[slotIndex] = { ...slot, rarity, grade };
+    nexian.setSkillKit(next);
+    return true;
   }
 
   /**

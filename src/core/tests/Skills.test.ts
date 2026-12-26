@@ -1,0 +1,379 @@
+import { Nexian } from "../entities/Nexian";
+import { Player, type PlayerProps } from "../entities/Player";
+import { Nexians } from "../../data/NexiansData";
+import {
+  MANIPULATION_STATS,
+  resolveEquippedSkill,
+  SKILL_CATEGORIES,
+  SKILLS,
+  skillStatBonuses,
+} from "../services/Skills";
+import { applyElementalEffect } from "../services/ElementalEffects";
+import { EffectManager } from "../services/EffectManager";
+import { migrateSavedPlayer } from "../services/SaveMigration";
+import { emptyEconomy } from "../services/Economy";
+import type { EquippedSkill, SkillGrade } from "../types/NexianTypes";
+
+// Habilidades do nexian (Humberto, 25/12): elemento + categoria +
+// grau (Guia 3), raridade limita grau e sobe a chance do efeito
+// elemental, essência sobe grau, cristal troca, kit só nos
+// elementos do nexian, cura forte só thalassai, DEV sem contaminar.
+
+const clone = <T,>(value: T): T => JSON.parse(JSON.stringify(value));
+
+function makePlayer(
+  nexianName = "Ignis",
+  materials: Record<string, number> = {},
+  devAllCards = false
+): Player {
+  const template = clone(Nexians.find((n) => n.name === nexianName)!);
+  const props: PlayerProps = {
+    id: "p1",
+    name: "Humberto",
+    nexianSquad: [new Nexian(template)],
+    nexiansAcquired: [template],
+    deckBattle: [],
+    cardsAcquired: [],
+    mana: 0,
+    bag: [],
+    economy: { ...emptyEconomy(), materials },
+    devAllCards,
+  };
+  return new Player(props);
+}
+
+const equipped = (partial: Partial<EquippedSkill>): EquippedSkill => ({
+  element: "fire",
+  category: "projection",
+  rarity: "common",
+  grade: 1,
+  ...partial,
+});
+
+describe("categorias e stats (Guia 3)", () => {
+  test("cada categoria dá os stats decididos", () => {
+    const statsOf = (category: EquippedSkill["category"], stat?: EquippedSkill["stat"]) =>
+      skillStatBonuses(equipped({ category, stat, grade: 4 })).map((b) => b.stat);
+    expect(statsOf("projection")).toEqual(["critical", "elementalAtk"]);
+    expect(statsOf("coating")).toEqual(["resistance", "def"]);
+    expect(statsOf("construction")).toEqual(["elementalAtk", "physicalAtk"]);
+    expect(statsOf("field")).toEqual(["vel", "accuracy"]);
+    expect(statsOf("propulsion")).toEqual(["critical", "physicalAtk", "elementalAtk"]);
+    for (const stat of MANIPULATION_STATS)
+      expect(statsOf("manipulation", stat)).toEqual([stat]);
+  });
+
+  test("graus I-II só inteiros; III-IV percentual contido", () => {
+    for (const category of SKILL_CATEGORIES) {
+      for (const grade of [1, 2] as SkillGrade[]) {
+        for (const bonus of skillStatBonuses(
+          equipped({ category, grade, stat: "elementalAtk" })
+        )) {
+          expect(Number.isInteger(bonus.fixed)).toBe(true);
+          expect(bonus.percent ?? 0).toBe(0);
+        }
+      }
+      for (const grade of [3, 4] as SkillGrade[]) {
+        for (const bonus of skillStatBonuses(
+          equipped({ category, grade, stat: "elementalAtk" })
+        )) {
+          expect(bonus.percent ?? 0).toBeLessThanOrEqual(3);
+          // Percentual só em atk/def/vel; pontos nunca multiplicam.
+          if (bonus.percent)
+            expect(["physicalAtk", "elementalAtk", "def", "vel"]).toContain(bonus.stat);
+        }
+      }
+    }
+  });
+
+  test("manipulação fica abaixo da categoria especializada", () => {
+    const total = (skill: EquippedSkill, stat: string) =>
+      skillStatBonuses(skill)
+        .filter((b) => b.stat === stat)
+        .reduce((sum, b) => sum + b.fixed + (b.percent ?? 0), 0);
+    const specialist: Record<string, EquippedSkill["category"]> = {
+      critical: "projection",
+      resistance: "coating",
+      def: "coating",
+      vel: "field",
+      accuracy: "field",
+      elementalAtk: "construction",
+      physicalAtk: "construction",
+    };
+    for (const stat of MANIPULATION_STATS) {
+      const manipulation = total(
+        equipped({ category: "manipulation", stat, grade: 4 }),
+        stat
+      );
+      const specialized = total(
+        equipped({ category: specialist[stat], grade: 4 }),
+        stat
+      );
+      expect(manipulation).toBeLessThan(specialized);
+    }
+  });
+
+  test("bônus equipado entra no stat efetivo, respeitando tetos", () => {
+    const player = makePlayer("Ignis");
+    const nexian = player.activeNexian;
+    // Estágio I: slots 1-2 valem (projeção fogo I + revestimento raio II).
+    expect(nexian.skillBonus("critical")).toEqual({ fixed: 2, percent: 0 });
+    expect(nexian.skillBonus("resistance")).toEqual({ fixed: 3, percent: 0 });
+    // Slot 4 (lendária IV) ainda fechado: bônus não conta.
+    expect(nexian.skillBonus("physicalAtk").fixed).toBe(0);
+    expect(nexian.getEffectiveStat("critical")).toBe(nexian.stats.critical + 2);
+
+    const capped = clone(Nexians[0]);
+    capped.stage = 3;
+    capped.stats.def = 49;
+    capped.stats.critical = 49;
+    capped.skillKit = {
+      slots: [0, 1, 2, 3].map(() => ({
+        element: "fire" as const,
+        category: "coating" as const,
+        rarity: "legendary" as const,
+        grade: 4 as const,
+      })),
+    };
+    const tank = new Nexian(capped);
+    expect(tank.getEffectiveStat("def")).toBe(50);
+    const critter = clone(capped);
+    critter.skillKit!.slots = critter.skillKit!.slots.map((s) => ({
+      ...s,
+      category: "projection" as const,
+    }));
+    expect(new Nexian(critter).getEffectiveStat("critical")).toBe(50);
+  });
+});
+
+describe("raridade, grau e efeito elemental", () => {
+  test("raridade limita o grau: comum não chega ao IV, lendária chega", () => {
+    expect(SKILLS.gradeCapByRarity).toEqual({
+      common: 2,
+      rare: 3,
+      legendary: 4,
+      elite: 4,
+    });
+  });
+
+  test("chance do efeito elemental: base, rara +10, lendária +20, elite garante", () => {
+    const attacker = new Nexian(clone(Nexians[0]));
+    const defender = new Nexian(clone(Nexians[1]));
+    const roll = (rarity: EquippedSkill["rarity"], random: number) => {
+      const spy = jest.spyOn(Math, "random").mockReturnValue(random);
+      const skill = resolveEquippedSkill(
+        "drakony",
+        equipped({ rarity, grade: rarity === "common" ? 2 : 4 }),
+        0
+      );
+      const result = applyElementalEffect(
+        new EffectManager(),
+        attacker,
+        defender,
+        skill,
+        10
+      );
+      spy.mockRestore();
+      return result.procced;
+    };
+    // Fogo base 25%: rolagem 0.30 falha na comum, passa na rara (35%)
+    // e na lendária (45%); elite garante mesmo com 0.99.
+    expect(roll("common", 0.3)).toBe(false);
+    expect(roll("rare", 0.3)).toBe(true);
+    expect(roll("legendary", 0.44)).toBe(true);
+    expect(roll("legendary", 0.46)).toBe(false);
+    expect(roll("elite", 0.99)).toBe(true);
+  });
+
+  test("efeito da habilidade separado do efeito do elemento", () => {
+    const skill = resolveEquippedSkill("drakony", equipped({ grade: 4, rarity: "legendary" }), 0);
+    // Sem efeito próprio de chance herdado do kit antigo.
+    expect(skill.effect.statsChanges).toEqual([]);
+    expect(skill.effect.chance).toBe(0);
+    expect(skill.statBonuses!.length).toBeGreaterThan(0);
+    expect(skill.elementalChanceBonus).toBe(20);
+  });
+});
+
+describe("cura forte só thalassai", () => {
+  test("manipulação de água cura só no thalassai", () => {
+    const slot = equipped({ element: "water", category: "manipulation", grade: 2 });
+    expect(resolveEquippedSkill("thalassai", slot, 1).healPercent).toBe(15);
+    const ferani = resolveEquippedSkill("ferani", slot, 1);
+    expect(ferani.healPercent).toBeUndefined();
+    expect(ferani.damage).toBeGreaterThan(0);
+  });
+
+  test("roster: só Nerys tem cura; floresta/luz mantêm efeito leve", () => {
+    for (const nexian of Nexians) {
+      const heals = nexian.skills.filter((s) => s.healPercent);
+      if (nexian.name === "Nerys") expect(heals).toHaveLength(1);
+      else expect(heals).toHaveLength(0);
+    }
+  });
+});
+
+describe("subir grau com essência e trocar com cristal", () => {
+  test("essência sobe o grau e é gasta do save real", () => {
+    const player = makePlayer("Ignis", { "elemental-essence": 3 });
+    const result = player.upgradeSkill(0);
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.skill.grade).toBe(2);
+      expect(result.cost).toBe(1);
+    }
+    expect(player.realEconomy.materials["elemental-essence"]).toBe(2);
+    // Comum no grau II é o teto: não sobe mais.
+    const capped = player.upgradeSkill(0);
+    expect(capped.ok).toBe(false);
+    expect(player.realEconomy.materials["elemental-essence"]).toBe(2);
+  });
+
+  test("sem essência não sobe", () => {
+    const player = makePlayer("Ignis", {});
+    expect(player.upgradeSkill(0).ok).toBe(false);
+    expect(player.activeNexian.effectiveSkillKit!.slots[0].grade).toBe(1);
+  });
+
+  test("troca custa cristal do elemento novo, sorteia raridade, grau volta ao I", () => {
+    const player = makePlayer("Ignis", { "crystal-lightning": 1 });
+    const result = player.swapSkill(0, "lightning", "field", undefined, () => 0.9);
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.skill.element).toBe("lightning");
+      expect(result.skill.category).toBe("field");
+      expect(result.skill.rarity).toBe("legendary"); // 0.90 cai nos 14%
+      expect(result.skill.grade).toBe(1);
+      expect(result.skill.name).toBe("Campo de Raio");
+    }
+    expect(player.realEconomy.materials["crystal-lightning"]).toBeUndefined();
+  });
+
+  test("kit só monta dentro dos elementos do nexian", () => {
+    const player = makePlayer("Ignis", { "crystal-water": 5 });
+    const result = player.swapSkill(0, "water", "projection");
+    expect(result.ok).toBe(false);
+    expect(player.realEconomy.materials["crystal-water"]).toBe(5);
+  });
+
+  test("manipulação guarda o atributo escolhido", () => {
+    const player = makePlayer("Ignis", { "crystal-fire": 1 });
+    const result = player.swapSkill(1, "fire", "manipulation", "vel", () => 0.1);
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.skill.stat).toBe("vel");
+      expect(result.skill.rarity).toBe("common");
+    }
+  });
+});
+
+describe("DEV não contamina o save real", () => {
+  test("subir, trocar e ajustar no DEV só mexem no kit DEV", () => {
+    const player = makePlayer("Ignis", { "elemental-essence": 2 }, true);
+    expect(player.upgradeSkill(0).ok).toBe(true);
+    expect(player.swapSkill(1, "fire", "field", undefined, () => 0.99).ok).toBe(true);
+    expect(player.setDevSkill(2, { rarity: "elite", grade: 4 })).toBe(true);
+
+    const nexian = player.activeNexian;
+    // Kit DEV mudou...
+    expect(nexian.effectiveSkillKit!.slots[0].grade).toBe(2);
+    expect(nexian.effectiveSkillKit!.slots[2].rarity).toBe("elite");
+    // ...kit real e saldos reais, não.
+    expect(nexian.skillKit!.slots[0].grade).toBe(1);
+    expect(nexian.skillKit!.slots[1].category).toBe("coating");
+    expect(player.realEconomy.materials["elemental-essence"]).toBe(2);
+
+    player.setDevAllCards(false);
+    expect(nexian.effectiveSkillKit!.slots[0].grade).toBe(1);
+    expect(nexian.skills[1].name).toBe("Chama Incandescente");
+  });
+
+  test("ajuste DEV direto é recusado com a chave desligada", () => {
+    const player = makePlayer("Ignis", {}, false);
+    expect(player.setDevSkill(0, { rarity: "elite" })).toBe(false);
+  });
+});
+
+describe("migração de save antigo", () => {
+  const oldSave = {
+    id: "old",
+    name: "Humberto",
+    mana: 1,
+    bag: [],
+    battleWins: 7,
+    nexianSquad: [
+      {
+        name: "Lykara", level: 9, exp: 40, stage: 2, synergy: 12,
+        stats: { hp: 150, hpMax: 170, physicalAtk: 33, elementalAtk: 29, def: 31, vel: 37, critical: 6, resistance: 4, accuracy: 100 },
+        skills: [], activeEffects: [],
+      },
+    ],
+    nexiansAcquired: [],
+    cardsAcquired: [],
+    deckBattle: [],
+  };
+
+  test("save sem kit ganha o kit inicial sem perder progresso", () => {
+    const migrated = migrateSavedPlayer(clone(oldSave));
+    const lykara = migrated.nexianSquad[0];
+    expect(lykara.level).toBe(9);
+    expect(lykara.stage).toBe(2);
+    expect(lykara.skillKit!.slots).toHaveLength(4);
+    expect(lykara.skillKit!.slots.map((s) => s.grade)).toEqual([1, 2, 3, 4]);
+    expect(migrated.battleWins).toBe(7);
+  });
+
+  test("kit salvo é preservado; slot inválido volta ao inicial", () => {
+    const save = clone(oldSave) as Record<string, unknown>;
+    (save.nexianSquad as Record<string, unknown>[])[0].skillKit = {
+      slots: [
+        { element: "earth", category: "field", rarity: "elite", grade: 4 },
+        { element: "fire", category: "projection", rarity: "rare", grade: 3 },
+        { element: "forest", category: "manipulation", rarity: "common", grade: 4, stat: "vel" },
+        { element: "forest", category: "coating", rarity: "legendary", grade: 4 },
+      ],
+    };
+    const migrated = migrateSavedPlayer(save);
+    const slots = migrated.nexianSquad[0].skillKit!.slots;
+    expect(slots[0]).toMatchObject({ element: "earth", rarity: "elite", grade: 4 });
+    // Fogo não é elemento da Lykara: volta ao slot inicial.
+    expect(slots[1].element).toBe("forest");
+    // Comum não passa do grau II, mesmo salvo errado.
+    expect(slots[2].grade).toBe(2);
+    expect(slots[3].grade).toBe(4);
+  });
+});
+
+describe("kit inicial do roster", () => {
+  test("4 slots nos elementos do nexian, raridade respeita o grau", () => {
+    for (const nexian of Nexians) {
+      const kit = nexian.skillKit!;
+      expect(kit.slots).toHaveLength(4);
+      const elements = [nexian.element, nexian.secondaryElement].filter(Boolean);
+      for (const slot of kit.slots) {
+        expect(elements).toContain(slot.element);
+        expect(slot.grade).toBeLessThanOrEqual(SKILLS.gradeCapByRarity[slot.rarity]);
+      }
+      expect(kit.slots.map((s) => s.rarity)).toEqual([
+        "common", "common", "rare", "legendary",
+      ]);
+    }
+  });
+
+  test("nomes duplicados mantêm cooldown próprio por slot", () => {
+    const props = clone(Nexians[0]);
+    props.stage = 3;
+    props.skillKit = {
+      slots: [0, 1, 2, 3].map(() => ({
+        element: "fire" as const,
+        category: "projection" as const,
+        rarity: "rare" as const,
+        grade: 3 as const,
+      })),
+    };
+    const nexian = new Nexian(props);
+    const ids = nexian.skills.map((s) => s.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(nexian.skills[1].name).toBe(nexian.skills[2].name);
+  });
+});
