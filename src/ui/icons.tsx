@@ -721,6 +721,93 @@ export function DismantleIcon({ size, className }: IconProps) {
   );
 }
 
+/**
+ * Stat glyphs (Humberto, 26/12): one monochrome symbol per
+ * trainable stat on the Treinamento piles — heart for HP, sword
+ * for physical attack, orb for elemental attack, shield for
+ * defense, wind lines for speed, target for accuracy, burst for
+ * critical, layered arcs for resistance.
+ */
+export type StatKind =
+  | "hpMax"
+  | "physicalAtk"
+  | "elementalAtk"
+  | "def"
+  | "vel"
+  | "resistance"
+  | "critical"
+  | "accuracy";
+
+export function StatIcon({
+  stat,
+  size,
+  className,
+}: { stat: StatKind } & IconProps) {
+  switch (stat) {
+    case "hpMax":
+      return (
+        <Base size={size} className={className}>
+          <path d="M12 20.5C6 16.5 3.5 13.2 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.6-2.5 6.9-8.5 10.9Z" />
+        </Base>
+      );
+    case "physicalAtk":
+      return (
+        <Base size={size} className={className}>
+          <path d="M5 19 15.5 8.5" />
+          <path d="M14 4.5 19.5 4l-.5 5.5-2.8-2.8L14 4.5Z" />
+          <path d="m6.5 14.5 3 3M4 20l2.5-.5L6 17 4 20Z" />
+        </Base>
+      );
+    case "elementalAtk":
+      return (
+        <Base size={size} className={className}>
+          <circle cx="12" cy="12" r="5.2" />
+          <path d="m12 8.8 1.8 3.2L12 15.2 10.2 12 12 8.8Z" fill="currentColor" opacity=".35" />
+          <path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M18.5 5.5l-1.8 1.8M7.3 16.7l-1.8 1.8" />
+        </Base>
+      );
+    case "def":
+      return (
+        <Base size={size} className={className}>
+          <path d="M12 3 5.5 5.5v5.6c0 4.3 2.8 7.3 6.5 9.4 3.7-2.1 6.5-5.1 6.5-9.4V5.5L12 3Z" />
+          <path d="M12 6.2v11.6M8.4 9.5h7.2" opacity=".65" />
+        </Base>
+      );
+    case "vel":
+      return (
+        <Base size={size} className={className}>
+          <path d="M3 7.5h9.5a2.8 2.8 0 1 0-2.8-2.8" />
+          <path d="M2.5 12h13.5a2.8 2.8 0 1 1-2.8 2.8" />
+          <path d="M4 16.8h6.5" />
+        </Base>
+      );
+    case "resistance":
+      return (
+        <Base size={size} className={className}>
+          <path d="M12 3.5 19 7v5c0 4.2-3 7.2-7 8.8C8 19.2 5 16.2 5 12V7l7-3.5Z" />
+          <path d="M12 7 15.8 8.9V12c0 2.5-1.6 4.3-3.8 5.3C9.8 16.3 8.2 14.5 8.2 12V8.9L12 7Z" opacity=".65" />
+          <circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none" />
+        </Base>
+      );
+    case "critical":
+      return (
+        <Base size={size} className={className}>
+          <path d="M12 2.8 14 9l6.2-2-4.6 4.6 4.6 4.6L14 14.2l-2 6.2-2-6.2-6.2 2 4.6-4.6L3.8 7 10 9l2-6.2Z" />
+          <circle cx="12" cy="11.6" r="1.2" fill="currentColor" stroke="none" />
+        </Base>
+      );
+    case "accuracy":
+      return (
+        <Base size={size} className={className}>
+          <circle cx="12" cy="12" r="8.2" />
+          <circle cx="12" cy="12" r="4.4" />
+          <circle cx="12" cy="12" r="1" fill="currentColor" stroke="none" />
+          <path d="M12 1.8v3M12 19.2v3M1.8 12h3M19.2 12h3" />
+        </Base>
+      );
+  }
+}
+
 /** Vigor crystal: training shard for nexian attributes. */
 export function VigorIcon({ size, className }: IconProps) {
   return (

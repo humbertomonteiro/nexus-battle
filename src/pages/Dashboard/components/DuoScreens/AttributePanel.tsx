@@ -2,13 +2,14 @@ import { useState } from "react";
 import type { Player, PlayerProps } from "../../../../core/entities/Player";
 import {
   breaksReached,
+  isCelebrating,
   lockCapacity,
-  nextBreak,
   TRAINABLE_STATS,
   TRAINING,
   type TrainableStat,
 } from "../../../../core/services/AttributeTraining";
 import HelpTip from "../../../../ui/HelpTip";
+import { StatIcon } from "../../../../ui/icons";
 import styles from "./AttributePanel.module.css";
 
 /**
@@ -116,24 +117,26 @@ export default function AttributePanel({
   return (
     <div className={styles.panel}>
       <div className={styles.headRow}>
-        <h3 className={styles.title}>Atributos</h3>
-        <HelpTip label="Como funciona o treinamento de atributos">
-          <strong>Treinamento de atributos.</strong> Cada treino gasta
+        <h3 className={styles.title}>Treinamento</h3>
+        <HelpTip label="Como funciona o treinamento">
+          <strong>Treinamento.</strong> Cada treino gasta
           Cristal de Vigor e rola sorte em todo atributo destrancado:
           pode subir, ficar ou descer. Nada fica ganho até travar: sem
           cadeado, todo atributo passa pelo random a cada treino. A
-          barra de cada pilha é o life, com só dois breaks: em 30% e
-          em 60%. Ao chegar a um break, clique no cadeado para
+          barra de cada pilha é o life, com um único break
+          garantido: em 30%. Ao chegar nele, clique no cadeado para
           trancar: o atributo fica protegido, não sobe nem desce, e
           cada cadeado fechado deixa o próximo treino mais caro.
           Começa com 1 cadeado; trancando um break, abre o próximo.
-          Depois dos 60% não há break garantido: continuar treinando
-          é por sua conta e risco, para nem todo mundo deixar o
-          Nexian perfeito.
+          Depois dos 30% não há outro break garantido: continuar
+          treinando é por sua conta e risco, para nem todo mundo
+          deixar o Nexian perfeito. Aos 80% a pilha brilha e pulsa
+          em celebração, mas sem proteção nenhuma: só o cadeado do
+          break de 30% protege.
         </HelpTip>
       </div>
       <p className={styles.subtitle}>
-        Treine com Cristal de Vigor · tranque os breaks
+        Treine com Cristal de Vigor · tranque o break de 30%
       </p>
 
       <div className={styles.actionRow}>
@@ -166,22 +169,24 @@ export default function AttributePanel({
           const fromHuman = humanBonus(stat);
           const total = base + bonus + fromHuman;
           const cap = TRAINING.cap[stat];
-          const step = TRAINING.step[stat];
           const locked = training.locked.includes(stat);
           const reached = breaksReached(training, stat);
-          const upcoming = nextBreak(training, stat);
           const lifePercent = Math.max(
             0,
             Math.min(100, (bonus / cap) * 100)
           );
           const delta = deltas?.[stat] ?? 0;
+          const celebrating = isCelebrating(training, stat);
           return (
             <div
               key={stat}
-              className={`${styles.pile} ${locked ? styles.pileLocked : ""}`}
+              className={`${styles.pile} ${celebrating ? styles.pileCelebration : ""}`}
+              data-celebration={celebrating ? stat : undefined}
             >
               <div className={styles.pileHead}>
-                <span className={styles.pileLabel}>{LABELS[stat]}</span>
+                <span className={styles.statIcon} data-stat-icon={stat}>
+                  <StatIcon stat={stat} size={16} />
+                </span>
                 <button
                   type="button"
                   className={`${styles.lockButton} ${locked ? styles.lockClosed : ""}`}
@@ -195,14 +200,25 @@ export default function AttributePanel({
                     locked
                       ? "Trancado: protegido do treino"
                       : reached > 0
-                        ? "Break alcançado: clique para trancar"
-                        : "Chegue a um break para trancar"
+                        ? "Break de 30% alcançado: clique para trancar"
+                        : "Chegue ao break de 30% para trancar"
                   }
                   onClick={() => toggleLock(stat)}
                 >
                   <LockIcon closed={locked} />
                 </button>
               </div>
+              <span className={styles.pileLabelRow}>
+                <span className={styles.pileLabel}>{LABELS[stat]}</span>
+                {celebrating && (
+                  <span
+                    className={styles.celebrationBadge}
+                    title="80% do teto: celebração, sem proteção"
+                  >
+                    80%
+                  </span>
+                )}
+              </span>
               <span className={styles.pileTotal}>
                 {total}
                 {delta !== 0 && (
@@ -238,13 +254,6 @@ export default function AttributePanel({
                     style={{ left: `${percent}%` }}
                   />
                 ))}
-              </span>
-              <span className={styles.pileMeta}>
-                {locked
-                  ? `Trancado · break ${reached}/${TRAINING.breakPercents.length}`
-                  : upcoming !== null
-                    ? `Próximo break +${upcoming} · treino ${signed(step)}/${signed(-step)}`
-                    : `Sem break garantido · treino ${signed(step)}/${signed(-step)} por sua conta e risco`}
               </span>
             </div>
           );

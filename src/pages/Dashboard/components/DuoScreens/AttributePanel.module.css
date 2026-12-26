@@ -30,14 +30,43 @@
   background:rgba(5,3,5,.72);
   border:1px solid rgba(150,116,58,.28);border-radius:4px;
 }
-.pileLocked{border-color:rgba(217,185,104,.75);background:rgba(74,52,16,.28)}
+/* 80% celebration (Humberto, 26/12): glow + pulse, no protection.
+   Reduced motion keeps the essential part visible: static strong
+   glow, gold border and the 80% badge; only the pulse stops. */
+.pileCelebration{
+  border-color:rgba(255,233,163,.95);
+  background:linear-gradient(160deg,rgba(90,58,16,.5),rgba(5,3,5,.72));
+  box-shadow:0 0 18px rgba(217,164,20,.55),inset 0 0 12px rgba(217,164,20,.25);
+  animation:pileCelebrate 1.6s ease-in-out infinite;
+}
+@keyframes pileCelebrate{
+  0%,100%{box-shadow:0 0 10px rgba(217,164,20,.4),inset 0 0 8px rgba(217,164,20,.18);filter:brightness(1)}
+  50%{box-shadow:0 0 26px rgba(217,164,20,.85),inset 0 0 16px rgba(255,233,163,.35);filter:brightness(1.18)}
+}
+@media (prefers-reduced-motion:reduce){
+  .pileCelebration{
+    animation:none;
+    box-shadow:0 0 22px rgba(217,164,20,.8),inset 0 0 14px rgba(255,233,163,.3);
+  }
+}
+.pileLabelRow{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.celebrationBadge{
+  padding:1px 7px;border:1px solid rgba(255,233,163,.9);border-radius:999px;
+  background:linear-gradient(135deg,#5a3a10,#8c6420);color:#ffe9a3;
+  font-family:'Cinzel',serif;font-size:.62rem;font-weight:800;letter-spacing:.5px;
+}
 .pileHead{display:flex;align-items:center;justify-content:space-between;gap:6px}
 .pileLabel{
-  font-family:'Cinzel',serif;font-size:.72rem;font-weight:700;
-  letter-spacing:.6px;text-transform:uppercase;color:rgba(220,200,240,.8);
+  font-family:'Cinzel',serif;font-size:.7rem;font-weight:700;line-height:1.15;
+  letter-spacing:.4px;white-space:nowrap;text-transform:uppercase;color:rgba(220,200,240,.8);
+}
+.statIcon{
+  width:26px;height:26px;min-width:26px;display:grid;place-items:center;
+  border:1px solid rgba(217,185,104,.45);border-radius:50%;
+  color:#cdb06a;background:rgba(8,5,7,.55);
 }
 .lockButton{
-  width:34px;height:34px;min-width:34px;display:grid;place-items:center;
+  width:30px;height:30px;min-width:30px;display:grid;place-items:center;
   cursor:pointer;border-radius:4px;
   border:1px solid rgba(150,116,58,.35);
   background:rgba(8,5,7,.72);color:rgba(220,200,160,.55);
@@ -66,7 +95,6 @@
   background:rgba(220,200,160,.35);
 }
 .breakTickHit{background:#ffe9a3;box-shadow:0 0 6px rgba(217,164,20,.9)}
-.pileMeta{overflow-wrap:break-word;font-size:.66rem;line-height:1.35;color:rgba(220,200,160,.6)}
 
 /* Mobile paisagem = desktop em escala, sem scroll de página. */
 @media (max-height:500px) and (orientation:landscape){
@@ -78,15 +106,15 @@
   .vigor{font-size:.7rem}
   .locksInfo{font-size:.66rem}
   .notice{font-size:.7rem}
-  .piles{gap:.45rem}
-  .pile{padding:.35rem .45rem;gap:.15rem}
-  .pileLabel{font-size:.6rem}
-  .lockButton{width:24px;height:24px;min-width:24px}
-  .pileTotal{font-size:.92rem}
-  .pileOrigin{font-size:.58rem}
+  .piles{gap:.35rem}
+  .pile{padding:.28rem .4rem;gap:.1rem}
+  .pileLabel{font-size:.56rem}
+  .statIcon{width:18px;height:18px;min-width:18px}
+  .lockButton{width:22px;height:22px;min-width:22px}
+  .pileTotal{font-size:.88rem}
+  .pileOrigin{font-size:.55rem;line-height:1.25}
   .lifeBar{height:7px}
-  .pileMeta{font-size:.56rem}
-}
+  }
 @media (max-width:900px) and (orientation:portrait){
   .piles{grid-template-columns:repeat(2,minmax(0,1fr))}
 }

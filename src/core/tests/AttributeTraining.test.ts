@@ -6,6 +6,7 @@ import { Nexians } from "../../data/NexiansData";
 import { emptyEconomy } from "../services/Economy";
 import {
   breaksReached,
+  isCelebrating,
   emptyAttributeTraining,
   lockCapacity,
   nextBreak,
@@ -58,16 +59,45 @@ const trained = (
 });
 
 describe("breaks e cadeados", () => {
-  test("só dois breaks, em 30% e 60% do teto", () => {
-    expect(TRAINING.breakPercents).toEqual([30, 60]);
-    expect(trainingBreaks("physicalAtk")).toEqual([3, 5]);
-    expect(trainingBreaks("hpMax")).toEqual([9, 18]);
-    expect(breaksReached(trained({ vel: 3 }), "vel")).toBe(1);
+  test("um único break garantido, em 30% do teto", () => {
+    expect(TRAINING.breakPercents).toEqual([30]);
+    expect(trainingBreaks("physicalAtk")).toEqual([3]);
+    expect(trainingBreaks("hpMax")).toEqual([9]);
+    expect(breaksReached(trained({ vel: 2 }), "vel")).toBe(1);
     expect(breaksReached(trained({ vel: 1 }), "vel")).toBe(0);
-    // Depois dos 60% não há outro break: no teto continua 2.
-    expect(breaksReached(trained({ vel: TRAINING.cap.vel }), "vel")).toBe(2);
-    expect(nextBreak(trained({ vel: 2 }), "vel")).toBe(4);
+    // Depois dos 30% não há outro break: no teto continua 1,
+    // e seguir treinando é por conta e risco.
+    expect(breaksReached(trained({ vel: TRAINING.cap.vel }), "vel")).toBe(1);
+    expect(nextBreak(trained({ vel: 1 }), "vel")).toBe(2);
+    expect(nextBreak(trained({ vel: 2 }), "vel")).toBeNull();
     expect(nextBreak(trained({ vel: 4 }), "vel")).toBeNull();
+  });
+
+  test("celebração aos 80% brilha sem proteger", () => {
+    // Velocidade teto 6: 80% = 4,8, então +5 celebra, +4 não.
+    expect(isCelebrating(trained({ vel: 5 }), "vel")).toBe(true);
+    expect(isCelebrating(trained({ vel: 4 }), "vel")).toBe(false);
+    // Trancado não celebra: quem protege é o cadeado, não o brilho.
+    expect(isCelebrating(trained({ vel: 5 }, ["vel"]), "vel")).toBe(false);
+    // E celebrar não protege: destrancado aos 80% desce no random.
+    const down = rollAttributeTraining(trained({ vel: 5 }), () => 0.99);
+    expect(down.state.bonus.vel).toBe(4);
+  });
+
+  test("save travado no antigo break de 60% mantém a proteção", () => {
+    // Velocidade travada em +4 (antigo break de 60% do teto 6):
+    // a migração preserva o cadeado e o treino não a move.
+    const migrated = normalizeAttributeTraining({
+      bonus: { ...emptyAttributeTraining().bonus, vel: 4 },
+      locked: ["vel"],
+      peakLocked: 1,
+      attempts: 9,
+    });
+    expect(migrated.locked).toEqual(["vel"]);
+    expect(migrated.bonus.vel).toBe(4);
+    const down = rollAttributeTraining(migrated, () => 0.99);
+    expect(down.state.bonus.vel).toBe(4);
+    expect(down.deltas.vel).toBe(0);
   });
 
   test("começa com 1 cadeado; trancar um break abre o próximo", () => {
