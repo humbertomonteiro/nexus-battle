@@ -66,7 +66,11 @@ import {
 import { cardSynergyGain } from "../../core/services/CardManager";
 import { cardByName } from "../../data/NexianCards";
 import { peoplePassives } from "../../data/PeoplePassives";
-import { elementalEffectDescription } from "../../core/services/ElementalEffects";
+import {
+  elementalEffectDescription,
+  elementalEffectShortText,
+} from "../../core/services/ElementalEffects";
+import HelpTip from "../../ui/HelpTip";
 
 /**
  * BattleArena — medieval dark layout from Humberto's reference:
@@ -1347,7 +1351,9 @@ function BattleArenaInner({
                 : amp.physicalPercent;
             const detail = skill.healPercent
               ? `Cura ${skill.healPercent}% · amp +${amp.elementalPercent}%`
-              : `${skill.damage} dano ${attackKind} · amp +${ampPct}%`;
+              : skill.field
+                ? `Sem dano · buff de área por ${skill.field.durationRounds} rounds${skill.field.cleanse ? ` · limpa e cura leve ${skill.field.healPercent}%` : ""}`
+                : `${skill.damage} dano ${attackKind} · amp +${ampPct}%`;
             const expanded = expandedSkill === `${side}:${skill.name}`;
             return (
               <div key={skill.id ?? skill.name} className={styles.plateSkillItem}>
@@ -1403,10 +1409,7 @@ function BattleArenaInner({
                   <span className={styles.skillPlaqueName}>{skill.name}</span>
                   <span className={styles.skillPlaqueDetail}>
                     {detail}
-                    {skill.grade > 0
-                      ? ` · Grau ${["", "I", "II", "III", "IV"][skill.grade]}${skill.rarity ? ` ${{ common: "Comum", rare: "Rara", legendary: "Lendária", elite: "Elite" }[skill.rarity]}` : ""}`
-                      : ""}
-                    {skill.turnCooldown > 0
+                                        {skill.turnCooldown > 0
                       ? ` · CD ${skill.turnCooldown}`
                       : ""}
                   </span>
@@ -1418,18 +1421,32 @@ function BattleArenaInner({
               {expanded && (
                 <p className={styles.plateSkillEffect} data-skill-effect={skill.name} onClick={() => setExpandedSkill(null)} title="Toque para fechar">
                   <strong>Efeito:</strong> {skill.effect.description}
-                  {skill.grade > 0 && elementalEffectDescription(skill.element) && (
-                    <>
-                      {" "}
-                      <strong>Elemento:</strong>{" "}
-                      {elementalEffectDescription(skill.element)}
-                    </>
-                  )}
+                  {skill.grade > 0 &&
+                    elementalEffectShortText(
+                      skill.element,
+                      skill.elementalChanceBonus ?? 0,
+                      skill.rarity === "elite"
+                    ) && (
+                      <>
+                        {" "}
+                        {elementalEffectShortText(
+                          skill.element,
+                          skill.elementalChanceBonus ?? 0,
+                          skill.rarity === "elite"
+                        )}
+                        .{" "}
+                        <span
+                          onClick={(event) => event.stopPropagation()}
+                        >
+                          <HelpTip label="O que faz o efeito do elemento">
+                            {elementalEffectDescription(skill.element)}
+                          </HelpTip>
+                        </span>
+                      </>
+                    )}
                   <span className={styles.plateSkillEffectMeta}>
                     {detail}
-                    {skill.grade > 0
-                      ? ` · Grau ${["", "I", "II", "III", "IV"][skill.grade]}${skill.rarity ? ` ${{ common: "Comum", rare: "Rara", legendary: "Lendária", elite: "Elite" }[skill.rarity]}` : ""}`
-                      : " · golpe físico"}
+                    {skill.grade > 0 ? "" : " · golpe físico"}
                     {skill.turnCooldown > 0
                       ? ` · recarga ${skill.turnCooldown} turnos`
                       : " · sem recarga"}
@@ -1626,7 +1643,9 @@ function BattleArenaInner({
                 : amp.physicalPercent;
             const detail = skill.healPercent
               ? `Cura ${skill.healPercent}% · amp +${amp.elementalPercent}%`
-              : `${skill.damage} dano ${attackKind} · amp +${ampPct}%`;
+              : skill.field
+                ? `Sem dano · buff de área por ${skill.field.durationRounds} rounds${skill.field.cleanse ? ` · limpa e cura leve ${skill.field.healPercent}%` : ""}`
+                : `${skill.damage} dano ${attackKind} · amp +${ampPct}%`;
             return (
               <button
                 key={skill.id ?? skill.name}
@@ -1660,11 +1679,7 @@ function BattleArenaInner({
                   <span className={styles.skillPlaqueDetail}>
                     {onCooldown
                       ? "em recarga"
-                      : `${detail}${
-                          skill.grade > 0
-                            ? ` · Grau ${["", "I", "II", "III", "IV"][skill.grade]}${skill.rarity ? ` ${{ common: "Comum", rare: "Rara", legendary: "Lendária", elite: "Elite" }[skill.rarity]}` : ""}`
-                            : ""
-                        }${skill.turnCooldown > 0 ? ` · CD ${skill.turnCooldown}` : ""}`}
+                      : `${detail}${skill.turnCooldown > 0 ? ` · CD ${skill.turnCooldown}` : ""}`}
                   </span>
                 </span>
               </button>

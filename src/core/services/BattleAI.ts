@@ -107,11 +107,32 @@ export class BattleAI {
       return actions;
     }
 
+    // Campo (26/12): legendary/elite field cleanses + lightly
+    // heals when hurt or debuffed. Opening it early just for the
+    // buff is a player choice — the AI only spends the turn on a
+    // field with no damaging technique available (sim: early
+    // opening widened the roster range, Varkoth/Mentis fell).
+    const fieldSkill = availableSkills.find((skill) => skill.field);
+    if (fieldSkill?.field) {
+      const debuffed = activeNexian.activeEffects.some((e) => e.negative);
+      if (
+        fieldSkill.field.cleanse &&
+        (healthPercentage < 60 || debuffed)
+      ) {
+        actions.push({ type: "skill", data: fieldSkill });
+        return actions;
+      }
+    }
+
     if (availableSkills.length > 0) {
       const skillPower = (skill: Skill) =>
         activeNexian.getEffectiveStat(BattleActor.attackStatFor(skill)) +
         skill.damage;
-      const bestSkill = availableSkills.reduce((best, skill) =>
+      const damaging = availableSkills.filter(
+        (skill) => skill.damage > 0 && !skill.field
+      );
+      const pool = damaging.length > 0 ? damaging : availableSkills;
+      const bestSkill = pool.reduce((best, skill) =>
         skillPower(skill) > skillPower(best) ? skill : best
       );
       actions.push({ type: "skill", data: bestSkill });

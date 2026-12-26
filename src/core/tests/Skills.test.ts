@@ -2,6 +2,8 @@ import { Nexian } from "../entities/Nexian";
 import { Player, type PlayerProps } from "../entities/Player";
 import { Nexians } from "../../data/NexiansData";
 import {
+  catalogSkillName,
+  equippedSkillName,
   MANIPULATION_STATS,
   resolveEquippedSkill,
   SKILL_CATEGORIES,
@@ -9,6 +11,8 @@ import {
   skillStatBonuses,
 } from "../services/Skills";
 import { applyElementalEffect } from "../services/ElementalEffects";
+import { BattleActor } from "../services/BattleActor";
+import { PassiveManager } from "../services/PassiveManager";
 import { EffectManager } from "../services/EffectManager";
 import { migrateSavedPlayer } from "../services/SaveMigration";
 import { emptyEconomy } from "../services/Economy";
@@ -56,11 +60,66 @@ describe("categorias e stats (Guia 3)", () => {
       skillStatBonuses(equipped({ category, stat, grade: 4 })).map((b) => b.stat);
     expect(statsOf("projection")).toEqual(["critical", "elementalAtk"]);
     expect(statsOf("coating")).toEqual(["resistance", "def"]);
-    expect(statsOf("construction")).toEqual(["elementalAtk", "physicalAtk"]);
-    expect(statsOf("field")).toEqual(["vel", "accuracy"]);
-    expect(statsOf("propulsion")).toEqual(["critical", "physicalAtk", "elementalAtk"]);
+    expect(statsOf("construction")).toEqual(["elementalAtk", "physicalAtk", "def", "resistance"]);
+    expect(statsOf("field")).toEqual(["vel", "accuracy", "elementalAtk", "critical"]);
+    expect(statsOf("propulsion")).toEqual(["critical", "physicalAtk", "elementalAtk", "vel"]);
     for (const stat of MANIPULATION_STATS)
       expect(statsOf("manipulation", stat)).toEqual([stat]);
+  });
+
+  test("propulsão dá velocidade abaixo do Campo, especialista nela", () => {
+    const velOf = (category: EquippedSkill["category"], grade: SkillGrade) =>
+      skillStatBonuses(equipped({ category, grade })).find((b) => b.stat === "vel");
+    // Inteiros I-II, percentual contido III-IV (Humberto, 26/12).
+    expect(velOf("propulsion", 1)).toEqual({ stat: "vel", fixed: 1 });
+    expect(velOf("propulsion", 2)).toEqual({ stat: "vel", fixed: 1 });
+    expect(velOf("propulsion", 3)).toEqual({ stat: "vel", fixed: 1, percent: 1 });
+    expect(velOf("propulsion", 4)).toEqual({ stat: "vel", fixed: 1, percent: 2 });
+    for (const grade of [2, 3, 4] as SkillGrade[]) {
+      const campo = velOf("field", grade)!;
+      const propulsao = velOf("propulsion", grade)!;
+      expect(propulsao.fixed).toBeLessThan(campo.fixed);
+      expect(propulsao.percent ?? 0).toBeLessThanOrEqual(campo.percent ?? 0);
+    }
+  });
+
+  test("construção protege e campo bate, abaixo dos especialistas", () => {
+    const bonusOf = (
+      category: EquippedSkill["category"],
+      grade: SkillGrade,
+      stat: string
+    ) =>
+      skillStatBonuses(equipped({ category, grade })).find((b) => b.stat === stat);
+    // Construção def/res: inteiros I-II, def percentual contido
+    // III-IV, sempre abaixo do Revestimento (Humberto, 26/12).
+    expect(bonusOf("construction", 1, "def")).toEqual({ stat: "def", fixed: 1 });
+    expect(bonusOf("construction", 4, "def")).toEqual({ stat: "def", fixed: 1, percent: 2 });
+    expect(bonusOf("construction", 4, "resistance")).toEqual({ stat: "resistance", fixed: 2 });
+    // Campo ATK elemental abaixo de Projeção e Construção.
+    expect(bonusOf("field", 1, "elementalAtk")).toEqual({ stat: "elementalAtk", fixed: 1 });
+    expect(bonusOf("field", 4, "elementalAtk")).toEqual({ stat: "elementalAtk", fixed: 2, percent: 2 });
+    for (const grade of [1, 2, 3, 4] as SkillGrade[]) {
+      for (const stat of ["def", "resistance"]) {
+        const construcao = bonusOf("construction", grade, stat)!;
+        const revestimento = bonusOf("coating", grade, stat)!;
+        // Igual só no grau I de defesa (+1, mínimo inteiro);
+        // abaixo do especialista em todo o resto.
+        expect(construcao.fixed + (construcao.percent ?? 0)).toBeLessThanOrEqual(
+          revestimento.fixed + (revestimento.percent ?? 0)
+        );
+        if (!(grade === 1 && stat === "def"))
+          expect(construcao.fixed + (construcao.percent ?? 0)).toBeLessThan(
+            revestimento.fixed + (revestimento.percent ?? 0)
+          );
+      }
+      const campo = bonusOf("field", grade, "elementalAtk")!;
+      for (const specialist of ["projection", "construction"] as const) {
+        const spec = bonusOf(specialist, grade, "elementalAtk")!;
+        expect(campo.fixed + (campo.percent ?? 0)).toBeLessThanOrEqual(
+          spec.fixed + (spec.percent ?? 0)
+        );
+      }
+    }
   });
 
   test("graus I-II só inteiros; III-IV percentual contido", () => {
@@ -113,7 +172,7 @@ describe("categorias e stats (Guia 3)", () => {
     }
   });
 
-  test("bônus equipado entra no stat efetivo, respeitando tetos", () => {
+  test("bônus da habilidade entra no stat efetivo, respeitando tetos", () => {
     const player = makePlayer("Ignis");
     const nexian = player.activeNexian;
     // Estágio I: slots 1-2 valem (projeção fogo I + revestimento raio II).
@@ -185,6 +244,37 @@ describe("raridade, grau e efeito elemental", () => {
     expect(roll("elite", 0.99)).toBe(true);
   });
 
+  test("elite nunca abaixo de 2 de cooldown, qualquer grau (Humberto, 26/12)", () => {
+    // O caso dele: raio elite grau I eletrocutava todos os rounds.
+    const eliteI = resolveEquippedSkill(
+      "drakony",
+      equipped({ element: "lightning", rarity: "elite", grade: 1 }),
+      0
+    );
+    expect(eliteI.name).toBe("Projeção de Raio elite I");
+    expect(eliteI.turnCooldown).toBe(2);
+    // Graus acima já esperam mais; o piso não encurta nada.
+    for (const grade of [2, 3, 4] as SkillGrade[]) {
+      const skill = resolveEquippedSkill(
+        "drakony",
+        equipped({ element: "lightning", rarity: "elite", grade }),
+        0
+      );
+      expect(skill.turnCooldown).toBe(SKILLS.cooldownByGrade[grade]);
+    }
+    // Sem elite, grau I continua recarga 1.
+    expect(
+      resolveEquippedSkill("drakony", equipped({ grade: 1 }), 0).turnCooldown
+    ).toBe(1);
+    expect(
+      resolveEquippedSkill(
+        "drakony",
+        equipped({ rarity: "legendary", grade: 1 }),
+        0
+      ).turnCooldown
+    ).toBe(1);
+  });
+
   test("efeito da habilidade separado do efeito do elemento", () => {
     const skill = resolveEquippedSkill("drakony", equipped({ grade: 4, rarity: "legendary" }), 0);
     // Sem efeito próprio de chance herdado do kit antigo.
@@ -244,7 +334,7 @@ describe("subir grau com essência e trocar com cristal", () => {
       expect(result.skill.category).toBe("field");
       expect(result.skill.rarity).toBe("legendary"); // 0.90 cai nos 14%
       expect(result.skill.grade).toBe(1);
-      expect(result.skill.name).toBe("Campo de Raio");
+      expect(equippedSkillName(result.skill)).toBe("Campo de Raio lendário I");
     }
     expect(player.realEconomy.materials["crystal-lightning"]).toBeUndefined();
   });
@@ -285,7 +375,7 @@ describe("DEV não contamina o save real", () => {
 
     player.setDevAllCards(false);
     expect(nexian.effectiveSkillKit!.slots[0].grade).toBe(1);
-    expect(nexian.skills[1].name).toBe("Chama Incandescente");
+    expect(nexian.skills[1].name).toBe("Projeção de Fogo I");
   });
 
   test("ajuste DEV direto é recusado com a chave desligada", () => {
@@ -375,5 +465,110 @@ describe("kit inicial do roster", () => {
     const ids = nexian.skills.map((s) => s.id);
     expect(new Set(ids).size).toBe(ids.length);
     expect(nexian.skills[1].name).toBe(nexian.skills[2].name);
+  });
+});
+
+
+describe("Campo sem dano (Humberto, 26/12)", () => {
+  const fieldSkill = (rarity: EquippedSkill["rarity"], grade: SkillGrade) =>
+    resolveEquippedSkill(
+      "drakony",
+      equipped({ category: "field", rarity, grade }),
+      0
+    );
+
+  test("comum/rara: sem dano, buff de área, sem limpeza nem cura", () => {
+    for (const [rarity, grade] of [["common", 2], ["rare", 3]] as const) {
+      const skill = fieldSkill(rarity, grade);
+      expect(skill.damage).toBe(0);
+      expect(skill.animation).toBe("support");
+      expect(skill.turnCooldown).toBe(SKILLS.fieldDurationByGrade[grade] + 1);
+      expect(skill.field?.cleanse).toBe(false);
+      expect(skill.field?.healPercent).toBeUndefined();
+      expect(skill.field?.elementalEffectDamagePercent).toBeGreaterThan(0);
+      expect(skill.effect.description).toContain("sem dano");
+    }
+  });
+
+  test("lendária/elite: limpa negativos e cura leve, elite mais forte", () => {
+    const legendary = fieldSkill("legendary", 4);
+    const elite = fieldSkill("elite", 4);
+    expect(legendary.field?.cleanse).toBe(true);
+    expect(legendary.field?.healPercent).toBe(8);
+    expect(elite.field?.cleanse).toBe(true);
+    expect(elite.field?.healPercent).toBe(10);
+    // Cura leve do Campo fica abaixo da cura thalassai grau IV.
+    expect(elite.field!.healPercent!).toBeLessThan(SKILLS.thalassaiHealByGrade[4]);
+  });
+
+  test("em batalha: buff entra, lendária limpa e cura, sem dano direto", () => {
+    const attacker = new Nexian(clone(Nexians[0])); // Ignis
+    const defender = new Nexian(clone(Nexians[1])); // Storm
+    attacker.stats.hp = attacker.stats.hpMax - 40;
+    const effects = new EffectManager();
+    effects.applyEffect(
+      {
+        name: "Queimadura", target: "enemy", duration: 2, chance: 100,
+        kind: "status", negative: true, hpPerTurn: true,
+        description: "teste",
+        statsChanges: [{ stat: "hp", value: -1.5, type: "percentage" }],
+      },
+      attacker
+    );
+    const hpBefore = attacker.stats.hp;
+    const defenderHp = defender.stats.hp;
+    const actor = new BattleActor(effects, new PassiveManager());
+    const result = actor.attack(attacker, defender, fieldSkill("legendary", 4));
+    expect(result.finalDamage).toBe(0);
+    expect(defender.stats.hp).toBe(defenderHp);
+    expect(attacker.stats.hp).toBeGreaterThan(hpBefore);
+    expect(attacker.activeEffects.some((e) => e.name === "Queimadura")).toBe(false);
+    const campo = attacker.activeEffects.find((e) => e.name === "Campo ativo");
+    expect(campo?.elementalEffectDamagePercent).toBe(25);
+    expect(attacker.elementalEffectDamagePercent()).toBe(25);
+    expect(result.messages.join(" ")).toContain("buff de área");
+  });
+
+  test("buff do Campo aumenta o dano do efeito elemental (queimadura)", () => {
+    const attacker = new Nexian(clone(Nexians[0]));
+    const defender = new Nexian(clone(Nexians[1]));
+    const effects = new EffectManager();
+    const actor = new BattleActor(effects, new PassiveManager());
+    actor.attack(attacker, defender, fieldSkill("common", 2));
+    // Elite fire projection garante queimadura; com Campo ativo
+    // (+15% grau II) o DoT sai maior que o -2,5% base da elite.
+    const eliteFire = resolveEquippedSkill(
+      "drakony",
+      equipped({ category: "projection", rarity: "elite", grade: 4 }),
+      1
+    );
+    const proc = applyElementalEffect(effects, attacker, defender, eliteFire, 10);
+    expect(proc.procced).toBe(true);
+    const burn = defender.activeEffects.find((e) => e.name === "Queimadura");
+    expect(burn?.statsChanges[0].value).toBeCloseTo(-2.5 * 1.15);
+  });
+});
+
+describe("nome da habilidade e duração do Campo (Humberto, 26/12)", () => {
+  test("nome = categoria + elemento + raridade + grau, comum sem raridade", () => {
+    expect(catalogSkillName("water", "field", "rare", 3)).toBe("Campo de Água raro III");
+    expect(catalogSkillName("fire", "projection", "legendary", 3)).toBe("Projeção de Fogo lendário III");
+    expect(catalogSkillName("lightning", "coating", "elite", 4)).toBe("Revestimento de Raio elite IV");
+    expect(catalogSkillName("fire", "propulsion", "common", 2)).toBe("Propulsão de Fogo II");
+  });
+
+  test("Campo dura mais que as outras e a recarga passa da duração", () => {
+    for (const grade of [1, 2, 3, 4] as SkillGrade[]) {
+      const skill = resolveEquippedSkill(
+        "drakony",
+        equipped({ category: "field", rarity: "legendary", grade }),
+        0
+      );
+      expect(skill.field?.durationRounds).toBe(grade <= 2 ? 3 : 4);
+      expect(skill.turnCooldown).toBe(skill.field!.durationRounds + 1);
+      expect(skill.effect.description).toContain(
+        `(${skill.field!.durationRounds} rounds)`
+      );
+    }
   });
 });

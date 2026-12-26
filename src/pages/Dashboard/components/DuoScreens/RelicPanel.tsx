@@ -14,7 +14,12 @@ import {
 } from "../../../../core/services/Relics";
 import GameButton from "../../../../ui/GameButton";
 import HelpTip from "../../../../ui/HelpTip";
-import { CrownIcon, GearIcon, HumanIcon, SparkIcon } from "../../../../ui/icons";
+import {
+  CrownIcon,
+  GearIcon,
+  HumanIcon,
+  SparkIcon,
+} from "../../../../ui/icons";
 import styles from "./RelicPanel.module.css";
 
 /**
@@ -60,11 +65,11 @@ export default function RelicPanel({
   const state = player.relics;
   const usable = player.effectiveRelics;
   const equippedUids = new Set(
-    Object.values(state.equipped).filter(Boolean) as string[]
+    Object.values(state.equipped).filter(Boolean) as string[],
   );
   const byUid = useMemo(
     () => new Map(usable.map((relic) => [relic.uid, relic])),
-    [usable]
+    [usable],
   );
   const main = mainUid ? byUid.get(mainUid) : undefined;
   const mainDef = main ? relicDefById(main.defId) : undefined;
@@ -121,7 +126,7 @@ export default function RelicPanel({
     if (def.type !== mainDef.type || stack.rarity !== main.rarity) return [];
     if (stack.devOnly !== Boolean(main.devOnly)) return [];
     return stack.relics.filter(
-      (r) => r.uid !== main.uid && !equippedUids.has(r.uid)
+      (r) => r.uid !== main.uid && !equippedUids.has(r.uid),
     );
   };
 
@@ -152,7 +157,7 @@ export default function RelicPanel({
     setMessage(
       result.success
         ? `${mainDef.name} subiu para ${RELIC_RARITY_LABELS[terms.next]}!`
-        : `O sacrifício falhou: ${mainDef.name} foi mantida e as sacrificadas se perderam.`
+        : `O sacrifício falhou: ${mainDef.name} foi mantida e as sacrificadas se perderam.`,
     );
     setMainUid(null);
     setSacrificeUids([]);
@@ -164,15 +169,14 @@ export default function RelicPanel({
       <div className={styles.titleRow}>
         <h3 className={styles.title}>Relíquias</h3>
         <HelpTip label="Como funcionam as relíquias">
-          Monte a build do alquimista: uma Manopla (sinergia e mana),
-          um Martelo (efeito dos cards) e um Orbe (velocidade e
-          habilidades do nexian). Cada tipo tem variações para builds
-          diferentes. Para melhorar, escolha a relíquia principal e
-          sacrifique 3 do mesmo tipo e raridade: comum para rara é
-          garantido, rara para lendária tem 60% de chance (se falhar, a
-          principal fica e as sacrificadas se perdem) e lendária para
-          Legado é garantido gastando joias. Relíquias caem só na
-          história, em fases específicas de cada área.
+          Monte a build do alquimista: uma Manopla (sinergia e mana), um Martelo
+          (efeito dos cards) e um Orbe (velocidade e habilidades do nexian).
+          Cada tipo tem variações para builds diferentes. Para melhorar, escolha
+          a relíquia principal e sacrifique 3 do mesmo tipo e raridade: comum
+          para rara é garantido, rara para lendária tem 60% de chance (se
+          falhar, a principal fica e as sacrificadas se perdem) e lendária para
+          Legado é garantido gastando joias. Relíquias caem só na história, em
+          fases específicas de cada área.
           {player.devAllCards
             ? " Com a chave DEV ligada, cópias DEV liberam equipar e sacrificar para teste, sem tocar na coleção real."
             : ""}
@@ -240,12 +244,10 @@ export default function RelicPanel({
             <>
               <span>
                 Escolha {RELICS.sacrificeCount} relíquias do mesmo tipo e
-                raridade abaixo ({sacrificeUids.length}/
-                {RELICS.sacrificeCount}). Chance de subir para{" "}
-                {RELIC_RARITY_LABELS[terms.next]}: {terms.chance}%
-                {terms.jewelCost > 0
-                  ? ` · custa ${terms.jewelCost} joias`
-                  : ""}
+                raridade abaixo ({sacrificeUids.length}/{RELICS.sacrificeCount}
+                ). Chance de subir para {RELIC_RARITY_LABELS[terms.next]}:{" "}
+                {terms.chance}%
+                {terms.jewelCost > 0 ? ` · custa ${terms.jewelCost} joias` : ""}
                 .
               </span>
               {!confirming ? (
@@ -277,8 +279,7 @@ export default function RelicPanel({
                   <span>
                     Deseja realmente sacrificar {RELICS.sacrificeCount}{" "}
                     relíquias para tentar subir {mainDef.name} para{" "}
-                    {RELIC_RARITY_LABELS[terms.next]}? Chance:{" "}
-                    {terms.chance}%
+                    {RELIC_RARITY_LABELS[terms.next]}? Chance: {terms.chance}%
                     {terms.jewelCost > 0
                       ? `, gastando ${terms.jewelCost} joias`
                       : ""}
@@ -310,19 +311,19 @@ export default function RelicPanel({
 
       {stacks.length === 0 ? (
         <p className={styles.empty}>
-          Nenhuma relíquia ainda. Elas caem na história, em fases
-          específicas de cada área.
+          Nenhuma relíquia ainda. Elas caem na história, em fases específicas de
+          cada área.
         </p>
       ) : (
         <ul className={styles.list} aria-label="Coleção de relíquias">
           {stacks.map((stack) => {
             const def = relicDefById(stack.defId)!;
             const equippedHere = stack.relics.find((r) =>
-              equippedUids.has(r.uid)
+              equippedUids.has(r.uid),
             );
             const eligible = eligibleSacrifices(stack);
             const selectedHere = eligible.filter((r) =>
-              sacrificeUids.includes(r.uid)
+              sacrificeUids.includes(r.uid),
             ).length;
             const isMainStack =
               main !== undefined &&

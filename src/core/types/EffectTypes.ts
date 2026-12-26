@@ -62,6 +62,8 @@ export interface Effect {
   refreshable?: boolean;
   /** Charge strength: +% on the next skill (Ímpeto). */
   nextSkillBoostPercent?: number;
+  /** Campo ativo: +% damage on the bearer's elemental effects. */
+  elementalEffectDamagePercent?: number;
 }
 
 export interface StatsChanges {
