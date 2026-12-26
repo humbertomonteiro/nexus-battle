@@ -22,7 +22,10 @@ import {
   SKILLS,
   unlockedSkillSlots,
 } from "../../../../core/services/Skills";
-import { elementalEffectDescription } from "../../../../core/services/ElementalEffects";
+import {
+  elementalEffectDescription,
+  elementalEffectShortText,
+} from "../../../../core/services/ElementalEffects";
 import { peoplePassives } from "../../../../data/PeoplePassives";
 import { ELEMENT_LABELS, PASSIVE_LABELS, PEOPLE_LABELS } from "../../../../ui/labels";
 import HelpTip from "../../../../ui/HelpTip";
@@ -207,14 +210,16 @@ export default function SkillPanel({
                   ? `Cura biológica thalassai de ${resolved.healPercent}% do HP máximo`
                   : `${resolved.damage} dano`}
                 {` · recarga ${resolved.turnCooldown} · equipado: ${bonusText(skillStatBonuses(slot))}.`}
-                {slot.rarity === "elite"
-                  ? " Efeito do elemento garantido e mais forte."
-                  : resolved.elementalChanceBonus
-                    ? ` Efeito do elemento com +${resolved.elementalChanceBonus} pontos de chance.`
-                    : " Efeito do elemento na chance base."}
-                {elementalEffectDescription(slot.element)
-                  ? ` ${elementalEffectDescription(slot.element)}`
-                  : ""}
+                {` ${elementalEffectShortText(
+                  slot.element,
+                  resolved.elementalChanceBonus ?? 0,
+                  slot.rarity === "elite"
+                )}.`}{" "}
+                <HelpTip
+                  label={`O que faz o efeito de ${ELEMENT_LABELS[slot.element]}`}
+                >
+                  {elementalEffectDescription(slot.element)}
+                </HelpTip>
               </span>
               {locked && (
                 <span className={styles.lockedNote}>

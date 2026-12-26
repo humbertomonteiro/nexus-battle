@@ -22,6 +22,9 @@ export const ELECTROCUTED_CHANCE = 20;
 
 export interface ElementalEffectInfo {
   name: string;
+  /** Short verb for the one-line skill text (Humberto, 25/12):
+   *  "20% de chance de eletrocutar" — full explanation behind "?". */
+  verb: string;
   /** Front description: light proc and elite version. */
   description: string;
   target: "self" | "enemy";
@@ -30,54 +33,63 @@ export interface ElementalEffectInfo {
 export const ELEMENTAL_EFFECTS: Record<NexianElement, ElementalEffectInfo> = {
   fire: {
     name: "Queimadura",
+    verb: "queimar",
     target: "enemy",
     description:
       "Fogo queima: 25% de chance de -1,5% do HP máximo por round por 2 rounds. Habilidade elite garante: -2,5% por round por 3 rounds.",
   },
   ice: {
     name: "Lentidão",
+    verb: "deixar lento",
     target: "enemy",
     description:
       "Gelo deixa lento: 25% de chance de -10% de velocidade por 2 rounds. Habilidade elite garante: -20% de velocidade.",
   },
   lightning: {
     name: "Eletrocutado",
+    verb: "eletrocutar",
     target: "enemy",
     description:
       "Raio eletrocuta: 20% de chance de o oponente não atacar no próximo turno (ainda pode materializar cards). Habilidade elite garante.",
   },
   darkness: {
     name: "Dreno de Sinergia",
+    verb: "drenar sinergia",
     target: "enemy",
     description:
       "Trevas rouba sinergia: 25% de chance de roubar 4 de sinergia da dupla oponente. Habilidade elite garante: rouba 8.",
   },
   water: {
     name: "Purificação",
+    verb: "purificar",
     target: "self",
     description:
       "Água purifica: 25% de chance de remover todos os efeitos negativos de si e recuperar 3% do HP máximo. Habilidade elite garante: recupera 6%.",
   },
   light: {
     name: "Luz Veloz",
+    verb: "acelerar",
     target: "self",
     description:
       "Luz acelera: 25% de chance de +8% de velocidade por 2 rounds. Habilidade elite garante: +14% de velocidade. Luz não cega mais.",
   },
   wind: {
     name: "Vento nos Olhos",
+    verb: "atrapalhar a mira",
     target: "enemy",
     description:
       "Vento atrapalha a mira: 25% de chance de -8% de precisão do oponente por 2 rounds. Habilidade elite garante: -15% de precisão.",
   },
   earth: {
     name: "Pele de Terra",
+    verb: "endurecer a pele",
     target: "self",
     description:
       "Terra protege: 25% de chance de +10% de defesa por 2 rounds. Habilidade elite garante: +18% de defesa.",
   },
   forest: {
     name: "Seiva Viva",
+    verb: "curar com seiva",
     target: "self",
     description:
       "Floresta cura: 25% de chance de recuperar 2% do HP máximo. Habilidade elite garante: recupera 5%.",
@@ -247,4 +259,23 @@ export function applyElementalEffect(
 export function elementalEffectDescription(element: Element): string | null {
   if (element === "physical") return null;
   return ELEMENTAL_EFFECTS[element as NexianElement].description;
+}
+
+/**
+ * One-line skill text (Humberto, 25/12): only the effect name as a
+ * verb plus the real chance, rarity bonus included — e.g.
+ * "20% de chance de eletrocutar". Elite guarantees it, stronger.
+ * The full explanation lives behind the "?" (HelpTip).
+ */
+export function elementalEffectShortText(
+  element: Element,
+  chanceBonus = 0,
+  elite = false
+): string | null {
+  if (element === "physical") return null;
+  const info = ELEMENTAL_EFFECTS[element as NexianElement];
+  if (elite) return `${info.name} garantido e mais forte`;
+  const base =
+    element === "lightning" ? ELECTROCUTED_CHANCE : ELEMENTAL_EFFECT_CHANCE;
+  return `${base + chanceBonus}% de chance de ${info.verb}`;
 }

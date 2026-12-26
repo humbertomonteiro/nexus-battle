@@ -10,6 +10,7 @@ import type {
 } from "../types/NexianTypes";
 import type { NexianElement, People } from "../types/Types";
 import { CRYSTAL_LABELS } from "./Economy";
+import { elementalEffectShortText } from "./ElementalEffects";
 
 /**
  * Nexian skills (Humberto, 25/12): a skill is element + category +
@@ -257,12 +258,12 @@ export function resolveEquippedSkill(
   const heal = isThalassaiHeal(people, equipped);
   const bonuses = skillStatBonuses(equipped);
   const chanceBonus = SKILLS.elementalChanceBonusByRarity[equipped.rarity];
-  const elementText =
+  // Short skill text (Humberto, 25/12): effect verb + real chance.
+  const elementText = `${elementalEffectShortText(
+    equipped.element,
+    chanceBonus,
     equipped.rarity === "elite"
-      ? "Elite: efeito do elemento garantido e mais forte."
-      : chanceBonus > 0
-        ? `Efeito do elemento com +${chanceBonus} pontos de chance.`
-        : "Efeito do elemento na chance base.";
+  )}.`;
   return {
     id: `slot-${slotIndex}`,
     slotIndex,
