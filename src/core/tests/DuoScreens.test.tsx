@@ -134,8 +134,8 @@ describe("telas da dupla", () => {
     expect(host.textContent).not.toContain("Capacidade");
     expect(host.textContent).toContain("Custo");
     // Fontes na horizontal sob as acoes e card a direita (26/12).
-    expect(host.textContent).toContain("Deck Iniciante");
-    expect(host.textContent).toContain("Todos os cards");
+    expect(host.textContent).toContain("Deck 1");
+    expect(host.textContent).toContain("Cards");
 
     // Forja redesenhada (Humberto, 26/12): tres acoes sob o
     // subtitulo, sem busca nem filtros; deck/todos abre a lista
@@ -150,7 +150,7 @@ describe("telas da dupla", () => {
     await click(host, "Fundir relíquias");
     expect(host.textContent).toContain("Em breve");
     await click(host, "Melhorar card");
-    await click(host, "Todos os cards");
+    await click(host, "Cards");
     // Busca e botão de filtro dentro da lista (26/12).
     expect(host.querySelector('input[type="search"]')).toBeTruthy();
     expect(host.querySelector('[aria-label="Abrir filtros"]')).toBeTruthy();
@@ -162,7 +162,7 @@ describe("telas da dupla", () => {
     await act(async () => { (picks[0] as HTMLElement).click(); });
     // Lista fechou e o detalhe de melhorar voltou.
     expect(host.textContent).toContain("Aprimorar");
-    expect(host.textContent).toContain("Deck Iniciante");
+    expect(host.textContent).toContain("Deck 1");
 
     await click(host, "Decks");
     expect(host.textContent).toContain("Montagem de Deck");

@@ -143,10 +143,15 @@ export default function ForgePanel({
         return devGroup !== 0 ? devGroup : compare(a, b);
       });
   })();
+  const deckLabel = (deck: (typeof decks)[number]) =>
+    deck.id === "starter" ? "Deck 1" : deck.name;
   const listTitle =
     listSource === "all"
-      ? "Todos os cards"
-      : (decks.find((d) => d.id === listSource)?.name ?? "");
+      ? "Cards"
+      : (() => {
+          const deck = decks.find((d) => d.id === listSource);
+          return deck ? deckLabel(deck) : "";
+        })();
   const rolling = lastRoll?.cardName === selected.name ? lastRoll : null;
 
   const forge = () => {
@@ -239,7 +244,7 @@ export default function ForgePanel({
               aria-pressed={listSource === deck.id}
               onClick={() => setListSource(listSource === deck.id ? null : deck.id)}
             >
-              {deck.name}
+              {deckLabel(deck)}
               <span>{deck.cards.length} cards</span>
             </button>
           ))}
@@ -249,7 +254,7 @@ export default function ForgePanel({
             aria-pressed={listSource === "all"}
             onClick={() => setListSource(listSource === "all" ? null : "all")}
           >
-            Todos os cards
+            Cards
             <span>{owned.length} cards</span>
           </button>
         </div>
@@ -296,7 +301,7 @@ export default function ForgePanel({
             <p className={styles.forgeEmpty}>
               {search.trim()
                 ? "Nenhum card encontrado. Limpe a busca ou troque o filtro."
-                : "Nenhum card aqui ainda. Monte o deck no alquimista ou escolha Todos os cards."}
+                : "Nenhum card aqui ainda. Monte o deck no alquimista ou escolha Cards."}
             </p>
           )}
           <ul className={styles.forgeList} aria-label={`Cards de ${listTitle} para melhorar`}>
