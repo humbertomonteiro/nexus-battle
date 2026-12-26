@@ -91,10 +91,37 @@ describe("tela de habilidades", () => {
     expect(host.textContent).toContain("Cura forte é biológica do Thalassai");
   });
 
+  test("ícone de categoria ao lado do nome abre balão com nome e stat", async () => {
+    const { host } = await render(makePlayer({}));
+    // Categoria não fica escrita na placa; o ícone carrega a info.
+    expect(host.textContent).not.toContain(
+      "crítico + ATK elemental enquanto a habilidade está equipada"
+    );
+    // Selos na mesma linha do nome.
+    const categoryButton = [...host.querySelectorAll("button")].find(
+      (b) => b.getAttribute("aria-label") === "Categoria Projeção"
+    );
+    const nameRow = categoryButton?.parentElement?.parentElement;
+    expect(nameRow?.textContent).toContain("Chama Incandescente");
+    expect(nameRow?.textContent).toContain("Raridade");
+    expect(nameRow?.textContent).toContain("Cooldown");
+    await clickLabel(host, "Categoria Projeção");
+    expect(host.textContent).toContain(
+      "Projeção — crítico + ATK elemental enquanto a habilidade está equipada."
+    );
+  });
+
   test("subir grau gasta essência e atualiza a tela", async () => {
     const { host, getPlayer } = await render(
       makePlayer({ "elemental-essence": 5 })
     );
+    // Placa com selos e dano; treino abre menu no meio da tela.
+    expect(host.textContent).toContain("Raridade");
+    expect(host.textContent).toContain("Cooldown");
+    expect(host.textContent).toContain("Dano");
+    await clickLabel(host, "Treinar Chama Incandescente");
+    expect(host.textContent).toContain("Grau I Básico →");
+    expect(host.textContent).toContain("Custo: 1 de Essência Elemental");
     await clickLabel(host, "Subir grau de Chama Incandescente");
     expect(host.textContent).toContain("subiu para o grau II Desenvolvido");
     expect(getPlayer().realEconomy.materials["elemental-essence"]).toBe(4);

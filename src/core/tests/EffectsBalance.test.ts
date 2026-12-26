@@ -7,6 +7,7 @@ import { PassiveManager } from "../services/PassiveManager";
 import {
   ELEMENTAL_EFFECTS,
   applyElementalEffect,
+  elementalEffectShortText,
 } from "../services/ElementalEffects";
 import { peoplePassives } from "../../data/PeoplePassives";
 import { Nexians } from "../../data/NexiansData";
@@ -332,5 +333,23 @@ describe("teto de crítico (25/12)", () => {
     ]);
     // 16 base + 10 humano + 48 + 22 = 96 sem teto; com teto, 50.
     expect(nexian.getEffectiveStat("critical")).toBe(50);
+  });
+});
+
+describe("texto curto da habilidade (25/12)", () => {
+  test("só nome do efeito e chance real, raridade incluída", () => {
+    expect(elementalEffectShortText("lightning")).toBe(
+      "20% de chance de eletrocutar"
+    );
+    expect(elementalEffectShortText("lightning", 10)).toBe(
+      "30% de chance de eletrocutar"
+    );
+    expect(elementalEffectShortText("fire", 20)).toBe(
+      "45% de chance de queimar"
+    );
+    expect(elementalEffectShortText("fire", 0, true)).toBe(
+      "Queimadura garantido e mais forte"
+    );
+    expect(elementalEffectShortText("physical")).toBeNull();
   });
 });

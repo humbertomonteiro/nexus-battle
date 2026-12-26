@@ -11,12 +11,18 @@ export default function HelpTip({
   label,
   children,
   align = "left",
+  trigger,
+  buttonClassName,
 }: {
   /** Nome acessível do botão, ex.: "Como funciona a forja". */
   label: string;
   children: ReactNode;
   /** Balão alinhado à direita quando o ? fica num menu lateral direito. */
   align?: "left" | "right";
+  /** Gatilho no lugar do "?": ex. ícone de categoria da habilidade. */
+  trigger?: ReactNode;
+  /** Classe extra para o botão quando o gatilho é um ícone. */
+  buttonClassName?: string;
 }) {
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLSpanElement>(null);
@@ -42,13 +48,13 @@ export default function HelpTip({
     <span className={styles.wrap} ref={wrapRef}>
       <button
         type="button"
-        className={styles.button}
+        className={`${styles.button} ${buttonClassName ?? ""}`}
         aria-label={label}
         aria-expanded={open}
         aria-controls={balloonId}
         onClick={() => setOpen((value) => !value)}
       >
-        ?
+        {trigger ?? "?"}
       </button>
       {open && (
         <span className={`${styles.balloon} ${align === "right" ? styles.balloonRight : ""}`} id={balloonId} role="note">

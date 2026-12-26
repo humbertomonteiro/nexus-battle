@@ -66,7 +66,11 @@ import {
 import { cardSynergyGain } from "../../core/services/CardManager";
 import { cardByName } from "../../data/NexianCards";
 import { peoplePassives } from "../../data/PeoplePassives";
-import { elementalEffectDescription } from "../../core/services/ElementalEffects";
+import {
+  elementalEffectDescription,
+  elementalEffectShortText,
+} from "../../core/services/ElementalEffects";
+import HelpTip from "../../ui/HelpTip";
 
 /**
  * BattleArena — medieval dark layout from Humberto's reference:
@@ -1418,13 +1422,29 @@ function BattleArenaInner({
               {expanded && (
                 <p className={styles.plateSkillEffect} data-skill-effect={skill.name} onClick={() => setExpandedSkill(null)} title="Toque para fechar">
                   <strong>Efeito:</strong> {skill.effect.description}
-                  {skill.grade > 0 && elementalEffectDescription(skill.element) && (
-                    <>
-                      {" "}
-                      <strong>Elemento:</strong>{" "}
-                      {elementalEffectDescription(skill.element)}
-                    </>
-                  )}
+                  {skill.grade > 0 &&
+                    elementalEffectShortText(
+                      skill.element,
+                      skill.elementalChanceBonus ?? 0,
+                      skill.rarity === "elite"
+                    ) && (
+                      <>
+                        {" "}
+                        {elementalEffectShortText(
+                          skill.element,
+                          skill.elementalChanceBonus ?? 0,
+                          skill.rarity === "elite"
+                        )}
+                        .{" "}
+                        <span
+                          onClick={(event) => event.stopPropagation()}
+                        >
+                          <HelpTip label="O que faz o efeito do elemento">
+                            {elementalEffectDescription(skill.element)}
+                          </HelpTip>
+                        </span>
+                      </>
+                    )}
                   <span className={styles.plateSkillEffectMeta}>
                     {detail}
                     {skill.grade > 0

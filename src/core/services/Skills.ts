@@ -10,6 +10,7 @@ import type {
 } from "../types/NexianTypes";
 import type { NexianElement, People } from "../types/Types";
 import { CRYSTAL_LABELS } from "./Economy";
+import { elementalEffectShortText } from "./ElementalEffects";
 
 /**
  * Nexian skills (Humberto, 25/12): a skill is element + category +
@@ -184,12 +185,15 @@ const CATEGORY_BONUSES: Record<
     3: [fixedPct("vel", 2, 2), fixed("accuracy", 4)],
     4: [fixedPct("vel", 3, 3), fixed("accuracy", 6)],
   },
-  // Propulsão = crítico + ataque físico + ataque elemental.
+  // Propulsão = crítico + ataque físico + ataque elemental +
+  // velocidade (Humberto, 26/12: impulso também move o corpo).
+  // Velocidade abaixo do Campo, especialista nela (+1/+2/+2 e
+  // +2%/+3 e +3% lá; aqui +1 fixo, percentual contido III-IV).
   propulsion: {
-    1: [fixed("critical", 1), fixed("physicalAtk", 1), fixed("elementalAtk", 1)],
-    2: [fixed("critical", 2), fixed("physicalAtk", 1), fixed("elementalAtk", 1)],
-    3: [fixed("critical", 3), fixedPct("physicalAtk", 2, 1), fixedPct("elementalAtk", 2, 1)],
-    4: [fixed("critical", 4), fixedPct("physicalAtk", 2, 2), fixedPct("elementalAtk", 2, 2)],
+    1: [fixed("critical", 1), fixed("physicalAtk", 1), fixed("elementalAtk", 1), fixed("vel", 1)],
+    2: [fixed("critical", 2), fixed("physicalAtk", 1), fixed("elementalAtk", 1), fixed("vel", 1)],
+    3: [fixed("critical", 3), fixedPct("physicalAtk", 2, 1), fixedPct("elementalAtk", 2, 1), fixedPct("vel", 1, 1)],
+    4: [fixed("critical", 4), fixedPct("physicalAtk", 2, 2), fixedPct("elementalAtk", 2, 2), fixedPct("vel", 1, 2)],
   },
 };
 
@@ -257,12 +261,12 @@ export function resolveEquippedSkill(
   const heal = isThalassaiHeal(people, equipped);
   const bonuses = skillStatBonuses(equipped);
   const chanceBonus = SKILLS.elementalChanceBonusByRarity[equipped.rarity];
-  const elementText =
+  // Short skill text (Humberto, 25/12): effect verb + real chance.
+  const elementText = `${elementalEffectShortText(
+    equipped.element,
+    chanceBonus,
     equipped.rarity === "elite"
-      ? "Elite: efeito do elemento garantido e mais forte."
-      : chanceBonus > 0
-        ? `Efeito do elemento com +${chanceBonus} pontos de chance.`
-        : "Efeito do elemento na chance base.";
+  )}.`;
   return {
     id: `slot-${slotIndex}`,
     slotIndex,
