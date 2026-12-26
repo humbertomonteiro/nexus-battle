@@ -17,9 +17,14 @@ import {
 import { cardByName } from "../../../../data/NexianCards";
 import Card from "../../../../components/Card";
 import {
+  CoinIcon,
   CreateCardIcon,
   FuseIcon,
   HammerIcon,
+  JewelIcon,
+  MaterialIcon,
+  RarityIcon,
+  SparkIcon,
 } from "../../../../ui/icons";
 import HelpTip from "../../../../ui/HelpTip";
 import CardZoom from "../../../../ui/CardZoom";
@@ -42,9 +47,9 @@ import styles from "./DuoScreens.module.css";
  * two honest "em breve" until their phase). Improving picks a
  * deck (or every card), which opens the list showing the
  * real cards; choosing one closes the list and improves that
- * card. The improve detail is a grid of three equal columns
- * with the card in the center (Humberto, 26/12). No search,
- * no filter popup, no permanent list.
+ * card. Deck sources sit horizontally under the forge actions
+ * and the card stands on the right, leaving the wide left side
+ * to analyze the improvement (Humberto, 26/12).
  */
 
 interface LastRoll {
@@ -224,6 +229,32 @@ export default function ForgePanel({
         </button>
       </div>
 
+      {action === "improve" && (
+        <div className={styles.forgeSources} role="group" aria-label="Escolher de onde vem o card">
+          {decks.map((deck) => (
+            <button
+              key={deck.id}
+              type="button"
+              className={`${styles.forgeSourceButton} ${listSource === deck.id ? styles.forgeSourceActive : ""}`}
+              aria-pressed={listSource === deck.id}
+              onClick={() => setListSource(listSource === deck.id ? null : deck.id)}
+            >
+              {deck.name}
+              <span>{deck.cards.length} cards</span>
+            </button>
+          ))}
+          <button
+            type="button"
+            className={`${styles.forgeSourceButton} ${listSource === "all" ? styles.forgeSourceActive : ""}`}
+            aria-pressed={listSource === "all"}
+            onClick={() => setListSource(listSource === "all" ? null : "all")}
+          >
+            Todos os cards
+            <span>{owned.length} cards</span>
+          </button>
+        </div>
+      )}
+
       {action !== "improve" ? (
         <div className={styles.forgeSoon}>
           <strong>{action === "create" ? "Criar card" : "Fundir relíquias"}</strong>
@@ -298,52 +329,15 @@ export default function ForgePanel({
         </div>
       ) : (
       <div className={styles.forgeLayout}>
-        <div className={styles.forgeSources} role="group" aria-label="Escolher de onde vem o card">
-          {decks.map((deck) => (
-            <button
-              key={deck.id}
-              type="button"
-              className={styles.forgeSourceButton}
-              onClick={() => setListSource(deck.id)}
-            >
-              {deck.name}
-              <span>{deck.cards.length} cards</span>
-            </button>
-          ))}
-          <button
-            type="button"
-            className={styles.forgeSourceButton}
-            onClick={() => setListSource("all")}
-          >
-            Todos os cards
-            <span>{owned.length} cards</span>
-          </button>
-        </div>
-
-        <figure className={styles.forgeFigure}>
-              <div
-                className={`${styles.forgeCardWrap} ${
-                  rolling ? styles[`forgeQuality${rolling.quality}`] : ""
-                }`}
-                key={rolling?.key ?? "still"}
-              >
-                <Card card={selected} variant="detail" ariaLabel={`Ampliar ${selected.name}`} onClick={() => setZoom(true)} />
-                {rolling && (
-                  <span className={styles.forgeBurst} aria-hidden="true">
-                    {Array.from({ length: 12 }, (_, i) => (
-                      <span key={i} style={{ "--i": i } as React.CSSProperties} />
-                    ))}
-                  </span>
-                )}
-                {rolling && (
-                  <span className={styles.forgeGainBadge}>
-                    +{rolling.gain}%
-                  </span>
-                )}
-              </div>
-        </figure>
-
         <div className={styles.forgeInfo}>
+              <div className={styles.forgeInfoHead}>
+                <span className={styles.forgeInfoTitle}>
+                  <RarityIcon rarity={selected.rarity} size={18} />
+                  {selected.name}
+                  <span>{RARITY_LABELS[selected.rarity]}</span>
+                </span>
+                <strong className={styles.forgePercent}>{state.percent}%</strong>
+              </div>
               <div
                 className={styles.forgeBar}
                 role="progressbar"
@@ -362,21 +356,30 @@ export default function ForgePanel({
                   title={`Teto do alquimista: ${cap}%`}
                 />
               </div>
-              <p className={styles.forgeLine}>
-                <strong>{state.percent}% aprimorado</strong>
+              <p className={styles.forgeBarMeta}>
+                <span>{state.percent}% aprimorado</span>
+                <span>Teto do alquimista: {cap}%</span>
               </p>
+              <div className={styles.forgeDetailsHead} aria-hidden="true">
+                <span><SparkIcon size={15} /></span>
+                <span>Base</span>
+                <span>Agora</span>
+              </div>
               <ul className={styles.forgeDetails} aria-label={`Valores de ${selected.name}: base e agora`}>
                 {detailRows.map((row) => (
                   <li key={row.base}>
+                    <span className={styles.forgeDetailIcon}><SparkIcon size={16} /></span>
                     <span>{row.base}</span>
-                    <span aria-hidden="true">→</span>
                     <strong>{row.now}</strong>
                   </li>
                 ))}
               </ul>
               {state.affixes.length > 0 && (
-                <p className={styles.forgeLine}>
-                  Afixos: {state.affixes.map((a) => FORGE_AFFIX_LABELS[a]).join(", ")}
+                <p className={styles.forgeAffixChips}>
+                  <span>Afixos</span>
+                  {state.affixes.map((a) => (
+                    <strong key={a}><SparkIcon size={14} /> {FORGE_AFFIX_LABELS[a]}</strong>
+                  ))}
                 </p>
               )}
 
@@ -408,14 +411,14 @@ export default function ForgePanel({
               ) : (
                 <>
                   {cost && (
-                    <p className={styles.forgeLine}>
-                      Custo: {cost.material}× {cost.materialName} (você tem{" "}
-                      {economy.materials[cost.materialId] ?? 0}) · {cost.coins}{" "}
-                      moedas (você tem {economy.coins})
-                      {cost.jewels > 0
-                        ? ` · ${cost.jewels} joia(s) (você tem ${economy.jewels})`
-                        : ""}
-                    </p>
+                    <div className={styles.forgeCost} aria-label="Custo do aprimoramento">
+                      <span>Custo</span>
+                      <strong><MaterialIcon size={17} /> {cost.material}× {cost.materialName}<small>você tem {economy.materials[cost.materialId] ?? 0}</small></strong>
+                      <strong><CoinIcon size={17} /> {cost.coins} moedas<small>você tem {economy.coins}</small></strong>
+                      {cost.jewels > 0 && (
+                        <strong><JewelIcon size={17} /> {cost.jewels} joia(s)<small>você tem {economy.jewels}</small></strong>
+                      )}
+                    </div>
                   )}
                   <div className={styles.forgeAction}>
                     <button
@@ -435,6 +438,29 @@ export default function ForgePanel({
                 </p>
               )}
         </div>
+        <figure className={styles.forgeFigure}>
+              <div
+                className={`${styles.forgeCardWrap} ${
+                  rolling ? styles[`forgeQuality${rolling.quality}`] : ""
+                }`}
+                key={rolling?.key ?? "still"}
+              >
+                <Card card={selected} variant="detail" ariaLabel={`Ampliar ${selected.name}`} onClick={() => setZoom(true)} />
+                {rolling && (
+                  <span className={styles.forgeBurst} aria-hidden="true">
+                    {Array.from({ length: 12 }, (_, i) => (
+                      <span key={i} style={{ "--i": i } as React.CSSProperties} />
+                    ))}
+                  </span>
+                )}
+                {rolling && (
+                  <span className={styles.forgeGainBadge}>
+                    +{rolling.gain}%
+                  </span>
+                )}
+              </div>
+        </figure>
+
       </div>
       )}
 

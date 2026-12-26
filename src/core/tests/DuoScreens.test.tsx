@@ -132,7 +132,10 @@ describe("telas da dupla", () => {
     expect(host.textContent).not.toContain("Ganho:");
     expect(host.textContent).not.toContain("toque para ampliar");
     expect(host.textContent).not.toContain("Capacidade");
-    expect(host.textContent).toContain("Custo:");
+    expect(host.textContent).toContain("Custo");
+    // Fontes na horizontal sob as acoes e card a direita (26/12).
+    expect(host.textContent).toContain("Deck Iniciante");
+    expect(host.textContent).toContain("Todos os cards");
 
     // Forja redesenhada (Humberto, 26/12): tres acoes sob o
     // subtitulo, sem busca nem filtros; deck/todos abre a lista

@@ -375,3 +375,57 @@
   .forgeAction{position:static;background:none;padding-top:0}
   .forgeInfo{gap:.45rem}
 }
+
+/* Forge wide improvement (Humberto, 26/12): sources horizontal
+   under the actions, card on the right, wide analysis on the left. */
+.forgeSources{flex-direction:row;flex-wrap:nowrap;margin:0 0 12px}
+.forgeSourceButton{flex:1;min-width:0;flex-direction:row;align-items:baseline;justify-content:center;gap:8px;padding:10px 8px;white-space:nowrap}
+.forgeSourceActive{border-color:rgba(217,185,104,.9);background:rgba(90,24,22,.5);color:#ffe9a3}
+.forgeLayout{grid-template-columns:minmax(0,1fr) 240px;gap:18px}
+.forgeFigure{order:2}
+.forgeCardWrap{max-width:240px}
+.forgeInfo{order:1;gap:12px;padding:14px;border:1px solid rgba(150,116,58,.3);border-radius:8px;background:rgba(5,3,5,.55)}
+.forgeInfoHead{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.forgeInfoTitle{display:flex;align-items:center;gap:8px;font-family:'Cinzel',serif;font-weight:800;font-size:1.05rem;color:#e8d9ae}
+.forgeInfoTitle span{font-size:.72rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:rgba(220,200,160,.6)}
+.forgePercent{font-family:'Cinzel Decorative',serif;font-size:1.7rem;color:#ffe9a3;text-shadow:0 0 18px rgba(217,164,20,.45)}
+.forgeBar{height:18px;border-radius:9px}
+.forgeBarFill{border-radius:9px}
+.forgeBarMeta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0;font-size:.74rem;color:rgba(220,200,160,.7)}
+.forgeBarMeta span:first-child{font-weight:800;color:#e8d9ae}
+.forgeDetailsHead,.forgeDetails li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,1.2fr);gap:10px;align-items:center}
+.forgeDetailsHead{grid-template-columns:28px minmax(0,1fr) minmax(0,1.2fr);padding:0 10px;font-family:'Cinzel',serif;font-size:.68rem;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:rgba(220,200,160,.55)}
+.forgeDetailsHead span:first-child{display:flex;align-items:center;gap:6px;color:#cdb06a}
+.forgeDetails{gap:6px;font-size:.92rem}
+.forgeDetails li{grid-template-columns:28px minmax(0,1fr) minmax(0,1.2fr);padding:9px 10px;border:1px solid rgba(150,116,58,.25);border-radius:6px;background:rgba(0,0,0,.35)}
+.forgeDetailIcon{display:flex;align-items:center;justify-content:center;width:28px;height:28px;border:1px solid rgba(217,185,104,.4);border-radius:50%;color:#cdb06a}
+.forgeDetails strong{font-size:1rem;color:#ffe9a3}
+.forgeDetailFull{color:rgba(220,200,160,.65)}
+.forgeAffixChips{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0;font-size:.8rem;color:rgba(220,200,160,.7)}
+.forgeAffixChips strong{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border:1px solid rgba(217,185,104,.45);border-radius:999px;color:#ffe9a3;background:rgba(90,24,22,.35)}
+.forgeCost{display:flex;align-items:stretch;gap:8px;flex-wrap:wrap}
+.forgeCost>span{align-self:center;font-family:'Cinzel',serif;font-size:.7rem;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:rgba(220,200,160,.6)}
+.forgeCost strong{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border:1px solid rgba(150,116,58,.4);border-radius:6px;background:rgba(0,0,0,.45);color:#e8d9ae;font-size:.86rem}
+.forgeCost small{font-weight:400;color:rgba(220,200,160,.6)}
+@media (max-width:900px) and (orientation:portrait){
+  .forgeLayout{grid-template-columns:minmax(0,1fr)}
+  .forgeFigure{order:1}.forgeInfo{order:2}
+  .forgeSources{flex-wrap:wrap}
+}
+@media (max-height:500px) and (orientation:landscape){
+  .forgeSources{margin-bottom:8px}
+  .forgeSourceButton{padding:6px 4px;font-size:.7rem;gap:5px}
+  .forgeLayout{grid-template-columns:minmax(0,1fr) 118px;gap:.7rem}
+  .forgeInfo{gap:.45rem;padding:9px}
+  .forgeInfoTitle{font-size:.82rem}.forgePercent{font-size:1.05rem}
+  .forgeBar{height:12px}.forgeBarMeta{font-size:.62rem}
+  .forgeDetails{font-size:.72rem;gap:4px}
+  .forgeDetails li{padding:5px 7px;grid-template-columns:22px minmax(0,1fr) minmax(0,1.2fr)}
+  .forgeDetailIcon{width:22px;height:22px}
+  .forgeDetails strong{font-size:.78rem}
+  .forgeCost strong{padding:5px 8px;font-size:.72rem}
+}
+@media (max-height:500px) and (orientation:landscape){
+  .forgeSourceButton{font-size:.62rem;padding:6px 2px}
+  .forgeSourceButton span{display:none}
+}
