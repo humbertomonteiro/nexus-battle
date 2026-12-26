@@ -91,6 +91,18 @@ describe("tela de habilidades", () => {
     expect(host.textContent).toContain("Cura forte é biológica do Thalassai");
   });
 
+  test("ícone de categoria ao lado do nome abre balão com nome e stat", async () => {
+    const { host } = await render(makePlayer({}));
+    // Categoria não fica escrita na placa; o ícone carrega a info.
+    expect(host.textContent).not.toContain(
+      "crítico + ATK elemental enquanto a habilidade está equipada"
+    );
+    await clickLabel(host, "Categoria Projeção");
+    expect(host.textContent).toContain(
+      "Projeção — crítico + ATK elemental enquanto a habilidade está equipada."
+    );
+  });
+
   test("subir grau gasta essência e atualiza a tela", async () => {
     const { host, getPlayer } = await render(
       makePlayer({ "elemental-essence": 5 })

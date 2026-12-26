@@ -12,6 +12,7 @@ import type {
   NexianCard,
 } from "../core/types/CardsTypes";
 import type { NexianElement, People } from "../core/types/Types";
+import type { SkillCategory } from "../core/types/NexianTypes";
 
 interface IconProps {
   size?: number;
@@ -312,6 +313,68 @@ export function ElementIcon({
         <Base size={size} className={className}>
           <path d="M12 2.5v19M4 6.5l16 11M20 6.5l-16 11" />
           <path d="m9 5 3 2.5L15 5M9 19l3-2.5 3 2.5" />
+        </Base>
+      );
+  }
+}
+
+/**
+ * Skill category glyphs (Humberto, 26/12): one monochrome symbol
+ * per Guia 3 technique category, beside the skill name on the
+ * plaque — clicking shows the category name and the stat it gives,
+ * so the plaque itself stays clean. Projection is a projectile,
+ * coating a layered body, construction a built blade, field a dome
+ * over the ground, propulsion an impulse chevron, manipulation a
+ * spiral.
+ */
+export function SkillCategoryIcon({
+  category,
+  size,
+  className,
+}: { category: SkillCategory } & IconProps) {
+  switch (category) {
+    case "projection":
+      return (
+        <Base size={size} className={className}>
+          <circle cx="16.5" cy="7.5" r="3.4" />
+          <path d="M13.8 10.2 5 19M16.2 11.4 10.5 19M12.6 7.8 5.5 12" />
+        </Base>
+      );
+    case "coating":
+      return (
+        <Base size={size} className={className}>
+          <circle cx="12" cy="5.8" r="2.6" />
+          <path d="M6.5 21v-5.2a5.5 5.5 0 0 1 11 0V21" />
+          <path d="M9.6 21v-3.8a2.4 2.4 0 0 1 4.8 0V21" />
+        </Base>
+      );
+    case "construction":
+      return (
+        <Base size={size} className={className}>
+          <path d="m4 20 1-3.2 9.3-9.3a2.12 2.12 0 0 1 3 0l.2.2a2.12 2.12 0 0 1 0 3L8.2 19 4 20Z" />
+          <path d="m7.2 13.2 3.6 3.6" />
+          <path d="M19.5 3.5v3M18 5h3" />
+        </Base>
+      );
+    case "field":
+      return (
+        <Base size={size} className={className}>
+          <path d="M4.5 17.5a7.5 7.5 0 0 1 15 0" />
+          <ellipse cx="12" cy="17.8" rx="9" ry="2.7" />
+          <path d="M12 7.5v4M8.2 9.8l1 3.2M15.8 9.8l-1 3.2" />
+        </Base>
+      );
+    case "propulsion":
+      return (
+        <Base size={size} className={className}>
+          <path d="m5 12.5 7-7 7 7" />
+          <path d="m5 19 7-7 7 7" />
+        </Base>
+      );
+    case "manipulation":
+      return (
+        <Base size={size} className={className}>
+          <path d="M12 12.2a1.8 1.8 0 0 1 1.8 1.8 3.8 3.8 0 0 1-3.8 3.8 6.2 6.2 0 0 1-6.2-6.2A8.8 8.8 0 0 1 12 3a8.8 8.8 0 0 1 8.8 8.8" />
         </Base>
       );
   }

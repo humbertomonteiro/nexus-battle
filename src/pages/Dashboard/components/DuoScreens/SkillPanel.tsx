@@ -29,7 +29,7 @@ import {
 import { peoplePassives } from "../../../../data/PeoplePassives";
 import { ELEMENT_LABELS, PASSIVE_LABELS, PEOPLE_LABELS } from "../../../../ui/labels";
 import HelpTip from "../../../../ui/HelpTip";
-import { ElementIcon, SwordsIcon } from "../../../../ui/icons";
+import { ElementIcon, SkillCategoryIcon, SwordsIcon } from "../../../../ui/icons";
 import styles from "./SkillPanel.module.css";
 
 /**
@@ -82,6 +82,39 @@ function plaqueStyle(color: string): React.CSSProperties {
     background: `linear-gradient(100deg, ${color}2e, rgba(8,5,7,.92) 55%, rgba(8,5,7,.96))`,
     boxShadow: `inset 0 0 24px ${color}22`,
   };
+}
+
+/**
+ * Category icon beside the skill name (Humberto, 26/12): the plaque
+ * stays clean, clicking the glyph opens the HelpTip balloon with the
+ * category name and the stat it gives while equipped.
+ */
+function CategoryTip({
+  category,
+  stat,
+  color,
+}: {
+  category: SkillCategory;
+  stat?: SkillStat;
+  color: string;
+}) {
+  return (
+    <HelpTip
+      label={`Categoria ${CATEGORY_LABELS[category]}`}
+      trigger={
+        <span style={{ color, display: "grid", placeItems: "center" }}>
+          <SkillCategoryIcon category={category} size={19} />
+        </span>
+      }
+      buttonClassName={styles.categoryButton}
+      align="right"
+    >
+      <strong>{CATEGORY_LABELS[category]}</strong> —{" "}
+      {category === "manipulation" && stat
+        ? `um atributo à escolha, menor que o especialista; nesta habilidade: ${SKILL_STAT_LABELS[stat]}.`
+        : `${CATEGORY_SUMMARY[category].charAt(0).toLowerCase()}${CATEGORY_SUMMARY[category].slice(1)} enquanto a habilidade está equipada.`}
+    </HelpTip>
+  );
 }
 
 export default function SkillPanel({
@@ -265,13 +298,17 @@ export default function SkillPanel({
                 <ElementIcon element={slot.element} size={34} />
               </span>
               <span className={styles.plaqueBody}>
-                <span className={styles.plaqueName}>{resolved.name}</span>
+                <span className={styles.nameRow}>
+                  <span className={styles.plaqueName}>{resolved.name}</span>
+                  <CategoryTip
+                    category={slot.category}
+                    stat={slot.stat}
+                    color={color}
+                  />
+                </span>
                 <span className={styles.meta}>
-                  {ELEMENT_LABELS[slot.element]} · {CATEGORY_LABELS[slot.category]}
-                  {slot.category === "manipulation" && slot.stat
-                    ? ` (${SKILL_STAT_LABELS[slot.stat]})`
-                    : ""}{" "}
-                  · {RARITY_LABELS[slot.rarity]} · Grau {GRADE_LABELS[slot.grade]}
+                  {ELEMENT_LABELS[slot.element]} · {RARITY_LABELS[slot.rarity]}{" "}
+                  · Grau {GRADE_LABELS[slot.grade]}
                 </span>
                 <span className={styles.effect}>
                   Efeito:{" "}
@@ -405,6 +442,7 @@ export default function SkillPanel({
                         title={CATEGORY_SUMMARY[category]}
                         onClick={() => setSwapCategory(category)}
                       >
+                        <SkillCategoryIcon category={category} size={15} />
                         {CATEGORY_LABELS[category]}
                       </button>
                     ))}
@@ -494,10 +532,16 @@ export default function SkillPanel({
                     <ElementIcon element={slot.element} size={34} />
                   </span>
                   <span className={styles.plaqueBody}>
-                    <span className={styles.plaqueName}>{resolved.name}</span>
+                    <span className={styles.nameRow}>
+                      <span className={styles.plaqueName}>{resolved.name}</span>
+                      <CategoryTip
+                        category={slot.category}
+                        stat={slot.stat}
+                        color={color}
+                      />
+                    </span>
                     <span className={styles.meta}>
                       {ELEMENT_LABELS[slot.element]} ·{" "}
-                      {CATEGORY_LABELS[slot.category]} ·{" "}
                       {RARITY_LABELS[slot.rarity]}
                     </span>
                     <span className={styles.effect}>

@@ -48,6 +48,7 @@
 }
 .chips{display:flex;gap:6px;flex-wrap:wrap}
 .chip{
+  display:inline-flex;align-items:center;gap:6px;
   padding:6px 11px;cursor:pointer;
   background:rgba(8,5,7,.72);color:rgba(220,200,160,.75);
   border:1px solid rgba(176,141,62,.3);border-radius:4px;
@@ -99,7 +100,16 @@
   background:radial-gradient(circle at 35% 32%,rgba(255,255,255,.16),rgba(0,0,0,.9) 68%);
 }
 .plaqueBody{flex:1 1 220px;min-width:0;display:flex;flex-direction:column;gap:3px}
-.plaqueName{font-family:'Cinzel',serif;font-size:1.55rem;font-weight:700;line-height:1.1;color:#e8dcc0}
+ .plaqueName{min-width:0;font-family:'Cinzel',serif;font-size:1.22rem;font-weight:700;line-height:1.1;color:#e8dcc0}
+.nameRow{display:flex;align-items:center;gap:9px;flex-wrap:nowrap}
+.nameRow .categoryButton{
+  width:32px;height:32px;min-width:32px;border-radius:50%;
+  display:grid;place-items:center;
+  border:1px solid rgba(217,185,104,.4);background:rgba(8,5,7,.55);
+}
+.nameRow .categoryButton:hover,.nameRow .categoryButton:focus-visible{
+  border-color:rgba(217,185,104,.85);background:rgba(8,5,7,.85);
+}
 .seals{display:flex;gap:12px;align-items:flex-start}
 .sealWrap{display:flex;flex-direction:column;align-items:center;gap:3px}
 .sealLabel{font-size:.62rem;color:rgba(220,200,160,.7)}
@@ -151,6 +161,9 @@
   .orb{width:44px;height:44px}
   .orb svg{width:24px;height:24px}
   .plaqueName{font-size:1rem}
+  .nameRow{gap:.4rem}
+  .nameRow .categoryButton{width:25px;height:25px;min-width:25px}
+  .nameRow .categoryButton svg{width:15px;height:15px}
   .seals{gap:.45rem}
   .seal{min-width:22px;height:22px;font-size:.66rem}
   .sealLabel{font-size:.52rem}
