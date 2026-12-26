@@ -53,8 +53,8 @@ import styles from "./SkillPanel.module.css";
 const CATEGORY_SUMMARY: Record<SkillCategory, string> = {
   projection: "Crítico + ATK elemental",
   coating: "Resistência + Defesa",
-  construction: "ATK elemental + ATK físico",
-  field: "Velocidade + Precisão",
+  construction: "ATK elemental + ATK físico + Defesa + Resistência",
+  field: "Velocidade + Precisão + ATK elemental",
   propulsion: "Crítico + ATK físico + ATK elemental + Velocidade",
   manipulation: "Um atributo à escolha, menor que o especialista",
 };
@@ -128,7 +128,6 @@ function CategoryTip({
         </span>
       }
       buttonClassName={styles.categoryButton}
-      align="right"
     >
       <strong>{CATEGORY_LABELS[category]}</strong> —{" "}
       {category === "manipulation" && stat
@@ -275,8 +274,9 @@ export default function SkillPanel({
           <strong>Habilidade = elemento + categoria + grau.</strong> A categoria
           dá o bônus de atributos enquanto a habilidade está equipada: Projeção
           (crítico + ATK elemental), Revestimento (resistência + defesa),
-          Construção (ATK elemental + ATK físico), Campo (velocidade +
-          precisão), Propulsão (crítico + os dois ATKs + velocidade) e Manipulação (um
+          Construção (ATK elemental + ATK físico + defesa + resistência),
+          Campo (velocidade + precisão + ATK elemental), Propulsão (crítico +
+          os dois ATKs + velocidade) e Manipulação (um
           atributo à escolha, menor que o especialista). Graus I Básico e II
           Desenvolvido são números inteiros; III Avançado e IV Supremo somam um
           percentual contido, sempre dentro dos tetos do jogo (defesa 50,

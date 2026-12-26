@@ -171,19 +171,24 @@ const CATEGORY_BONUSES: Record<
     3: [fixed("resistance", 4), fixedPct("def", 2, 2)],
     4: [fixed("resistance", 5), fixedPct("def", 3, 3)],
   },
-  // Construção = ataque elemental + ataque físico.
+  // Construção = ataque elemental + ataque físico + defesa +
+  // resistência (Humberto, 26/12: a forma construída também
+  // protege). Defesa/resistência abaixo do Revestimento,
+  // especialista nelas (res 2/3/4/5 e def 1/2/2+2%/3+3% lá).
   construction: {
-    1: [fixed("elementalAtk", 1), fixed("physicalAtk", 1)],
-    2: [fixed("elementalAtk", 2), fixed("physicalAtk", 1)],
-    3: [fixedPct("elementalAtk", 3, 2), fixedPct("physicalAtk", 2, 1)],
-    4: [fixedPct("elementalAtk", 4, 3), fixedPct("physicalAtk", 2, 2)],
+    1: [fixed("elementalAtk", 1), fixed("physicalAtk", 1), fixed("def", 1), fixed("resistance", 1)],
+    2: [fixed("elementalAtk", 2), fixed("physicalAtk", 1), fixed("def", 1), fixed("resistance", 1)],
+    3: [fixedPct("elementalAtk", 3, 2), fixedPct("physicalAtk", 2, 1), fixedPct("def", 1, 1), fixed("resistance", 2)],
+    4: [fixedPct("elementalAtk", 4, 3), fixedPct("physicalAtk", 2, 2), fixedPct("def", 1, 2), fixed("resistance", 2)],
   },
-  // Campo = velocidade + precisão.
+  // Campo = velocidade + precisão + ataque elemental (Humberto,
+  // 26/12: dominar a área também bate). ATK elemental abaixo da
+  // Projeção e da Construção, especialistas nele.
   field: {
-    1: [fixed("vel", 1), fixed("accuracy", 2)],
-    2: [fixed("vel", 2), fixed("accuracy", 3)],
-    3: [fixedPct("vel", 2, 2), fixed("accuracy", 4)],
-    4: [fixedPct("vel", 3, 3), fixed("accuracy", 6)],
+    1: [fixed("vel", 1), fixed("accuracy", 2), fixed("elementalAtk", 1)],
+    2: [fixed("vel", 2), fixed("accuracy", 3), fixed("elementalAtk", 1)],
+    3: [fixedPct("vel", 2, 2), fixed("accuracy", 4), fixedPct("elementalAtk", 2, 1)],
+    4: [fixedPct("vel", 3, 3), fixed("accuracy", 6), fixedPct("elementalAtk", 2, 2)],
   },
   // Propulsão = crítico + ataque físico + ataque elemental +
   // velocidade (Humberto, 26/12: impulso também move o corpo).

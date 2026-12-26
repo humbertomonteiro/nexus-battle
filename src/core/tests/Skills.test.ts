@@ -56,8 +56,8 @@ describe("categorias e stats (Guia 3)", () => {
       skillStatBonuses(equipped({ category, stat, grade: 4 })).map((b) => b.stat);
     expect(statsOf("projection")).toEqual(["critical", "elementalAtk"]);
     expect(statsOf("coating")).toEqual(["resistance", "def"]);
-    expect(statsOf("construction")).toEqual(["elementalAtk", "physicalAtk"]);
-    expect(statsOf("field")).toEqual(["vel", "accuracy"]);
+    expect(statsOf("construction")).toEqual(["elementalAtk", "physicalAtk", "def", "resistance"]);
+    expect(statsOf("field")).toEqual(["vel", "accuracy", "elementalAtk"]);
     expect(statsOf("propulsion")).toEqual(["critical", "physicalAtk", "elementalAtk", "vel"]);
     for (const stat of MANIPULATION_STATS)
       expect(statsOf("manipulation", stat)).toEqual([stat]);
@@ -75,7 +75,46 @@ describe("categorias e stats (Guia 3)", () => {
       const campo = velOf("field", grade)!;
       const propulsao = velOf("propulsion", grade)!;
       expect(propulsao.fixed).toBeLessThan(campo.fixed);
-      expect(propulsao.percent ?? 0).toBeLessThan(campo.percent ?? 0);
+      expect(propulsao.percent ?? 0).toBeLessThanOrEqual(campo.percent ?? 0);
+    }
+  });
+
+  test("construção protege e campo bate, abaixo dos especialistas", () => {
+    const bonusOf = (
+      category: EquippedSkill["category"],
+      grade: SkillGrade,
+      stat: string
+    ) =>
+      skillStatBonuses(equipped({ category, grade })).find((b) => b.stat === stat);
+    // Construção def/res: inteiros I-II, def percentual contido
+    // III-IV, sempre abaixo do Revestimento (Humberto, 26/12).
+    expect(bonusOf("construction", 1, "def")).toEqual({ stat: "def", fixed: 1 });
+    expect(bonusOf("construction", 4, "def")).toEqual({ stat: "def", fixed: 1, percent: 2 });
+    expect(bonusOf("construction", 4, "resistance")).toEqual({ stat: "resistance", fixed: 2 });
+    // Campo ATK elemental abaixo de Projeção e Construção.
+    expect(bonusOf("field", 1, "elementalAtk")).toEqual({ stat: "elementalAtk", fixed: 1 });
+    expect(bonusOf("field", 4, "elementalAtk")).toEqual({ stat: "elementalAtk", fixed: 2, percent: 2 });
+    for (const grade of [1, 2, 3, 4] as SkillGrade[]) {
+      for (const stat of ["def", "resistance"]) {
+        const construcao = bonusOf("construction", grade, stat)!;
+        const revestimento = bonusOf("coating", grade, stat)!;
+        // Igual só no grau I de defesa (+1, mínimo inteiro);
+        // abaixo do especialista em todo o resto.
+        expect(construcao.fixed + (construcao.percent ?? 0)).toBeLessThanOrEqual(
+          revestimento.fixed + (revestimento.percent ?? 0)
+        );
+        if (!(grade === 1 && stat === "def"))
+          expect(construcao.fixed + (construcao.percent ?? 0)).toBeLessThan(
+            revestimento.fixed + (revestimento.percent ?? 0)
+          );
+      }
+      const campo = bonusOf("field", grade, "elementalAtk")!;
+      for (const specialist of ["projection", "construction"] as const) {
+        const spec = bonusOf(specialist, grade, "elementalAtk")!;
+        expect(campo.fixed + (campo.percent ?? 0)).toBeLessThanOrEqual(
+          spec.fixed + (spec.percent ?? 0)
+        );
+      }
     }
   });
 

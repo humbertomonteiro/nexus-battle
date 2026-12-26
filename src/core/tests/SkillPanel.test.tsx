@@ -81,8 +81,12 @@ describe("tela de habilidades", () => {
     expect(host.textContent).toContain("Essência Elemental: 5");
     expect(host.textContent).toContain("Cristal de Fogo: 2");
     expect(host.textContent).toContain("Chama Incandescente");
-    expect(host.textContent).toContain("Comum · Grau I Básico");
-    expect(host.textContent).toContain("Lendária · Grau IV Supremo");
+    // Sem linhas meta (Humberto, 26/12): raridade/grau vivem nos
+    // quadradinhos da placa.
+    expect(host.textContent).toContain("RaridadeC");
+    expect(host.textContent).toContain("GrauI");
+    expect(host.textContent).toContain("RaridadeL");
+    expect(host.textContent).toContain("GrauIV");
     expect(host.textContent).toContain("Abre no estágio");
     // Explicação longa não fica na tela.
     expect(host.textContent).not.toContain("sorteia a raridade");
