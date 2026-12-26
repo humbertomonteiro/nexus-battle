@@ -242,7 +242,8 @@ export default function SkillPanel({
           crítico 50). <strong>Raridade</strong> limita o grau e aumenta a
           chance do efeito do elemento: Comum até o grau II e chance base, Rara
           até III e +10 pontos, Lendária até IV e +20, Elite até IV e efeito do
-          elemento garantido e mais forte. O efeito do elemento é separado do
+          elemento garantido e mais forte, com recarga mínima de 2 rounds em
+          qualquer grau. O efeito do elemento é separado do
           bônus da categoria. Subir o grau custa Essência Elemental (1, depois
           2, depois 4). Trocar custa 1 Cristal Elemental do elemento novo,
           sorteia a raridade da habilidade nova (Comum 50%, Rara 32%, Lendária

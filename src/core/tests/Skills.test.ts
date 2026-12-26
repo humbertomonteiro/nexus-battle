@@ -244,6 +244,37 @@ describe("raridade, grau e efeito elemental", () => {
     expect(roll("elite", 0.99)).toBe(true);
   });
 
+  test("elite nunca abaixo de 2 de cooldown, qualquer grau (Humberto, 26/12)", () => {
+    // O caso dele: raio elite grau I eletrocutava todos os rounds.
+    const eliteI = resolveEquippedSkill(
+      "drakony",
+      equipped({ element: "lightning", rarity: "elite", grade: 1 }),
+      0
+    );
+    expect(eliteI.name).toBe("Projeção de Raio elite I");
+    expect(eliteI.turnCooldown).toBe(2);
+    // Graus acima já esperam mais; o piso não encurta nada.
+    for (const grade of [2, 3, 4] as SkillGrade[]) {
+      const skill = resolveEquippedSkill(
+        "drakony",
+        equipped({ element: "lightning", rarity: "elite", grade }),
+        0
+      );
+      expect(skill.turnCooldown).toBe(SKILLS.cooldownByGrade[grade]);
+    }
+    // Sem elite, grau I continua recarga 1.
+    expect(
+      resolveEquippedSkill("drakony", equipped({ grade: 1 }), 0).turnCooldown
+    ).toBe(1);
+    expect(
+      resolveEquippedSkill(
+        "drakony",
+        equipped({ rarity: "legendary", grade: 1 }),
+        0
+      ).turnCooldown
+    ).toBe(1);
+  });
+
   test("efeito da habilidade separado do efeito do elemento", () => {
     const skill = resolveEquippedSkill("drakony", equipped({ grade: 4, rarity: "legendary" }), 0);
     // Sem efeito próprio de chance herdado do kit antigo.

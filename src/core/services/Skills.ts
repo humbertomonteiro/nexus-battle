@@ -25,7 +25,9 @@ import { elementalEffectShortText } from "./ElementalEffects";
  * - Rarity raises the chance of the ELEMENT's inherent effect
  *   (separate from the category bonus) and caps the grade:
  *   common up to II, rare up to III, legendary and elite up to IV.
- *   Elite guarantees the elemental effect, stronger.
+ *   Elite guarantees the elemental effect, stronger, and never
+ *   cools down in under 2 rounds (Humberto, 26/12): a grade I
+ *   elite lightning skill electrocuted every single round.
  * - Grade rises with generic Essência Elemental. Swapping a skill
  *   costs 1 Cristal Elemental of the NEW skill's element and rolls
  *   the new rarity; the grade restarts at I.
@@ -85,6 +87,8 @@ export const SKILLS = {
   damageByGrade: { 1: 16, 2: 21, 3: 27, 4: 34 } as Record<SkillGrade, number>,
   /** Cooldown (rounds) by grade: stronger grade, longer wait. */
   cooldownByGrade: { 1: 1, 2: 2, 3: 3, 4: 4 } as Record<SkillGrade, number>,
+  /** Elite floor: guaranteed effect never repeats every round. */
+  eliteMinCooldown: 2,
   /** Thalassai water Manipulation heal, % of hpMax by grade. */
   thalassaiHealByGrade: { 1: 10, 2: 15, 3: 18, 4: 22 } as Record<SkillGrade, number>,
   /** Campo area buff on use, by grade (refreshable). */
@@ -350,6 +354,20 @@ export function resolveEquippedSkill(
     chanceBonus,
     equipped.rarity === "elite"
   )}.`;
+  // Thalassai heal: strong biology, short 2-round wait.
+  // Campo: cooldown one round past the buff duration, so the
+  // longer field always has a gap before it can open again.
+  // Elite: never under the floor, whatever the grade, so the
+  // guaranteed elemental effect always leaves a breathing round.
+  const baseCooldown = heal
+    ? 2
+    : field
+      ? field.durationRounds + 1
+      : SKILLS.cooldownByGrade[equipped.grade];
+  const turnCooldown =
+    equipped.rarity === "elite"
+      ? Math.max(baseCooldown, SKILLS.eliteMinCooldown)
+      : baseCooldown;
   return {
     id: `slot-${slotIndex}`,
     slotIndex,
@@ -362,14 +380,7 @@ export function resolveEquippedSkill(
     rarity: equipped.rarity,
     statBonuses: bonuses,
     elementalChanceBonus: chanceBonus,
-    // Thalassai heal: strong biology, short 2-round wait.
-    // Campo: cooldown one round past the buff duration, so the
-    // longer field always has a gap before it can open again.
-    turnCooldown: heal
-      ? 2
-      : field
-        ? field.durationRounds + 1
-        : SKILLS.cooldownByGrade[equipped.grade],
+    turnCooldown,
     healPercent: heal ? SKILLS.thalassaiHealByGrade[equipped.grade] : undefined,
     field,
     effect: {
