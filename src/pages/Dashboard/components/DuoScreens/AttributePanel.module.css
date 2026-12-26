@@ -67,7 +67,6 @@
 }
 .breakTickHit{background:#ffe9a3;box-shadow:0 0 6px rgba(217,164,20,.9)}
 .pileMeta{overflow-wrap:break-word;font-size:.66rem;line-height:1.35;color:rgba(220,200,160,.6)}
-.footerNote{margin:0;font-size:.78rem;color:rgba(232,220,240,.8)}
 
 /* Mobile paisagem = desktop em escala, sem scroll de página. */
 @media (max-height:500px) and (orientation:landscape){
@@ -87,7 +86,6 @@
   .pileOrigin{font-size:.58rem}
   .lifeBar{height:7px}
   .pileMeta{font-size:.56rem}
-  .footerNote{font-size:.66rem}
 }
 @media (max-width:900px) and (orientation:portrait){
   .piles{grid-template-columns:repeat(2,minmax(0,1fr))}

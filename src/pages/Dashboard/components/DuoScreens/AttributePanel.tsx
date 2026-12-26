@@ -113,22 +113,6 @@ export default function AttributePanel({
     createPlayer(player.toProps());
   };
 
-  const missPercent = Math.min(
-    50,
-    Math.max(
-      0,
-      (100 - (nexian.stats.accuracy + training.bonus.accuracy + human.accuracy)) *
-        0.7
-    )
-  );
-  const dodgePercent = Math.min(
-    50,
-    0.34 *
-      (nexian.stats.vel + training.bonus.vel) *
-      (1 + nexian.level / 100)
-  );
-  const fmt = (value: number) => value.toFixed(1).replace(".", ",");
-
   return (
     <div className={styles.panel}>
       <div className={styles.headRow}>
@@ -136,8 +120,10 @@ export default function AttributePanel({
         <HelpTip label="Como funciona o treinamento de atributos">
           <strong>Treinamento de atributos.</strong> Cada treino gasta
           Cristal de Vigor e rola sorte em todo atributo destrancado:
-          pode subir, ficar ou descer. A barra de cada pilha é o life
-          até os breaks. Ao chegar a um break, clique no cadeado para
+          pode subir, ficar ou descer. Nada fica ganho até travar: sem
+          cadeado, todo atributo passa pelo random a cada treino. A
+          barra de cada pilha é o life até os breaks. Ao chegar a um
+          break, clique no cadeado para
           trancar: o atributo fica protegido, não sobe nem desce, e
           cada cadeado fechado deixa o próximo treino mais caro.
           Começa com 1 cadeado; trancando um break, abre o próximo.
@@ -262,11 +248,6 @@ export default function AttributePanel({
           );
         })}
       </div>
-
-      <p className={styles.footerNote}>
-        Erro final {fmt(missPercent)}% · Esquiva {fmt(dodgePercent)}% ·
-        Crítico 1,5× até 50% · Defesa até 50
-      </p>
     </div>
   );
 }

@@ -4,8 +4,10 @@
  * breaks. One training session spends Cristal de Vigor and rolls
  * luck on every UNLOCKED attribute: it can rise, stay, or fall.
  * Reaching a break lets the player close that attribute's lock;
- * a locked attribute never falls (nor rises) while locked, and
- * every closed lock makes the next session cost more vigor.
+ * nothing is gained until locked -- every unlocked attribute
+ * rolls each session and can fall back, break or not. A locked
+ * attribute never falls (nor rises) while locked, and only
+ * closed locks make the next session cost more vigor.
  * Locks start at 1: closing one opens the next slot, and so on,
  * so breaking every stat is a long, expensive road.
  *
@@ -52,10 +54,8 @@ export const TRAINING = {
   materialId: "vigor-crystal",
   /** Base vigor cost of one session. */
   baseCost: 3,
-  /** Extra vigor per closed lock. */
+  /** Extra vigor per closed lock; the only thing that raises cost. */
   costPerLock: 3,
-  /** Extra vigor per this many positive training steps banked. */
-  stepsPerCost: 8,
   /** Luck per unlocked attribute: rise / stay / fall. */
   riseChance: 50,
   stayChance: 30,
@@ -170,22 +170,13 @@ export function nextBreak(
 export const lockCapacity = (state: AttributeTrainingState): number =>
   Math.min(TRAINABLE_STATS.length, state.peakLocked + 1);
 
-/** Positive steps banked across attributes (the training level). */
-export function trainingLevel(state: AttributeTrainingState): number {
-  return TRAINABLE_STATS.reduce(
-    (sum, stat) =>
-      sum + Math.max(0, Math.round(state.bonus[stat] / TRAINING.step[stat])),
-    0
-  );
-}
-
-/** Vigor cost of the next session: locks and level raise it. */
+/**
+ * Vigor cost of the next session. Only closed locks raise it
+ * (Humberto, 25/12): training before locking always costs the
+ * base, however much bonus is already banked.
+ */
 export function trainingCost(state: AttributeTrainingState): number {
-  return (
-    TRAINING.baseCost +
-    TRAINING.costPerLock * state.locked.length +
-    Math.floor(trainingLevel(state) / TRAINING.stepsPerCost)
-  );
+  return TRAINING.baseCost + TRAINING.costPerLock * state.locked.length;
 }
 
 export interface TrainingRoll {

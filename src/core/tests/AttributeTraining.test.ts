@@ -22,7 +22,7 @@ import { migrateSavedPlayer } from "../services/SaveMigration";
  * Attribute training (Humberto, 25/12): piles with a life bar
  * toward the breaks, locks that open/close on click, luck that
  * raises or lowers unlocked attributes, Cristal de Vigor cost
- * growing with closed locks and training level. Starts with 1
+ * growing only with closed locks. Starts with 1
  * lock; closing a break opens the next.
  */
 
@@ -109,6 +109,22 @@ describe("sorte do treino", () => {
     expect(down.state.bonus.vel).toBe(2);
   });
 
+  test("nada ganho até travar: destrancado no break desce no random", () => {
+    // Velocidade já num break, mas sem cadeado: não está ganha.
+    const state = trained({ vel: 4, def: 2 }, ["def"]);
+    const down = rollAttributeTraining(state, () => 0.99);
+    expect(down.state.bonus.vel).toBe(3);
+    // Todos os destrancados passam pelo random; só o trancado fica.
+    expect(down.deltas.hpMax).toBe(-3);
+    expect(down.deltas.physicalAtk).toBe(-1);
+    expect(down.deltas.elementalAtk).toBe(-1);
+    expect(down.deltas.resistance).toBe(-1);
+    expect(down.deltas.critical).toBe(-1);
+    expect(down.deltas.accuracy).toBe(-2);
+    expect(down.deltas.def).toBe(0);
+    expect(down.state.bonus.def).toBe(2);
+  });
+
   test("bônus respeita piso e teto", () => {
     const low = rollAttributeTraining(
       trained({ def: -2 }),
@@ -123,17 +139,23 @@ describe("sorte do treino", () => {
     expect(high.deltas.def).toBe(0);
   });
 
-  test("custo cresce com cadeados fechados e nível do treino", () => {
+  test("custo só sobe com cadeado fechado, nunca antes de travar", () => {
     expect(trainingCost(emptyAttributeTraining())).toBe(TRAINING.baseCost);
-    expect(trainingCost(trained({ vel: 2 }, ["vel"]))).toBe(
-      TRAINING.baseCost + TRAINING.costPerLock
-    );
-    const leveled = trained({
+    // Bônus bankado sem cadeado: custo continua o base.
+    const banked = trained({
       physicalAtk: 8,
       elementalAtk: 8,
       hpMax: 24,
+      vel: 6,
+      def: 6,
     });
-    expect(trainingCost(leveled)).toBeGreaterThan(TRAINING.baseCost);
+    expect(trainingCost(banked)).toBe(TRAINING.baseCost);
+    expect(trainingCost(trained({ vel: 2 }, ["vel"]))).toBe(
+      TRAINING.baseCost + TRAINING.costPerLock
+    );
+    expect(
+      trainingCost(trained({ vel: 2, def: 2 }, ["vel", "def"]))
+    ).toBe(TRAINING.baseCost + 2 * TRAINING.costPerLock);
   });
 });
 
