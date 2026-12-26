@@ -23,6 +23,9 @@ import {
  *   never blocks training/story today.
  * - Human artifacts build the human (Fase 6.5): type prepared here,
  *   nothing drops or equips yet.
+ * - Vigor crystal: attribute training fuel (Humberto, 25/12) --
+ *   spent a lot per training session, so it drops often and in
+ *   quantity, beside the essence in the nexian inventory.
  * - Elemental essence is GENERIC (improves a skill); elemental
  *   crystals are SPECIFIC per element (swap a skill for another of
  *   the same element — complicates the build on purpose).
@@ -38,7 +41,7 @@ export interface MaterialDef {
   id: string;
   /** Front name (pt-BR), named world tier. */
   name: string;
-  family: MaterialFamily | "corrupted" | "essence" | "crystal";
+  family: MaterialFamily | "corrupted" | "essence" | "crystal" | "vigor";
   rarity: MaterialRarity | "corrupted";
   /** What it is for, shown in the inventory. */
   purpose: string;
@@ -74,6 +77,13 @@ export const MATERIALS: MaterialDef[] = [
     family: "essence",
     rarity: "rare",
     purpose: "Melhora habilidade elemental do nexian",
+  },
+  {
+    id: "vigor-crystal",
+    name: "Cristal de Vigor",
+    family: "vigor",
+    rarity: "common",
+    purpose: "Treina os atributos do nexian",
   },
 ];
 
@@ -153,6 +163,9 @@ export const ECONOMY = {
     elite: { common: 30, rare: 50, legendary: 20 },
   } as Record<TrainingDifficultyId, Record<MaterialRarity, number>>,
   essenceChance: { easy: 10, normal: 18, hard: 28, elite: 40 },
+  /** Vigor crystal: training fuel, spent a lot -- drops often. */
+  vigorChance: { easy: 40, normal: 60, hard: 75, elite: 90 },
+  vigorQuantity: { easy: 1, normal: 2, hard: 3, elite: 5 },
   crystalChance: { easy: 2, normal: 5, hard: 9, elite: 16 },
   corruptedFragmentChance: { easy: 0, normal: 0.5, hard: 2, elite: 6 },
   /** Dismantling a duplicate: units of its family material. */
@@ -364,6 +377,9 @@ export function rollVictoryEconomy(
   }
   if (rollPercent(ECONOMY.essenceChance[difficulty], rng)) {
     add("elemental-essence", 1);
+  }
+  if (rollPercent(ECONOMY.vigorChance[difficulty], rng)) {
+    add("vigor-crystal", ECONOMY.vigorQuantity[difficulty]);
   }
   if (rollPercent(ECONOMY.crystalChance[difficulty], rng)) {
     const pool =

@@ -637,3 +637,13 @@ export function DismantleIcon({ size, className }: IconProps) {
     </Base>
   );
 }
+
+/** Vigor crystal: training shard for nexian attributes. */
+export function VigorIcon({ size, className }: IconProps) {
+  return (
+    <Base size={size} className={className}>
+      <path d="M12 2.5 17 8l-2.2 12.5h-5.6L7 8 12 2.5Z" />
+      <path d="M7 8h10M12 2.5 10.4 8l1.6 12.5L13.6 8 12 2.5" />
+    </Base>
+  );
+}

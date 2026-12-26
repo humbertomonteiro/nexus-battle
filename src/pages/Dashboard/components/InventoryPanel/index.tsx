@@ -12,6 +12,7 @@ import {
   ScrollIcon,
   SkullIcon,
   SparkIcon,
+  VigorIcon,
 } from "../../../../ui/icons";
 import {
   MATERIALS,
@@ -89,6 +90,7 @@ function MaterialGlyph({ material }: { material: MaterialDef }) {
   }
   if (material.family === "corrupted") return <SkullIcon size={28} />;
   if (material.family === "essence") return <SparkIcon size={28} />;
+  if (material.family === "vigor") return <VigorIcon size={28} />;
   return <MaterialIcon size={28} />;
 }
 
@@ -124,6 +126,7 @@ export default function InventoryPanel({ player, createPlayer, inventoryHost, on
   const armor = found.filter((m) => m.family === "fiber" || m.family === "leather");
   const corrupted = found.filter((m) => m.family === "corrupted");
   const essence = found.filter((m) => m.family === "essence");
+  const vigor = found.filter((m) => m.family === "vigor");
   const crystals = found.filter((m) => m.family === "crystal");
   // Relics (Fase 5.6): inventory only shows what you have;
   // mounting/sacrificing is on the alchemist screen.
@@ -293,14 +296,16 @@ export default function InventoryPanel({ player, createPlayer, inventoryHost, on
 
         {category === "nexian" && (
           <div className={styles.nexianBoard}>
-            {essence.length > 0 && (
+            {(essence.length > 0 || vigor.length > 0) && (
               <section className={styles.section}>
-                <h3 className={styles.sectionTitle}>Essência Elemental</h3>
+                <h3 className={styles.sectionTitle}>
+                  Essência Elemental e Cristal de Vigor
+                </h3>
                 <p className={styles.sectionDescription}>
-                  Melhora habilidade elemental
+                  Habilidade e treinamento de atributos
                 </p>
                 <div className={styles.featuredGrid}>
-                  {essence.map((item) => renderItem(item, true))}
+                  {[...essence, ...vigor].map((item) => renderItem(item, true))}
                 </div>
               </section>
             )}
@@ -315,7 +320,7 @@ export default function InventoryPanel({ player, createPlayer, inventoryHost, on
                 </div>
               </section>
             )}
-            {essence.length === 0 && crystals.length === 0 && (
+            {essence.length === 0 && vigor.length === 0 && crystals.length === 0 && (
               <div className={styles.empty}>
                 <span className={styles.emptyIcon}>
                   <SparkIcon size={40} />

@@ -134,6 +134,16 @@ describe("drop por dificuldade", () => {
     expect(elite.materials["corrupted-fragment"]).toBe(1);
   });
 
+  test("Cristal de Vigor cai em quantidade, escalando com a dificuldade", () => {
+    // coins, material, essence, vigor rolls: vigor succeeds.
+    const normal = rollVictoryEconomy("normal", ["fire"], seq([0.5, 0.99, 0.99, 0.1, 0.99, 0.99]));
+    expect(normal.materials["vigor-crystal"]).toBe(2);
+    const elite = rollVictoryEconomy("elite", ["fire"], seq([0.5, 0.99, 0.99, 0.1, 0.99, 0.99]));
+    expect(elite.materials["vigor-crystal"]).toBe(5);
+    const easyMiss = rollVictoryEconomy("easy", ["fire"], seq([0.5, 0.99, 0.99, 0.5, 0.99, 0.99]));
+    expect(easyMiss.materials["vigor-crystal"]).toBeUndefined();
+  });
+
   test("sem drop de material quando o roll falha", () => {
     const reward = rollVictoryEconomy("easy", ["fire"], seq([0.5, 0.99, 0.99, 0.99, 0.99]));
     expect(reward.materials).toEqual({});
