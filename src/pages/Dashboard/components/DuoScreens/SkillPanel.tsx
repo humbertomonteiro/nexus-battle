@@ -55,7 +55,7 @@ const CATEGORY_SUMMARY: Record<SkillCategory, string> = {
   coating: "Resistência + Defesa",
   construction: "ATK elemental + ATK físico",
   field: "Velocidade + Precisão",
-  propulsion: "Crítico + ATK físico + ATK elemental",
+  propulsion: "Crítico + ATK físico + ATK elemental + Velocidade",
   manipulation: "Um atributo à escolha, menor que o especialista",
 };
 
@@ -276,7 +276,7 @@ export default function SkillPanel({
           dá o bônus de atributos enquanto a habilidade está equipada: Projeção
           (crítico + ATK elemental), Revestimento (resistência + defesa),
           Construção (ATK elemental + ATK físico), Campo (velocidade +
-          precisão), Propulsão (crítico + os dois ATKs) e Manipulação (um
+          precisão), Propulsão (crítico + os dois ATKs + velocidade) e Manipulação (um
           atributo à escolha, menor que o especialista). Graus I Básico e II
           Desenvolvido são números inteiros; III Avançado e IV Supremo somam um
           percentual contido, sempre dentro dos tetos do jogo (defesa 50,

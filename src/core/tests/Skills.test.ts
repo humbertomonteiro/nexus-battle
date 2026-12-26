@@ -58,9 +58,25 @@ describe("categorias e stats (Guia 3)", () => {
     expect(statsOf("coating")).toEqual(["resistance", "def"]);
     expect(statsOf("construction")).toEqual(["elementalAtk", "physicalAtk"]);
     expect(statsOf("field")).toEqual(["vel", "accuracy"]);
-    expect(statsOf("propulsion")).toEqual(["critical", "physicalAtk", "elementalAtk"]);
+    expect(statsOf("propulsion")).toEqual(["critical", "physicalAtk", "elementalAtk", "vel"]);
     for (const stat of MANIPULATION_STATS)
       expect(statsOf("manipulation", stat)).toEqual([stat]);
+  });
+
+  test("propulsão dá velocidade abaixo do Campo, especialista nela", () => {
+    const velOf = (category: EquippedSkill["category"], grade: SkillGrade) =>
+      skillStatBonuses(equipped({ category, grade })).find((b) => b.stat === "vel");
+    // Inteiros I-II, percentual contido III-IV (Humberto, 26/12).
+    expect(velOf("propulsion", 1)).toEqual({ stat: "vel", fixed: 1 });
+    expect(velOf("propulsion", 2)).toEqual({ stat: "vel", fixed: 1 });
+    expect(velOf("propulsion", 3)).toEqual({ stat: "vel", fixed: 1, percent: 1 });
+    expect(velOf("propulsion", 4)).toEqual({ stat: "vel", fixed: 1, percent: 2 });
+    for (const grade of [2, 3, 4] as SkillGrade[]) {
+      const campo = velOf("field", grade)!;
+      const propulsao = velOf("propulsion", grade)!;
+      expect(propulsao.fixed).toBeLessThan(campo.fixed);
+      expect(propulsao.percent ?? 0).toBeLessThan(campo.percent ?? 0);
+    }
   });
 
   test("graus I-II só inteiros; III-IV percentual contido", () => {
