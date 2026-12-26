@@ -93,8 +93,8 @@ function plaqueStyle(
     // Dark shade of the element icon color, dark gradient (26/12):
     // the element tints the plaque without leaving the dark style.
     background: opaque
-      ? `linear-gradient(100deg, color-mix(in srgb, ${color} 34%, #050304), color-mix(in srgb, ${color} 16%, #050304) 55%, #0a0608)`
-      : `linear-gradient(100deg, color-mix(in srgb, ${color} 42%, #050304), color-mix(in srgb, ${color} 22%, #050304) 48%, #0a0608 82%)`,
+      ? `linear-gradient(100deg, color-mix(in srgb, ${color} 18%, #030202), color-mix(in srgb, ${color} 8%, #030202) 55%, #050304)`
+      : `linear-gradient(100deg, color-mix(in srgb, ${color} 22%, #030202), color-mix(in srgb, ${color} 10%, #030202) 48%, #050304 82%)`,
     boxShadow: `inset 0 0 24px ${color}33`,
   };
 }
