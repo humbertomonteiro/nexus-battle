@@ -1,6 +1,7 @@
 import {
   ARMOR_SUBCLASS_SLOT,
   type ArmorSubclass,
+  type BiologicalKind,
   type CardRarity,
   type NexianCard,
 } from "../types/CardsTypes";
@@ -29,13 +30,15 @@ import { armorReactionForCard } from "./ArmorReaction";
  * - Common/rare are integers only; legendary/biological carry
  *   integer + contained percentage, inside the card ruler caps.
  * - Biological replaces "corrupted" (26/12): renegade weapon of
- *   a people, pays HP instead of mana, one step stronger than
- *   legendary but beatable -- the HP price is paid on every
- *   materialization and the passive amplifier caps (see Nexian).
- *   Its scroll carries piece type + element OR people (no
- *   rarity): the piece is born with that people's passive
- *   amplifier, or with an elemental reaction (element boost for
- *   skills of that element) -- one identity, set on the scroll.
+ *   a people, pays HP instead of mana, stronger than legendary
+ *   but beatable -- the HP price is paid on every materialization
+ *   and the passive amplifier caps (see Nexian). Canon: the human
+ *   wears the biological weapon to gain a people's effect and/or
+ *   an elemental skill, in three categories (26/12):
+ *   people (effect of the people, weaker, 15% HP), element (own
+ *   elemental skill the human activates paying synergy, 25% HP),
+ *   hybrid (both, very powerful, 35% HP, long cooldown, scroll
+ *   story-rare). The scroll carries piece type + category.
  * - People-passive amplifiers live ONLY on biological pieces
  *   now; ordinary cards lost them (26/12).
  */
@@ -68,12 +71,25 @@ export const CREATION = {
     CardRarity,
     number
   >,
-  /** HP price of a biological piece (% of partner max HP). */
-  biologicalHpCostPercent: 20,
-  /** Passive amplifier a biological piece is born with. */
+  /** HP price of a biological piece by category (% of max HP). */
+  biologicalHpCostPercent: { people: 15, element: 25, hybrid: 35 } as Record<
+    BiologicalKind,
+    number
+  >,
+  /** Coins by biological category (people/element/hybrid). */
+  biologicalCoins: { people: 600, element: 700, hybrid: 1000 } as Record<
+    BiologicalKind,
+    number
+  >,
+  /** Fragments a hybrid creation spends (others: materialQuantity). */
+  hybridMaterialQuantity: 5,
+  /** Passive amplifier a people/hybrid piece is born with. */
   biologicalPassiveBoostPercent: 50,
-  /** Elemental reaction: skill power of the scroll's element. */
-  biologicalElementBoostPercent: 10,
+  /** Own elemental skill of an element/hybrid piece. */
+  biologicalSkill: {
+    element: { damage: 6, synergyCost: 25, cooldownRounds: 3 },
+    hybrid: { damage: 18, synergyCost: 25, cooldownRounds: 4 },
+  },
 } as const;
 
 export const PEOPLE_LABELS_PT: Record<People, string> = {
@@ -120,14 +136,27 @@ export function creationPieceType(path: CreationPath): CreationPieceType {
 
 /**
  * The recipe set on a scroll: piece type + rarity, or, for a
- * biological scroll, piece type + element OR people (no rarity).
+ * biological scroll, piece type + category (people / element /
+ * hybrid, no rarity).
  */
 export interface ScrollRecipe {
   scrollId: string;
   pieceType: CreationPieceType;
   rarity: CardRarity;
+  kind?: BiologicalKind;
   people?: People;
   element?: NexianElement;
+}
+
+/** Biological category from identity parts (hybrid = both). */
+export function biologicalKindOf(
+  people?: People,
+  element?: NexianElement
+): BiologicalKind | undefined {
+  if (people && element) return "hybrid";
+  if (people) return "people";
+  if (element) return "element";
+  return undefined;
 }
 
 /** Scroll material id for a set recipe. */
@@ -137,10 +166,13 @@ export function scrollMaterialId(
   people?: People,
   element?: NexianElement
 ): string {
-  if (rarity === "corrupted")
+  if (rarity === "corrupted") {
+    if (people && element)
+      return `scroll-biological-${pieceType}-hybrid-${people}-${element}`;
     return people
       ? `scroll-biological-${pieceType}-people-${people}`
       : `scroll-biological-${pieceType}-element-${element}`;
+  }
   return `scroll-${pieceType}-${rarity}`;
 }
 
@@ -153,6 +185,22 @@ export function parseScrollId(id: string): ScrollRecipe | null {
       pieceType: ordinary[1] as CreationPieceType,
       rarity: ordinary[2] as CardRarity,
     };
+  const hybrid =
+    /^scroll-biological-(weapon|shield|armor)-hybrid-([a-z]+)-([a-z]+)$/.exec(id);
+  if (hybrid) {
+    const people = hybrid[2] as People;
+    const element = hybrid[3] as NexianElement;
+    if (!CREATION_PEOPLES.includes(people) || !(element in CRYSTAL_LABELS))
+      return null;
+    return {
+      scrollId: id,
+      pieceType: hybrid[1] as CreationPieceType,
+      rarity: "corrupted",
+      kind: "hybrid",
+      people,
+      element,
+    };
+  }
   const biological =
     /^scroll-biological-(weapon|shield|armor)-(people|element)-([a-z]+)$/.exec(id);
   if (!biological) return null;
@@ -160,11 +208,11 @@ export function parseScrollId(id: string): ScrollRecipe | null {
   if (biological[2] === "people") {
     const people = biological[3] as People;
     if (!CREATION_PEOPLES.includes(people)) return null;
-    return { scrollId: id, pieceType, rarity: "corrupted", people };
+    return { scrollId: id, pieceType, rarity: "corrupted", kind: "people", people };
   }
   const element = biological[3] as NexianElement;
   if (!(element in CRYSTAL_LABELS)) return null;
-  return { scrollId: id, pieceType, rarity: "corrupted", element };
+  return { scrollId: id, pieceType, rarity: "corrupted", kind: "element", element };
 }
 
 export interface CreationBand {
@@ -188,7 +236,8 @@ export interface CreationBand {
 export function creationBand(
   path: CreationPath,
   rarity: CardRarity,
-  armorSubclass: ArmorSubclass = "chestplate"
+  armorSubclass: ArmorSubclass = "chestplate",
+  kind: BiologicalKind = "element"
 ): CreationBand {
   // Card rules 26/12: stats by piece, common max 1 stat (mana 1,
   // duration 4+), rare max 2 (mana 2, duration 4+), legendary /
@@ -206,6 +255,14 @@ export function creationBand(
   };
   const key = path === "shieldResistance" ? "pool" : mainStat;
   let [mainMin, mainMax] = table[key][rarity];
+  if (rarity === "corrupted") {
+    // Category ladder: people weaker (near legendary, paid with
+    // the people's effect), element the reference, hybrid above.
+    const shift = kind === "people" ? -2 : kind === "hybrid" ? 1 : -1;
+    const scale = key === "pool" ? 4 : key === "accuracy" ? 2 : 1;
+    mainMin += shift * scale;
+    mainMax += shift * scale;
+  }
   if (path === "armorDuration") {
     // Longer duration trades a little main stat.
     mainMin = Math.max(1, mainMin - 1);
@@ -215,7 +272,11 @@ export function creationBand(
     rarity === "legendary"
       ? { min: 8, max: 12 }
       : rarity === "corrupted"
-        ? { min: 12, max: 18 }
+        ? kind === "people"
+          ? { min: 8, max: 12 }
+          : kind === "hybrid"
+            ? { min: 12, max: 18 }
+            : { min: 10, max: 15 }
         : { min: 0, max: 0 };
   const manaCost =
     rarity === "common"
@@ -239,7 +300,7 @@ export function creationBand(
         : path === "armorDuration"
           ? 5
           : 4;
-  const secondary = creationSecondary(path, rarity, armorSubclass);
+  const secondary = creationSecondary(path, rarity, armorSubclass, kind);
   const percentText =
     percent.max > 0 && path !== "shieldResistance"
       ? ` e +${percent.min}% a +${percent.max}%`
@@ -259,7 +320,7 @@ export function creationBand(
       secondary ? ` · ${secondary.label}` : ""
     } · ${
       rarity === "corrupted"
-        ? `paga ${CREATION.biologicalHpCostPercent}% do HP`
+        ? `paga ${CREATION.biologicalHpCostPercent[kind]}% do HP`
         : `${manaCost} de mana`
     } · dura ${durationTurns} rounds`,
   };
@@ -302,11 +363,12 @@ export function creationMainStat(
 export function creationSecondary(
   path: CreationPath,
   rarity: CardRarity,
-  armorSubclass: ArmorSubclass = "chestplate"
+  armorSubclass: ArmorSubclass = "chestplate",
+  kind: BiologicalKind = "element"
 ): { stat: StatsChanges["stat"]; value: number; label: string } | null {
   if (rarity === "common" || path === "shieldResistance") return null;
   const strong = rarity === "legendary" || rarity === "corrupted";
-  const bio = rarity === "corrupted";
+  const bio = rarity === "corrupted" && kind !== "people";
   if (path === "weaponPhysical" || path === "weaponElemental") {
     const value = bio ? 4 : strong ? 3 : 2;
     return { stat: "critical", value, label: `+${value} de crítico` };
@@ -343,7 +405,8 @@ export function creationCost(
   path: CreationPath,
   rarity: CardRarity,
   armorSubclass: ArmorSubclass = "chestplate",
-  scrollId: string = scrollMaterialId(creationPieceType(path), rarity)
+  scrollId: string = scrollMaterialId(creationPieceType(path), rarity),
+  kind: BiologicalKind = "element"
 ): CreationCost {
   const materialId =
     rarity === "corrupted"
@@ -359,9 +422,15 @@ export function creationCost(
           rarity as MaterialRarity
         );
   return {
-    coins: CREATION.coins[rarity],
+    coins:
+      rarity === "corrupted"
+        ? CREATION.biologicalCoins[kind]
+        : CREATION.coins[rarity],
     materialId,
-    materialQuantity: CREATION.materialQuantity,
+    materialQuantity:
+      rarity === "corrupted" && kind === "hybrid"
+        ? CREATION.hybridMaterialQuantity
+        : CREATION.materialQuantity,
     scrollId,
   };
 }
@@ -393,6 +462,8 @@ export function suggestedCreationName(
                 ? "as"
                 : "o"
             }`;
+  if (rarity === "corrupted" && people && element)
+    return `${base} ${PEOPLE_LABELS_PT[people]} de ${CRYSTAL_LABELS[element]}`;
   if (rarity === "corrupted" && people)
     return `${base} ${PEOPLE_LABELS_PT[people]}`;
   if (rarity === "corrupted" && element)
@@ -409,10 +480,35 @@ export interface CreationRequest {
   armorSubclass?: ArmorSubclass;
   /** The scroll whose set recipe this creation follows. */
   scrollId?: string;
-  /** Biological only: element OR people, from the scroll. */
+  /** Biological only: category from the scroll (people/element/hybrid). */
+  kind?: BiologicalKind;
   people?: People;
   element?: NexianElement;
   name: string;
+}
+
+/**
+ * Identity line every biological piece shows (26/12): category,
+ * people/element and what it changes. One text for catalog,
+ * creation, inventory and battle -- never drifts.
+ */
+export function biologicalIdentityText(
+  kind: BiologicalKind,
+  people?: People,
+  element?: NexianElement
+): string {
+  const peopleText = people
+    ? `${PASSIVE_LABELS_PT[people]} ${CREATION.biologicalPassiveBoostPercent}% mais forte`
+    : "";
+  const skill = kind === "hybrid" ? CREATION.biologicalSkill.hybrid : CREATION.biologicalSkill.element;
+  const elementText = element
+    ? `habilidade de ${CRYSTAL_LABELS[element]} do humano (${skill.synergyCost} de sinergia, recarga ${skill.cooldownRounds})`
+    : "";
+  if (kind === "people")
+    return `Biológica de raça ${PEOPLE_LABELS_PT[people!]}: ${peopleText}.`;
+  if (kind === "element")
+    return `Biológica de elemento ${CRYSTAL_LABELS[element!]}: ${elementText}.`;
+  return `Biológica híbrida ${PEOPLE_LABELS_PT[people!]} de ${CRYSTAL_LABELS[element!]}: ${peopleText} e ${elementText}.`;
 }
 
 /**
@@ -426,13 +522,15 @@ export function forgeCreatedCard(
 ): NexianCard {
   const { path, rarity } = request;
   const subclass = request.armorSubclass ?? "chestplate";
-  const band = creationBand(path, rarity, subclass);
+  const kind =
+    request.kind ?? biologicalKindOf(request.people, request.element) ?? "element";
+  const band = creationBand(path, rarity, subclass, kind);
   const main = rollIn(band.mainMin, band.mainMax, random);
   const percent =
     band.percentMax > 0 ? rollIn(band.percentMin, band.percentMax, random) : 0;
   const biological = rarity === "corrupted";
   const stat = creationMainStat(path, subclass);
-  const secondary = creationSecondary(path, rarity, subclass);
+  const secondary = creationSecondary(path, rarity, subclass, kind);
   const statsChanges: StatsChanges[] =
     path === "shieldResistance"
       ? []
@@ -456,17 +554,9 @@ export function forgeCreatedCard(
     path === "shieldResistance"
       ? `Escudo com resistência ${main} — absorve o dano antes do HP`
       : `+${main} de ${mainLabel}${secondary ? ` e ${secondary.label}` : ""}${percent > 0 ? ` e +${percent}% de ${mainLabel}` : ""}`;
-  const biologicalText = !biological
-    ? ""
-    : request.people
-      ? ` Biológica ${PEOPLE_LABELS_PT[request.people]}: ${
-          PASSIVE_LABELS_PT[request.people]
-        } ${CREATION.biologicalPassiveBoostPercent}% mais forte.`
-      : request.element
-        ? ` Biológica de ${CRYSTAL_LABELS[request.element]}: habilidades de ${
-            CRYSTAL_LABELS[request.element]
-          } +${CREATION.biologicalElementBoostPercent}%.`
-        : "";
+  const biologicalText = biological
+    ? ` ${biologicalIdentityText(kind, request.people, request.element)}`
+    : "";
   const card: NexianCard = {
     name: request.name.trim(),
     cardType:
@@ -478,15 +568,20 @@ export function forgeCreatedCard(
     armorSubclass:
       path === "armorDefense" || path === "armorDuration" ? subclass : undefined,
     corrupted: biological || undefined,
+    biological: biological
+      ? { kind, people: request.people, element: request.element }
+      : undefined,
     manaCost: band.manaCost,
-    hpCostPercent: biological ? CREATION.biologicalHpCostPercent : undefined,
+    hpCostPercent: biological
+      ? CREATION.biologicalHpCostPercent[kind]
+      : undefined,
     rarity,
     durationTurns: band.durationTurns,
     statsChanges,
     type: "equipment",
     description: `${
       biological
-        ? `Paga ${CREATION.biologicalHpCostPercent}% do HP máximo: `
+        ? `Paga ${CREATION.biologicalHpCostPercent[kind]}% do HP máximo: `
         : ""
     }${effectText} por ${band.durationTurns} rounds.${biologicalText}`,
     slot:
@@ -499,17 +594,18 @@ export function forgeCreatedCard(
     resistancePool: path === "shieldResistance" ? main : undefined,
     modifiers: biological
       ? {
-          passiveBoost:
-            request.people
-              ? {
-                  people: request.people,
-                  percent: CREATION.biologicalPassiveBoostPercent,
-                }
-              : undefined,
-          elementBoost: request.element
+          passiveBoost: request.people
             ? {
-                elements: [request.element],
-                percent: CREATION.biologicalElementBoostPercent,
+                people: request.people,
+                percent: CREATION.biologicalPassiveBoostPercent,
+              }
+            : undefined,
+          elementalSkill: request.element
+            ? {
+                element: request.element,
+                ...(kind === "hybrid"
+                  ? CREATION.biologicalSkill.hybrid
+                  : CREATION.biologicalSkill.element),
               }
             : undefined,
         }
@@ -529,6 +625,7 @@ export function forgeCreatedCard(
           : "oneHandWeapon",
     created: {
       path,
+      kind: biological ? kind : undefined,
       people: request.people,
       element: request.element,
     },

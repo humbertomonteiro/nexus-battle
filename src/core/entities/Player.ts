@@ -53,6 +53,7 @@ import {
 import { ALL_CARDS, cardByName } from "../../data/NexianCards";
 import {
   CREATION,
+  biologicalKindOf,
   creationCost,
   creationPieceType,
   forgeCreatedCard,
@@ -869,13 +870,10 @@ export class Player {
         ok: false,
         reason: `Essa raridade abre no nível ${gate} do alquimista.`,
       };
-    if (
-      request.rarity === "corrupted" &&
-      Boolean(request.people) === Boolean(request.element)
-    )
+    if (request.rarity === "corrupted" && !request.people && !request.element)
       return {
         ok: false,
-        reason: "O pergaminho biológico define o elemento ou o povo da peça.",
+        reason: "O pergaminho biológico define a raça, o elemento ou os dois.",
       };
     // The scroll is the set recipe: it must match the piece type,
     // the rarity and the biological identity being forged.
@@ -893,7 +891,12 @@ export class Player {
       recipe.pieceType !== creationPieceType(request.path) ||
       recipe.rarity !== request.rarity ||
       recipe.people !== request.people ||
-      recipe.element !== request.element
+      recipe.element !== request.element ||
+      (recipe.kind ?? undefined) !==
+        (request.kind ??
+          (request.rarity === "corrupted"
+            ? biologicalKindOf(request.people, request.element)
+            : undefined))
     )
       return {
         ok: false,
@@ -907,7 +910,8 @@ export class Player {
       request.path,
       request.rarity,
       request.armorSubclass,
-      scrollId
+      scrollId,
+      recipe.kind ?? "element"
     );
     const economy = this.economy;
     if (economy.coins < cost.coins)

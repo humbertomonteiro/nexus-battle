@@ -114,9 +114,9 @@ function expectedStat(card: NexianCard, stat: StatType): number {
   return Math.max(1, Math.round((BASE[stat] + fixedTotal) * multiplier));
 }
 
-describe("Fase 1.2 — auditoria de efeitos dos 41 cards", () => {
+describe("Fase 1.2 — auditoria de efeitos dos 56 cards", () => {
   test("cada card aplica atributos, debuffs, slot, duração e expira", () => {
-    expect(ALL_CARDS).toHaveLength(41);
+    expect(ALL_CARDS).toHaveLength(56);
     for (const card of ALL_CARDS) {
       const { nexian, player, effects, manager } = freshSetup(card);
       const hpBefore = nexian.stats.hp;

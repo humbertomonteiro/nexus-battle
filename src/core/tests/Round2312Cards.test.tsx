@@ -61,7 +61,7 @@ describe("fim do tipo proteção: 3 tipos, 6 slots, 3 cartas transformadas", () 
     for (const card of ALL_CARDS) {
       if (card.reactive) expect(card.cardType).toBe("shield");
     }
-    expect(ALL_CARDS).toHaveLength(41);
+    expect(ALL_CARDS).toHaveLength(56);
   });
 
   test("as 3 transformadas têm nome, tipo e efeito próprios", () => {

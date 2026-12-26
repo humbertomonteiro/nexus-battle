@@ -175,7 +175,7 @@ describe("mecânicas 23/12", () => {
     expect(cardSynergyGain(cardByName("Maça de Impacto")!)).toBe(17); // rara 3
     expect(cardSynergyGain(cardByName("Égide do Castelo")!)).toBe(21); // lendária 4
     expect(cardSynergyGain(cardByName("Espada Colossal")!)).toBe(23); // lendária 5
-    expect(cardSynergyGain(cardByName("Alma Biológica")!)).toBe(13); // 25% HP
+    expect(cardSynergyGain(cardByName("Alma Biológica")!)).toBe(15); // híbrida 35% HP
     expect(cardSynergyGain(cardByName("Vínculo Maligno")!)).toBe(15); // 35% HP
     // Nenhuma carta consome ou escala com sinergia.
     for (const card of ALL_CARDS) {

@@ -8,6 +8,8 @@ import {
 } from "../services/ArmorReaction";
 import type { Skill } from "../types/NexianTypes";
 import type { NexianCard } from "../types/CardsTypes";
+import type { NexianElement } from "../types/Types";
+import { CRYSTAL_LABELS } from "../services/Economy";
 import type {
   ActiveEffect,
   EffectAnimationEvent,
@@ -53,6 +55,24 @@ export interface TurnQueueEntry {
 export type EnemyIntent = "nexian" | "heal";
 
 export type ReactionStage = "defense" | "annulDodge";
+
+/**
+ * Own elemental skill of an equipped biological piece (26/12):
+ * the human activates it paying synergy, cooldown per piece, one
+ * biological skill per turn per pair. It does not consume the
+ * nexian's attack -- it is the human's weapon skill, canon-style.
+ */
+export interface BiologicalSkillOption {
+  cardName: string;
+  element: NexianElement;
+  elementLabel: string;
+  damage: number;
+  synergyCost: number;
+  cooldownRounds: number;
+  /** Rounds until ready again (0 = ready). */
+  cooldownLeft: number;
+  affordable: boolean;
+}
 
 export interface PendingReaction {
   /** Unique per declared hit: the UI timer keys on it, never leaks. */
@@ -142,6 +162,11 @@ export interface BattleState {
   /** Probable enemy target this round (never exact: Instinto is a reflex now). */
   enemyIntent: EnemyIntent;
   enemyIntentExact: boolean;
+  /** Biological piece skills equipped per side (26/12). */
+  biologicalSkills: {
+    player1: BiologicalSkillOption[];
+    player2: BiologicalSkillOption[];
+  };
 }
 
 export class Battle {
@@ -182,6 +207,16 @@ export class Battle {
   };
   /** Turn key of each side's last reaction (one per turn, 25/12). */
   private reactionUsedTurn: { player1: string | null; player2: string | null } = {
+    player1: null,
+    player2: null,
+  };
+  /** Biological skill cooldown: side -> card name -> ready round. */
+  private biologicalReadyRound: {
+    player1: Map<string, number>;
+    player2: Map<string, number>;
+  } = { player1: new Map(), player2: new Map() };
+  /** One biological skill per turn per pair (26/12). */
+  private biologicalUsedTurn: { player1: string | null; player2: string | null } = {
     player1: null,
     player2: null,
   };
@@ -726,6 +761,10 @@ export class Battle {
       },
       enemyIntent: this.enemyIntent(),
       enemyIntentExact: false,
+      biologicalSkills: {
+        player1: this.biologicalSkillOptions("player1"),
+        player2: this.biologicalSkillOptions("player2"),
+      },
     };
   }
 
@@ -1166,6 +1205,144 @@ export class Battle {
       defenseAbsorbed: battleResult.defenseAbsorbed,
       defenseWear: battleResult.defenseWear,
       effectAnimations: [...effectAnimations, ...this.drainEffectAnimations()],
+    };
+  }
+
+
+  /** Equipped biological pieces with an own elemental skill. */
+  biologicalSkillOptions(side: BattleSide): BiologicalSkillOption[] {
+    const nexian = this.sidePlayer(side).activeNexian;
+    return nexian.activeEffects
+      .filter((e) => e.slot && e.modifiers?.elementalSkill)
+      .map((e) => {
+        const skill = e.modifiers!.elementalSkill!;
+        const ready = this.biologicalReadyRound[side].get(e.cardName ?? e.name) ?? 0;
+        return {
+          cardName: e.cardName ?? e.name,
+          element: skill.element,
+          elementLabel: CRYSTAL_LABELS[skill.element],
+          damage: skill.damage,
+          synergyCost: skill.synergyCost,
+          cooldownRounds: skill.cooldownRounds,
+          cooldownLeft: Math.max(0, ready - this.round),
+          affordable: this.battleSynergy[side] >= skill.synergyCost,
+        };
+      });
+  }
+
+  /**
+   * Human activates the biological piece's elemental skill
+   * (26/12): pays synergy, strikes with the element through the
+   * partner and guarantees the element's inherent effect. Caps
+   * against stacking: one per turn, cooldown per piece, passive
+   * amplifier already caps at +50% (Nexian), heal/purify and
+   * dodge/illusion stay single-source per activation.
+   */
+  executeBiologicalSkillAction(
+    player: BattleSide,
+    cardName: string
+  ): {
+    messages: string[];
+    success: boolean;
+    target: BattleSide;
+    effectAnimations?: EffectAnimationEvent[];
+  } {
+    const targetPlayer = this.otherSide(player);
+    const fail = (message: string) => {
+      this.messages = [message];
+      return { messages: [message], success: false, target: targetPlayer };
+    };
+    if (this.isBattleOver()) return fail("A batalha já acabou.");
+    if (this.currentTurn !== player) return fail("Não é a vez da sua dupla.");
+    if (this.isExtraActionTurn)
+      return fail("Ação extra é só do nexian: o humano já deu suporte neste round.");
+    if (this.biologicalUsedTurn[player] === this.turnKey())
+      return fail("Já houve uma habilidade biológica neste turno.");
+    const option = this.biologicalSkillOptions(player).find(
+      (o) => o.cardName === cardName
+    );
+    if (!option) return fail("Essa peça biológica não está equipada.");
+    if (option.cooldownLeft > 0)
+      return fail(
+        `Habilidade de ${option.elementLabel} em recarga por ${option.cooldownLeft} round(s).`
+      );
+    if (!option.affordable)
+      return fail(
+        `Sinergia insuficiente: a habilidade pede ${option.synergyCost}.`
+      );
+
+    const attacker = this.sidePlayer(player).activeNexian;
+    const defender = this.sidePlayer(targetPlayer).activeNexian;
+    this.battleSynergy[player] -= option.synergyCost;
+    this.syncSynergyPower();
+    this.biologicalUsedTurn[player] = this.turnKey();
+    this.biologicalReadyRound[player].set(
+      cardName,
+      this.round + option.cooldownRounds
+    );
+
+    const skill: Skill = {
+      id: `biological-${cardName}`,
+      name: `Habilidade de ${option.elementLabel} (${cardName})`,
+      animation: "projectile",
+      damage: option.damage,
+      element: option.element,
+      grade: 2,
+      category: "projection",
+      rarity: "rare",
+      // Guaranteed inherent effect, non-elite strength.
+      elementalChanceBonus: 100,
+      turnCooldown: option.cooldownRounds,
+      effect: {
+        name: `Habilidade de ${option.elementLabel}`,
+        chance: 100,
+        statsChanges: [],
+        duration: 0,
+        target: "enemy",
+        description: `Habilidade elemental da peça biológica ${cardName}, ativada pelo humano pagando ${option.synergyCost} de sinergia.`,
+      },
+    };
+    const result = this.battleActor.attack(
+      attacker,
+      defender,
+      skill,
+      this.amplificationPercentFor(player, skill)
+    );
+    const messages = [
+      `🧬 O humano ativou ${cardName}: habilidade de ${option.elementLabel} por ${option.synergyCost} de sinergia!`,
+      ...result.messages,
+    ];
+    if (result.drainMana) {
+      const opponentPlayer = this.sidePlayer(targetPlayer);
+      if (opponentPlayer.mana > 0) {
+        opponentPlayer.consumeMana(1);
+        this.sidePlayer(player).addMana(1);
+      }
+    }
+    if (result.synergySteal > 0) {
+      const stolen = Math.min(
+        result.synergySteal,
+        this.battleSynergy[targetPlayer]
+      );
+      if (stolen > 0) {
+        this.battleSynergy[targetPlayer] -= stolen;
+        this.syncSynergyPower();
+        this.addBattleSynergy(player, stolen, messages);
+      }
+    }
+    if (this.isBattleOver()) {
+      this.endReason = this.derivedEndReason();
+      if (this.endReason) messages.push(`☠️ ${this.endReason}`);
+    }
+    this.messages = messages;
+    return {
+      messages,
+      success: true,
+      target: targetPlayer,
+      effectAnimations: result.effectAnimations.map((e) => ({
+        kind: e.kind,
+        side: e.bearer === "attacker" ? player : targetPlayer,
+      })),
     };
   }
 

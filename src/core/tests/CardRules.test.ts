@@ -79,15 +79,15 @@ function expectCardRules(card: NexianCard) {
     expect(card.modifiers?.elementBoost).toBeUndefined();
   } else {
     expect(
-      card.modifiers?.passiveBoost || card.modifiers?.elementBoost
+      card.modifiers?.passiveBoost || card.modifiers?.elementalSkill
     ).toBeTruthy();
     expect(card.description).toMatch(/Biológica/);
   }
 }
 
 describe("regras dos cards 26/12 — catálogo", () => {
-  test("os 41 cards obedecem stats/raridade/duração/debuff", () => {
-    expect(ALL_CARDS).toHaveLength(41);
+  test("os 56 cards obedecem stats/raridade/duração/debuff", () => {
+    expect(ALL_CARDS).toHaveLength(56);
     for (const card of ALL_CARDS) expectCardRules(card);
   });
 

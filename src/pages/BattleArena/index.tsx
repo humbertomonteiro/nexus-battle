@@ -1028,6 +1028,12 @@ function BattleArenaInner({
     // effect above closes it when none does (Humberto, 24/12).
   };
 
+  const handleBiologicalClick = (cardName: string) => {
+    if (battleState.currentTurn !== "player1" || isAITThinking || battleOver)
+      return;
+    executeAction({ type: "biological", player: "player1", cardName });
+  };
+
   const handlePassClick = () => {
     if (battleState.currentTurn !== "player1" || isAITThinking || battleOver)
       return;
@@ -1602,6 +1608,7 @@ function BattleArenaInner({
    */
   const PlayerSkillBar = () => {
     const skills = p1.activeNexian.skills;
+    const biologicalSkills = battleState.biologicalSkills?.player1 ?? [];
     return (
       <nav
         className={`${styles.skillBar} ${
@@ -1624,7 +1631,7 @@ function BattleArenaInner({
           className={styles.skillBarSkills}
           style={{
             gridTemplateColumns: `repeat(${Math.ceil(
-              (skills.length + 1) / 2
+              (skills.length + biologicalSkills.length + 1) / 2
             )}, minmax(0, 1fr))`,
           }}
         >
@@ -1682,6 +1689,50 @@ function BattleArenaInner({
                     {onCooldown
                       ? "em recarga"
                       : `${detail}${skill.turnCooldown > 0 ? ` · CD ${skill.turnCooldown}` : ""}`}
+                  </span>
+                </span>
+              </button>
+            );
+          })}
+          {biologicalSkills.map((option) => {
+            const meta =
+              ELEMENT_META[option.element] ?? ELEMENT_META.fire;
+            const ready =
+              option.cooldownLeft === 0 && option.affordable;
+            return (
+              <button
+                key={`biological-${option.cardName}`}
+                className={`${styles.skillPlaque} ${
+                  ready ? "" : styles.skillCooldown
+                }`}
+                onClick={() => handleBiologicalClick(option.cardName)}
+                disabled={!isPlayerTurn || !ready}
+                title={
+                  option.cooldownLeft > 0
+                    ? `${option.cardName} em recarga por ${option.cooldownLeft} round(s)`
+                    : !option.affordable
+                      ? `Sinergia insuficiente: pede ${option.synergyCost}`
+                      : `Habilidade de ${option.elementLabel} de ${option.cardName} — ${option.synergyCost} de sinergia, recarga ${option.cooldownRounds}`
+                }
+              >
+                <span
+                  className={styles.skillOrb}
+                  style={{
+                    color: meta.color,
+                    borderColor: meta.color,
+                    boxShadow: `0 0 14px ${meta.color}66, inset 0 0 12px ${meta.color}44`,
+                  }}
+                >
+                  <ElementIcon element={option.element} size={20} />
+                </span>
+                <span className={styles.skillPlaqueBody}>
+                  <span className={styles.skillPlaqueName}>
+                    🧬 {option.elementLabel} · {option.cardName}
+                  </span>
+                  <span className={styles.skillPlaqueDetail}>
+                    {option.cooldownLeft > 0
+                      ? `recarga ${option.cooldownLeft} round(s)`
+                      : `${option.synergyCost} de sinergia · CD ${option.cooldownRounds}`}
                   </span>
                 </span>
               </button>

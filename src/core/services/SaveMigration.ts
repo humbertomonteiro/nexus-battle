@@ -12,6 +12,7 @@ import { normalizeAttributeTraining } from "./AttributeTraining";
 import { normalizeSkillKit } from "./Skills";
 import type { NexianCard } from "../types/CardsTypes";
 import {
+  biologicalKindOf,
   forgeCreatedCard,
   type CreationPath,
 } from "./CardCreation";
@@ -150,6 +151,15 @@ function createdObeysCardRules(card: NexianCard): boolean {
     return flat.length <= 1 && percent.length === 0 && card.manaCost === 1 && card.durationTurns >= 4;
   if (card.rarity === "rare")
     return flat.length <= 2 && percent.length === 0 && card.manaCost >= 2 && card.manaCost <= 3 && card.durationTurns >= 4;
+  if (card.rarity === "corrupted") {
+    // Biological categories (26/12): a piece from before them
+    // (element boost instead of its own skill, no kind) reforges
+    // keeping name/path/identity.
+    const kind = biologicalKindOf(card.created?.people, card.created?.element);
+    if (!kind || card.biological?.kind !== kind) return false;
+    if (kind !== "people" && !card.modifiers?.elementalSkill) return false;
+    if (kind !== "element" && !card.modifiers?.passiveBoost) return false;
+  }
   return flat.length >= 2 && percent.length >= 1 && card.durationTurns >= 3 && card.durationTurns <= 5;
 }
 
@@ -166,6 +176,7 @@ function normalizeCreatedCard(base: NexianCard): NexianCard {
       path: (base.created?.path ?? "weaponPhysical") as CreationPath,
       rarity: base.rarity,
       armorSubclass: base.armorSubclass,
+      kind: biologicalKindOf(base.created?.people, base.created?.element),
       people: base.created?.people,
       element: base.created?.element as never,
       name: base.name,

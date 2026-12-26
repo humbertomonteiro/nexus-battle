@@ -58,7 +58,7 @@ describe("conjunto reorganizado (decisões de 22/12)", () => {
       if (isCorruptedCard(card)) {
         expect(card.rarity).toBe("corrupted");
         expect(card.manaCost).toBe(0);
-        expect(card.hpCostPercent).toBeGreaterThanOrEqual(25);
+        expect(card.hpCostPercent).toBeGreaterThanOrEqual(15);
       }
       expect(card.durationTurns).toBeGreaterThanOrEqual(3);
       // Arte do tipo ou ilustração de equipamento específica (assets 23/12)
@@ -105,7 +105,7 @@ describe("conjunto reorganizado (decisões de 22/12)", () => {
     const peoples = new Set(
       ALL_CARDS.map((c) => c.modifiers?.passiveBoost?.people).filter(Boolean)
     );
-    expect(peoples.size).toBe(4); // identidades biológicas do catálogo
+    expect(peoples.size).toBe(6); // os 6 povos nas biológicas
   });
 
   test("escudo é defesa absorvente, sem buff de atributo (23/12)", () => {
@@ -246,7 +246,7 @@ describe("amplificadores em batalha", () => {
     const manager = new CardManager(player, nexian, new EffectManager());
     manager.useCard(deck[0], nexian);
     expect(nexian.passiveBoostPercent("drakony")).toBe(50);
-    expect(nexian.elementBoostPercent("fire")).toBe(10);
+    expect(deck[0].modifiers?.elementalSkill?.element).toBe("fire");
   });
 
   test("card comum não fortalece elemento", () => {

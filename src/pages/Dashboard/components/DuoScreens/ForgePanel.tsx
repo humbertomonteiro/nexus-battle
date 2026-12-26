@@ -220,9 +220,12 @@ export default function ForgePanel({
   const effectivePath = allowedPaths.includes(createPath)
     ? createPath
     : allowedPaths[0];
-  const band = creationBand(effectivePath, createRarity, createSubclass);
+  const band = creationBand(
+    effectivePath, createRarity, createSubclass, recipe?.kind ?? "element"
+  );
   const createCost = creationCost(
-    effectivePath, createRarity, createSubclass, chosenScroll?.id ?? ""
+    effectivePath, createRarity, createSubclass, chosenScroll?.id ?? "",
+    recipe?.kind ?? "element"
   );
   const suggestedName = suggestedCreationName(
     effectivePath, createRarity, createSubclass,
@@ -242,6 +245,7 @@ export default function ForgePanel({
         rarity: createRarity,
         armorSubclass: createSubclass,
         scrollId: chosenScroll?.id,
+        kind: recipe?.kind,
         people: recipe?.people,
         element: recipe?.element,
         name: createName.trim() || suggestedName,

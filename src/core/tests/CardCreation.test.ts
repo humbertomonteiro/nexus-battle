@@ -50,11 +50,11 @@ describe("Fase 6 criar card (26/12)", () => {
     });
     expect(parseScrollId("scroll-biological-armor-element-fire")).toEqual({
       scrollId: "scroll-biological-armor-element-fire",
-      pieceType: "armor", rarity: "corrupted", element: "fire",
+      pieceType: "armor", rarity: "corrupted", kind: "element", element: "fire",
     });
     expect(parseScrollId("scroll-biological-armor-people-kheprid")).toEqual({
       scrollId: "scroll-biological-armor-people-kheprid",
-      pieceType: "armor", rarity: "corrupted", people: "kheprid",
+      pieceType: "armor", rarity: "corrupted", kind: "people", people: "kheprid",
     });
     expect(materialById("scroll-armor-legendary")?.name)
       .toBe("Pergaminho de Armadura Lendária");
@@ -104,7 +104,7 @@ describe("Fase 6 criar card (26/12)", () => {
     expect(player.realEconomy.materials["scroll-weapon-common"]).toBeUndefined();
   });
 
-  it("biológica: pergaminho tipo + povo OU elemento, paga HP", () => {
+  it("biológica: pergaminho raça, elemento ou híbrido, paga HP por categoria", () => {
     const peopleScroll = scrollMaterialId("weapon", "corrupted", "kheprid");
     expect(peopleScroll).toBe("scroll-biological-weapon-people-kheprid");
     expect(materialById(peopleScroll)?.name).toContain("Kheprid");
@@ -118,11 +118,11 @@ describe("Fase 6 criar card (26/12)", () => {
     );
     expect(result.ok).toBe(true);
     if (!result.ok) return;
-    expect(result.card.hpCostPercent).toBe(20);
+    expect(result.card.hpCostPercent).toBe(15); // raça: HP menor
     expect(result.card.manaCost).toBe(0);
     expect(result.card.modifiers?.passiveBoost).toEqual({ people: "kheprid", percent: 50 });
-    expect(result.card.modifiers?.elementBoost).toBeUndefined();
-    expect(result.card.description).toContain("Biológica Kheprid");
+    expect(result.card.modifiers?.elementalSkill).toBeUndefined();
+    expect(result.card.description).toContain("Biológica de raça Kheprid");
 
     const elementScroll = scrollMaterialId("armor", "corrupted", undefined, "fire");
     const player2 = makePlayer(30, { "corrupted-fragment": 3, [elementScroll]: 1 });
@@ -136,9 +136,10 @@ describe("Fase 6 criar card (26/12)", () => {
     expect(result2.ok).toBe(true);
     if (!result2.ok) return;
     expect(result2.card.armorSubclass).toBe("gauntlets");
-    expect(result2.card.modifiers?.elementBoost?.elements).toEqual(["fire"]);
+    expect(result2.card.hpCostPercent).toBe(25); // elemento
+    expect(result2.card.modifiers?.elementalSkill?.element).toBe("fire");
     expect(result2.card.modifiers?.passiveBoost).toBeUndefined();
-    expect(result2.card.description).toContain("Biológica de Fogo");
+    expect(result2.card.description).toContain("Biológica de elemento Fogo");
   });
 
   it("pergaminho de outro tipo/raridade não cria a peça", () => {
@@ -196,11 +197,14 @@ describe("Fase 6 criar card (26/12)", () => {
     }
   });
 
-  it("todo biológico mostra povo/elemento e o que altera", () => {
+  it("todo biológico mostra categoria, povo/elemento e o que altera", () => {
     for (const card of ALL_CARDS.filter((c) => c.rarity === "corrupted")) {
-      expect(card.modifiers?.passiveBoost).toBeDefined();
-      expect(card.modifiers?.elementBoost).toBeDefined();
-      expect(card.description).toMatch(/Biológica/);
+      expect(card.biological).toBeDefined();
+      if (card.biological!.kind !== "element")
+        expect(card.modifiers?.passiveBoost).toBeDefined();
+      if (card.biological!.kind !== "people")
+        expect(card.modifiers?.elementalSkill).toBeDefined();
+      expect(card.description).toMatch(/Biológica (de raça|de elemento|híbrida)/);
     }
   });
 
@@ -212,12 +216,18 @@ describe("Fase 6 criar card (26/12)", () => {
     const easy = rollVictoryEconomy("easy", ["fire"], seq([0.5, 0.99, 0.99, 0.99, 0.99, 0.99, 0.01, 0]));
     expect(easy.materials["scroll-weapon-common"]).toBe(1);
     const elite = rollVictoryEconomy(
-      "elite", ["fire"], seq([0.5, 0.99, 0.99, 0.99, 0.99, 0.99, 0.01, 0, 0.01, 0.01]),
+      "elite", ["fire"], seq([0.5, 0.99, 0.99, 0.99, 0.99, 0.99, 0.01, 0, 0.01, 0.5, 0.01]),
       "drakony"
     );
     expect(elite.materials["scroll-biological-weapon-people-drakony"]).toBe(1);
+    // Híbrido raríssimo: 10% do pergaminho biológico do Elite.
+    const eliteHybrid = rollVictoryEconomy(
+      "elite", ["fire"], seq([0.5, 0.99, 0.99, 0.99, 0.99, 0.99, 0.01, 0, 0.01, 0.01]),
+      "drakony"
+    );
+    expect(eliteHybrid.materials["scroll-biological-weapon-hybrid-drakony-fire"]).toBe(1);
     const eliteElement = rollVictoryEconomy(
-      "elite", ["fire"], seq([0.5, 0.99, 0.99, 0.99, 0.99, 0.99, 0.01, 0.99, 0.01, 0.99, 0]),
+      "elite", ["fire"], seq([0.5, 0.99, 0.99, 0.99, 0.99, 0.99, 0.01, 0.99, 0.01, 0.5, 0.99, 0]),
       "drakony"
     );
     expect(eliteElement.materials["scroll-biological-armor-element-fire"]).toBe(1);

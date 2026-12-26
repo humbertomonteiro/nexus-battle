@@ -5,7 +5,12 @@ import {
   type NexianCard,
 } from "../core/types/CardsTypes";
 import type { StatsChanges } from "../core/types/EffectTypes";
+import type { NexianElement, People } from "../core/types/Types";
 import { armorReactionForCard } from "../core/services/ArmorReaction";
+import {
+  CREATION,
+  biologicalIdentityText,
+} from "../core/services/CardCreation";
 
 /**
  * Card set under Humberto's card rules (26/12), written in
@@ -57,16 +62,32 @@ const ELEMENTAL_WEAPONS = new Set([
   "Espada Sombria", "Lâmina de Forja", "Lança Etérea",
 ]);
 
-const BIOLOGICAL_IDENTITY: Record<string, string> = {
-  "Alma Biológica":
-    "Biológica Drakony/Fogo: Ímpeto 50% mais forte e habilidades de Fogo +10%.",
-  "Sacrifício Eterno":
-    "Biológica Ferani/Vento: Instinto 50% mais forte e habilidades de Vento +10%.",
-  "Pacto das Sombras":
-    "Biológica Etheren/Trevas: Ilusão 50% mais forte e habilidades de Trevas +10%.",
-  "Vínculo Maligno":
-    "Biológica Nharuk/Trevas: Dreno 50% mais forte e habilidades de Trevas +10%.",
-};
+/**
+ * Biological identity fields for a catalog piece (26/12): people
+ * = effect of the people, element = own elemental skill the human
+ * activates, hybrid = both. HP price by category.
+ */
+function biological(people?: People, element?: NexianElement) {
+  const kind = people && element ? "hybrid" : people ? "people" : "element";
+  return {
+    corrupted: true as const,
+    biological: { kind, people, element } as const,
+    hpCostPercent: CREATION.biologicalHpCostPercent[kind],
+    modifiers: {
+      passiveBoost: people
+        ? { people, percent: CREATION.biologicalPassiveBoostPercent }
+        : undefined,
+      elementalSkill: element
+        ? {
+            element,
+            ...(kind === "hybrid"
+              ? CREATION.biologicalSkill.hybrid
+              : CREATION.biologicalSkill.element),
+          }
+        : undefined,
+    },
+  };
+}
 
 function describe(spec: CardSpec): string {
   const parts: string[] = [];
@@ -86,7 +107,13 @@ function describe(spec: CardSpec): string {
   const price = spec.corrupted
     ? `Paga ${spec.hpCostPercent}% do HP máximo: `
     : "";
-  const identity = BIOLOGICAL_IDENTITY[spec.name];
+  const identity = spec.biological
+    ? biologicalIdentityText(
+        spec.biological.kind,
+        spec.biological.people,
+        spec.biological.element
+      )
+    : undefined;
   return `${price}${parts.join(", ")} por ${spec.durationTurns} rounds.${
     identity ? ` ${identity}` : ""
   }`;
@@ -231,18 +258,67 @@ export const ALL_CARDS: NexianCard[] = [
   card({ name: "Propulsor Sônico", art: "equipment/greaves", cardType: "armor", armorSubclass: "greaves", slot: "legs",
     rarity: "rare", manaCost: 3, durationTurns: 4,
     statsChanges: [flat("vel", 11), flat("accuracy", 4)], description: "" }),
-  card({ name: "Alma Biológica", art: "equipment/gauntlets", corrupted: true, hpCostPercent: 25, modifiers: { passiveBoost: { people: "drakony", percent: 50 }, elementBoost: { elements: ["fire"], percent: 10 } }, cardType: "armor", armorSubclass: "gauntlets", slot: "arms",
+  card({ name: "Alma Biológica", art: "equipment/gauntlets", ...biological("drakony", "fire"), cardType: "armor", armorSubclass: "gauntlets", slot: "arms",
     rarity: "corrupted", manaCost: 0, durationTurns: 4,
     statsChanges: [flat("physicalAtk", 11), flat("resistance", 3), pct("physicalAtk", 12), flat("vel", -3)], description: "" }),
-  card({ name: "Sacrifício Eterno", art: "equipment/greaves", corrupted: true, hpCostPercent: 25, modifiers: { passiveBoost: { people: "ferani", percent: 50 }, elementBoost: { elements: ["wind"], percent: 10 } }, cardType: "armor", armorSubclass: "greaves", slot: "legs",
+  card({ name: "Sacrifício Eterno", art: "equipment/greaves", ...biological("ferani", "wind"), cardType: "armor", armorSubclass: "greaves", slot: "legs",
     rarity: "corrupted", manaCost: 0, durationTurns: 4,
     statsChanges: [flat("vel", 12), flat("resistance", 3), pct("vel", 12)], description: "" }),
-  card({ name: "Pacto das Sombras", corrupted: true, hpCostPercent: 30, modifiers: { passiveBoost: { people: "etheren", percent: 50 }, elementBoost: { elements: ["darkness"], percent: 10 } }, cardType: "armor", armorSubclass: "chestplate", slot: "chest",
+  card({ name: "Pacto das Sombras", ...biological("etheren", "darkness"), cardType: "armor", armorSubclass: "chestplate", slot: "chest",
     rarity: "corrupted", manaCost: 0, durationTurns: 4,
     statsChanges: [flat("def", 12), flat("resistance", 4), pct("def", 12), flat("vel", -4)], description: "" }),
-  card({ name: "Vínculo Maligno", corrupted: true, hpCostPercent: 35, modifiers: { passiveBoost: { people: "nharuk", percent: 50 }, elementBoost: { elements: ["darkness"], percent: 10 } }, cardType: "armor", armorSubclass: "gauntlets", slot: "arms",
+  card({ name: "Vínculo Maligno", ...biological("nharuk", "darkness"), cardType: "armor", armorSubclass: "gauntlets", slot: "arms",
     rarity: "corrupted", manaCost: 0, durationTurns: 5,
     statsChanges: [flat("elementalAtk", 11), flat("resistance", 3), pct("elementalAtk", 15), flat("vel", -4)], description: "" }),
+  // Biological of people (26/12): effect of the people, weaker,
+  // 15% HP. One per people.
+  card({ name: "Garra do Ímpeto", ...biological("drakony"), cardType: "weapon", slot: "rightHand",
+    rarity: "corrupted", manaCost: 0, durationTurns: 4,
+    statsChanges: [flat("physicalAtk", 10), flat("critical", 3), pct("physicalAtk", 10), flat("vel", -3)], description: "" }),
+  card({ name: "Presa do Dreno", art: "equipment/gauntlets", ...biological("nharuk"), cardType: "armor", armorSubclass: "gauntlets", slot: "arms",
+    rarity: "corrupted", manaCost: 0, durationTurns: 4,
+    statsChanges: [flat("elementalAtk", 10), flat("resistance", 3), pct("elementalAtk", 10)], description: "" }),
+  card({ name: "Ferrões do Veneno", art: "equipment/greaves", ...biological("kheprid"), cardType: "armor", armorSubclass: "greaves", slot: "legs",
+    rarity: "corrupted", manaCost: 0, durationTurns: 4,
+    statsChanges: [flat("vel", 10), flat("accuracy", 8), pct("vel", 10)], description: "" }),
+  card({ name: "Manto da Maré Viva", art: "equipment/mantle", ...biological("thalassai"), cardType: "armor", armorSubclass: "chestplate", slot: "chest",
+    rarity: "corrupted", manaCost: 0, durationTurns: 4,
+    statsChanges: [flat("def", 10), flat("resistance", 3), pct("def", 10), flat("vel", -3)], description: "" }),
+  card({ name: "Elmo do Instinto", art: "equipment/helmet", ...biological("ferani"), cardType: "armor", armorSubclass: "helmet", slot: "head",
+    rarity: "corrupted", manaCost: 0, durationTurns: 4,
+    statsChanges: [flat("accuracy", 18), flat("critical", 3), pct("accuracy", 10)], description: "" }),
+  card({ name: "Véu da Ilusão", art: "equipment/amulet", ...biological("etheren"), cardType: "armor", armorSubclass: "helmet", slot: "head",
+    rarity: "corrupted", manaCost: 0, durationTurns: 4,
+    statsChanges: [flat("resistance", 4), flat("critical", 3), pct("resistance", 10)], description: "" }),
+  // Biological of element (26/12): own elemental skill the human
+  // activates paying synergy, 25% HP. One per element.
+  card({ name: "Lâmina Ígnea Viva", ...biological(undefined, "fire"), cardType: "weapon", slot: "rightHand", attackKind: "elemental",
+    rarity: "corrupted", manaCost: 0, durationTurns: 4,
+    statsChanges: [flat("elementalAtk", 12), flat("critical", 4), pct("elementalAtk", 15)], description: "" }),
+  card({ name: "Manoplas da Correnteza", art: "equipment/catalyst", ...biological(undefined, "water"), cardType: "armor", armorSubclass: "gauntlets", slot: "arms",
+    rarity: "corrupted", manaCost: 0, durationTurns: 4,
+    statsChanges: [flat("elementalAtk", 12), flat("resistance", 3), pct("elementalAtk", 15)], description: "" }),
+  card({ name: "Escudo de Rocha Viva", reactive: true, resistancePool: 78, ...biological(undefined, "earth"), cardType: "shield", slot: "leftHand",
+    rarity: "corrupted", manaCost: 0, durationTurns: 4,
+    statsChanges: [flat("vel", -5)], description: "" }),
+  card({ name: "Perneiras do Vendaval", art: "equipment/greaves", ...biological(undefined, "wind"), cardType: "armor", armorSubclass: "greaves", slot: "legs",
+    rarity: "corrupted", manaCost: 0, durationTurns: 4,
+    statsChanges: [flat("vel", 12), flat("accuracy", 10), pct("vel", 15)], description: "" }),
+  card({ name: "Elmo da Geada", art: "equipment/helmet", ...biological(undefined, "ice"), cardType: "armor", armorSubclass: "helmet", slot: "head",
+    rarity: "corrupted", manaCost: 0, durationTurns: 4,
+    statsChanges: [flat("accuracy", 20), flat("resistance", 4), pct("accuracy", 15)], description: "" }),
+  card({ name: "Lança do Trovão", ...biological(undefined, "lightning"), cardType: "weapon", slot: "rightHand", attackKind: "elemental",
+    rarity: "corrupted", manaCost: 0, durationTurns: 4,
+    statsChanges: [flat("elementalAtk", 13), flat("critical", 4), pct("elementalAtk", 15), flat("vel", -3)], description: "" }),
+  card({ name: "Peitoral de Seiva", ...biological(undefined, "forest"), cardType: "armor", armorSubclass: "chestplate", slot: "chest",
+    rarity: "corrupted", manaCost: 0, durationTurns: 4,
+    statsChanges: [flat("def", 12), flat("resistance", 4), pct("def", 15), flat("vel", -4)], description: "" }),
+  card({ name: "Grevas do Amanhecer", art: "equipment/greaves", ...biological(undefined, "light"), cardType: "armor", armorSubclass: "greaves", slot: "legs",
+    rarity: "corrupted", manaCost: 0, durationTurns: 4,
+    statsChanges: [flat("vel", 12), flat("resistance", 3), pct("vel", 15)], description: "" }),
+  card({ name: "Garras do Abismo", art: "equipment/gauntlets", ...biological(undefined, "darkness"), cardType: "armor", armorSubclass: "gauntlets", slot: "arms",
+    rarity: "corrupted", manaCost: 0, durationTurns: 4,
+    statsChanges: [flat("elementalAtk", 12), flat("resistance", 3), pct("elementalAtk", 15), flat("vel", -3)], description: "" }),
 ];
 
 export const equipmentCards: NexianCard[] = ALL_CARDS.filter(

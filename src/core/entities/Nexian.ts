@@ -374,7 +374,7 @@ export class Nexian {
       const m = e.modifiers;
       if (!m) return sum;
       let add = m.elementalPowerPercent ?? 0;
-      if (m.elementBoost?.elements.includes(element)) {
+      if (element !== "physical" && m.elementBoost?.elements.includes(element)) {
         add += m.elementBoost.percent;
       }
       return sum + add;

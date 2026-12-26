@@ -1,5 +1,5 @@
 import type { StatsChanges } from "./EffectTypes";
-import type { Element, People } from "./Types";
+import type { NexianElement, People } from "./Types";
 
 /**
  * Rarity is mostly tied to cost (common 1-2, rare 3-4, legendary
@@ -71,12 +71,44 @@ export interface CardUseResult {
   hpConsumed?: number;
 }
 
+/**
+ * Biological categories (Humberto, 26/12, canon-faithful): in the
+ * story the human wears the biological weapon to gain a people's
+ * effect and/or an elemental skill. In the game the human does not
+ * fight, so the piece carries it:
+ * - "people": the people's effect (passive amplifier), weaker,
+ *   lower HP price.
+ * - "element": its own elemental skill the human activates paying
+ *   synergy, with cooldown -- stronger.
+ * - "hybrid": both, very powerful, higher HP price, long cooldown,
+ *   scroll is story-rare.
+ */
+export type BiologicalKind = "people" | "element" | "hybrid";
+
+export interface BiologicalIdentity {
+  kind: BiologicalKind;
+  people?: People;
+  element?: NexianElement;
+}
+
 /** Extra identity a card can carry beyond flat stat changes. */
 export interface CardModifiers {
   /** Amplifies the named people's biological passive by this %. */
   passiveBoost?: { people: People; percent: number };
+  /**
+   * The piece's own elemental skill (element/hybrid biological):
+   * the human activates it in battle paying synergy; it strikes
+   * with the element and guarantees the element's inherent effect.
+   */
+  elementalSkill?: {
+    element: NexianElement;
+    /** Base damage added to the partner's elemental attack. */
+    damage: number;
+    synergyCost: number;
+    cooldownRounds: number;
+  };
   /** Amplifies elemental technique damage/healing of these elements. */
-  elementBoost?: { elements: Element[]; percent: number };
+  elementBoost?: { elements: NexianElement[]; percent: number };
   /** Amplifies every elemental technique (damage and healing). */
   elementalPowerPercent?: number;
   /** Amplifies elemental healing techniques only. */
@@ -112,6 +144,8 @@ export interface NexianCard {
   armorSubclass?: ArmorSubclass;
   /** Corrupted version of its type: own color, pays HP, not mana. */
   corrupted?: boolean;
+  /** Biological identity: people / element / hybrid (26/12). */
+  biological?: BiologicalIdentity;
   /** Mana cost; corrupted cards use 0 and pay hpCostPercent instead. */
   manaCost: number;
   /** Corrupted only: % of the partner's max HP paid on materialization. */
@@ -149,8 +183,9 @@ export interface NexianCard {
   /** Forged by the player (Fase 6): path + biological identity. */
   created?: {
     path: string;
+    kind?: BiologicalKind;
     people?: People;
-    element?: Element;
+    element?: NexianElement;
   };
   /** Base snapshot of a created card, so improvement re-applies
    *  over the forged base after save/load (no catalog entry). */

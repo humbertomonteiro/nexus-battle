@@ -63,8 +63,8 @@ beforeEach(() => jest.spyOn(Math, "random").mockReturnValue(0.99));
 afterEach(() => jest.restoreAllMocks());
 
 describe("régua dos cards (25/12)", () => {
-  test("41 cards, duração/mana pelas regras 26/12", () => {
-    expect(ALL_CARDS).toHaveLength(41);
+  test("56 cards, duração/mana pelas regras 26/12", () => {
+    expect(ALL_CARDS).toHaveLength(56);
     for (const card of ALL_CARDS) {
       if (card.rarity === "common") {
         expect(card.manaCost).toBe(1);

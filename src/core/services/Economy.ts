@@ -115,7 +115,8 @@ for (const element of CRYSTAL_ELEMENTS) {
 // it, never chosen below. Inside the recipe the player only
 // picks what the type leaves open (weapon physical/elemental,
 // armor subclass, shield nothing). The biological scroll has no
-// rarity: piece type + element OR people.
+// rarity: piece type + category -- people (effect of the people),
+// element (own elemental skill) or hybrid (both, story-rare).
 const SCROLL_TYPES = [
   ["weapon", "Arma", "físico ou elemental"],
   ["shield", "Escudo", "resistência"],
@@ -148,7 +149,7 @@ for (const [type, label] of SCROLL_TYPES) {
       name: `Pergaminho Biológico de ${label} ${peopleLabel}`,
       family: "scroll",
       rarity: "corrupted",
-      purpose: `Forja: cria ${label.toLowerCase()} biológica ${peopleLabel} — efeito do povo`,
+      purpose: `Forja: cria ${label.toLowerCase()} biológica de raça ${peopleLabel} — efeito do povo, paga 15% do HP`,
       people,
     });
   }
@@ -158,9 +159,22 @@ for (const [type, label] of SCROLL_TYPES) {
       name: `Pergaminho Biológico de ${label} de ${CRYSTAL_LABELS[element]}`,
       family: "scroll",
       rarity: "corrupted",
-      purpose: `Forja: cria ${label.toLowerCase()} biológica com reação de ${CRYSTAL_LABELS[element]}`,
+      purpose: `Forja: cria ${label.toLowerCase()} biológica de elemento ${CRYSTAL_LABELS[element]} — habilidade elemental do humano, paga 25% do HP`,
       element,
     });
+  }
+  for (const [people, peopleLabel] of SCROLL_PEOPLES) {
+    for (const element of CRYSTAL_ELEMENTS) {
+      MATERIALS.push({
+        id: `scroll-biological-${type}-hybrid-${people}-${element}`,
+        name: `Pergaminho Biológico Híbrido de ${label} ${peopleLabel} de ${CRYSTAL_LABELS[element]}`,
+        family: "scroll",
+        rarity: "corrupted",
+        purpose: `Forja: cria ${label.toLowerCase()} biológica híbrida ${peopleLabel} de ${CRYSTAL_LABELS[element]} — efeito do povo + habilidade elemental, paga 35% do HP`,
+        people,
+        element,
+      });
+    }
   }
 }
 
@@ -487,7 +501,14 @@ export function rollVictoryEconomy(
       );
     else if (roll < 15) {
       const pool = opponentElements.length > 0 ? opponentElements : CRYSTAL_ELEMENTS;
-      if (opponentPeople && rng() < 0.5)
+      // Hybrid scroll is story-rare: 10% of the already rare
+      // biological Elite scroll, opponent's people + element.
+      if (opponentPeople && rng() < 0.1)
+        add(
+          `scroll-biological-${type}-hybrid-${opponentPeople}-${pool[Math.floor(rng() * pool.length)]}`,
+          1
+        );
+      else if (opponentPeople && rng() < 0.5)
         add(`scroll-biological-${type}-people-${opponentPeople}`, 1);
       else
         add(

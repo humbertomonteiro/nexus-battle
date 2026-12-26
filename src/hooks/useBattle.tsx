@@ -146,10 +146,11 @@ export const useBattle = (p1Props: PlayerProps, p2Props: PlayerProps) => {
   // --- Execução genérica de ações (player1) ---
   const executeAction = useCallback(
     (action: {
-      type: "skill" | "card" | "pass";
+      type: "skill" | "card" | "pass" | "biological";
       player: "player1" | "player2";
       skill?: Skill;
       card?: NexianCard;
+      cardName?: string;
     }) => {
       if (!battle || !isBattleActive || battle.isBattleOver()) return;
 
@@ -193,6 +194,8 @@ export const useBattle = (p1Props: PlayerProps, p2Props: PlayerProps) => {
         }
       } else if (action.type === "card" && action.card) {
         result = battle.executeCardAction(action.player, action.card);
+      } else if (action.type === "biological" && action.cardName) {
+        result = battle.executeBiologicalSkillAction(action.player, action.cardName);
       } else if (action.type === "pass") {
         result = battle.executePassAction(action.player);
       }
@@ -233,6 +236,15 @@ export const useBattle = (p1Props: PlayerProps, p2Props: PlayerProps) => {
           cardSlot: action.card.slot,
           cardCorrupted: isCorruptedCard(action.card),
           evolvedSide: evolvedSideSince(battle, stagesBefore),
+        });
+      } else if (action.type === "biological") {
+        emitAction({
+          actor: action.player,
+          kind: "skill",
+          skillName: action.cardName,
+          animation: "projectile",
+          criticalMultiplier: result?.criticalMultiplier,
+          effectAnimations: result?.effectAnimations ?? [],
         });
       } else if (action.type === "pass") {
         emitAction({ actor: action.player, kind: "pass", effectAnimations: battle.drainEffectAnimations() });
@@ -309,6 +321,15 @@ export const useBattle = (p1Props: PlayerProps, p2Props: PlayerProps) => {
               ...(result?.effectAnimations ?? []),
               ...battle.drainEffectAnimations(),
             ],
+          });
+        } else if (decision.type === "biological" && decision.data) {
+          result = battle.executeBiologicalSkillAction("player2", decision.data as string);
+          emitAction({
+            actor: "player2",
+            kind: "skill",
+            skillName: decision.data as string,
+            animation: "projectile",
+            effectAnimations: result?.effectAnimations ?? [],
           });
         } else if (decision.type === "pass") {
           result = battle.executePassAction("player2");

@@ -19,8 +19,8 @@ export class BattleAI {
     battle: Battle,
     playerId: "player1" | "player2"
   ): {
-    type: "skill" | "card" | "pass";
-    data?: Skill | NexianCard;
+    type: "skill" | "card" | "pass" | "biological";
+    data?: Skill | NexianCard | string;
   }[] {
     if (battle.isBattleOver()) return [];
     const state = battle.getBattleState();
@@ -43,8 +43,8 @@ export class BattleAI {
     });
 
     const actions: {
-      type: "skill" | "card" | "pass";
-      data?: Skill | NexianCard;
+      type: "skill" | "card" | "pass" | "biological";
+      data?: Skill | NexianCard | string;
     }[] = [];
 
     const ownNexianDown = activeNexian.stats.hp <= 0;
@@ -98,6 +98,22 @@ export class BattleAI {
     if (ownNexianDown) {
       // Defensive only: a fallen nexian ends the one-duo battle above.
       return actions;
+    }
+
+    // Biological piece skill (26/12): the human activates it
+    // paying synergy when it is ready and synergy is not needed
+    // for evolution right now -- same rules as the player.
+    if (!isExtraTurn) {
+      const synergy = state.battleSynergy[playerId];
+      const option = battle
+        .biologicalSkillOptions(playerId)
+        .find(
+          (o) =>
+            o.cooldownLeft === 0 &&
+            o.affordable &&
+            synergy - o.synergyCost >= 10
+        );
+      if (option) actions.push({ type: "biological", data: option.cardName });
     }
 
     // Elemental healing technique when the nexian is badly hurt.
@@ -231,6 +247,7 @@ export class BattleAI {
         const m = card.modifiers;
         if (!m || !nexian) return false;
         if (m.passiveBoost?.people === nexian.people) return true;
+        if (m.elementalSkill) return true;
         return Boolean(
           m.elementBoost?.elements.some(
             (e) => e === nexian.element || e === nexian.secondaryElement

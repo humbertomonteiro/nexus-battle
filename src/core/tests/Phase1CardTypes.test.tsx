@@ -24,20 +24,20 @@ import type { ActiveEffect } from "../types/EffectTypes";
   true;
 
 describe("Fase 1 — três tipos, subclasses de armadura", () => {
-  test("41 cartas: 10 armas, 5 escudos, 26 armaduras (4/7/9/6)", () => {
-    expect(ALL_CARDS).toHaveLength(41);
+  test("56 cartas: 13 armas, 6 escudos, 37 armaduras (7/9/12/9)", () => {
+    expect(ALL_CARDS).toHaveLength(56);
     const byType = (t: string) => ALL_CARDS.filter((c) => c.cardType === t);
-    expect(byType("weapon")).toHaveLength(10);
-    expect(byType("weapon").filter((c) => !c.twoHanded)).toHaveLength(6);
+    expect(byType("weapon")).toHaveLength(13);
+    expect(byType("weapon").filter((c) => !c.twoHanded)).toHaveLength(9);
     expect(byType("weapon").filter((c) => c.twoHanded)).toHaveLength(4);
-    expect(byType("shield")).toHaveLength(5);
-    expect(byType("armor")).toHaveLength(26);
+    expect(byType("shield")).toHaveLength(6);
+    expect(byType("armor")).toHaveLength(37);
     const bySubclass = (s: string) =>
       ALL_CARDS.filter((c) => c.armorSubclass === s);
-    expect(bySubclass("helmet")).toHaveLength(4);
-    expect(bySubclass("chestplate")).toHaveLength(7);
-    expect(bySubclass("gauntlets")).toHaveLength(9);
-    expect(bySubclass("greaves")).toHaveLength(6);
+    expect(bySubclass("helmet")).toHaveLength(7);
+    expect(bySubclass("chestplate")).toHaveLength(9);
+    expect(bySubclass("gauntlets")).toHaveLength(12);
+    expect(bySubclass("greaves")).toHaveLength(9);
     // No old family survives anywhere on the cards.
     for (const card of ALL_CARDS) {
       expect(
@@ -106,17 +106,20 @@ describe("Fase 1 — três tipos, subclasses de armadura", () => {
 
   test("biológica é versão do tipo: cor própria, HP em vez de mana", () => {
     const corrupted = ALL_CARDS.filter(isCorruptedCard);
-    expect(corrupted).toHaveLength(4);
+    expect(corrupted).toHaveLength(19);
     for (const card of corrupted) {
       expect(card.corrupted).toBe(true);
       expect(["weapon", "shield", "armor"]).toContain(card.cardType);
       expect(card.manaCost).toBe(0);
-      expect(card.hpCostPercent).toBeGreaterThanOrEqual(25);
-      expect(card.reactive).toBeFalsy();
+      expect(card.hpCostPercent).toBeGreaterThanOrEqual(15);
+      if (card.cardType !== "shield") expect(card.reactive).toBeFalsy();
     }
-    expect(corrupted.map((c) => c.armorSubclass).sort()).toEqual(
-      ["chestplate", "gauntlets", "gauntlets", "greaves"].sort()
-    );
+    // Três categorias (26/12): 6 raça, 9 elemento, 4 híbridas.
+    const byKind = (k: string) =>
+      corrupted.filter((c) => c.biological?.kind === k);
+    expect(byKind("people")).toHaveLength(6);
+    expect(byKind("element")).toHaveLength(9);
+    expect(byKind("hybrid")).toHaveLength(4);
   });
 
   test("escudo continua o único reativo; arma mantém uma/duas mãos", () => {

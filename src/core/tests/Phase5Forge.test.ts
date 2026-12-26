@@ -90,7 +90,7 @@ describe("valores inteiros revisados por raridade/custo", () => {
       mainPoints: 18, percentPush: 10,
     });
     expect(forgeProfile(cardByName("Alma Biológica")!)).toMatchObject({
-      mainPoints: 13, percentPush: 10,
+      mainPoints: 15, percentPush: 10,
     });
     // Todos os cards têm perfil válido.
     for (const card of ALL_CARDS) {
@@ -117,7 +117,7 @@ describe("valores inteiros revisados por raridade/custo", () => {
     const corrupted = applyForge(cardByName("Alma Biológica")!, {
       percent: 100, affixes: [], pendingAffixes: 0,
     });
-    expect(corrupted.statsChanges[0].value).toBe(11 + 13);
+    expect(corrupted.statsChanges[0].value).toBe(11 + 15);
     expect(corrupted.statsChanges[2].value).toBeGreaterThan(12);
   });
 
@@ -134,7 +134,7 @@ describe("valores inteiros revisados por raridade/custo", () => {
     const corruptedLight = applyForge(cardByName("Alma Biológica")!, {
       percent: 50, affixes: ["light"], pendingAffixes: 0,
     });
-    expect(corruptedLight.hpCostPercent).toBe(24);
+    expect(corruptedLight.hpCostPercent).toBe(33);
   });
 });
 
