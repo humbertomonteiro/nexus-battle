@@ -172,7 +172,8 @@ describe("telas da dupla", () => {
     expect(host.textContent).not.toContain("Arma · dano físico");
     await click(host, "Pergaminho Biológico de Armadura de Fogo");
     expect(host.textContent).toContain("Receita:");
-    expect(host.textContent).toContain("paga 20% do HP");
+    expect(host.textContent).toContain("paga 26% do HP");
+    expect(host.textContent).toContain("habilidade nova em batalha");
     await click(host, "Fundir relíquias");
     expect(host.textContent).toContain("Em breve");
     await click(host, "Melhorar card");

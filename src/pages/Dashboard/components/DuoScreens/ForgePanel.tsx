@@ -41,6 +41,7 @@ import {
   CREATION,
   CREATION_PATHS_BY_TYPE,
   CREATION_PATH_LABELS,
+  biologicalIdentityText,
   creationBand,
   creationCost,
   parseScrollId,
@@ -392,6 +393,11 @@ export default function ForgePanel({
               <p className={styles.forgeLine} aria-label="Faixa do efeito">
                 Faixa: <strong>{band.label}</strong>
               </p>
+              {recipe?.kind && (
+                <p className={styles.forgeLine} aria-label="Habilidade biológica">
+                  {biologicalIdentityText(recipe.kind, recipe.people, recipe.element)}
+                </p>
+              )}
               <div className={styles.forgeCost} aria-label="Custo de criação">
                 <span>Custo</span>
                 <strong><CoinIcon size={17} /> {createCost.coins} moedas<small>você tem {economy.coins}</small></strong>

@@ -118,10 +118,12 @@ describe("Fase 6 criar card (26/12)", () => {
     );
     expect(result.ok).toBe(true);
     if (!result.ok) return;
-    expect(result.card.hpCostPercent).toBe(15); // raça: HP menor
+    expect(result.card.hpCostPercent).toBe(28); // raça
     expect(result.card.manaCost).toBe(0);
     expect(result.card.modifiers?.passiveBoost).toEqual({ people: "kheprid", percent: 50 });
-    expect(result.card.modifiers?.elementalSkill).toBeUndefined();
+    expect(result.card.modifiers?.biologicalSkill).toMatchObject({
+      kind: "people", people: "kheprid", damage: 21, cooldownRounds: 3,
+    });
     expect(result.card.description).toContain("Biológica de raça Kheprid");
 
     const elementScroll = scrollMaterialId("armor", "corrupted", undefined, "fire");
@@ -136,8 +138,10 @@ describe("Fase 6 criar card (26/12)", () => {
     expect(result2.ok).toBe(true);
     if (!result2.ok) return;
     expect(result2.card.armorSubclass).toBe("gauntlets");
-    expect(result2.card.hpCostPercent).toBe(25); // elemento
-    expect(result2.card.modifiers?.elementalSkill?.element).toBe("fire");
+    expect(result2.card.hpCostPercent).toBe(26); // elemento
+    expect(result2.card.modifiers?.biologicalSkill).toMatchObject({
+      kind: "element", element: "fire", damage: 25, effectChance: 30,
+    });
     expect(result2.card.modifiers?.passiveBoost).toBeUndefined();
     expect(result2.card.description).toContain("Biológica de elemento Fogo");
   });
@@ -202,8 +206,8 @@ describe("Fase 6 criar card (26/12)", () => {
       expect(card.biological).toBeDefined();
       if (card.biological!.kind !== "element")
         expect(card.modifiers?.passiveBoost).toBeDefined();
-      if (card.biological!.kind !== "people")
-        expect(card.modifiers?.elementalSkill).toBeDefined();
+      expect(card.modifiers?.biologicalSkill).toBeDefined();
+      expect(card.description).toContain("habilidade nova em batalha");
       expect(card.description).toMatch(/Biológica (de raça|de elemento|híbrida)/);
     }
   });

@@ -156,7 +156,8 @@ describe("Fase 1.2 — auditoria de efeitos dos 56 cards", () => {
 
       // Costs: corrupted pays HP and no mana; normal pays mana.
       if (isCorruptedCard(card)) {
-        const hpCost = Math.ceil((BASE.hpMax * (card.hpCostPercent ?? 0)) / 100);
+        // Base parcel + same-people/element extra (26/12).
+        const hpCost = manager.hpCostFor(card);
         expect(nexian.stats.hp).toBe(hpBefore - hpCost);
         expect(player.mana).toBe(manaBefore);
         expect(result.hpConsumed).toBe(hpCost);

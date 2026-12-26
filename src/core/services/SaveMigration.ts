@@ -157,7 +157,7 @@ function createdObeysCardRules(card: NexianCard): boolean {
     // keeping name/path/identity.
     const kind = biologicalKindOf(card.created?.people, card.created?.element);
     if (!kind || card.biological?.kind !== kind) return false;
-    if (kind !== "people" && !card.modifiers?.elementalSkill) return false;
+    if (!card.modifiers?.biologicalSkill) return false;
     if (kind !== "element" && !card.modifiers?.passiveBoost) return false;
   }
   return flat.length >= 2 && percent.length >= 1 && card.durationTurns >= 3 && card.durationTurns <= 5;

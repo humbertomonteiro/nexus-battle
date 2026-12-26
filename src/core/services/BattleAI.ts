@@ -100,18 +100,17 @@ export class BattleAI {
       return actions;
     }
 
-    // Biological piece skill (26/12): the human activates it
-    // paying synergy when it is ready and synergy is not needed
-    // for evolution right now -- same rules as the player.
+    // Biological piece skill (26/12): ready and the HP parcel
+    // does not endanger the nexian -- same rules as the player.
     if (!isExtraTurn) {
-      const synergy = state.battleSynergy[playerId];
+      const nexian = state[playerId].activeNexian;
       const option = battle
         .biologicalSkillOptions(playerId)
         .find(
           (o) =>
             o.cooldownLeft === 0 &&
             o.affordable &&
-            synergy - o.synergyCost >= 10
+            nexian.stats.hp - o.hpCost > nexian.stats.hpMax * 0.25
         );
       if (option) actions.push({ type: "biological", data: option.cardName });
     }
@@ -247,7 +246,7 @@ export class BattleAI {
         const m = card.modifiers;
         if (!m || !nexian) return false;
         if (m.passiveBoost?.people === nexian.people) return true;
-        if (m.elementalSkill) return true;
+        if (m.biologicalSkill || m.elementalSkill) return true;
         return Boolean(
           m.elementBoost?.elements.some(
             (e) => e === nexian.element || e === nexian.secondaryElement

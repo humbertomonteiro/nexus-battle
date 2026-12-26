@@ -134,7 +134,7 @@ describe("valores inteiros revisados por raridade/custo", () => {
     const corruptedLight = applyForge(cardByName("Alma Biológica")!, {
       percent: 50, affixes: ["light"], pendingAffixes: 0,
     });
-    expect(corruptedLight.hpCostPercent).toBe(33);
+    expect(corruptedLight.hpCostPercent).toBe(30); // 32 - 2 do Leve
   });
 });
 

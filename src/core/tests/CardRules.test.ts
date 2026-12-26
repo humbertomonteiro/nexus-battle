@@ -79,7 +79,7 @@ function expectCardRules(card: NexianCard) {
     expect(card.modifiers?.elementBoost).toBeUndefined();
   } else {
     expect(
-      card.modifiers?.passiveBoost || card.modifiers?.elementalSkill
+      card.modifiers?.biologicalSkill
     ).toBeTruthy();
     expect(card.description).toMatch(/Biológica/);
   }

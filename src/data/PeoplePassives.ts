@@ -62,9 +62,19 @@ function cooldownMarker(nexian: Nexian, passiveName: string, rounds: number) {
   );
 }
 
-/** Passive amplifier cards scale the value, never past its cap. */
-function boosted(base: number, nexian: Nexian, cap: number): number {
-  return Math.min(cap, base * (1 + nexian.passiveBoostPercent() / 100));
+/**
+ * Passive amplifier cards scale the value, never past its cap.
+ * `people` is whose passive it is: a biological piece of another
+ * people grants that passive amplified (Drakony + Thalassai card
+ * heals, Humberto 26/12), capped the same.
+ */
+function boosted(
+  base: number,
+  nexian: Nexian,
+  cap: number,
+  people: People = nexian.people
+): number {
+  return Math.min(cap, base * (1 + nexian.passiveBoostPercent(people) / 100));
 }
 
 export const peoplePassives: Record<People, PeoplePassive> = {
@@ -79,7 +89,7 @@ export const peoplePassives: Record<People, PeoplePassive> = {
       if (nexian.hasEffect("Ímpeto: recarga") || nexian.hasEffect("Ímpeto"))
         return none;
       const v = PASSIVE_VALUES.impeto;
-      const percent = Math.round(boosted(v.boostPercent, nexian, v.boostCap));
+      const percent = Math.round(boosted(v.boostPercent, nexian, v.boostCap, "drakony"));
       cooldownMarker(nexian, "Ímpeto", v.cooldown);
       effectManager.applyEffect(
         {
@@ -113,7 +123,7 @@ export const peoplePassives: Record<People, PeoplePassive> = {
       if (nexian.hasEffect("Dreno: recarga")) return none;
       const v = PASSIVE_VALUES.dreno;
       const cooldown =
-        nexian.passiveBoostPercent() > 0 ? v.boostedCooldown : v.cooldown;
+        nexian.passiveBoostPercent("nharuk") > 0 ? v.boostedCooldown : v.cooldown;
       cooldownMarker(nexian, "Dreno", cooldown);
       return {
         message: `[Dreno] 🌑 ${nexian.name} drenou a mana do alquimista oponente!`,
@@ -136,8 +146,8 @@ export const peoplePassives: Record<People, PeoplePassive> = {
       const v = PASSIVE_VALUES.veneno;
       cooldownMarker(nexian, "Veneno", v.cooldown);
       const hpTick =
-        Math.round(boosted(v.hpPercentPerRound, nexian, 4) * 10) / 10;
-      const slow = Math.round(boosted(v.velPercent, nexian, 25));
+        Math.round(boosted(v.hpPercentPerRound, nexian, 4, "kheprid") * 10) / 10;
+      const slow = Math.round(boosted(v.velPercent, nexian, 25, "kheprid"));
       effectManager.applyEffect(
         {
           name: "Veneno",
@@ -186,7 +196,7 @@ export const peoplePassives: Record<People, PeoplePassive> = {
       if (nexian.stats.hp >= nexian.stats.hpMax) return none;
       const percent =
         PASSIVE_VALUES.cura.hpPercentPerTurn *
-        (1 + nexian.passiveBoostPercent() / 100);
+        (1 + nexian.passiveBoostPercent("thalassai") / 100);
       const heal = (nexian.stats.hpMax * percent) / 100;
       const before = nexian.stats.hp;
       nexian.stats.hp = Math.min(nexian.stats.hpMax, nexian.stats.hp + heal);
@@ -219,18 +229,23 @@ export const peoplePassives: Record<People, PeoplePassive> = {
 };
 
 /** Dodge chance with amplifier cards, capped (Instinto/Ilusão). */
-export function passiveDodgeChance(nexian: Nexian): number {
-  if (nexian.people === "ferani")
+export function passiveDodgeChance(
+  nexian: Nexian,
+  people: People = nexian.people
+): number {
+  if (people === "ferani")
     return boosted(
       PASSIVE_VALUES.instinto.dodgeChance,
       nexian,
-      PASSIVE_VALUES.instinto.dodgeCap
+      PASSIVE_VALUES.instinto.dodgeCap,
+      people
     );
-  if (nexian.people === "etheren")
+  if (people === "etheren")
     return boosted(
       PASSIVE_VALUES.ilusao.dodgeChance,
       nexian,
-      PASSIVE_VALUES.ilusao.dodgeCap
+      PASSIVE_VALUES.ilusao.dodgeCap,
+      people
     );
   return 0;
 }

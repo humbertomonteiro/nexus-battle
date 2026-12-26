@@ -1695,10 +1695,17 @@ function BattleArenaInner({
             );
           })}
           {biologicalSkills.map((option) => {
-            const meta =
-              ELEMENT_META[option.element] ?? ELEMENT_META.fire;
+            const meta = option.element
+              ? ELEMENT_META[option.element] ?? ELEMENT_META.fire
+              : null;
             const ready =
               option.cooldownLeft === 0 && option.affordable;
+            const category =
+              option.kind === "people"
+                ? "raça"
+                : option.kind === "element"
+                  ? "elemento"
+                  : "híbrida";
             return (
               <button
                 key={`biological-${option.cardName}`}
@@ -1709,30 +1716,43 @@ function BattleArenaInner({
                 disabled={!isPlayerTurn || !ready}
                 title={
                   option.cooldownLeft > 0
-                    ? `${option.cardName} em recarga por ${option.cooldownLeft} round(s)`
+                    ? `${option.skillName} em recarga por ${option.cooldownLeft} round(s)`
                     : !option.affordable
-                      ? `Sinergia insuficiente: pede ${option.synergyCost}`
-                      : `Habilidade de ${option.elementLabel} de ${option.cardName} — ${option.synergyCost} de sinergia, recarga ${option.cooldownRounds}`
+                      ? `HP insuficiente: pede ${option.hpCost} de HP (${option.hpCostPercent}%)`
+                      : `Habilidade biológica de ${category} de ${option.cardName} — dano ${option.damage}, ${option.effectChance}% de chance do efeito, usar paga ${option.hpCost} de HP (${option.hpCostPercent}%)${option.samePeople && option.sameElement ? ", mesma raça e elemento" : option.samePeople ? ", mesma raça" : option.sameElement ? ", mesmo elemento" : ""}, recarga ${option.cooldownRounds}`
                 }
               >
                 <span
                   className={styles.skillOrb}
-                  style={{
-                    color: meta.color,
-                    borderColor: meta.color,
-                    boxShadow: `0 0 14px ${meta.color}66, inset 0 0 12px ${meta.color}44`,
-                  }}
+                  style={
+                    meta
+                      ? {
+                          color: meta.color,
+                          borderColor: meta.color,
+                          boxShadow: `0 0 14px ${meta.color}66, inset 0 0 12px ${meta.color}44`,
+                        }
+                      : {
+                          color: "#c084fc",
+                          borderColor: "#c084fc",
+                          boxShadow:
+                            "0 0 14px #c084fc66, inset 0 0 12px #c084fc44",
+                        }
+                  }
                 >
-                  <ElementIcon element={option.element} size={20} />
+                  {option.element ? (
+                    <ElementIcon element={option.element} size={20} />
+                  ) : (
+                    <span aria-hidden="true">🧬</span>
+                  )}
                 </span>
                 <span className={styles.skillPlaqueBody}>
                   <span className={styles.skillPlaqueName}>
-                    🧬 {option.elementLabel} · {option.cardName}
+                    🧬 {option.skillName} · {option.cardName}
                   </span>
                   <span className={styles.skillPlaqueDetail}>
                     {option.cooldownLeft > 0
                       ? `recarga ${option.cooldownLeft} round(s)`
-                      : `${option.synergyCost} de sinergia · CD ${option.cooldownRounds}`}
+                      : `${option.damage} dano · ${option.effectChance}% efeito · ${option.hpCost} HP · CD ${option.cooldownRounds}`}
                   </span>
                 </span>
               </button>

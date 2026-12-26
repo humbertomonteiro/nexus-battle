@@ -15,12 +15,17 @@ import { migrateCard } from "../services/SaveMigration";
 import type { Skill } from "../types/NexianTypes";
 import type { People, Stats } from "../types/Types";
 
-// Biológicas em três categorias (Humberto, 26/12, cânone): raça =
-// efeito do povo (mais fraco, 15% HP), elemento = habilidade
-// elemental própria que o humano ativa pagando sinergia (25% HP),
-// híbrido = os dois (muito poderoso, 35% HP, recarga longa,
-// pergaminho raríssimo). Os 4 biológicos antigos viraram os
-// híbridos, editados, sem duplicar.
+// Biológicas em três categorias (Humberto, 26/12, cânone): toda
+// peça biológica equipada abre uma habilidade nova em batalha
+// além dos stats -- raça = habilidade do povo sem elemento
+// (dano 21, 20% efeito, 28% HP equipar, 12% usar), elemento =
+// habilidade do elemento (dano 25, 30% efeito, 26%/7% HP),
+// híbrida = uma habilidade com os dois efeitos (dano 25, 40%
+// efeito, 32%/9% HP, pergaminho
+// raríssimo). Usar paga parcela menor de HP, nunca sinergia.
+// Mesma raça/elemento do parceiro paga HP extra, os dois mais
+// ainda. Outro povo usa o poder da arma. Os 4 biológicos
+// antigos viraram os híbridos, editados, sem duplicar.
 
 const biological = ALL_CARDS.filter((c) => c.rarity === "corrupted");
 
@@ -52,25 +57,26 @@ describe("catálogo biológico 9/6/4", () => {
     for (const card of biological) {
       const kind = card.biological!.kind;
       expect(card.hpCostPercent).toBe(
-        kind === "people" ? 15 : kind === "element" ? 25 : 35
+        kind === "people" ? 28 : kind === "element" ? 26 : 32
       );
+      // Toda biológica tem habilidade nova, com os valores dele.
+      expect(card.modifiers?.biologicalSkill).toMatchObject(
+        kind === "people"
+          ? { kind, damage: 21, cooldownRounds: 3, hpCostPercent: 12, effectChance: 20 }
+          : kind === "element"
+            ? { kind, damage: 25, cooldownRounds: 3, hpCostPercent: 7, effectChance: 30 }
+            : { kind, damage: 25, cooldownRounds: 3, hpCostPercent: 9, effectChance: 40 }
+      );
+      expect(card.description).toContain("habilidade nova em batalha");
       if (kind === "people") {
         expect(card.modifiers?.passiveBoost?.percent).toBe(50);
-        expect(card.modifiers?.elementalSkill).toBeUndefined();
+        expect(card.modifiers?.biologicalSkill?.element).toBeUndefined();
         expect(card.description).toContain("Biológica de raça");
       } else if (kind === "element") {
         expect(card.modifiers?.passiveBoost).toBeUndefined();
-        expect(card.modifiers?.elementalSkill).toMatchObject({
-          synergyCost: 25,
-          cooldownRounds: 3,
-        });
         expect(card.description).toContain("Biológica de elemento");
       } else {
         expect(card.modifiers?.passiveBoost?.percent).toBe(50);
-        expect(card.modifiers?.elementalSkill).toMatchObject({
-          synergyCost: 25,
-          cooldownRounds: 4,
-        });
         expect(card.description).toContain("Biológica híbrida");
       }
     }
@@ -98,8 +104,8 @@ describe("pergaminhos e criação por categoria", () => {
       creationBand("weaponPhysical", "corrupted", "chestplate", k);
     expect(band("people").mainMax).toBeLessThan(band("element").mainMax);
     expect(band("hybrid").mainMin).toBeGreaterThan(band("element").mainMin);
-    expect(band("people").label).toContain("paga 15% do HP");
-    expect(band("hybrid").label).toContain("paga 35% do HP");
+    expect(band("people").label).toContain("paga 28% do HP");
+    expect(band("hybrid").label).toContain("paga 32% do HP");
   });
 
   test("cria híbrida com os dois; pergaminho de outra categoria recusa", () => {
@@ -136,12 +142,14 @@ describe("pergaminhos e criação por categoria", () => {
     );
     expect(result.ok).toBe(true);
     if (!result.ok) return;
-    expect(result.card.hpCostPercent).toBe(35);
+    expect(result.card.hpCostPercent).toBe(32);
     expect(result.card.biological).toMatchObject({
       kind: "hybrid", people: "thalassai", element: "water",
     });
     expect(result.card.modifiers?.passiveBoost?.people).toBe("thalassai");
-    expect(result.card.modifiers?.elementalSkill?.element).toBe("water");
+    expect(result.card.modifiers?.biologicalSkill).toMatchObject({
+      kind: "hybrid", people: "thalassai", element: "water", effectChance: 40,
+    });
     expect(result.card.description).toContain("Biológica híbrida Thalassai de Água");
     expect(player.realEconomy.coins).toBe(5000 - 1000);
     expect(player.realEconomy.materials["corrupted-fragment"]).toBe(4);
@@ -211,8 +219,10 @@ function makeProps(name: string, nexian: Nexian, deckNames: string[]): PlayerPro
 describe("habilidade biológica em batalha", () => {
   afterEach(() => jest.restoreAllMocks());
 
-  test("humano ativa pagando sinergia, efeito garantido, recarga e 1/turno", () => {
-    jest.spyOn(Math, "random").mockReturnValue(0.5);
+  test("híbrida: habilidade nova paga HP menor, sem sinergia, recarga e 1/turno", () => {
+    jest.spyOn(Math, "random").mockReturnValue(0.1);
+    // Alma Biológica é Drakony/Fogo; parceiro Drakony/Fogo repete
+    // raça e elemento: equipar 32+7=39% HP, usar 9+2=11% HP.
     const p1 = makeNexian("Atacante", "drakony", 30);
     const p2 = makeNexian("Defensor", "kheprid", 10);
     const battle = new Battle(
@@ -222,35 +232,125 @@ describe("habilidade biológica em batalha", () => {
     expect(battle.getCurrentTurnPlayer()).toBe("player1");
     const equipped = battle.executeCardAction("player1", cardByName("Alma Biológica")!);
     expect(equipped.success).toBe(true);
+    expect(equipped.messages.join(" ")).toContain("cobrou 117 de HP");
     const options = battle.biologicalSkillOptions("player1");
     expect(options).toHaveLength(1);
     expect(options[0]).toMatchObject({
-      cardName: "Alma Biológica", element: "fire",
-      synergyCost: 25, cooldownRounds: 4, cooldownLeft: 0,
+      cardName: "Alma Biológica", kind: "hybrid",
+      skillName: "Ímpeto de Fogo", damage: 25,
+      cooldownRounds: 3, cooldownLeft: 0, effectChance: 40,
+      hpCostPercent: 11, hpCost: 33,
+      samePeople: true, sameElement: true, affordable: true,
     });
-    // Sem sinergia suficiente, recusa sem gastar.
-    const refused = battle.executeBiologicalSkillAction("player1", "Alma Biológica");
-    expect(refused.success).toBe(false);
-    (battle as unknown as { battleSynergy: { player1: number } }).battleSynergy.player1 = 50;
-    const hpBefore = battle.getBattleState().player2.activeNexian.stats.hp;
+    const synergyBefore = battle.getBattleState().battleSynergy.player1;
+    const hpBefore = battle.getBattleState().player1.activeNexian.stats.hp;
+    const foeBefore = battle.getBattleState().player2.activeNexian.stats.hp;
     const used = battle.executeBiologicalSkillAction("player1", "Alma Biológica");
     expect(used.success).toBe(true);
-    expect(battle.getBattleState().battleSynergy.player1).toBe(25);
-    const defender = battle.getBattleState().player2.activeNexian;
-    expect(defender.stats.hp).toBeLessThan(hpBefore);
-    // Queimadura garantida (efeito inerente do Fogo).
-    expect(defender.activeEffects.some((e) => e.name === "Queimadura")).toBe(true);
-    // Não consome o ataque do nexian: turno continua do player1.
+    // Pagou HP, não sinergia; não consome o ataque do nexian.
+    expect(battle.getBattleState().player1.activeNexian.stats.hp).toBe(hpBefore - 33);
+    expect(battle.getBattleState().battleSynergy.player1).toBe(synergyBefore);
+    expect(battle.getBattleState().player2.activeNexian.stats.hp).toBeLessThan(foeBefore);
     expect(battle.getCurrentTurnPlayer()).toBe("player1");
     // Segunda no mesmo turno recusa; recarga aparece nas opções.
-    (battle as unknown as { battleSynergy: { player1: number } }).battleSynergy.player1 = 90;
     expect(
       battle.executeBiologicalSkillAction("player1", "Alma Biológica").success
     ).toBe(false);
-    expect(battle.biologicalSkillOptions("player1")[0].cooldownLeft).toBe(4);
+    expect(battle.biologicalSkillOptions("player1")[0].cooldownLeft).toBe(3);
   });
 
-  test("migração: biológica antiga de elemento ganha categoria e habilidade", () => {
+  test("raça: habilidade do povo sem elemento, outro povo usa e cura", () => {
+    jest.spyOn(Math, "random").mockReturnValue(0.1);
+    // Drakony com Manto da Maré Viva (Thalassai): usa a Cura da
+    // arma mesmo sendo de outro povo; sem extra de raça/elemento.
+    const p1 = makeNexian("Atacante", "drakony", 30);
+    const p2 = makeNexian("Defensor", "kheprid", 10);
+    const battle = new Battle(
+      makeProps("P1", p1, ["Manto da Maré Viva"]),
+      makeProps("P2", p2, [])
+    );
+    expect(
+      battle.executeCardAction("player1", cardByName("Manto da Maré Viva")!).success
+    ).toBe(true);
+    // Equipar raça sem repetir: 28% de 300 = 84.
+    expect(battle.getBattleState().player1.activeNexian.stats.hp).toBe(216);
+    battle.getBattleState().player1.activeNexian.stats.hp = 200;
+    const option = battle.biologicalSkillOptions("player1")[0];
+    expect(option).toMatchObject({
+      kind: "people", skillName: "Cura", damage: 21,
+      hpCostPercent: 12, hpCost: 36, samePeople: false, sameElement: false,
+    });
+    expect(option.element).toBeUndefined();
+    const used = battle.executeBiologicalSkillAction("player1", "Manto da Maré Viva");
+    expect(used.success).toBe(true);
+    // 200 - 36 (uso) + 18 (Cura 6% de 300) = 182.
+    expect(battle.getBattleState().player1.activeNexian.stats.hp).toBe(182);
+    expect(used.messages.join(" ")).toContain("[Cura]");
+  });
+
+  test("elemento: 30% de chance do efeito, extra só de elemento", () => {
+    // random 0.5: efeito elemental (30%) não proca; golpe acerta.
+    jest.spyOn(Math, "random").mockReturnValue(0.5);
+    const p1 = makeNexian("Atacante", "drakony", 30); // Fogo
+    const p2 = makeNexian("Defensor", "kheprid", 10);
+    const battle = new Battle(
+      makeProps("P1", p1, ["Lâmina Ígnea Viva"]),
+      makeProps("P2", p2, [])
+    );
+    const equipped = battle.executeCardAction("player1", cardByName("Lâmina Ígnea Viva")!);
+    expect(equipped.success).toBe(true);
+    // Equipar elemento repetido: 26+5=31% de 300 = 93.
+    expect(equipped.messages.join(" ")).toContain("cobrou 93 de HP");
+    const option = battle.biologicalSkillOptions("player1")[0];
+    expect(option).toMatchObject({
+      kind: "element", skillName: "Fogo", damage: 25, effectChance: 30,
+      hpCostPercent: 9, samePeople: false, sameElement: true,
+    });
+    const used = battle.executeBiologicalSkillAction("player1", "Lâmina Ígnea Viva");
+    expect(used.success).toBe(true);
+    const defender = battle.getBattleState().player2.activeNexian;
+    expect(defender.activeEffects.some((e) => e.name === "Queimadura")).toBe(false);
+  });
+
+  test("HP insuficiente recusa sem gastar nem entrar em recarga", () => {
+    jest.spyOn(Math, "random").mockReturnValue(0.1);
+    const p1 = makeNexian("Atacante", "ferani", 30);
+    const p2 = makeNexian("Defensor", "kheprid", 10);
+    const battle = new Battle(
+      makeProps("P1", p1, ["Garra do Ímpeto"]),
+      makeProps("P2", p2, [])
+    );
+    expect(
+      battle.executeCardAction("player1", cardByName("Garra do Ímpeto")!).success
+    ).toBe(true);
+    const nexian = battle.getBattleState().player1.activeNexian;
+    nexian.stats.hp = 5; // uso pede 36
+    const refused = battle.executeBiologicalSkillAction("player1", "Garra do Ímpeto");
+    expect(refused.success).toBe(false);
+    expect(nexian.stats.hp).toBe(5);
+    expect(battle.biologicalSkillOptions("player1")[0].cooldownLeft).toBe(0);
+  });
+
+  test("passiva de outro povo pela peça: Drakony com card Thalassai cura no turno", () => {
+    jest.spyOn(Math, "random").mockReturnValue(0.5);
+    const p1 = makeNexian("Atacante", "drakony", 30);
+    const p2 = makeNexian("Defensor", "kheprid", 20);
+    const battle = new Battle(
+      makeProps("P1", p1, ["Manto da Maré Viva"]),
+      makeProps("P2", p2, [])
+    );
+    battle.executeCardAction("player1", cardByName("Manto da Maré Viva")!);
+    battle.getBattleState().player1.activeNexian.stats.hp = 200;
+    const afterEquip = 200;
+    // Passa os dois turnos: no início do próximo turno do P1 a
+    // Cura Thalassai da peça dispara (2% amplificado 50% = 3%).
+    battle.executePassAction("player1");
+    battle.executePassAction("player2");
+    const hp = battle.getBattleState().player1.activeNexian.stats.hp;
+    expect(hp).toBeGreaterThan(afterEquip);
+  });
+
+  test("migração: biológica antiga ganha habilidade nova da categoria", () => {
     const old = forgeCreatedCard(
       {
         path: "weaponElemental", rarity: "corrupted", kind: "element",
@@ -269,7 +369,20 @@ describe("habilidade biológica em batalha", () => {
     const migrated = migrateCard(legacy)!;
     expect(migrated.name).toBe("Lâmina Antiga");
     expect(migrated.biological).toMatchObject({ kind: "element", element: "ice" });
-    expect(migrated.modifiers?.elementalSkill?.element).toBe("ice");
-    expect(migrated.hpCostPercent).toBe(25);
+    expect(migrated.modifiers?.biologicalSkill).toMatchObject({
+      kind: "element", element: "ice", damage: 25,
+    });
+    expect(migrated.hpCostPercent).toBe(26);
+
+    // Forma intermediária (habilidade elemental por sinergia)
+    // também reforja para a habilidade nova paga em HP.
+    const synergyEra = JSON.parse(JSON.stringify(old));
+    synergyEra.modifiers = {
+      elementalSkill: { element: "ice", damage: 6, synergyCost: 25, cooldownRounds: 3 },
+    };
+    synergyEra.baseCard = JSON.parse(JSON.stringify(synergyEra));
+    const reforged = migrateCard(synergyEra)!;
+    expect(reforged.modifiers?.biologicalSkill?.damage).toBe(25);
+    expect(reforged.modifiers?.elementalSkill).toBeUndefined();
   });
 });

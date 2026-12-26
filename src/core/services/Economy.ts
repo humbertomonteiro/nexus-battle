@@ -149,7 +149,7 @@ for (const [type, label] of SCROLL_TYPES) {
       name: `Pergaminho Biológico de ${label} ${peopleLabel}`,
       family: "scroll",
       rarity: "corrupted",
-      purpose: `Forja: cria ${label.toLowerCase()} biológica de raça ${peopleLabel} — efeito do povo, paga 15% do HP`,
+      purpose: `Forja: cria ${label.toLowerCase()} biológica de raça ${peopleLabel} — habilidade do povo sem elemento, paga HP ao equipar e ao usar`,
       people,
     });
   }
@@ -159,7 +159,7 @@ for (const [type, label] of SCROLL_TYPES) {
       name: `Pergaminho Biológico de ${label} de ${CRYSTAL_LABELS[element]}`,
       family: "scroll",
       rarity: "corrupted",
-      purpose: `Forja: cria ${label.toLowerCase()} biológica de elemento ${CRYSTAL_LABELS[element]} — habilidade elemental do humano, paga 25% do HP`,
+      purpose: `Forja: cria ${label.toLowerCase()} biológica de elemento ${CRYSTAL_LABELS[element]} — habilidade do elemento, paga HP ao equipar e ao usar`,
       element,
     });
   }
@@ -170,7 +170,7 @@ for (const [type, label] of SCROLL_TYPES) {
         name: `Pergaminho Biológico Híbrido de ${label} ${peopleLabel} de ${CRYSTAL_LABELS[element]}`,
         family: "scroll",
         rarity: "corrupted",
-        purpose: `Forja: cria ${label.toLowerCase()} biológica híbrida ${peopleLabel} de ${CRYSTAL_LABELS[element]} — efeito do povo + habilidade elemental, paga 35% do HP`,
+        purpose: `Forja: cria ${label.toLowerCase()} biológica híbrida ${peopleLabel} de ${CRYSTAL_LABELS[element]} — uma habilidade com efeito do povo + elemento, paga HP ao equipar e ao usar`,
         people,
         element,
       });

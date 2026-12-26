@@ -1,15 +1,23 @@
 import { BattleActor } from "../services/BattleActor";
 import { EffectManager } from "../services/EffectManager";
-import { PassiveManager } from "../services/PassiveManager";
+import { BIOLOGICAL_GUARDS, PassiveManager } from "../services/PassiveManager";
+import {
+  biologicalMatchExtraPercent,
+  biologicalSkillFor,
+  biologicalSkillName,
+} from "../services/CardCreation";
+import {
+  ELECTROCUTED_CHANCE,
+  ELEMENTAL_EFFECT_CHANCE,
+} from "../services/ElementalEffects";
 import { CardManager, cardSynergyGain } from "../services/CardManager";
 import {
   armorReactionForEffect,
   type ArmorReaction,
 } from "../services/ArmorReaction";
 import type { Skill } from "../types/NexianTypes";
-import type { NexianCard } from "../types/CardsTypes";
-import type { NexianElement } from "../types/Types";
-import { CRYSTAL_LABELS } from "../services/Economy";
+import type { BiologicalKind, NexianCard } from "../types/CardsTypes";
+import type { NexianElement, People } from "../types/Types";
 import type {
   ActiveEffect,
   EffectAnimationEvent,
@@ -57,20 +65,33 @@ export type EnemyIntent = "nexian" | "heal";
 export type ReactionStage = "defense" | "annulDodge";
 
 /**
- * Own elemental skill of an equipped biological piece (26/12):
- * the human activates it paying synergy, cooldown per piece, one
- * biological skill per turn per pair. It does not consume the
- * nexian's attack -- it is the human's weapon skill, canon-style.
+ * Own battle skill of an equipped biological piece (Humberto,
+ * 26/12): equipping opens a NEW skill beyond the stats -- people
+ * (people's effect, no element), element (element's effect) or
+ * hybrid (one skill, both effects). Using it pays a smaller HP
+ * parcel, never synergy; same people/element as the partner
+ * pays extra, both together more. One per turn per pair,
+ * cooldown per piece, does not consume the nexian's attack.
  */
 export interface BiologicalSkillOption {
   cardName: string;
-  element: NexianElement;
-  elementLabel: string;
+  kind: BiologicalKind;
+  people?: People;
+  element?: NexianElement;
+  /** Ímpeto / Fogo / Instinto de Trevas. */
+  skillName: string;
   damage: number;
-  synergyCost: number;
   cooldownRounds: number;
   /** Rounds until ready again (0 = ready). */
   cooldownLeft: number;
+  /** Chance % of the people/element effect proccing. */
+  effectChance: number;
+  /** HP % paid per use, same-people/element extra included. */
+  hpCostPercent: number;
+  /** HP paid per use at the partner's current max HP. */
+  hpCost: number;
+  samePeople: boolean;
+  sameElement: boolean;
   affordable: boolean;
 }
 
@@ -1209,34 +1230,75 @@ export class Battle {
   }
 
 
-  /** Equipped biological pieces with an own elemental skill. */
+  /**
+   * Equipped biological pieces and the new skill each opens
+   * (26/12). Legacy pieces (elementalSkill only) still open
+   * theirs under the new rules.
+   */
   biologicalSkillOptions(side: BattleSide): BiologicalSkillOption[] {
     const nexian = this.sidePlayer(side).activeNexian;
+    const partnerElements = [nexian.element, nexian.secondaryElement].filter(
+      (e): e is NexianElement => Boolean(e)
+    );
     return nexian.activeEffects
-      .filter((e) => e.slot && e.modifiers?.elementalSkill)
+      .filter((e) => e.slot && (e.biological || e.modifiers?.biologicalSkill || e.modifiers?.elementalSkill))
       .map((e) => {
-        const skill = e.modifiers!.elementalSkill!;
-        const ready = this.biologicalReadyRound[side].get(e.cardName ?? e.name) ?? 0;
+        const identity = e.biological ?? {
+          kind: e.modifiers?.biologicalSkill?.kind ??
+            (e.modifiers?.biologicalSkill?.people && e.modifiers?.biologicalSkill?.element
+              ? "hybrid"
+              : e.modifiers?.biologicalSkill?.people
+                ? "people"
+                : "element"),
+          people: e.modifiers?.biologicalSkill?.people ?? e.modifiers?.passiveBoost?.people,
+          element: e.modifiers?.biologicalSkill?.element ?? e.modifiers?.elementalSkill?.element,
+        };
+        const skill =
+          e.modifiers?.biologicalSkill ??
+          biologicalSkillFor(identity.kind, identity.people, identity.element);
+        const ready =
+          this.biologicalReadyRound[side].get(e.cardName ?? e.name) ?? 0;
+        const hpCostPercent =
+          skill.hpCostPercent +
+          biologicalMatchExtraPercent(
+            identity,
+            { people: nexian.people, elements: partnerElements },
+            "use"
+          );
+        const hpCost = Math.ceil((nexian.stats.hpMax * hpCostPercent) / 100);
         return {
           cardName: e.cardName ?? e.name,
-          element: skill.element,
-          elementLabel: CRYSTAL_LABELS[skill.element],
+          kind: identity.kind,
+          people: identity.people,
+          element: identity.element,
+          skillName: biologicalSkillName(
+            identity.kind,
+            identity.people,
+            identity.element
+          ),
           damage: skill.damage,
-          synergyCost: skill.synergyCost,
           cooldownRounds: skill.cooldownRounds,
           cooldownLeft: Math.max(0, ready - this.round),
-          affordable: this.battleSynergy[side] >= skill.synergyCost,
+          effectChance: skill.effectChance,
+          hpCostPercent,
+          hpCost,
+          samePeople: !!identity.people && identity.people === nexian.people,
+          sameElement:
+            !!identity.element && partnerElements.includes(identity.element),
+          affordable: nexian.stats.hp > hpCost,
         };
       });
   }
 
   /**
-   * Human activates the biological piece's elemental skill
-   * (26/12): pays synergy, strikes with the element through the
-   * partner and guarantees the element's inherent effect. Caps
-   * against stacking: one per turn, cooldown per piece, passive
-   * amplifier already caps at +50% (Nexian), heal/purify and
-   * dodge/illusion stay single-source per activation.
+   * The pair uses the biological piece's own skill (26/12):
+   * pays a smaller HP parcel (never synergy, never killing the
+   * partner), strikes through the nexian and rolls the
+   * people/element effect at the category chance. A nexian of
+   * another people uses the weapon's power all the same; same
+   * people/element already paid extra in the option's HP cost.
+   * Caps: one per turn, cooldown per piece, passive amplifier
+   * caps at +50% (Nexian), guards are single-use.
    */
   executeBiologicalSkillAction(
     player: BattleSide,
@@ -1264,42 +1326,47 @@ export class Battle {
     if (!option) return fail("Essa peça biológica não está equipada.");
     if (option.cooldownLeft > 0)
       return fail(
-        `Habilidade de ${option.elementLabel} em recarga por ${option.cooldownLeft} round(s).`
+        `${option.skillName} em recarga por ${option.cooldownLeft} round(s).`
       );
     if (!option.affordable)
       return fail(
-        `Sinergia insuficiente: a habilidade pede ${option.synergyCost}.`
+        `HP insuficiente: ${option.skillName} pede ${option.hpCost} de HP (${option.hpCostPercent}%).`
       );
 
     const attacker = this.sidePlayer(player).activeNexian;
     const defender = this.sidePlayer(targetPlayer).activeNexian;
-    this.battleSynergy[player] -= option.synergyCost;
-    this.syncSynergyPower();
+    attacker.stats.hp = Math.max(1, attacker.stats.hp - option.hpCost);
     this.biologicalUsedTurn[player] = this.turnKey();
     this.biologicalReadyRound[player].set(
       cardName,
       this.round + option.cooldownRounds
     );
 
+    const element = option.element ?? "physical";
+    const baseChance =
+      element === "lightning" ? ELECTROCUTED_CHANCE : ELEMENTAL_EFFECT_CHANCE;
     const skill: Skill = {
       id: `biological-${cardName}`,
-      name: `Habilidade de ${option.elementLabel} (${cardName})`,
-      animation: "projectile",
+      name: `${option.skillName} (${cardName})`,
+      animation: element === "physical" ? "physical" : "projectile",
       damage: option.damage,
-      element: option.element,
+      element,
       grade: 2,
-      category: "projection",
+      category: element === "physical" ? "physical" : "projection",
       rarity: "rare",
-      // Guaranteed inherent effect, non-elite strength.
-      elementalChanceBonus: 100,
+      // Category chance on the element's effect (30/40%), not
+      // guaranteed: bonus over the inherent base chance.
+      elementalChanceBonus: option.element
+        ? Math.max(0, option.effectChance - baseChance)
+        : 0,
       turnCooldown: option.cooldownRounds,
       effect: {
-        name: `Habilidade de ${option.elementLabel}`,
-        chance: 100,
+        name: option.skillName,
+        chance: option.effectChance,
         statsChanges: [],
         duration: 0,
         target: "enemy",
-        description: `Habilidade elemental da peça biológica ${cardName}, ativada pelo humano pagando ${option.synergyCost} de sinergia.`,
+        description: `Habilidade biológica de ${cardName}: dano ${option.damage}, ${option.effectChance}% de chance do efeito, usar paga ${option.hpCostPercent}% do HP.`,
       },
     };
     const result = this.battleActor.attack(
@@ -1308,10 +1375,42 @@ export class Battle {
       skill,
       this.amplificationPercentFor(player, skill)
     );
+    const extraNote =
+      option.samePeople && option.sameElement
+        ? " (mesma raça e elemento: HP extra)"
+        : option.samePeople
+          ? " (mesma raça: HP extra)"
+          : option.sameElement
+            ? " (mesmo elemento: HP extra)"
+            : "";
     const messages = [
-      `🧬 O humano ativou ${cardName}: habilidade de ${option.elementLabel} por ${option.synergyCost} de sinergia!`,
+      `🧬 ${attacker.name} usou ${option.skillName} de ${cardName} pagando ${option.hpCost} de HP${extraNote}!`,
       ...result.messages,
     ];
+    const animations: EffectAnimationEvent[] = result.effectAnimations.map(
+      (e) => ({
+        kind: e.kind,
+        side: e.bearer === "attacker" ? player : targetPlayer,
+      })
+    );
+    // People's effect of the skill (people/hybrid): rolls at the
+    // category chance when the strike connects.
+    if (option.people && !result.missed && attacker.stats.hp > 0) {
+      const peopleResult = this.applyBiologicalPeopleEffect(
+        option.people,
+        option.effectChance,
+        attacker,
+        defender,
+        result.finalDamage
+      );
+      messages.push(...peopleResult.messages);
+      if (peopleResult.animation)
+        animations.push({
+          kind: peopleResult.animation,
+          side: peopleResult.animationBearer === "defender" ? targetPlayer : player,
+        });
+      if (peopleResult.drainMana) result.drainMana = true;
+    }
     if (result.drainMana) {
       const opponentPlayer = this.sidePlayer(targetPlayer);
       if (opponentPlayer.mana > 0) {
@@ -1339,11 +1438,128 @@ export class Battle {
       messages,
       success: true,
       target: targetPlayer,
-      effectAnimations: result.effectAnimations.map((e) => ({
-        kind: e.kind,
-        side: e.bearer === "attacker" ? player : targetPlayer,
-      })),
+      effectAnimations: animations,
     };
+  }
+
+  /**
+   * Active people's effect of the biological skill, whoever the
+   * partner is: Ímpeto charges the next skill, Dreno steals
+   * mana, Veneno poisons, Instinto/Ilusão raise a single-use
+   * guard, Cura restores HP. Same values as the passives,
+   * active strength for Cura (6%).
+   */
+  private applyBiologicalPeopleEffect(
+    people: People,
+    chance: number,
+    attacker: Nexian,
+    defender: Nexian,
+    hpDamage: number
+  ): {
+    messages: string[];
+    drainMana?: boolean;
+    animation?: EffectAnimationEvent["kind"];
+    animationBearer?: "attacker" | "defender";
+  } {
+    if (Math.random() * 100 >= chance) return { messages: [] };
+    switch (people) {
+      case "drakony": {
+        if (attacker.hasEffect("Ímpeto")) return { messages: [] };
+        this.effectManager.applyEffect(
+          {
+            name: "Ímpeto",
+            duration: "all",
+            chance: 100,
+            target: "self",
+            kind: "charge",
+            nextSkillBoostPercent: 15,
+            description: "Próxima habilidade +15% (dano, cura ou efeito). Um uso só.",
+            statsChanges: [],
+          },
+          attacker
+        );
+        return {
+          messages: [`[Ímpeto] 🔥 ${attacker.name} concentrou mana: próxima habilidade +15%!`],
+          animation: "impeto",
+        };
+      }
+      case "nharuk": {
+        if (hpDamage <= 0) return { messages: [] };
+        return {
+          messages: [`[Dreno] 🌑 ${attacker.name} drenou a mana do alquimista oponente!`],
+          drainMana: true,
+          animation: "dreno",
+        };
+      }
+      case "kheprid": {
+        if (hpDamage <= 0 || defender.hasEffect("Veneno")) return { messages: [] };
+        this.effectManager.applyEffect(
+          {
+            name: "Veneno",
+            duration: 2,
+            chance: 100,
+            target: "enemy",
+            kind: "status",
+            negative: true,
+            hpPerTurn: true,
+            description: "-2% do HP máximo por round e -15% de velocidade, por 2 rounds.",
+            statsChanges: [
+              { stat: "hp", value: -2, type: "percentage" },
+              { stat: "vel", value: -15, type: "percentage" },
+            ],
+          },
+          defender
+        );
+        return {
+          messages: [`[Veneno] 🦂 ${defender.name} foi envenenado e ficou entorpecido!`],
+          animation: "veneno",
+          animationBearer: "defender",
+        };
+      }
+      case "ferani":
+      case "etheren": {
+        const guardName = BIOLOGICAL_GUARDS[people];
+        if (attacker.hasEffect(guardName)) return { messages: [] };
+        this.effectManager.applyEffect(
+          {
+            name: guardName,
+            duration: 2,
+            chance: 100,
+            target: "self",
+            kind: "status",
+            refreshable: true,
+            description:
+              people === "ferani"
+                ? "Desvia do próximo golpe inteiro e devolve 30% do dano. Um uso só."
+                : "O próximo golpe atinge a ilusão e erra. Um uso só.",
+            statsChanges: [],
+          },
+          attacker
+        );
+        return {
+          messages: [
+            people === "ferani"
+              ? `[Instinto] 🐾 ${attacker.name} ficou em reflexo: próximo golpe será desviado!`
+              : `[Ilusão] ✨ ${attacker.name} criou uma ilusão: próximo golpe vai errar!`,
+          ],
+          animation: people === "ferani" ? "instinto" : "ilusao",
+        };
+      }
+      case "thalassai": {
+        if (attacker.stats.hp >= attacker.stats.hpMax) return { messages: [] };
+        const before = attacker.stats.hp;
+        attacker.stats.hp = Math.min(
+          attacker.stats.hpMax,
+          attacker.stats.hp + (attacker.stats.hpMax * 6) / 100
+        );
+        return {
+          messages: [
+            `[Cura] 💧 ${attacker.name} recuperou ${Math.round(attacker.stats.hp - before)} de HP pela peça biológica.`,
+          ],
+          animation: "cura",
+        };
+      }
+    }
   }
 
   executeCardAction(

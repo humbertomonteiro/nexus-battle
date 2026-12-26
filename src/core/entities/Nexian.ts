@@ -354,8 +354,14 @@ export class Nexian {
     return Math.max(reductionFloor, Math.max(1, Math.round(effectiveValue)));
   }
 
-  /** Sum of equipped passive amplifiers for this nexian's people. */
+  /**
+   * Sum of equipped passive amplifiers for a people. Only the
+   * partner's own people is amplified: a foreign people's piece
+   * grants that passive at base value (26/12 balance sim --
+   * amplified foreign passive stacked past hybrid).
+   */
   passiveBoostPercent(people: People = this.props.people): number {
+    if (people !== this.props.people) return 0;
     // Stacking cap (26/12): biological pieces amplify the passive,
     // never past +50% total however many are materialized.
     return Math.min(50, this.props.activeEffects.reduce(

@@ -246,7 +246,7 @@ describe("amplificadores em batalha", () => {
     const manager = new CardManager(player, nexian, new EffectManager());
     manager.useCard(deck[0], nexian);
     expect(nexian.passiveBoostPercent("drakony")).toBe(50);
-    expect(deck[0].modifiers?.elementalSkill?.element).toBe("fire");
+    expect(deck[0].modifiers?.biologicalSkill?.element).toBe("fire");
   });
 
   test("card comum não fortalece elemento", () => {

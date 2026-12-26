@@ -10,6 +10,7 @@ import { armorReactionForCard } from "../core/services/ArmorReaction";
 import {
   CREATION,
   biologicalIdentityText,
+  biologicalSkillFor,
 } from "../core/services/CardCreation";
 
 /**
@@ -77,14 +78,7 @@ function biological(people?: People, element?: NexianElement) {
       passiveBoost: people
         ? { people, percent: CREATION.biologicalPassiveBoostPercent }
         : undefined,
-      elementalSkill: element
-        ? {
-            element,
-            ...(kind === "hybrid"
-              ? CREATION.biologicalSkill.hybrid
-              : CREATION.biologicalSkill.element),
-          }
-        : undefined,
+      biologicalSkill: biologicalSkillFor(kind, people, element),
     },
   };
 }
@@ -270,8 +264,8 @@ export const ALL_CARDS: NexianCard[] = [
   card({ name: "Vínculo Maligno", ...biological("nharuk", "darkness"), cardType: "armor", armorSubclass: "gauntlets", slot: "arms",
     rarity: "corrupted", manaCost: 0, durationTurns: 5,
     statsChanges: [flat("elementalAtk", 11), flat("resistance", 3), pct("elementalAtk", 15), flat("vel", -4)], description: "" }),
-  // Biological of people (26/12): effect of the people, weaker,
-  // 15% HP. One per people.
+  // Biological of people (26/12): new skill with the people's
+  // effect, no element. One per people.
   card({ name: "Garra do Ímpeto", ...biological("drakony"), cardType: "weapon", slot: "rightHand",
     rarity: "corrupted", manaCost: 0, durationTurns: 4,
     statsChanges: [flat("physicalAtk", 10), flat("critical", 3), pct("physicalAtk", 10), flat("vel", -3)], description: "" }),
@@ -290,8 +284,8 @@ export const ALL_CARDS: NexianCard[] = [
   card({ name: "Véu da Ilusão", art: "equipment/amulet", ...biological("etheren"), cardType: "armor", armorSubclass: "helmet", slot: "head",
     rarity: "corrupted", manaCost: 0, durationTurns: 4,
     statsChanges: [flat("resistance", 4), flat("critical", 3), pct("resistance", 10)], description: "" }),
-  // Biological of element (26/12): own elemental skill the human
-  // activates paying synergy, 25% HP. One per element.
+  // Biological of element (26/12): new skill of the element,
+  // paid in HP. One per element.
   card({ name: "Lâmina Ígnea Viva", ...biological(undefined, "fire"), cardType: "weapon", slot: "rightHand", attackKind: "elemental",
     rarity: "corrupted", manaCost: 0, durationTurns: 4,
     statsChanges: [flat("elementalAtk", 12), flat("critical", 4), pct("elementalAtk", 15)], description: "" }),

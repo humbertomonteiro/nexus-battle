@@ -35,10 +35,14 @@ import { armorReactionForCard } from "./ArmorReaction";
  *   and the passive amplifier caps (see Nexian). Canon: the human
  *   wears the biological weapon to gain a people's effect and/or
  *   an elemental skill, in three categories (26/12):
- *   people (effect of the people, weaker, 15% HP), element (own
- *   elemental skill the human activates paying synergy, 25% HP),
- *   hybrid (both, very powerful, 35% HP, long cooldown, scroll
- *   story-rare). The scroll carries piece type + category.
+ *   people (new skill with the people's effect, no element,
+ *   weaker stats, 28% HP), element (new skill of the element,
+ *   26% HP), hybrid (one skill with both effects, 32% HP,
+ *   scroll story-rare). The scroll carries piece type + category.
+ *   Equipped, every biological piece opens its skill in battle
+ *   beyond the stats; using it pays a smaller HP parcel, never
+ *   synergy. Same people/element as the partner pays extra HP,
+ *   both together more still.
  * - People-passive amplifiers live ONLY on biological pieces
  *   now; ordinary cards lost them (26/12).
  */
@@ -72,7 +76,7 @@ export const CREATION = {
     number
   >,
   /** HP price of a biological piece by category (% of max HP). */
-  biologicalHpCostPercent: { people: 15, element: 25, hybrid: 35 } as Record<
+  biologicalHpCostPercent: { people: 28, element: 26, hybrid: 32 } as Record<
     BiologicalKind,
     number
   >,
@@ -85,10 +89,25 @@ export const CREATION = {
   hybridMaterialQuantity: 5,
   /** Passive amplifier a people/hybrid piece is born with. */
   biologicalPassiveBoostPercent: 50,
-  /** Own elemental skill of an element/hybrid piece. */
+  /**
+   * Own battle skill of every biological piece (Humberto's
+   * examples 26/12: Ímpeto dano 21 cd 3; Fogo dano 25 cd 3 30%
+   * queimar; híbrida dano 25 cd 3 40% drenar). Use pays a smaller
+   * HP parcel than equipping; chance rises with the category.
+   */
   biologicalSkill: {
-    element: { damage: 6, synergyCost: 25, cooldownRounds: 3 },
-    hybrid: { damage: 18, synergyCost: 25, cooldownRounds: 4 },
+    people: { damage: 21, cooldownRounds: 3, hpCostPercent: 12, effectChance: 20 },
+    element: { damage: 25, cooldownRounds: 3, hpCostPercent: 7, effectChance: 30 },
+    hybrid: { damage: 25, cooldownRounds: 3, hpCostPercent: 9, effectChance: 40 },
+  },
+  /**
+   * Extra HP when the piece repeats the partner nexian's people
+   * or element (Humberto, 26/12): repeated power costs more,
+   * both together more than the sum. Equip / use parcels.
+   */
+  biologicalMatchExtra: {
+    equip: { one: 5, both: 7 },
+    use: { one: 2, both: 2 },
   },
 } as const;
 
@@ -109,6 +128,45 @@ export const PASSIVE_LABELS_PT: Record<People, string> = {
   ferani: "Instinto",
   etheren: "Ilusão",
 };
+
+/** The battle skill a biological piece is born with. */
+export function biologicalSkillFor(
+  kind: BiologicalKind,
+  people?: People,
+  element?: NexianElement
+) {
+  return { kind, people, element, ...CREATION.biologicalSkill[kind] };
+}
+
+/** Skill name as the battle shows it: Ímpeto / Fogo / Instinto de Trevas. */
+export function biologicalSkillName(
+  kind: BiologicalKind,
+  people?: People,
+  element?: NexianElement
+): string {
+  if (kind === "people") return PASSIVE_LABELS_PT[people!];
+  if (kind === "element") return CRYSTAL_LABELS[element!];
+  return `${PASSIVE_LABELS_PT[people!]} de ${CRYSTAL_LABELS[element!]}`;
+}
+
+/**
+ * Extra HP % for repeating the partner's people/element.
+ * `when` picks the equip parcel or the smaller use parcel.
+ */
+export function biologicalMatchExtraPercent(
+  identity: { people?: People; element?: NexianElement } | undefined,
+  partner: { people: People; elements: NexianElement[] },
+  when: "equip" | "use"
+): number {
+  if (!identity) return 0;
+  const samePeople = !!identity.people && identity.people === partner.people;
+  const sameElement =
+    !!identity.element && partner.elements.includes(identity.element);
+  const extra = CREATION.biologicalMatchExtra[when];
+  if (samePeople && sameElement) return extra.both;
+  if (samePeople || sameElement) return extra.one;
+  return 0;
+}
 
 export const CREATION_PEOPLES: People[] = [
   "drakony", "nharuk", "kheprid", "thalassai", "ferani", "etheren",
@@ -497,18 +555,22 @@ export function biologicalIdentityText(
   people?: People,
   element?: NexianElement
 ): string {
-  const peopleText = people
-    ? `${PASSIVE_LABELS_PT[people]} ${CREATION.biologicalPassiveBoostPercent}% mais forte`
+  const skill = CREATION.biologicalSkill[kind];
+  const skillText =
+    `habilidade nova em batalha: ${biologicalSkillName(kind, people, element)} ` +
+    `(dano ${skill.damage}, recarga ${skill.cooldownRounds}, ` +
+    `${skill.effectChance}% de chance do efeito, usar paga ${skill.hpCostPercent}% do HP)`;
+  const passiveText = people
+    ? `passiva ${PASSIVE_LABELS_PT[people]} ${CREATION.biologicalPassiveBoostPercent}% mais forte`
     : "";
-  const skill = kind === "hybrid" ? CREATION.biologicalSkill.hybrid : CREATION.biologicalSkill.element;
-  const elementText = element
-    ? `habilidade de ${CRYSTAL_LABELS[element]} do humano (${skill.synergyCost} de sinergia, recarga ${skill.cooldownRounds})`
-    : "";
+  const extraText =
+    `mesma raça ou elemento do parceiro paga +${CREATION.biologicalMatchExtra.equip.one}% de HP ao equipar ` +
+    `(+${CREATION.biologicalMatchExtra.equip.both}% se os dois)`;
   if (kind === "people")
-    return `Biológica de raça ${PEOPLE_LABELS_PT[people!]}: ${peopleText}.`;
+    return `Biológica de raça ${PEOPLE_LABELS_PT[people!]}: ${skillText}; ${passiveText}; ${extraText}.`;
   if (kind === "element")
-    return `Biológica de elemento ${CRYSTAL_LABELS[element!]}: ${elementText}.`;
-  return `Biológica híbrida ${PEOPLE_LABELS_PT[people!]} de ${CRYSTAL_LABELS[element!]}: ${peopleText} e ${elementText}.`;
+    return `Biológica de elemento ${CRYSTAL_LABELS[element!]}: ${skillText}; ${extraText}.`;
+  return `Biológica híbrida ${PEOPLE_LABELS_PT[people!]} de ${CRYSTAL_LABELS[element!]}: ${skillText}; ${passiveText}; ${extraText}.`;
 }
 
 /**
@@ -600,14 +662,11 @@ export function forgeCreatedCard(
                 percent: CREATION.biologicalPassiveBoostPercent,
               }
             : undefined,
-          elementalSkill: request.element
-            ? {
-                element: request.element,
-                ...(kind === "hybrid"
-                  ? CREATION.biologicalSkill.hybrid
-                  : CREATION.biologicalSkill.element),
-              }
-            : undefined,
+          biologicalSkill: biologicalSkillFor(
+            kind,
+            request.people,
+            request.element
+          ),
         }
       : undefined,
     attackKind:

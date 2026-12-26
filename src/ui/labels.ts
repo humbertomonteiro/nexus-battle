@@ -7,6 +7,7 @@ import {
   type EquipmentSlot,
   type NexianCard,
 } from "../core/types/CardsTypes";
+import { biologicalIdentityText as creationBiologicalIdentityText } from "../core/services/CardCreation";
 
 /** Front labels (pt-BR). Code identifiers stay in English. */
 export const PEOPLE_LABELS: Record<People, string> = {
@@ -90,42 +91,27 @@ export function cardTypeLabel(card: NexianCard): string {
 
 /**
  * Biological identity line (Humberto, 26/12): every biological
- * piece shows its category -- people (effect of the people),
- * element (own elemental skill) or hybrid (both) -- and what it
- * changes, in the card, the list, the detail and the battle.
+ * piece shows its category -- people / element / hybrid -- the
+ * new battle skill it opens and what it changes, in the card,
+ * the list, the detail and the battle. One text, from
+ * CardCreation, so catalog/creation/front never drift.
  */
 export function biologicalIdentityText(card: NexianCard): string | null {
   if (!isCorruptedCard(card)) return null;
   const people =
     card.biological?.people ??
+    card.modifiers?.biologicalSkill?.people ??
     card.modifiers?.passiveBoost?.people ??
     card.created?.people;
   const element =
     card.biological?.element ??
+    card.modifiers?.biologicalSkill?.element ??
     card.modifiers?.elementalSkill?.element ??
     card.created?.element;
   const kind =
     card.biological?.kind ??
+    card.modifiers?.biologicalSkill?.kind ??
     (people && element ? "hybrid" : people ? "people" : element ? "element" : null);
   if (!kind) return "Biológica: paga HP em vez de mana.";
-  const parts: string[] = [];
-  if (people)
-    parts.push(
-      `${PEOPLE_LABELS[people]}: ${PASSIVE_LABELS[people]} ${card.modifiers?.passiveBoost?.percent ?? 50}% mais forte`
-    );
-  if (element) {
-    const skill = card.modifiers?.elementalSkill;
-    parts.push(
-      skill
-        ? `habilidade de ${ELEMENT_LABELS[element]} do humano (${skill.synergyCost} de sinergia, recarga ${skill.cooldownRounds})`
-        : `habilidade de ${ELEMENT_LABELS[element]} do humano`
-    );
-  }
-  const category =
-    kind === "people"
-      ? "Biológica de raça"
-      : kind === "element"
-        ? "Biológica de elemento"
-        : "Biológica híbrida";
-  return `${category} ${parts.join(" · ")}`;
+  return creationBiologicalIdentityText(kind, people, element);
 }

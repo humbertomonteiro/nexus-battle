@@ -76,12 +76,16 @@ export interface CardUseResult {
  * story the human wears the biological weapon to gain a people's
  * effect and/or an elemental skill. In the game the human does not
  * fight, so the piece carries it:
- * - "people": the people's effect (passive amplifier), weaker,
- *   lower HP price.
- * - "element": its own elemental skill the human activates paying
- *   synergy, with cooldown -- stronger.
- * - "hybrid": both, very powerful, higher HP price, long cooldown,
- *   scroll is story-rare.
+ * - "people": a new battle skill with the people's effect and no
+ *   element (plus the passive amplifier), weaker, lower HP price.
+ * - "element": a new battle skill of the element, with the
+ *   element's effect chance -- stronger.
+ * - "hybrid": ONE battle skill carrying both effects, very
+ *   powerful, higher HP price, scroll is story-rare.
+ * Every biological piece opens its skill in battle (Humberto,
+ * 26/12): using it pays a smaller HP parcel, never synergy.
+ * Same people/element as the partner nexian pays extra HP
+ * (both together, more still) -- repeated power costs more.
  */
 export type BiologicalKind = "people" | "element" | "hybrid";
 
@@ -96,13 +100,27 @@ export interface CardModifiers {
   /** Amplifies the named people's biological passive by this %. */
   passiveBoost?: { people: People; percent: number };
   /**
-   * The piece's own elemental skill (element/hybrid biological):
-   * the human activates it in battle paying synergy; it strikes
-   * with the element and guarantees the element's inherent effect.
+   * The piece's own battle skill (every biological category):
+   * equipped, it opens a new skill in battle beyond the stats.
+   * People = people's effect, no element; element = element's
+   * effect; hybrid = one skill with both effects. Using it pays
+   * hpCostPercent of max HP (smaller than equipping).
    */
+  biologicalSkill?: {
+    kind: BiologicalKind;
+    people?: People;
+    element?: NexianElement;
+    /** Skill base damage (added to physical/elemental attack). */
+    damage: number;
+    cooldownRounds: number;
+    /** % of max HP paid per use, before same-people/element extra. */
+    hpCostPercent: number;
+    /** Chance % of the people/element effect proccing. */
+    effectChance: number;
+  };
+  /** Legacy shape (pre habilidade biológica): read-only fallback. */
   elementalSkill?: {
     element: NexianElement;
-    /** Base damage added to the partner's elemental attack. */
     damage: number;
     synergyCost: number;
     cooldownRounds: number;
