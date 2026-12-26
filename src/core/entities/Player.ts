@@ -40,6 +40,7 @@ import {
   FORGE,
   canAffordForge,
   forgeCapacityPercent,
+  forgeAffixOptions,
   forgeCost,
   forgedCard,
   normalizeCardForge,
@@ -906,6 +907,11 @@ export class Player {
     const record = this.cardForge;
     const state = record[cardName];
     if (!state || state.pendingAffixes <= 0) return false;
+    // Leve on a card already at 1 mana would burn the choice
+    // on nothing (Humberto, 26/12): refuse, keep it pending.
+    const base = cardByName(cardName);
+    if (base && !forgeAffixOptions(base, state.affixes).includes(affix))
+      return false;
     record[cardName] = {
       percent: state.percent,
       affixes: [...state.affixes, affix],

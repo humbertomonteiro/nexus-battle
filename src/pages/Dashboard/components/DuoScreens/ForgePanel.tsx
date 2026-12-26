@@ -7,6 +7,7 @@ import {
   FORGE_QUALITY_LABELS,
   applyForge,
   canAffordForge,
+  forgeAffixOptions,
   forgeCapacityPercent,
   forgeCost,
   forgeEffectLines,
@@ -391,7 +392,7 @@ export default function ForgePanel({
               {state.pendingAffixes > 0 ? (
                 <fieldset className={styles.forgeAffixes}>
                   <legend>Escolha o afixo ganho</legend>
-                  {(Object.keys(FORGE_AFFIX_LABELS) as ForgeAffix[]).map(
+                  {forgeAffixOptions(base, state.affixes).map(
                     (option) => (
                       <button
                         key={option}

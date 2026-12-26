@@ -21,7 +21,7 @@ import { Nexians } from "../../data/NexiansData";
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT =
   true;
 
-function makePlayer(): Player {
+function makePlayer(extra: Record<string, unknown> = {}): Player {
   return new Player({
     id: "1",
     name: "Humberto",
@@ -34,6 +34,7 @@ function makePlayer(): Player {
     humanGender: "male",
     humanStats: { accuracy: 1, resistance: 0, critical: 0, unspent: 2 },
     economy: emptyEconomy(0),
+    ...extra,
   });
 }
 
@@ -169,6 +170,30 @@ describe("telas da dupla", () => {
     expect(host.textContent).toContain("Deck Iniciante");
     expect(host.textContent).toContain("Deck 2");
     expect(host.textContent).toContain("Deck 3");
+  });
+
+  test("forja: card de custo 1 não oferece o afixo Leve", async () => {
+    const player = makePlayer({
+      cardForge: {
+        "Espada Curta": { percent: 50, affixes: [], pendingAffixes: 1 },
+      },
+    });
+    const host = await render(
+      <AlchemistScreen
+        player={player}
+        createPlayer={() => undefined}
+        onBack={() => undefined}
+        onSwitch={() => undefined}
+      />
+    );
+    await click(host, "Forja");
+    expect(host.textContent).toContain("Escolha o afixo ganho");
+    const options = [...host.querySelectorAll("button")].map(
+      (b) => b.textContent ?? ""
+    );
+    expect(options.some((t) => t.startsWith("Duradouro"))).toBe(true);
+    expect(options.some((t) => t.startsWith("Sinérgico"))).toBe(true);
+    expect(options.some((t) => t.startsWith("Leve"))).toBe(false);
   });
 
   test("nexian: habilidades, treinamento e progresso", async () => {

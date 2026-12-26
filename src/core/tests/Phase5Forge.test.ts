@@ -5,6 +5,7 @@ import { ALL_CARDS, cardByName, starterCards } from "../../data/NexianCards";
 import { emptyEconomy } from "../services/Economy";
 import {
   applyForge,
+  forgeAffixOptions,
   forgeCapacityPercent,
   forgeCost,
   forgeGainRange,
@@ -134,6 +135,52 @@ describe("valores inteiros revisados por raridade/custo", () => {
       percent: 50, affixes: ["light"], pendingAffixes: 0,
     });
     expect(corruptedLight.hpCostPercent).toBe(24);
+  });
+});
+
+describe("afixo Leve em card de custo 1 (Humberto, 26/12)", () => {
+  test("não oferece Leve quando já custa 1; corrompida mantém", () => {
+    // Espada Curta custa 1: Leve não faria nada.
+    expect(forgeAffixOptions(cardByName("Espada Curta")!)).toEqual([
+      "durable", "synergic",
+    ]);
+    // Garra custa 2: Leve vale uma vez; depois dela, sai.
+    expect(forgeAffixOptions(cardByName("Garra Dilaceradora")!)).toContain("light");
+    expect(
+      forgeAffixOptions(cardByName("Garra Dilaceradora")!, ["light"])
+    ).toEqual(["durable", "synergic"]);
+    // Corrompida paga HP: Leve continua útil.
+    expect(forgeAffixOptions(cardByName("Alma Corrompida")!)).toContain("light");
+  });
+
+  test("escolher Leve em custo 1 é recusado e a escolha fica pendente", () => {
+    const player = makePlayer();
+    for (let i = 0; i < 4; i++) player.forgeCard("Espada Curta", 40, () => 0.999);
+    expect(player.cardForge["Espada Curta"].pendingAffixes).toBe(1);
+    expect(player.chooseForgeAffix("Espada Curta", "light")).toBe(false);
+    expect(player.cardForge["Espada Curta"].pendingAffixes).toBe(1);
+    expect(player.chooseForgeAffix("Espada Curta", "synergic")).toBe(true);
+  });
+
+  test("save com Leve inútil: afixo sai e a escolha volta pendente", () => {
+    expect(normalizeCardForge({
+      "Espada Curta": { percent: 50, affixes: ["light"], pendingAffixes: 0 },
+      "Garra Dilaceradora": {
+        percent: 100, affixes: ["light", "light"], pendingAffixes: 0,
+      },
+    })).toEqual({
+      "Espada Curta": { percent: 50, affixes: [], pendingAffixes: 1 },
+      "Garra Dilaceradora": {
+        percent: 100, affixes: ["light"], pendingAffixes: 1,
+      },
+    });
+    // E aplicar direto também não finge efeito nem grava o nome.
+    const forged = applyForge(cardByName("Espada Curta")!, {
+      percent: 50, affixes: ["light"], pendingAffixes: 0,
+    });
+    expect(forged.manaCost).toBe(1);
+    expect(forged.forge?.affixes).toEqual([]);
+    expect(forged.description).not.toContain("Leve");
   });
 });
 

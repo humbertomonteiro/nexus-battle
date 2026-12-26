@@ -28,7 +28,10 @@ import {
  *   legendary/corrupted -- the expensive cards -- also get a
  *   small percentage push on top.
  * - Affix choice when crossing 50% and 100% (Duradouro / Leve /
- *   Sinérgico), chosen right after the roll that crossed.
+ *   Sinérgico), chosen right after the roll that crossed. Leve
+ *   is never offered when it would do nothing: a card already
+ *   at 1 mana (Humberto, 26/12) -- corrupted keeps it, since
+ *   there Leve lowers the HP price instead.
  * - Legendary/corrupted spend jewels only near the top;
  *   corrupted forges with corrupted fragments.
  * - No failure: the band, the cost and the effect range show
@@ -51,6 +54,32 @@ export const FORGE_AFFIX_DESCRIPTIONS: Record<ForgeAffix, string> = {
   light: "−1 de mana (mínimo 1); corrompida paga −5% de HP",
   synergic: "+5 de sinergia ao materializar",
 };
+
+/**
+ * Affixes that actually do something on this card, given the
+ * ones already chosen. Leve drops out once the mana cost is
+ * already 1 (base cost 1, or a previous Leve brought it there):
+ * offering it would burn the earned choice on nothing.
+ */
+export function forgeAffixOptions(
+  card: NexianCard,
+  chosen: ForgeAffix[] = []
+): ForgeAffix[] {
+  const all: ForgeAffix[] = ["durable", "light", "synergic"];
+  if (isCorruptedCard(card)) return all;
+  const effectiveMana =
+    card.manaCost - chosen.filter((a) => a === "light").length;
+  return effectiveMana <= 1 ? all.filter((a) => a !== "light") : all;
+}
+
+/** Keeps only affixes that do something, in order (old saves). */
+function validAffixes(card: NexianCard, affixes: ForgeAffix[]): ForgeAffix[] {
+  const kept: ForgeAffix[] = [];
+  for (const affix of affixes.slice(0, 2)) {
+    if (forgeAffixOptions(card, kept).includes(affix)) kept.push(affix);
+  }
+  return kept;
+}
 
 export interface CardForgeState {
   /** Capacity percentage reached, 0-100. */
@@ -370,7 +399,7 @@ export function applyForge(base: NexianCard, state: CardForgeState): NexianCard 
     }
   }
 
-  const affixes = state.affixes.slice(0, 2);
+  const affixes = validAffixes(base, state.affixes);
   const count = (affix: ForgeAffix) => affixes.filter((a) => a === affix).length;
   const corrupted = isCorruptedCard(base);
   const durationTurns = base.durationTurns + count("durable");
@@ -489,19 +518,26 @@ export function normalizeCardForge(raw: unknown): CardForgeRecord {
     percent = Math.max(0, Math.min(100, percent));
     if (percent <= 0) continue;
     const earned = FORGE.affixThresholds.filter((t) => percent >= t).length;
-    const affixes = Array.isArray(data.affixes)
+    const stored = Array.isArray(data.affixes)
       ? (data.affixes.filter(
           (a): a is ForgeAffix =>
             a === "durable" || a === "light" || a === "synergic"
         ) as ForgeAffix[]).slice(0, earned)
       : [];
+    // A stored Leve that does nothing (card already at 1 mana)
+    // is dropped and its choice returns as pending, so the
+    // player picks a replacement instead of losing the affix.
+    const affixes = validAffixes(base, stored);
     const pendingRaw =
       typeof data.pendingAffixes === "number"
         ? Math.floor(data.pendingAffixes)
-        : earned - affixes.length;
+        : earned - stored.length;
     const pendingAffixes = Math.max(
       0,
-      Math.min(earned - affixes.length, pendingRaw)
+      Math.min(
+        earned - affixes.length,
+        pendingRaw + (stored.length - affixes.length)
+      )
     );
     record[name] = { percent, affixes, pendingAffixes };
   }
