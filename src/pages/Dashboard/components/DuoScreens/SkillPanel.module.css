@@ -327,12 +327,12 @@
     font-size: 0.64rem;
   }
   .insufficient {
-  font-size: 0.8rem;
-  font-weight: 700;
-  line-height: 1.4;
-  color: #e08a7a;
-}
-.confirmButton {
+    font-size: 0.8rem;
+    font-weight: 700;
+    line-height: 1.4;
+    color: #e08a7a;
+  }
+  .confirmButton {
     padding: 0.5rem 0.8rem;
     font-size: 0.68rem;
   }
@@ -498,7 +498,7 @@
    botão fechar — nada de popup no meio da tela. */
 .boxHelp {
   position: absolute;
-  top: 9px;
+  top: 5px;
   right: 42px;
   z-index: 2;
 }
@@ -612,6 +612,9 @@
   vertical-align: -2px;
   margin-right: 4px;
   color: #cdb06a;
+  border: 1px solid #cdb06a;
+  border-radius: 50%;
+  padding: 4px;
 }
 .chip .inlineIcon {
   margin-right: 0;
