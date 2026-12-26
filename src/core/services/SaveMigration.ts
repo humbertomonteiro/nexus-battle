@@ -12,6 +12,7 @@ import { normalizeAttributeTraining } from "./AttributeTraining";
 import { normalizeSkillKit } from "./Skills";
 import type { NexianCard } from "../types/CardsTypes";
 import {
+  CREATION,
   biologicalKindOf,
   forgeCreatedCard,
   type CreationPath,
@@ -157,8 +158,22 @@ function createdObeysCardRules(card: NexianCard): boolean {
     // keeping name/path/identity.
     const kind = biologicalKindOf(card.created?.people, card.created?.element);
     if (!kind || card.biological?.kind !== kind) return false;
-    if (!card.modifiers?.biologicalSkill) return false;
-    if (kind !== "element" && !card.modifiers?.passiveBoost) return false;
+    const skill = card.modifiers?.biologicalSkill;
+    if (!skill) return false;
+    // No passive amplifier (26/12 night): a piece carrying the
+    // old amplifier, or the old skill values (cooldown 3, people
+    // chance 20%), reforges keeping name/path/identity -- the
+    // description then shows the skill it grants, nothing more.
+    if ((card.modifiers as { passiveBoost?: unknown })?.passiveBoost)
+      return false;
+    const current = CREATION.biologicalSkill[kind];
+    if (
+      skill.damage !== current.damage ||
+      skill.cooldownRounds !== current.cooldownRounds ||
+      skill.effectChance !== current.effectChance ||
+      skill.hpCostPercent !== current.hpCostPercent
+    )
+      return false;
   }
   return flat.length >= 2 && percent.length >= 1 && card.durationTurns >= 3 && card.durationTurns <= 5;
 }

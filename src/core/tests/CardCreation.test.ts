@@ -118,13 +118,17 @@ describe("Fase 6 criar card (26/12)", () => {
     );
     expect(result.ok).toBe(true);
     if (!result.ok) return;
-    expect(result.card.hpCostPercent).toBe(28); // raça
+    expect(result.card.hpCostPercent).toBe(30); // raça
     expect(result.card.manaCost).toBe(0);
-    expect(result.card.modifiers?.passiveBoost).toEqual({ people: "kheprid", percent: 50 });
+    expect((result.card.modifiers as { passiveBoost?: unknown })?.passiveBoost).toBeUndefined();
     expect(result.card.modifiers?.biologicalSkill).toMatchObject({
-      kind: "people", people: "kheprid", damage: 21, cooldownRounds: 3,
+      kind: "people", people: "kheprid", damage: 21, cooldownRounds: 2, effectChance: 30,
     });
     expect(result.card.description).toContain("Biológica de raça Kheprid");
+    expect(result.card.description).toContain(
+      "Veneno, 21 de dano, cooldown 2, 30% de chance de ativar a passiva"
+    );
+    expect(result.card.description).not.toContain("mais forte");
 
     const elementScroll = scrollMaterialId("armor", "corrupted", undefined, "fire");
     const player2 = makePlayer(30, { "corrupted-fragment": 3, [elementScroll]: 1 });
@@ -138,11 +142,11 @@ describe("Fase 6 criar card (26/12)", () => {
     expect(result2.ok).toBe(true);
     if (!result2.ok) return;
     expect(result2.card.armorSubclass).toBe("gauntlets");
-    expect(result2.card.hpCostPercent).toBe(26); // elemento
+    expect(result2.card.hpCostPercent).toBe(28); // elemento
     expect(result2.card.modifiers?.biologicalSkill).toMatchObject({
       kind: "element", element: "fire", damage: 25, effectChance: 30,
     });
-    expect(result2.card.modifiers?.passiveBoost).toBeUndefined();
+    expect((result2.card.modifiers as { passiveBoost?: unknown })?.passiveBoost).toBeUndefined();
     expect(result2.card.description).toContain("Biológica de elemento Fogo");
   });
 
@@ -193,7 +197,7 @@ describe("Fase 6 criar card (26/12)", () => {
   it("cards não biológicos sem poder elemental/de povo", () => {
     for (const card of ALL_CARDS) {
       if (card.rarity === "corrupted") continue;
-      expect(card.modifiers?.passiveBoost).toBeUndefined();
+      expect((card.modifiers as { passiveBoost?: unknown })?.passiveBoost).toBeUndefined();
       expect(card.modifiers?.elementBoost).toBeUndefined();
       expect(card.modifiers?.healPowerPercent).toBeUndefined();
       expect(card.modifiers?.elementalPowerPercent).toBeUndefined();
@@ -204,9 +208,9 @@ describe("Fase 6 criar card (26/12)", () => {
   it("todo biológico mostra categoria, povo/elemento e o que altera", () => {
     for (const card of ALL_CARDS.filter((c) => c.rarity === "corrupted")) {
       expect(card.biological).toBeDefined();
-      if (card.biological!.kind !== "element")
-        expect(card.modifiers?.passiveBoost).toBeDefined();
+      expect((card.modifiers as { passiveBoost?: unknown })?.passiveBoost).toBeUndefined();
       expect(card.modifiers?.biologicalSkill).toBeDefined();
+      expect(card.description).not.toContain("mais forte");
       expect(card.description).toContain("habilidade nova em batalha");
       expect(card.description).toMatch(/Biológica (de raça|de elemento|híbrida)/);
     }

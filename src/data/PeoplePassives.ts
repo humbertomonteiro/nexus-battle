@@ -36,12 +36,12 @@ export interface PeoplePassive {
 }
 
 export const PASSIVE_VALUES = {
-  impeto: { boostPercent: 15, boostCap: 25, cooldown: 3 },
-  dreno: { mana: 1, cooldown: 2, boostedCooldown: 1 },
+  impeto: { boostPercent: 15, cooldown: 3 },
+  dreno: { mana: 1, cooldown: 2 },
   veneno: { hpPercentPerRound: 2, rounds: 2, velPercent: 15, cooldown: 3 },
-  instinto: { dodgeChance: 15, dodgeCap: 25, reflectPercent: 30 },
+  instinto: { dodgeChance: 15, reflectPercent: 30 },
   cura: { hpPercentPerTurn: 2 },
-  ilusao: { dodgeChance: 18, dodgeCap: 30, cooldown: 2 },
+  ilusao: { dodgeChance: 18, cooldown: 2 },
 } as const;
 
 const effectManager = new EffectManager();
@@ -63,19 +63,12 @@ function cooldownMarker(nexian: Nexian, passiveName: string, rounds: number) {
 }
 
 /**
- * Passive amplifier cards scale the value, never past its cap.
- * `people` is whose passive it is: a biological piece of another
- * people grants that passive amplified (Drakony + Thalassai card
- * heals, Humberto 26/12), capped the same.
+ * No passive amplifier (Humberto, 26/12 night): passives always
+ * fire at their base value, whoever wears the piece. A biological
+ * piece of another people grants that passive at base value
+ * (Drakony + Thalassai card heals); repeating the partner's own
+ * people only pays extra HP, it never strengthens the passive.
  */
-function boosted(
-  base: number,
-  nexian: Nexian,
-  cap: number,
-  people: People = nexian.people
-): number {
-  return Math.min(cap, base * (1 + nexian.passiveBoostPercent(people) / 100));
-}
 
 export const peoplePassives: Record<People, PeoplePassive> = {
   drakony: {
@@ -89,7 +82,7 @@ export const peoplePassives: Record<People, PeoplePassive> = {
       if (nexian.hasEffect("Ímpeto: recarga") || nexian.hasEffect("Ímpeto"))
         return none;
       const v = PASSIVE_VALUES.impeto;
-      const percent = Math.round(boosted(v.boostPercent, nexian, v.boostCap, "drakony"));
+      const percent = v.boostPercent;
       cooldownMarker(nexian, "Ímpeto", v.cooldown);
       effectManager.applyEffect(
         {
@@ -122,9 +115,7 @@ export const peoplePassives: Record<People, PeoplePassive> = {
       if (context && context.contact === false) return none;
       if (nexian.hasEffect("Dreno: recarga")) return none;
       const v = PASSIVE_VALUES.dreno;
-      const cooldown =
-        nexian.passiveBoostPercent("nharuk") > 0 ? v.boostedCooldown : v.cooldown;
-      cooldownMarker(nexian, "Dreno", cooldown);
+      cooldownMarker(nexian, "Dreno", v.cooldown);
       return {
         message: `[Dreno] 🌑 ${nexian.name} drenou a mana do alquimista oponente!`,
         effectApplied: true,
@@ -145,9 +136,8 @@ export const peoplePassives: Record<People, PeoplePassive> = {
       if (target.hasEffect("Veneno")) return none;
       const v = PASSIVE_VALUES.veneno;
       cooldownMarker(nexian, "Veneno", v.cooldown);
-      const hpTick =
-        Math.round(boosted(v.hpPercentPerRound, nexian, 4, "kheprid") * 10) / 10;
-      const slow = Math.round(boosted(v.velPercent, nexian, 25, "kheprid"));
+      const hpTick = v.hpPercentPerRound;
+      const slow = v.velPercent;
       effectManager.applyEffect(
         {
           name: "Veneno",
@@ -194,9 +184,7 @@ export const peoplePassives: Record<People, PeoplePassive> = {
     chance: 100,
     apply: (nexian) => {
       if (nexian.stats.hp >= nexian.stats.hpMax) return none;
-      const percent =
-        PASSIVE_VALUES.cura.hpPercentPerTurn *
-        (1 + nexian.passiveBoostPercent("thalassai") / 100);
+      const percent = PASSIVE_VALUES.cura.hpPercentPerTurn;
       const heal = (nexian.stats.hpMax * percent) / 100;
       const before = nexian.stats.hp;
       nexian.stats.hp = Math.min(nexian.stats.hpMax, nexian.stats.hp + heal);
@@ -228,24 +216,12 @@ export const peoplePassives: Record<People, PeoplePassive> = {
   },
 };
 
-/** Dodge chance with amplifier cards, capped (Instinto/Ilusão). */
+/** Dodge chance at base value (Instinto/Ilusão), never amplified. */
 export function passiveDodgeChance(
-  nexian: Nexian,
-  people: People = nexian.people
+  _nexian: Nexian,
+  people: People = _nexian.people
 ): number {
-  if (people === "ferani")
-    return boosted(
-      PASSIVE_VALUES.instinto.dodgeChance,
-      nexian,
-      PASSIVE_VALUES.instinto.dodgeCap,
-      people
-    );
-  if (people === "etheren")
-    return boosted(
-      PASSIVE_VALUES.ilusao.dodgeChance,
-      nexian,
-      PASSIVE_VALUES.ilusao.dodgeCap,
-      people
-    );
+  if (people === "ferani") return PASSIVE_VALUES.instinto.dodgeChance;
+  if (people === "etheren") return PASSIVE_VALUES.ilusao.dodgeChance;
   return 0;
 }

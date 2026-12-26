@@ -1250,7 +1250,7 @@ export class Battle {
               : e.modifiers?.biologicalSkill?.people
                 ? "people"
                 : "element"),
-          people: e.modifiers?.biologicalSkill?.people ?? e.modifiers?.passiveBoost?.people,
+          people: e.modifiers?.biologicalSkill?.people,
           element: e.modifiers?.biologicalSkill?.element ?? e.modifiers?.elementalSkill?.element,
         };
         const skill =
@@ -1297,8 +1297,9 @@ export class Battle {
    * people/element effect at the category chance. A nexian of
    * another people uses the weapon's power all the same; same
    * people/element already paid extra in the option's HP cost.
-   * Caps: one per turn, cooldown per piece, passive amplifier
-   * caps at +50% (Nexian), guards are single-use.
+   * Caps: one per turn, cooldown per piece, guards are
+   * single-use. No passive amplifier: same people/element only
+   * pays extra HP (in the option cost).
    */
   executeBiologicalSkillAction(
     player: BattleSide,

@@ -5,6 +5,7 @@ import {
 } from "../types/CardsTypes";
 import { cardByName } from "../../data/NexianCards";
 import { armorReactionForCard } from "./ArmorReaction";
+import { biologicalSkillName } from "./CardCreation";
 import {
   dismantleFamily,
   forgeMaterialId,
@@ -371,8 +372,6 @@ export function applyForge(base: NexianCard, state: CardForgeState): NexianCard 
     const identityPoints = positive.length === 0 ? points : secondaryPoints;
     const raise = (value: number, pts: number): number =>
       value + pts + (expensive ? push(value) : 0);
-    if (modifiers.passiveBoost)
-      modifiers.passiveBoost.percent = raise(modifiers.passiveBoost.percent, identityPoints);
     if (modifiers.elementBoost)
       modifiers.elementBoost.percent = raise(modifiers.elementBoost.percent, identityPoints);
     if (modifiers.healPowerPercent != null)
@@ -470,13 +469,24 @@ export function forgeEffectLines(card: NexianCard): string[] {
     lines.push(`${sign}${change.value}${suffix} de ${STAT_LABELS[change.stat] ?? change.stat}`);
   }
   const m = card.modifiers;
-  if (m?.passiveBoost || m?.elementBoost) {
-    const people = m.passiveBoost?.people;
-    const element = m.elementBoost?.elements[0];
+  if (m?.biologicalSkill || m?.elementBoost) {
+    const skill = m.biologicalSkill;
+    const people = skill?.people ?? card.biological?.people;
+    const element = skill?.element ?? card.biological?.element ?? m.elementBoost?.elements[0];
+    const elementLabel = element ? {fire:"Fogo",water:"Água",earth:"Terra",wind:"Vento",ice:"Gelo",lightning:"Raio",forest:"Floresta",light:"Luz",darkness:"Trevas",physical:"Físico"}[element] : "";
+    const peopleLabel = people ? people[0].toUpperCase() + people.slice(1) : "";
+    const kindLabel = skill?.kind === "hybrid" ? "híbrida" : skill?.kind === "people" ? "de raça" : "de elemento";
+    const chanceText = skill
+      ? skill.kind === "people"
+        ? `${skill.effectChance}% de chance de ativar a passiva`
+        : skill.kind === "element"
+          ? `${skill.effectChance}% de chance de ativar o efeito de ${elementLabel}`
+          : `${skill.effectChance}% de chance de ativar a passiva e o efeito de ${elementLabel}`
+      : "";
     lines.push(
-      `Biológica${people ? ` ${people[0].toUpperCase()}${people.slice(1)}` : ""}${element ? ` de ${{fire:"Fogo",water:"Água",earth:"Terra",wind:"Vento",ice:"Gelo",lightning:"Raio",forest:"Floresta",light:"Luz",darkness:"Trevas",physical:"Físico"}[element]}` : ""}: ` +
+      `Biológica ${kindLabel}${peopleLabel ? ` ${peopleLabel}` : ""}${elementLabel && skill?.kind !== "people" ? ` de ${elementLabel}` : ""}: ` +
         [
-          m.passiveBoost ? `passiva do povo ${m.passiveBoost.percent}% mais forte` : "",
+          skill ? `habilidade nova em batalha: ${biologicalSkillName(skill.kind, people, element)}, ${skill.damage} de dano, cooldown ${skill.cooldownRounds}, ${chanceText}, usar paga ${skill.hpCostPercent}% do HP` : "",
           m.elementBoost ? `habilidades do elemento +${m.elementBoost.percent}%` : "",
         ].filter(Boolean).join(" · ")
     );

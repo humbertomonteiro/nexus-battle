@@ -31,20 +31,22 @@ import { armorReactionForCard } from "./ArmorReaction";
  *   integer + contained percentage, inside the card ruler caps.
  * - Biological replaces "corrupted" (26/12): renegade weapon of
  *   a people, pays HP instead of mana, stronger than legendary
- *   but beatable -- the HP price is paid on every materialization
- *   and the passive amplifier caps (see Nexian). Canon: the human
+ *   but beatable -- the HP price is paid on every materialization.
+ *   Canon: the human
  *   wears the biological weapon to gain a people's effect and/or
  *   an elemental skill, in three categories (26/12):
  *   people (new skill with the people's effect, no element,
- *   weaker stats, 28% HP), element (new skill of the element,
- *   26% HP), hybrid (one skill with both effects, 32% HP,
+ *   weaker stats, 30% HP), element (new skill of the element,
+ *   28% HP), hybrid (one skill with both effects, 34% HP,
  *   scroll story-rare). The scroll carries piece type + category.
  *   Equipped, every biological piece opens its skill in battle
  *   beyond the stats; using it pays a smaller HP parcel, never
  *   synergy. Same people/element as the partner pays extra HP,
  *   both together more still.
- * - People-passive amplifiers live ONLY on biological pieces
- *   now; ordinary cards lost them (26/12).
+ * - No passive amplifier (Humberto, 26/12 night): a biological
+ *   piece does NOT make any passive stronger. The card describes
+ *   the skill it grants; repeating the partner's people/element
+ *   only pays extra HP to equip and to use it.
  */
 
 export type CreationPath =
@@ -76,7 +78,7 @@ export const CREATION = {
     number
   >,
   /** HP price of a biological piece by category (% of max HP). */
-  biologicalHpCostPercent: { people: 28, element: 26, hybrid: 32 } as Record<
+  biologicalHpCostPercent: { people: 30, element: 28, hybrid: 34 } as Record<
     BiologicalKind,
     number
   >,
@@ -87,18 +89,17 @@ export const CREATION = {
   >,
   /** Fragments a hybrid creation spends (others: materialQuantity). */
   hybridMaterialQuantity: 5,
-  /** Passive amplifier a people/hybrid piece is born with. */
-  biologicalPassiveBoostPercent: 50,
   /**
    * Own battle skill of every biological piece (Humberto's
-   * examples 26/12: Ímpeto dano 21 cd 3; Fogo dano 25 cd 3 30%
-   * queimar; híbrida dano 25 cd 3 40% drenar). Use pays a smaller
-   * HP parcel than equipping; chance rises with the category.
+   * description 26/12 night: Ímpeto, 21 de dano, cooldown 2,
+   * 30% de chance de ativar a passiva; Fogo dano 25, 30% de
+   * queimar; híbrida dano 25, 40% com os dois efeitos). Use pays
+   * a smaller HP parcel than equipping.
    */
   biologicalSkill: {
-    people: { damage: 21, cooldownRounds: 3, hpCostPercent: 12, effectChance: 20 },
-    element: { damage: 25, cooldownRounds: 3, hpCostPercent: 7, effectChance: 30 },
-    hybrid: { damage: 25, cooldownRounds: 3, hpCostPercent: 9, effectChance: 40 },
+    people: { damage: 21, cooldownRounds: 2, hpCostPercent: 12, effectChance: 30 },
+    element: { damage: 25, cooldownRounds: 2, hpCostPercent: 8, effectChance: 30 },
+    hybrid: { damage: 25, cooldownRounds: 2, hpCostPercent: 10, effectChance: 40 },
   },
   /**
    * Extra HP when the piece repeats the partner nexian's people
@@ -106,8 +107,8 @@ export const CREATION = {
    * both together more than the sum. Equip / use parcels.
    */
   biologicalMatchExtra: {
-    equip: { one: 5, both: 7 },
-    use: { one: 2, both: 2 },
+    equip: { one: 3, both: 4 },
+    use: { one: 1, both: 1 },
   },
 } as const;
 
@@ -556,21 +557,24 @@ export function biologicalIdentityText(
   element?: NexianElement
 ): string {
   const skill = CREATION.biologicalSkill[kind];
+  const chanceText =
+    kind === "people"
+      ? `${skill.effectChance}% de chance de ativar a passiva`
+      : kind === "element"
+        ? `${skill.effectChance}% de chance de ativar o efeito de ${CRYSTAL_LABELS[element!]}`
+        : `${skill.effectChance}% de chance de ativar a passiva e o efeito de ${CRYSTAL_LABELS[element!]}`;
   const skillText =
-    `habilidade nova em batalha: ${biologicalSkillName(kind, people, element)} ` +
-    `(dano ${skill.damage}, recarga ${skill.cooldownRounds}, ` +
-    `${skill.effectChance}% de chance do efeito, usar paga ${skill.hpCostPercent}% do HP)`;
-  const passiveText = people
-    ? `passiva ${PASSIVE_LABELS_PT[people]} ${CREATION.biologicalPassiveBoostPercent}% mais forte`
-    : "";
+    `habilidade nova em batalha: ${biologicalSkillName(kind, people, element)}, ` +
+    `${skill.damage} de dano, cooldown ${skill.cooldownRounds}, ` +
+    `${chanceText}, usar paga ${skill.hpCostPercent}% do HP`;
   const extraText =
     `mesma raça ou elemento do parceiro paga +${CREATION.biologicalMatchExtra.equip.one}% de HP ao equipar ` +
     `(+${CREATION.biologicalMatchExtra.equip.both}% se os dois)`;
   if (kind === "people")
-    return `Biológica de raça ${PEOPLE_LABELS_PT[people!]}: ${skillText}; ${passiveText}; ${extraText}.`;
+    return `Biológica de raça ${PEOPLE_LABELS_PT[people!]}: ${skillText}; ${extraText}.`;
   if (kind === "element")
     return `Biológica de elemento ${CRYSTAL_LABELS[element!]}: ${skillText}; ${extraText}.`;
-  return `Biológica híbrida ${PEOPLE_LABELS_PT[people!]} de ${CRYSTAL_LABELS[element!]}: ${skillText}; ${passiveText}; ${extraText}.`;
+  return `Biológica híbrida ${PEOPLE_LABELS_PT[people!]} de ${CRYSTAL_LABELS[element!]}: ${skillText}; ${extraText}.`;
 }
 
 /**
@@ -656,12 +660,6 @@ export function forgeCreatedCard(
     resistancePool: path === "shieldResistance" ? main : undefined,
     modifiers: biological
       ? {
-          passiveBoost: request.people
-            ? {
-                people: request.people,
-                percent: CREATION.biologicalPassiveBoostPercent,
-              }
-            : undefined,
           biologicalSkill: biologicalSkillFor(
             kind,
             request.people,

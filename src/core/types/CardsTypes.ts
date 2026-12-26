@@ -97,8 +97,6 @@ export interface BiologicalIdentity {
 
 /** Extra identity a card can carry beyond flat stat changes. */
 export interface CardModifiers {
-  /** Amplifies the named people's biological passive by this %. */
-  passiveBoost?: { people: People; percent: number };
   /**
    * The piece's own battle skill (every biological category):
    * equipped, it opens a new skill in battle beyond the stats.

@@ -239,13 +239,12 @@ export class BattleAI {
           ((card.slot === "rightHand" || card.slot === "leftHand") &&
             (!occupied.has("rightHand") || !occupied.has("leftHand")));
 
-    // Build identity first: passive amplifier / elemental catalyst
-    // that actually matches this nexian beats a generic piece.
+    // Build identity first: a biological piece (its own battle
+    // skill) or elemental catalyst beats a generic piece.
     const buildCard = affordable
       .filter((card) => {
         const m = card.modifiers;
         if (!m || !nexian) return false;
-        if (m.passiveBoost?.people === nexian.people) return true;
         if (m.biologicalSkill || m.elementalSkill) return true;
         return Boolean(
           m.elementBoost?.elements.some(

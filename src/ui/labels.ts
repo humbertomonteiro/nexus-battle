@@ -101,7 +101,6 @@ export function biologicalIdentityText(card: NexianCard): string | null {
   const people =
     card.biological?.people ??
     card.modifiers?.biologicalSkill?.people ??
-    card.modifiers?.passiveBoost?.people ??
     card.created?.people;
   const element =
     card.biological?.element ??

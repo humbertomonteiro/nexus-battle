@@ -203,7 +203,7 @@ describe("Fase 1.2 — auditoria de efeitos dos 56 cards", () => {
       ["Coroa de Guerra", (n) => expect(n.amplificationBonusPercent()).toBe(0)],
       ["Armadura de Âncora", (n) => expect(n.amplificationBonusPercent()).toBe(0)],
       ["Armadura Casulo", (n) => expect(n.amplificationBonusPercent()).toBe(0)],
-      ["Manoplas de Guerra", (n) => expect(n.passiveBoostPercent("drakony")).toBe(0)],
+      ["Manoplas de Guerra", (n) => expect(n.elementBoostPercent("fire")).toBe(0)],
       ["Manoplas Ígneas", (n) => expect(n.elementBoostPercent("fire")).toBe(0)],
       ["Lâmina Afiada", (n) => expect(n.onHitRiders()).toHaveLength(0)],
     ];

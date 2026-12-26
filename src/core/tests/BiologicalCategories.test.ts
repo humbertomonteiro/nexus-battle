@@ -18,14 +18,17 @@ import type { People, Stats } from "../types/Types";
 // Biológicas em três categorias (Humberto, 26/12, cânone): toda
 // peça biológica equipada abre uma habilidade nova em batalha
 // além dos stats -- raça = habilidade do povo sem elemento
-// (dano 21, 20% efeito, 28% HP equipar, 12% usar), elemento =
-// habilidade do elemento (dano 25, 30% efeito, 26%/7% HP),
-// híbrida = uma habilidade com os dois efeitos (dano 25, 40%
-// efeito, 32%/9% HP, pergaminho
+// (Ímpeto, 21 de dano, cooldown 2, 30% de chance de ativar a
+// passiva, 30% HP equipar, 12% usar), elemento = habilidade do
+// elemento (dano 25, cooldown 2, 30% efeito, 28%/8% HP),
+// híbrida = uma habilidade com os dois efeitos (dano 25,
+// cooldown 2, 40% efeito, 34%/10% HP, pergaminho
 // raríssimo). Usar paga parcela menor de HP, nunca sinergia.
 // Mesma raça/elemento do parceiro paga HP extra, os dois mais
-// ainda. Outro povo usa o poder da arma. Os 4 biológicos
-// antigos viraram os híbridos, editados, sem duplicar.
+// ainda, sem amplificar passiva nenhuma (26/12 noite: nada de
+// "passiva 50% mais forte" -- o card descreve a habilidade que
+// ganha). Outro povo usa o poder da arma no valor base. Os 4
+// biológicos antigos viraram os híbridos, editados, sem duplicar.
 
 const biological = ALL_CARDS.filter((c) => c.rarity === "corrupted");
 
@@ -53,31 +56,37 @@ describe("catálogo biológico 9/6/4", () => {
     }
   });
 
-  test("HP e identidade por categoria; teto de empilhamento da passiva", () => {
+  test("HP e identidade por categoria; sem amplificador de passiva", () => {
     for (const card of biological) {
       const kind = card.biological!.kind;
       expect(card.hpCostPercent).toBe(
-        kind === "people" ? 28 : kind === "element" ? 26 : 32
+        kind === "people" ? 30 : kind === "element" ? 28 : 34
       );
       // Toda biológica tem habilidade nova, com os valores dele.
       expect(card.modifiers?.biologicalSkill).toMatchObject(
         kind === "people"
-          ? { kind, damage: 21, cooldownRounds: 3, hpCostPercent: 12, effectChance: 20 }
+          ? { kind, damage: 21, cooldownRounds: 2, hpCostPercent: 12, effectChance: 30 }
           : kind === "element"
-            ? { kind, damage: 25, cooldownRounds: 3, hpCostPercent: 7, effectChance: 30 }
-            : { kind, damage: 25, cooldownRounds: 3, hpCostPercent: 9, effectChance: 40 }
+            ? { kind, damage: 25, cooldownRounds: 2, hpCostPercent: 8, effectChance: 30 }
+            : { kind, damage: 25, cooldownRounds: 2, hpCostPercent: 10, effectChance: 40 }
       );
       expect(card.description).toContain("habilidade nova em batalha");
+      expect(card.description).not.toContain("mais forte");
+      expect(
+        (card.modifiers as { passiveBoost?: unknown })?.passiveBoost
+      ).toBeUndefined();
       if (kind === "people") {
-        expect(card.modifiers?.passiveBoost?.percent).toBe(50);
         expect(card.modifiers?.biologicalSkill?.element).toBeUndefined();
         expect(card.description).toContain("Biológica de raça");
+        expect(card.description).toContain(
+          "21 de dano, cooldown 2, 30% de chance de ativar a passiva"
+        );
       } else if (kind === "element") {
-        expect(card.modifiers?.passiveBoost).toBeUndefined();
         expect(card.description).toContain("Biológica de elemento");
+        expect(card.description).toContain("25 de dano, cooldown 2, 30% de chance de ativar o efeito de");
       } else {
-        expect(card.modifiers?.passiveBoost?.percent).toBe(50);
         expect(card.description).toContain("Biológica híbrida");
+        expect(card.description).toContain("25 de dano, cooldown 2, 40% de chance de ativar a passiva e o efeito de");
       }
     }
   });
@@ -104,8 +113,8 @@ describe("pergaminhos e criação por categoria", () => {
       creationBand("weaponPhysical", "corrupted", "chestplate", k);
     expect(band("people").mainMax).toBeLessThan(band("element").mainMax);
     expect(band("hybrid").mainMin).toBeGreaterThan(band("element").mainMin);
-    expect(band("people").label).toContain("paga 28% do HP");
-    expect(band("hybrid").label).toContain("paga 32% do HP");
+    expect(band("people").label).toContain("paga 30% do HP");
+    expect(band("hybrid").label).toContain("paga 34% do HP");
   });
 
   test("cria híbrida com os dois; pergaminho de outra categoria recusa", () => {
@@ -142,11 +151,11 @@ describe("pergaminhos e criação por categoria", () => {
     );
     expect(result.ok).toBe(true);
     if (!result.ok) return;
-    expect(result.card.hpCostPercent).toBe(32);
+    expect(result.card.hpCostPercent).toBe(34);
     expect(result.card.biological).toMatchObject({
       kind: "hybrid", people: "thalassai", element: "water",
     });
-    expect(result.card.modifiers?.passiveBoost?.people).toBe("thalassai");
+    expect((result.card.modifiers as { passiveBoost?: unknown })?.passiveBoost).toBeUndefined();
     expect(result.card.modifiers?.biologicalSkill).toMatchObject({
       kind: "hybrid", people: "thalassai", element: "water", effectChance: 40,
     });
@@ -222,7 +231,8 @@ describe("habilidade biológica em batalha", () => {
   test("híbrida: habilidade nova paga HP menor, sem sinergia, recarga e 1/turno", () => {
     jest.spyOn(Math, "random").mockReturnValue(0.1);
     // Alma Biológica é Drakony/Fogo; parceiro Drakony/Fogo repete
-    // raça e elemento: equipar 32+7=39% HP, usar 9+2=11% HP.
+    // raça e elemento: equipar 34+4=38% HP, usar 10+1=11% HP,
+    // sem amplificar passiva nenhuma.
     const p1 = makeNexian("Atacante", "drakony", 30);
     const p2 = makeNexian("Defensor", "kheprid", 10);
     const battle = new Battle(
@@ -232,13 +242,13 @@ describe("habilidade biológica em batalha", () => {
     expect(battle.getCurrentTurnPlayer()).toBe("player1");
     const equipped = battle.executeCardAction("player1", cardByName("Alma Biológica")!);
     expect(equipped.success).toBe(true);
-    expect(equipped.messages.join(" ")).toContain("cobrou 117 de HP");
+    expect(equipped.messages.join(" ")).toContain("cobrou 114 de HP");
     const options = battle.biologicalSkillOptions("player1");
     expect(options).toHaveLength(1);
     expect(options[0]).toMatchObject({
       cardName: "Alma Biológica", kind: "hybrid",
       skillName: "Ímpeto de Fogo", damage: 25,
-      cooldownRounds: 3, cooldownLeft: 0, effectChance: 40,
+      cooldownRounds: 2, cooldownLeft: 0, effectChance: 40,
       hpCostPercent: 11, hpCost: 33,
       samePeople: true, sameElement: true, affordable: true,
     });
@@ -256,7 +266,7 @@ describe("habilidade biológica em batalha", () => {
     expect(
       battle.executeBiologicalSkillAction("player1", "Alma Biológica").success
     ).toBe(false);
-    expect(battle.biologicalSkillOptions("player1")[0].cooldownLeft).toBe(3);
+    expect(battle.biologicalSkillOptions("player1")[0].cooldownLeft).toBe(2);
   });
 
   test("raça: habilidade do povo sem elemento, outro povo usa e cura", () => {
@@ -272,8 +282,8 @@ describe("habilidade biológica em batalha", () => {
     expect(
       battle.executeCardAction("player1", cardByName("Manto da Maré Viva")!).success
     ).toBe(true);
-    // Equipar raça sem repetir: 28% de 300 = 84.
-    expect(battle.getBattleState().player1.activeNexian.stats.hp).toBe(216);
+    // Equipar raça sem repetir: 30% de 300 = 90.
+    expect(battle.getBattleState().player1.activeNexian.stats.hp).toBe(210);
     battle.getBattleState().player1.activeNexian.stats.hp = 200;
     const option = battle.biologicalSkillOptions("player1")[0];
     expect(option).toMatchObject({
@@ -299,7 +309,7 @@ describe("habilidade biológica em batalha", () => {
     );
     const equipped = battle.executeCardAction("player1", cardByName("Lâmina Ígnea Viva")!);
     expect(equipped.success).toBe(true);
-    // Equipar elemento repetido: 26+5=31% de 300 = 93.
+    // Equipar elemento repetido: 28+3=31% de 300 = 93.
     expect(equipped.messages.join(" ")).toContain("cobrou 93 de HP");
     const option = battle.biologicalSkillOptions("player1")[0];
     expect(option).toMatchObject({
@@ -343,11 +353,12 @@ describe("habilidade biológica em batalha", () => {
     battle.getBattleState().player1.activeNexian.stats.hp = 200;
     const afterEquip = 200;
     // Passa os dois turnos: no início do próximo turno do P1 a
-    // Cura Thalassai da peça dispara (2% amplificado 50% = 3%).
+    // Cura Thalassai da peça dispara no valor base (2% de 300 =
+    // 6), sem amplificação nenhuma.
     battle.executePassAction("player1");
     battle.executePassAction("player2");
     const hp = battle.getBattleState().player1.activeNexian.stats.hp;
-    expect(hp).toBeGreaterThan(afterEquip);
+    expect(hp).toBe(afterEquip + 6);
   });
 
   test("migração: biológica antiga ganha habilidade nova da categoria", () => {
@@ -372,7 +383,7 @@ describe("habilidade biológica em batalha", () => {
     expect(migrated.modifiers?.biologicalSkill).toMatchObject({
       kind: "element", element: "ice", damage: 25,
     });
-    expect(migrated.hpCostPercent).toBe(26);
+    expect(migrated.hpCostPercent).toBe(28);
 
     // Forma intermediária (habilidade elemental por sinergia)
     // também reforja para a habilidade nova paga em HP.
@@ -384,5 +395,35 @@ describe("habilidade biológica em batalha", () => {
     const reforged = migrateCard(synergyEra)!;
     expect(reforged.modifiers?.biologicalSkill?.damage).toBe(25);
     expect(reforged.modifiers?.elementalSkill).toBeUndefined();
+
+    // Forma com amplificador de passiva (antes de 26/12 noite):
+    // reforja sem ele, com a habilidade descrita no card.
+    const amplified = forgeCreatedCard(
+      {
+        path: "weaponPhysical", rarity: "corrupted", kind: "people",
+        people: "drakony", name: "Garra Amplificada",
+      },
+      () => 0.5
+    );
+    const amplifiedLegacy = JSON.parse(JSON.stringify(amplified));
+    amplifiedLegacy.modifiers.passiveBoost = { people: "drakony", percent: 50 };
+    amplifiedLegacy.modifiers.biologicalSkill.cooldownRounds = 3;
+    amplifiedLegacy.modifiers.biologicalSkill.effectChance = 20;
+    amplifiedLegacy.description =
+      "passiva Ímpeto 50% mais forte";
+    amplifiedLegacy.baseCard = JSON.parse(JSON.stringify(amplifiedLegacy));
+    const cleaned = migrateCard(amplifiedLegacy)!;
+    expect(cleaned.name).toBe("Garra Amplificada");
+    expect(
+      (cleaned.modifiers as { passiveBoost?: unknown })?.passiveBoost
+    ).toBeUndefined();
+    expect(cleaned.modifiers?.biologicalSkill).toMatchObject({
+      kind: "people", people: "drakony", damage: 21,
+      cooldownRounds: 2, effectChance: 30,
+    });
+    expect(cleaned.description).toContain(
+      "Ímpeto, 21 de dano, cooldown 2, 30% de chance de ativar a passiva"
+    );
+    expect(cleaned.description).not.toContain("mais forte");
   });
 });

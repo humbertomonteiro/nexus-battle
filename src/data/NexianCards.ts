@@ -75,9 +75,6 @@ function biological(people?: People, element?: NexianElement) {
     biological: { kind, people, element } as const,
     hpCostPercent: CREATION.biologicalHpCostPercent[kind],
     modifiers: {
-      passiveBoost: people
-        ? { people, percent: CREATION.biologicalPassiveBoostPercent }
-        : undefined,
       biologicalSkill: biologicalSkillFor(kind, people, element),
     },
   };

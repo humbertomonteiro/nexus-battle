@@ -1719,7 +1719,7 @@ function BattleArenaInner({
                     ? `${option.skillName} em recarga por ${option.cooldownLeft} round(s)`
                     : !option.affordable
                       ? `HP insuficiente: pede ${option.hpCost} de HP (${option.hpCostPercent}%)`
-                      : `Habilidade biológica de ${category} de ${option.cardName} — dano ${option.damage}, ${option.effectChance}% de chance do efeito, usar paga ${option.hpCost} de HP (${option.hpCostPercent}%)${option.samePeople && option.sameElement ? ", mesma raça e elemento" : option.samePeople ? ", mesma raça" : option.sameElement ? ", mesmo elemento" : ""}, recarga ${option.cooldownRounds}`
+                      : `Habilidade biológica de ${category} de ${option.cardName} — ${option.skillName}, ${option.damage} de dano, cooldown ${option.cooldownRounds}, ${option.effectChance}% de chance de ativar ${option.kind === "people" ? "a passiva" : option.kind === "element" ? "o efeito do elemento" : "a passiva e o efeito do elemento"}, usar paga ${option.hpCost} de HP (${option.hpCostPercent}%)${option.samePeople && option.sameElement ? ", mesma raça e elemento: HP extra" : option.samePeople ? ", mesma raça: HP extra" : option.sameElement ? ", mesmo elemento: HP extra" : ""}`
                 }
               >
                 <span

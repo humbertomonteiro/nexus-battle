@@ -89,21 +89,25 @@ describe("conjunto reorganizado (decisões de 22/12)", () => {
     expect(cardByName("Armadura de Âncora")!.statsChanges).toContainEqual({ stat: "def", value: 13, type: "fixed" });
     for (const card of ALL_CARDS) {
       if (card.rarity === "corrupted") continue;
-      expect(card.modifiers?.passiveBoost).toBeUndefined();
+      expect((card.modifiers as { passiveBoost?: unknown })?.passiveBoost).toBeUndefined();
       expect(card.modifiers?.elementBoost).toBeUndefined();
       expect(card.modifiers?.onHit).toBeUndefined();
     }
   });
 
-  test("builds: amplificador de povo/elemento só nas biológicas", () => {
-    const ordinary = ALL_CARDS.filter((c) => c.rarity !== "corrupted");
+  test("builds: sem amplificador de passiva; povo/elemento só nas biológicas", () => {
+    // Nada de "passiva 50% mais forte" (26/12 noite): nenhum card
+    // carrega amplificador; identidade de povo/elemento vive na
+    // habilidade biológica.
     expect(
-      ordinary.some(
-        (c) => c.modifiers?.passiveBoost || c.modifiers?.elementBoost
+      ALL_CARDS.some(
+        (c) => (c.modifiers as { passiveBoost?: unknown })?.passiveBoost
       )
     ).toBe(false);
+    const ordinary = ALL_CARDS.filter((c) => c.rarity !== "corrupted");
+    expect(ordinary.some((c) => c.modifiers?.elementBoost)).toBe(false);
     const peoples = new Set(
-      ALL_CARDS.map((c) => c.modifiers?.passiveBoost?.people).filter(Boolean)
+      ALL_CARDS.map((c) => c.modifiers?.biologicalSkill?.people).filter(Boolean)
     );
     expect(peoples.size).toBe(6); // os 6 povos nas biológicas
   });
@@ -234,8 +238,8 @@ describe("precisão (accuracy)", () => {
   });
 });
 
-describe("amplificadores em batalha", () => {
-  test("biológica criada fortalece a passiva do povo, com teto", () => {
+describe("biológica em batalha sem amplificador", () => {
+  test("mesma raça/elemento não fortalece passiva; só a habilidade da peça", () => {
     const nexian = freshNexian(0); // Ignis, Drakony
     const bio = forgeCreatedCard(
       { path: "weaponPhysical", rarity: "corrupted", people: "drakony", element: "fire", name: "Espada Viva" },
@@ -245,7 +249,10 @@ describe("amplificadores em batalha", () => {
     const player = playerWith(deck, deck, nexian);
     const manager = new CardManager(player, nexian, new EffectManager());
     manager.useCard(deck[0], nexian);
-    expect(nexian.passiveBoostPercent("drakony")).toBe(50);
+    expect(
+      (deck[0].modifiers as { passiveBoost?: unknown })?.passiveBoost
+    ).toBeUndefined();
+    expect(deck[0].description).not.toContain("mais forte");
     expect(deck[0].modifiers?.biologicalSkill?.element).toBe("fire");
   });
 

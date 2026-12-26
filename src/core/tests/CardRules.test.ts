@@ -75,7 +75,7 @@ function expectCardRules(card: NexianCard) {
   }
   // Elemento/povo só biológica.
   if (card.rarity !== "corrupted") {
-    expect(card.modifiers?.passiveBoost).toBeUndefined();
+    expect((card.modifiers as { passiveBoost?: unknown })?.passiveBoost).toBeUndefined();
     expect(card.modifiers?.elementBoost).toBeUndefined();
   } else {
     expect(

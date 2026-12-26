@@ -35,7 +35,10 @@ export class PassiveManager {
     }
     const peoples: People[] = [nexian.people];
     for (const effect of nexian.activeEffects) {
-      const people = effect.modifiers?.passiveBoost?.people;
+      // Identity comes from the piece itself (no amplifier):
+      // a foreign people's piece grants that passive at base.
+      const people =
+        effect.biological?.people ?? effect.modifiers?.biologicalSkill?.people;
       if (people && !peoples.includes(people)) peoples.push(people);
     }
     const results: PassiveResult[] = [];
