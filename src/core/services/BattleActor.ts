@@ -108,6 +108,76 @@ export class BattleActor {
       return result;
     }
 
+    // Campo (Humberto, 26/12): no direct damage. Using it raises
+    // the area buff for 2 rounds and rolls the element's effect in
+    // the area; legendary/elite fields also cleanse negative
+    // effects and lightly heal (strong heal stays thalassai).
+    if (skill.field) {
+      const f = skill.field;
+      const charge = this.consumeCharge(attacker, result);
+      this.effectManager.applyEffect(
+        {
+          name: "Campo ativo",
+          target: "self",
+          duration: f.durationRounds,
+          chance: 100,
+          kind: "status",
+          refreshable: true,
+          description: `Buff de área do Campo: +${f.criticalPoints} de Crítico, +${f.velPercent}% de Velocidade, +${f.accuracyPoints} de Precisão e +${f.elementalEffectDamagePercent}% de dano do efeito elemental.`,
+          statsChanges: [
+            { stat: "critical", value: f.criticalPoints, type: "fixed" },
+            { stat: "vel", value: f.velPercent, type: "percentage" },
+            { stat: "accuracy", value: f.accuracyPoints, type: "fixed" },
+          ],
+          elementalEffectDamagePercent:
+            f.elementalEffectDamagePercent + charge,
+        },
+        attacker
+      );
+      result.messages.push(
+        `🌀 ${attacker.name} abriu ${skill.name}: buff de área por ${f.durationRounds} rounds!`
+      );
+      if (f.cleanse) {
+        const removed = this.effectManager.removeNegativeEffects(attacker);
+        result.messages.push(...removed);
+        if (removed.length > 0)
+          result.messages.push(
+            `✨ O Campo de ${attacker.name} limpou os efeitos negativos!`
+          );
+        if (f.healPercent && attacker.stats.hp > 0) {
+          const heal =
+            attacker.stats.hpMax * (f.healPercent / 100) *
+            (1 + attacker.healPowerPercent(skill.element) / 100) *
+            (1 + attacker.relicSkillPercentFor(skill.element) / 100) *
+            (1 + amplificationPercent / 100) *
+            (1 + charge / 100);
+          const before = attacker.stats.hp;
+          attacker.stats.hp = Math.min(
+            attacker.stats.hpMax,
+            attacker.stats.hp + heal
+          );
+          result.messages.push(
+            `💚 O Campo restaurou ${Math.round(attacker.stats.hp - before)} de HP de ${attacker.name}!`
+          );
+          result.effectAnimations.push({ kind: "cura", bearer: "attacker" });
+        }
+      }
+      const elemental = applyElementalEffect(
+        this.effectManager, attacker, target, skill, 0,
+        { ignoreHpGate: true }
+      );
+      result.messages.push(...elemental.messages);
+      if (elemental.animation)
+        result.effectAnimations.push({
+          kind: elemental.animation,
+          bearer: elemental.animationBearer ?? "defender",
+        });
+      result.synergySteal = elemental.synergySteal;
+      result.effectApplied = true;
+      result.synergyGain = 4;
+      return result;
+    }
+
     // Calcular dano
     if (skill.damage <= 0) {
       return {

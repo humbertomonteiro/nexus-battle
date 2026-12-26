@@ -379,6 +379,14 @@ export class Nexian {
     }, 0);
   }
 
+  /** Campo ativo: +% damage on this nexian's elemental effects. */
+  elementalEffectDamagePercent(): number {
+    return this.props.activeEffects.reduce(
+      (sum, e) => sum + (e.elementalEffectDamagePercent ?? 0),
+      0
+    );
+  }
+
   healPowerPercent(element: Element): number {
     const extra = this.props.activeEffects.reduce(
       (sum, e) => sum + (e.modifiers?.healPowerPercent ?? 0),

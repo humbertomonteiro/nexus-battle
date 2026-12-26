@@ -9,6 +9,8 @@ import {
   skillStatBonuses,
 } from "../services/Skills";
 import { applyElementalEffect } from "../services/ElementalEffects";
+import { BattleActor } from "../services/BattleActor";
+import { PassiveManager } from "../services/PassiveManager";
 import { EffectManager } from "../services/EffectManager";
 import { migrateSavedPlayer } from "../services/SaveMigration";
 import { emptyEconomy } from "../services/Economy";
@@ -57,7 +59,7 @@ describe("categorias e stats (Guia 3)", () => {
     expect(statsOf("projection")).toEqual(["critical", "elementalAtk"]);
     expect(statsOf("coating")).toEqual(["resistance", "def"]);
     expect(statsOf("construction")).toEqual(["elementalAtk", "physicalAtk", "def", "resistance"]);
-    expect(statsOf("field")).toEqual(["vel", "accuracy", "elementalAtk"]);
+    expect(statsOf("field")).toEqual(["vel", "accuracy", "elementalAtk", "critical"]);
     expect(statsOf("propulsion")).toEqual(["critical", "physicalAtk", "elementalAtk", "vel"]);
     for (const stat of MANIPULATION_STATS)
       expect(statsOf("manipulation", stat)).toEqual([stat]);
@@ -430,5 +432,86 @@ describe("kit inicial do roster", () => {
     const ids = nexian.skills.map((s) => s.id);
     expect(new Set(ids).size).toBe(ids.length);
     expect(nexian.skills[1].name).toBe(nexian.skills[2].name);
+  });
+});
+
+
+describe("Campo sem dano (Humberto, 26/12)", () => {
+  const fieldSkill = (rarity: EquippedSkill["rarity"], grade: SkillGrade) =>
+    resolveEquippedSkill(
+      "drakony",
+      equipped({ category: "field", rarity, grade }),
+      0
+    );
+
+  test("comum/rara: sem dano, buff de área, sem limpeza nem cura", () => {
+    for (const [rarity, grade] of [["common", 2], ["rare", 3]] as const) {
+      const skill = fieldSkill(rarity, grade);
+      expect(skill.damage).toBe(0);
+      expect(skill.animation).toBe("support");
+      expect(skill.turnCooldown).toBe(SKILLS.cooldownByGrade[grade] + 1);
+      expect(skill.field?.cleanse).toBe(false);
+      expect(skill.field?.healPercent).toBeUndefined();
+      expect(skill.field?.elementalEffectDamagePercent).toBeGreaterThan(0);
+      expect(skill.effect.description).toContain("sem dano");
+    }
+  });
+
+  test("lendária/elite: limpa negativos e cura leve, elite mais forte", () => {
+    const legendary = fieldSkill("legendary", 4);
+    const elite = fieldSkill("elite", 4);
+    expect(legendary.field?.cleanse).toBe(true);
+    expect(legendary.field?.healPercent).toBe(8);
+    expect(elite.field?.cleanse).toBe(true);
+    expect(elite.field?.healPercent).toBe(10);
+    // Cura leve do Campo fica abaixo da cura thalassai grau IV.
+    expect(elite.field!.healPercent!).toBeLessThan(SKILLS.thalassaiHealByGrade[4]);
+  });
+
+  test("em batalha: buff entra, lendária limpa e cura, sem dano direto", () => {
+    const attacker = new Nexian(clone(Nexians[0])); // Ignis
+    const defender = new Nexian(clone(Nexians[1])); // Storm
+    attacker.stats.hp = attacker.stats.hpMax - 40;
+    const effects = new EffectManager();
+    effects.applyEffect(
+      {
+        name: "Queimadura", target: "enemy", duration: 2, chance: 100,
+        kind: "status", negative: true, hpPerTurn: true,
+        description: "teste",
+        statsChanges: [{ stat: "hp", value: -1.5, type: "percentage" }],
+      },
+      attacker
+    );
+    const hpBefore = attacker.stats.hp;
+    const defenderHp = defender.stats.hp;
+    const actor = new BattleActor(effects, new PassiveManager());
+    const result = actor.attack(attacker, defender, fieldSkill("legendary", 4));
+    expect(result.finalDamage).toBe(0);
+    expect(defender.stats.hp).toBe(defenderHp);
+    expect(attacker.stats.hp).toBeGreaterThan(hpBefore);
+    expect(attacker.activeEffects.some((e) => e.name === "Queimadura")).toBe(false);
+    const campo = attacker.activeEffects.find((e) => e.name === "Campo ativo");
+    expect(campo?.elementalEffectDamagePercent).toBe(25);
+    expect(attacker.elementalEffectDamagePercent()).toBe(25);
+    expect(result.messages.join(" ")).toContain("buff de área");
+  });
+
+  test("buff do Campo aumenta o dano do efeito elemental (queimadura)", () => {
+    const attacker = new Nexian(clone(Nexians[0]));
+    const defender = new Nexian(clone(Nexians[1]));
+    const effects = new EffectManager();
+    const actor = new BattleActor(effects, new PassiveManager());
+    actor.attack(attacker, defender, fieldSkill("common", 2));
+    // Elite fire projection garante queimadura; com Campo ativo
+    // (+15% grau II) o DoT sai maior que o -2,5% base da elite.
+    const eliteFire = resolveEquippedSkill(
+      "drakony",
+      equipped({ category: "projection", rarity: "elite", grade: 4 }),
+      1
+    );
+    const proc = applyElementalEffect(effects, attacker, defender, eliteFire, 10);
+    expect(proc.procced).toBe(true);
+    const burn = defender.activeEffects.find((e) => e.name === "Queimadura");
+    expect(burn?.statsChanges[0].value).toBeCloseTo(-2.5 * 1.15);
   });
 });

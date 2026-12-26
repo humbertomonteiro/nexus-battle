@@ -88,6 +88,17 @@ export interface Skill {
   elementalChanceBonus?: number;
   /** Thalassai biological healing: restores this % of hpMax (self). */
   healPercent?: number;
+  /** Campo (26/12): no direct damage; using it raises an area buff.
+   *  Legendary/elite fields also cleanse and lightly heal. */
+  field?: {
+    criticalPoints: number;
+    velPercent: number;
+    accuracyPoints: number;
+    elementalEffectDamagePercent: number;
+    durationRounds: number;
+    cleanse: boolean;
+    healPercent?: number;
+  };
 }
 
 export interface EvolutionRequirement {

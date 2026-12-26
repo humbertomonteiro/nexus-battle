@@ -119,12 +119,16 @@ describe("tela de habilidades", () => {
     const { host, getPlayer } = await render(
       makePlayer({ "elemental-essence": 5 })
     );
-    // Placa com selos e dano; treino abre menu no meio da tela.
+    // Placa com selos e dano; treino abre box abaixo da placa.
     expect(host.textContent).toContain("Raridade");
     expect(host.textContent).toContain("Cooldown");
     expect(host.textContent).toContain("Dano");
     await clickLabel(host, "Treinar Chama Incandescente");
     expect(host.textContent).toContain("Grau I Básico →");
+    // Box abaixo da placa com botão fechar (26/12), sem popup.
+    await clickLabel(host, "Fechar treino de Chama Incandescente");
+    expect(host.textContent).not.toContain("Custo: 1 de Essência Elemental");
+    await clickLabel(host, "Treinar Chama Incandescente");
     expect(host.textContent).toContain("Custo: 1 de Essência Elemental");
     await clickLabel(host, "Subir grau de Chama Incandescente");
     expect(host.textContent).toContain("subiu para o grau II Desenvolvido");
@@ -138,6 +142,10 @@ describe("tela de habilidades", () => {
     );
     await clickLabel(host, "Trocar Chama Incandescente");
     expect(host.textContent).toContain("Elemento novo");
+    // Box de troca também fecha no botão (26/12).
+    await clickLabel(host, "Fechar troca de Chama Incandescente");
+    expect(host.textContent).not.toContain("Elemento novo");
+    await clickLabel(host, "Trocar Chama Incandescente");
     expect(host.textContent).toContain("Categoria nova");
     await clickText(host, "Raio");
     await clickText(host, "Campo");
@@ -147,6 +155,28 @@ describe("tela de habilidades", () => {
     expect(
       getPlayer().realEconomy.materials["crystal-lightning"]
     ).toBeUndefined();
+  });
+
+  test("quantidade insuficiente avisa acima do botão, botão só Trocar/Treinar", async () => {
+    const { host } = await render(makePlayer({}));
+    await clickLabel(host, "Treinar Chama Incandescente");
+    expect(host.textContent).toContain(
+      "Essência Elemental insuficiente: você tem 0, precisa de 1."
+    );
+    const trainButton = [...host.querySelectorAll("button")].find(
+      (b) => b.getAttribute("aria-label") === "Subir grau de Chama Incandescente"
+    );
+    expect(trainButton?.textContent?.trim()).toBe("Treinar");
+    expect((trainButton as HTMLButtonElement).disabled).toBe(true);
+    await clickLabel(host, "Trocar Chama Incandescente");
+    expect(host.textContent).toContain(
+      "Cristal de Fogo insuficiente: você tem 0, precisa de 1."
+    );
+    const swapButton = [...host.querySelectorAll("button")].find(
+      (b) => b.getAttribute("aria-label") === "Confirmar troca de Chama Incandescente"
+    );
+    expect(swapButton?.textContent?.trim()).toBe("Trocar");
+    expect((swapButton as HTMLButtonElement).disabled).toBe(true);
   });
 
   test("DEV mostra ajustes de raridade/grau e não toca no kit real", async () => {

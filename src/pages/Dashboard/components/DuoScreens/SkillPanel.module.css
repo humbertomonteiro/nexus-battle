@@ -136,6 +136,7 @@
 }
 
 .swapForm {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 7px;
@@ -193,6 +194,12 @@
   font-size: 0.76rem;
   line-height: 1.4;
   color: rgba(220, 200, 160, 0.65);
+}
+.insufficient {
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1.4;
+  color: #e08a7a;
 }
 .confirmButton {
   align-self: stretch;
@@ -252,7 +259,13 @@
     padding: 0.3rem 0.5rem;
     font-size: 0.64rem;
   }
-  .confirmButton {
+  .insufficient {
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1.4;
+  color: #e08a7a;
+}
+.confirmButton {
     padding: 0.5rem 0.8rem;
     font-size: 0.68rem;
   }
@@ -408,46 +421,26 @@
   flex-basis: 100%;
 }
 
-/* Menu de treino no meio da tela, mesmo layout da placa. */
-.trainBackdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 60;
-  display: grid;
-  place-items: center;
-  padding: 18px;
-  background: rgba(3, 2, 4, 0.72);
-}
-.trainMenu {
-  background-color: #060405;
-  opacity: 1;
-  position: relative;
-  width: min(760px, 100%);
-  max-height: 92dvh;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  padding: 20px 22px;
-  border: 1px solid;
-  border-radius: 8px;
-}
-.trainClose {
+/* Treinar igual ao Trocar (26/12): box abaixo da placa, com
+   botão fechar — nada de popup no meio da tela. */
+.boxClose {
   position: absolute;
-  top: 8px;
-  right: 10px;
+  top: 6px;
+  right: 8px;
+  width: 28px;
+  height: 28px;
   cursor: pointer;
   background: none;
   border: none;
-  color: rgba(220, 200, 160, 0.8);
-  font-size: 1rem;
+  color: rgba(220, 200, 160, 0.85);
+  font-size: 0.95rem;
+  line-height: 1;
 }
-.trainHead {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  flex-wrap: wrap;
-  padding-right: 18px;
+.boxClose:hover {
+  color: #ffe9a3;
+}
+.trainForm {
+  flex-basis: 100%;
 }
 .trainCompare {
   display: flex;
@@ -518,13 +511,6 @@
   }
   .damageValue {
     font-size: 1.1rem;
-  }
-  .trainMenu {
-    padding: 0.7rem 0.85rem;
-    gap: 0.55rem;
-  }
-  .trainHead {
-    gap: 0.55rem;
   }
   .trainCompare {
     font-size: 0.74rem;

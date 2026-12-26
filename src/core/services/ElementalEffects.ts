@@ -135,7 +135,8 @@ export function applyElementalEffect(
   attacker: Nexian,
   defender: Nexian,
   skill: Skill,
-  hpDamage: number
+  hpDamage: number,
+  options: { ignoreHpGate?: boolean } = {}
 ): ElementalProcResult {
   const none: ElementalProcResult = { messages: [], synergySteal: 0, procced: false };
   if (skill.element === "physical" || skill.grade === 0) return none;
@@ -145,7 +146,10 @@ export function applyElementalEffect(
   // without rarity keep the old rule (grade IV was the elite).
   const elite =
     skill.rarity === "elite" || (skill.rarity === undefined && skill.grade === 4);
-  if (info.target === "enemy" && hpDamage <= 0) return none;
+  // Campo manifests in the area: no direct damage, still rolls.
+  if (info.target === "enemy" && hpDamage <= 0 && !options.ignoreHpGate)
+    return none;
+  const effectDamageBoost = 1 + attacker.elementalEffectDamagePercent() / 100;
   const chance =
     (element === "lightning" ? ELECTROCUTED_CHANCE : ELEMENTAL_EFFECT_CHANCE) +
     (skill.elementalChanceBonus ?? 0);
@@ -177,7 +181,7 @@ export function applyElementalEffect(
 
   switch (element) {
     case "fire":
-      status(defender, elite ? 3 : 2, [pct("hp", elite ? -2.5 : -1.5)], {
+      status(defender, elite ? 3 : 2, [pct("hp", (elite ? -2.5 : -1.5) * effectDamageBoost)], {
         hpPerTurn: true,
         negative: true,
       });
@@ -197,7 +201,7 @@ export function applyElementalEffect(
       );
       break;
     case "darkness":
-      synergySteal = elite ? 8 : 4;
+      synergySteal = Math.round((elite ? 8 : 4) * effectDamageBoost);
       messages.push(
         `🌑 Trevas roubou ${synergySteal} de sinergia da dupla de ${defender.name}!`
       );

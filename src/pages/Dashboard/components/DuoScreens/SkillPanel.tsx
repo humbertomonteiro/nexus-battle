@@ -9,6 +9,7 @@ import type {
 import type { NexianElement } from "../../../../core/types/Types";
 import {
   bonusText,
+  fieldSkillShortText,
   CATEGORY_LABELS,
   GRADE_LABELS,
   MANIPULATION_STATS,
@@ -54,7 +55,7 @@ const CATEGORY_SUMMARY: Record<SkillCategory, string> = {
   projection: "Crítico + ATK elemental",
   coating: "Resistência + Defesa",
   construction: "ATK elemental + ATK físico + Defesa + Resistência",
-  field: "Velocidade + Precisão + ATK elemental",
+  field: "Velocidade + Precisão + ATK elemental + Crítico, sem dano: buff de área ao usar (lendária/elite limpa negativos e cura leve)",
   propulsion: "Crítico + ATK físico + ATK elemental + Velocidade",
   manipulation: "Um atributo à escolha, menor que o especialista",
 };
@@ -233,6 +234,7 @@ export default function SkillPanel({
   };
 
   const openSwap = (slotIndex: number) => {
+    setTrainSlot(null);
     setSwapSlot(swapSlot === slotIndex ? null : slotIndex);
     setSwapElement(kit.slots[slotIndex].element);
     setSwapCategory(kit.slots[slotIndex].category);
@@ -275,7 +277,10 @@ export default function SkillPanel({
           dá o bônus de atributos enquanto a habilidade está equipada: Projeção
           (crítico + ATK elemental), Revestimento (resistência + defesa),
           Construção (ATK elemental + ATK físico + defesa + resistência),
-          Campo (velocidade + precisão + ATK elemental), Propulsão (crítico +
+          Campo (velocidade + precisão + ATK elemental + crítico, sem dano
+          direto: ao usar abre buff de área com crítico, velocidade, precisão
+          e dano do efeito elemental; só Campo lendário/elite limpa efeitos
+          negativos e cura leve, com recarga maior), Propulsão (crítico +
           os dois ATKs + velocidade) e Manipulação (um
           atributo à escolha, menor que o especialista). Graus I Básico e II
           Desenvolvido são números inteiros; III Avançado e IV Supremo somam um
@@ -355,6 +360,14 @@ export default function SkillPanel({
           const crystal =
             player.economy.materials[`crystal-${swapElement}`] ?? 0;
           const color = ELEMENT_COLORS[slot.element];
+          const trainCost = skillUpgradeCost(slot);
+          const nextSlot =
+            trainCost === null
+              ? null
+              : { ...slot, grade: (slot.grade + 1) as SkillGrade };
+          const next = nextSlot
+            ? resolveEquippedSkill(nexian.people, nextSlot, slotIndex)
+            : null;
           return (
             <li
               key={slotIndex}
@@ -391,6 +404,9 @@ export default function SkillPanel({
                   {resolved.healPercent
                     ? `cura biológica thalassai de ${resolved.healPercent}% do HP máximo`
                     : bonusText(skillStatBonuses(slot))}
+                  {resolved.field
+                    ? `. Campo ${fieldSkillShortText(resolved)}`
+                    : ""}
                   {`. ${elementalEffectShortText(
                     slot.element,
                     resolved.elementalChanceBonus ?? 0,
@@ -411,12 +427,14 @@ export default function SkillPanel({
               </span>
               <span className={styles.damageBox}>
                 <span className={styles.damageLabel}>
-                  {resolved.healPercent ? "Cura" : "Dano"}
+                  {resolved.healPercent ? "Cura" : resolved.field ? "Campo" : "Dano"}
                 </span>
                 <strong className={styles.damageValue}>
                   {resolved.healPercent
                     ? `${resolved.healPercent}%`
-                    : resolved.damage}
+                    : resolved.field
+                      ? "Buff"
+                      : resolved.damage}
                 </strong>
               </span>
               <span className={styles.plaqueActions}>
@@ -424,7 +442,7 @@ export default function SkillPanel({
                   type="button"
                   className={styles.actionButton}
                   aria-label={`Treinar ${resolved.name}`}
-                  onClick={() => setTrainSlot(slotIndex)}
+                  onClick={() => { setSwapSlot(null); setTrainSlot(trainSlot === slotIndex ? null : slotIndex); }}
                 >
                   <TargetIcon size={15} />
                   Treinar
@@ -472,6 +490,14 @@ export default function SkillPanel({
 
               {swapSlot === slotIndex && (
                 <span className={styles.swapForm}>
+                  <button
+                    type="button"
+                    className={styles.boxClose}
+                    aria-label={`Fechar troca de ${resolved.name}`}
+                    onClick={() => setSwapSlot(null)}
+                  >
+                    ✕
+                  </button>
                   <span className={styles.swapLabel}>Elemento novo</span>
                   <span className={styles.chips}>
                     {elements.map((element) => (
@@ -527,6 +553,13 @@ export default function SkillPanel({
                     A raridade da habilidade nova é sorteada e o grau recomeça
                     no I Básico. A atual sai do kit.
                   </span>
+                  {crystal < SKILLS.crystalCostPerSwap && (
+                    <span className={styles.insufficient} role="alert">
+                      Cristal de {ELEMENT_LABELS[swapElement]} insuficiente:
+                      você tem {crystal}, precisa de{" "}
+                      {SKILLS.crystalCostPerSwap}.
+                    </span>
+                  )}
                   <button
                     type="button"
                     className={styles.confirmButton}
@@ -538,155 +571,88 @@ export default function SkillPanel({
                   </button>
                 </span>
               )}
+              {trainSlot === slotIndex && (
+                <span className={`${styles.swapForm} ${styles.trainForm}`}>
+                  <button
+                    type="button"
+                    className={styles.boxClose}
+                    aria-label={`Fechar treino de ${resolved.name}`}
+                    onClick={() => setTrainSlot(null)}
+                  >
+                    ✕
+                  </button>
+                  <span className={styles.swapLabel}>
+                    Treinar {resolved.name}
+                  </span>
+                  {next && nextSlot && trainCost !== null ? (
+                    <>
+                      <span className={styles.trainCompare}>
+                        <span>
+                          Grau {GRADE_LABELS[slot.grade]} →{" "}
+                          <strong>{GRADE_LABELS[nextSlot.grade]}</strong>
+                        </span>
+                        <span>
+                          {resolved.healPercent
+                            ? "Cura"
+                            : resolved.field
+                              ? "Campo sem dano · buff de área"
+                              : "Dano"}{" "}
+                          {resolved.healPercent
+                            ? `${resolved.healPercent}%`
+                            : resolved.field
+                              ? `+${resolved.field.elementalEffectDamagePercent}% efeito elemental${resolved.field.healPercent ? ` · cura leve ${resolved.field.healPercent}%` : ""}`
+                              : resolved.damage}{" "}
+                          →{" "}
+                          <strong>
+                            {next.healPercent
+                              ? `${next.healPercent}%`
+                              : next.field
+                                ? `+${next.field.elementalEffectDamagePercent}% efeito elemental${next.field.healPercent ? ` · cura leve ${next.field.healPercent}%` : ""}`
+                                : next.damage}
+                          </strong>
+                        </span>
+                        <span>
+                          Bônus equipado: {bonusText(skillStatBonuses(slot))} →{" "}
+                          <strong>{bonusText(skillStatBonuses(nextSlot))}</strong>
+                        </span>
+                        <span>
+                          Cooldown {resolved.turnCooldown} →{" "}
+                          <strong>{next.turnCooldown}</strong>
+                        </span>
+                      </span>
+                      <span className={styles.trainCost}>
+                        Custo: {trainCost} de Essência Elemental · você tem{" "}
+                        {essence}
+                      </span>
+                      {essence < trainCost && (
+                        <span className={styles.insufficient} role="alert">
+                          Essência Elemental insuficiente: você tem {essence},
+                          precisa de {trainCost}.
+                        </span>
+                      )}
+                      <button
+                        type="button"
+                        className={styles.confirmButton}
+                        disabled={essence < trainCost}
+                        aria-label={`Subir grau de ${resolved.name}`}
+                        onClick={() => upgrade(slotIndex)}
+                      >
+                        Treinar
+                      </button>
+                    </>
+                  ) : (
+                    <span className={styles.trainCost}>
+                      Grau máximo da raridade {RARITY_LABELS[slot.rarity]} —
+                      troque a habilidade para tentar uma raridade maior.
+                    </span>
+                  )}
+                </span>
+              )}
             </li>
           );
         })}
       </ul>
 
-      {trainSlot !== null &&
-        (() => {
-          const slot = kit.slots[trainSlot];
-          const resolved = resolveEquippedSkill(nexian.people, slot, trainSlot);
-          const cost = skillUpgradeCost(slot);
-          const color = ELEMENT_COLORS[slot.element];
-          const nextSlot =
-            cost === null
-              ? null
-              : { ...slot, grade: (slot.grade + 1) as SkillGrade };
-          const next = nextSlot
-            ? resolveEquippedSkill(nexian.people, nextSlot, trainSlot)
-            : null;
-          return (
-            <div
-              className={styles.trainBackdrop}
-              onClick={() => setTrainSlot(null)}
-            >
-              <div
-                className={styles.trainMenu}
-                style={plaqueStyle(color, true)}
-                role="dialog"
-                aria-modal="true"
-                aria-label={`Treinar ${resolved.name}`}
-                onClick={(e) => e.stopPropagation()}
-              >
-                <button
-                  type="button"
-                  className={styles.trainClose}
-                  aria-label="Fechar treino"
-                  onClick={() => setTrainSlot(null)}
-                >
-                  ✕
-                </button>
-                <span className={styles.trainHead}>
-                  <span
-                    className={styles.orb}
-                    style={{
-                      color,
-                      borderColor: color,
-                      boxShadow: `0 0 14px ${color}66, inset 0 0 12px ${color}44`,
-                    }}
-                  >
-                    <ElementIcon element={slot.element} size={34} />
-                  </span>
-                  <span className={styles.plaqueBody}>
-                    <span className={styles.nameRow}>
-                      <span className={styles.plaqueName}>{resolved.name}</span>
-                      <CategoryTip
-                        category={slot.category}
-                        stat={slot.stat}
-                        color={color}
-                      />
-                      <SkillSeals
-                        rarity={slot.rarity}
-                        grade={slot.grade}
-                        cooldown={resolved.turnCooldown}
-                      />
-                    </span>
-                    <span className={styles.meta}>
-                      {ELEMENT_LABELS[slot.element]} ·{" "}
-                      {RARITY_LABELS[slot.rarity]}
-                    </span>
-                    <span className={styles.effect}>
-                      Efeito:{" "}
-                      {resolved.healPercent
-                        ? `cura biológica thalassai de ${resolved.healPercent}% do HP máximo`
-                        : bonusText(skillStatBonuses(slot))}
-                      {`. ${elementalEffectShortText(
-                        slot.element,
-                        resolved.elementalChanceBonus ?? 0,
-                        slot.rarity === "elite",
-                      )}.`}{" "}
-                      <HelpTip
-                        label={`O que faz o efeito de ${ELEMENT_LABELS[slot.element]}`}
-                      >
-                        {elementalEffectDescription(slot.element)}
-                      </HelpTip>
-                    </span>
-                  </span>
-                  <span className={styles.damageBox}>
-                    <span className={styles.damageLabel}>
-                      {resolved.healPercent ? "Cura" : "Dano"}
-                    </span>
-                    <strong className={styles.damageValue}>
-                      {resolved.healPercent
-                        ? `${resolved.healPercent}%`
-                        : resolved.damage}
-                    </strong>
-                  </span>
-                </span>
-
-                {next && nextSlot && cost !== null ? (
-                  <>
-                    <div className={styles.trainCompare}>
-                      <span>
-                        Grau {GRADE_LABELS[slot.grade]} →{" "}
-                        <strong>{GRADE_LABELS[nextSlot.grade]}</strong>
-                      </span>
-                      <span>
-                        {resolved.healPercent ? "Cura" : "Dano"}{" "}
-                        {resolved.healPercent
-                          ? `${resolved.healPercent}%`
-                          : resolved.damage}{" "}
-                        →{" "}
-                        <strong>
-                          {next.healPercent
-                            ? `${next.healPercent}%`
-                            : next.damage}
-                        </strong>
-                      </span>
-                      <span>
-                        Bônus equipado: {bonusText(skillStatBonuses(slot))} →{" "}
-                        <strong>{bonusText(skillStatBonuses(nextSlot))}</strong>
-                      </span>
-                      <span>
-                        Cooldown {resolved.turnCooldown} →{" "}
-                        <strong>{next.turnCooldown}</strong>
-                      </span>
-                    </div>
-                    <p className={styles.trainCost}>
-                      Custo: {cost} de Essência Elemental · você tem {essence}
-                    </p>
-                    <button
-                      type="button"
-                      className={styles.confirmButton}
-                      disabled={essence < cost}
-                      aria-label={`Subir grau de ${resolved.name}`}
-                      onClick={() => upgrade(trainSlot)}
-                    >
-                      Treinar
-                      {essence < cost ? " (sem essência)" : ""}
-                    </button>
-                  </>
-                ) : (
-                  <p className={styles.trainCost}>
-                    Grau máximo da raridade {RARITY_LABELS[slot.rarity]} —
-                    troque a habilidade para tentar uma raridade maior.
-                  </p>
-                )}
-              </div>
-            </div>
-          );
-        })()}
     </div>
   );
 }

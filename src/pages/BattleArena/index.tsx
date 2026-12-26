@@ -1351,7 +1351,9 @@ function BattleArenaInner({
                 : amp.physicalPercent;
             const detail = skill.healPercent
               ? `Cura ${skill.healPercent}% · amp +${amp.elementalPercent}%`
-              : `${skill.damage} dano ${attackKind} · amp +${ampPct}%`;
+              : skill.field
+                ? `Sem dano · buff de área${skill.field.cleanse ? ` · limpa e cura leve ${skill.field.healPercent}%` : ""}`
+                : `${skill.damage} dano ${attackKind} · amp +${ampPct}%`;
             const expanded = expandedSkill === `${side}:${skill.name}`;
             return (
               <div key={skill.id ?? skill.name} className={styles.plateSkillItem}>
@@ -1646,7 +1648,9 @@ function BattleArenaInner({
                 : amp.physicalPercent;
             const detail = skill.healPercent
               ? `Cura ${skill.healPercent}% · amp +${amp.elementalPercent}%`
-              : `${skill.damage} dano ${attackKind} · amp +${ampPct}%`;
+              : skill.field
+                ? `Sem dano · buff de área${skill.field.cleanse ? ` · limpa e cura leve ${skill.field.healPercent}%` : ""}`
+                : `${skill.damage} dano ${attackKind} · amp +${ampPct}%`;
             return (
               <button
                 key={skill.id ?? skill.name}

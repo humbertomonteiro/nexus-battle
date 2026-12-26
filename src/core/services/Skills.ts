@@ -34,6 +34,11 @@ import { elementalEffectShortText } from "./ElementalEffects";
  *   keep only their light inherent elemental effect.
  * - The old kit's per-skill chance effect is gone: one skill, one
  *   own effect (category stats) plus the element's effect.
+ * - Campo deals NO direct damage (Humberto, 26/12): using it raises
+ *   an area buff (critical, speed, accuracy, elemental-effect
+ *   damage) and rolls the element's effect. Cleanse + light heal
+ *   belong only to legendary/elite fields; strong healing stays
+ *   thalassai biology. Field cooldown is one round longer.
  *
  * Every number lives in SKILLS below for his approval.
  */
@@ -75,6 +80,19 @@ export const SKILLS = {
   cooldownByGrade: { 1: 1, 2: 2, 3: 3, 4: 4 } as Record<SkillGrade, number>,
   /** Thalassai water Manipulation heal, % of hpMax by grade. */
   thalassaiHealByGrade: { 1: 10, 2: 15, 3: 18, 4: 22 } as Record<SkillGrade, number>,
+  /** Campo area buff on use, by grade (2 rounds, refreshable). */
+  fieldBuffByGrade: {
+    1: { criticalPoints: 2, velPercent: 4, accuracyPoints: 4, elementalEffectDamagePercent: 10 },
+    2: { criticalPoints: 3, velPercent: 6, accuracyPoints: 6, elementalEffectDamagePercent: 15 },
+    3: { criticalPoints: 4, velPercent: 8, accuracyPoints: 8, elementalEffectDamagePercent: 20 },
+    4: { criticalPoints: 5, velPercent: 10, accuracyPoints: 10, elementalEffectDamagePercent: 25 },
+  } as Record<SkillGrade, { criticalPoints: number; velPercent: number; accuracyPoints: number; elementalEffectDamagePercent: number }>,
+  fieldDurationRounds: 2,
+  /** Legendary/elite Campo light heal, % of hpMax by grade. */
+  fieldHealPercentByGrade: {
+    legendary: { 1: 4, 2: 5, 3: 6, 4: 8 },
+    elite: { 1: 6, 2: 7, 3: 8, 4: 10 },
+  } as Record<"legendary" | "elite", Record<SkillGrade, number>>,
   /** Highest grade each rarity reaches. */
   gradeCapByRarity: {
     common: 2,
@@ -181,14 +199,15 @@ const CATEGORY_BONUSES: Record<
     3: [fixedPct("elementalAtk", 3, 2), fixedPct("physicalAtk", 2, 1), fixedPct("def", 1, 1), fixed("resistance", 2)],
     4: [fixedPct("elementalAtk", 4, 3), fixedPct("physicalAtk", 2, 2), fixedPct("def", 1, 2), fixed("resistance", 2)],
   },
-  // Campo = velocidade + precisão + ataque elemental (Humberto,
-  // 26/12: dominar a área também bate). ATK elemental abaixo da
-  // Projeção e da Construção, especialistas nele.
+  // Campo = velocidade + precisão + ataque elemental + crítico
+  // (Humberto, 26/12), sem dano direto: o buff de área ao usar
+  // está em SKILLS.fieldBuffByGrade. ATK elemental abaixo da
+  // Projeção/Construção e crítico abaixo da Projeção/Propulsão.
   field: {
-    1: [fixed("vel", 1), fixed("accuracy", 2), fixed("elementalAtk", 1)],
-    2: [fixed("vel", 2), fixed("accuracy", 3), fixed("elementalAtk", 1)],
-    3: [fixedPct("vel", 2, 2), fixed("accuracy", 4), fixedPct("elementalAtk", 2, 1)],
-    4: [fixedPct("vel", 3, 3), fixed("accuracy", 6), fixedPct("elementalAtk", 2, 2)],
+    1: [fixed("vel", 1), fixed("accuracy", 2), fixed("elementalAtk", 1), fixed("critical", 1)],
+    2: [fixed("vel", 2), fixed("accuracy", 3), fixed("elementalAtk", 1), fixed("critical", 2)],
+    3: [fixedPct("vel", 2, 2), fixed("accuracy", 4), fixedPct("elementalAtk", 2, 1), fixed("critical", 2)],
+    4: [fixedPct("vel", 3, 3), fixed("accuracy", 6), fixedPct("elementalAtk", 2, 2), fixed("critical", 3)],
   },
   // Propulsão = crítico + ataque físico + ataque elemental +
   // velocidade (Humberto, 26/12: impulso também move o corpo).
@@ -252,10 +271,34 @@ const ANIMATION_BY_CATEGORY: Record<SkillCategory, Skill["animation"]> = {
   projection: "projectile",
   coating: "physical",
   construction: "construction",
-  field: "projectile",
+  field: "support",
   propulsion: "physical",
   manipulation: "projectile",
 };
+
+/** Campo activation payload; cleanse/light heal only legendary+. */
+export function fieldSkillPayload(equipped: EquippedSkill) {
+  if (equipped.category !== "field") return undefined;
+  const high = equipped.rarity === "legendary" || equipped.rarity === "elite";
+  return {
+    ...SKILLS.fieldBuffByGrade[equipped.grade],
+    durationRounds: SKILLS.fieldDurationRounds,
+    cleanse: high,
+    healPercent: high
+      ? SKILLS.fieldHealPercentByGrade[equipped.rarity as "legendary" | "elite"][equipped.grade]
+      : undefined,
+  };
+}
+
+/** Short Campo line for plaque/arena: no damage, area buff. */
+export function fieldSkillShortText(skill: Skill): string | null {
+  if (!skill.field) return null;
+  const f = skill.field;
+  const base = `sem dano · buff de área +${f.criticalPoints} Crítico, +${f.velPercent}% Vel, +${f.accuracyPoints} Precisão, +${f.elementalEffectDamagePercent}% efeito elemental (${f.durationRounds} rounds)`;
+  return f.cleanse
+    ? `${base} · limpa efeitos negativos e cura leve de ${f.healPercent}%`
+    : base;
+}
 
 /** Resolves one equipped slot into the battle Skill shape. */
 export function resolveEquippedSkill(
@@ -264,6 +307,7 @@ export function resolveEquippedSkill(
   slotIndex: number
 ): Skill {
   const heal = isThalassaiHeal(people, equipped);
+  const field = fieldSkillPayload(equipped);
   const bonuses = skillStatBonuses(equipped);
   const chanceBonus = SKILLS.elementalChanceBonusByRarity[equipped.rarity];
   // Short skill text (Humberto, 25/12): effect verb + real chance.
@@ -277,7 +321,7 @@ export function resolveEquippedSkill(
     slotIndex,
     name: equipped.name ?? catalogSkillName(equipped.element, equipped.category),
     animation: heal ? "support" : ANIMATION_BY_CATEGORY[equipped.category],
-    damage: heal ? 0 : SKILLS.damageByGrade[equipped.grade],
+    damage: heal || field ? 0 : SKILLS.damageByGrade[equipped.grade],
     element: equipped.element,
     grade: equipped.grade,
     category: equipped.category,
@@ -285,8 +329,12 @@ export function resolveEquippedSkill(
     statBonuses: bonuses,
     elementalChanceBonus: chanceBonus,
     // Thalassai heal: strong biology, short 2-round wait.
-    turnCooldown: heal ? 2 : SKILLS.cooldownByGrade[equipped.grade],
+    // Campo: one round longer than a damaging technique.
+    turnCooldown: heal
+      ? 2
+      : SKILLS.cooldownByGrade[equipped.grade] + (field ? 1 : 0),
     healPercent: heal ? SKILLS.thalassaiHealByGrade[equipped.grade] : undefined,
+    field,
     effect: {
       name: CATEGORY_LABELS[equipped.category],
       chance: 0,
@@ -295,7 +343,9 @@ export function resolveEquippedSkill(
       target: "self",
       description: heal
         ? `Cura biológica thalassai: restaura ${SKILLS.thalassaiHealByGrade[equipped.grade]}% do HP máximo. Equipado: ${bonusText(bonuses)}. ${elementText}`
-        : `${CATEGORY_LABELS[equipped.category]} equipado: ${bonusText(bonuses)}. ${elementText}`,
+        : field
+          ? `Campo ${fieldSkillShortText({ field } as Skill)}. Equipado: ${bonusText(bonuses)}. ${elementText}`
+          : `${CATEGORY_LABELS[equipped.category]} equipado: ${bonusText(bonuses)}. ${elementText}`,
     },
   };
 }
