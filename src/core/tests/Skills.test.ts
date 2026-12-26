@@ -2,6 +2,8 @@ import { Nexian } from "../entities/Nexian";
 import { Player, type PlayerProps } from "../entities/Player";
 import { Nexians } from "../../data/NexiansData";
 import {
+  catalogSkillName,
+  equippedSkillName,
   MANIPULATION_STATS,
   resolveEquippedSkill,
   SKILL_CATEGORIES,
@@ -301,7 +303,7 @@ describe("subir grau com essência e trocar com cristal", () => {
       expect(result.skill.category).toBe("field");
       expect(result.skill.rarity).toBe("legendary"); // 0.90 cai nos 14%
       expect(result.skill.grade).toBe(1);
-      expect(result.skill.name).toBe("Campo de Raio");
+      expect(equippedSkillName(result.skill)).toBe("Campo de Raio lendário I");
     }
     expect(player.realEconomy.materials["crystal-lightning"]).toBeUndefined();
   });
@@ -342,7 +344,7 @@ describe("DEV não contamina o save real", () => {
 
     player.setDevAllCards(false);
     expect(nexian.effectiveSkillKit!.slots[0].grade).toBe(1);
-    expect(nexian.skills[1].name).toBe("Chama Incandescente");
+    expect(nexian.skills[1].name).toBe("Projeção de Fogo I");
   });
 
   test("ajuste DEV direto é recusado com a chave desligada", () => {
@@ -449,7 +451,7 @@ describe("Campo sem dano (Humberto, 26/12)", () => {
       const skill = fieldSkill(rarity, grade);
       expect(skill.damage).toBe(0);
       expect(skill.animation).toBe("support");
-      expect(skill.turnCooldown).toBe(SKILLS.cooldownByGrade[grade] + 1);
+      expect(skill.turnCooldown).toBe(SKILLS.fieldDurationByGrade[grade] + 1);
       expect(skill.field?.cleanse).toBe(false);
       expect(skill.field?.healPercent).toBeUndefined();
       expect(skill.field?.elementalEffectDamagePercent).toBeGreaterThan(0);
@@ -513,5 +515,29 @@ describe("Campo sem dano (Humberto, 26/12)", () => {
     expect(proc.procced).toBe(true);
     const burn = defender.activeEffects.find((e) => e.name === "Queimadura");
     expect(burn?.statsChanges[0].value).toBeCloseTo(-2.5 * 1.15);
+  });
+});
+
+describe("nome da habilidade e duração do Campo (Humberto, 26/12)", () => {
+  test("nome = categoria + elemento + raridade + grau, comum sem raridade", () => {
+    expect(catalogSkillName("water", "field", "rare", 3)).toBe("Campo de Água raro III");
+    expect(catalogSkillName("fire", "projection", "legendary", 3)).toBe("Projeção de Fogo lendário III");
+    expect(catalogSkillName("lightning", "coating", "elite", 4)).toBe("Revestimento de Raio elite IV");
+    expect(catalogSkillName("fire", "propulsion", "common", 2)).toBe("Propulsão de Fogo II");
+  });
+
+  test("Campo dura mais que as outras e a recarga passa da duração", () => {
+    for (const grade of [1, 2, 3, 4] as SkillGrade[]) {
+      const skill = resolveEquippedSkill(
+        "drakony",
+        equipped({ category: "field", rarity: "legendary", grade }),
+        0
+      );
+      expect(skill.field?.durationRounds).toBe(grade <= 2 ? 3 : 4);
+      expect(skill.turnCooldown).toBe(skill.field!.durationRounds + 1);
+      expect(skill.effect.description).toContain(
+        `(${skill.field!.durationRounds} rounds)`
+      );
+    }
   });
 });

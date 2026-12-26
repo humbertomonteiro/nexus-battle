@@ -109,7 +109,7 @@ export class BattleActor {
     }
 
     // Campo (Humberto, 26/12): no direct damage. Using it raises
-    // the area buff for 2 rounds and rolls the element's effect in
+    // the longer area buff (3-4 rounds) and rolls the element's effect in
     // the area; legendary/elite fields also cleanse negative
     // effects and lightly heal (strong heal stays thalassai).
     if (skill.field) {

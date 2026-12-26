@@ -227,7 +227,6 @@ export default function CreatePlayer({
                   <div className={styles.skillHeader}>
                     <span className={styles.skillName}>
                       {selectedNexian.skills[selectedNexian.skills.length - 1].name}
-                      <span className={styles.uniqueBadge}>GRAU IV</span>
                     </span>
                     <span className={styles.skillDamage}>{selectedNexian.skills[selectedNexian.skills.length - 1].damage}</span>
                   </div>

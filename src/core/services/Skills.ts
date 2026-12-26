@@ -38,7 +38,14 @@ import { elementalEffectShortText } from "./ElementalEffects";
  *   an area buff (critical, speed, accuracy, elemental-effect
  *   damage) and rolls the element's effect. Cleanse + light heal
  *   belong only to legendary/elite fields; strong healing stays
- *   thalassai biology. Field cooldown is one round longer.
+ *   thalassai biology. The field buff lasts longer than other
+ *   techniques (no damage): 3 rounds at grades I-II, 4 at III-IV,
+ *   with cooldown one round past the duration so it never stays
+ *   permanent for free.
+ * - Display name (Humberto, 26/12): category + element + rarity
+ *   + grade, common without the rarity word -- "Campo de Água
+ *   raro II", "Projeção de Fogo lendário III", "Revestimento de
+ *   Raio elite IV". Proper names return only with story scrolls.
  *
  * Every number lives in SKILLS below for his approval.
  */
@@ -80,14 +87,15 @@ export const SKILLS = {
   cooldownByGrade: { 1: 1, 2: 2, 3: 3, 4: 4 } as Record<SkillGrade, number>,
   /** Thalassai water Manipulation heal, % of hpMax by grade. */
   thalassaiHealByGrade: { 1: 10, 2: 15, 3: 18, 4: 22 } as Record<SkillGrade, number>,
-  /** Campo area buff on use, by grade (2 rounds, refreshable). */
+  /** Campo area buff on use, by grade (refreshable). */
   fieldBuffByGrade: {
     1: { criticalPoints: 2, velPercent: 4, accuracyPoints: 4, elementalEffectDamagePercent: 10 },
     2: { criticalPoints: 3, velPercent: 6, accuracyPoints: 6, elementalEffectDamagePercent: 15 },
     3: { criticalPoints: 4, velPercent: 8, accuracyPoints: 8, elementalEffectDamagePercent: 20 },
     4: { criticalPoints: 5, velPercent: 10, accuracyPoints: 10, elementalEffectDamagePercent: 25 },
   } as Record<SkillGrade, { criticalPoints: number; velPercent: number; accuracyPoints: number; elementalEffectDamagePercent: number }>,
-  fieldDurationRounds: 2,
+  /** Campo buff duration by grade: longer, it deals no damage. */
+  fieldDurationByGrade: { 1: 3, 2: 3, 3: 4, 4: 4 } as Record<SkillGrade, number>,
   /** Legendary/elite Campo light heal, % of hpMax by grade. */
   fieldHealPercentByGrade: {
     legendary: { 1: 4, 2: 5, 3: 6, 4: 8 },
@@ -251,13 +259,39 @@ export function bonusText(bonuses: SkillStatBonus[]): string {
     .join(", ");
 }
 
-/** Plain catalog name: category + element (novice reads it at once). */
+const GRADE_ROMAN: Record<SkillGrade, string> = {
+  1: "I",
+  2: "II",
+  3: "III",
+  4: "IV",
+};
+
+/** Rarity word inside the display name; common stays silent. */
+const RARITY_NAME_WORD: Record<SkillRarity, string> = {
+  common: "",
+  rare: "raro",
+  legendary: "lendário",
+  elite: "elite",
+};
+
+/**
+ * Display name (Humberto, 26/12): category + element + rarity +
+ * grade, common without the rarity word. The plaque then needs
+ * only the cooldown seal.
+ */
 export function catalogSkillName(
   element: NexianElement,
-  category: SkillCategory
+  category: SkillCategory,
+  rarity: SkillRarity,
+  grade: SkillGrade
 ): string {
-  return `${CATEGORY_LABELS[category]} de ${CRYSTAL_LABELS[element]}`;
+  const rarityWord = RARITY_NAME_WORD[rarity];
+  return `${CATEGORY_LABELS[category]} de ${CRYSTAL_LABELS[element]}${rarityWord ? ` ${rarityWord}` : ""} ${GRADE_ROMAN[grade]}`;
 }
+
+/** Display name of one equipped slot. */
+export const equippedSkillName = (skill: EquippedSkill): string =>
+  catalogSkillName(skill.element, skill.category, skill.rarity, skill.grade);
 
 export const isThalassaiHeal = (
   people: People,
@@ -282,7 +316,7 @@ export function fieldSkillPayload(equipped: EquippedSkill) {
   const high = equipped.rarity === "legendary" || equipped.rarity === "elite";
   return {
     ...SKILLS.fieldBuffByGrade[equipped.grade],
-    durationRounds: SKILLS.fieldDurationRounds,
+    durationRounds: SKILLS.fieldDurationByGrade[equipped.grade],
     cleanse: high,
     healPercent: high
       ? SKILLS.fieldHealPercentByGrade[equipped.rarity as "legendary" | "elite"][equipped.grade]
@@ -319,7 +353,7 @@ export function resolveEquippedSkill(
   return {
     id: `slot-${slotIndex}`,
     slotIndex,
-    name: equipped.name ?? catalogSkillName(equipped.element, equipped.category),
+    name: equippedSkillName(equipped),
     animation: heal ? "support" : ANIMATION_BY_CATEGORY[equipped.category],
     damage: heal || field ? 0 : SKILLS.damageByGrade[equipped.grade],
     element: equipped.element,
@@ -329,10 +363,13 @@ export function resolveEquippedSkill(
     statBonuses: bonuses,
     elementalChanceBonus: chanceBonus,
     // Thalassai heal: strong biology, short 2-round wait.
-    // Campo: one round longer than a damaging technique.
+    // Campo: cooldown one round past the buff duration, so the
+    // longer field always has a gap before it can open again.
     turnCooldown: heal
       ? 2
-      : SKILLS.cooldownByGrade[equipped.grade] + (field ? 1 : 0),
+      : field
+        ? field.durationRounds + 1
+        : SKILLS.cooldownByGrade[equipped.grade],
     healPercent: heal ? SKILLS.thalassaiHealByGrade[equipped.grade] : undefined,
     field,
     effect: {
@@ -407,10 +444,9 @@ export function normalizeSkillKit(
           : entry.category === "manipulation"
             ? "elementalAtk"
             : undefined,
-      name:
-        typeof entry.name === "string" && entry.name.trim()
-          ? entry.name
-          : undefined,
+      // Proper names left the kit (26/12): display name is
+      // category + element + rarity + grade, derived on resolve.
+      name: undefined,
     });
   }
   return { slots };

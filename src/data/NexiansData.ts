@@ -13,7 +13,7 @@ import { resolveEquippedSkill } from "../core/services/Skills";
  * body strike + 4 mounted elemental skills (element + category +
  * rarity + grade, Guia 3) using at most two elements (primary +
  * optional secondary). The starter kit below keeps the old kit's
- * names/elements/categories; grades I-II start common, III rare and
+ * elements/categories; grades I-II start common, III rare and
  * IV legendary, so every grade respects its rarity cap. The player
  * remounts the kit in the nexian screen (crystal swap, essence up).
  *
@@ -55,7 +55,6 @@ const physical = (name: string): Skill => ({
 });
 
 type SlotSpec = [
-  name: string,
   element: NexianElement,
   category: EquippedSkill["category"],
   stat?: EquippedSkill["stat"],
@@ -65,8 +64,7 @@ type SlotSpec = [
 function starterKit(slots: [SlotSpec, SlotSpec, SlotSpec, SlotSpec]): SkillKitState {
   const rarity = ["common", "common", "rare", "legendary"] as const;
   return {
-    slots: slots.map(([name, element, category, stat], i) => ({
-      name,
+    slots: slots.map(([element, category, stat], i) => ({
       element,
       category,
       stat,
@@ -130,72 +128,72 @@ function nexian(
 export const Nexians: NexianProps[] = [
   nexian("Ignis", "drakony", "fire", "lightning",
     stats(155, 29, 25, 18, 25, 8, 3), "Ataque de garras", [
-      ["Chama Incandescente", "fire", "projection"],
-      ["Garra Trovão", "lightning", "coating"],
-      ["Erupção", "fire", "field"],
-      ["Dragão de Fogo Eterno", "fire", "coating"],
+      ["fire", "projection"],
+      ["lightning", "coating"],
+      ["fire", "field"],
+      ["fire", "coating"],
     ]),
   nexian("Storm", "drakony", "lightning", "wind",
     stats(165, 25, 27, 20, 23, 7, 4), "Ataque de garras", [
-      ["Trovão Voraz", "lightning", "projection"],
-      ["Rajada Cortante", "wind", "propulsion"],
-      ["Tempestade", "lightning", "field"],
-      ["Rugido do Trovão", "lightning", "projection"],
+      ["lightning", "projection"],
+      ["wind", "propulsion"],
+      ["lightning", "field"],
+      ["lightning", "projection"],
     ]),
   nexian("Lykara", "ferani", "forest", "earth",
     stats(152, 24, 20, 20, 28, 6, 4), "Investida frontal", [
-      ["Chicote de Espinhos", "forest", "manipulation", "accuracy"],
+      ["forest", "manipulation", "accuracy"],
       // Was the 15% forest heal; strong heal is thalassai biology.
-      ["Seiva Leve", "forest", "manipulation", "accuracy"],
-      ["Prisão de Pedra", "earth", "construction"],
-      ["Fúria da Floresta", "forest", "coating"],
+      ["forest", "manipulation", "accuracy"],
+      ["earth", "construction"],
+      ["forest", "coating"],
     ]),
   nexian("Jeneryn", "ferani", "earth", undefined,
     stats(158, 25, 19, 22, 19, 14, 6), "Ataque físico", [
-      ["Garra de Pedra", "earth", "construction"],
-      ["Pele de Rocha", "earth", "coating"],
-      ["Tremor", "earth", "field"],
-      ["Sismo Tectônico", "earth", "field"],
+      ["earth", "construction"],
+      ["earth", "coating"],
+      ["earth", "field"],
+      ["earth", "field"],
     ]),
   nexian("Sylphira", "etheren", "light", undefined,
     stats(147, 19, 27, 14, 30, 12, 6), "Ataque físico", [
-      ["Clarão", "light", "coating"],
+      ["light", "coating"],
       // Was the 15% light heal; light accelerates, it does not heal.
-      ["Aurora Serena", "light", "propulsion"],
-      ["Raio Radiante", "light", "projection"],
-      ["Julgamento Celestial", "light", "projection"],
+      ["light", "propulsion"],
+      ["light", "projection"],
+      ["light", "projection"],
     ]),
   nexian("Harold", "etheren", "light", "fire",
     stats(165, 18, 24, 17, 30, 16, 8), "Ataque físico", [
-      ["Luz Purificadora", "light", "coating"],
+      ["light", "coating"],
       // Was the 15% light heal; strong heal is thalassai biology.
-      ["Manto Solar", "light", "propulsion"],
-      ["Chama do Solar", "fire", "projection"],
-      ["Aurora Celestial", "light", "coating"],
+      ["light", "propulsion"],
+      ["fire", "projection"],
+      ["light", "coating"],
     ]),
   // Nerys stats raised 25/12 (hp 146->162, atkE 26->28, def 16->18): AI x AI sim
   // had her at 5-10% wins at level 1 -- glaring outlier, water is
   // weak to 3 roster elements and strong against 1. Playtest decides.
   nexian("Nerys", "thalassai", "water", "ice",
     stats(162, 22, 28, 18, 25, 7, 6), "Mordida", [
-      ["Jato de Água", "water", "construction"],
+      ["water", "construction"],
       // Thalassai biological heal (water Manipulation), grade II = 15%.
-      ["Maré Restauradora", "water", "manipulation", "elementalAtk"],
-      ["Toque Glacial", "ice", "coating"],
-      ["Maelstrom", "water", "field"],
+      ["water", "manipulation", "elementalAtk"],
+      ["ice", "coating"],
+      ["water", "field"],
     ]),
   nexian("Varkoth", "nharuk", "darkness", "fire",
     stats(150, 29, 24, 14, 28, 10, 4), "Garra", [
-      ["Garra Dilacerante", "darkness", "propulsion"],
-      ["Chama Sombria", "fire", "coating"],
-      ["Pulso Sombrio", "darkness", "projection"],
-      ["Domínio Abissal", "darkness", "field"],
+      ["darkness", "propulsion"],
+      ["fire", "coating"],
+      ["darkness", "projection"],
+      ["darkness", "field"],
     ]),
   nexian("Mentis", "kheprid", "wind", undefined,
     stats(141, 27, 23, 16, 26, 14, 4), "Ferrão", [
-      ["Vendaval Cortante", "wind", "projection"],
-      ["Asas Velozes", "wind", "propulsion"],
-      ["Prisão de Vento", "wind", "manipulation", "vel"],
-      ["Furacão", "wind", "field"],
+      ["wind", "projection"],
+      ["wind", "propulsion"],
+      ["wind", "manipulation", "vel"],
+      ["wind", "field"],
     ]),
 ];

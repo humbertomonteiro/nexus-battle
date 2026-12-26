@@ -8,7 +8,6 @@ import type {
   SkillStat,
 } from "../types/NexianTypes";
 import {
-  catalogSkillName,
   cloneSkillKit,
   MANIPULATION_STATS,
   GRADE_LABELS,
@@ -423,7 +422,6 @@ export class Player {
       rarity: rollSwapRarity(random),
       grade: 1,
       stat: category === "manipulation" ? stat ?? "elementalAtk" : undefined,
-      name: catalogSkillName(element, category),
     };
     const next = cloneSkillKit(kit);
     next.slots[slotIndex] = skill;

@@ -1352,7 +1352,7 @@ function BattleArenaInner({
             const detail = skill.healPercent
               ? `Cura ${skill.healPercent}% · amp +${amp.elementalPercent}%`
               : skill.field
-                ? `Sem dano · buff de área${skill.field.cleanse ? ` · limpa e cura leve ${skill.field.healPercent}%` : ""}`
+                ? `Sem dano · buff de área por ${skill.field.durationRounds} rounds${skill.field.cleanse ? ` · limpa e cura leve ${skill.field.healPercent}%` : ""}`
                 : `${skill.damage} dano ${attackKind} · amp +${ampPct}%`;
             const expanded = expandedSkill === `${side}:${skill.name}`;
             return (
@@ -1409,10 +1409,7 @@ function BattleArenaInner({
                   <span className={styles.skillPlaqueName}>{skill.name}</span>
                   <span className={styles.skillPlaqueDetail}>
                     {detail}
-                    {skill.grade > 0
-                      ? ` · Grau ${["", "I", "II", "III", "IV"][skill.grade]}${skill.rarity ? ` ${{ common: "Comum", rare: "Rara", legendary: "Lendária", elite: "Elite" }[skill.rarity]}` : ""}`
-                      : ""}
-                    {skill.turnCooldown > 0
+                                        {skill.turnCooldown > 0
                       ? ` · CD ${skill.turnCooldown}`
                       : ""}
                   </span>
@@ -1449,9 +1446,7 @@ function BattleArenaInner({
                     )}
                   <span className={styles.plateSkillEffectMeta}>
                     {detail}
-                    {skill.grade > 0
-                      ? ` · Grau ${["", "I", "II", "III", "IV"][skill.grade]}${skill.rarity ? ` ${{ common: "Comum", rare: "Rara", legendary: "Lendária", elite: "Elite" }[skill.rarity]}` : ""}`
-                      : " · golpe físico"}
+                    {skill.grade > 0 ? "" : " · golpe físico"}
                     {skill.turnCooldown > 0
                       ? ` · recarga ${skill.turnCooldown} turnos`
                       : " · sem recarga"}
@@ -1649,7 +1644,7 @@ function BattleArenaInner({
             const detail = skill.healPercent
               ? `Cura ${skill.healPercent}% · amp +${amp.elementalPercent}%`
               : skill.field
-                ? `Sem dano · buff de área${skill.field.cleanse ? ` · limpa e cura leve ${skill.field.healPercent}%` : ""}`
+                ? `Sem dano · buff de área por ${skill.field.durationRounds} rounds${skill.field.cleanse ? ` · limpa e cura leve ${skill.field.healPercent}%` : ""}`
                 : `${skill.damage} dano ${attackKind} · amp +${ampPct}%`;
             return (
               <button
@@ -1684,11 +1679,7 @@ function BattleArenaInner({
                   <span className={styles.skillPlaqueDetail}>
                     {onCooldown
                       ? "em recarga"
-                      : `${detail}${
-                          skill.grade > 0
-                            ? ` · Grau ${["", "I", "II", "III", "IV"][skill.grade]}${skill.rarity ? ` ${{ common: "Comum", rare: "Rara", legendary: "Lendária", elite: "Elite" }[skill.rarity]}` : ""}`
-                            : ""
-                        }${skill.turnCooldown > 0 ? ` · CD ${skill.turnCooldown}` : ""}`}
+                      : `${detail}${skill.turnCooldown > 0 ? ` · CD ${skill.turnCooldown}` : ""}`}
                   </span>
                 </span>
               </button>

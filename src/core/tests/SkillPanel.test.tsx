@@ -72,7 +72,7 @@ async function clickText(host: HTMLElement, text: string) {
 }
 
 describe("tela de habilidades", () => {
-  test("mostra kit, raridade, grau, saldos e ajuda atrás do ?", async () => {
+  test("mostra kit com nome categoria+elemento+raridade+grau, só cooldown na placa, saldos e ajuda atrás do ?", async () => {
     const { host } = await render(
       makePlayer({ "elemental-essence": 5, "crystal-fire": 2 })
     );
@@ -80,13 +80,14 @@ describe("tela de habilidades", () => {
     expect(host.textContent).toContain("Monte o kit nos elementos de Ignis");
     expect(host.textContent).toContain("Essência Elemental: 5");
     expect(host.textContent).toContain("Cristal de Fogo: 2");
-    expect(host.textContent).toContain("Chama Incandescente");
-    // Sem linhas meta (Humberto, 26/12): raridade/grau vivem nos
-    // quadradinhos da placa.
-    expect(host.textContent).toContain("RaridadeC");
-    expect(host.textContent).toContain("GrauI");
-    expect(host.textContent).toContain("RaridadeL");
-    expect(host.textContent).toContain("GrauIV");
+    expect(host.textContent).toContain("Projeção de Fogo I");
+    // Nome carrega categoria+elemento+raridade+grau (26/12);
+    // comum sem a palavra da raridade, placa só com cooldown.
+    expect(host.textContent).toContain("Campo de Fogo raro III");
+    expect(host.textContent).toContain("Revestimento de Fogo lendário IV");
+    expect(host.textContent).not.toContain("RaridadeC");
+    expect(host.textContent).not.toContain("GrauIV");
+    expect(host.textContent).toContain("Cooldown");
     expect(host.textContent).toContain("Abre no estágio");
     // Explicação longa não fica na tela.
     expect(host.textContent).not.toContain("sorteia a raridade");
@@ -106,8 +107,8 @@ describe("tela de habilidades", () => {
       (b) => b.getAttribute("aria-label") === "Categoria Projeção"
     );
     const nameRow = categoryButton?.parentElement?.parentElement;
-    expect(nameRow?.textContent).toContain("Chama Incandescente");
-    expect(nameRow?.textContent).toContain("Raridade");
+    expect(nameRow?.textContent).toContain("Projeção de Fogo I");
+    expect(nameRow?.textContent).not.toContain("Raridade");
     expect(nameRow?.textContent).toContain("Cooldown");
     await clickLabel(host, "Categoria Projeção");
     expect(host.textContent).toContain(
@@ -119,19 +120,19 @@ describe("tela de habilidades", () => {
     const { host, getPlayer } = await render(
       makePlayer({ "elemental-essence": 5 })
     );
-    // Placa com selos e dano; treino abre box abaixo da placa.
-    expect(host.textContent).toContain("Raridade");
+    // Placa só com cooldown e dano; treino abre box abaixo da placa.
+    expect(host.textContent).not.toContain("RaridadeC");
     expect(host.textContent).toContain("Cooldown");
     expect(host.textContent).toContain("Dano");
-    await clickLabel(host, "Treinar Chama Incandescente");
+    await clickLabel(host, "Treinar Projeção de Fogo I");
     expect(host.textContent).toContain("Grau I Básico →");
     // Box abaixo da placa com botão fechar (26/12), sem popup.
-    await clickLabel(host, "Fechar treino de Chama Incandescente");
+    await clickLabel(host, "Fechar treino de Projeção de Fogo I");
     expect(host.textContent).not.toContain("Custo: 1 de Essência Elemental");
-    await clickLabel(host, "Treinar Chama Incandescente");
+    await clickLabel(host, "Treinar Projeção de Fogo I");
     expect(host.textContent).toContain("Custo: 1 de Essência Elemental");
-    await clickLabel(host, "Subir grau de Chama Incandescente");
-    expect(host.textContent).toContain("subiu para o grau II Desenvolvido");
+    await clickLabel(host, "Subir grau de Projeção de Fogo I");
+    expect(host.textContent).toContain("Projeção de Fogo II por 1 de Essência Elemental");
     expect(getPlayer().realEconomy.materials["elemental-essence"]).toBe(4);
     expect(getPlayer().activeNexian.skillKit!.slots[0].grade).toBe(2);
   });
@@ -140,16 +141,16 @@ describe("tela de habilidades", () => {
     const { host, getPlayer } = await render(
       makePlayer({ "crystal-lightning": 1 })
     );
-    await clickLabel(host, "Trocar Chama Incandescente");
+    await clickLabel(host, "Trocar Projeção de Fogo I");
     expect(host.textContent).toContain("Elemento novo");
     // Box de troca também fecha no botão (26/12).
-    await clickLabel(host, "Fechar troca de Chama Incandescente");
+    await clickLabel(host, "Fechar troca de Projeção de Fogo I");
     expect(host.textContent).not.toContain("Elemento novo");
-    await clickLabel(host, "Trocar Chama Incandescente");
+    await clickLabel(host, "Trocar Projeção de Fogo I");
     expect(host.textContent).toContain("Categoria nova");
     await clickText(host, "Raio");
     await clickText(host, "Campo");
-    await clickLabel(host, "Confirmar troca de Chama Incandescente");
+    await clickLabel(host, "Confirmar troca de Projeção de Fogo I");
     expect(host.textContent).toContain("Nova habilidade: Campo de Raio");
     expect(getPlayer().activeNexian.skillKit!.slots[0].element).toBe("lightning");
     expect(
@@ -159,21 +160,21 @@ describe("tela de habilidades", () => {
 
   test("quantidade insuficiente avisa acima do botão, botão só Trocar/Treinar", async () => {
     const { host } = await render(makePlayer({}));
-    await clickLabel(host, "Treinar Chama Incandescente");
+    await clickLabel(host, "Treinar Projeção de Fogo I");
     expect(host.textContent).toContain(
       "Essência Elemental insuficiente: você tem 0, precisa de 1."
     );
     const trainButton = [...host.querySelectorAll("button")].find(
-      (b) => b.getAttribute("aria-label") === "Subir grau de Chama Incandescente"
+      (b) => b.getAttribute("aria-label") === "Subir grau de Projeção de Fogo I"
     );
     expect(trainButton?.textContent?.trim()).toBe("Treinar");
     expect((trainButton as HTMLButtonElement).disabled).toBe(true);
-    await clickLabel(host, "Trocar Chama Incandescente");
+    await clickLabel(host, "Trocar Projeção de Fogo I");
     expect(host.textContent).toContain(
       "Cristal de Fogo insuficiente: você tem 0, precisa de 1."
     );
     const swapButton = [...host.querySelectorAll("button")].find(
-      (b) => b.getAttribute("aria-label") === "Confirmar troca de Chama Incandescente"
+      (b) => b.getAttribute("aria-label") === "Confirmar troca de Projeção de Fogo I"
     );
     expect(swapButton?.textContent?.trim()).toBe("Trocar");
     expect((swapButton as HTMLButtonElement).disabled).toBe(true);
@@ -182,7 +183,7 @@ describe("tela de habilidades", () => {
   test("DEV mostra ajustes de raridade/grau e não toca no kit real", async () => {
     const { host, getPlayer } = await render(makePlayer({}, true));
     expect(host.textContent).toContain("DEV: kit de teste");
-    await clickLabel(host, "DEV raridade Elite de Chama Incandescente");
+    await clickLabel(host, "DEV raridade Elite de Projeção de Fogo I");
     expect(getPlayer().activeNexian.effectiveSkillKit!.slots[0].rarity).toBe("elite");
     expect(getPlayer().activeNexian.skillKit!.slots[0].rarity).toBe("common");
   });

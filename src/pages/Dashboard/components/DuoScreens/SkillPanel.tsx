@@ -9,6 +9,7 @@ import type {
 import type { NexianElement } from "../../../../core/types/Types";
 import {
   bonusText,
+  equippedSkillName,
   fieldSkillShortText,
   CATEGORY_LABELS,
   GRADE_LABELS,
@@ -73,23 +74,6 @@ const ELEMENT_COLORS: Record<NexianElement, string> = {
   ice: "#8fb4c4",
 };
 const PHYSICAL_COLOR = "#b8a888";
-/** Same rarity colors as the cards: common stone, rare wine,
- *  legendary gold, elite purple (the cards' corrupted top tier). */
-const RARITY_SEAL: Record<
-  SkillRarity,
-  { letter: string; color: string; text: string }
-> = {
-  common: { letter: "C", color: "#6e6250", text: "#f3e9d2" },
-  rare: { letter: "R", color: "rgb(178,74,60)", text: "#ffe9ec" },
-  legendary: { letter: "L", color: "rgb(184,147,74)", text: "#2a1a00" },
-  elite: { letter: "E", color: "rgb(138,79,191)", text: "#f3e8ff" },
-};
-const GRADE_ROMAN: Record<SkillGrade, string> = {
-  1: "I",
-  2: "II",
-  3: "III",
-  4: "IV",
-};
 
 function plaqueStyle(color: string, opaque = false): React.CSSProperties {
   // Plaque: element color present, low transparency (26/12).
@@ -139,42 +123,12 @@ function CategoryTip({
 }
 
 /**
- * Rarity/grade/cooldown seals on the same line as the skill name
- * (Humberto, 26/12): name a bit smaller, description gets the room
- * the seals column used to take.
+ * Only the cooldown seal on the name line (Humberto, 26/12): the
+ * name already carries category + element + rarity + grade.
  */
-function SkillSeals({
-  rarity,
-  grade,
-  cooldown,
-}: {
-  rarity: SkillRarity;
-  grade: SkillGrade;
-  cooldown: number;
-}) {
-  const seal = RARITY_SEAL[rarity];
+function SkillSeals({ cooldown }: { cooldown: number }) {
   return (
     <span className={styles.seals}>
-      <span className={styles.sealWrap}>
-        <span className={styles.sealLabel}>Raridade</span>
-        <span
-          className={styles.seal}
-          style={{ background: seal.color, color: seal.text }}
-          title={RARITY_LABELS[rarity]}
-        >
-          {seal.letter}
-        </span>
-      </span>
-      <span className={styles.sealWrap}>
-        <span className={styles.sealLabel}>Grau</span>
-        <span
-          className={`${styles.seal} ${styles.sealGrade}`}
-          title={`Grau ${GRADE_LABELS[grade]}`}
-        >
-          {GRADE_ROMAN[grade]}
-        </span>
-      </span>
-
       <span className={styles.sealWrap}>
         <span className={styles.sealLabel}>Cooldown</span>
         <span className={styles.seal}>{cooldown}</span>
@@ -229,7 +183,7 @@ export default function SkillPanel({
     }
     setTrainSlot(null);
     refresh(
-      `${result.skill.name ?? "Habilidade"} subiu para o grau ${GRADE_LABELS[result.skill.grade]} por ${result.cost} de Essência Elemental.`,
+      `${equippedSkillName(result.skill)} por ${result.cost} de Essência Elemental.`,
     );
   };
 
@@ -254,7 +208,7 @@ export default function SkillPanel({
     }
     setSwapSlot(null);
     refresh(
-      `Nova habilidade: ${result.skill.name}, raridade ${RARITY_LABELS[result.skill.rarity]}, grau ${GRADE_LABELS[result.skill.grade]}.`,
+      `Nova habilidade: ${equippedSkillName(result.skill)}.`,
     );
   };
 
@@ -273,14 +227,14 @@ export default function SkillPanel({
       <div className={styles.headRow}>
         <h3 className={styles.title}>Habilidades</h3>
         <HelpTip label="Como funcionam as habilidades do nexian">
-          <strong>Habilidade = elemento + categoria + grau.</strong> A categoria
+          <strong>Habilidade = elemento + categoria + grau.</strong> O nome já diz tudo: categoria + elemento + raridade + grau (comum sem a palavra da raridade), ex. Campo de Água raro II. A categoria
           dá o bônus de atributos enquanto a habilidade está equipada: Projeção
           (crítico + ATK elemental), Revestimento (resistência + defesa),
           Construção (ATK elemental + ATK físico + defesa + resistência),
           Campo (velocidade + precisão + ATK elemental + crítico, sem dano
           direto: ao usar abre buff de área com crítico, velocidade, precisão
           e dano do efeito elemental; só Campo lendário/elite limpa efeitos
-          negativos e cura leve, com recarga maior), Propulsão (crítico +
+          negativos e cura leve; o buff dura 3 rounds nos graus I-II e 4 nos III-IV, com recarga um round além da duração), Propulsão (crítico +
           os dois ATKs + velocidade) e Manipulação (um
           atributo à escolha, menor que o especialista). Graus I Básico e II
           Desenvolvido são números inteiros; III Avançado e IV Supremo somam um
@@ -392,11 +346,7 @@ export default function SkillPanel({
                     stat={slot.stat}
                     color={color}
                   />
-                  <SkillSeals
-                    rarity={slot.rarity}
-                    grade={slot.grade}
-                    cooldown={resolved.turnCooldown}
-                  />
+                  <SkillSeals cooldown={resolved.turnCooldown} />
                 </span>
 
                 <span className={styles.effect}>
@@ -600,14 +550,14 @@ export default function SkillPanel({
                           {resolved.healPercent
                             ? `${resolved.healPercent}%`
                             : resolved.field
-                              ? `+${resolved.field.elementalEffectDamagePercent}% efeito elemental${resolved.field.healPercent ? ` · cura leve ${resolved.field.healPercent}%` : ""}`
+                              ? `+${resolved.field.elementalEffectDamagePercent}% efeito elemental por ${resolved.field.durationRounds} rounds${resolved.field.healPercent ? ` · cura leve ${resolved.field.healPercent}%` : ""}`
                               : resolved.damage}{" "}
                           →{" "}
                           <strong>
                             {next.healPercent
                               ? `${next.healPercent}%`
                               : next.field
-                                ? `+${next.field.elementalEffectDamagePercent}% efeito elemental${next.field.healPercent ? ` · cura leve ${next.field.healPercent}%` : ""}`
+                                ? `+${next.field.elementalEffectDamagePercent}% efeito elemental por ${next.field.durationRounds} rounds${next.field.healPercent ? ` · cura leve ${next.field.healPercent}%` : ""}`
                                 : next.damage}
                           </strong>
                         </span>
