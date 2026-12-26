@@ -8,8 +8,10 @@
  * rolls each session and can fall back, break or not. A locked
  * attribute never falls (nor rises) while locked, and only
  * closed locks make the next session cost more vigor.
- * Locks start at 1: closing one opens the next slot, and so on,
- * so breaking every stat is a long, expensive road.
+ * Locks start at 1: closing one opens the next slot, and so on.
+ * Only two breaks exist, at 30% and 60% of the cap (Humberto,
+ * 25/12): past 60% there is no guaranteed break, so pushing
+ * toward a perfect nexian is at the player's own risk.
  *
  * The training bonus is recorded on the nexian (saved), separate
  * from the base stat and from the alchemist's points, and applies
@@ -59,7 +61,7 @@ export const TRAINING = {
   /** Luck per unlocked attribute: rise / stay / fall. */
   riseChance: 50,
   stayChance: 30,
-  /** Bonus ceiling per attribute (the last break). */
+  /** Bonus ceiling per attribute (past the last break). */
   cap: {
     hpMax: 30,
     physicalAtk: 8,
@@ -81,8 +83,8 @@ export const TRAINING = {
     critical: 1,
     accuracy: 2,
   } as Record<TrainableStat, number>,
-  /** Break marks on the life bar, as % of the cap. */
-  breakPercents: [25, 50, 75, 100],
+  /** The only two break marks on the life bar, % of the cap. */
+  breakPercents: [30, 60],
 } as const;
 
 const emptyBonus = (): Record<TrainableStat, number> => ({
@@ -156,7 +158,8 @@ export function breaksReached(
     .length;
 }
 
-/** Next break above the current bonus, or null at the cap. */
+/** Next break above the current bonus, or null past 60% (no
+ * guaranteed break beyond it: training is at own risk). */
 export function nextBreak(
   state: AttributeTrainingState,
   stat: TrainableStat

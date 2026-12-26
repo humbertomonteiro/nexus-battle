@@ -8,6 +8,7 @@ import {
   breaksReached,
   emptyAttributeTraining,
   lockCapacity,
+  nextBreak,
   normalizeAttributeTraining,
   rollAttributeTraining,
   toggleTrainingLock,
@@ -57,11 +58,16 @@ const trained = (
 });
 
 describe("breaks e cadeados", () => {
-  test("breaks são quartos do teto de cada atributo", () => {
-    expect(trainingBreaks("physicalAtk")).toEqual([2, 4, 6, 8]);
-    expect(trainingBreaks("hpMax")).toEqual([8, 15, 23, 30]);
-    expect(breaksReached(trained({ vel: 3 }), "vel")).toBe(2);
+  test("só dois breaks, em 30% e 60% do teto", () => {
+    expect(TRAINING.breakPercents).toEqual([30, 60]);
+    expect(trainingBreaks("physicalAtk")).toEqual([3, 5]);
+    expect(trainingBreaks("hpMax")).toEqual([9, 18]);
+    expect(breaksReached(trained({ vel: 3 }), "vel")).toBe(1);
     expect(breaksReached(trained({ vel: 1 }), "vel")).toBe(0);
+    // Depois dos 60% não há outro break: no teto continua 2.
+    expect(breaksReached(trained({ vel: TRAINING.cap.vel }), "vel")).toBe(2);
+    expect(nextBreak(trained({ vel: 2 }), "vel")).toBe(4);
+    expect(nextBreak(trained({ vel: 4 }), "vel")).toBeNull();
   });
 
   test("começa com 1 cadeado; trancar um break abre o próximo", () => {

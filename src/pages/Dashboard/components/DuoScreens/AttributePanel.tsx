@@ -122,12 +122,14 @@ export default function AttributePanel({
           Cristal de Vigor e rola sorte em todo atributo destrancado:
           pode subir, ficar ou descer. Nada fica ganho até travar: sem
           cadeado, todo atributo passa pelo random a cada treino. A
-          barra de cada pilha é o life até os breaks. Ao chegar a um
-          break, clique no cadeado para
+          barra de cada pilha é o life, com só dois breaks: em 30% e
+          em 60%. Ao chegar a um break, clique no cadeado para
           trancar: o atributo fica protegido, não sobe nem desce, e
           cada cadeado fechado deixa o próximo treino mais caro.
           Começa com 1 cadeado; trancando um break, abre o próximo.
-          Dar break em todos é o caminho longo da build do Nexian.
+          Depois dos 60% não há break garantido: continuar treinando
+          é por sua conta e risco, para nem todo mundo deixar o
+          Nexian perfeito.
         </HelpTip>
       </div>
       <p className={styles.subtitle}>
@@ -239,10 +241,10 @@ export default function AttributePanel({
               </span>
               <span className={styles.pileMeta}>
                 {locked
-                  ? `Trancado · break ${reached}/4`
+                  ? `Trancado · break ${reached}/${TRAINING.breakPercents.length}`
                   : upcoming !== null
                     ? `Próximo break +${upcoming} · treino ${signed(step)}/${signed(-step)}`
-                    : `Break máximo · treino ${signed(-step)} se cair`}
+                    : `Sem break garantido · treino ${signed(step)}/${signed(-step)} por sua conta e risco`}
               </span>
             </div>
           );
