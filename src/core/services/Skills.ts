@@ -390,10 +390,10 @@ export function resolveEquippedSkill(
       duration: 0,
       target: "self",
       description: heal
-        ? `Cura biológica thalassai: restaura ${SKILLS.thalassaiHealByGrade[equipped.grade]}% do HP máximo. Equipado: ${bonusText(bonuses)}. ${elementText}`
+        ? `Cura biológica thalassai: restaura ${SKILLS.thalassaiHealByGrade[equipped.grade]}% do HP máximo. Efeito: ${bonusText(bonuses)}. ${elementText}`
         : field
-          ? `Campo ${fieldSkillShortText({ field } as Skill)}. Equipado: ${bonusText(bonuses)}. ${elementText}`
-          : `${CATEGORY_LABELS[equipped.category]} equipado: ${bonusText(bonuses)}. ${elementText}`,
+          ? `Campo ${fieldSkillShortText({ field } as Skill)}. Efeito: ${bonusText(bonuses)}. ${elementText}`
+          : `Efeito: ${bonusText(bonuses)}. ${elementText}`,
     },
   };
 }

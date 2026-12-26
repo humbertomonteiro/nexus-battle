@@ -172,7 +172,7 @@ describe("categorias e stats (Guia 3)", () => {
     }
   });
 
-  test("bônus equipado entra no stat efetivo, respeitando tetos", () => {
+  test("bônus da habilidade entra no stat efetivo, respeitando tetos", () => {
     const player = makePlayer("Ignis");
     const nexian = player.activeNexian;
     // Estágio I: slots 1-2 valem (projeção fogo I + revestimento raio II).

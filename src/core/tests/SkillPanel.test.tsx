@@ -100,7 +100,7 @@ describe("tela de habilidades", () => {
     const { host } = await render(makePlayer({}));
     // Categoria não fica escrita na placa; o ícone carrega a info.
     expect(host.textContent).not.toContain(
-      "crítico + ATK elemental enquanto a habilidade está equipada"
+      "crítico + ATK elemental"
     );
     // Selos na mesma linha do nome.
     const categoryButton = [...host.querySelectorAll("button")].find(
@@ -112,7 +112,7 @@ describe("tela de habilidades", () => {
     expect(nameRow?.textContent).toContain("Cooldown");
     await clickLabel(host, "Categoria Projeção");
     expect(host.textContent).toContain(
-      "Projeção — crítico + ATK elemental enquanto a habilidade está equipada."
+      "Projeção — crítico + ATK elemental."
     );
     // Balão diz qual ataque a categoria usa (26/12), para a
     // escolha de build física ou elemental ficar visível no kit.
@@ -144,10 +144,23 @@ describe("tela de habilidades", () => {
     expect(host.textContent).not.toContain("Custo: 1 de Essência Elemental");
     await clickLabel(host, "Treinar Projeção de Fogo I");
     expect(host.textContent).toContain("Custo: 1 de Essência Elemental");
+    // Sem "equipada": habilidade é do nexian (26/12); ? explica o bônus.
+    expect(host.textContent).toContain("Bônus da habilidade:");
+    expect(host.textContent).not.toContain("equipada");
+    expect(host.textContent).not.toContain("Bônus equipado");
+    await clickLabel(host, "O que é o bônus da habilidade");
+    expect(host.textContent).toContain(
+      "Esses valores somam no atributo base do nexian e valem em toda batalha."
+    );
     await clickLabel(host, "Subir grau de Projeção de Fogo I");
     expect(host.textContent).toContain("Projeção de Fogo II por 1 de Essência Elemental");
     expect(getPlayer().realEconomy.materials["elemental-essence"]).toBe(4);
     expect(getPlayer().activeNexian.skillKit!.slots[0].grade).toBe(2);
+    // Confirmar não fecha o box (26/12): buildar sem reabrir.
+    expect(host.textContent).toContain("Grau máximo da raridade Comum");
+    // Fecha só no botão da placa de novo ou no X.
+    await clickLabel(host, "Treinar Projeção de Fogo II");
+    expect(host.textContent).not.toContain("Grau máximo da raridade Comum");
   });
 
   test("trocar abre o formulário e confirma com cristal do elemento novo", async () => {
@@ -165,6 +178,16 @@ describe("tela de habilidades", () => {
     await clickText(host, "Campo");
     await clickLabel(host, "Confirmar troca de Projeção de Fogo I");
     expect(host.textContent).toContain("Nova habilidade: Campo de Raio");
+    // Confirmar não fecha o box (26/12): fecha só no X ou botão da placa.
+    expect(host.textContent).toContain("Elemento novo");
+    const closeSwap = [...host.querySelectorAll("button")].find((b) =>
+      b.getAttribute("aria-label")?.startsWith("Fechar troca de Campo de Raio")
+    );
+    expect(closeSwap).toBeTruthy();
+    await act(async () => {
+      (closeSwap as HTMLButtonElement).click();
+    });
+    expect(host.textContent).not.toContain("Elemento novo");
     expect(getPlayer().activeNexian.skillKit!.slots[0].element).toBe("lightning");
     expect(
       getPlayer().realEconomy.materials["crystal-lightning"]

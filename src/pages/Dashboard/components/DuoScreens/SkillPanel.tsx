@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type { Player, PlayerProps } from "../../../../core/entities/Player";
 import type {
   SkillCategory,
@@ -110,7 +110,7 @@ function plaqueStyle(color: string, opaque = false): React.CSSProperties {
 /**
  * Category icon beside the skill name (Humberto, 26/12): the plaque
  * stays clean, clicking the glyph opens the HelpTip balloon with the
- * category name and the stat it gives while equipped.
+ * category name and the stat bonus of the skill.
  */
 function CategoryTip({
   category,
@@ -134,7 +134,7 @@ function CategoryTip({
       <strong>{CATEGORY_LABELS[category]}</strong> —{" "}
       {category === "manipulation" && stat
         ? `um atributo à escolha, menor que o especialista; nesta habilidade: ${SKILL_STAT_LABELS[stat]}.`
-        : `${CATEGORY_SUMMARY[category].charAt(0).toLowerCase()}${CATEGORY_SUMMARY[category].slice(1)} enquanto a habilidade está equipada.`}{" "}
+        : `${CATEGORY_SUMMARY[category].charAt(0).toLowerCase()}${CATEGORY_SUMMARY[category].slice(1)}.`}{" "}
       {CATEGORY_ATTACK_LINE[category]}
     </HelpTip>
   );
@@ -177,15 +177,6 @@ export default function SkillPanel({
   const [swapStat, setSwapStat] = useState<SkillStat>("elementalAtk");
   const [trainSlot, setTrainSlot] = useState<number | null>(null);
 
-  useEffect(() => {
-    if (trainSlot === null) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setTrainSlot(null);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [trainSlot]);
-
   if (!kit) return null;
 
   const refresh = (message: string) => {
@@ -199,7 +190,6 @@ export default function SkillPanel({
       setNotice(result.reason);
       return;
     }
-    setTrainSlot(null);
     refresh(
       `${equippedSkillName(result.skill)} por ${result.cost} de Essência Elemental.`,
     );
@@ -224,7 +214,6 @@ export default function SkillPanel({
       setNotice(result.reason);
       return;
     }
-    setSwapSlot(null);
     refresh(
       `Nova habilidade: ${equippedSkillName(result.skill)}.`,
     );
@@ -246,7 +235,7 @@ export default function SkillPanel({
         <h3 className={styles.title}>Habilidades</h3>
         <HelpTip label="Como funcionam as habilidades do nexian">
           <strong>Habilidade = elemento + categoria + grau.</strong> O nome já diz tudo: categoria + elemento + raridade + grau (comum sem a palavra da raridade), ex. Campo de Água raro II. A categoria
-          dá o bônus de atributos enquanto a habilidade está equipada: Projeção
+          define o bônus de atributos da habilidade: Projeção
           (crítico + ATK elemental), Revestimento (resistência + defesa),
           Construção (ATK elemental + ATK físico + defesa + resistência),
           Campo (velocidade + precisão + ATK elemental + crítico, sem dano
@@ -581,8 +570,13 @@ export default function SkillPanel({
                           </strong>
                         </span>
                         <span>
-                          Bônus equipado: {bonusText(skillStatBonuses(slot))} →{" "}
-                          <strong>{bonusText(skillStatBonuses(nextSlot))}</strong>
+                          Bônus da habilidade:{" "}
+                          {bonusText(skillStatBonuses(slot))} →{" "}
+                          <strong>{bonusText(skillStatBonuses(nextSlot))}</strong>{" "}
+                          <HelpTip label="O que é o bônus da habilidade">
+                            Esses valores somam no atributo base do nexian e
+                            valem em toda batalha.
+                          </HelpTip>
                         </span>
                         <span>
                           Cooldown {resolved.turnCooldown} →{" "}
