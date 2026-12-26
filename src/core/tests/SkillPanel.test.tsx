@@ -72,7 +72,7 @@ async function clickText(host: HTMLElement, text: string) {
 }
 
 describe("tela de habilidades", () => {
-  test("mostra kit com nome categoria+elemento+raridade+grau, só cooldown na placa, saldos e ajuda atrás do ?", async () => {
+  test("mostra kit com nome categoria+elemento+raridade+grau, só cooldown na placa, saldos e ícones dos elementos no título", async () => {
     const { host } = await render(
       makePlayer({ "elemental-essence": 5, "crystal-fire": 2 })
     );
@@ -90,11 +90,17 @@ describe("tela de habilidades", () => {
     expect(host.textContent).not.toContain("GrauIV");
     expect(host.textContent).toContain("Cooldown");
     expect(host.textContent).toContain("Abre no estágio");
-    // Explicação longa não fica na tela.
-    expect(host.textContent).not.toContain("sorteia a raridade");
-    await clickLabel(host, "Como funcionam as habilidades do nexian");
-    expect(host.textContent).toContain("Habilidade = elemento + categoria + grau");
-    expect(host.textContent).toContain("Cura forte é biológica do Thalassai");
+    // Título sem ? (26/12): ao lado, ícones dos elementos do
+    // nexian; clicar mostra o efeito de cada elemento.
+    expect(
+      [...host.querySelectorAll("button")].some(
+        (b) => b.getAttribute("aria-label") === "Como funcionam as habilidades do nexian"
+      )
+    ).toBe(false);
+    await clickLabel(host, "Efeito de Fogo");
+    expect(host.textContent).toContain("Fogo queima: 25% de chance");
+    await clickLabel(host, "Efeito de Raio");
+    expect(host.textContent).toContain("Raio eletrocuta: 20% de chance");
   });
 
   test("ícone de categoria ao lado do nome abre balão com nome e stat", async () => {
@@ -206,6 +212,9 @@ describe("tela de habilidades", () => {
       el.textContent?.startsWith("Custo: 1 de Essência Elemental")
     );
     expect(trainCostLine?.querySelector("svg")).toBeTruthy();
+    // ? curto do box, à esquerda do fechar (26/12).
+    await clickLabel(host, "Como funciona treinar habilidade");
+    expect(host.textContent).toContain("Treinar sobe o grau da habilidade");
     const trainButton = [...host.querySelectorAll("button")].find(
       (b) => b.getAttribute("aria-label") === "Subir grau de Projeção de Fogo I"
     );
@@ -221,6 +230,8 @@ describe("tela de habilidades", () => {
     expect(host.textContent).toContain(
       "Cristal de Fogo insuficiente: você tem 0, precisa de 1."
     );
+    await clickLabel(host, "Como funciona trocar habilidade");
+    expect(host.textContent).toContain("Trocar substitui esta habilidade");
     const swapButton = [...host.querySelectorAll("button")].find(
       (b) => b.getAttribute("aria-label") === "Confirmar troca de Projeção de Fogo I"
     );

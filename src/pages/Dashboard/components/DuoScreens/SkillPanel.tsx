@@ -247,36 +247,31 @@ export default function SkillPanel({
     <div className={styles.panel}>
       <div className={styles.headRow}>
         <h3 className={styles.title}>Habilidades</h3>
-        <HelpTip label="Como funcionam as habilidades do nexian">
-          <strong>Habilidade = elemento + categoria + grau.</strong> O nome já diz tudo: categoria + elemento + raridade + grau (comum sem a palavra da raridade), ex. Campo de Água raro II. A categoria
-          define o bônus de atributos da habilidade: Projeção
-          (crítico + ATK elemental), Revestimento (resistência + defesa),
-          Construção (ATK elemental + ATK físico + defesa + resistência),
-          Campo (velocidade + precisão + ATK elemental + crítico, sem dano
-          direto: ao usar abre buff de área com crítico, velocidade, precisão
-          e dano do efeito elemental; só Campo lendário/elite limpa efeitos
-          negativos e cura leve; o buff dura 3 rounds nos graus I-II e 4 nos III-IV, com recarga um round além da duração), Propulsão (crítico +
-          os dois ATKs + velocidade) e Manipulação (um
-          atributo à escolha, menor que o especialista). Graus I Básico e II
-          Desenvolvido são números inteiros; III Avançado e IV Supremo somam um
-          percentual contido, sempre dentro dos tetos do jogo (defesa 50,
-          crítico 50). <strong>Raridade</strong> limita o grau e aumenta a
-          chance do efeito do elemento: Comum até o grau II e chance base, Rara
-          até III e +10 pontos, Lendária até IV e +20, Elite até IV e efeito do
-          elemento garantido e mais forte, com recarga mínima de 2 rounds em
-          qualquer grau. O efeito do elemento é separado do
-          bônus da categoria. Subir o grau custa Essência Elemental (1, depois
-          2, depois 4). Trocar custa 1 Cristal Elemental do elemento novo,
-          sorteia a raridade da habilidade nova (Comum 50%, Rara 32%, Lendária
-          14%, Elite 4%) e recomeça no grau I. O kit só monta dentro dos
-          elementos do nexian. Slots abrem com o estágio: 2 no estágio I, 3 no
-          II e 4 no III. Cura forte é biológica do Thalassai: só a Manipulação
-          de Água de um thalassai cura; Floresta, Luz e Água mantêm só o efeito
-          elemental leve.
-          {player.devAllCards
-            ? " Com o DEV ligado, essência e cristais vêm do saldo de teste e as edições ficam só no kit DEV, sem tocar no save real."
-            : ""}
-        </HelpTip>
+        <span
+          className={styles.elementTips}
+          aria-label="Efeitos dos elementos do nexian"
+        >
+          {elements.map((element) => (
+            <HelpTip
+              key={element}
+              label={`Efeito de ${ELEMENT_LABELS[element]}`}
+              trigger={
+                <span
+                  style={{
+                    color: ELEMENT_COLORS[element],
+                    display: "grid",
+                    placeItems: "center",
+                  }}
+                >
+                  <ElementIcon element={element} size={19} />
+                </span>
+              }
+              buttonClassName={styles.elementButton}
+            >
+              {elementalEffectDescription(element)}
+            </HelpTip>
+          ))}
+        </span>
       </div>
       <p className={styles.passive}>
         Passiva {PASSIVE_LABELS[nexian.people]} ({PEOPLE_LABELS[nexian.people]}
@@ -479,6 +474,13 @@ export default function SkillPanel({
 
               {swapSlot === slotIndex && (
                 <span className={styles.swapForm}>
+                  <span className={styles.boxHelp}>
+                    <HelpTip label="Como funciona trocar habilidade" align="right">
+                      Trocar substitui esta habilidade por outra do elemento e
+                      da categoria escolhidos. Custa 1 cristal do elemento
+                      novo, a raridade é sorteada e o grau volta para I.
+                    </HelpTip>
+                  </span>
                   <button
                     type="button"
                     className={styles.boxClose}
@@ -604,6 +606,13 @@ export default function SkillPanel({
               )}
               {trainSlot === slotIndex && (
                 <span className={`${styles.swapForm} ${styles.trainForm}`}>
+                  <span className={styles.boxHelp}>
+                    <HelpTip label="Como funciona treinar habilidade" align="right">
+                      Treinar sobe o grau da habilidade gastando Essência
+                      Elemental. Grau maior aumenta o efeito e o bônus; a
+                      raridade limita o grau máximo.
+                    </HelpTip>
+                  </span>
                   <button
                     type="button"
                     className={styles.boxClose}

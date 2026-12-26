@@ -21,6 +21,26 @@
   text-transform: uppercase;
   color: #b8934a;
 }
+.elementTips {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.headRow .elementButton {
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(217, 185, 104, 0.4);
+  background: rgba(8, 5, 7, 0.55);
+}
+.headRow .elementButton:hover,
+.headRow .elementButton:focus-visible {
+  border-color: rgba(217, 185, 104, 0.85);
+  background: rgba(8, 5, 7, 0.85);
+}
 .balances {
   display: flex;
   flex-wrap: wrap;
@@ -470,6 +490,12 @@
 
 /* Treinar igual ao Trocar (26/12): box abaixo da placa, com
    botão fechar — nada de popup no meio da tela. */
+.boxHelp {
+  position: absolute;
+  top: 9px;
+  right: 42px;
+  z-index: 2;
+}
 .boxClose {
   position: absolute;
   top: 6px;
