@@ -154,6 +154,8 @@ export interface PlayerProps {
   devAllCards?: boolean;
   /** Human relics (Fase 5.6): Manopla/Martelo/Orbe build. */
   relics?: RelicState;
+  /** Player chose "não avisar de novo" when swapping a rare+ skill. */
+  skillSwapWarningDisabled?: boolean;
 }
 
 export interface PlayerDTO {
@@ -175,6 +177,7 @@ export interface PlayerDTO {
   activeDeckId?: string;
   devAllCards?: boolean;
   relics?: RelicState;
+  skillSwapWarningDisabled?: boolean;
 }
 
 export class Player {
@@ -242,6 +245,7 @@ export class Player {
         ? props.activeDeckId
         : DECK_SLOT_DEFS[0].id,
       devAllCards: props.devAllCards === true,
+      skillSwapWarningDisabled: props.skillSwapWarningDisabled === true,
       relics: normalizeRelics(
         props.relics,
         (props.economy ? normalizeEconomy(props.economy, undefined, props.battleWins ?? 0) : emptyEconomy()).artifacts
@@ -326,6 +330,14 @@ export class Player {
     this.props.devAllCards = enabled;
     for (const nexian of this.nexians) nexian.setDevSkillsEnabled(enabled);
     this.syncActiveDeck();
+  }
+
+  get skillSwapWarningDisabled(): boolean {
+    return this.props.skillSwapWarningDisabled === true;
+  }
+
+  setSkillSwapWarningDisabled(disabled: boolean): void {
+    this.props.skillSwapWarningDisabled = disabled;
   }
 
   /** Spends materials from the real save, unless DEV overlay pays. */
@@ -935,6 +947,7 @@ export class Player {
       activeDeckId: this.activeDeckId,
       devAllCards: this.devAllCards,
       relics: this.relics,
+      skillSwapWarningDisabled: this.skillSwapWarningDisabled,
     };
   }
 
@@ -1175,6 +1188,7 @@ export class Player {
       activeDeckId: this.activeDeckId,
       devAllCards: this.devAllCards,
       relics: this.relics,
+      skillSwapWarningDisabled: this.skillSwapWarningDisabled,
     };
   }
 }

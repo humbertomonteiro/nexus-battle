@@ -506,6 +506,15 @@ export function SparkIcon({ size, className }: IconProps) {
   );
 }
 
+/** Star: skill bonus (bônus da habilidade, 26/12). */
+export function StarIcon({ size, className }: IconProps) {
+  return (
+    <Base size={size} className={className}>
+      <path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.7l5.9-.9L12 3.5Z" />
+    </Base>
+  );
+}
+
 export function CrownIcon({ size, className }: IconProps) {
   return (
     <Base size={size} className={className}>

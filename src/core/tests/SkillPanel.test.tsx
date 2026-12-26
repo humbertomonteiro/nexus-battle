@@ -13,7 +13,11 @@ import { Nexians } from "../../data/NexiansData";
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT =
   true;
 
-function makePlayer(materials: Record<string, number>, dev = false): Player {
+function makePlayer(
+  materials: Record<string, number>,
+  dev = false,
+  skillSwapWarningDisabled = false
+): Player {
   const template = JSON.parse(JSON.stringify(Nexians[0]));
   return new Player({
     id: "1",
@@ -26,6 +30,7 @@ function makePlayer(materials: Record<string, number>, dev = false): Player {
     cardsAcquired: [],
     economy: { ...emptyEconomy(0), materials },
     devAllCards: dev,
+    skillSwapWarningDisabled,
   });
 }
 
@@ -265,6 +270,74 @@ describe("tela de habilidades", () => {
     // Confirmar resolve a pergunta, mas o box de troca continua aberto.
     expect(host.textContent).not.toContain("Tem certeza que quer trocar?");
     expect(host.textContent).toContain("Elemento novo");
+  });
+
+  test("ícones de dano, bônus, cooldown e escolhas; não avisar de novo persiste no save", async () => {
+    const { host, getPlayer } = await render(
+      makePlayer({ "crystal-fire": 2, "elemental-essence": 5 })
+    );
+    // Placa: ampulheta no cooldown, estrela no efeito/bônus,
+    // espada na caixa de dano (26/12).
+    const cooldownLabels = [...host.querySelectorAll("span")].filter(
+      (el) => el.textContent?.trim() === "Cooldown"
+    );
+    expect(cooldownLabels.length).toBeGreaterThan(0);
+    expect(cooldownLabels.every((el) => el.querySelector("svg"))).toBe(true);
+    const damageLabels = [...host.querySelectorAll("span")].filter(
+      (el) => el.textContent?.trim() === "Dano"
+    );
+    expect(damageLabels.length).toBeGreaterThan(0);
+    expect(damageLabels.every((el) => el.querySelector("svg"))).toBe(true);
+    const effectLines = [...host.querySelectorAll("span")].filter((el) =>
+      el.textContent?.startsWith("Efeito:")
+    );
+    expect(effectLines.length).toBeGreaterThan(0);
+    expect(effectLines.every((el) => el.querySelector("svg"))).toBe(true);
+
+    // Treino: ícones também no comparativo.
+    await clickLabel(host, "Treinar Projeção de Fogo I");
+    const bonusLine = [...host.querySelectorAll("span")].find((el) =>
+      el.textContent?.includes("Bônus da habilidade:")
+    );
+    expect(bonusLine?.querySelector("svg")).toBeTruthy();
+    const cooldownLine = [...host.querySelectorAll("span")].find((el) =>
+      el.textContent?.includes("Cooldown 1 →")
+    );
+    expect(cooldownLine?.querySelector("svg")).toBeTruthy();
+
+    // Troca: escolhas de elemento e categoria com ícone.
+    await clickLabel(host, "Trocar Campo de Fogo raro III");
+    const fireChip = [...host.querySelectorAll("button")].find(
+      (b) => b.textContent?.trim() === "Fogo"
+    );
+    expect(fireChip?.querySelector("svg")).toBeTruthy();
+    const fieldChip = [...host.querySelectorAll("button")].find(
+      (b) => b.textContent?.trim() === "Campo"
+    );
+    expect(fieldChip?.querySelector("svg")).toBeTruthy();
+
+    // Não avisar de novo: marca, confirma e a preferência entra
+    // no save (DTO), sem garantia de elite nem custo em joias.
+    await clickLabel(host, "Confirmar troca de Campo de Fogo raro III");
+    expect(host.textContent).toContain("Não avisar de novo");
+    const checkbox = host.querySelector(
+      'input[type="checkbox"]'
+    ) as HTMLInputElement;
+    expect(checkbox).toBeTruthy();
+    await act(async () => {
+      checkbox.click();
+    });
+    await clickLabel(host, "Sim, trocar Campo de Fogo raro III");
+    expect(getPlayer().skillSwapWarningDisabled).toBe(true);
+    expect(getPlayer().toDTO().skillSwapWarningDisabled).toBe(true);
+    expect(getPlayer().toProps().skillSwapWarningDisabled).toBe(true);
+
+    // Próxima troca rara ou superior não pergunta mais.
+    await clickLabel(host, "Trocar Revestimento de Fogo lendário IV");
+    await clickLabel(host, "Confirmar troca de Revestimento de Fogo lendário IV");
+    expect(host.textContent).not.toContain("Tem certeza que quer trocar?");
+    expect(host.textContent).toContain("Nova habilidade: Revestimento de Fogo");
+    expect(getPlayer().realEconomy.materials["crystal-fire"]).toBeUndefined();
   });
 
   test("DEV mostra ajustes de raridade/grau e não toca no kit real", async () => {

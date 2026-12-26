@@ -418,6 +418,9 @@
   gap: 3px;
 }
 .sealLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
   font-size: 0.58rem;
   color: rgba(220, 200, 160, 0.7);
 }
@@ -451,6 +454,9 @@
   background: rgba(8, 5, 7, 0.72);
 }
 .damageLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   font-size: 0.68rem;
   color: rgba(220, 200, 160, 0.75);
 }
@@ -597,4 +603,29 @@
   .trainCost {
     font-size: 0.72rem;
   }
+}
+
+/* Ícones inline de dano/bônus/cooldown e escolhas (26/12). */
+.inlineIcon {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: -2px;
+  margin-right: 4px;
+  color: #cdb06a;
+}
+.chip .inlineIcon {
+  margin-right: 0;
+}
+.dontWarnAgain {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  cursor: pointer;
+  color: rgba(232, 220, 240, 0.88);
+}
+.dontWarnAgain input {
+  width: 16px;
+  height: 16px;
+  accent-color: #b8934a;
+  cursor: pointer;
 }

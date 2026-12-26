@@ -38,7 +38,9 @@ import HelpTip from "../../../../ui/HelpTip";
 import {
   ElementIcon,
   GearIcon,
+  HourglassIcon,
   SkillCategoryIcon,
+  StarIcon,
   SparkIcon,
   SwapIcon,
   SwordsIcon,
@@ -150,7 +152,9 @@ function SkillSeals({ cooldown }: { cooldown: number }) {
   return (
     <span className={styles.seals}>
       <span className={styles.sealWrap}>
-        <span className={styles.sealLabel}>Cooldown</span>
+        <span className={styles.sealLabel}>
+          <HourglassIcon size={13} /> Cooldown
+        </span>
         <span className={styles.seal}>{cooldown}</span>
       </span>
     </span>
@@ -179,6 +183,7 @@ export default function SkillPanel({
   const [swapStat, setSwapStat] = useState<SkillStat>("elementalAtk");
   const [trainSlot, setTrainSlot] = useState<number | null>(null);
   const [pendingSwapSlot, setPendingSwapSlot] = useState<number | null>(null);
+  const [dontWarnSwapAgain, setDontWarnSwapAgain] = useState(false);
 
   if (!kit) return null;
 
@@ -201,6 +206,7 @@ export default function SkillPanel({
   const openSwap = (slotIndex: number) => {
     setTrainSlot(null);
     setPendingSwapSlot(null);
+    setDontWarnSwapAgain(false);
     setSwapSlot(swapSlot === slotIndex ? null : slotIndex);
     setSwapElement(kit.slots[slotIndex].element);
     setSwapCategory(kit.slots[slotIndex].category);
@@ -212,12 +218,16 @@ export default function SkillPanel({
     // o primeiro clique só abre a pergunta, sem gastar o cristal.
     if (
       kit.slots[slotIndex].rarity !== "common" &&
+      !player.skillSwapWarningDisabled &&
       pendingSwapSlot !== slotIndex
     ) {
       setPendingSwapSlot(slotIndex);
       return;
     }
+    if (pendingSwapSlot === slotIndex && dontWarnSwapAgain)
+      player.setSkillSwapWarningDisabled(true);
     setPendingSwapSlot(null);
+    setDontWarnSwapAgain(false);
     const result = player.swapSkill(
       slotIndex,
       swapElement,
@@ -325,19 +335,19 @@ export default function SkillPanel({
           <span className={styles.plaqueBody}>
             <span className={styles.nameRow}>
               <span className={styles.plaqueName}>{physical.name}</span>
-              <span className={styles.seals}>
-                <span className={styles.sealWrap}>
-                  <span className={styles.sealLabel}>Cooldown</span>
-                  <span className={styles.seal}>0</span>
-                </span>
-              </span>
+              <SkillSeals cooldown={0} />
             </span>
             <span className={styles.effect}>
+              <span className={styles.inlineIcon} aria-hidden="true">
+                <StarIcon size={15} />
+              </span>
               Efeito: {physical.effect.description}
             </span>
           </span>
           <span className={styles.damageBox}>
-            <span className={styles.damageLabel}>Dano</span>
+            <span className={styles.damageLabel}>
+              <SwordsIcon size={15} /> Dano
+            </span>
             <strong className={styles.damageValue}>{physical.damage}</strong>
           </span>
         </li>
@@ -384,6 +394,9 @@ export default function SkillPanel({
                 </span>
 
                 <span className={styles.effect}>
+                  <span className={styles.inlineIcon} aria-hidden="true">
+                    <StarIcon size={15} />
+                  </span>
                   Efeito:{" "}
                   {resolved.healPercent
                     ? `cura biológica thalassai de ${resolved.healPercent}% do HP máximo`
@@ -411,7 +424,19 @@ export default function SkillPanel({
               </span>
               <span className={styles.damageBox}>
                 <span className={styles.damageLabel}>
-                  {resolved.healPercent ? "Cura" : resolved.field ? "Campo" : "Dano"}
+                  {resolved.healPercent ? (
+                    <>
+                      <SparkIcon size={15} /> Cura
+                    </>
+                  ) : resolved.field ? (
+                    <>
+                      <SkillCategoryIcon category="field" size={15} /> Campo
+                    </>
+                  ) : (
+                    <>
+                      <SwordsIcon size={15} /> Dano
+                    </>
+                  )}
                 </span>
                 <strong className={styles.damageValue}>
                   {resolved.healPercent
@@ -485,7 +510,7 @@ export default function SkillPanel({
                     type="button"
                     className={styles.boxClose}
                     aria-label={`Fechar troca de ${resolved.name}`}
-                    onClick={() => { setSwapSlot(null); setPendingSwapSlot(null); }}
+                    onClick={() => { setSwapSlot(null); setPendingSwapSlot(null); setDontWarnSwapAgain(false); }}
                   >
                     ✕
                   </button>
@@ -499,6 +524,13 @@ export default function SkillPanel({
                         aria-pressed={swapElement === element}
                         onClick={() => { setSwapElement(element); setPendingSwapSlot(null); }}
                       >
+                        <span
+                          className={styles.inlineIcon}
+                          style={{ color: ELEMENT_COLORS[element] }}
+                          aria-hidden="true"
+                        >
+                          <ElementIcon element={element} size={16} />
+                        </span>
                         {ELEMENT_LABELS[element]}
                       </button>
                     ))}
@@ -534,6 +566,7 @@ export default function SkillPanel({
                             aria-pressed={swapStat === stat}
                             onClick={() => { setSwapStat(stat); setPendingSwapSlot(null); }}
                           >
+                            <StarIcon size={14} />
                             {SKILL_STAT_LABELS[stat]}
                           </button>
                         ))}
@@ -571,6 +604,16 @@ export default function SkillPanel({
                         kit, a raridade da nova será sorteada e o grau volta
                         para I.
                       </span>
+                      <label className={styles.dontWarnAgain}>
+                        <input
+                          type="checkbox"
+                          checked={dontWarnSwapAgain}
+                          onChange={(event) =>
+                            setDontWarnSwapAgain(event.target.checked)
+                          }
+                        />
+                        Não avisar de novo
+                      </label>
                       <span className={styles.swapConfirmActions}>
                         <button
                           type="button"
@@ -585,7 +628,7 @@ export default function SkillPanel({
                           type="button"
                           className={styles.cancelButton}
                           aria-label={`Cancelar troca de ${resolved.name}`}
-                          onClick={() => setPendingSwapSlot(null)}
+                          onClick={() => { setPendingSwapSlot(null); setDontWarnSwapAgain(false); }}
                         >
                           Cancelar
                         </button>
@@ -632,6 +675,15 @@ export default function SkillPanel({
                           <strong>{GRADE_LABELS[nextSlot.grade]}</strong>
                         </span>
                         <span>
+                          <span className={styles.inlineIcon} aria-hidden="true">
+                            {resolved.healPercent ? (
+                              <SparkIcon size={15} />
+                            ) : resolved.field ? (
+                              <SkillCategoryIcon category="field" size={15} />
+                            ) : (
+                              <SwordsIcon size={15} />
+                            )}
+                          </span>{" "}
                           {resolved.healPercent
                             ? "Cura"
                             : resolved.field
@@ -652,6 +704,9 @@ export default function SkillPanel({
                           </strong>
                         </span>
                         <span>
+                          <span className={styles.inlineIcon} aria-hidden="true">
+                            <StarIcon size={15} />
+                          </span>{" "}
                           Bônus da habilidade:{" "}
                           {bonusText(skillStatBonuses(slot))} →{" "}
                           <strong>{bonusText(skillStatBonuses(nextSlot))}</strong>{" "}
@@ -661,6 +716,9 @@ export default function SkillPanel({
                           </HelpTip>
                         </span>
                         <span>
+                          <span className={styles.inlineIcon} aria-hidden="true">
+                            <HourglassIcon size={15} />
+                          </span>{" "}
                           Cooldown {resolved.turnCooldown} →{" "}
                           <strong>{next.turnCooldown}</strong>
                         </span>
