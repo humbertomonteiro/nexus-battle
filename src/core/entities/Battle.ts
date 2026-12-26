@@ -72,6 +72,7 @@ export function manaCapForRound(round: number): number {
   return Math.max(1, Math.min(10, round));
 }
 import { Player, type PlayerProps } from "./Player";
+import type { RelicBonuses } from "../services/Relics";
 import { Human, type Amplification } from "./Human";
 import { Nexian } from "./Nexian";
 
@@ -95,6 +96,10 @@ export interface BattleState {
   };
   /** Mana cap of the current round (rising curve, max 10). */
   manaCap: number;
+  /** Per-side mana cap (Manopla relic accelerates the curve). */
+  manaCaps: { player1: number; player2: number };
+  /** Equipped relic bonuses per side (Fase 5.6). */
+  relicBonuses: { player1: RelicBonuses; player2: RelicBonuses };
   /** Active equipment per side, for the Yu-Gi-Oh field. */
   equipment: {
     player1: ActiveEffect[];
@@ -158,6 +163,8 @@ export class Battle {
   private battleActor: BattleActor;
   private cardManagerP1: CardManager;
   private cardManagerP2: CardManager;
+  /** Equipped relic bonuses per side (Fase 5.6). */
+  private relicBonuses: { player1: RelicBonuses; player2: RelicBonuses };
 
   p1Cooldowns: Map<string, number> = new Map();
   p2Cooldowns: Map<string, number> = new Map();
@@ -202,6 +209,9 @@ export class Battle {
       battleWins: props.battleWins ?? 0,
       humanLevel: props.humanLevel ?? 0,
       humanStats: props.humanStats ? { ...props.humanStats } : undefined,
+      relics: props.relics,
+      devAllCards: props.devAllCards,
+      economy: props.economy,
       nexianSquad: props.nexianSquad.map((n) => {
         const dto = n instanceof Nexian ? n.toDTO() : n;
         return new Nexian({
@@ -234,6 +244,13 @@ export class Battle {
     };
     this.player1.activeNexian.setHumanStatBonus(this.humans.player1.statPoints);
     this.player2.activeNexian.setHumanStatBonus(this.humans.player2.statPoints);
+    // Relics (Fase 5.6): equipped Manopla/Martelo/Orbe bonuses.
+    this.relicBonuses = {
+      player1: this.player1.relicBonuses(),
+      player2: this.player2.relicBonuses(),
+    };
+    this.player1.activeNexian.setRelicBonuses(this.relicBonuses.player1);
+    this.player2.activeNexian.setRelicBonuses(this.relicBonuses.player2);
     this.currentTurn = "player1";
 
     this.effectManager = new EffectManager();
@@ -243,12 +260,14 @@ export class Battle {
     this.cardManagerP1 = new CardManager(
       this.player1,
       this.player1.activeNexian,
-      this.effectManager
+      this.effectManager,
+      this.relicBonuses.player1
     );
     this.cardManagerP2 = new CardManager(
       this.player2,
       this.player2.activeNexian,
-      this.effectManager
+      this.effectManager,
+      this.relicBonuses.player2
     );
 
     this.syncSynergyPower();
@@ -374,13 +393,26 @@ export class Battle {
   }
 
   /**
+   * Mana cap for a side: round curve, plus the Manopla bonus as
+   * starting reserve in round 1 only (simulation: a permanent
+   * +1 made evolution near-guaranteed for both sides).
+   */
+  manaCapFor(side: BattleSide): number {
+    return Math.min(
+      10,
+      manaCapForRound(this.round) +
+        (this.round <= 1 ? this.relicBonuses[side].manaBonus : 0)
+    );
+  }
+
+  /**
    * Human amplification for a side right now (Fase 3): mana-cap tier
    * plus equipment bonus. Spending mana on cards does not lower it.
    */
   amplificationFor(side: BattleSide): Amplification {
     const nexian = this.sidePlayer(side).activeNexian;
     return this.humans[side].amplification(
-      manaCapForRound(this.round),
+      this.manaCapFor(side),
       nexian.amplificationBonusPercent()
     );
   }
@@ -526,7 +558,7 @@ export class Battle {
    */
   private refillMana(player: "player1" | "player2"): void {
     const target = player === "player1" ? this.player1 : this.player2;
-    const cap = manaCapForRound(this.round);
+    const cap = this.manaCapFor(player);
     const refillTo = Math.max(0, cap - this.reactiveSpent[player]);
     target.setMana(Math.max(target.mana, refillTo));
     this.reactiveSpent[player] = 0;
@@ -612,7 +644,12 @@ export class Battle {
         player2: this.getAvailableCards("player2"),
       },
       battleSynergy: { ...this.battleSynergy },
-      manaCap: manaCapForRound(this.round),
+      manaCap: this.manaCapFor("player1"),
+      manaCaps: {
+        player1: this.manaCapFor("player1"),
+        player2: this.manaCapFor("player2"),
+      },
+      relicBonuses: this.relicBonuses,
       equipment: {
         player1: this.cardManagerP1.getEquipped(),
         player2: this.cardManagerP2.getEquipped(),
@@ -1289,9 +1326,14 @@ export class Battle {
         ? this.player1.activeNexian
         : this.player2.activeNexian;
 
+    // Manopla (Fase 5.6): synergy gained in battle grows by %.
+    const boosted =
+      gain > 0
+        ? gain * (1 + this.relicBonuses[player].synergyGainPercent / 100)
+        : gain;
     this.battleSynergy[player] = Math.min(
       100,
-      this.battleSynergy[player] + gain
+      this.battleSynergy[player] + boosted
     );
     this.syncSynergyPower();
     void nexian;

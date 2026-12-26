@@ -33,6 +33,20 @@ import {
   type ForgeQuality,
 } from "../services/Forge";
 import { ALL_CARDS, cardByName } from "../../data/NexianCards";
+import {
+  effectiveRelics,
+  emptyRelicState,
+  equippedRelicBonuses,
+  normalizeRelics,
+  relicDefById,
+  sacrificeTerms,
+  RELICS,
+  type OwnedRelic,
+  type RelicBonuses,
+  type RelicState,
+  type RelicType,
+} from "../services/Relics";
+import type { NexianElement } from "../types/Types";
 
 /** Deck limit (Humberto, 22/12): collection can grow, deck cannot. */
 export const MAX_DECK_CARDS = 14;
@@ -113,6 +127,8 @@ export interface PlayerProps {
   activeDeckId?: string;
   /** Development key: every card unlocked for testing. */
   devAllCards?: boolean;
+  /** Human relics (Fase 5.6): Manopla/Martelo/Orbe build. */
+  relics?: RelicState;
 }
 
 export interface PlayerDTO {
@@ -133,6 +149,7 @@ export interface PlayerDTO {
   decks?: DeckSlot[];
   activeDeckId?: string;
   devAllCards?: boolean;
+  relics?: RelicState;
 }
 
 export class Player {
@@ -196,6 +213,10 @@ export class Player {
         ? props.activeDeckId
         : DECK_SLOT_DEFS[0].id,
       devAllCards: props.devAllCards === true,
+      relics: normalizeRelics(
+        props.relics,
+        (props.economy ? normalizeEconomy(props.economy, undefined, props.battleWins ?? 0) : emptyEconomy()).artifacts
+      ),
       name: props.name,
     };
     // Forge state applies over the base cards everywhere (Fase 5):
@@ -454,6 +475,148 @@ export class Player {
     return gained;
   }
 
+  /** Real relic state, exactly as saved (DEV copies never enter it). */
+  get relics(): RelicState {
+    const state = this.props.relics ?? emptyRelicState();
+    return {
+      owned: state.owned.map((r) => ({ ...r })),
+      equipped: { ...state.equipped },
+      devOwned: state.devOwned.map((r) => ({ ...r })),
+      consumedDevUids: [...state.consumedDevUids],
+    };
+  }
+
+  /** Relics usable now: real collection plus DEV copies when key on. */
+  get effectiveRelics(): OwnedRelic[] {
+    return effectiveRelics(this.relics, this.devAllCards);
+  }
+
+  /** Equipped relic bonuses for battle (caps applied). */
+  relicBonuses(partnerElement?: NexianElement): RelicBonuses {
+    return equippedRelicBonuses(
+      this.relics,
+      this.devAllCards,
+      partnerElement ?? this.activeNexian.element
+    );
+  }
+
+  /** Equips one relic in its type slot (null clears the slot). */
+  equipRelic(type: RelicType, uid: string | null): boolean {
+    const state = this.relics;
+    if (uid !== null) {
+      const relic = this.effectiveRelics.find((r) => r.uid === uid);
+      const def = relic ? relicDefById(relic.defId) : undefined;
+      if (!relic || !def || def.type !== type) return false;
+    }
+    state.equipped[type] = uid;
+    this.props.relics = state;
+    return true;
+  }
+
+  /**
+   * Sacrifice (Fase 5.6): 3 relics of the same type and rarity
+   * raise the main one step. Common -> rare guaranteed, rare ->
+   * legendary 60% (main kept, sacrifices lost), legendary ->
+   * Legado guaranteed spending jewels. DEV copies sacrifice among
+   * themselves and never touch the real collection; with the DEV
+   * key on, jewels come from the overlay, never the real save.
+   */
+  sacrificeRelic(
+    mainUid: string,
+    sacrificeUids: string[],
+    random: () => number = Math.random
+  ):
+    | { ok: true; success: boolean; chance: number; jewelCost: number }
+    | { ok: false; reason: string } {
+    const usable = this.effectiveRelics;
+    const main = usable.find((r) => r.uid === mainUid);
+    if (!main) return { ok: false, reason: "Você não tem essa relíquia." };
+    const mainDef = relicDefById(main.defId);
+    if (!mainDef) return { ok: false, reason: "Relíquia desconhecida." };
+    const terms = sacrificeTerms(main.rarity);
+    if (!terms)
+      return { ok: false, reason: "Relíquia de Legado já está no topo." };
+    const unique = [...new Set(sacrificeUids)];
+    if (unique.length !== RELICS.sacrificeCount)
+      return {
+        ok: false,
+        reason: `Escolha ${RELICS.sacrificeCount} relíquias para sacrificar.`,
+      };
+    if (unique.includes(mainUid))
+      return { ok: false, reason: "A principal não pode ser sacrificada." };
+    const state = this.relics;
+    const equippedUids = new Set(
+      Object.values(state.equipped).filter(Boolean) as string[]
+    );
+    const sacrifices: OwnedRelic[] = [];
+    for (const uid of unique) {
+      const relic = usable.find((r) => r.uid === uid);
+      const def = relic ? relicDefById(relic.defId) : undefined;
+      if (!relic || !def)
+        return { ok: false, reason: "Você não tem uma das relíquias escolhidas." };
+      if (def.type !== mainDef.type || relic.rarity !== main.rarity)
+        return {
+          ok: false,
+          reason: "O sacrifício pede relíquias do mesmo tipo e raridade da principal.",
+        };
+      if (Boolean(relic.devOnly) !== Boolean(main.devOnly))
+        return {
+          ok: false,
+          reason: "Relíquias DEV só sacrificam com relíquias DEV.",
+        };
+      if (equippedUids.has(uid))
+        return {
+          ok: false,
+          reason: "Relíquia equipada não pode ser sacrificada. Desequipe antes.",
+        };
+      sacrifices.push(relic);
+    }
+    if (terms.jewelCost > 0 && this.economy.jewels < terms.jewelCost)
+      return {
+        ok: false,
+        reason: `Joias insuficientes: o Legado custa ${terms.jewelCost}.`,
+      };
+    const success = random() * 100 < terms.chance;
+    // Consume the sacrifices either way (failure loses them).
+    if (main.devOnly) {
+      const devOwnedUids = new Set(state.devOwned.map((r) => r.uid));
+      state.devOwned = state.devOwned.filter((r) => !unique.includes(r.uid));
+      for (const uid of unique) {
+        if (!devOwnedUids.has(uid)) state.consumedDevUids.push(uid);
+      }
+      if (success) {
+        state.devOwned = state.devOwned.filter((r) => r.uid !== mainUid);
+        if (!devOwnedUids.has(mainUid)) state.consumedDevUids.push(mainUid);
+        state.devOwned.push({
+          uid: `dev-result-${main.defId}-${terms.next}-${state.devOwned.length + state.consumedDevUids.length}`,
+          defId: main.defId,
+          rarity: terms.next,
+          devOnly: true,
+        });
+        // Keep the slot pointing at the raised relic.
+        for (const type of Object.keys(state.equipped) as RelicType[]) {
+          if (state.equipped[type] === mainUid)
+            state.equipped[type] =
+              state.devOwned[state.devOwned.length - 1].uid;
+        }
+      }
+    } else {
+      state.owned = state.owned.filter((r) => !unique.includes(r.uid));
+      if (success) {
+        state.owned = state.owned.map((r) =>
+          r.uid === mainUid ? { ...r, rarity: terms.next } : r
+        );
+      }
+    }
+    this.props.relics = state;
+    if (terms.jewelCost > 0 && !this.devAllCards) {
+      const economy = this.realEconomy;
+      economy.jewels -= terms.jewelCost;
+      this.props.economy = economy;
+    }
+    return { ok: true, success, chance: terms.chance, jewelCost: terms.jewelCost };
+  }
+
   get cardForge(): CardForgeRecord {
     return JSON.parse(JSON.stringify(this.props.cardForge ?? {}));
   }
@@ -564,6 +727,7 @@ export class Player {
       decks: (this.props.decks ?? []).map((d) => ({ ...d, cards: [...d.cards] })),
       activeDeckId: this.activeDeckId,
       devAllCards: this.devAllCards,
+      relics: this.relics,
     };
   }
 
@@ -803,6 +967,7 @@ export class Player {
       decks: (this.props.decks ?? []).map((d) => ({ ...d, cards: [...d.cards] })),
       activeDeckId: this.activeDeckId,
       devAllCards: this.devAllCards,
+      relics: this.relics,
     };
   }
 }

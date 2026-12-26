@@ -7,6 +7,7 @@ import {
 } from "../entities/Human";
 import { normalizeEconomy } from "./Economy";
 import { normalizeCardForge } from "./Forge";
+import { normalizeRelics } from "./Relics";
 import type { NexianCard } from "../types/CardsTypes";
 import type { NexianProps } from "../types/NexianTypes";
 
@@ -222,5 +223,15 @@ export function migrateSavedPlayer(parsed: Record<string, unknown>) {
     activeDeckId:
       typeof parsed.activeDeckId === "string" ? parsed.activeDeckId : undefined,
     devAllCards,
+    // Fase 5.6: relics; old saves start empty, prepared artifacts
+    // (if any) convert so nothing is lost.
+    relics: normalizeRelics(
+      parsed.relics,
+      normalizeEconomy(
+        parsed.economy,
+        parsed.bag,
+        typeof parsed.battleWins === "number" ? parsed.battleWins : 0
+      ).artifacts
+    ),
   };
 }

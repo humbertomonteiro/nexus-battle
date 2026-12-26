@@ -106,8 +106,12 @@ describe("telas da dupla", () => {
     expect(saved).toBe(1);
 
     await click(host, "Relíquias");
-    expect(host.textContent).toContain("Espaço 1");
-    expect(host.textContent).toContain("Espaço 3");
+    // Fase 5.6: slots Manopla/Martelo/Orbe, coleção vazia honesta
+    // (drop só na história; DEV desligado neste jogador).
+    expect(host.textContent).toContain("Manopla");
+    expect(host.textContent).toContain("Martelo");
+    expect(host.textContent).toContain("Orbe");
+    expect(host.textContent).toContain("Nenhuma relíquia ainda");
 
     await click(host, "Forja");
     expect(host.textContent).toContain("Aprimore um card");

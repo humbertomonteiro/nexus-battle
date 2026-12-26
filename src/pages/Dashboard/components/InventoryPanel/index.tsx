@@ -19,6 +19,12 @@ import {
   type MaterialDef,
 } from "../../../../core/services/Economy";
 import { RARITY_LABELS } from "../../../../ui/labels";
+import {
+  RELIC_RARITY_LABELS,
+  RELIC_TYPE_LABELS,
+  relicDefById,
+  relicEffectText,
+} from "../../../../core/services/Relics";
 
 /**
  * Inventory (Humberto, 24-25/12): simple equal squares --
@@ -119,7 +125,30 @@ export default function InventoryPanel({ player, createPlayer, inventoryHost, on
   const corrupted = found.filter((m) => m.family === "corrupted");
   const essence = found.filter((m) => m.family === "essence");
   const crystals = found.filter((m) => m.family === "crystal");
-  const artifacts = economy.artifacts.filter((artifact) => matches(artifact.name));
+  // Relics (Fase 5.6): inventory only shows what you have;
+  // mounting/sacrificing is on the alchemist screen.
+  const relicStacks = (() => {
+    const grouped = new Map<string, { defId: string; rarity: string; devOnly: boolean; count: number; equipped: boolean }>();
+    const equippedUids = new Set(
+      Object.values(player.relics.equipped).filter(Boolean) as string[]
+    );
+    for (const relic of player.effectiveRelics) {
+      const def = relicDefById(relic.defId);
+      if (!def || !matches(def.name)) continue;
+      const key = `${relic.defId}-${relic.rarity}-${relic.devOnly ? "dev" : "real"}`;
+      const stack = grouped.get(key) ?? {
+        defId: relic.defId,
+        rarity: relic.rarity,
+        devOnly: Boolean(relic.devOnly),
+        count: 0,
+        equipped: false,
+      };
+      stack.count += 1;
+      if (equippedUids.has(relic.uid)) stack.equipped = true;
+      grouped.set(key, stack);
+    }
+    return [...grouped.values()];
+  })();
   const activeCategory = CATEGORIES.find((item) => item.id === category) ?? CATEGORIES[0];
 
   const renderItem = (material: MaterialDef, featured = false) => {
@@ -308,28 +337,40 @@ export default function InventoryPanel({ player, createPlayer, inventoryHost, on
               <p className={styles.sectionDescription}>
                 Consulta — montar é no Alquimista
               </p>
-              {artifacts.length > 0 ? (
+              {relicStacks.length > 0 ? (
                 <div className={styles.itemGrid}>
-                  {artifacts.map((artifact) => (
-                    <div
-                      key={artifact.id}
-                      className={`${styles.item} ${styles[`rarity-${artifact.rarity}`]}`}
-                    >
-                      <span className={styles.itemIcon}>
-                        <HumanIcon size={28} />
-                      </span>
-                      <span className={styles.itemText}>
-                        <span className={styles.itemName}>{artifact.name}</span>
-                        <span className={styles.itemMeta}>
-                          {RARITY_LABELS[artifact.rarity]}
+                  {relicStacks.map((stack) => {
+                    const def = relicDefById(stack.defId)!;
+                    const rarity = stack.rarity as keyof typeof RELIC_RARITY_LABELS;
+                    return (
+                      <div
+                        key={`${stack.defId}-${stack.rarity}-${stack.devOnly}`}
+                        className={`${styles.item} ${styles[`rarity-${stack.rarity}`] ?? ""}`}
+                        title={relicEffectText(def, rarity)}
+                      >
+                        <span className={styles.itemIcon}>
+                          <HumanIcon size={28} />
                         </span>
-                      </span>
-                    </div>
-                  ))}
+                        <span className={styles.itemText}>
+                          <span className={styles.itemName}>
+                            {def.name}
+                            {stack.count > 1 ? ` ×${stack.count}` : ""}
+                          </span>
+                          <span className={styles.itemMeta}>
+                            {RELIC_TYPE_LABELS[def.type]} ·{" "}
+                            {RELIC_RARITY_LABELS[rarity]}
+                            {stack.devOnly ? " · DEV" : ""}
+                            {stack.equipped ? " · equipada" : ""} ·{" "}
+                            {relicEffectText(def, rarity)}
+                          </span>
+                        </span>
+                      </div>
+                    );
+                  })}
                 </div>
               ) : (
                 <p className={styles.sectionEmpty}>
-                  {term && economy.artifacts.length > 0
+                  {term && player.effectiveRelics.length > 0
                     ? "Nada encontrado com esse nome."
                     : "Nenhuma relíquia ainda."}
                 </p>

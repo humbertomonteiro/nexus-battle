@@ -1471,7 +1471,7 @@ function BattleArenaInner({
             className={`${styles.manaCrystal} ${
               i < owner.mana
                 ? styles.manaCrystalFull
-                : i < battleState.manaCap
+                : i < battleState.manaCaps[side]
                   ? styles.manaCrystalSpent
                   : styles.manaCrystalFuture
             }`}
@@ -1513,12 +1513,12 @@ function BattleArenaInner({
         role="img"
         aria-label={
           side === "player1"
-            ? `Sua mana ${owner.mana} de ${battleState.manaCap}`
-            : `Mana do oponente ${owner.mana} de ${battleState.manaCap}`
+            ? `Sua mana ${owner.mana} de ${battleState.manaCaps[side]}`
+            : `Mana do oponente ${owner.mana} de ${battleState.manaCaps[side]}`
         }
-        title={`Mana ${owner.mana}/${battleState.manaCap}${
-          battleState.manaCap < MAX_MANA_DISPLAY
-            ? ` · próximo round ${battleState.manaCap + 1}`
+        title={`Mana ${owner.mana}/${battleState.manaCaps[side]}${
+          battleState.manaCaps[side] < MAX_MANA_DISPLAY
+            ? ` · próximo round ${battleState.manaCaps[side] + 1}`
             : ""
         }`}
       >
@@ -2788,8 +2788,8 @@ function BattleArenaInner({
                 <div
                   className={styles.cardDrawerMana}
                   role="img"
-                  aria-label={`Sua mana ${p1.mana} de ${battleState.manaCap}`}
-                  title={`Mana ${p1.mana}/${battleState.manaCap}`}
+                  aria-label={`Sua mana ${p1.mana} de ${battleState.manaCaps.player1}`}
+                  title={`Mana ${p1.mana}/${battleState.manaCaps.player1}`}
                 >
                   <ManaCrystalRow side="player1" idSuffix="drawer" />
                 </div>

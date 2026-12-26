@@ -14,6 +14,38 @@ export class Nexian {
    * battle. Set by Battle; never stored as nexian attributes.
    */
   private humanStatBonus = { accuracy: 0, resistance: 0, critical: 0 };
+  /**
+   * Relic bonuses (Fase 5.6): the human's Orbe raises speed % and
+   * skill power %. Set by Battle from the equipped relics; never
+   * stored as nexian attributes.
+   */
+  private relicSpeedPercent = 0;
+  private relicSkillPercent = 0;
+  private relicAffinityPercent = 0;
+
+  setRelicBonuses(bonuses: {
+    speedPercent: number;
+    skillPercent: number;
+    affinityPercent: number;
+  }): void {
+    this.relicSpeedPercent = Math.max(0, Math.min(15, bonuses.speedPercent));
+    this.relicSkillPercent = Math.max(0, Math.min(25, bonuses.skillPercent));
+    this.relicAffinityPercent = Math.max(
+      0,
+      Math.min(25, bonuses.affinityPercent)
+    );
+  }
+
+  get relicSpeed(): number {
+    return this.relicSpeedPercent;
+  }
+
+  /** Orbe skill buff % for a technique element (affinity = primary). */
+  relicSkillPercentFor(element: Element): number {
+    const affinity =
+      element === this.props.element ? this.relicAffinityPercent : 0;
+    return Math.min(25, this.relicSkillPercent + affinity);
+  }
 
   setHumanStatBonus(bonus: {
     accuracy: number;
@@ -120,7 +152,11 @@ export class Nexian {
     // Calcula o total de modificadores percentuais e fixos.
     // Sinergia da dupla vira poder: +1% atk físico/elemental/def a cada 10 (teto +10%).
     let percentageTotal =
-      stat === "physicalAtk" || stat === "elementalAtk" || stat === "def" ? this.synergyPowerPercent : 0;
+      stat === "physicalAtk" || stat === "elementalAtk" || stat === "def"
+        ? this.synergyPowerPercent
+        : stat === "vel"
+          ? this.relicSpeedPercent
+          : 0;
     let fixedTotal =
       stat === "accuracy"
         ? this.humanStatBonus.accuracy

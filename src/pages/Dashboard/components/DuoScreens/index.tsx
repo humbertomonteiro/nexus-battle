@@ -13,6 +13,7 @@ import { peoplePassives } from "../../../../data/PeoplePassives";
 import { elementalEffectDescription } from "../../../../core/services/ElementalEffects";
 import HelpTip from "../../../../ui/HelpTip";
 import DeckPanel from "./DeckPanel";
+import RelicPanel from "./RelicPanel";
 import styles from "./DuoScreens.module.css";
 
 /**
@@ -228,23 +229,7 @@ export function AlchemistScreen({
         )}
 
         {section === "relics" && (
-          <div className={styles.centerInner}>
-            <h3 className={styles.centerTitle}>Relíquias</h3>
-            <p className={styles.centerNote}>
-              Monte a build do alquimista com relíquias de precisão,
-              crítico, resistência e mais. Os espaços já estão aqui;
-              as relíquias chegam numa próxima fase.
-            </p>
-            <div className={styles.relicSlots}>
-              {[0, 1, 2].map((i) => (
-                <div key={i} className={styles.relicSlot}>
-                  <span className={styles.relicGlyph} aria-hidden="true">✦</span>
-                  <span>Espaço {i + 1}</span>
-                  <span className={styles.relicEmpty}>vazio</span>
-                </div>
-              ))}
-            </div>
-          </div>
+          <RelicPanel player={player} createPlayer={createPlayer} />
         )}
 
         {section === "forge" && (
