@@ -85,3 +85,79 @@
   .chip{padding:.3rem .5rem;font-size:.64rem}
   .confirmButton{padding:.5rem .8rem;font-size:.68rem}
 }
+
+/* Placas de habilidade (referência dele, 26/12): bg na cor do
+   elemento como na batalha, ícone em círculo, selos e dano. */
+.plaque{
+  position:relative;display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+  padding:16px 18px;border:1px solid;border-radius:6px;
+}
+.plaqueLocked{opacity:.78;border-style:dashed}
+.orb{
+  flex:none;width:72px;height:72px;display:grid;place-items:center;
+  border:2px solid;border-radius:50%;
+  background:radial-gradient(circle at 35% 32%,rgba(255,255,255,.16),rgba(0,0,0,.9) 68%);
+}
+.plaqueBody{flex:1 1 220px;min-width:0;display:flex;flex-direction:column;gap:3px}
+.plaqueName{font-family:'Cinzel',serif;font-size:1.55rem;font-weight:700;line-height:1.1;color:#e8dcc0}
+.seals{display:flex;gap:12px;align-items:flex-start}
+.sealWrap{display:flex;flex-direction:column;align-items:center;gap:3px}
+.sealLabel{font-size:.62rem;color:rgba(220,200,160,.7)}
+.seal{
+  min-width:28px;height:28px;padding:0 5px;display:grid;place-items:center;
+  border:1px solid rgba(217,185,104,.5);border-radius:4px;
+  background:rgba(8,5,7,.85);color:#fff;
+  font-family:'Cinzel',serif;font-size:.8rem;font-weight:800;
+}
+.sealGrade{background:#4a6a8a;color:#eaf2fa}
+.damageBox{
+  flex:none;display:flex;flex-direction:column;align-items:center;gap:1px;
+  padding:8px 16px;border:1px solid rgba(217,185,104,.55);border-radius:4px;
+  background:rgba(8,5,7,.72);
+}
+.damageLabel{font-size:.68rem;color:rgba(220,200,160,.75)}
+.damageValue{font-family:'Cinzel',serif;font-size:1.7rem;line-height:1;color:#e8dcc0}
+.plaqueActions{flex-basis:100%;display:flex;justify-content:flex-end;gap:8px}
+.devRow{flex-basis:100%;opacity:.75}
+.devChip{padding:2px 7px;font-size:.62rem}
+.swapForm{flex-basis:100%}
+
+/* Menu de treino no meio da tela, mesmo layout da placa. */
+.trainBackdrop{
+  position:fixed;inset:0;z-index:60;display:grid;place-items:center;
+  padding:18px;background:rgba(3,2,4,.72);
+}
+.trainMenu{
+  background-color:#0d090b;
+  position:relative;width:min(760px,100%);max-height:92dvh;overflow-y:auto;
+  display:flex;flex-direction:column;gap:14px;
+  padding:20px 22px;border:1px solid;border-radius:8px;
+}
+.trainClose{
+  position:absolute;top:8px;right:10px;cursor:pointer;
+  background:none;border:none;color:rgba(220,200,160,.8);font-size:1rem;
+}
+.trainHead{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding-right:18px}
+.trainCompare{
+  display:flex;flex-direction:column;gap:5px;
+  padding-top:12px;border-top:1px solid rgba(217,185,104,.3);
+  font-size:.88rem;color:rgba(232,220,240,.88);
+}
+.trainCompare strong{color:#cdb06a}
+.trainCost{margin:0;font-size:.84rem;color:rgba(220,200,160,.8)}
+
+@media (max-height:500px) and (orientation:landscape){
+  .plaque{gap:.55rem;padding:.5rem .65rem}
+  .orb{width:44px;height:44px}
+  .orb svg{width:24px;height:24px}
+  .plaqueName{font-size:1rem}
+  .seals{gap:.45rem}
+  .seal{min-width:22px;height:22px;font-size:.66rem}
+  .sealLabel{font-size:.52rem}
+  .damageBox{padding:.3rem .55rem}
+  .damageValue{font-size:1.1rem}
+  .trainMenu{padding:.7rem .85rem;gap:.55rem}
+  .trainHead{gap:.55rem}
+  .trainCompare{font-size:.74rem;gap:.2rem;padding-top:.5rem}
+  .trainCost{font-size:.72rem}
+}

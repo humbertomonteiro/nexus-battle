@@ -95,6 +95,13 @@ describe("tela de habilidades", () => {
     const { host, getPlayer } = await render(
       makePlayer({ "elemental-essence": 5 })
     );
+    // Placa com selos e dano; treino abre menu no meio da tela.
+    expect(host.textContent).toContain("Raridade");
+    expect(host.textContent).toContain("Cooldown");
+    expect(host.textContent).toContain("Dano");
+    await clickLabel(host, "Treinar Chama Incandescente");
+    expect(host.textContent).toContain("Grau I Básico →");
+    expect(host.textContent).toContain("Custo: 1 de Essência Elemental");
     await clickLabel(host, "Subir grau de Chama Incandescente");
     expect(host.textContent).toContain("subiu para o grau II Desenvolvido");
     expect(getPlayer().realEconomy.materials["elemental-essence"]).toBe(4);

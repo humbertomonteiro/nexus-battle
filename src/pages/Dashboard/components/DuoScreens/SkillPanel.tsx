@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { Player, PlayerProps } from "../../../../core/entities/Player";
 import type {
   SkillCategory,
@@ -29,6 +29,7 @@ import {
 import { peoplePassives } from "../../../../data/PeoplePassives";
 import { ELEMENT_LABELS, PASSIVE_LABELS, PEOPLE_LABELS } from "../../../../ui/labels";
 import HelpTip from "../../../../ui/HelpTip";
+import { ElementIcon, SwordsIcon } from "../../../../ui/icons";
 import styles from "./SkillPanel.module.css";
 
 /**
@@ -47,6 +48,41 @@ const CATEGORY_SUMMARY: Record<SkillCategory, string> = {
   propulsion: "Crítico + ATK físico + ATK elemental",
   manipulation: "Um atributo à escolha, menor que o especialista",
 };
+
+/** Same element colors as the battle plaques (BattleArena). */
+const ELEMENT_COLORS: Record<NexianElement, string> = {
+  fire: "#c65a3a",
+  water: "#5b93b8",
+  earth: "#b08d3e",
+  wind: "#7fae9d",
+  light: "#cbb26a",
+  darkness: "#8d7bb8",
+  lightning: "#c9b458",
+  forest: "#6d9a5f",
+  ice: "#8fb4c4",
+};
+const PHYSICAL_COLOR = "#b8a888";
+/** Same rarity colors as the cards: common stone, rare wine,
+ *  legendary gold, elite purple (the cards' corrupted top tier). */
+const RARITY_SEAL: Record<
+  SkillRarity,
+  { letter: string; color: string; text: string }
+> = {
+  common: { letter: "C", color: "#6e6250", text: "#f3e9d2" },
+  rare: { letter: "R", color: "rgb(178,74,60)", text: "#ffe9ec" },
+  legendary: { letter: "L", color: "rgb(184,147,74)", text: "#2a1a00" },
+  elite: { letter: "E", color: "rgb(138,79,191)", text: "#f3e8ff" },
+};
+const GRADE_ROMAN: Record<SkillGrade, string> = { 1: "I", 2: "II", 3: "III", 4: "IV" };
+
+function plaqueStyle(color: string): React.CSSProperties {
+  return {
+    borderColor: `${color}aa`,
+    backgroundColor: "#0d090b",
+    background: `linear-gradient(100deg, ${color}2e, rgba(8,5,7,.92) 55%, rgba(8,5,7,.96))`,
+    boxShadow: `inset 0 0 24px ${color}22`,
+  };
+}
 
 export default function SkillPanel({
   player,
@@ -68,6 +104,16 @@ export default function SkillPanel({
   const [swapElement, setSwapElement] = useState<NexianElement>(elements[0]);
   const [swapCategory, setSwapCategory] = useState<SkillCategory>("projection");
   const [swapStat, setSwapStat] = useState<SkillStat>("elementalAtk");
+  const [trainSlot, setTrainSlot] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (trainSlot === null) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setTrainSlot(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [trainSlot]);
 
   if (!kit) return null;
 
@@ -82,6 +128,7 @@ export default function SkillPanel({
       setNotice(result.reason);
       return;
     }
+    setTrainSlot(null);
     refresh(
       `${result.skill.name ?? "Habilidade"} subiu para o grau ${GRADE_LABELS[result.skill.grade]} por ${result.cost} de Essência Elemental.`
     );
@@ -174,29 +221,51 @@ export default function SkillPanel({
       {notice && <p className={styles.notice}>{notice}</p>}
 
       <ul className={styles.list}>
-        <li className={styles.row}>
-          <span className={styles.head}>
-            <strong>{physical.name}</strong>
-            <span className={styles.meta}>
-              Golpe físico · {physical.damage} dano · sem recarga
+        <li className={styles.plaque} style={plaqueStyle(PHYSICAL_COLOR)}>
+          <span
+            className={styles.orb}
+            style={{ color: PHYSICAL_COLOR, borderColor: PHYSICAL_COLOR, boxShadow: `0 0 14px ${PHYSICAL_COLOR}55, inset 0 0 12px ${PHYSICAL_COLOR}40` }}
+          >
+            <SwordsIcon size={34} />
+          </span>
+          <span className={styles.plaqueBody}>
+            <span className={styles.plaqueName}>{physical.name}</span>
+            <span className={styles.meta}>Golpe físico · sem elemento</span>
+            <span className={styles.effect}>Efeito: {physical.effect.description}</span>
+          </span>
+          <span className={styles.seals}>
+            <span className={styles.sealWrap}>
+              <span className={styles.sealLabel}>Cooldown</span>
+              <span className={styles.seal}>0</span>
             </span>
           </span>
-          <span className={styles.effect}>{physical.effect.description}</span>
+          <span className={styles.damageBox}>
+            <span className={styles.damageLabel}>Dano</span>
+            <strong className={styles.damageValue}>{physical.damage}</strong>
+          </span>
         </li>
 
         {kit.slots.map((slot, slotIndex) => {
           const resolved = resolveEquippedSkill(nexian.people, slot, slotIndex);
-          const cost = skillUpgradeCost(slot);
           const locked = slotIndex >= unlocked;
           const crystal =
             player.economy.materials[`crystal-${swapElement}`] ?? 0;
+          const color = ELEMENT_COLORS[slot.element];
+          const seal = RARITY_SEAL[slot.rarity];
           return (
             <li
               key={slotIndex}
-              className={`${styles.row} ${locked ? styles.rowLocked : ""}`}
+              className={`${styles.plaque} ${locked ? styles.plaqueLocked : ""}`}
+              style={plaqueStyle(color)}
             >
-              <span className={styles.head}>
-                <strong>{resolved.name}</strong>
+              <span
+                className={styles.orb}
+                style={{ color, borderColor: color, boxShadow: `0 0 14px ${color}66, inset 0 0 12px ${color}44` }}
+              >
+                <ElementIcon element={slot.element} size={34} />
+              </span>
+              <span className={styles.plaqueBody}>
+                <span className={styles.plaqueName}>{resolved.name}</span>
                 <span className={styles.meta}>
                   {ELEMENT_LABELS[slot.element]} · {CATEGORY_LABELS[slot.category]}
                   {slot.category === "manipulation" && slot.stat
@@ -204,40 +273,70 @@ export default function SkillPanel({
                     : ""}{" "}
                   · {RARITY_LABELS[slot.rarity]} · Grau {GRADE_LABELS[slot.grade]}
                 </span>
-              </span>
-              <span className={styles.effect}>
-                {resolved.healPercent
-                  ? `Cura biológica thalassai de ${resolved.healPercent}% do HP máximo`
-                  : `${resolved.damage} dano`}
-                {` · recarga ${resolved.turnCooldown} · equipado: ${bonusText(skillStatBonuses(slot))}.`}
-                {` ${elementalEffectShortText(
-                  slot.element,
-                  resolved.elementalChanceBonus ?? 0,
-                  slot.rarity === "elite"
-                )}.`}{" "}
-                <HelpTip
-                  label={`O que faz o efeito de ${ELEMENT_LABELS[slot.element]}`}
-                >
-                  {elementalEffectDescription(slot.element)}
-                </HelpTip>
-              </span>
-              {locked && (
-                <span className={styles.lockedNote}>
-                  Abre no estágio {slotIndex === 2 ? "II" : "III"} — pode
-                  preparar, o bônus vale quando abrir.
+                <span className={styles.effect}>
+                  Efeito:{" "}
+                  {resolved.healPercent
+                    ? `cura biológica thalassai de ${resolved.healPercent}% do HP máximo`
+                    : bonusText(skillStatBonuses(slot))}
+                  {`. ${elementalEffectShortText(
+                    slot.element,
+                    resolved.elementalChanceBonus ?? 0,
+                    slot.rarity === "elite"
+                  )}.`}{" "}
+                  <HelpTip
+                    label={`O que faz o efeito de ${ELEMENT_LABELS[slot.element]}`}
+                  >
+                    {elementalEffectDescription(slot.element)}
+                  </HelpTip>
                 </span>
-              )}
-              <span className={styles.actions}>
+                {locked && (
+                  <span className={styles.lockedNote}>
+                    Abre no estágio {slotIndex === 2 ? "II" : "III"} — pode
+                    preparar, o bônus vale quando abrir.
+                  </span>
+                )}
+              </span>
+              <span className={styles.seals}>
+                <span className={styles.sealWrap}>
+                  <span className={styles.sealLabel}>Raridade</span>
+                  <span
+                    className={styles.seal}
+                    style={{ background: seal.color, color: seal.text }}
+                    title={RARITY_LABELS[slot.rarity]}
+                  >
+                    {seal.letter}
+                  </span>
+                </span>
+                <span className={styles.sealWrap}>
+                  <span className={styles.sealLabel}>Grau</span>
+                  <span
+                    className={`${styles.seal} ${styles.sealGrade}`}
+                    title={`Grau ${GRADE_LABELS[slot.grade]}`}
+                  >
+                    {GRADE_ROMAN[slot.grade]}
+                  </span>
+                </span>
+                <span className={styles.sealWrap}>
+                  <span className={styles.sealLabel}>Cooldown</span>
+                  <span className={styles.seal}>{resolved.turnCooldown}</span>
+                </span>
+              </span>
+              <span className={styles.damageBox}>
+                <span className={styles.damageLabel}>
+                  {resolved.healPercent ? "Cura" : "Dano"}
+                </span>
+                <strong className={styles.damageValue}>
+                  {resolved.healPercent ? `${resolved.healPercent}%` : resolved.damage}
+                </strong>
+              </span>
+              <span className={styles.plaqueActions}>
                 <button
                   type="button"
                   className={styles.actionButton}
-                  disabled={cost === null || essence < cost}
-                  aria-label={`Subir grau de ${resolved.name}`}
-                  onClick={() => upgrade(slotIndex)}
+                  aria-label={`Treinar ${resolved.name}`}
+                  onClick={() => setTrainSlot(slotIndex)}
                 >
-                  {cost === null
-                    ? `Grau máximo da raridade ${RARITY_LABELS[slot.rarity]}`
-                    : `Subir grau · ${cost} essência`}
+                  Treinar
                 </button>
                 <button
                   type="button"
@@ -246,7 +345,7 @@ export default function SkillPanel({
                   aria-label={`Trocar ${resolved.name}`}
                   onClick={() => openSwap(slotIndex)}
                 >
-                  Trocar habilidade
+                  Trocar
                 </button>
               </span>
 
@@ -257,7 +356,7 @@ export default function SkillPanel({
                     <button
                       key={rarity}
                       type="button"
-                      className={`${styles.chip} ${slot.rarity === rarity ? styles.chipActive : ""}`}
+                      className={`${styles.chip} ${styles.devChip} ${slot.rarity === rarity ? styles.chipActive : ""}`}
                       aria-label={`DEV raridade ${RARITY_LABELS[rarity]} de ${resolved.name}`}
                       onClick={() => devSet(slotIndex, { rarity })}
                     >
@@ -268,7 +367,7 @@ export default function SkillPanel({
                     <button
                       key={grade}
                       type="button"
-                      className={`${styles.chip} ${slot.grade === grade ? styles.chipActive : ""}`}
+                      className={`${styles.chip} ${styles.devChip} ${slot.grade === grade ? styles.chipActive : ""}`}
                       disabled={grade > SKILLS.gradeCapByRarity[slot.rarity]}
                       aria-label={`DEV grau ${GRADE_LABELS[grade]} de ${resolved.name}`}
                       onClick={() => devSet(slotIndex, { grade })}
@@ -351,6 +450,155 @@ export default function SkillPanel({
           );
         })}
       </ul>
+
+      {trainSlot !== null &&
+        (() => {
+          const slot = kit.slots[trainSlot];
+          const resolved = resolveEquippedSkill(nexian.people, slot, trainSlot);
+          const cost = skillUpgradeCost(slot);
+          const color = ELEMENT_COLORS[slot.element];
+          const seal = RARITY_SEAL[slot.rarity];
+          const nextSlot =
+            cost === null
+              ? null
+              : { ...slot, grade: (slot.grade + 1) as SkillGrade };
+          const next = nextSlot
+            ? resolveEquippedSkill(nexian.people, nextSlot, trainSlot)
+            : null;
+          return (
+            <div
+              className={styles.trainBackdrop}
+              onClick={() => setTrainSlot(null)}
+            >
+              <div
+                className={styles.trainMenu}
+                style={plaqueStyle(color)}
+                role="dialog"
+                aria-modal="true"
+                aria-label={`Treinar ${resolved.name}`}
+                onClick={(e) => e.stopPropagation()}
+              >
+                <button
+                  type="button"
+                  className={styles.trainClose}
+                  aria-label="Fechar treino"
+                  onClick={() => setTrainSlot(null)}
+                >
+                  ✕
+                </button>
+                <span className={styles.trainHead}>
+                  <span
+                    className={styles.orb}
+                    style={{ color, borderColor: color, boxShadow: `0 0 14px ${color}66, inset 0 0 12px ${color}44` }}
+                  >
+                    <ElementIcon element={slot.element} size={34} />
+                  </span>
+                  <span className={styles.plaqueBody}>
+                    <span className={styles.plaqueName}>{resolved.name}</span>
+                    <span className={styles.meta}>
+                      {ELEMENT_LABELS[slot.element]} ·{" "}
+                      {CATEGORY_LABELS[slot.category]} ·{" "}
+                      {RARITY_LABELS[slot.rarity]}
+                    </span>
+                    <span className={styles.effect}>
+                      Efeito:{" "}
+                      {resolved.healPercent
+                        ? `cura biológica thalassai de ${resolved.healPercent}% do HP máximo`
+                        : bonusText(skillStatBonuses(slot))}
+                      {`. ${elementalEffectShortText(
+                        slot.element,
+                        resolved.elementalChanceBonus ?? 0,
+                        slot.rarity === "elite"
+                      )}.`}{" "}
+                      <HelpTip
+                        label={`O que faz o efeito de ${ELEMENT_LABELS[slot.element]}`}
+                      >
+                        {elementalEffectDescription(slot.element)}
+                      </HelpTip>
+                    </span>
+                  </span>
+                  <span className={styles.seals}>
+                    <span className={styles.sealWrap}>
+                      <span className={styles.sealLabel}>Raridade</span>
+                      <span className={styles.seal} style={{ background: seal.color, color: seal.text }}>
+                        {seal.letter}
+                      </span>
+                    </span>
+                    <span className={styles.sealWrap}>
+                      <span className={styles.sealLabel}>Grau</span>
+                      <span className={`${styles.seal} ${styles.sealGrade}`}>
+                        {GRADE_ROMAN[slot.grade]}
+                      </span>
+                    </span>
+                    <span className={styles.sealWrap}>
+                      <span className={styles.sealLabel}>Cooldown</span>
+                      <span className={styles.seal}>{resolved.turnCooldown}</span>
+                    </span>
+                  </span>
+                  <span className={styles.damageBox}>
+                    <span className={styles.damageLabel}>
+                      {resolved.healPercent ? "Cura" : "Dano"}
+                    </span>
+                    <strong className={styles.damageValue}>
+                      {resolved.healPercent
+                        ? `${resolved.healPercent}%`
+                        : resolved.damage}
+                    </strong>
+                  </span>
+                </span>
+
+                {next && nextSlot && cost !== null ? (
+                  <>
+                    <div className={styles.trainCompare}>
+                      <span>
+                        Grau {GRADE_LABELS[slot.grade]} →{" "}
+                        <strong>{GRADE_LABELS[nextSlot.grade]}</strong>
+                      </span>
+                      <span>
+                        {resolved.healPercent ? "Cura" : "Dano"}{" "}
+                        {resolved.healPercent
+                          ? `${resolved.healPercent}%`
+                          : resolved.damage}{" "}
+                        →{" "}
+                        <strong>
+                          {next.healPercent
+                            ? `${next.healPercent}%`
+                            : next.damage}
+                        </strong>
+                      </span>
+                      <span>
+                        Bônus equipado: {bonusText(skillStatBonuses(slot))} →{" "}
+                        <strong>{bonusText(skillStatBonuses(nextSlot))}</strong>
+                      </span>
+                      <span>
+                        Cooldown {resolved.turnCooldown} →{" "}
+                        <strong>{next.turnCooldown}</strong>
+                      </span>
+                    </div>
+                    <p className={styles.trainCost}>
+                      Custo: {cost} de Essência Elemental · você tem {essence}
+                    </p>
+                    <button
+                      type="button"
+                      className={styles.confirmButton}
+                      disabled={essence < cost}
+                      aria-label={`Subir grau de ${resolved.name}`}
+                      onClick={() => upgrade(trainSlot)}
+                    >
+                      Treinar por {cost} essência
+                      {essence < cost ? " (sem essência)" : ""}
+                    </button>
+                  </>
+                ) : (
+                  <p className={styles.trainCost}>
+                    Grau máximo da raridade {RARITY_LABELS[slot.rarity]} — troque
+                    a habilidade para tentar uma raridade maior.
+                  </p>
+                )}
+              </div>
+            </div>
+          );
+        })()}
     </div>
   );
 }
