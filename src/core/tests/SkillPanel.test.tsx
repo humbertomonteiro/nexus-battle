@@ -276,23 +276,26 @@ describe("tela de habilidades", () => {
     const { host, getPlayer } = await render(
       makePlayer({ "crystal-fire": 2, "elemental-essence": 5 })
     );
-    // Placa: ampulheta no cooldown, estrela no efeito/bônus,
-    // espada na caixa de dano (26/12).
+    // Placa sem ícones de cooldown, dano ou efeito; ícones só
+    // nos boxes de treino/troca (correção dele, 26/12).
     const cooldownLabels = [...host.querySelectorAll("span")].filter(
       (el) => el.textContent?.trim() === "Cooldown"
     );
     expect(cooldownLabels.length).toBeGreaterThan(0);
-    expect(cooldownLabels.every((el) => el.querySelector("svg"))).toBe(true);
+    expect(cooldownLabels.every((el) => !el.querySelector("svg"))).toBe(true);
     const damageLabels = [...host.querySelectorAll("span")].filter(
       (el) => el.textContent?.trim() === "Dano"
     );
     expect(damageLabels.length).toBeGreaterThan(0);
-    expect(damageLabels.every((el) => el.querySelector("svg"))).toBe(true);
+    expect(damageLabels.every((el) => !el.querySelector("svg"))).toBe(true);
     const effectLines = [...host.querySelectorAll("span")].filter((el) =>
       el.textContent?.startsWith("Efeito:")
     );
     expect(effectLines.length).toBeGreaterThan(0);
-    expect(effectLines.every((el) => el.querySelector("svg"))).toBe(true);
+    expect(
+      effectLines.every((el) => !el.querySelector('[class*="inlineIcon"]'))
+    ).toBe(true);
+    expect(host.innerHTML).not.toContain("m12 3.5 2.6 5.3");
 
     // Treino: ícones também no comparativo.
     await clickLabel(host, "Treinar Projeção de Fogo I");
@@ -300,6 +303,8 @@ describe("tela de habilidades", () => {
       el.textContent?.includes("Bônus da habilidade:")
     );
     expect(bonusLine?.querySelector("svg")).toBeTruthy();
+    // Bônus usa a faísca do botão Habilidades do menu lateral.
+    expect(bonusLine?.innerHTML).toContain("M12 3l1.8 5.7");
     const cooldownLine = [...host.querySelectorAll("span")].find((el) =>
       el.textContent?.includes("Cooldown 1 →")
     );

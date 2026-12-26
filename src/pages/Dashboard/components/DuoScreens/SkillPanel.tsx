@@ -40,7 +40,6 @@ import {
   GearIcon,
   HourglassIcon,
   SkillCategoryIcon,
-  StarIcon,
   SparkIcon,
   SwapIcon,
   SwordsIcon,
@@ -153,7 +152,7 @@ function SkillSeals({ cooldown }: { cooldown: number }) {
     <span className={styles.seals}>
       <span className={styles.sealWrap}>
         <span className={styles.sealLabel}>
-          <HourglassIcon size={13} /> Cooldown
+          Cooldown
         </span>
         <span className={styles.seal}>{cooldown}</span>
       </span>
@@ -338,15 +337,12 @@ export default function SkillPanel({
               <SkillSeals cooldown={0} />
             </span>
             <span className={styles.effect}>
-              <span className={styles.inlineIcon} aria-hidden="true">
-                <StarIcon size={15} />
-              </span>
               Efeito: {physical.effect.description}
             </span>
           </span>
           <span className={styles.damageBox}>
             <span className={styles.damageLabel}>
-              <SwordsIcon size={15} /> Dano
+              Dano
             </span>
             <strong className={styles.damageValue}>{physical.damage}</strong>
           </span>
@@ -394,9 +390,6 @@ export default function SkillPanel({
                 </span>
 
                 <span className={styles.effect}>
-                  <span className={styles.inlineIcon} aria-hidden="true">
-                    <StarIcon size={15} />
-                  </span>
                   Efeito:{" "}
                   {resolved.healPercent
                     ? `cura biológica thalassai de ${resolved.healPercent}% do HP máximo`
@@ -424,19 +417,11 @@ export default function SkillPanel({
               </span>
               <span className={styles.damageBox}>
                 <span className={styles.damageLabel}>
-                  {resolved.healPercent ? (
-                    <>
-                      <SparkIcon size={15} /> Cura
-                    </>
-                  ) : resolved.field ? (
-                    <>
-                      <SkillCategoryIcon category="field" size={15} /> Campo
-                    </>
-                  ) : (
-                    <>
-                      <SwordsIcon size={15} /> Dano
-                    </>
-                  )}
+                  {resolved.healPercent
+                    ? "Cura"
+                    : resolved.field
+                      ? "Campo"
+                      : "Dano"}
                 </span>
                 <strong className={styles.damageValue}>
                   {resolved.healPercent
@@ -566,7 +551,7 @@ export default function SkillPanel({
                             aria-pressed={swapStat === stat}
                             onClick={() => { setSwapStat(stat); setPendingSwapSlot(null); }}
                           >
-                            <StarIcon size={14} />
+                            <SparkIcon size={14} />
                             {SKILL_STAT_LABELS[stat]}
                           </button>
                         ))}
@@ -705,7 +690,7 @@ export default function SkillPanel({
                         </span>
                         <span>
                           <span className={styles.inlineIcon} aria-hidden="true">
-                            <StarIcon size={15} />
+                            <SparkIcon size={15} />
                           </span>{" "}
                           Bônus da habilidade:{" "}
                           {bonusText(skillStatBonuses(slot))} →{" "}
