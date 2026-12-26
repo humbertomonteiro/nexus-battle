@@ -305,6 +305,8 @@ describe("tela de habilidades", () => {
     expect(bonusLine?.querySelector("svg")).toBeTruthy();
     // Bônus usa a faísca do botão Habilidades do menu lateral.
     expect(bonusLine?.innerHTML).toContain("M12 3l1.8 5.7");
+    // Ícone de degraus do grau, só no box de treino.
+    expect(host.innerHTML).toContain("M3 20h4.5v-4");
     const cooldownLine = [...host.querySelectorAll("span")].find((el) =>
       el.textContent?.includes("Cooldown 1 →")
     );

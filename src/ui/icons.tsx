@@ -476,6 +476,16 @@ export function HourglassIcon({ size, className }: IconProps) {
   );
 }
 
+/** Grade: four rising steps (grau da habilidade, 26/12). */
+export function GradeIcon({ size, className }: IconProps) {
+  return (
+    <Base size={size} className={className}>
+      <path d="M3 20h4.5v-4H12v-4h4.5V8H21" />
+      <path d="M3 20v-4M21 8V4" />
+    </Base>
+  );
+}
+
 export function ScrollIcon({ size, className }: IconProps) {
   return (
     <Base size={size} className={className}>

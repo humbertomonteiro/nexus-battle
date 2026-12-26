@@ -38,6 +38,7 @@ import HelpTip from "../../../../ui/HelpTip";
 import {
   ElementIcon,
   GearIcon,
+  GradeIcon,
   HourglassIcon,
   SkillCategoryIcon,
   SparkIcon,
@@ -656,6 +657,9 @@ export default function SkillPanel({
                     <>
                       <span className={styles.trainCompare}>
                         <span>
+                          <span className={styles.inlineIcon} aria-hidden="true">
+                            <GradeIcon size={15} />
+                          </span>{" "}
                           Grau {GRADE_LABELS[slot.grade]} →{" "}
                           <strong>{GRADE_LABELS[nextSlot.grade]}</strong>
                         </span>
