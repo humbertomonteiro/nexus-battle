@@ -1,6 +1,11 @@
 import type { ActiveEffect } from "../types/EffectTypes";
 import { type NexianProps } from "../types/NexianTypes";
 import type { Element, ItemBag, People, StatType } from "../types/Types";
+import {
+  normalizeAttributeTraining,
+  type AttributeTrainingState,
+  type TrainableStat,
+} from "../services/AttributeTraining";
 
 export class Nexian {
   /**
@@ -84,6 +89,9 @@ export class Nexian {
       },
       temporaryStage: this.props.temporaryStage,
       temporaryStats: this.props.temporaryStats,
+      training: this.props.training
+        ? normalizeAttributeTraining(this.props.training)
+        : undefined,
     };
 
     this.validation();
@@ -137,6 +145,20 @@ export class Nexian {
     return this.props.activeEffects;
   }
 
+  /** Attribute training build recorded on this nexian (25/12). */
+  get training(): AttributeTrainingState {
+    return normalizeAttributeTraining(this.props.training);
+  }
+
+  setTraining(state: AttributeTrainingState): void {
+    this.props.training = normalizeAttributeTraining(state);
+  }
+
+  /** Recorded training bonus for one attribute (hpMax included). */
+  trainingBonus(stat: TrainableStat): number {
+    return this.training.bonus[stat] ?? 0;
+  }
+
   setSynergyPowerPercent(percent: number): void {
     this.synergyPowerPercent = Math.max(0, Math.min(10, percent));
   }
@@ -158,13 +180,14 @@ export class Nexian {
           ? this.relicSpeedPercent
           : 0;
     let fixedTotal =
-      stat === "accuracy"
+      this.trainingBonus(stat as TrainableStat) +
+      (stat === "accuracy"
         ? this.humanStatBonus.accuracy
         : stat === "resistance"
           ? this.humanStatBonus.resistance
           : stat === "critical"
             ? this.humanStatBonus.critical
-            : 0;
+            : 0);
 
     // Itera sobre os efeitos ativos
     for (const effect of this.props.activeEffects) {
@@ -409,9 +432,11 @@ export class Nexian {
     }
 
     const hpPercentage = this.props.stats.hp / this.props.stats.hpMax;
+    const evolvedHpMax = evolution.newStats.hpMax + this.trainingBonus("hpMax");
     const newStats = {
       ...evolution.newStats,
-      hp: evolution.newStats.hpMax * hpPercentage,
+      hpMax: evolvedHpMax,
+      hp: evolvedHpMax * hpPercentage,
     };
 
     this.props.temporaryStage = newStage;

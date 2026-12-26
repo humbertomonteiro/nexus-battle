@@ -1,0 +1,222 @@
+import { Battle } from "../entities/Battle";
+import { Nexian } from "../entities/Nexian";
+import { Player, type PlayerProps } from "../entities/Player";
+import { starterCards } from "../../data/NexianCards";
+import { Nexians } from "../../data/NexiansData";
+import { emptyEconomy } from "../services/Economy";
+import {
+  breaksReached,
+  emptyAttributeTraining,
+  lockCapacity,
+  normalizeAttributeTraining,
+  rollAttributeTraining,
+  toggleTrainingLock,
+  trainingBreaks,
+  trainingCost,
+  TRAINING,
+  type AttributeTrainingState,
+} from "../services/AttributeTraining";
+import { migrateSavedPlayer } from "../services/SaveMigration";
+
+/**
+ * Attribute training (Humberto, 25/12): piles with a life bar
+ * toward the breaks, locks that open/close on click, luck that
+ * raises or lowers unlocked attributes, Cristal de Vigor cost
+ * growing with closed locks and training level. Starts with 1
+ * lock; closing a break opens the next.
+ */
+
+function makePlayer(extra: Partial<PlayerProps> = {}): Player {
+  return new Player({
+    id: "1",
+    name: "Humberto",
+    nexianSquad: [new Nexian(Nexians[0])],
+    deckBattle: starterCards,
+    mana: 0,
+    bag: [],
+    nexiansAcquired: [],
+    cardsAcquired: starterCards,
+    humanGender: "male",
+    economy: {
+      ...emptyEconomy(0),
+      materials: { [TRAINING.materialId]: 50 },
+    },
+    ...extra,
+  });
+}
+
+const trained = (
+  bonus: Partial<AttributeTrainingState["bonus"]>,
+  locked: AttributeTrainingState["locked"] = [],
+  peakLocked = locked.length
+): AttributeTrainingState => ({
+  ...emptyAttributeTraining(),
+  bonus: { ...emptyAttributeTraining().bonus, ...bonus },
+  locked,
+  peakLocked,
+});
+
+describe("breaks e cadeados", () => {
+  test("breaks são quartos do teto de cada atributo", () => {
+    expect(trainingBreaks("physicalAtk")).toEqual([2, 4, 6, 8]);
+    expect(trainingBreaks("hpMax")).toEqual([8, 15, 23, 30]);
+    expect(breaksReached(trained({ vel: 3 }), "vel")).toBe(2);
+    expect(breaksReached(trained({ vel: 1 }), "vel")).toBe(0);
+  });
+
+  test("começa com 1 cadeado; trancar um break abre o próximo", () => {
+    let state = trained({ vel: 2, def: 2 });
+    expect(lockCapacity(state)).toBe(1);
+    const first = toggleTrainingLock(state, "vel");
+    expect(first.ok).toBe(true);
+    if (!first.ok) return;
+    state = first.state;
+    expect(state.locked).toEqual(["vel"]);
+    expect(lockCapacity(state)).toBe(2);
+    const second = toggleTrainingLock(state, "def");
+    expect(second.ok).toBe(true);
+    if (!second.ok) return;
+    expect(second.state.locked).toEqual(["vel", "def"]);
+    expect(lockCapacity(second.state)).toBe(3);
+  });
+
+  test("sem break não tranca; destrancar é sempre livre", () => {
+    const state = trained({ vel: 1 });
+    const refused = toggleTrainingLock(state, "vel");
+    expect(refused.ok).toBe(false);
+    const locked = trained({ vel: 2 }, ["vel"]);
+    const opened = toggleTrainingLock(locked, "vel");
+    expect(opened.ok).toBe(true);
+    if (opened.ok) expect(opened.state.locked).toEqual([]);
+  });
+});
+
+describe("sorte do treino", () => {
+  test("destrancado sobe, fica ou desce; trancado nunca move", () => {
+    const state = trained({ vel: 2 }, ["vel"]);
+    const up = rollAttributeTraining(state, () => 0);
+    expect(up.deltas.physicalAtk).toBe(1);
+    expect(up.deltas.hpMax).toBe(3);
+    expect(up.deltas.accuracy).toBe(2);
+    expect(up.deltas.vel).toBe(0);
+    expect(up.state.bonus.vel).toBe(2);
+
+    const stay = rollAttributeTraining(state, () => 0.6);
+    expect(stay.deltas.physicalAtk).toBe(0);
+
+    const down = rollAttributeTraining(state, () => 0.99);
+    expect(down.deltas.physicalAtk).toBe(-1);
+    expect(down.state.bonus.vel).toBe(2);
+  });
+
+  test("bônus respeita piso e teto", () => {
+    const low = rollAttributeTraining(
+      trained({ def: -2 }),
+      () => 0.99
+    );
+    expect(low.state.bonus.def).toBe(-2);
+    const high = rollAttributeTraining(
+      trained({ def: TRAINING.cap.def }),
+      () => 0
+    );
+    expect(high.state.bonus.def).toBe(TRAINING.cap.def);
+    expect(high.deltas.def).toBe(0);
+  });
+
+  test("custo cresce com cadeados fechados e nível do treino", () => {
+    expect(trainingCost(emptyAttributeTraining())).toBe(TRAINING.baseCost);
+    expect(trainingCost(trained({ vel: 2 }, ["vel"]))).toBe(
+      TRAINING.baseCost + TRAINING.costPerLock
+    );
+    const leveled = trained({
+      physicalAtk: 8,
+      elementalAtk: 8,
+      hpMax: 24,
+    });
+    expect(trainingCost(leveled)).toBeGreaterThan(TRAINING.baseCost);
+  });
+});
+
+describe("player: gastar vigor e DEV", () => {
+  test("treino gasta Cristal de Vigor real e grava o bônus", () => {
+    const player = makePlayer();
+    const result = player.trainAttributes(() => 0);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.cost).toBe(TRAINING.baseCost);
+    expect(player.realEconomy.materials[TRAINING.materialId]).toBe(
+      50 - TRAINING.baseCost
+    );
+    expect(player.attributeTraining.bonus.physicalAtk).toBe(1);
+    expect(player.attributeTraining.attempts).toBe(1);
+  });
+
+  test("sem vigor recusa com motivo honesto", () => {
+    const player = makePlayer({ economy: emptyEconomy(0) });
+    const result = player.trainAttributes(() => 0);
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.reason).toContain("Cristal de Vigor");
+  });
+
+  test("DEV treina sem contaminar o save real", () => {
+    const player = makePlayer({
+      devAllCards: true,
+      economy: emptyEconomy(0),
+    });
+    const result = player.trainAttributes(() => 0);
+    expect(result.ok).toBe(true);
+    expect(player.realEconomy.materials[TRAINING.materialId]).toBeUndefined();
+    expect(player.attributeTraining.bonus.vel).toBe(1);
+  });
+
+  test("cadeado pelo player exige break", () => {
+    const player = makePlayer();
+    expect(player.toggleAttributeLock("vel").ok).toBe(false);
+    player.activeNexian.setTraining(trained({ vel: 2 }));
+    expect(player.toggleAttributeLock("vel").ok).toBe(true);
+    expect(player.attributeTraining.locked).toEqual(["vel"]);
+  });
+});
+
+describe("efeito em batalha e migração", () => {
+  test("bônus gravado entra no stat efetivo e no HP de batalha", () => {
+    const player = makePlayer();
+    player.activeNexian.setTraining(
+      trained({ physicalAtk: 4, hpMax: 15, vel: 3 })
+    );
+    const base = Nexians[0].stats;
+    expect(player.activeNexian.getEffectiveStat("physicalAtk")).toBe(
+      base.physicalAtk + 4
+    );
+    const opponent = makePlayer();
+    const battle = new Battle(player.toProps(), opponent.toProps());
+    const inBattle = (battle as unknown as { player1: Player }).player1
+      .activeNexian;
+    expect(inBattle.stats.hpMax).toBe(base.hpMax + 15);
+    expect(inBattle.stats.hp).toBe(base.hpMax + 15);
+    expect(inBattle.getEffectiveStat("vel")).toBe(base.vel + 3);
+  });
+
+  test("save antigo começa sem treino; save treinado preserva", () => {
+    expect(normalizeAttributeTraining(undefined)).toEqual(
+      emptyAttributeTraining()
+    );
+    expect(normalizeAttributeTraining({ bonus: { vel: 99 } }).bonus.vel).toBe(
+      TRAINING.cap.vel
+    );
+    const migrated = migrateSavedPlayer({
+      name: "Humberto",
+      nexianSquad: [
+        {
+          name: "Ignis",
+          level: 3,
+          training: trained({ vel: 2 }, ["vel"]),
+        },
+      ],
+      cardsAcquired: [],
+      deckBattle: [],
+    } as Record<string, unknown>);
+    expect(migrated.nexianSquad[0].training?.bonus.vel).toBe(2);
+    expect(migrated.nexianSquad[0].training?.locked).toEqual(["vel"]);
+  });
+});

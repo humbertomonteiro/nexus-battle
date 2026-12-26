@@ -216,7 +216,12 @@ export class Battle {
         const dto = n instanceof Nexian ? n.toDTO() : n;
         return new Nexian({
           ...dto,
-          stats: { ...dto.stats, hp: dto.stats.hpMax },
+          stats: {
+            ...dto.stats,
+            // Training HP is recorded build: battle starts full on it.
+            hpMax: dto.stats.hpMax + (dto.training?.bonus.hpMax ?? 0),
+            hp: dto.stats.hpMax + (dto.training?.bonus.hpMax ?? 0),
+          },
           activeEffects: [],
           temporaryStage: undefined,
           temporaryStats: undefined,

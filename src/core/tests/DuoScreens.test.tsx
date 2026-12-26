@@ -185,6 +185,7 @@ describe("telas da dupla", () => {
     const host = await render(
       <NexianScreen
         player={makePlayer()}
+        createPlayer={() => undefined}
         onBack={() => undefined}
         onSwitch={() => { switched += 1; }}
       />
@@ -196,6 +197,9 @@ describe("telas da dupla", () => {
 
     await click(host, "Atributos");
     expect(host.textContent).toContain("ATK Elemental");
+    expect(host.textContent).toContain("Cristal de Vigor");
+    expect(host.textContent).toContain("Cadeados 0/1");
+    expect(host.textContent).toContain("Próximo break");
 
     await click(host, "Progresso");
     expect(host.textContent).toContain("Experiência");

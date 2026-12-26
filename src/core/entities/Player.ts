@@ -47,6 +47,14 @@ import {
   type RelicType,
 } from "../services/Relics";
 import type { NexianElement } from "../types/Types";
+import {
+  rollAttributeTraining,
+  toggleTrainingLock,
+  trainingCost,
+  TRAINING,
+  type AttributeTrainingState,
+  type TrainableStat,
+} from "../services/AttributeTraining";
 
 /** Deck limit (Humberto, 22/12): collection can grow, deck cannot. */
 export const MAX_DECK_CARDS = 14;
@@ -414,6 +422,58 @@ export class Player {
     stats[key] += 1;
     this.props.humanStats = stats;
     return true;
+  }
+
+  /** Attribute training state of the partner nexian (25/12). */
+  get attributeTraining(): AttributeTrainingState {
+    return this.activeNexian.training;
+  }
+
+  /** Vigor cost of the next training session. */
+  get attributeTrainingCost(): number {
+    return trainingCost(this.attributeTraining);
+  }
+
+  /**
+   * One training session: spends Cristal de Vigor (DEV overlay
+   * when the key is on, never the real save) and rolls luck on
+   * every unlocked attribute of the partner.
+   */
+  trainAttributes(
+    random: () => number = Math.random
+  ):
+    | { ok: true; cost: number; deltas: Record<TrainableStat, number> }
+    | { ok: false; reason: string } {
+    const cost = this.attributeTrainingCost;
+    const owned = this.economy.materials[TRAINING.materialId] ?? 0;
+    if (owned < cost) {
+      return {
+        ok: false,
+        reason: `Cristal de Vigor insuficiente: o treino custa ${cost}.`,
+      };
+    }
+    if (!this.devAllCards) {
+      const economy = this.realEconomy;
+      const materials = { ...economy.materials };
+      materials[TRAINING.materialId] =
+        (materials[TRAINING.materialId] ?? 0) - cost;
+      if (materials[TRAINING.materialId] <= 0)
+        delete materials[TRAINING.materialId];
+      this.props.economy = { ...economy, materials };
+    }
+    const roll = rollAttributeTraining(this.attributeTraining, random);
+    this.activeNexian.setTraining(roll.state);
+    return { ok: true, cost, deltas: roll.deltas };
+  }
+
+  /** Opens/closes one attribute lock (click). */
+  toggleAttributeLock(
+    stat: TrainableStat
+  ): { ok: true } | { ok: false; reason: string } {
+    const result = toggleTrainingLock(this.attributeTraining, stat);
+    if (!result.ok) return result;
+    this.activeNexian.setTraining(result.state);
+    return { ok: true };
   }
 
   registerWin(): number {

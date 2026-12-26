@@ -1,5 +1,6 @@
 import type { Element, NexianElement, People, Stats } from "./Types";
 import type { Effect, ActiveEffect } from "./EffectTypes";
+import type { AttributeTrainingState } from "../services/AttributeTraining";
 
 export type TechniqueGrade = 0 | 1 | 2 | 3 | 4;
 
@@ -61,4 +62,6 @@ export interface NexianProps {
   temporaryStage?: number;
   temporaryStats?: Stats;
   activeEffects: ActiveEffect[];
+  /** Attribute training build (25/12); absent in old saves. */
+  training?: AttributeTrainingState;
 }
