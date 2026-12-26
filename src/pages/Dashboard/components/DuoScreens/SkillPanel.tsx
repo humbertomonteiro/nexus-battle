@@ -37,7 +37,9 @@ import {
 import HelpTip from "../../../../ui/HelpTip";
 import {
   ElementIcon,
+  GearIcon,
   SkillCategoryIcon,
+  SparkIcon,
   SwapIcon,
   SwordsIcon,
   TargetIcon,
@@ -48,7 +50,7 @@ import styles from "./SkillPanel.module.css";
  * Nexian skill kit screen (Humberto, 25/12): mount the kit inside
  * the nexian's own elements, raise grades with Essência Elemental,
  * swap with the Cristal Elemental of the new element. Long
- * explanation behind "?", brief subtitle on screen, no box inside
+ * explanation behind "?", item balances below the passive, no box inside
  * a box. DEV edits land on the DEV kit overlay only.
  */
 
@@ -176,6 +178,7 @@ export default function SkillPanel({
   const [swapCategory, setSwapCategory] = useState<SkillCategory>("projection");
   const [swapStat, setSwapStat] = useState<SkillStat>("elementalAtk");
   const [trainSlot, setTrainSlot] = useState<number | null>(null);
+  const [pendingSwapSlot, setPendingSwapSlot] = useState<number | null>(null);
 
   if (!kit) return null;
 
@@ -197,6 +200,7 @@ export default function SkillPanel({
 
   const openSwap = (slotIndex: number) => {
     setTrainSlot(null);
+    setPendingSwapSlot(null);
     setSwapSlot(swapSlot === slotIndex ? null : slotIndex);
     setSwapElement(kit.slots[slotIndex].element);
     setSwapCategory(kit.slots[slotIndex].category);
@@ -204,6 +208,16 @@ export default function SkillPanel({
   };
 
   const confirmSwap = (slotIndex: number) => {
+    // Rara ou superior pede confirmação antes de resetar (26/12):
+    // o primeiro clique só abre a pergunta, sem gastar o cristal.
+    if (
+      kit.slots[slotIndex].rarity !== "common" &&
+      pendingSwapSlot !== slotIndex
+    ) {
+      setPendingSwapSlot(slotIndex);
+      return;
+    }
+    setPendingSwapSlot(null);
     const result = player.swapSkill(
       slotIndex,
       swapElement,
@@ -264,24 +278,41 @@ export default function SkillPanel({
             : ""}
         </HelpTip>
       </div>
-      <p className={styles.subtitle}>
-        Monte o kit nos elementos de {nexian.name} · Essência sobe o grau ·
-        Cristal troca a habilidade
-      </p>
-      <p className={styles.balances}>
-        Essência Elemental: {essence}
-        {elements.map(
-          (element) =>
-            ` · Cristal de ${ELEMENT_LABELS[element]}: ${
-              player.economy.materials[`crystal-${element}`] ?? 0
-            }`,
-        )}
-        {player.devAllCards ? " · DEV: kit de teste" : ""}
-      </p>
       <p className={styles.passive}>
         Passiva {PASSIVE_LABELS[nexian.people]} ({PEOPLE_LABELS[nexian.people]}
         ): {peoplePassives[nexian.people].description}
       </p>
+      <div className={styles.balances} aria-label="Itens das habilidades">
+        <span className={styles.balanceItem}>
+          <span className={styles.balanceIcon} style={{ color: "#cdb06a" }}>
+            <SparkIcon size={18} />
+          </span>
+          <span>Essência Elemental</span>
+          <strong>×{essence}</strong>
+        </span>
+        {elements.map((element) => (
+          <span className={styles.balanceItem} key={element}>
+            <span
+              className={styles.balanceIcon}
+              style={{ color: ELEMENT_COLORS[element] }}
+            >
+              <ElementIcon element={element} size={18} />
+            </span>
+            <span>Cristal de {ELEMENT_LABELS[element]}</span>
+            <strong>
+              ×{player.economy.materials[`crystal-${element}`] ?? 0}
+            </strong>
+          </span>
+        ))}
+        {player.devAllCards && (
+          <span className={styles.balanceItem}>
+            <span className={styles.balanceIcon} style={{ color: "#cdb06a" }}>
+              <GearIcon size={18} />
+            </span>
+            <span>DEV kit de teste</span>
+          </span>
+        )}
+      </div>
       {notice && <p className={styles.notice}>{notice}</p>}
 
       <ul className={styles.list}>
@@ -400,7 +431,7 @@ export default function SkillPanel({
                   type="button"
                   className={styles.actionButton}
                   aria-label={`Treinar ${resolved.name}`}
-                  onClick={() => { setSwapSlot(null); setTrainSlot(trainSlot === slotIndex ? null : slotIndex); }}
+                  onClick={() => { setSwapSlot(null); setPendingSwapSlot(null); setTrainSlot(trainSlot === slotIndex ? null : slotIndex); }}
                 >
                   <TargetIcon size={15} />
                   Treinar
@@ -452,7 +483,7 @@ export default function SkillPanel({
                     type="button"
                     className={styles.boxClose}
                     aria-label={`Fechar troca de ${resolved.name}`}
-                    onClick={() => setSwapSlot(null)}
+                    onClick={() => { setSwapSlot(null); setPendingSwapSlot(null); }}
                   >
                     ✕
                   </button>
@@ -464,7 +495,7 @@ export default function SkillPanel({
                         type="button"
                         className={`${styles.chip} ${swapElement === element ? styles.chipActive : ""}`}
                         aria-pressed={swapElement === element}
-                        onClick={() => setSwapElement(element)}
+                        onClick={() => { setSwapElement(element); setPendingSwapSlot(null); }}
                       >
                         {ELEMENT_LABELS[element]}
                       </button>
@@ -479,7 +510,7 @@ export default function SkillPanel({
                         className={`${styles.chip} ${swapCategory === category ? styles.chipActive : ""}`}
                         aria-pressed={swapCategory === category}
                         title={CATEGORY_SUMMARY[category]}
-                        onClick={() => setSwapCategory(category)}
+                        onClick={() => { setSwapCategory(category); setPendingSwapSlot(null); }}
                       >
                         <SkillCategoryIcon category={category} size={15} />
                         {CATEGORY_LABELS[category]}
@@ -499,7 +530,7 @@ export default function SkillPanel({
                             type="button"
                             className={`${styles.chip} ${swapStat === stat ? styles.chipActive : ""}`}
                             aria-pressed={swapStat === stat}
-                            onClick={() => setSwapStat(stat)}
+                            onClick={() => { setSwapStat(stat); setPendingSwapSlot(null); }}
                           >
                             {SKILL_STAT_LABELS[stat]}
                           </button>
@@ -511,6 +542,10 @@ export default function SkillPanel({
                     A raridade da habilidade nova é sorteada e o grau recomeça
                     no I Básico. A atual sai do kit.
                   </span>
+                  <span className={styles.trainCost}>
+                    Custo: {SKILLS.crystalCostPerSwap} Cristal de{" "}
+                    {ELEMENT_LABELS[swapElement]} · você tem {crystal}
+                  </span>
                   {crystal < SKILLS.crystalCostPerSwap && (
                     <span className={styles.insufficient} role="alert">
                       Cristal de {ELEMENT_LABELS[swapElement]} insuficiente:
@@ -518,15 +553,45 @@ export default function SkillPanel({
                       {SKILLS.crystalCostPerSwap}.
                     </span>
                   )}
-                  <button
-                    type="button"
-                    className={styles.confirmButton}
-                    disabled={crystal < SKILLS.crystalCostPerSwap}
-                    aria-label={`Confirmar troca de ${resolved.name}`}
-                    onClick={() => confirmSwap(slotIndex)}
-                  >
-                    Trocar
-                  </button>
+                  {pendingSwapSlot === slotIndex ? (
+                    <span className={styles.swapConfirmBox} role="alertdialog" aria-label={`Confirmar troca de habilidade rara ou superior`}>
+                      <strong>Tem certeza que quer trocar?</strong>
+                      <span>
+                        Esta habilidade é rara ou superior. Ela vai sair do
+                        kit, a raridade da nova será sorteada e o grau volta
+                        para I.
+                      </span>
+                      <span className={styles.swapConfirmActions}>
+                        <button
+                          type="button"
+                          className={styles.confirmButton}
+                          disabled={crystal < SKILLS.crystalCostPerSwap}
+                          aria-label={`Sim, trocar ${resolved.name}`}
+                          onClick={() => confirmSwap(slotIndex)}
+                        >
+                          Sim, trocar
+                        </button>
+                        <button
+                          type="button"
+                          className={styles.cancelButton}
+                          aria-label={`Cancelar troca de ${resolved.name}`}
+                          onClick={() => setPendingSwapSlot(null)}
+                        >
+                          Cancelar
+                        </button>
+                      </span>
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      className={styles.confirmButton}
+                      disabled={crystal < SKILLS.crystalCostPerSwap}
+                      aria-label={`Confirmar troca de ${resolved.name}`}
+                      onClick={() => confirmSwap(slotIndex)}
+                    >
+                      Trocar
+                    </button>
+                  )}
                 </span>
               )}
               {trainSlot === slotIndex && (

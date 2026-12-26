@@ -21,17 +21,30 @@
   text-transform: uppercase;
   color: #b8934a;
 }
-.subtitle {
-  margin: 0;
-  font-size: 0.8rem;
-  color: rgba(220, 200, 160, 0.65);
-}
 .balances {
-  margin: 0;
-  font-family: "Cinzel", serif;
-  font-size: 0.8rem;
-  font-weight: 700;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+.balanceItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.38rem 0.55rem;
+  background: rgba(13, 9, 11, 0.82);
+  border: 1px solid rgba(217, 185, 104, 0.32);
+  border-radius: 4px;
+  color: rgba(245, 232, 220, 0.9);
+  font-size: 0.78rem;
+  line-height: 1;
+}
+.balanceItem strong {
   color: #cdb06a;
+  font-family: "Cinzel", serif;
+}
+.balanceIcon {
+  display: grid;
+  place-items: center;
 }
 .passive {
   margin: 0;
@@ -219,6 +232,36 @@
   opacity: 0.45;
   cursor: not-allowed;
 }
+.swapConfirmBox {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 0.7rem;
+  background: rgba(20, 10, 8, 0.92);
+  border: 1px solid rgba(224, 138, 122, 0.65);
+  border-radius: 4px;
+  color: rgba(245, 232, 220, 0.92);
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+.swapConfirmActions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+.cancelButton {
+  padding: 11px 18px;
+  cursor: pointer;
+  background: rgba(38, 28, 24, 0.95);
+  border: 1px solid rgba(217, 185, 104, 0.45);
+  border-radius: 4px;
+  color: rgba(245, 232, 220, 0.92);
+  font-family: "Cinzel", serif;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  font-size: 0.78rem;
+}
 
 /* Mobile paisagem = desktop em escala, sem scroll de página. */
 @media (max-height: 500px) and (orientation: landscape) {
@@ -229,12 +272,16 @@
   .title {
     font-size: 0.85rem;
   }
-  .subtitle,
   .passive {
     display: none;
   }
   .balances {
-    font-size: 0.68rem;
+    gap: 0.3rem;
+  }
+  .balanceItem {
+    gap: 0.28rem;
+    padding: 0.28rem 0.42rem;
+    font-size: 0.66rem;
   }
   .notice {
     font-size: 0.7rem;

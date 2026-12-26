@@ -77,9 +77,10 @@ describe("tela de habilidades", () => {
       makePlayer({ "elemental-essence": 5, "crystal-fire": 2 })
     );
     expect(host.textContent).toContain("Habilidades");
-    expect(host.textContent).toContain("Monte o kit nos elementos de Ignis");
-    expect(host.textContent).toContain("Essência Elemental: 5");
-    expect(host.textContent).toContain("Cristal de Fogo: 2");
+    expect(host.textContent).not.toContain("Monte o kit nos elementos de Ignis");
+    expect(host.textContent).toContain("Essência Elemental×5");
+    expect(host.textContent).toContain("Cristal de Fogo×2");
+    expect(host.textContent).toContain("Cristal de Raio×0");
     expect(host.textContent).toContain("Projeção de Fogo I");
     // Nome carrega categoria+elemento+raridade+grau (26/12);
     // comum sem a palavra da raridade, placa só com cooldown.
@@ -206,6 +207,8 @@ describe("tela de habilidades", () => {
     expect(trainButton?.textContent?.trim()).toBe("Treinar");
     expect((trainButton as HTMLButtonElement).disabled).toBe(true);
     await clickLabel(host, "Trocar Projeção de Fogo I");
+    // Custo acima do botão também na troca (26/12).
+    expect(host.textContent).toContain("Custo: 1 Cristal de Fogo · você tem 0");
     expect(host.textContent).toContain(
       "Cristal de Fogo insuficiente: você tem 0, precisa de 1."
     );
@@ -216,9 +219,37 @@ describe("tela de habilidades", () => {
     expect((swapButton as HTMLButtonElement).disabled).toBe(true);
   });
 
+
+  test("trocar rara ou superior pede confirmação simples antes de resetar", async () => {
+    const { host, getPlayer } = await render(
+      makePlayer({ "crystal-fire": 2 })
+    );
+    await clickLabel(host, "Trocar Campo de Fogo raro III");
+    expect(host.textContent).toContain("Custo: 1 Cristal de Fogo · você tem 2");
+    await clickLabel(host, "Confirmar troca de Campo de Fogo raro III");
+    expect(host.textContent).toContain("Tem certeza que quer trocar?");
+    expect(host.textContent).toContain("Esta habilidade é rara ou superior.");
+    expect(host.textContent).toContain("o grau volta para I");
+    // Perguntar não gasta cristal nem troca a habilidade.
+    expect(getPlayer().realEconomy.materials["crystal-fire"]).toBe(2);
+    expect(getPlayer().activeNexian.skillKit!.slots[2].rarity).toBe("rare");
+    expect(getPlayer().activeNexian.skillKit!.slots[2].grade).toBeGreaterThan(1);
+    await clickLabel(host, "Cancelar troca de Campo de Fogo raro III");
+    expect(host.textContent).not.toContain("Tem certeza que quer trocar?");
+    expect(host.textContent).toContain("Elemento novo");
+    await clickLabel(host, "Confirmar troca de Campo de Fogo raro III");
+    await clickLabel(host, "Sim, trocar Campo de Fogo raro III");
+    expect(host.textContent).toContain("Nova habilidade: Campo de Fogo");
+    expect(getPlayer().activeNexian.skillKit!.slots[2].grade).toBe(1);
+    expect(getPlayer().realEconomy.materials["crystal-fire"]).toBe(1);
+    // Confirmar resolve a pergunta, mas o box de troca continua aberto.
+    expect(host.textContent).not.toContain("Tem certeza que quer trocar?");
+    expect(host.textContent).toContain("Elemento novo");
+  });
+
   test("DEV mostra ajustes de raridade/grau e não toca no kit real", async () => {
     const { host, getPlayer } = await render(makePlayer({}, true));
-    expect(host.textContent).toContain("DEV: kit de teste");
+    expect(host.textContent).toContain("DEV kit de teste");
     await clickLabel(host, "DEV raridade Elite de Projeção de Fogo I");
     expect(getPlayer().activeNexian.effectiveSkillKit!.slots[0].rarity).toBe("elite");
     expect(getPlayer().activeNexian.skillKit!.slots[0].rarity).toBe("common");
