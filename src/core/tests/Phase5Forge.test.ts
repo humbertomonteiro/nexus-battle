@@ -82,12 +82,12 @@ describe("valores inteiros revisados por raridade/custo", () => {
     expect(forgeProfile(cardByName("Espada Curta")!)).toMatchObject({
       mainPoints: 4, percentPush: 0,
     });
-    expect(forgeProfile(cardByName("Garra Dilaceradora")!).mainPoints).toBe(5);
+    expect(forgeProfile(cardByName("Garra Dilaceradora")!).mainPoints).toBe(4);
     expect(forgeProfile(cardByName("Espada Sombria")!)).toMatchObject({
       mainPoints: 8, percentPush: 0,
     });
     expect(forgeProfile(cardByName("Lâmina de Forja")!)).toMatchObject({
-      mainPoints: 16, percentPush: 10,
+      mainPoints: 18, percentPush: 10,
     });
     expect(forgeProfile(cardByName("Alma Biológica")!)).toMatchObject({
       mainPoints: 13, percentPush: 10,
@@ -104,32 +104,32 @@ describe("valores inteiros revisados por raridade/custo", () => {
     const common = applyForge(cardByName("Espada Curta")!, {
       percent: 100, affixes: [], pendingAffixes: 0,
     });
-    expect(common.statsChanges[0].value).toBe(7); // 3 + 4
-    expect(common.statsChanges[1].value).toBe(4); // secundário intacto
+    expect(common.statsChanges[0].value).toBe(10); // 6 + 4
+    expect(common.statsChanges).toHaveLength(1); // comum: 1 stat
     const legendary = applyForge(cardByName("Lâmina de Forja")!, {
       percent: 100, affixes: [], pendingAffixes: 0,
     });
-    expect(legendary.statsChanges[0].value).toBe(8 + 16); // inteiro + pontos de forja
+    expect(legendary.statsChanges[0].value).toBe(10 + 18); // inteiro + pontos de forja
     const shield = applyForge(cardByName("Escudo de Ferro")!, {
       percent: 100, affixes: [], pendingAffixes: 0,
     });
-    expect(shield.resistancePool).toBe(24 + 10);
+    expect(shield.resistancePool).toBe(25 + 10);
     const corrupted = applyForge(cardByName("Alma Biológica")!, {
       percent: 100, affixes: [], pendingAffixes: 0,
     });
-    expect(corrupted.statsChanges[0].value).toBe(10 + 13);
-    expect(corrupted.statsChanges[2].value).toBeGreaterThan(8);
+    expect(corrupted.statsChanges[0].value).toBe(11 + 13);
+    expect(corrupted.statsChanges[2].value).toBeGreaterThan(12);
   });
 
   test("afixos: duradouro, leve, sinérgico; biológica paga menos HP", () => {
     const at = (affix: "durable" | "light" | "synergic") =>
-      applyForge(cardByName("Garra Dilaceradora")!, {
+      applyForge(cardByName("Espada Sombria")!, {
         percent: 50, affixes: [affix], pendingAffixes: 0,
       });
     expect(at("durable").durationTurns).toBe(5);
     expect(at("light").manaCost).toBe(1);
     expect(cardSynergyGain(at("synergic"))).toBe(
-      cardSynergyGain(cardByName("Garra Dilaceradora")!) + 5
+      cardSynergyGain(cardByName("Espada Sombria")!) + 5
     );
     const corruptedLight = applyForge(cardByName("Alma Biológica")!, {
       percent: 50, affixes: ["light"], pendingAffixes: 0,
@@ -144,10 +144,10 @@ describe("afixo Leve em card de custo 1 (Humberto, 26/12)", () => {
     expect(forgeAffixOptions(cardByName("Espada Curta")!)).toEqual([
       "durable", "synergic",
     ]);
-    // Garra custa 2: Leve vale uma vez; depois dela, sai.
-    expect(forgeAffixOptions(cardByName("Garra Dilaceradora")!)).toContain("light");
+    // Espada Sombria custa 2: Leve vale uma vez; depois dela, sai.
+    expect(forgeAffixOptions(cardByName("Espada Sombria")!)).toContain("light");
     expect(
-      forgeAffixOptions(cardByName("Garra Dilaceradora")!, ["light"])
+      forgeAffixOptions(cardByName("Espada Sombria")!, ["light"])
     ).toEqual(["durable", "synergic"]);
     // Biológica paga HP: Leve continua útil.
     expect(forgeAffixOptions(cardByName("Alma Biológica")!)).toContain("light");
@@ -165,12 +165,12 @@ describe("afixo Leve em card de custo 1 (Humberto, 26/12)", () => {
   test("save com Leve inútil: afixo sai e a escolha volta pendente", () => {
     expect(normalizeCardForge({
       "Espada Curta": { percent: 50, affixes: ["light"], pendingAffixes: 0 },
-      "Garra Dilaceradora": {
+      "Espada Sombria": {
         percent: 100, affixes: ["light", "light"], pendingAffixes: 0,
       },
     })).toEqual({
       "Espada Curta": { percent: 50, affixes: [], pendingAffixes: 1 },
-      "Garra Dilaceradora": {
+      "Espada Sombria": {
         percent: 100, affixes: ["light"], pendingAffixes: 1,
       },
     });
@@ -272,7 +272,7 @@ describe("save e migração", () => {
     const restored = new Player(player.toProps());
     const card = restored.deckBattle.find((c) => c.name === "Espada Curta")!;
     expect(card.forge?.percent).toBe(8);
-    expect(card.statsChanges[0].value).toBe(4); // 3 + ceil(4*8%)
+    expect(card.statsChanges[0].value).toBe(7); // 6 + ceil(4*8%)
   });
 });
 

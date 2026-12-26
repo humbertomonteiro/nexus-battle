@@ -89,19 +89,19 @@ describe("Fase 1 — três tipos, subclasses de armadura", () => {
     const stat = (name: string, key: string) =>
       cardByName(name)!.statsChanges.find((c) => c.stat === key)?.value;
     expect(stat("Elmo de Ferro", "resistance")).toBe(3);
-    expect(stat("Coroa de Guerra", "accuracy")).toBe(14);
-    expect(cardByName("Coroa de Guerra")!.modifiers?.humanAmplificationBonusPercent).toBe(4);
-    expect(stat("Colete Elemental", "resistance")).toBe(4);
-    expect(stat("Manoplas de Ferro", "resistance")).toBe(1);
+    expect(stat("Coroa de Guerra", "accuracy")).toBe(16);
+    expect(stat("Coroa de Guerra", "critical")).toBe(2);
+    expect(stat("Colete Elemental", "resistance")).toBe(3);
+    expect(stat("Manoplas de Ferro", "physicalAtk")).toBe(6);
     expect(stat("Perneiras de Ferro", "resistance")).toBe(3);
-    expect(stat("Lente de Mira", "resistance")).toBe(1);
-    expect(stat("Manto Reforçado", "resistance")).toBe(8);
-    expect(stat("Passos Sincronizados", "critical")).toBe(2);
-    // Vínculo Maligno moved to gauntlets, where crit/elemental belong.
+    expect(stat("Lente de Mira", "accuracy")).toBe(12);
+    expect(stat("Manto Reforçado", "resistance")).toBe(4);
+    expect(stat("Passos Sincronizados", "vel")).toBe(6);
+    // Vínculo Maligno: manopla elemental + resistência (26/12).
     const vinculo = cardByName("Vínculo Maligno")!;
     expect(vinculo.armorSubclass).toBe("gauntlets");
     expect(vinculo.slot).toBe("arms");
-    expect(stat("Vínculo Maligno", "critical")).toBe(12);
+    expect(stat("Vínculo Maligno", "resistance")).toBe(3);
   });
 
   test("biológica é versão do tipo: cor própria, HP em vez de mana", () => {

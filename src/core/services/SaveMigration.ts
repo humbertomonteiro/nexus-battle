@@ -11,6 +11,10 @@ import { normalizeRelics } from "./Relics";
 import { normalizeAttributeTraining } from "./AttributeTraining";
 import { normalizeSkillKit } from "./Skills";
 import type { NexianCard } from "../types/CardsTypes";
+import {
+  forgeCreatedCard,
+  type CreationPath,
+} from "./CardCreation";
 import type { NexianProps } from "../types/NexianTypes";
 
 /**
@@ -104,9 +108,70 @@ export function migrateCard(raw: unknown): NexianCard | null {
     Array.isArray(data.baseCard.statsChanges)
   ) {
     const base = JSON.parse(JSON.stringify(data.baseCard)) as NexianCard;
-    return { ...base, baseCard: base };
+    const normalized = normalizeCreatedCard(base);
+    return { ...normalized, baseCard: normalized.baseCard ?? normalized };
   }
   return null;
+}
+
+/**
+ * Card rules 26/12: a created piece from before the rules (e.g. a
+ * helmet with only defense, common costing 2 mana) is re-forged
+ * under the new rules keeping name, path, subclass and biological
+ * identity -- deterministic by name, nothing is lost. A piece that
+ * already obeys the rules keeps its exact roll.
+ */
+function createdObeysCardRules(card: NexianCard): boolean {
+  const positives = card.statsChanges.filter((c) => c.value > 0);
+  const flat = positives.filter((c) => c.type === "fixed");
+  const percent = positives.filter((c) => c.type === "percentage");
+  if (card.statsChanges.some((c) => c.value < 0 && c.stat !== "vel"))
+    return false;
+  if (card.cardType === "shield")
+    return positives.length === 0 && (card.resistancePool ?? 0) > 0;
+  const allowed: Record<string, string[]> = {
+    weapon: ["physicalAtk", "elementalAtk", "critical"],
+    helmet: ["accuracy", "resistance", "critical"],
+    chestplate: ["def", "resistance"],
+    gauntlets: ["physicalAtk", "elementalAtk", "resistance"],
+    greaves: ["vel", "accuracy", "resistance"],
+  };
+  const key =
+    card.cardType === "armor" ? (card.armorSubclass ?? "") : card.cardType;
+  if (!positives.every((c) => (allowed[key] ?? []).includes(c.stat)))
+    return false;
+  if (
+    card.armorSubclass === "gauntlets" &&
+    positives.some((c) => c.stat === "physicalAtk") &&
+    positives.some((c) => c.stat === "elementalAtk")
+  )
+    return false;
+  if (card.rarity === "common")
+    return flat.length <= 1 && percent.length === 0 && card.manaCost === 1 && card.durationTurns >= 4;
+  if (card.rarity === "rare")
+    return flat.length <= 2 && percent.length === 0 && card.manaCost >= 2 && card.manaCost <= 3 && card.durationTurns >= 4;
+  return flat.length >= 2 && percent.length >= 1 && card.durationTurns >= 3 && card.durationTurns <= 5;
+}
+
+function normalizeCreatedCard(base: NexianCard): NexianCard {
+  if (createdObeysCardRules(base)) return base;
+  let seed = 0;
+  for (const ch of base.name) seed = (seed * 31 + ch.charCodeAt(0)) >>> 0;
+  const random = () => {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+  return forgeCreatedCard(
+    {
+      path: (base.created?.path ?? "weaponPhysical") as CreationPath,
+      rarity: base.rarity,
+      armorSubclass: base.armorSubclass,
+      people: base.created?.people,
+      element: base.created?.element as never,
+      name: base.name,
+    },
+    random
+  );
 }
 
 export function migrateCards(raw: unknown): NexianCard[] {

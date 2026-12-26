@@ -40,25 +40,27 @@ describe("conjunto reorganizado (decisões de 22/12)", () => {
       expect(ALL_CARDS.some((c) => c.cardType === cardType)).toBe(true);
     }
     for (const card of ALL_CARDS) {
-      if (card.rarity === "common") expect(card.manaCost).toBeLessThanOrEqual(2);
+      // Regras 26/12: comum mana 1 duração 4+; rara mana 2-3
+      // duração 4+; lendária duração 3-5, mais mana = mais duração.
+      if (card.rarity === "common") {
+        expect(card.manaCost).toBe(1);
+        expect(card.durationTurns).toBeGreaterThanOrEqual(4);
+      }
       if (card.rarity === "rare") {
         expect(card.manaCost).toBeGreaterThanOrEqual(2);
-        expect(card.manaCost).toBeLessThanOrEqual(4);
-        // Faixa barata rara (2 de mana) paga com duração curta.
-        if (card.manaCost === 2) expect(card.durationTurns).toBeLessThanOrEqual(4);
+        expect(card.manaCost).toBeLessThanOrEqual(3);
+        expect(card.durationTurns).toBeGreaterThanOrEqual(4);
       }
       if (card.rarity === "legendary") {
-        expect(card.manaCost).toBeGreaterThanOrEqual(3);
-        // Faixa barata lendária (3-4 de mana) paga com duração curta.
-        if (card.manaCost <= 3) expect(card.durationTurns).toBe(3);
-        if (card.manaCost >= 4) expect(card.durationTurns).toBeGreaterThanOrEqual(4);
+        expect(card.durationTurns).toBeGreaterThanOrEqual(3);
+        expect(card.durationTurns).toBeLessThanOrEqual(5);
       }
       if (isCorruptedCard(card)) {
         expect(card.rarity).toBe("corrupted");
         expect(card.manaCost).toBe(0);
         expect(card.hpCostPercent).toBeGreaterThanOrEqual(25);
       }
-      expect(card.durationTurns).toBeGreaterThanOrEqual(2);
+      expect(card.durationTurns).toBeGreaterThanOrEqual(3);
       // Arte do tipo ou ilustração de equipamento específica (assets 23/12)
       expect(
         ["weapon", "oneHandWeapon", "twoHandWeapon", "shield", "armor", "corrupted"].includes(card.art) ||
@@ -84,7 +86,7 @@ describe("conjunto reorganizado (decisões de 22/12)", () => {
   });
 
   test("nome promete o efeito: âncora ancora; poder de povo/elemento só biológica", () => {
-    expect(cardByName("Armadura de Âncora")?.modifiers?.humanAmplificationBonusPercent).toBe(6);
+    expect(cardByName("Armadura de Âncora")!.statsChanges).toContainEqual({ stat: "def", value: 13, type: "fixed" });
     for (const card of ALL_CARDS) {
       if (card.rarity === "corrupted") continue;
       expect(card.modifiers?.passiveBoost).toBeUndefined();
@@ -111,7 +113,7 @@ describe("conjunto reorganizado (decisões de 22/12)", () => {
     expect(shield.resistancePool).toBe(48);
     expect(shield.statsChanges.some((c) => c.value > 0)).toBe(false);
     expect(shield.statsChanges.some((c) => c.stat === "vel" && c.value < 0)).toBe(true);
-    expect(shield.statsChanges.some((c) => c.stat === "accuracy" && c.value < 0)).toBe(true);
+    expect(shield.statsChanges.every((c) => c.value >= 0 || c.stat === "vel")).toBe(true); // debuff só velocidade
   });
 
   test("decks do oponente só usam cartas válidas do novo conjunto", () => {
@@ -187,16 +189,18 @@ describe("deck de no máximo 14", () => {
 });
 
 describe("precisão (accuracy)", () => {
-  test("base 100; lente sobe, arma pesada desce", () => {
+  test("base 100; lente sobe, debuff só velocidade", () => {
     const nexian = freshNexian();
     expect(nexian.getEffectiveStat("accuracy")).toBe(100);
     const deck = [cardByName("Lente de Mira")!, cardByName("Espada Colossal")!];
     const player = playerWith(deck, deck, nexian);
     const manager = new CardManager(player, nexian, new EffectManager());
     manager.useCard(deck[0], nexian);
-    expect(nexian.getEffectiveStat("accuracy")).toBe(105);
+    expect(nexian.getEffectiveStat("accuracy")).toBe(112);
+    const velBefore = nexian.getEffectiveStat("vel");
     manager.useCard(deck[1], nexian);
-    expect(nexian.getEffectiveStat("accuracy")).toBe(95);
+    expect(nexian.getEffectiveStat("accuracy")).toBe(112);
+    expect(nexian.getEffectiveStat("vel")).toBeLessThan(velBefore);
   });
 
   test("precisão baixa aumenta a chance de errar; alta reduz", () => {

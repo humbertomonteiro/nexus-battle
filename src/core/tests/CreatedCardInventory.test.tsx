@@ -210,11 +210,11 @@ describe("peça criada no inventário, deck e forja", () => {
     expect(forgeHost.textContent).toContain("Base");
     expect(forgeHost.textContent).toContain("Agora");
     expect(forgeHost.textContent).toMatch(
-      /\+6 de atk físico\s*\+8 de atk físico/
+      /\+7 de atk físico\s*\+9 de atk físico/
     );
     expect(
       player.cardsAcquired.find((card) => card.name === CREATED_NAME)
         ?.baseCard?.statsChanges[0].value
-    ).toBe(6);
+    ).toBe(7);
   });
 });

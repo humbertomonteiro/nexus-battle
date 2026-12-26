@@ -184,11 +184,11 @@ describe("Fase 1.2 — auditoria de efeitos dos 41 cards", () => {
   });
 
   test("crítico e resistência somam pontos, não multiplicam a base", () => {
-    // Alma Biológica: +8 de crítico sobre base 10 -> 18.
-    const alma = cardByName("Alma Biológica")!;
-    const a = freshSetup(alma);
-    a.manager.useCard(alma);
-    expect(a.nexian.getEffectiveStat("critical")).toBe(18);
+    // Garra Dilaceradora: +3 de crítico sobre base 10 -> 13.
+    const garra = cardByName("Garra Dilaceradora")!;
+    const a = freshSetup(garra);
+    a.manager.useCard(garra);
+    expect(a.nexian.getEffectiveStat("critical")).toBe(13);
 
     // Elmo de Ferro: +3 de resistência sobre base 5 -> 8.
     const elmo = cardByName("Elmo de Ferro")!;
@@ -197,11 +197,11 @@ describe("Fase 1.2 — auditoria de efeitos dos 41 cards", () => {
     expect(b.nexian.getEffectiveStat("resistance")).toBe(8);
   });
 
-  test("modificadores: só amplificação do humano; povo/elemento só biológica", () => {
+  test("modificadores: povo/elemento só biológica; sem amplificação em card", () => {
     const cases: [string, (n: Nexian) => void][] = [
-      ["Coroa de Guerra", (n) => expect(n.amplificationBonusPercent()).toBe(4)],
-      ["Armadura de Âncora", (n) => expect(n.amplificationBonusPercent()).toBe(6)],
-      ["Armadura Casulo", (n) => expect(n.amplificationBonusPercent()).toBe(4)],
+      ["Coroa de Guerra", (n) => expect(n.amplificationBonusPercent()).toBe(0)],
+      ["Armadura de Âncora", (n) => expect(n.amplificationBonusPercent()).toBe(0)],
+      ["Armadura Casulo", (n) => expect(n.amplificationBonusPercent()).toBe(0)],
       ["Manoplas de Guerra", (n) => expect(n.passiveBoostPercent("drakony")).toBe(0)],
       ["Manoplas Ígneas", (n) => expect(n.elementBoostPercent("fire")).toBe(0)],
       ["Lâmina Afiada", (n) => expect(n.onHitRiders()).toHaveLength(0)],
@@ -219,8 +219,8 @@ describe("Fase 1.2 — auditoria de efeitos dos 41 cards", () => {
     const s = freshSetup(shield);
     s.manager.useCard(shield);
     const absorbed = s.effects.absorbDefense(s.nexian, 30);
-    expect(absorbed.absorbed).toBe(24);
-    expect(absorbed.remaining).toBe(6);
+    expect(absorbed.absorbed).toBe(25);
+    expect(absorbed.remaining).toBe(5);
 
     const alma = cardByName("Alma Biológica")!;
     const c = freshSetup(alma);

@@ -161,26 +161,35 @@ export const useBattle = (p1Props: PlayerProps, p2Props: PlayerProps) => {
 
       if (action.type === "skill" && action.skill) {
         result = battle.executeSkillAction(action.player, action.skill);
-        // Defender is the AI: it decides its reaction right away
-        // (reactive shield or let it land).
-        if (result?.pendingReaction && action.player === "player1") {
+        // AI decides whenever the reaction decision is its side:
+        // defender reactions, and annulling a dodge with its helmet
+        // after the player's greaves dodge (26/12 order). A pending
+        // decision for the player stops here for the popover.
+        if (result?.pendingReaction) {
           const messages = [...result.messages];
-          const decision = BattleAI.decideReaction(battle, "player2");
-          reactiveCardName =
-            decision.reactiveCard?.name ?? decision.armorCardName;
-          const resolved = decision.reactiveCard
-            ? battle.resolveReaction("player2", {
-                type: "reactive",
-                card: decision.reactiveCard,
-              })
-            : decision.armorCardName
+          let guard = 0;
+          while (
+            battle.getPendingReaction()?.decisionSide === "player2" &&
+            guard++ < 4
+          ) {
+            const decision = BattleAI.decideReaction(battle, "player2");
+            reactiveCardName =
+              decision.reactiveCard?.name ?? decision.armorCardName;
+            const resolved = decision.reactiveCard
               ? battle.resolveReaction("player2", {
-                  type: "armor",
-                  cardName: decision.armorCardName,
+                  type: "reactive",
+                  card: decision.reactiveCard,
                 })
-              : battle.resolveReaction("player2", { type: "pass" });
-          messages.push(...resolved.messages);
-          result = { ...resolved, messages };
+              : decision.armorCardName
+                ? battle.resolveReaction("player2", {
+                    type: "armor",
+                    cardName: decision.armorCardName,
+                  })
+                : battle.resolveReaction("player2", { type: "pass" });
+            messages.push(...resolved.messages);
+            result = { ...resolved, messages };
+            if (!resolved.pendingReaction) break;
+          }
         }
       } else if (action.type === "card" && action.card) {
         result = battle.executeCardAction(action.player, action.card);
@@ -389,12 +398,32 @@ export const useBattle = (p1Props: PlayerProps, p2Props: PlayerProps) => {
       const stagesBefore = stagesOf(battle);
       const pending = battle.getPendingReaction();
       const pendingSkill = pending?.skill;
-      const result = battle.resolveReaction("player1", choice);
+      let result = battle.resolveReaction("player1", choice);
+      // Player dodged with greaves: the AI attacker may annul with
+      // its helmet right away (26/12 order).
+      let guard = 0;
+      while (
+        result.pendingReaction &&
+        battle.getPendingReaction()?.decisionSide === "player2" &&
+        guard++ < 4
+      ) {
+        const decision = BattleAI.decideReaction(battle, "player2");
+        const resolved = decision.armorCardName
+          ? battle.resolveReaction("player2", {
+              type: "armor",
+              cardName: decision.armorCardName,
+            })
+          : battle.resolveReaction("player2", { type: "pass" });
+        result = {
+          ...resolved,
+          messages: [...result.messages, ...resolved.messages],
+        };
+      }
       if (result.messages.length > 0) {
         addBattleLog("player1", result.messages, roundBefore);
       }
       emitAction({
-        actor: "player2",
+        actor: pending?.attacker ?? "player2",
         kind: "reaction",
         skillName: pendingSkill?.name,
         element: pendingSkill?.element,

@@ -53,7 +53,8 @@ export class BattleActor {
     attacker: Nexian,
     target: Nexian,
     skill: Skill,
-    amplificationPercent = 0
+    amplificationPercent = 0,
+    options: { forcedCritical?: boolean } = {}
   ): BattleResult {
     const result: BattleResult = {
       finalDamage: 0,
@@ -187,7 +188,12 @@ export class BattleActor {
       };
     }
 
-    const checkedCritical = this.processCriticalHit(attacker);
+    const checkedCritical =
+      options.forcedCritical === undefined
+        ? this.processCriticalHit(attacker)
+        : options.forcedCritical
+          ? { multiplier: 1.5, message: "⚡ CRÍTICO X 1.5!" }
+          : { multiplier: 1, message: "" };
     result.criticalMultiplier = checkedCritical.multiplier;
     const baseDamage =
       attacker.getEffectiveStat(BattleActor.attackStatFor(skill)) + skill.damage;

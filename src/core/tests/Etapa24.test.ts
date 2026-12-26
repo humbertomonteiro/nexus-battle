@@ -299,11 +299,11 @@ describe("pendências baratas do design", () => {
     passCurrent(battle);
     passCurrent(battle); // round 2: 2 de mana
     battle.executeCardAction("player1", passos);
-    // Carta não usa sinergia; ela gera: comum de 2 de mana = +13.
+    // Carta não usa sinergia; ela gera: comum de 1 de mana = +11.
     expect(battle.getBattleState().equipment.player1[0].cardName).toBe(
       "Passos Sincronizados"
     );
-    expect(battle.getBattleState().battleSynergy.player1).toBe(13);
+    expect(battle.getBattleState().battleSynergy.player1).toBe(11);
   });
 
   test("intenção do inimigo: sempre provável (Instinto virou reflexo, 25/12)", () => {

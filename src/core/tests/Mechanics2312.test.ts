@@ -70,16 +70,13 @@ function battleProps(name: string, vel: number, deck: NexianCard[] = []): Player
 }
 
 describe("mecânicas 23/12", () => {
-  test("duração mínima 4, exceto faixa barata rara/lendária e absurdas (2-3)", () => {
+  test("duração mínima 4 comum/rara; lendária 3-5 (26/12)", () => {
     const short = ALL_CARDS.filter((c) => c.durationTurns < 4);
     for (const card of short) {
-      expect(card.durationTurns).toBeGreaterThanOrEqual(2);
-      const cheapBand =
-        (card.rarity === "rare" && card.manaCost === 2) ||
-        (card.rarity === "legendary" && card.manaCost <= 4);
-      expect(cheapBand || card.rarity === "corrupted").toBe(true);
+      expect(card.durationTurns).toBe(3);
+      expect(card.rarity).toBe("legendary");
     }
-    expect(short.length).toBeGreaterThanOrEqual(6);
+    expect(short.length).toBe(3);
   });
 
   test("escudo absorve por resistência, sem buff positivo", () => {
@@ -87,7 +84,7 @@ describe("mecânicas 23/12", () => {
       expect(card.statsChanges.some((c) => c.value > 0)).toBe(false);
       expect(card.resistancePool).toBeGreaterThan(0);
     }
-    expect(cardByName("Escudo de Ferro")!.resistancePool).toBe(24);
+    expect(cardByName("Escudo de Ferro")!.resistancePool).toBe(25);
     expect(cardByName("Escudo de Metal Pesado")!.resistancePool).toBe(48);
     expect(cardByName("Égide do Castelo")!.resistancePool).toBe(72);
 
@@ -97,8 +94,8 @@ describe("mecânicas 23/12", () => {
     const manager = new CardManager(playerWith(shield, nexian), nexian, new EffectManager());
     manager.useCard(shield, nexian);
     expect(nexian.getEffectiveStat("def")).toBe(defBefore);
-    expect(manager.getEquipped()[0].resistance).toBe(24);
-    expect(manager.getEquipped()[0].resistanceMax).toBe(24);
+    expect(manager.getEquipped()[0].resistance).toBe(25);
+    expect(manager.getEquipped()[0].resistanceMax).toBe(25);
   });
 
   test("atk físico e elemental escalam habilidades e mãos separadas", () => {
@@ -173,11 +170,11 @@ describe("mecânicas 23/12", () => {
 
   test("carta gera sinergia por raridade e mana; biológica pelo HP", () => {
     expect(cardSynergyGain(cardByName("Peitoral Leve")!)).toBe(11); // comum 1
-    expect(cardSynergyGain(cardByName("Passos Sincronizados")!)).toBe(13); // comum 2
+    expect(cardSynergyGain(cardByName("Passos Sincronizados")!)).toBe(11); // comum 1
     expect(cardSynergyGain(cardByName("Espada Sombria")!)).toBe(15); // rara barata 2
-    expect(cardSynergyGain(cardByName("Maça de Impacto")!)).toBe(19); // rara 4
-    expect(cardSynergyGain(cardByName("Égide do Castelo")!)).toBe(19); // lendária barata 3
-    expect(cardSynergyGain(cardByName("Espada Colossal")!)).toBe(21); // lendária barata 4
+    expect(cardSynergyGain(cardByName("Maça de Impacto")!)).toBe(17); // rara 3
+    expect(cardSynergyGain(cardByName("Égide do Castelo")!)).toBe(21); // lendária 4
+    expect(cardSynergyGain(cardByName("Espada Colossal")!)).toBe(23); // lendária 5
     expect(cardSynergyGain(cardByName("Alma Biológica")!)).toBe(13); // 25% HP
     expect(cardSynergyGain(cardByName("Vínculo Maligno")!)).toBe(15); // 35% HP
     // Nenhuma carta consome ou escala com sinergia.

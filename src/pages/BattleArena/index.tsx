@@ -1011,7 +1011,7 @@ function BattleArenaInner({
 
 
   const pending = battleState.pendingReaction;
-  const pendingForPlayer = pending?.defender === "player1" ? pending : null;
+  const pendingForPlayer = pending?.decisionSide === "player1" ? pending : null;
 
   const handleSkillClick = (skill: Skill) => {
     if (battleState.currentTurn !== "player1" || isAITThinking || battleOver)
@@ -2908,9 +2908,20 @@ function BattleArenaInner({
               Uma reação por turno, sem tempo — escolha com calma.
             </p>
             <p className={styles.reactionPopoverText}>
-              {p2.activeNexian.name} usa <strong>{pendingForPlayer.skill.name}</strong> em{" "}
-              {p1.activeNexian.name}
-              {" "}· ~{pendingForPlayer.estimatedDamage} de dano
+              {pendingForPlayer.stage === "annulDodge" ? (
+                <>
+                  {p2.activeNexian.name} desviou! Anular o desvio com o elmo?
+                </>
+              ) : (
+                <>
+                  {p2.activeNexian.name} usa <strong>{pendingForPlayer.skill.name}</strong> em{" "}
+                  {p1.activeNexian.name}
+                  {" "}· ~{pendingForPlayer.estimatedDamage} de dano
+                  {pendingForPlayer.criticalIncoming
+                    ? " · ⚡ crítico vindo — quebrar o peitoral evita"
+                    : ""}
+                </>
+              )}
             </p>
             <div className={styles.reactionPopoverOptions}>
               {pendingForPlayer.reactiveCards.map((card) => {
@@ -2966,7 +2977,7 @@ function BattleArenaInner({
               ))}
             </div>
             <button className={styles.reactionPassBtn} onClick={() => resolveReaction({ type: "pass" })}>
-              Não usar — deixar acertar
+              {pendingForPlayer.stage === "annulDodge" ? "Não anular — deixar desviar" : "Não usar — deixar acertar"}
             </button>
           </motion.div>
         )}

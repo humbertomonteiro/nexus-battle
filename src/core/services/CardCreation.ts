@@ -7,6 +7,7 @@ import {
 import type { StatsChanges } from "../types/EffectTypes";
 import type { NexianElement, People } from "../types/Types";
 import { CRYSTAL_LABELS, forgeMaterialId, type MaterialRarity } from "./Economy";
+import { armorReactionForCard } from "./ArmorReaction";
 
 /**
  * Forge II -- create card (Fase 6, Humberto's decisions 26/12):
@@ -50,8 +51,8 @@ export const CREATION_PATH_LABELS: Record<CreationPath, string> = {
   weaponPhysical: "Arma · dano físico",
   weaponElemental: "Arma · dano elemental",
   shieldResistance: "Escudo · resistência",
-  armorDefense: "Armadura · defesa",
-  armorDuration: "Armadura · duração",
+  armorDefense: "Armadura · stats da peça",
+  armorDuration: "Armadura · duração maior",
 };
 
 export type CreationRarity = CardRarity; // corrupted = biological
@@ -68,7 +69,7 @@ export const CREATION = {
     number
   >,
   /** HP price of a biological piece (% of partner max HP). */
-  biologicalHpCostPercent: 25,
+  biologicalHpCostPercent: 20,
   /** Passive amplifier a biological piece is born with. */
   biologicalPassiveBoostPercent: 50,
   /** Elemental reaction: skill power of the scroll's element. */
@@ -179,14 +180,6 @@ export interface CreationBand {
   label: string;
 }
 
-const MAIN_LABEL: Record<CreationPath, string> = {
-  weaponPhysical: "atk físico",
-  weaponElemental: "atk elemental",
-  shieldResistance: "resistência do escudo",
-  armorDefense: "def",
-  armorDuration: "def",
-};
-
 /**
  * Effect band per path + rarity, inside the 25/12 card ruler:
  * common integer, rare integer well above common, legendary
@@ -194,29 +187,67 @@ const MAIN_LABEL: Record<CreationPath, string> = {
  */
 export function creationBand(
   path: CreationPath,
-  rarity: CardRarity
+  rarity: CardRarity,
+  armorSubclass: ArmorSubclass = "chestplate"
 ): CreationBand {
-  const table: Record<CreationPath, Record<CardRarity, [number, number]>> = {
-    weaponPhysical: { common: [4, 6], rare: [7, 10], legendary: [9, 12], corrupted: [11, 14] },
-    weaponElemental: { common: [4, 6], rare: [7, 10], legendary: [9, 12], corrupted: [11, 14] },
-    shieldResistance: { common: [20, 26], rare: [38, 46], legendary: [62, 72], corrupted: [70, 82] },
-    armorDefense: { common: [3, 5], rare: [6, 9], legendary: [9, 12], corrupted: [11, 14] },
-    armorDuration: { common: [2, 3], rare: [4, 6], legendary: [7, 9], corrupted: [9, 11] },
+  // Card rules 26/12: stats by piece, common max 1 stat (mana 1,
+  // duration 4+), rare max 2 (mana 2, duration 4+), legendary /
+  // biological min 2 flat + 1 percentage (shield pool excepted),
+  // duration 3-5 with more mana = more duration.
+  const mainStat = creationMainStat(path, armorSubclass);
+  const table: Record<string, Record<CardRarity, [number, number]>> = {
+    physicalAtk: { common: [5, 7], rare: [8, 10], legendary: [9, 11], corrupted: [12, 15] },
+    elementalAtk: { common: [5, 7], rare: [8, 10], legendary: [9, 11], corrupted: [12, 15] },
+    def: { common: [5, 6], rare: [7, 9], legendary: [10, 12], corrupted: [12, 15] },
+    vel: { common: [5, 6], rare: [7, 9], legendary: [10, 12], corrupted: [12, 14] },
+    // Accuracy is double in points on the ruler.
+    accuracy: { common: [10, 12], rare: [12, 16], legendary: [16, 20], corrupted: [20, 24] },
+    pool: { common: [20, 26], rare: [38, 46], legendary: [62, 72], corrupted: [70, 82] },
   };
-  const [mainMin, mainMax] = table[path][rarity];
+  const key = path === "shieldResistance" ? "pool" : mainStat;
+  let [mainMin, mainMax] = table[key][rarity];
+  if (path === "armorDuration") {
+    // Longer duration trades a little main stat.
+    mainMin = Math.max(1, mainMin - 1);
+    mainMax = Math.max(mainMin, mainMax - 1);
+  }
   const percent =
     rarity === "legendary"
       ? { min: 8, max: 12 }
       : rarity === "corrupted"
-        ? { min: 10, max: 15 }
+        ? { min: 12, max: 18 }
         : { min: 0, max: 0 };
   const manaCost =
-    rarity === "common" ? 2 : rarity === "rare" ? 3 : rarity === "legendary" ? 4 : 0;
-  const durationTurns = path === "armorDuration" ? 6 : 4;
+    rarity === "common"
+      ? 1
+      : rarity === "rare"
+        ? 2
+        : rarity === "legendary"
+          ? path === "armorDuration"
+            ? 5
+            : 4
+          : 0;
+  const durationTurns =
+    rarity === "legendary"
+      ? path === "armorDuration"
+        ? 4
+        : 3
+      : rarity === "corrupted"
+        ? path === "armorDuration"
+          ? 5
+          : 4
+        : path === "armorDuration"
+          ? 5
+          : 4;
+  const secondary = creationSecondary(path, rarity, armorSubclass);
   const percentText =
     percent.max > 0 && path !== "shieldResistance"
       ? ` e +${percent.min}% a +${percent.max}%`
       : "";
+  const mainLabel =
+    path === "shieldResistance"
+      ? "resistência do escudo"
+      : STAT_LABEL_PT[mainStat];
   return {
     mainMin,
     mainMax,
@@ -224,12 +255,80 @@ export function creationBand(
     percentMax: path === "shieldResistance" ? 0 : percent.max,
     manaCost,
     durationTurns,
-    label: `${MAIN_LABEL[path]} +${mainMin} a +${mainMax}${percentText} · ${
+    label: `${mainLabel} +${mainMin} a +${mainMax}${percentText}${
+      secondary ? ` · ${secondary.label}` : ""
+    } · ${
       rarity === "corrupted"
         ? `paga ${CREATION.biologicalHpCostPercent}% do HP`
         : `${manaCost} de mana`
     } · dura ${durationTurns} rounds`,
   };
+}
+
+const STAT_LABEL_PT: Record<string, string> = {
+  physicalAtk: "atk físico",
+  elementalAtk: "atk elemental",
+  def: "def",
+  vel: "velocidade",
+  accuracy: "precisão",
+  critical: "crítico",
+  resistance: "resistência",
+};
+
+/** Main stat a created piece is born with, by piece (26/12). */
+export function creationMainStat(
+  path: CreationPath,
+  armorSubclass: ArmorSubclass = "chestplate"
+): StatsChanges["stat"] {
+  if (path === "weaponPhysical") return "physicalAtk";
+  if (path === "weaponElemental") return "elementalAtk";
+  if (path === "shieldResistance") return "resistance";
+  switch (armorSubclass) {
+    case "helmet":
+      return "accuracy";
+    case "chestplate":
+      return "def";
+    case "gauntlets":
+      return "physicalAtk";
+    case "greaves":
+      return "vel";
+  }
+}
+
+/**
+ * Second flat stat (rare and above; common has max 1, shield pool
+ * only). Critical/resistance are half in points, accuracy double.
+ */
+export function creationSecondary(
+  path: CreationPath,
+  rarity: CardRarity,
+  armorSubclass: ArmorSubclass = "chestplate"
+): { stat: StatsChanges["stat"]; value: number; label: string } | null {
+  if (rarity === "common" || path === "shieldResistance") return null;
+  const strong = rarity === "legendary" || rarity === "corrupted";
+  const bio = rarity === "corrupted";
+  if (path === "weaponPhysical" || path === "weaponElemental") {
+    const value = bio ? 4 : strong ? 3 : 2;
+    return { stat: "critical", value, label: `+${value} de crítico` };
+  }
+  switch (armorSubclass) {
+    case "helmet": {
+      const value = bio ? 4 : strong ? 3 : 2;
+      return { stat: "resistance", value, label: `+${value} de resistência` };
+    }
+    case "chestplate": {
+      const value = bio ? 4 : strong ? 3 : 2;
+      return { stat: "resistance", value, label: `+${value} de resistência` };
+    }
+    case "gauntlets": {
+      const value = bio ? 4 : strong ? 3 : 2;
+      return { stat: "resistance", value, label: `+${value} de resistência` };
+    }
+    case "greaves": {
+      const value = bio ? 10 : strong ? 8 : 6;
+      return { stat: "accuracy", value, label: `+${value} de precisão` };
+    }
+  }
 }
 
 export interface CreationCost {
@@ -327,30 +426,36 @@ export function forgeCreatedCard(
 ): NexianCard {
   const { path, rarity } = request;
   const subclass = request.armorSubclass ?? "chestplate";
-  const band = creationBand(path, rarity);
+  const band = creationBand(path, rarity, subclass);
   const main = rollIn(band.mainMin, band.mainMax, random);
   const percent =
     band.percentMax > 0 ? rollIn(band.percentMin, band.percentMax, random) : 0;
   const biological = rarity === "corrupted";
-  const stat =
-    path === "weaponPhysical"
-      ? "physicalAtk"
-      : path === "weaponElemental"
-        ? "elementalAtk"
-        : "def";
+  const stat = creationMainStat(path, subclass);
+  const secondary = creationSecondary(path, rarity, subclass);
   const statsChanges: StatsChanges[] =
     path === "shieldResistance"
       ? []
       : [
           { stat, value: main, type: "fixed" },
+          ...(secondary
+            ? [
+                {
+                  stat: secondary.stat,
+                  value: secondary.value,
+                  type: "fixed",
+                } as StatsChanges,
+              ]
+            : []),
           ...(percent > 0
             ? [{ stat, value: percent, type: "percentage" } as StatsChanges]
             : []),
         ];
+  const mainLabel = STAT_LABEL_PT[stat];
   const effectText =
     path === "shieldResistance"
       ? `Escudo com resistência ${main} — absorve o dano antes do HP`
-      : `+${main} de ${MAIN_LABEL[path]}${percent > 0 ? ` e +${percent}% de ${MAIN_LABEL[path]}` : ""}`;
+      : `+${main} de ${mainLabel}${secondary ? ` e ${secondary.label}` : ""}${percent > 0 ? ` e +${percent}% de ${mainLabel}` : ""}`;
   const biologicalText = !biological
     ? ""
     : request.people
@@ -428,6 +533,8 @@ export function forgeCreatedCard(
       element: request.element,
     },
   };
+  const reaction = armorReactionForCard(card);
+  if (reaction) card.description = `${card.description} ${reaction.label}.`;
   card.baseCard = JSON.parse(JSON.stringify(card)) as NexianCard;
   return card;
 }

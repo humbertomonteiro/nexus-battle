@@ -70,7 +70,7 @@ describe("fim do tipo proteção: 3 tipos, 6 slots, 3 cartas transformadas", () 
     expect(passos.cardType).toBe("armor");
     expect(passos.armorSubclass).toBe("greaves");
     expect(passos.slot).toBe("legs");
-    expect(passos.statsChanges.some((c) => c.stat === "critical" && c.value > 0)).toBe(true);
+    expect(passos.statsChanges.some((c) => c.stat === "critical")).toBe(false); // comum: 1 stat
     expect(passos.statsChanges.some((c) => c.stat === "vel" && c.value > 0)).toBe(true);
 
     const basalto = cardByName("Escudo de Basalto")!;
@@ -167,7 +167,7 @@ describe("sinergia: brilho por patamar e evolução automática", () => {
     const battle = new Battle(
       makeProps("A", 18, [
         "Peitoral Leve", "Escudo de Ferro", "Lente de Mira",
-        "Espada Curta", "Manoplas de Ferro", "Passos Sincronizados",
+        "Espada Curta", "Manoplas de Ferro", "Espada Sombria",
       ]),
       makeProps("B", 10)
     );
@@ -196,37 +196,27 @@ describe("sinergia: brilho por patamar e evolução automática", () => {
   });
 });
 
-describe("rara/lendária barata de pouca duração", () => {
-  test("existe a faixa: rara 2 de mana e lendária 3-4, durando 3-4 rounds (25/12)", () => {
-    const cheapRare = ALL_CARDS.filter(
-      (c) => c.rarity === "rare" && c.manaCost === 2
-    );
-    const cheapLegendary = ALL_CARDS.filter(
-      (c) => c.rarity === "legendary" && c.manaCost <= 4
-    );
-    expect(cheapRare.map((c) => c.name).sort()).toEqual([
-      "Botas de Impulso",
-      "Escudo de Basalto",
-      "Espada Sombria",
-      "Lâminas Gêmeas",
-    ]);
-    expect(cheapLegendary.map((c) => c.name).sort()).toEqual([
-      "Armadura Casulo",
-      "Espada Colossal",
-      "Lâmina de Forja",
-      "Égide do Castelo",
-    ]);
-    for (const card of [...cheapRare, ...cheapLegendary]) {
-      expect(card.durationTurns).toBeGreaterThanOrEqual(3);
-      expect(card.durationTurns).toBeLessThanOrEqual(4);
-      if (card.manaCost <= 3) expect(card.durationTurns).toBe(3);
+describe("duração e mana pelas regras 26/12", () => {
+  test("comum mana 1 duração 4+; rara mana 2-3 duração 4+; lendária 3-5", () => {
+    for (const card of ALL_CARDS) {
+      if (card.rarity === "common") {
+        expect(card.manaCost).toBe(1);
+        expect(card.durationTurns).toBeGreaterThanOrEqual(4);
+      } else if (card.rarity === "rare") {
+        expect(card.manaCost).toBeGreaterThanOrEqual(2);
+        expect(card.manaCost).toBeLessThanOrEqual(3);
+        expect(card.durationTurns).toBeGreaterThanOrEqual(4);
+      } else if (card.rarity === "legendary") {
+        expect(card.durationTurns).toBeGreaterThanOrEqual(3);
+        expect(card.durationTurns).toBeLessThanOrEqual(5);
+      }
     }
-    // E continua existindo lendária cara e longa para o fim de jogo.
-    expect(
-      ALL_CARDS.some(
-        (c) => c.rarity === "legendary" && c.manaCost >= 6 && c.durationTurns >= 4
-      )
-    ).toBe(true);
+    // Lendária cara dura mais: mais mana, mais duração.
+    const expensive = ALL_CARDS.filter(
+      (c) => c.rarity === "legendary" && c.manaCost >= 6
+    );
+    expect(expensive.length).toBeGreaterThan(0);
+    expect(expensive.every((c) => c.durationTurns === 5)).toBe(true);
   });
 });
 
@@ -241,7 +231,7 @@ describe("deck inicial de 10 para cada um", () => {
     expect(starterCards.some((c) => c.cardType === "armor")).toBe(true);
     expect(starterCards.filter((c) => c.rarity === "rare")).toHaveLength(1);
     expect(starterCards.map((c) => c.manaCost).sort()).toEqual([
-      1, 1, 1, 1, 1, 2, 2, 2, 2, 2,
+      1, 1, 1, 1, 1, 1, 1, 1, 1, 2,
     ]);
   });
 

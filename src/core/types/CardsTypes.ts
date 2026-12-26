@@ -41,21 +41,20 @@ export const ARMOR_SUBCLASS_SLOT: Record<ArmorSubclass, EquipmentSlot> = {
 
 /**
  * Positive attributes each armor subclass may grant (Humberto's map,
- * 23/12): helmet accuracy/resistance/human amplification, chestplate
- * defense/resistance/human amplification, gauntlets physical attack/
- * elemental attack/resistance/critical, greaves speed/
- * critical/resistance. "Resistance" is the resistance
- * stat, as armor resistance already worked; human amplification is
- * the humanAmplificationBonusPercent modifier (helmet/chestplate
- * only, converted from the old human guard in Fase 3). Debuffs (the
- * weight/price of a piece) and identity modifiers (passive/element
- * amplifiers) are not positive attributes and stay allowed.
+ * 23/12): helmet accuracy/resistance/critical, chestplate defense/
+ * resistance (the big defense piece), gauntlets physical OR elemental
+ * attack + resistance (never both attacks), greaves speed/accuracy/
+ * resistance (Humberto, 26/12 card rules). Weapon: physical attack,
+ * elemental attack and critical (both attacks may coexist). Shield:
+ * resistance pool only. Debuffs are speed-only, on the wearer, as the
+ * price of an out-of-curve piece. Identity modifiers (passive/element
+ * amplifiers) live only on biological pieces.
  */
 export const ARMOR_ATTRIBUTE_MAP: Record<ArmorSubclass, readonly string[]> = {
-  helmet: ["accuracy", "resistance"],
+  helmet: ["accuracy", "resistance", "critical"],
   chestplate: ["def", "resistance"],
-  gauntlets: ["physicalAtk", "elementalAtk", "resistance", "critical"],
-  greaves: ["vel", "critical", "resistance"],
+  gauntlets: ["physicalAtk", "elementalAtk", "resistance"],
+  greaves: ["vel", "accuracy", "resistance"],
 };
 
 export const AMPLIFICATION_SUBCLASSES: readonly ArmorSubclass[] = [

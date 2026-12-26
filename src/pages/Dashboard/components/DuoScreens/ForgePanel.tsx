@@ -220,7 +220,7 @@ export default function ForgePanel({
   const effectivePath = allowedPaths.includes(createPath)
     ? createPath
     : allowedPaths[0];
-  const band = creationBand(effectivePath, createRarity);
+  const band = creationBand(effectivePath, createRarity, createSubclass);
   const createCost = creationCost(
     effectivePath, createRarity, createSubclass, chosenScroll?.id ?? ""
   );

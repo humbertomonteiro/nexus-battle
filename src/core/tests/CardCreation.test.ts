@@ -97,7 +97,7 @@ describe("Fase 6 criar card (26/12)", () => {
     );
     expect(result.ok).toBe(true);
     if (!result.ok) return;
-    expect(result.card.statsChanges[0].value).toBe(6); // topo da faixa 4-6
+    expect(result.card.statsChanges[0].value).toBe(7); // topo da faixa comum 5-7
     expect(player.cardsAcquired.some((c) => c.name === "Espada do Humberto")).toBe(true);
     expect(player.realEconomy.coins).toBe(5000 - 60);
     expect(player.realEconomy.materials["metal-common"]).toBe(2);
@@ -118,7 +118,7 @@ describe("Fase 6 criar card (26/12)", () => {
     );
     expect(result.ok).toBe(true);
     if (!result.ok) return;
-    expect(result.card.hpCostPercent).toBe(25);
+    expect(result.card.hpCostPercent).toBe(20);
     expect(result.card.manaCost).toBe(0);
     expect(result.card.modifiers?.passiveBoost).toEqual({ people: "kheprid", percent: 50 });
     expect(result.card.modifiers?.elementBoost).toBeUndefined();
