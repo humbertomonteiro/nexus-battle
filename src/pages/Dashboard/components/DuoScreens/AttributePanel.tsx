@@ -2,22 +2,23 @@ import { useState } from "react";
 import type { Player, PlayerProps } from "../../../../core/entities/Player";
 import {
   breaksReached,
+  isCelebrating,
   lockCapacity,
-  nextBreak,
   TRAINABLE_STATS,
   TRAINING,
   type TrainableStat,
 } from "../../../../core/services/AttributeTraining";
 import HelpTip from "../../../../ui/HelpTip";
+import { StatIcon } from "../../../../ui/icons";
 import styles from "./AttributePanel.module.css";
 
 /**
  * Attribute training (Humberto, 25/12): each attribute in a pile
  * with its life bar toward the breaks. Locks open/close on click;
  * a closed lock protects the attribute and raises the vigor cost.
- * Every pile shows what is the nexian's own, what comes from the
- * alchemist's points, what training recorded, and what the next
- * session can gain or lose from that floor.
+ * Every pile shows what is the nexian's own and what training
+ * recorded -- the alchemist's points are not shown here
+ * (Humberto, 26/12).
  */
 
 const LABELS: Record<TrainableStat, string> = {
@@ -72,16 +73,6 @@ export default function AttributePanel({
   const cost = player.attributeTrainingCost;
   const vigor = player.economy.materials[TRAINING.materialId] ?? 0;
   const capacity = lockCapacity(training);
-  const human = player.humanStats;
-
-  const humanBonus = (stat: TrainableStat): number =>
-    stat === "accuracy"
-      ? human.accuracy
-      : stat === "resistance"
-        ? human.resistance
-        : stat === "critical"
-          ? human.critical
-          : 0;
 
   const train = () => {
     const result = player.trainAttributes();
@@ -116,24 +107,26 @@ export default function AttributePanel({
   return (
     <div className={styles.panel}>
       <div className={styles.headRow}>
-        <h3 className={styles.title}>Atributos</h3>
-        <HelpTip label="Como funciona o treinamento de atributos">
-          <strong>Treinamento de atributos.</strong> Cada treino gasta
+        <h3 className={styles.title}>Treinamento</h3>
+        <HelpTip label="Como funciona o treinamento">
+          <strong>Treinamento.</strong> Cada treino gasta
           Cristal de Vigor e rola sorte em todo atributo destrancado:
           pode subir, ficar ou descer. Nada fica ganho até travar: sem
           cadeado, todo atributo passa pelo random a cada treino. A
-          barra de cada pilha é o life, com só dois breaks: em 30% e
-          em 60%. Ao chegar a um break, clique no cadeado para
+          barra de cada pilha é o life, com um único break
+          garantido: em 30%. Ao chegar nele, clique no cadeado para
           trancar: o atributo fica protegido, não sobe nem desce, e
           cada cadeado fechado deixa o próximo treino mais caro.
           Começa com 1 cadeado; trancando um break, abre o próximo.
-          Depois dos 60% não há break garantido: continuar treinando
-          é por sua conta e risco, para nem todo mundo deixar o
-          Nexian perfeito.
+          Depois dos 30% não há outro break garantido: continuar
+          treinando é por sua conta e risco, para nem todo mundo
+          deixar o Nexian perfeito. Aos 80% a pilha brilha e pulsa
+          em celebração, mesmo trancada, mas o brilho não protege:
+          só o cadeado do break de 30% protege.
         </HelpTip>
       </div>
       <p className={styles.subtitle}>
-        Treine com Cristal de Vigor · tranque os breaks
+        Treine com Cristal de Vigor · tranque o break de 30%
       </p>
 
       <div className={styles.actionRow}>
@@ -163,25 +156,26 @@ export default function AttributePanel({
         {TRAINABLE_STATS.map((stat) => {
           const base = nexian.stats[stat];
           const bonus = training.bonus[stat];
-          const fromHuman = humanBonus(stat);
-          const total = base + bonus + fromHuman;
+          const total = base + bonus;
           const cap = TRAINING.cap[stat];
-          const step = TRAINING.step[stat];
           const locked = training.locked.includes(stat);
           const reached = breaksReached(training, stat);
-          const upcoming = nextBreak(training, stat);
           const lifePercent = Math.max(
             0,
             Math.min(100, (bonus / cap) * 100)
           );
           const delta = deltas?.[stat] ?? 0;
+          const celebrating = isCelebrating(training, stat);
           return (
             <div
               key={stat}
-              className={`${styles.pile} ${locked ? styles.pileLocked : ""}`}
+              className={`${styles.pile} ${celebrating ? styles.pileCelebration : ""}`}
+              data-celebration={celebrating ? stat : undefined}
             >
               <div className={styles.pileHead}>
-                <span className={styles.pileLabel}>{LABELS[stat]}</span>
+                <span className={styles.statIcon} data-stat-icon={stat}>
+                  <StatIcon stat={stat} size={16} />
+                </span>
                 <button
                   type="button"
                   className={`${styles.lockButton} ${locked ? styles.lockClosed : ""}`}
@@ -195,14 +189,25 @@ export default function AttributePanel({
                     locked
                       ? "Trancado: protegido do treino"
                       : reached > 0
-                        ? "Break alcançado: clique para trancar"
-                        : "Chegue a um break para trancar"
+                        ? "Break de 30% alcançado: clique para trancar"
+                        : "Chegue ao break de 30% para trancar"
                   }
                   onClick={() => toggleLock(stat)}
                 >
                   <LockIcon closed={locked} />
                 </button>
               </div>
+              <span className={styles.pileLabelRow}>
+                <span className={styles.pileLabel}>{LABELS[stat]}</span>
+                {celebrating && (
+                  <span
+                    className={styles.celebrationBadge}
+                    title="80% do teto: celebração"
+                  >
+                    80%
+                  </span>
+                )}
+              </span>
               <span className={styles.pileTotal}>
                 {total}
                 {delta !== 0 && (
@@ -216,7 +221,6 @@ export default function AttributePanel({
               </span>
               <span className={styles.pileOrigin}>
                 Nexian {base} · Treino {signed(bonus)}
-                {fromHuman > 0 ? ` · Alquimista +${fromHuman}` : ""}
               </span>
               <span
                 className={styles.lifeBar}
@@ -238,13 +242,6 @@ export default function AttributePanel({
                     style={{ left: `${percent}%` }}
                   />
                 ))}
-              </span>
-              <span className={styles.pileMeta}>
-                {locked
-                  ? `Trancado · break ${reached}/${TRAINING.breakPercents.length}`
-                  : upcoming !== null
-                    ? `Próximo break +${upcoming} · treino ${signed(step)}/${signed(-step)}`
-                    : `Sem break garantido · treino ${signed(step)}/${signed(-step)} por sua conta e risco`}
               </span>
             </div>
           );

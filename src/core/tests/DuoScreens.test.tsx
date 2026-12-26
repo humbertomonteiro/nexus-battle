@@ -8,13 +8,14 @@ import {
 import { Nexian } from "../entities/Nexian";
 import { Player } from "../entities/Player";
 import { emptyEconomy } from "../services/Economy";
+import { emptyAttributeTraining } from "../services/AttributeTraining";
 import { starterCards } from "../../data/NexianCards";
 import { Nexians } from "../../data/NexiansData";
 
 /**
  * Telas gêmeas da dupla (Humberto, 25/12): principal com as
  * duas entradas; alquimista com Relíquias/Forja/Pontos; nexian
- * com Habilidades/Atributos/Progresso.
+ * com Habilidades/Treinamento/Progresso.
  */
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT =
@@ -180,7 +181,7 @@ describe("telas da dupla", () => {
     expect(host.textContent).toContain("Deck 3");
   });
 
-  test("nexian: habilidades, atributos e progresso", async () => {
+  test("nexian: habilidades, treinamento e progresso", async () => {
     let switched = 0;
     const host = await render(
       <NexianScreen
@@ -195,14 +196,42 @@ describe("telas da dupla", () => {
     expect(host.textContent).toContain("Habilidades");
     expect(host.textContent).toContain(Nexians[0].skills[0].name);
 
-    await click(host, "Atributos");
+    await click(host, "Treinamento");
     expect(host.textContent).toContain("ATK Elemental");
+    expect(host.querySelectorAll("[data-stat-icon]")).toHaveLength(8);
+    expect(host.querySelectorAll("[data-celebration]")).toHaveLength(0);
     expect(host.textContent).toContain("Cristal de Vigor");
     expect(host.textContent).toContain("Cadeados 0/1");
-    expect(host.textContent).toContain("Próximo break");
+    expect(host.textContent).not.toContain("Próximo break");
 
     await click(host, "Progresso");
     expect(host.textContent).toContain("Experiência");
     expect(host.textContent).toContain("Estágio atual");
+  });
+
+  test("pilha aos 80% celebra com selo, mesmo trancada", async () => {
+    const player = makePlayer();
+    const training = emptyAttributeTraining();
+    training.bonus.vel = 5; // teto 6: 83%
+    training.locked = ["vel"];
+    player.activeNexian.setTraining(training);
+    const host = await render(
+      <NexianScreen
+        player={player}
+        createPlayer={() => undefined}
+        onBack={() => undefined}
+        onSwitch={() => undefined}
+      />
+    );
+    await click(host, "Treinamento");
+    const celebrating = host.querySelectorAll("[data-celebration]");
+    expect(celebrating).toHaveLength(1);
+    expect(celebrating[0].getAttribute("data-celebration")).toBe("vel");
+    expect(host.textContent).toContain("80%");
+    expect(host.textContent).not.toContain("Celebração sem proteção");
+    // Origem da pilha: só Nexian e Treino, sem quanto vem do alquimista
+    // (o player de teste tem +1 de precisão do alquimista).
+    expect(host.textContent).toContain("Treino +5");
+    expect(host.textContent).not.toContain("Alquimista +");
   });
 });

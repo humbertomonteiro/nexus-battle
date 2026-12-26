@@ -9,9 +9,12 @@
  * attribute never falls (nor rises) while locked, and only
  * closed locks make the next session cost more vigor.
  * Locks start at 1: closing one opens the next slot, and so on.
- * Only two breaks exist, at 30% and 60% of the cap (Humberto,
- * 25/12): past 60% there is no guaranteed break, so pushing
- * toward a perfect nexian is at the player's own risk.
+ * Only one guaranteed break exists, at 30% of the cap
+ * (Humberto, 26/12, replacing the earlier 30%/60% pair): the
+ * lock protects from that break on, and past it there is no
+ * other guaranteed break, so pushing toward a perfect nexian
+ * is at the player's own risk. Saves locked under the old 60%
+ * break keep their lock and stay protected.
  *
  * The training bonus is recorded on the nexian (saved), separate
  * from the base stat and from the alchemist's points, and applies
@@ -83,8 +86,10 @@ export const TRAINING = {
     critical: 1,
     accuracy: 2,
   } as Record<TrainableStat, number>,
-  /** The only two break marks on the life bar, % of the cap. */
-  breakPercents: [30, 60],
+  /** The only guaranteed break mark on the life bar, % of cap. */
+  breakPercents: [30],
+  /** Pile celebration mark, % of cap: glow/pulse, no protection. */
+  celebrationPercent: 80,
 } as const;
 
 const emptyBonus = (): Record<TrainableStat, number> => ({
@@ -158,14 +163,28 @@ export function breaksReached(
     .length;
 }
 
-/** Next break above the current bonus, or null past 60% (no
- * guaranteed break beyond it: training is at own risk). */
+/** Next break above the current bonus, or null past the 30%
+ * break (no guaranteed break beyond it: own risk). */
 export function nextBreak(
   state: AttributeTrainingState,
   stat: TrainableStat
 ): number | null {
   return (
     trainingBreaks(stat).find((mark) => state.bonus[stat] < mark) ?? null
+  );
+}
+
+/**
+ * Celebration at 80% of the cap (Humberto, 26/12): the pile
+ * glows and pulses, locked or not. It is celebration only -- no
+ * protection comes with it; only the 30% break lock protects.
+ */
+export function isCelebrating(
+  state: AttributeTrainingState,
+  stat: TrainableStat
+): boolean {
+  return (
+    state.bonus[stat] >= (TRAINING.cap[stat] * TRAINING.celebrationPercent) / 100
   );
 }
 

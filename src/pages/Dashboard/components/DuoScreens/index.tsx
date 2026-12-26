@@ -7,7 +7,7 @@ import {
 import HumanFigure from "../../../../ui/HumanFigure";
 import NexianFigure from "../../../../ui/NexianFigure";
 import { ELEMENT_LABELS, PASSIVE_LABELS, PEOPLE_LABELS } from "../../../../ui/labels";
-import { GearIcon, HumanIcon, SparkIcon, SwordsIcon, TargetIcon } from "../../../../ui/icons";
+import { GearIcon, HumanIcon, SparkIcon, SwordsIcon, GradeIcon, TargetIcon } from "../../../../ui/icons";
 import ForgePanel from "./ForgePanel";
 import { peoplePassives } from "../../../../data/PeoplePassives";
 import HelpTip from "../../../../ui/HelpTip";
@@ -63,7 +63,7 @@ export function DuoAccess({
         <span className={styles.accessIcon}><SwordsIcon size={26} /></span>
         <span className={styles.accessBody}>
           <span className={styles.accessName}>{partner.name}</span>
-          <span className={styles.accessDesc}>Habilidades · Atributos · Progresso</span>
+          <span className={styles.accessDesc}>Habilidades · Treinamento · Progresso</span>
         </span>
       </button>
       <p className={styles.menuNote}>
@@ -351,7 +351,7 @@ export function NexianScreen({
         onSwitch={onSwitch}
         options={[
           { id: "skills", label: "Habilidades", desc: "Técnicas em batalha", icon: <SparkIcon size={22} /> },
-          { id: "stats", label: "Atributos", desc: "Treino · Breaks · Cadeados", icon: <TargetIcon size={22} /> },
+          { id: "stats", label: "Treinamento", desc: "Break de 30% · Cadeados", icon: <GradeIcon size={22} /> },
           { id: "progress", label: "Progresso", desc: "EXP · Estágio · Evolução", icon: <SwordsIcon size={22} /> },
         ]}
       />
