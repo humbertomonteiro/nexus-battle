@@ -543,7 +543,15 @@ export default function SkillPanel({
                     no I Básico. A atual sai do kit.
                   </span>
                   <span className={styles.trainCost}>
-                    Custo: {SKILLS.crystalCostPerSwap} Cristal de{" "}
+                    Custo:{" "}
+                    <span
+                      className={styles.balanceIcon}
+                      style={{ color: ELEMENT_COLORS[swapElement] }}
+                      aria-hidden="true"
+                    >
+                      <ElementIcon element={swapElement} size={17} />
+                    </span>
+                    {SKILLS.crystalCostPerSwap} Cristal de{" "}
                     {ELEMENT_LABELS[swapElement]} · você tem {crystal}
                   </span>
                   {crystal < SKILLS.crystalCostPerSwap && (
@@ -649,8 +657,15 @@ export default function SkillPanel({
                         </span>
                       </span>
                       <span className={styles.trainCost}>
-                        Custo: {trainCost} de Essência Elemental · você tem{" "}
-                        {essence}
+                        Custo:{" "}
+                        <span
+                          className={styles.balanceIcon}
+                          style={{ color: "#cdb06a" }}
+                          aria-hidden="true"
+                        >
+                          <SparkIcon size={17} />
+                        </span>
+                        {trainCost} de Essência Elemental · você tem {essence}
                       </span>
                       {essence < trainCost && (
                         <span className={styles.insufficient} role="alert">

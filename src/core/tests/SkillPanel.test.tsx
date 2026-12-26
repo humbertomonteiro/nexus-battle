@@ -201,6 +201,11 @@ describe("tela de habilidades", () => {
     expect(host.textContent).toContain(
       "Essência Elemental insuficiente: você tem 0, precisa de 1."
     );
+    // Ícone do item também no custo (26/12), sem descrição longa.
+    const trainCostLine = [...host.querySelectorAll("span")].find((el) =>
+      el.textContent?.startsWith("Custo: 1 de Essência Elemental")
+    );
+    expect(trainCostLine?.querySelector("svg")).toBeTruthy();
     const trainButton = [...host.querySelectorAll("button")].find(
       (b) => b.getAttribute("aria-label") === "Subir grau de Projeção de Fogo I"
     );
@@ -209,6 +214,10 @@ describe("tela de habilidades", () => {
     await clickLabel(host, "Trocar Projeção de Fogo I");
     // Custo acima do botão também na troca (26/12).
     expect(host.textContent).toContain("Custo: 1 Cristal de Fogo · você tem 0");
+    const swapCostLine = [...host.querySelectorAll("span")].find((el) =>
+      el.textContent?.startsWith("Custo: 1 Cristal de Fogo")
+    );
+    expect(swapCostLine?.querySelector("svg")).toBeTruthy();
     expect(host.textContent).toContain(
       "Cristal de Fogo insuficiente: você tem 0, precisa de 1."
     );

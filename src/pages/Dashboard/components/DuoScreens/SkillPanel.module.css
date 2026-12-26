@@ -502,6 +502,10 @@
   color: #cdb06a;
 }
 .trainCost {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem;
   margin: 0;
   font-size: 0.84rem;
   color: rgba(220, 200, 160, 0.8);
