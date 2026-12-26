@@ -8,6 +8,10 @@ import {
 } from "../types/CardsTypes";
 import type { ActiveEffect, EffectBearer } from "../types/EffectTypes";
 import type { EffectManager } from "./EffectManager";
+import {
+  EMPTY_RELIC_BONUS,
+  type RelicBonus,
+} from "./Relics";
 
 const HAND_SLOTS: EquipmentSlot[] = ["rightHand", "leftHand"];
 
@@ -57,7 +61,11 @@ export class CardManager {
    *  scaled by synergy — Humberto, 23/12: cards do not use synergy,
    *  they generate it). */
   resistancePoolFor(card: NexianCard): number | undefined {
-    return card.resistancePool;
+    if (!card.resistancePool) return card.resistancePool;
+    const percent = this.hammerPercentFor(card);
+    return percent > 0
+      ? Math.round(card.resistancePool * (1 + percent / 100))
+      : card.resistancePool;
   }
 
   constructor(
@@ -65,8 +73,19 @@ export class CardManager {
     // Kept for call-site compatibility; equipment always follows the
     // player's current active nexian, not the battle's initial one.
     _initialNexian: Nexian,
-    private readonly effectManager: EffectManager
+    private readonly effectManager: EffectManager,
+    /** Martelo relic (Fase 5.6): card effect % + duration bonus. */
+    private readonly relicBonus: RelicBonus = EMPTY_RELIC_BONUS
   ) {}
+
+  /** Hammer % that applies to a card type (weapon vs armor/shield). */
+  private hammerPercentFor(card: NexianCard): number {
+    const typed =
+      card.cardType === "weapon"
+        ? this.relicBonus.weaponCardPercent
+        : this.relicBonus.armorCardPercent;
+    return Math.min(30, typed + this.relicBonus.allCardPercent);
+  }
 
   private get nexian(): Nexian {
     return this.player.activeNexian;
@@ -208,12 +227,31 @@ export class CardManager {
       );
     }
 
+    // Martelo (Fase 5.6): materialized card effect grows by the
+    // hammer % for its type; duration variant adds rounds. Only
+    // positive changes grow -- a self-debuff payment stays as paid.
+    const hammerPercent = this.hammerPercentFor(card);
+    const durationTurns =
+      card.durationTurns + this.relicBonus.cardDurationBonus;
+    const statsChanges =
+      hammerPercent > 0
+        ? card.statsChanges.map((change) =>
+            change.value > 0
+              ? {
+                  ...change,
+                  value:
+                    Math.round(change.value * (1 + hammerPercent / 100) * 10) /
+                    10,
+                }
+              : change
+          )
+        : card.statsChanges;
     const effectData: ActiveEffect = {
       name: `[Card] ${card.name}`,
       target: "self",
-      duration: card.durationTurns,
-      statsChanges: card.statsChanges,
-      remainingTurns: card.durationTurns,
+      duration: durationTurns,
+      statsChanges,
+      remainingTurns: durationTurns,
       description: card.description,
       chance: 100,
       slot,

@@ -13,6 +13,8 @@ import { peoplePassives } from "../../../../data/PeoplePassives";
 import { elementalEffectDescription } from "../../../../core/services/ElementalEffects";
 import HelpTip from "../../../../ui/HelpTip";
 import DeckPanel from "./DeckPanel";
+import RelicPanel from "./RelicPanel";
+import AttributePanel from "./AttributePanel";
 import styles from "./DuoScreens.module.css";
 
 /**
@@ -28,17 +30,6 @@ const HUMAN_STATS: { label: string; key: HumanStatKey }[] = [
   { label: "Precisão", key: "accuracy" },
   { label: "Resistência", key: "resistance" },
   { label: "Crítico", key: "critical" },
-];
-
-const NEXIAN_STATS = [
-  { label: "HP", key: "hpMax" as const },
-  { label: "ATK Físico", key: "physicalAtk" as const },
-  { label: "ATK Elemental", key: "elementalAtk" as const },
-  { label: "Defesa", key: "def" as const },
-  { label: "Velocidade", key: "vel" as const },
-  { label: "Resistência", key: "resistance" as const },
-  { label: "Crítico", key: "critical" as const },
-  { label: "Precisão", key: "accuracy" as const },
 ];
 
 const GRADES = ["", "I", "II", "III", "IV"];
@@ -228,23 +219,7 @@ export function AlchemistScreen({
         )}
 
         {section === "relics" && (
-          <div className={styles.centerInner}>
-            <h3 className={styles.centerTitle}>Relíquias</h3>
-            <p className={styles.centerNote}>
-              Monte a build do alquimista com relíquias de precisão,
-              crítico, resistência e mais. Os espaços já estão aqui;
-              as relíquias chegam numa próxima fase.
-            </p>
-            <div className={styles.relicSlots}>
-              {[0, 1, 2].map((i) => (
-                <div key={i} className={styles.relicSlot}>
-                  <span className={styles.relicGlyph} aria-hidden="true">✦</span>
-                  <span>Espaço {i + 1}</span>
-                  <span className={styles.relicEmpty}>vazio</span>
-                </div>
-              ))}
-            </div>
-          </div>
+          <RelicPanel player={player} createPlayer={createPlayer} />
         )}
 
         {section === "forge" && (
@@ -278,11 +253,13 @@ export type NexianSection = "skills" | "stats" | "progress";
 
 export function NexianScreen({
   player,
+  createPlayer,
   onBack,
   onSwitch,
   initialSection = "skills",
 }: {
   player: Player;
+  createPlayer: (props: PlayerProps) => void;
   onBack: () => void;
   onSwitch: () => void;
   /** Entrada direta vinda do inventário (habilidades). */
@@ -356,26 +333,7 @@ export function NexianScreen({
         )}
 
         {section === "stats" && (
-          <div className={styles.centerInner}>
-            <h3 className={styles.centerTitle}>Atributos</h3>
-            <div className={styles.statGrid}>
-              {NEXIAN_STATS.map(({ label, key }) => (
-                <div key={key} className={styles.statSquare}>
-                  <span className={styles.statLabel}>{label}</span>
-                  <span className={styles.statValue}>{nexian.stats?.[key] ?? "—"}</span>
-                </div>
-              ))}
-            </div>
-            <p className={styles.centerNote}>
-              Erro final {Math.min(50, Math.max(0, (100 - ((nexian.stats?.accuracy ?? 100) + player.humanStats.accuracy)) * 0.7)).toFixed(1).replace(".", ",")}%
-              {" · "}Esquiva {Math.min(50, 0.34 * (nexian.stats?.vel ?? 0) * (1 + nexian.level / 100)).toFixed(1).replace(".", ",")}%
-              {" · "}Crítico 1,5× até 50% · Defesa até 50
-            </p>
-            <p className={styles.centerNote}>
-              Precisão, resistência e crítico também recebem os pontos
-              distribuídos pelo alquimista.
-            </p>
-          </div>
+          <AttributePanel player={player} createPlayer={createPlayer} />
         )}
 
         {section === "progress" && (
@@ -430,7 +388,7 @@ export function NexianScreen({
         onSwitch={onSwitch}
         options={[
           { id: "skills", label: "Habilidades", desc: "Técnicas em batalha", icon: <SparkIcon size={22} /> },
-          { id: "stats", label: "Atributos", desc: "Stats do Nexian", icon: <TargetIcon size={22} /> },
+          { id: "stats", label: "Atributos", desc: "Treino · Breaks · Cadeados", icon: <TargetIcon size={22} /> },
           { id: "progress", label: "Progresso", desc: "EXP · Estágio · Evolução", icon: <SwordsIcon size={22} /> },
         ]}
       />

@@ -106,8 +106,12 @@ describe("telas da dupla", () => {
     expect(saved).toBe(1);
 
     await click(host, "Relíquias");
-    expect(host.textContent).toContain("Espaço 1");
-    expect(host.textContent).toContain("Espaço 3");
+    // Fase 5.6: slots Manopla/Martelo/Orbe, coleção vazia honesta
+    // (drop só na história; DEV desligado neste jogador).
+    expect(host.textContent).toContain("Manopla");
+    expect(host.textContent).toContain("Martelo");
+    expect(host.textContent).toContain("Orbe");
+    expect(host.textContent).toContain("Nenhuma relíquia ainda");
 
     await click(host, "Forja");
     expect(host.textContent).toContain("Aprimore um card");
@@ -181,6 +185,7 @@ describe("telas da dupla", () => {
     const host = await render(
       <NexianScreen
         player={makePlayer()}
+        createPlayer={() => undefined}
         onBack={() => undefined}
         onSwitch={() => { switched += 1; }}
       />
@@ -192,6 +197,9 @@ describe("telas da dupla", () => {
 
     await click(host, "Atributos");
     expect(host.textContent).toContain("ATK Elemental");
+    expect(host.textContent).toContain("Cristal de Vigor");
+    expect(host.textContent).toContain("Cadeados 0/1");
+    expect(host.textContent).toContain("Próximo break");
 
     await click(host, "Progresso");
     expect(host.textContent).toContain("Experiência");

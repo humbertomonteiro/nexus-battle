@@ -7,6 +7,8 @@ import {
 } from "../entities/Human";
 import { normalizeEconomy } from "./Economy";
 import { normalizeCardForge } from "./Forge";
+import { normalizeRelics } from "./Relics";
+import { normalizeAttributeTraining } from "./AttributeTraining";
 import type { NexianCard } from "../types/CardsTypes";
 import type { NexianProps } from "../types/NexianTypes";
 
@@ -124,6 +126,9 @@ export function migrateNexian(raw: unknown): NexianProps {
     stage: typeof data.stage === "number" ? data.stage : 1,
     synergy: typeof data.synergy === "number" ? data.synergy : 0,
     activeEffects: [],
+    // Attribute training (25/12): old saves start untrained,
+    // trained saves keep bonus/locks exactly.
+    training: normalizeAttributeTraining(data.training),
     temporaryStage: undefined,
     temporaryStats: undefined,
   };
@@ -222,5 +227,15 @@ export function migrateSavedPlayer(parsed: Record<string, unknown>) {
     activeDeckId:
       typeof parsed.activeDeckId === "string" ? parsed.activeDeckId : undefined,
     devAllCards,
+    // Fase 5.6: relics; old saves start empty, prepared artifacts
+    // (if any) convert so nothing is lost.
+    relics: normalizeRelics(
+      parsed.relics,
+      normalizeEconomy(
+        parsed.economy,
+        parsed.bag,
+        typeof parsed.battleWins === "number" ? parsed.battleWins : 0
+      ).artifacts
+    ),
   };
 }

@@ -1,0 +1,95 @@
+/* Relics (Fase 5.6): same medieval standard as the duo screens --
+   dark panels, aged gold, brief subtitle, long text behind "?". */
+.panel{padding:22px 26px;display:flex;flex-direction:column;gap:12px}
+.titleRow{display:flex;align-items:center;gap:8px}
+.title{
+  margin:0;font-family:'Cinzel Decorative',serif;font-size:1.1rem;
+  letter-spacing:2px;text-transform:uppercase;color:#b8934a;
+}
+.devBadge{
+  padding:2px 8px;border:1px solid rgba(217,185,104,.6);border-radius:10px;
+  font-size:.66rem;font-weight:800;letter-spacing:1px;color:#cdb06a;
+}
+.subtitle{margin:0;font-size:.84rem;color:rgba(232,220,240,.85)}
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.slot{
+  display:flex;flex-direction:column;align-items:center;gap:5px;
+  padding:18px 10px;text-align:center;
+  background:rgba(5,3,5,.72);border:1px dashed rgba(150,116,58,.45);
+  border-radius:6px;color:rgba(220,200,160,.85);
+}
+.slotIcon{color:#93763a;display:grid;place-items:center}
+.slotType{
+  font-family:'Cinzel',serif;font-size:.82rem;font-weight:700;
+  letter-spacing:1px;text-transform:uppercase;color:#cdb06a;
+}
+.slotSub{font-size:.7rem;color:rgba(220,200,160,.55)}
+.slotName{
+  display:flex;align-items:center;gap:5px;
+  font-family:'Cinzel',serif;font-size:.86rem;color:#e8dcc0;
+}
+.slotMeta{font-size:.68rem;letter-spacing:.8px;color:rgba(220,200,160,.65)}
+.slotEffect{font-size:.76rem;line-height:1.4;color:rgba(232,220,240,.85)}
+.slotEmpty{font-size:.74rem;color:rgba(220,200,160,.5)}
+.message{
+  margin:0;padding:10px 14px;font-size:.84rem;color:#e8dcc0;
+  background:rgba(74,32,28,.45);border:1px solid rgba(180,144,80,.45);
+  border-radius:4px;
+}
+.sacrificeBox{
+  display:flex;flex-direction:column;gap:8px;padding:14px 16px;
+  background:rgba(5,3,5,.72);border:1px solid rgba(180,144,80,.5);
+  border-radius:6px;font-size:.84rem;line-height:1.5;color:rgba(232,220,240,.9);
+}
+.sacrificeBox strong{font-family:'Cinzel',serif;color:#cdb06a}
+.sacrificeActions{display:flex;gap:8px;flex-wrap:wrap}
+.confirmBox{
+  display:flex;flex-direction:column;gap:10px;padding:12px 14px;
+  background:rgba(60,12,16,.55);border:1px solid rgba(200,90,70,.55);
+  border-radius:4px;
+}
+.empty{margin:0;font-size:.84rem;color:rgba(220,200,160,.7)}
+.list{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}
+.row{
+  display:flex;align-items:center;gap:12px;padding:10px 14px;
+  background:rgba(5,3,5,.72);border:1px solid rgba(150,116,58,.28);
+  border-radius:4px;
+}
+.rowMain{border-color:rgba(217,185,104,.85);box-shadow:0 0 12px rgba(180,144,80,.25)}
+.rowIcon{color:#93763a;display:grid;place-items:center;flex-shrink:0}
+.rowBody{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.rowName{
+  display:flex;align-items:center;gap:5px;
+  font-family:'Cinzel',serif;font-size:.88rem;color:#e8dcc0;
+}
+.rowCount{color:#cdb06a}
+.rowMeta{font-size:.7rem;letter-spacing:.6px;color:rgba(220,200,160,.6)}
+.rowEffect{font-size:.78rem;line-height:1.4;color:rgba(232,220,240,.85)}
+.rowActions{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.sacrificePicker{display:flex;align-items:center;gap:6px;color:#cdb06a;font-weight:700}
+
+/* Rarity borders: rare wine, legendary gold, Legado bright gold. */
+.rarity-rare{border-style:solid;border-color:rgba(178,74,60,.55)}
+.rarity-legendary{border-style:solid;border-color:rgba(217,185,104,.75)}
+.rarity-legacy{
+  border-style:solid;border-color:rgba(240,210,130,.95);
+  box-shadow:0 0 16px rgba(217,185,104,.35);
+}
+
+@media (max-height:500px) and (orientation:landscape){
+  .panel{padding:.7rem .9rem;gap:.5rem}
+  .title{font-size:.85rem}
+  .subtitle{font-size:.7rem}
+  .slots{gap:.5rem}
+  .slot{padding:.6rem .4rem;gap:.25rem}
+  .slotName{font-size:.72rem}
+  .slotEffect{font-size:.66rem}
+  .row{padding:.4rem .6rem;gap:.5rem}
+  .rowName{font-size:.74rem}
+  .rowEffect{font-size:.68rem}
+  .sacrificeBox{padding:.6rem .8rem;font-size:.72rem}
+}
+@media (max-width:900px) and (orientation:portrait){
+  .slots{grid-template-columns:1fr}
+  .row{flex-wrap:wrap}
+}

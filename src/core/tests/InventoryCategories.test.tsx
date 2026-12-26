@@ -32,6 +32,7 @@ function makePlayer(): Player {
       materials: {
         "metal-common": 2,
         "elemental-essence": 1,
+        "vigor-crystal": 7,
         "crystal-fire": 3,
       },
       seenMaterialIds: ["fiber-rare", "elemental-essence", "crystal-water"],
@@ -90,6 +91,10 @@ describe("inventário por categorias", () => {
     await clickCategory(host, "Nexian");
 
     expect(host.textContent).toContain("Essência Elemental");
+    // Cristal de Vigor ao lado da essência (Humberto, 25/12).
+    expect(host.textContent).toContain("Cristal de Vigor");
+    expect(host.textContent).toContain("×7");
+    expect(host.textContent).toContain("Treina os atributos do nexian");
     expect(host.textContent).toContain("Cristal Elemental de Fogo");
     expect(host.textContent).toContain("×3");
     expect(host.textContent).toContain("Cristal Elemental de Água");

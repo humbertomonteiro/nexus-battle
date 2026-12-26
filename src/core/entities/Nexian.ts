@@ -1,6 +1,11 @@
 import type { ActiveEffect } from "../types/EffectTypes";
 import { type NexianProps } from "../types/NexianTypes";
 import type { Element, ItemBag, People, StatType } from "../types/Types";
+import {
+  normalizeAttributeTraining,
+  type AttributeTrainingState,
+  type TrainableStat,
+} from "../services/AttributeTraining";
 
 export class Nexian {
   /**
@@ -14,6 +19,38 @@ export class Nexian {
    * battle. Set by Battle; never stored as nexian attributes.
    */
   private humanStatBonus = { accuracy: 0, resistance: 0, critical: 0 };
+  /**
+   * Relic bonuses (Fase 5.6): the human's Orbe raises speed % and
+   * skill power %. Set by Battle from the equipped relics; never
+   * stored as nexian attributes.
+   */
+  private relicSpeedPercent = 0;
+  private relicSkillPercent = 0;
+  private relicAffinityPercent = 0;
+
+  setRelicBonuses(bonuses: {
+    speedPercent: number;
+    skillPercent: number;
+    affinityPercent: number;
+  }): void {
+    this.relicSpeedPercent = Math.max(0, Math.min(15, bonuses.speedPercent));
+    this.relicSkillPercent = Math.max(0, Math.min(25, bonuses.skillPercent));
+    this.relicAffinityPercent = Math.max(
+      0,
+      Math.min(25, bonuses.affinityPercent)
+    );
+  }
+
+  get relicSpeed(): number {
+    return this.relicSpeedPercent;
+  }
+
+  /** Orbe skill buff % for a technique element (affinity = primary). */
+  relicSkillPercentFor(element: Element): number {
+    const affinity =
+      element === this.props.element ? this.relicAffinityPercent : 0;
+    return Math.min(25, this.relicSkillPercent + affinity);
+  }
 
   setHumanStatBonus(bonus: {
     accuracy: number;
@@ -52,6 +89,9 @@ export class Nexian {
       },
       temporaryStage: this.props.temporaryStage,
       temporaryStats: this.props.temporaryStats,
+      training: this.props.training
+        ? normalizeAttributeTraining(this.props.training)
+        : undefined,
     };
 
     this.validation();
@@ -105,6 +145,20 @@ export class Nexian {
     return this.props.activeEffects;
   }
 
+  /** Attribute training build recorded on this nexian (25/12). */
+  get training(): AttributeTrainingState {
+    return normalizeAttributeTraining(this.props.training);
+  }
+
+  setTraining(state: AttributeTrainingState): void {
+    this.props.training = normalizeAttributeTraining(state);
+  }
+
+  /** Recorded training bonus for one attribute (hpMax included). */
+  trainingBonus(stat: TrainableStat): number {
+    return this.training.bonus[stat] ?? 0;
+  }
+
   setSynergyPowerPercent(percent: number): void {
     this.synergyPowerPercent = Math.max(0, Math.min(10, percent));
   }
@@ -120,15 +174,20 @@ export class Nexian {
     // Calcula o total de modificadores percentuais e fixos.
     // Sinergia da dupla vira poder: +1% atk físico/elemental/def a cada 10 (teto +10%).
     let percentageTotal =
-      stat === "physicalAtk" || stat === "elementalAtk" || stat === "def" ? this.synergyPowerPercent : 0;
+      stat === "physicalAtk" || stat === "elementalAtk" || stat === "def"
+        ? this.synergyPowerPercent
+        : stat === "vel"
+          ? this.relicSpeedPercent
+          : 0;
     let fixedTotal =
-      stat === "accuracy"
+      this.trainingBonus(stat as TrainableStat) +
+      (stat === "accuracy"
         ? this.humanStatBonus.accuracy
         : stat === "resistance"
           ? this.humanStatBonus.resistance
           : stat === "critical"
             ? this.humanStatBonus.critical
-            : 0;
+            : 0);
 
     // Itera sobre os efeitos ativos
     for (const effect of this.props.activeEffects) {
@@ -373,9 +432,11 @@ export class Nexian {
     }
 
     const hpPercentage = this.props.stats.hp / this.props.stats.hpMax;
+    const evolvedHpMax = evolution.newStats.hpMax + this.trainingBonus("hpMax");
     const newStats = {
       ...evolution.newStats,
-      hp: evolution.newStats.hpMax * hpPercentage,
+      hpMax: evolvedHpMax,
+      hp: evolvedHpMax * hpPercentage,
     };
 
     this.props.temporaryStage = newStage;
