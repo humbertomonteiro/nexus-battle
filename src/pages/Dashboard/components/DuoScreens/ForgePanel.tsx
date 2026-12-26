@@ -16,12 +16,13 @@ import {
 } from "../../../../core/services/Forge";
 import { cardByName } from "../../../../data/NexianCards";
 import Card from "../../../../components/Card";
-import CardFilterPopup, {
-  compareCardsBySort,
-  defaultCardFilters,
-  matchesCardFilters,
-  type CardFilters,
-} from "../../../../ui/CardFilterPopup";
+import {
+  CardTypeIcon,
+  CreateCardIcon,
+  FuseIcon,
+  HammerIcon,
+  RarityIcon,
+} from "../../../../ui/icons";
 import HelpTip from "../../../../ui/HelpTip";
 import CardZoom from "../../../../ui/CardZoom";
 import { RARITY_LABELS } from "../../../../ui/labels";
@@ -32,9 +33,13 @@ import styles from "./DuoScreens.module.css";
  * capacity % with luck inside a guaranteed band, gate 30/70/100
  * by alchemist level, zoom on the card with details beside it, and an animation sized by how good the roll was.
  *
- * Filters (25/12): same popup as deck building and the
- * library -- filter button beside the search, filters off
- * screen until it opens.
+ * Redesign (Humberto, 26/12): three forge actions under the
+ * subtitle -- improve card, create card, fuse relics (the last
+ * two honest "em breve" until their phase). Improving picks a
+ * deck (or every card), which opens the card list with
+ * equipment icon, rarity gem and improvement level; choosing
+ * a card closes the list and improves that card. No search,
+ * no filter popup, no permanent list.
  */
 
 interface LastRoll {
@@ -66,10 +71,11 @@ export default function ForgePanel({
   }, [player]);
 
   const [selectedName, setSelectedName] = useState(owned[0]?.name ?? "");
-  const [search, setSearch] = useState("");
-  const [filters, setFilters] = useState<CardFilters>(() =>
-    defaultCardFilters("cost")
+  const [action, setAction] = useState<"improve" | "create" | "fuse">(
+    "improve"
   );
+  // Which source list is open: a deck id, "all", or none.
+  const [listSource, setListSource] = useState<string | null>(null);
   const [notice, setNotice] = useState("");
   const [zoom, setZoom] = useState(false);
   const [lastRoll, setLastRoll] = useState<LastRoll | null>(null);
@@ -103,14 +109,27 @@ export default function ForgePanel({
   const detailRows = effectBase
     .map((line, i) => ({ base: line, now: effectNow[i] ?? line, full: effectFull[i] ?? line }))
     .filter((row) => row.full !== row.base || row.now !== row.base);
-  const compare = compareCardsBySort(filters.sort);
-  const visible = owned
-    .filter((card) => matchesCardFilters(card, filters, search))
-    .sort((a, b) => {
-      // Owned cards first; DEV-only test cards after them.
+  const decks = player.decks;
+  const listCards = (() => {
+    if (!listSource) return [];
+    const byName = new Map(owned.map((c) => [c.name, c]));
+    const source =
+      listSource === "all"
+        ? owned
+        : (decks.find((d) => d.id === listSource)?.cards ?? [])
+            .map((name) => byName.get(name))
+            .filter((c): c is NexianCard => !!c);
+    const unique = [...new Map(source.map((c) => [c.name, c])).values()];
+    return unique.sort((a, b) => {
       const devGroup = Number(!!a.devOnly) - Number(!!b.devOnly);
-      return devGroup !== 0 ? devGroup : compare(a, b);
+      if (devGroup !== 0) return devGroup;
+      return a.manaCost - b.manaCost || a.name.localeCompare(b.name);
     });
+  })();
+  const listTitle =
+    listSource === "all"
+      ? "Todos os cards"
+      : (decks.find((d) => d.id === listSource)?.name ?? "");
   const rolling = lastRoll?.cardName === selected.name ? lastRoll : null;
 
   const forge = () => {
@@ -163,30 +182,66 @@ export default function ForgePanel({
         Aprimore um card · teto do alquimista {cap}%
       </p>
 
-      <div className={styles.forgeLayout}>
+      <div className={styles.forgeActions} role="group" aria-label="Ações da forja">
+        <button
+          type="button"
+          className={`${styles.forgeActionButton} ${action === "improve" ? styles.forgeActionActive : ""}`}
+          aria-pressed={action === "improve"}
+          onClick={() => setAction("improve")}
+        >
+          <HammerIcon size={20} />
+          Melhorar card
+        </button>
+        <button
+          type="button"
+          className={`${styles.forgeActionButton} ${action === "create" ? styles.forgeActionActive : ""}`}
+          aria-pressed={action === "create"}
+          onClick={() => setAction("create")}
+        >
+          <CreateCardIcon size={20} />
+          Criar card
+        </button>
+        <button
+          type="button"
+          className={`${styles.forgeActionButton} ${action === "fuse" ? styles.forgeActionActive : ""}`}
+          aria-pressed={action === "fuse"}
+          onClick={() => setAction("fuse")}
+        >
+          <FuseIcon size={20} />
+          Fundir relíquias
+        </button>
+      </div>
+
+      {action !== "improve" ? (
+        <div className={styles.forgeSoon}>
+          <strong>{action === "create" ? "Criar card" : "Fundir relíquias"}</strong>
+          <span>
+            {action === "create"
+              ? "Em breve: criar armas, escudos e armaduras na forja."
+              : "Em breve: fundir relíquias aqui na forja."}
+          </span>
+        </div>
+      ) : listSource ? (
         <div className={styles.forgeListWrap}>
-          <div className={styles.forgeSearchRow}>
-            <input
-              className={styles.forgeSearch}
-              type="search"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Buscar…"
-              aria-label="Buscar card para aprimorar"
-            />
-            <CardFilterPopup
-              filters={filters}
-              onChange={setFilters}
-              defaultSort="cost"
-            />
+          <div className={styles.forgeListHead}>
+            <strong>{listTitle}</strong>
+            <button
+              type="button"
+              className={styles.forgeListClose}
+              aria-label="Fechar lista de cards"
+              onClick={() => setListSource(null)}
+            >
+              ✕
+            </button>
           </div>
-          {visible.length === 0 && (
+          {listCards.length === 0 && (
             <p className={styles.forgeEmpty}>
-              Nenhum card encontrado. Limpe a busca ou troque o filtro.
+              Nenhum card aqui ainda. Monte o deck no alquimista ou escolha
+              Todos os cards.
             </p>
           )}
-          <ul className={styles.forgeList} aria-label="Cards para aprimorar">
-            {visible.map((card) => {
+          <ul className={styles.forgeList} aria-label={`Cards de ${listTitle} para melhorar`}>
+            {listCards.map((card) => {
               const percent = record[card.name]?.percent ?? 0;
               return (
                 <li key={card.name}>
@@ -199,23 +254,53 @@ export default function ForgePanel({
                     onClick={() => {
                       setSelectedName(card.name);
                       setNotice("");
+                      setListSource(null);
                     }}
                   >
-                    <span className={styles.forgeRowName}>
-                      {card.name}
-                      {card.devOnly ? " · DEV" : ""}
+                    <span className={styles.forgeRowIcon}>
+                      <CardTypeIcon card={card} size={22} />
                     </span>
-                    <span className={styles.forgeRowMeta}>
-                      {RARITY_LABELS[card.rarity]} · Forja {percent}%
-                    </span>
-                    <span className={styles.forgeMiniBar}>
-                      <span style={{ width: `${percent}%` }} />
+                    <span className={styles.forgeRowMain}>
+                      <span className={styles.forgeRowName}>
+                        {card.name}
+                        {card.devOnly ? " · DEV" : ""}
+                      </span>
+                      <span className={styles.forgeRowMeta}>
+                        <RarityIcon rarity={card.rarity} size={13} />
+                        {RARITY_LABELS[card.rarity]} · {percent}% aprimorado
+                      </span>
+                      <span className={styles.forgeMiniBar}>
+                        <span style={{ width: `${percent}%` }} />
+                      </span>
                     </span>
                   </button>
                 </li>
               );
             })}
           </ul>
+        </div>
+      ) : (
+      <div className={styles.forgeLayout}>
+        <div className={styles.forgeSources} role="group" aria-label="Escolher de onde vem o card">
+          {decks.map((deck) => (
+            <button
+              key={deck.id}
+              type="button"
+              className={styles.forgeSourceButton}
+              onClick={() => setListSource(deck.id)}
+            >
+              {deck.name}
+              <span>{deck.cards.length} cards</span>
+            </button>
+          ))}
+          <button
+            type="button"
+            className={styles.forgeSourceButton}
+            onClick={() => setListSource("all")}
+          >
+            Todos os cards
+            <span>{owned.length} cards</span>
+          </button>
         </div>
 
         <div className={styles.forgeDetail}>
@@ -338,6 +423,7 @@ export default function ForgePanel({
           </div>
         </div>
       </div>
+      )}
 
       {zoom && (
         <CardZoom

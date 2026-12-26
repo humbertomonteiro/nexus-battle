@@ -134,45 +134,30 @@ describe("telas da dupla", () => {
     expect(host.textContent).not.toContain("Capacidade");
     expect(host.textContent).toContain("Custo:");
 
-    // Mesmo popup de filtros do deck/inventário (25/12): botão
-    // ao lado da busca, filtros fora da tela até abrir.
-    expect(host.textContent).not.toContain("Custo de mana");
-    const openFilters = host.querySelector(
-      '[aria-label="Abrir filtros"]'
-    ) as HTMLButtonElement;
-    expect(openFilters).toBeTruthy();
-    await act(async () => { openFilters.click(); });
-    expect(document.body.querySelector('[role="dialog"]')).toBeTruthy();
-    expect(document.body.textContent).toContain("Custo de mana");
-    // Lendária: nenhum card inicial é lendário, lista esvazia.
-    const legendary = [...document.body.querySelectorAll("button")].find(
-      (b) => b.textContent?.trim() === "Lendária"
-    ) as HTMLButtonElement;
-    await act(async () => { legendary.click(); });
-    const done = [...document.body.querySelectorAll("button")].find(
-      (b) => b.textContent?.trim() === "Pronto"
-    ) as HTMLButtonElement;
-    await act(async () => { done.click(); });
-    expect(document.body.querySelector('[role="dialog"]')).toBeNull();
-    expect(host.textContent).toContain("Nenhum card encontrado");
-    expect(
-      host.querySelector('[aria-label="Abrir filtros, 1 ativo"]')
-    ).toBeTruthy();
-    // Limpar volta a lista.
-    const reopen = host.querySelector(
-      '[aria-label="Abrir filtros, 1 ativo"]'
-    ) as HTMLButtonElement;
-    await act(async () => { reopen.click(); });
-    const clear = [...document.body.querySelectorAll("button")].find(
-      (b) => b.textContent?.trim() === "Limpar filtros"
-    ) as HTMLButtonElement;
-    await act(async () => { clear.click(); });
-    const doneAgain = [...document.body.querySelectorAll("button")].find(
-      (b) => b.textContent?.trim() === "Pronto"
-    ) as HTMLButtonElement;
-    await act(async () => { doneAgain.click(); });
-    expect(host.textContent).not.toContain("Nenhum card encontrado");
-    expect(host.querySelector('[aria-label="Abrir filtros"]')).toBeTruthy();
+    // Forja redesenhada (Humberto, 26/12): tres acoes sob o
+    // subtitulo, sem busca nem filtros; deck/todos abre a lista
+    // e escolher fecha a lista melhorando o card escolhido.
+    expect(host.textContent).toContain("Melhorar card");
+    expect(host.textContent).toContain("Criar card");
+    expect(host.textContent).toContain("Fundir relíquias");
+    expect(host.querySelector('input[type="search"]')).toBeNull();
+    expect(host.querySelector('[aria-label="Abrir filtros"]')).toBeNull();
+    await click(host, "Criar card");
+    expect(host.textContent).toContain("Em breve");
+    await click(host, "Fundir relíquias");
+    expect(host.textContent).toContain("Em breve");
+    await click(host, "Melhorar card");
+    await click(host, "Todos os cards");
+    expect(host.textContent).toContain("aprimorado");
+    const rows = [...host.querySelectorAll("button")].filter((b) =>
+      b.textContent?.includes("COMUM")
+    );
+    expect(rows.length).toBeGreaterThan(0);
+    expect(rows[0].querySelector("svg")).toBeTruthy();
+    await act(async () => { (rows[0] as HTMLButtonElement).click(); });
+    // Lista fechou e o detalhe de melhorar voltou.
+    expect(host.textContent).toContain("Aprimorar");
+    expect(host.textContent).toContain("Deck Iniciante");
 
     await click(host, "Decks");
     expect(host.textContent).toContain("Montagem de Deck");

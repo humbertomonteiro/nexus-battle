@@ -239,8 +239,8 @@
 .forgeSearchRow{display:flex;gap:8px;align-items:stretch}
 .forgeSearch{flex:1;min-width:0;min-height:42px;padding:.5rem .7rem;border-radius:6px;border:1px solid rgba(217,185,104,.4);background:rgba(0,0,0,.6);color:#fff7e0;font-family:inherit}
 .forgeEmpty{margin:0;font-size:.78rem;line-height:1.45;color:rgba(220,200,160,.7)}
-.forgeList{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;max-height:540px;overflow-y:auto}
-.forgeRow{width:100%;display:flex;flex-direction:column;gap:3px;padding:9px 12px;text-align:left;cursor:pointer;background:rgba(5,3,5,.72);border:1px solid rgba(150,116,58,.28);border-radius:4px;color:rgba(220,200,160,.8);font-family:'Cinzel',serif}
+.forgeList{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;max-height:540px;overflow-y:auto}
+.forgeRow{width:100%;display:flex;flex-direction:row;align-items:center;gap:10px;padding:9px 12px;text-align:left;cursor:pointer;background:rgba(5,3,5,.72);border:1px solid rgba(150,116,58,.28);border-radius:4px;color:rgba(220,200,160,.8);font-family:'Cinzel',serif}
 .forgeRow:hover{border-color:rgba(176,141,62,.55)}
 .forgeRowActive{border-color:rgba(217,185,104,.85);background:rgba(90,24,22,.45);color:#cdb06a}
 .forgeRowName{font-weight:700;font-size:.82rem}
@@ -320,3 +320,20 @@
   .forgeAction{bottom:10px;padding-bottom:2px}
   .forgeButton{padding:.55rem .9rem;font-size:.74rem}
 }
+
+/* Forge redesign (Humberto, 26/12): three actions, deck sources, list opens on demand. */
+.forgeActions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 12px}
+.forgeActionButton{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 8px;cursor:pointer;background:rgba(5,3,5,.72);border:1px solid rgba(150,116,58,.4);border-radius:6px;color:rgba(220,200,160,.85);font-family:'Cinzel',serif;font-weight:700;font-size:.82rem}
+.forgeActionButton:hover{border-color:rgba(217,185,104,.7)}
+.forgeActionActive{border-color:rgba(217,185,104,.9);background:rgba(90,24,22,.5);color:#ffe9a3}
+.forgeSources{display:flex;flex-direction:column;gap:8px;min-height:0}
+.forgeSourceButton{display:flex;flex-direction:column;gap:2px;padding:12px;text-align:left;cursor:pointer;background:rgba(5,3,5,.72);border:1px solid rgba(150,116,58,.35);border-radius:6px;color:rgba(232,220,190,.92);font-family:'Cinzel',serif;font-weight:700;font-size:.85rem}
+.forgeSourceButton:hover{border-color:rgba(217,185,104,.75);background:rgba(90,24,22,.4)}
+.forgeSourceButton span{font-family:inherit;font-weight:400;font-size:.72rem;color:rgba(220,200,160,.6)}
+.forgeListHead{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#e8d9ae;font-family:'Cinzel',serif}
+.forgeListClose{width:36px;height:36px;cursor:pointer;background:rgba(5,3,5,.72);border:1px solid rgba(150,116,58,.45);border-radius:6px;color:#e8d9ae;font-size:1rem}
+.forgeRowIcon{display:flex;flex:none;align-items:center;justify-content:center;width:38px;height:38px;border:1px solid rgba(217,185,104,.4);border-radius:50%;color:#cdb06a;background:rgba(0,0,0,.45)}
+.forgeRowMain{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}
+.forgeRowMeta{display:flex;align-items:center;gap:5px}
+@media (max-width:1100px){.forgeSources{flex-direction:row;flex-wrap:wrap}.forgeSourceButton{flex:1;min-width:120px}.forgeList{grid-template-columns:minmax(0,1fr)}}
+@media (max-height:500px) and (orientation:landscape){.forgeActions{margin:6px 0 8px}.forgeActionButton{min-height:38px;padding:6px;font-size:.74rem}.forgeList{flex-direction:column;grid-template-columns:repeat(2,minmax(0,1fr));overflow-y:auto;overflow-x:hidden}.forgeList li{width:auto}.forgeSources{flex-direction:row;flex-wrap:nowrap}.forgeSourceButton{flex:1;min-width:0;padding:7px 8px;font-size:.72rem}.forgeSourceButton span{font-size:.64rem}}
