@@ -419,6 +419,9 @@ export function applyForge(base: NexianCard, state: CardForgeState): NexianCard 
       : `+${points} no efeito principal`;
   return {
     ...base,
+    // A created piece must keep its base snapshot after forging:
+    // save migration and the forge Base -> Agora detail read it.
+    baseCard: base.baseCard ?? (base.created ? base : undefined),
     statsChanges,
     modifiers,
     durationTurns,

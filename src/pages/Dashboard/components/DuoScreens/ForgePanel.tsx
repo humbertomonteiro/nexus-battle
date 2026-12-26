@@ -131,7 +131,10 @@ export default function ForgePanel({
   const gated = !atCap && state.percent >= cap;
   const cost = atCap ? null : forgeCost(selected, state.percent);
   const affordable = cost ? canAffordForge(economy, cost) : false;
-  const base = cardByName(selected.name) ?? selected;
+  // Created pieces carry their own base snapshot; catalog cards
+  // resolve by name. Using the forged selected card as its own
+  // base would hide the improvement already earned.
+  const base = selected.baseCard ?? cardByName(selected.name) ?? selected;
   // Simple details (Humberto, 25/12): only the values the forge
   // changes, base on the left and how it stands now on the right.
   const effectBase = forgeEffectLines(base);
