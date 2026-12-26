@@ -17,14 +17,18 @@ import {
 import { cardByName } from "../../../../data/NexianCards";
 import Card from "../../../../components/Card";
 import {
-  CardTypeIcon,
   CreateCardIcon,
   FuseIcon,
   HammerIcon,
-  RarityIcon,
 } from "../../../../ui/icons";
 import HelpTip from "../../../../ui/HelpTip";
 import CardZoom from "../../../../ui/CardZoom";
+import CardFilterPopup, {
+  compareCardsBySort,
+  defaultCardFilters,
+  matchesCardFilters,
+  type CardFilters,
+} from "../../../../ui/CardFilterPopup";
 import { RARITY_LABELS } from "../../../../ui/labels";
 import styles from "./DuoScreens.module.css";
 
@@ -36,9 +40,10 @@ import styles from "./DuoScreens.module.css";
  * Redesign (Humberto, 26/12): three forge actions under the
  * subtitle -- improve card, create card, fuse relics (the last
  * two honest "em breve" until their phase). Improving picks a
- * deck (or every card), which opens the card list with
- * equipment icon, rarity gem and improvement level; choosing
- * a card closes the list and improves that card. No search,
+ * deck (or every card), which opens the list showing the
+ * real cards; choosing one closes the list and improves that
+ * card. The improve detail is a grid of three equal columns
+ * with the card in the center (Humberto, 26/12). No search,
  * no filter popup, no permanent list.
  */
 
@@ -76,6 +81,11 @@ export default function ForgePanel({
   );
   // Which source list is open: a deck id, "all", or none.
   const [listSource, setListSource] = useState<string | null>(null);
+  // Search + filter button live inside the card list (26/12).
+  const [search, setSearch] = useState("");
+  const [filters, setFilters] = useState<CardFilters>(() =>
+    defaultCardFilters("cost")
+  );
   const [notice, setNotice] = useState("");
   const [zoom, setZoom] = useState(false);
   const [lastRoll, setLastRoll] = useState<LastRoll | null>(null);
@@ -120,11 +130,13 @@ export default function ForgePanel({
             .map((name) => byName.get(name))
             .filter((c): c is NexianCard => !!c);
     const unique = [...new Map(source.map((c) => [c.name, c])).values()];
-    return unique.sort((a, b) => {
-      const devGroup = Number(!!a.devOnly) - Number(!!b.devOnly);
-      if (devGroup !== 0) return devGroup;
-      return a.manaCost - b.manaCost || a.name.localeCompare(b.name);
-    });
+    const compare = compareCardsBySort(filters.sort);
+    return unique
+      .filter((card) => matchesCardFilters(card, filters, search))
+      .sort((a, b) => {
+        const devGroup = Number(!!a.devOnly) - Number(!!b.devOnly);
+        return devGroup !== 0 ? devGroup : compare(a, b);
+      });
   })();
   const listTitle =
     listSource === "all"
@@ -234,10 +246,26 @@ export default function ForgePanel({
               ✕
             </button>
           </div>
+          <div className={styles.forgeSearchRow}>
+            <input
+              className={styles.forgeSearch}
+              type="search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Buscar card…"
+              aria-label="Buscar card para melhorar"
+            />
+            <CardFilterPopup
+              filters={filters}
+              onChange={setFilters}
+              defaultSort="cost"
+            />
+          </div>
           {listCards.length === 0 && (
             <p className={styles.forgeEmpty}>
-              Nenhum card aqui ainda. Monte o deck no alquimista ou escolha
-              Todos os cards.
+              {search.trim()
+                ? "Nenhum card encontrado. Limpe a busca ou troque o filtro."
+                : "Nenhum card aqui ainda. Monte o deck no alquimista ou escolha Todos os cards."}
             </p>
           )}
           <ul className={styles.forgeList} aria-label={`Cards de ${listTitle} para melhorar`}>
@@ -245,35 +273,24 @@ export default function ForgePanel({
               const percent = record[card.name]?.percent ?? 0;
               return (
                 <li key={card.name}>
-                  <button
-                    type="button"
-                    className={`${styles.forgeRow} ${
-                      card.name === selected.name ? styles.forgeRowActive : ""
+                  <div
+                    className={`${styles.forgeCardPick} ${
+                      card.name === selected.name ? styles.forgeCardPickActive : ""
                     }`}
-                    aria-pressed={card.name === selected.name}
-                    onClick={() => {
-                      setSelectedName(card.name);
-                      setNotice("");
-                      setListSource(null);
-                    }}
                   >
-                    <span className={styles.forgeRowIcon}>
-                      <CardTypeIcon card={card} size={22} />
+                    <Card
+                      card={card}
+                      ariaLabel={`Melhorar ${card.name}`}
+                      onClick={() => {
+                        setSelectedName(card.name);
+                        setNotice("");
+                        setListSource(null);
+                      }}
+                    />
+                    <span className={styles.forgeCardPickMeta}>
+                      {percent}% aprimorado{card.devOnly ? " · DEV" : ""}
                     </span>
-                    <span className={styles.forgeRowMain}>
-                      <span className={styles.forgeRowName}>
-                        {card.name}
-                        {card.devOnly ? " · DEV" : ""}
-                      </span>
-                      <span className={styles.forgeRowMeta}>
-                        <RarityIcon rarity={card.rarity} size={13} />
-                        {RARITY_LABELS[card.rarity]} · {percent}% aprimorado
-                      </span>
-                      <span className={styles.forgeMiniBar}>
-                        <span style={{ width: `${percent}%` }} />
-                      </span>
-                    </span>
-                  </button>
+                  </div>
                 </li>
               );
             })}
@@ -303,9 +320,7 @@ export default function ForgePanel({
           </button>
         </div>
 
-        <div className={styles.forgeDetail}>
-          <div className={styles.forgeStage}>
-            <figure className={styles.forgeFigure}>
+        <figure className={styles.forgeFigure}>
               <div
                 className={`${styles.forgeCardWrap} ${
                   rolling ? styles[`forgeQuality${rolling.quality}`] : ""
@@ -326,9 +341,9 @@ export default function ForgePanel({
                   </span>
                 )}
               </div>
-            </figure>
+        </figure>
 
-            <div className={styles.forgeInfo}>
+        <div className={styles.forgeInfo}>
               <div
                 className={styles.forgeBar}
                 role="progressbar"
@@ -419,8 +434,6 @@ export default function ForgePanel({
                   {notice}
                 </p>
               )}
-            </div>
-          </div>
         </div>
       </div>
       )}

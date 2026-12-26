@@ -148,13 +148,15 @@ describe("telas da dupla", () => {
     expect(host.textContent).toContain("Em breve");
     await click(host, "Melhorar card");
     await click(host, "Todos os cards");
+    // Busca e botão de filtro dentro da lista (26/12).
+    expect(host.querySelector('input[type="search"]')).toBeTruthy();
+    expect(host.querySelector('[aria-label="Abrir filtros"]')).toBeTruthy();
     expect(host.textContent).toContain("aprimorado");
-    const rows = [...host.querySelectorAll("button")].filter((b) =>
-      b.textContent?.includes("COMUM")
-    );
-    expect(rows.length).toBeGreaterThan(0);
-    expect(rows[0].querySelector("svg")).toBeTruthy();
-    await act(async () => { (rows[0] as HTMLButtonElement).click(); });
+    // A lista mostra os cards de verdade, clicáveis (26/12).
+    const picks = [...host.querySelectorAll('[aria-label^="Melhorar "]')];
+    expect(picks.length).toBeGreaterThan(0);
+    expect(picks[0].textContent).toContain("Elmo de Ferro");
+    await act(async () => { (picks[0] as HTMLElement).click(); });
     // Lista fechou e o detalhe de melhorar voltou.
     expect(host.textContent).toContain("Aprimorar");
     expect(host.textContent).toContain("Deck Iniciante");

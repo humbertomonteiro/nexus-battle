@@ -337,3 +337,41 @@
 .forgeRowMeta{display:flex;align-items:center;gap:5px}
 @media (max-width:1100px){.forgeSources{flex-direction:row;flex-wrap:wrap}.forgeSourceButton{flex:1;min-width:120px}.forgeList{grid-template-columns:minmax(0,1fr)}}
 @media (max-height:500px) and (orientation:landscape){.forgeActions{margin:6px 0 8px}.forgeActionButton{min-height:38px;padding:6px;font-size:.74rem}.forgeList{flex-direction:column;grid-template-columns:repeat(2,minmax(0,1fr));overflow-y:auto;overflow-x:hidden}.forgeList li{width:auto}.forgeSources{flex-direction:row;flex-wrap:nowrap}.forgeSourceButton{flex:1;min-width:0;padding:7px 8px;font-size:.72rem}.forgeSourceButton span{font-size:.64rem}}
+
+/* Forge detail/list (Humberto, 26/12): three equal columns with
+   the card in the center; the deck list shows the real cards. */
+.forgeLayout{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}
+.forgeSources{flex-direction:column;flex-wrap:nowrap}
+.forgeListWrap{flex-direction:column}
+.forgeFigure{min-width:0}
+.forgeCardWrap{width:100%;max-width:225px;margin:0 auto}
+.forgeList{grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:12px;max-height:560px;padding:2px}
+.forgeCardPick{display:flex;flex-direction:column;align-items:center;gap:5px;padding:6px;border:1px solid transparent;border-radius:8px}
+.forgeCardPick>*:first-child{width:100%}
+.forgeCardPick:hover{border-color:rgba(217,185,104,.45)}
+.forgeCardPickActive{border-color:rgba(217,185,104,.9);background:rgba(90,24,22,.35)}
+.forgeCardPickMeta{font-family:'Cinzel',serif;font-size:.7rem;font-weight:700;color:rgba(220,200,160,.75)}
+@media (max-width:900px) and (orientation:portrait){
+  .forgeLayout{grid-template-columns:minmax(0,1fr)}
+  .forgeSources{flex-direction:row;flex-wrap:wrap}
+  .forgeSourceButton{flex:1;min-width:120px}
+}
+@media (max-height:500px) and (orientation:landscape){
+  .forgeLayout{grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem}
+  .forgeSources{flex-direction:column;flex-wrap:nowrap}
+  .forgeCardWrap{max-width:118px}
+  .forgeList{grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;max-height:250px;overflow-y:auto}
+  .forgeList li{width:auto}
+  .forgeCardPick{padding:3px;gap:3px}
+  .forgeCardPickMeta{font-size:.6rem}
+}
+.forgeSearchRow{align-items:stretch}
+.forgeSearch{min-height:40px}
+@media (max-height:500px) and (orientation:landscape){
+  .forgeSearchRow{flex:none}
+  .forgeSearch{width:auto;flex:1;min-height:36px}
+}
+@media (max-height:500px) and (orientation:landscape){
+  .forgeAction{position:static;background:none;padding-top:0}
+  .forgeInfo{gap:.45rem}
+}
