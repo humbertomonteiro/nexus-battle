@@ -4617,3 +4617,91 @@
   .fxEletrocutado { animation-duration: .72s !important; animation-iteration-count: 1 !important; }
   .effectFxPersistent.fxEletrocutado { animation-duration: 1.5s !important; animation-iteration-count: infinite !important; }
 }
+
+/* ── Battle strip redesign (Humberto, 27/12): no fixed hand on any
+   platform. Deck button bottom-left raises the cards big (hover
+   enlarges with the description); the player's slots sit beside it,
+   larger; skills compact — element icon, category + grade, damage
+   value, rarity background — with room for five (two from cards).
+   No pass-turn button. ── */
+.handStrip {
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) auto;
+  align-items: end;
+}
+.handZone { align-items: flex-end; gap: .6rem; }
+.cardsDrawerButton {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  width: 64px; min-height: 104px; flex-shrink: 0; cursor: pointer; position: relative;
+  font-family: var(--font-title); font-size: .68rem; font-weight: 700;
+  letter-spacing: .8px; text-transform: uppercase; color: #f2e7cd;
+  background: linear-gradient(165deg, rgba(58,10,14,.95), rgba(16,4,7,.97));
+  border: 1px solid rgba(217,185,104,.65);
+  clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+  text-shadow: 0 1px 3px #000;
+  transition: transform .14s ease, filter .14s ease;
+}
+.cardsDrawerButton:hover { transform: translateY(-3px); filter: brightness(1.2); }
+.cardsDrawerCount {
+  position: absolute; top: 4px; right: 5px; min-width: 19px; height: 19px;
+  display: grid; place-items: center; padding: 0 4px;
+  font-size: .68rem; font-weight: 900; color: #0b0c0e;
+  background: linear-gradient(180deg, #f0d68c, #b08d3e);
+  clip-path: polygon(4px 0, 100% 0, calc(100% - 4px) 100%, 0 100%);
+}
+/* Cards raised big in the slide, readable even on desktop. */
+.cardDrawerCard > div { width: min(148px, 34dvh); }
+.cardDrawerCard { transition: transform .14s ease; }
+.cardDrawerCard:hover { transform: translateY(-6px); }
+
+/* Skill plaque: rarity is the background, always dark. */
+.skillPlaque { position: relative; }
+.skillRarity-common { background: linear-gradient(90deg, var(--rarity-common), rgba(8,8,10,.92)); border-color: var(--rarity-common-edge); }
+.skillRarity-rare { background: linear-gradient(90deg, var(--rarity-rare), rgba(6,10,20,.92)); border-color: var(--rarity-rare-edge); }
+.skillRarity-legendary { background: linear-gradient(90deg, var(--rarity-legendary), rgba(12,6,22,.92)); border-color: var(--rarity-legendary-edge); }
+.skillRarity-elite { background: linear-gradient(90deg, var(--rarity-legacy), rgba(20,14,4,.92)); border-color: var(--rarity-legacy-edge); }
+.skillRarity-biological { background: linear-gradient(90deg, var(--rarity-biological), rgba(4,16,8,.92)); border-color: var(--rarity-biological-edge); }
+.skillDamage {
+  margin-left: auto; flex-shrink: 0;
+  font-family: var(--font-title); font-size: 1.3rem; font-weight: 900;
+  color: #fff3d6; text-shadow: 0 2px 6px #000; line-height: 1;
+}
+.skillZone .skillPlaque { min-height: 52px; }
+.skillZone .skillPlaqueName { font-size: .82rem; white-space: nowrap; }
+.skillZone .skillPlaqueDetail {
+  display: inline-flex; align-items: center; gap: .18rem;
+  font-size: .66rem; color: var(--turn-amber, #e8b34a);
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .handStrip { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) auto; }
+  .cardsDrawerButton { width: 52px; min-height: 72px; font-size: .6rem; }
+  .cardDrawerCard > div { width: min(112px, 27dvh); }
+  .skillZone .skillPlaque { min-height: 44px; }
+  .skillZone .skillPlaqueName { font-size: .72rem; }
+  .skillDamage { font-size: 1.05rem; }
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  .cardsDrawerButton { width: 52px; min-height: 68px; }
+  .skillZone .skillPlaqueDetail { display: inline-flex; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cardsDrawerButton, .cardDrawerCard { transition: none !important; }
+  .cardsDrawerButton:hover, .cardDrawerCard:hover { transform: none; }
+}
+
+/* Compact skill plaque fit (27/12): category + grade never truncates
+   into the damage value, desktop or phone landscape. */
+.skillPlaqueBody { min-width: 0; flex: 1; }
+.skillZone .skillPlaque { gap: .38rem; padding: .3rem .5rem .3rem .32rem; }
+.skillZone .skillOrb { width: 34px; height: 34px; flex-shrink: 0; }
+.skillZone .skillPlaqueName { font-size: .78rem; letter-spacing: 0; }
+.skillDamage { font-size: 1.15rem; }
+.handStrip { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1.08fr) auto; }
+.cardDrawerSlots { max-width: 620px; }
+@media (max-height: 500px) and (orientation: landscape) {
+  .handStrip { grid-template-columns: minmax(0, .98fr) minmax(0, 1.12fr) auto; gap: .4rem; }
+  .skillZone .skillPlaque { gap: .26rem; padding: .22rem .38rem .22rem .24rem; }
+  .skillZone .skillOrb { width: 25px; height: 25px; }
+  .skillZone .skillPlaqueName { font-size: .64rem; }
+  .skillZone .skillPlaqueDetail { font-size: .58rem; }
+  .skillDamage { font-size: .92rem; }
+}

@@ -112,16 +112,34 @@ describe("campo de batalha (captura anotada 23/12)", () => {
     expect(details!.textContent).toContain("Habilidades");
   });
 
-  test("mão sempre visível embaixo, sem botão Baralho; cristais de mana e Sair pequeno", async () => {
+  test("sem mão fixa: botão Deck sobe os cards, slots ao lado, sem Passar turno", async () => {
     await renderArena();
 
-    // Hand fixed along the bottom — no deck button to open it.
+    // No fixed hand anymore (27/12): deck button bottom-left raises
+    // the cards; the player's slots sit beside it in the strip.
     expect(
       container.querySelector('[aria-label="Sua mão de cartas"]')
+    ).toBeNull();
+    const strip = container.querySelector(
+      '[aria-label="Deck, equipamentos e habilidades"]'
+    );
+    expect(strip).not.toBeNull();
+    const deck = strip!.querySelector<HTMLButtonElement>(
+      'button[aria-label^="Abrir deck"]'
+    );
+    expect(deck).not.toBeNull();
+    expect(
+      strip!.querySelector(
+        '[aria-label="Slots de equipamento do seu personagem"]'
+      )
     ).not.toBeNull();
-    expect(container.textContent).not.toContain("Baralho");
-    // Vertical "Sua mão" title removed too (23/12) — crystals/cards stay.
-    expect(container.textContent).not.toContain("Sua mão");
+    // No pass-turn button: the skill ends the turn.
+    expect(container.textContent).not.toContain("Passar turno");
+    // Opening the deck raises the card slide.
+    await act(async () => deck!.click());
+    expect(
+      container.querySelector('[role="dialog"][aria-label="Suas cartas"]')
+    ).not.toBeNull();
 
     // Mana crystals on the plate, growing round by round.
     expect(container.querySelector('[aria-label^="Mana "]')).not.toBeNull();
@@ -145,7 +163,9 @@ describe("campo de batalha (captura anotada 23/12)", () => {
   test("Fase 1.4: mana nas laterais, efeitos em ícone sob as placas, habilidades à direita", async () => {
     await renderArena();
 
-    const hand = container.querySelector('[aria-label="Sua mão de cartas"]');
+    const hand = container.querySelector(
+      '[aria-label="Deck, equipamentos e habilidades"]'
+    );
     expect(hand).not.toBeNull();
     // Mana left the hand zone: vertical rails beside each nexian.
     expect(hand!.querySelector('[aria-label^="Sua mana "]')).toBeNull();
@@ -186,13 +206,20 @@ describe("campo de batalha (captura anotada 23/12)", () => {
       container.querySelector('[aria-label^="Mana do oponente "]')
     ).not.toBeNull();
 
-    // The "Seu turno" label is gone, skills sit in a two-row grid.
+    // The "Seu turno" label is gone; skills sit in a two-row grid
+    // with room for five (three techniques + two from cards), each
+    // plaque carrying its rarity background class.
     expect(hand!.textContent).not.toContain("Seu turno");
     const skillGrid = hand!.querySelector<HTMLElement>(
       '[aria-label="Suas habilidades elementais"] .skillBarSkills'
     );
     expect(skillGrid).not.toBeNull();
-    expect(skillGrid!.style.gridTemplateColumns).toContain("repeat(");
+    expect(skillGrid!.style.gridTemplateColumns).toContain("repeat(3");
+    const plaques = skillGrid!.querySelectorAll(".skillPlaque");
+    expect(plaques.length).toBeGreaterThan(0);
+    plaques.forEach((plaque) =>
+      expect(plaque.className).toMatch(/skillRarity-/)
+    );
   });
 
   test("placas enxutas: só HP e sinergia; detalhes no toque; sem contagem de mana", async () => {
@@ -241,11 +268,8 @@ describe("campo de batalha (captura anotada 23/12)", () => {
     await renderArena();
 
     const skillButton = Array.from(
-      container.querySelectorAll<HTMLButtonElement>("button")
-    ).find(
-      (button) =>
-        button.textContent?.includes("dano") && !button.disabled
-    );
+      container.querySelectorAll<HTMLButtonElement>(".skillPlaque")
+    ).find((button) => !button.disabled);
     expect(skillButton).toBeDefined();
 
     await act(async () => skillButton!.click());

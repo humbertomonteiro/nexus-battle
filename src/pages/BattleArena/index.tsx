@@ -74,6 +74,7 @@ import {
 import HelpTip from "../../ui/HelpTip";
 import CardZoom from "../../ui/CardZoom";
 import { forgeEffectLines } from "../../core/services/Forge";
+import { CATEGORY_LABELS } from "../../core/services/Skills";
 
 /**
  * BattleArena — medieval dark layout from Humberto's reference:
@@ -330,9 +331,11 @@ function BattleArenaInner({
   } | null>(null);
   const [leaveConfirmOpen, setLeaveConfirmOpen] = useState(false);
   const [dropZoom, setDropZoom] = useState(false);
-  /** Mobile landscape card drawer (Humberto, 24/12): the hand rests
-   *  as tiny cards so the duelists own the field; this button opens
-   *  a slide of big readable cards to drag through and choose. */
+  /** Deck button (Humberto, 27/12): no fixed hand anymore, on any
+   *  platform — the deck button bottom-left raises a slide of big
+   *  readable cards (hover enlarges with the description), and the
+   *  player's equipment slots sit beside it, larger, where the
+   *  hand used to rest. */
   const [handDrawerOpen, setHandDrawerOpen] = useState(false);
   /** Skill whose effect is expanded in the plate details (24/12):
    *  elemental techniques carry effects that were invisible in
@@ -354,36 +357,18 @@ function BattleArenaInner({
     left: number;
     width: number;
   } | null>(null);
-  /** Hand scroll (Humberto, 23/12: "Não to conseguindo scrollar os
-   *  cards"): the scroller used to be pointer-events:none, so wheel
-   *  and drag never reached it. Wheel turns horizontal, mouse drag
-   *  pans, touch keeps native pan-x, arrows show when more cards
-   *  hide on a side. A real drag suppresses the click so panning
-   *  never plays a card. Pointer capture is taken ONLY after the
-   *  drag threshold: capturing on pointerdown retargeted pointerup
-   *  and click to the scroller, so card buttons never received the
-   *  click (Humberto, 23/12: "Não tá dando para selecionar os
-   *  cards em batalha"). A plain click/tap never captures. */
-  const handScrollRef = useRef<HTMLDivElement>(null);
-  const handDragRef = useRef<{
-    pointerId: number;
-    startX: number;
-    startScroll: number;
-    dragged: boolean;
-  } | null>(null);
-  /** Timestamp until which the click after a real drag is swallowed. */
-  const handSuppressClickUntilRef = useRef(0);
   /** After playing, cards slide under the still cursor and would
-      instantly reopen the hover preview over the hand. */
+      instantly reopen the hover preview over the deck slide. */
   const hoverSuppressUntilRef = useRef(0);
   /** Whole-card hover preview, fixed + clamped inside the viewport
-   *  (hand cards and filled equipment slots share it). */
+   *  (deck-slide cards and filled equipment slots share it). */
   const openHoverCard = useCallback((card: NexianCard, rect: DOMRect) => {
     if (Date.now() < hoverSuppressUntilRef.current) return;
     if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches)
       return;
+    playCardHoverSound();
     const width = Math.min(
-      204,
+      230,
       window.innerWidth - 16,
       (window.innerHeight - 16) * (1011 / 1600)
     );
@@ -393,50 +378,6 @@ function BattleArenaInner({
     );
     setHoverCard({ card, disabled: false, left, width });
   }, []);
-
-  const [handScrollEdges, setHandScrollEdges] = useState({ left: false, right: false });
-  const syncHandScrollEdges = useCallback(() => {
-    const el = handScrollRef.current;
-    if (!el) return;
-    const next = {
-      left: el.scrollLeft > 4,
-      right: el.scrollLeft < el.scrollWidth - el.clientWidth - 4,
-    };
-    setHandScrollEdges((prev) =>
-      prev.left === next.left && prev.right === next.right ? prev : next
-    );
-  }, []);
-  // Callback ref: the hand mounts after the loading state, so an
-  // effect-on-mount would find no element and wheel would never bind.
-  const handScrollCleanupRef = useRef<(() => void) | null>(null);
-  const setHandScrollRef = useCallback((el: HTMLDivElement | null) => {
-    handScrollCleanupRef.current?.();
-    handScrollCleanupRef.current = null;
-    handScrollRef.current = el;
-    if (!el) return;
-    const onWheel = (e: WheelEvent) => {
-      const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
-      if (!delta) return;
-      e.preventDefault();
-      el.scrollLeft += delta;
-    };
-    el.addEventListener("wheel", onWheel, { passive: false });
-    const ro =
-      typeof ResizeObserver !== "undefined"
-        ? new ResizeObserver(syncHandScrollEdges)
-        : null;
-    ro?.observe(el);
-    syncHandScrollEdges();
-    handScrollCleanupRef.current = () => {
-      el.removeEventListener("wheel", onWheel);
-      ro?.disconnect();
-    };
-  }, [syncHandScrollEdges]);
-  const scrollHandBy = (dir: 1 | -1) => {
-    const el = handScrollRef.current;
-    if (!el) return;
-    el.scrollBy({ left: dir * Math.max(180, el.clientWidth * 0.7), behavior: "smooth" });
-  };
 
   const [rotateHintDismissed, setRotateHintDismissed] = useState(
     () =>
@@ -1037,12 +978,6 @@ function BattleArenaInner({
     executeAction({ type: "biological", player: "player1", cardName });
   };
 
-  const handlePassClick = () => {
-    if (battleState.currentTurn !== "player1" || isAITThinking || battleOver)
-      return;
-    executeAction({ type: "pass", player: "player1" });
-  };
-
   const animating = anim !== null;
   const isPlayerTurn =
     battleState.currentTurn === "player1" &&
@@ -1631,13 +1566,16 @@ function BattleArenaInner({
             <SparkIcon size={15} />
           )}
         </div>
-        {/* Two rows, as many columns as the skills need (23/12):
-            reading order left-to-right, Finalizar turno last. */}
+        {/* Two rows with room for five skills (Humberto, 27/12):
+            three nexian techniques + two from biological cards.
+            No pass-turn button — the skill ends the turn. */}
         <div
           className={styles.skillBarSkills}
+          data-skill-slots={skills.length + biologicalSkills.length}
           style={{
-            gridTemplateColumns: `repeat(${Math.ceil(
-              (skills.length + biologicalSkills.length + 1) / 2
+            gridTemplateColumns: `repeat(${Math.max(
+              3,
+              Math.ceil((skills.length + biologicalSkills.length) / 2)
             )}, minmax(0, 1fr))`,
           }}
         >
@@ -1665,8 +1603,8 @@ function BattleArenaInner({
               <button
                 key={skill.id ?? skill.name}
                 className={`${styles.skillPlaque} ${
-                  onCooldown ? styles.skillCooldown : ""
-                }`}
+                  styles[`skillRarity-${skill.rarity}`] ?? ""
+                } ${onCooldown ? styles.skillCooldown : ""}`}
                 onClick={() => handleSkillClick(skill)}
                 disabled={!isPlayerTurn || onCooldown}
                 title={
@@ -1690,12 +1628,23 @@ function BattleArenaInner({
                   {isPhysical ? <SwordsIcon size={20} /> : <ElementIcon element={skill.element as NexianElement} size={20} />}
                 </span>
                 <span className={styles.skillPlaqueBody}>
-                  <span className={styles.skillPlaqueName}>{skill.name}</span>
-                  <span className={styles.skillPlaqueDetail}>
-                    {onCooldown
-                      ? "em recarga"
-                      : `${detail}${skill.turnCooldown > 0 ? ` · CD ${skill.turnCooldown}` : ""}`}
+                  <span className={styles.skillPlaqueName}>
+                    {isPhysical
+                      ? "Golpe físico"
+                      : `${skill.category === "physical" || skill.category === "support" ? "Golpe" : CATEGORY_LABELS[skill.category]} ${["", "I", "II", "III", "IV"][skill.grade]}`}
                   </span>
+                  {skill.turnCooldown > 0 && (
+                    <span className={styles.skillPlaqueDetail}>
+                      <HourglassIcon size={10} /> {skill.turnCooldown}
+                    </span>
+                  )}
+                </span>
+                <span className={styles.skillDamage} aria-hidden="true">
+                  {skill.healPercent
+                    ? `+${skill.healPercent}%`
+                    : skill.field
+                      ? "◈"
+                      : skill.damage}
                 </span>
               </button>
             );
@@ -1715,7 +1664,7 @@ function BattleArenaInner({
             return (
               <button
                 key={`biological-${option.cardName}`}
-                className={`${styles.skillPlaque} ${
+                className={`${styles.skillPlaque} ${styles["skillRarity-biological"]} ${
                   ready ? "" : styles.skillCooldown
                 }`}
                 onClick={() => handleBiologicalClick(option.cardName)}
@@ -1753,28 +1702,24 @@ function BattleArenaInner({
                 </span>
                 <span className={styles.skillPlaqueBody}>
                   <span className={styles.skillPlaqueName}>
-                    {option.skillName} · {option.cardName}
+                    {option.skillName}
                   </span>
                   <span className={styles.skillPlaqueDetail}>
-                    {option.cooldownLeft > 0
-                      ? `recarga ${option.cooldownLeft} round(s)`
-                      : `${option.damage} dano · ${option.effectChance}% efeito · ${option.hpCost} HP · CD ${option.cooldownRounds}`}
+                    {option.cooldownLeft > 0 ? (
+                      <>
+                        <HourglassIcon size={10} /> {option.cooldownLeft}
+                      </>
+                    ) : (
+                      `${option.hpCost} HP`
+                    )}
                   </span>
+                </span>
+                <span className={styles.skillDamage} aria-hidden="true">
+                  {option.damage}
                 </span>
               </button>
             );
           })}
-          <button
-            className={styles.endTurnButton}
-            onClick={handlePassClick}
-            disabled={!isPlayerTurn}
-            aria-label="Finalizar seu turno"
-          >
-            <span className={styles.turnAmber}>
-              <HourglassIcon size={15} />
-            </span>{" "}
-            Passar turno
-          </button>
         </div>
       </nav>
     );
@@ -2545,17 +2490,6 @@ function BattleArenaInner({
         <ManaCrystals side="player1" />
         <ManaCrystals side="player2" />
         <EquipmentSlots
-          side="player1"
-          label={`Equipamentos · ${p1.activeNexian.name}`}
-          equipment={battleState.equipment.player1}
-          recentGearName={
-            recentGear?.side === "player1" ? recentGear.name : undefined
-          }
-          onSelect={setSelectedEffect}
-          onHoverCard={openHoverCard}
-          onHoverEnd={() => setHoverCard(null)}
-        />
-        <EquipmentSlots
           side="player2"
           label={`Equipamentos · ${p2.activeNexian.name}`}
           equipment={battleState.equipment.player2}
@@ -2645,179 +2579,34 @@ function BattleArenaInner({
         </div>
       </div>
 
-      {/* ── Hand always visible along the bottom (23/12): no deck
-          button to open it — the space was already there. Playable
-          cards glow, unaffordable ones dim, hover/tap preview reads
-          the whole card. Tiny leave + sound controls bottom-right. ── */}
-      <section className={styles.handStrip} aria-label="Sua mão de cartas">
+      {/* ── Bottom strip (Humberto, 27/12): deck button bottom-left
+          raises the cards big; beside it the player's slots, larger,
+          where the fixed hand used to rest; skills on the right. ── */}
+      <section className={styles.handStrip} aria-label="Deck, equipamentos e habilidades">
         <div className={styles.handZone}>
-        {/* Mobile landscape only (CSS hides it elsewhere): opens the
-            slide of big readable cards; at rest the hand is tiny. */}
-        <button
-          type="button"
-          className={styles.cardsDrawerButton}
-          aria-label={`Abrir cartas (${allCards.length} na mão)`}
-          aria-expanded={handDrawerOpen}
-          onClick={() => setHandDrawerOpen(true)}
-        >
-          <ScrollIcon size={18} />
-          <span>Cartas</span>
-          <span className={styles.cardsDrawerCount}>{allCards.length}</span>
-        </button>
-        <div className={styles.handScrollWrap}>
-          {handScrollEdges.left && (
-            <button type="button" className={`${styles.handArrow} ${styles.handArrowLeft}`} onClick={() => scrollHandBy(-1)} aria-label="Ver cartas anteriores">‹</button>
-          )}
-          {handScrollEdges.right && (
-            <button type="button" className={`${styles.handArrow} ${styles.handArrowRight}`} onClick={() => scrollHandBy(1)} aria-label="Ver mais cartas">›</button>
-          )}
-        <div
-          className={styles.handScroll}
-          ref={setHandScrollRef}
-          onScroll={syncHandScrollEdges}
-          onPointerDown={(e) => {
-            // Mouse drag-to-pan only; touch keeps native pan-x and
-            // its tap. No pointer capture here — see note above.
-            if (e.pointerType !== "mouse" || e.button !== 0) return;
-            const el = handScrollRef.current;
-            if (!el) return;
-            handDragRef.current = {
-              pointerId: e.pointerId,
-              startX: e.clientX,
-              startScroll: el.scrollLeft,
-              dragged: false,
-            };
-          }}
-          onPointerMove={(e) => {
-            const drag = handDragRef.current;
-            const el = handScrollRef.current;
-            if (!drag || !el || e.pointerId !== drag.pointerId) return;
-            if (e.buttons === 0) {
-              handDragRef.current = null;
-              return;
+          <button
+            type="button"
+            className={styles.cardsDrawerButton}
+            aria-label={`Abrir deck (${allCards.length} cartas na mão)`}
+            aria-expanded={handDrawerOpen}
+            onClick={() => setHandDrawerOpen(true)}
+          >
+            <ScrollIcon size={22} />
+            <span>Deck</span>
+            <span className={styles.cardsDrawerCount}>{allCards.length}</span>
+          </button>
+          <EquipmentSlots
+            side="player1"
+            variant="strip"
+            label={`Equipamentos · ${p1.activeNexian.name}`}
+            equipment={battleState.equipment.player1}
+            recentGearName={
+              recentGear?.side === "player1" ? recentGear.name : undefined
             }
-            const dx = e.clientX - drag.startX;
-            if (!drag.dragged && Math.abs(dx) > 6) {
-              drag.dragged = true;
-              setHoverCard(null);
-              // Capture only now, so the pan keeps tracking outside
-              // the strip without stealing plain clicks.
-              try {
-                el.setPointerCapture(e.pointerId);
-              } catch {
-                /* capture is an enhancement; pan still works inside */
-              }
-            }
-            if (drag.dragged) el.scrollLeft = drag.startScroll - dx;
-          }}
-          onPointerUp={(e) => {
-            const drag = handDragRef.current;
-            if (drag && e.pointerId === drag.pointerId && drag.dragged) {
-              // Swallow only the click this drag is about to produce.
-              handSuppressClickUntilRef.current = Date.now() + 400;
-            }
-            handDragRef.current = null;
-          }}
-          onPointerCancel={() => {
-            if (handDragRef.current?.dragged) {
-              handSuppressClickUntilRef.current = Date.now() + 400;
-            }
-            handDragRef.current = null;
-          }}
-          onClickCapture={(e) => {
-            if (Date.now() < handSuppressClickUntilRef.current) {
-              e.preventDefault();
-              e.stopPropagation();
-              handSuppressClickUntilRef.current = 0;
-            }
-          }}
-        >
-          <div className={styles.handCards}>
-            {allCards.map((card, cardIndex) => {
-              const noMana = card.manaCost > p1.mana;
-              const noHp = p1.activeNexian.stats.hp <= hpCostOf(card);
-              const cardDisabled = !isPlayerTurn || noMana || noHp;
-              const playable = isPlayerTurn && !noMana && !noHp;
-              const reason = noHp
-                ? `HP insuficiente p/ o pacto (${hpCostOf(card)})`
-                : noMana
-                  ? `Falta mana (${card.manaCost})`
-                  : !isPlayerTurn
-                    ? "Aguarde seu turno"
-                    : null;
-              return (
-                <div
-                  key={`${card.name}-${cardIndex}`}
-                  className={styles.handCardWrap}
-                >
-                  <button
-                    data-card-name={card.name}
-                    onMouseEnter={(e) => {
-                      if (Date.now() < hoverSuppressUntilRef.current) return;
-                      if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
-                      playCardHoverSound();
-                      const rect = e.currentTarget.getBoundingClientRect();
-                      const width = Math.min(
-                        204,
-                        window.innerWidth - 16,
-                        (window.innerHeight - 16) * (1011 / 1600)
-                      );
-                      const left = Math.min(
-                        Math.max(rect.left + rect.width / 2 - width / 2, 8),
-                        window.innerWidth - width - 8
-                      );
-                      setHoverCard({ card, disabled: cardDisabled, left, width });
-                    }}
-                    onMouseLeave={() => setHoverCard(null)}
-                    onClick={(e) => {
-                      const r = e.currentTarget.getBoundingClientRect();
-                      pendingFlightStartRef.current = {
-                        x: r.left + r.width / 2,
-                        y: r.top + r.height / 2,
-                      };
-                      setHoverCard(null);
-                      hoverSuppressUntilRef.current = Date.now() + 900;
-                      // Mobile landscape: the resting cards are tiny,
-                      // so a tap opens the readable slide instead.
-                      if (
-                        window.matchMedia(
-                          "(hover: none) and (max-height: 500px) and (orientation: landscape)"
-                        ).matches
-                      ) {
-                        setHandDrawerOpen(true);
-                      } else if (window.matchMedia("(hover: none)").matches) {
-                        // Touch: first tap enlarges to read, Jogar
-                        // confirms. Mouse hover already previews, so
-                        // click plays directly.
-                        setCardPreview({
-                          card,
-                          disabled: cardDisabled,
-                          reason,
-                        });
-                      } else if (!cardDisabled) {
-                        handleCardClick(card);
-                      }
-                    }}
-                    className={`${styles.cardAction} ${
-                      noMana || noHp ? styles.cardNoMana : ""
-                    } ${playable ? styles.cardPlayable : ""} ${
-                      reactiveNames.has(card.name) ? styles.cardReactionUsable : ""
-                    }`}
-                    aria-disabled={cardDisabled}
-                    aria-label={`${card.name}, ${isCorruptedCard(card) ? `custo ${card.hpCostPercent}% de HP` : `custo ${card.manaCost} de mana`}${reason ? `. ${reason}` : ""}`}
-                  >
-                    <Card card={card} disabled={cardDisabled} variant="hand" />
-                  </button>
-                </div>
-              );
-            })}
-            {allCards.length === 0 && (
-              <div className={styles.noCards}>Nenhuma carta disponível</div>
-            )}
-          </div>
-        </div>
-        </div>
-
+            onSelect={setSelectedEffect}
+            onHoverCard={openHoverCard}
+            onHoverEnd={() => setHoverCard(null)}
+          />
         </div>
 
         <div className={styles.skillZone}>
@@ -2890,7 +2679,7 @@ function BattleArenaInner({
             >
               <div className={styles.cardDrawerHead}>
                 <strong>Suas cartas</strong>
-                <span>arraste para escolher · toque para ver</span>
+                <span>passe o mouse para ampliar</span>
                 {/* Mana crystals horizontal in the drawer head
                     (Humberto, 24/12, annotated screenshot): see
                     what is left without closing the drawer. */}
@@ -2949,12 +2738,18 @@ function BattleArenaInner({
                         } ${noMana || noHp ? styles.cardNoMana : ""}`}
                         aria-disabled={cardDisabled}
                         aria-label={`${card.name}, ${isCorruptedCard(card) ? `custo ${card.hpCostPercent}% de HP` : `custo ${card.manaCost} de mana`}${reason ? `. ${reason}` : ""}`}
+                        onMouseEnter={(e) =>
+                          openHoverCard(card, e.currentTarget.getBoundingClientRect())
+                        }
+                        onMouseLeave={() => setHoverCard(null)}
                         onClick={(e) => {
                           const r = e.currentTarget.getBoundingClientRect();
                           pendingFlightStartRef.current = {
                             x: r.left + r.width / 2,
                             y: r.top + r.height / 2,
                           };
+                          setHoverCard(null);
+                          hoverSuppressUntilRef.current = Date.now() + 900;
                           if (window.matchMedia("(hover: none)").matches) {
                             setCardPreview({
                               card,
