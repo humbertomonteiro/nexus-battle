@@ -2836,6 +2836,7 @@ function BattleArenaInner({
           closeLabel="Fechar cartas"
           onClose={() => setHandDrawerOpen(false)}
           backdrop={false}
+          closeOnOutsidePointer
           placement="aboveStrip"
           dataAttrs={{ "data-slot-filter": drawerSlotFilter ?? "all" }}
           headerExtra={

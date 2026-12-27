@@ -160,6 +160,41 @@ describe("seleção de cartas no deck (27/12)", () => {
     ).not.toBeNull();
   });
 
+  test("tocar fora fecha o mostrador, menos em card, slot e botão", async () => {
+    const card = await renderArena();
+    const showcase = () =>
+      container.querySelector('[data-card-showcase]');
+    const pointerDown = async (el: Element) => {
+      await act(async () => {
+        el.dispatchEvent(
+          new MouseEvent("pointerdown", { bubbles: true })
+        );
+      });
+    };
+    expect(showcase()).not.toBeNull();
+    // Card: dentro do mostrador, não fecha.
+    await pointerDown(card);
+    expect(showcase()).not.toBeNull();
+    // Slot: refiltra no clique, o toque não fecha antes.
+    const headSlot = container.querySelector(
+      '[data-slot-side="player1"][data-slot="head"]'
+    )!;
+    await pointerDown(headSlot);
+    expect(showcase()).not.toBeNull();
+    // Botão fora do mostrador (deck): ação própria, não é fora.
+    const deck = container.querySelector(
+      'button[aria-label^="Fechar deck"], button[aria-label^="Abrir deck"]'
+    )!;
+    await pointerDown(deck);
+    expect(showcase()).not.toBeNull();
+    // Fora de verdade (fundo da faixa/cena): fecha.
+    const strip = container.querySelector(
+      'section[aria-label="Deck, equipamentos e habilidades"]'
+    )!;
+    await pointerDown(strip);
+    expect(showcase()).toBeNull();
+  });
+
   test("toque mobile abre carta no centro com explicação ao lado e botões novos", async () => {
     window.matchMedia = ((query: string) => ({
       matches: query === "(hover: none) and (pointer: coarse)",

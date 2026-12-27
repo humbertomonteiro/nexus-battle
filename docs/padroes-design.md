@@ -109,7 +109,10 @@ Antes de escrever CSS novo, procure o componente que já resolve:
   sem cards, mostra slot de card vazio (`EmptyCardSlot`) com
   ícone e rótulo curto, nunca parágrafo explicando; vazio por
   filtro/busca avisa “Filtro aplicado” no slot com botão
-  “Limpar filtros” que limpa e traz os cards de volta;
+  “Limpar filtros” que limpa e traz os cards de volta; na
+  batalha, sem backdrop para os slots seguirem clicáveis,
+  tocar fora fecha o mostrador — menos em card, slot,
+  detalhe e botão, que têm ação própria;
 - `CardFilterPopup` — filtro padrão com chips;
 - `CardIconFilters` — filtros do mostrador só com ícones, igual
   aos slots sem a caixa do slot: equipamento pela forma,

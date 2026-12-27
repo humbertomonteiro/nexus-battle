@@ -55,6 +55,7 @@ export default function CardShowcase({
   navNextLabel = "Próximas cartas",
   listLabel,
   backdrop = true,
+  closeOnOutsidePointer = false,
   placement = "bottom",
   dataAttrs,
   children,
@@ -73,12 +74,17 @@ export default function CardShowcase({
   navNextLabel?: string;
   listLabel?: string;
   backdrop?: boolean;
+  /** Batalha (Humberto, 27/12): sem backdrop para os slots
+   * continuarem clicáveis, mas tocar fora fecha — menos em
+   * card, slot, detalhe e botão, que têm ação própria. */
+  closeOnOutsidePointer?: boolean;
   /** bottom: largura total; aboveStrip: sobre a faixa da batalha. */
   placement?: "bottom" | "aboveStrip";
   dataAttrs?: Record<string, string>;
   children: ReactNode;
 }) {
   const scrollRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -87,6 +93,27 @@ export default function CardShowcase({
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
+
+  useEffect(() => {
+    if (!closeOnOutsidePointer) return;
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target as Element | null;
+      if (!target || panelRef.current?.contains(target)) return;
+      // Card/slot/botão/detalhe têm ação própria: tocar neles
+      // não é "tocar fora" (slot refiltra, botão age, detalhe
+      // mobile fecha só o detalhe).
+      if (
+        target.closest(
+          'button, a, input, select, textarea, [role="button"], [role="dialog"], [role="menu"], [data-card-tap-preview], [data-hover-explanation]',
+        )
+      )
+        return;
+      onClose();
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    return () =>
+      document.removeEventListener("pointerdown", onPointerDown);
+  }, [closeOnOutsidePointer, onClose]);
 
   const page = (direction: 1 | -1) => {
     const el = scrollRef.current;
@@ -110,6 +137,7 @@ export default function CardShowcase({
         />
       )}
       <section
+        ref={panelRef}
         className={`${styles.panel} ${
           placement === "aboveStrip" ? styles.aboveStrip : ""
         }`}
@@ -470,7 +498,11 @@ export function CardTapPreview({
   onClose: () => void;
 }) {
   return (
-    <div className={styles.tapOverlay} onClick={onClose}>
+    <div
+      className={styles.tapOverlay}
+      data-card-tap-preview=""
+      onClick={onClose}
+    >
       <div
         className={styles.tapBox}
         role="dialog"
