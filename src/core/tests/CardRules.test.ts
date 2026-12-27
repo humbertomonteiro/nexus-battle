@@ -55,7 +55,10 @@ function expectCardRules(card: NexianCard) {
     }
   }
   if (card.rarity === "common") {
-    expect(flat.length).toBeLessThanOrEqual(1);
+    // Híbrida comum: físico + elemental são um efeito dividido.
+    expect(flat.length).toBeLessThanOrEqual(
+      card.created?.path === "weaponHybrid" ? 2 : 1
+    );
     expect(percent).toHaveLength(0);
     expect(card.manaCost).toBe(1);
     expect(card.durationTurns).toBeGreaterThanOrEqual(4);
@@ -154,8 +157,8 @@ describe("regras dos cards 26/12 — catálogo", () => {
 describe("regras dos cards 26/12 — criação", () => {
   test("toda receita nasce dentro das regras, com stats da peça", () => {
     const paths: CreationPath[] = [
-      "weaponPhysical", "weaponElemental", "shieldResistance",
-      "armorDefense", "armorDuration",
+      "weaponPhysical", "weaponElemental", "weaponHybrid",
+      "shieldResistance", "armorDefense", "armorDuration",
     ];
     const subclasses: ArmorSubclass[] = [
       "helmet", "chestplate", "gauntlets", "greaves",
@@ -174,9 +177,34 @@ describe("regras dos cards 26/12 — criação", () => {
             () => 0.5
           );
           expectCardRules(card);
+          if (path.startsWith("weapon")) {
+            const twoHanded = forgeCreatedCard(
+              {
+                path,
+                rarity,
+                armorSubclass,
+                twoHanded: true,
+                people: rarity === "corrupted" ? "kheprid" : undefined,
+                name: `Colossal ${path} ${rarity}`,
+              },
+              () => 0.5
+            );
+            expect(twoHanded.twoHanded).toBe(true);
+            expectCardRules(twoHanded);
+          }
         }
       }
     }
+    const elementalGauntlets = forgeCreatedCard(
+      {
+        path: "armorDefense", rarity: "legendary",
+        armorSubclass: "gauntlets", gauntletAttackKind: "elemental",
+        name: "Manoplas Elementais",
+      },
+      () => 0.5
+    );
+    expect(elementalGauntlets.statsChanges[0].stat).toBe("elementalAtk");
+    expectCardRules(elementalGauntlets);
     // Elmo criado não nasce só com defesa: precisão é o stat dele.
     const helmet = forgeCreatedCard(
       { path: "armorDefense", rarity: "rare", armorSubclass: "helmet", name: "Elmo Meu" },

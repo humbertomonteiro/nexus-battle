@@ -107,7 +107,10 @@ describe("pergaminhos e criação por categoria", () => {
     expect(creationCost("weaponPhysical", "corrupted", "chestplate", "", "element").coins).toBe(700);
     const hybrid = creationCost("weaponPhysical", "corrupted", "chestplate", "", "hybrid");
     expect(hybrid.coins).toBe(1000);
-    expect(hybrid.materialQuantity).toBe(5);
+    expect(hybrid.materialQuantity).toBe(3);
+    expect(hybrid.materials.map((m) => m.materialId)).toEqual([
+      "metal-legendary", "corrupted-fragment", "elemental-core",
+    ]);
     // Escada de força da faixa: raça < elemento < híbrido.
     const band = (k: "people" | "element" | "hybrid") =>
       creationBand("weaponPhysical", "corrupted", "chestplate", k);
@@ -129,7 +132,10 @@ describe("pergaminhos e criação por categoria", () => {
       devAllCards: false,
       economy: {
         coins: 5000, jewels: 0, energy: 30, energyUpdatedAt: Date.now(),
-        materials: { "corrupted-fragment": 9, [scroll]: 1 },
+        materials: {
+          "metal-legendary": 3, "corrupted-fragment": 9,
+          "elemental-core": 9, [scroll]: 1,
+        },
         seenMaterialIds: [scroll], artifacts: [],
       },
     } as never);
@@ -161,7 +167,9 @@ describe("pergaminhos e criação por categoria", () => {
     });
     expect(result.card.description).toContain("Biológica híbrida Thalassai de Água");
     expect(player.realEconomy.coins).toBe(5000 - 1000);
-    expect(player.realEconomy.materials["corrupted-fragment"]).toBe(4);
+    expect(player.realEconomy.materials["metal-legendary"]).toBeUndefined();
+    expect(player.realEconomy.materials["corrupted-fragment"]).toBe(6);
+    expect(player.realEconomy.materials["elemental-core"]).toBe(6);
   });
 
   test("pergaminho híbrido é raríssimo no drop Elite", () => {

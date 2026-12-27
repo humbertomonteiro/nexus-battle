@@ -196,8 +196,17 @@ describe("custos por raridade", () => {
     expect(forgeCost(legendary, 100)).toBeNull();
   });
 
-  test("biológica forja com fragmento", () => {
-    expect(forgeCost(cardByName("Alma Biológica")!, 0)?.materialId)
+  test("biológica melhora com material da categoria", () => {
+    // Híbrida divide entre fragmento e núcleo; elemento só núcleo;
+    // raça só fragmento.
+    expect(
+      forgeCost(cardByName("Alma Biológica")!, 0)?.materials.map(
+        (m) => m.materialId
+      )
+    ).toEqual(["corrupted-fragment", "elemental-core"]);
+    expect(forgeCost(cardByName("Lâmina Ígnea Viva")!, 0)?.materialId)
+      .toBe("elemental-core");
+    expect(forgeCost(cardByName("Manto da Maré Viva")!, 0)?.materialId)
       .toBe("corrupted-fragment");
   });
 });

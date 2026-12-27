@@ -178,21 +178,31 @@ describe("desmontar duplicado", () => {
     expect(dismantleYield(cardByName("Espada Curta")!)).toEqual({
       materialId: "metal-common",
       quantity: 2,
+      materials: [{ materialId: "metal-common", quantity: 2 }],
     });
     expect(dismantleYield(cardByName("Peitoral Leve")!)).toEqual({
       materialId: "leather-common",
       quantity: 2,
+      materials: [{ materialId: "leather-common", quantity: 2 }],
     });
-    expect(dismantleYield(cardByName("Alma Biológica")!)).toEqual({
-      materialId: "corrupted-fragment",
-      quantity: 1,
-    });
+    // Biológica devolve o material da categoria: híbrida os dois,
+    // elemento só núcleo, raça só fragmento.
+    expect(dismantleYield(cardByName("Alma Biológica")!).materials).toEqual([
+      { materialId: "corrupted-fragment", quantity: 1 },
+      { materialId: "elemental-core", quantity: 1 },
+    ]);
+    expect(
+      dismantleYield(cardByName("Lâmina Ígnea Viva")!).materials
+    ).toEqual([{ materialId: "elemental-core", quantity: 1 }]);
+    expect(
+      dismantleYield(cardByName("Manto da Maré Viva")!).materials
+    ).toEqual([{ materialId: "corrupted-fragment", quantity: 1 }]);
   });
 
   test("desmonta só a cópia sobrando, nunca a do deck/última", () => {
     const player = makePlayer(["Espada Curta"]);
     const gained = player.dismantleDuplicate("Espada Curta");
-    expect(gained).toEqual({ materialId: "metal-common", quantity: 2 });
+    expect(gained).toMatchObject({ materialId: "metal-common", quantity: 2 });
     expect(player.economy.materials["metal-common"]).toBe(2);
     expect(player.cardsAcquired.filter((c) => c.name === "Espada Curta")).toHaveLength(1);
     expect(player.dismantleDuplicate("Espada Curta")).toBeNull();

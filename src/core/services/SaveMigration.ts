@@ -149,7 +149,15 @@ function createdObeysCardRules(card: NexianCard): boolean {
   )
     return false;
   if (card.rarity === "common")
-    return flat.length <= 1 && percent.length === 0 && card.manaCost === 1 && card.durationTurns >= 4;
+    // Hybrid weapon exception: physical + elemental are one split
+    // main effect, with no third stat.
+    return (
+      (flat.length <= 1 ||
+        (card.created?.path === "weaponHybrid" && flat.length === 2)) &&
+      percent.length === 0 &&
+      card.manaCost === 1 &&
+      card.durationTurns >= 4
+    );
   if (card.rarity === "rare")
     return flat.length <= 2 && percent.length === 0 && card.manaCost >= 2 && card.manaCost <= 3 && card.durationTurns >= 4;
   if (card.rarity === "corrupted") {
@@ -194,6 +202,13 @@ function normalizeCreatedCard(base: NexianCard): NexianCard {
       kind: biologicalKindOf(base.created?.people, base.created?.element),
       people: base.created?.people,
       element: base.created?.element as never,
+      twoHanded: base.created?.twoHanded ?? base.twoHanded,
+      gauntletAttackKind:
+        base.created?.gauntletAttackKind ??
+        (base.armorSubclass === "gauntlets" &&
+        base.statsChanges.some((c) => c.stat === "elementalAtk" && c.value > 0)
+          ? "elemental"
+          : undefined),
       name: base.name,
     },
     random

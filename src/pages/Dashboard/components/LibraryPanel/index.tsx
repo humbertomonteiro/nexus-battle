@@ -126,7 +126,12 @@ export default function LibraryPanel({ player, createPlayer, filterHost, embedde
     }
     createPlayer(player.toProps());
     setNotice(
-      `${card.name} desmontada: +${gained.quantity} ${materialById(gained.materialId)?.name ?? gained.materialId}.`
+      `${card.name} desmontada: ${gained.materials
+          .map(
+            (material) =>
+              `+${material.quantity} ${materialById(material.materialId)?.name ?? material.materialId}`
+          )
+          .join(" · ")}.`
     );
   };
 

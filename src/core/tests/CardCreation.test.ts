@@ -60,6 +60,45 @@ describe("Fase 6 criar card (26/12)", () => {
       .toBe("Pergaminho de Armadura Lendária");
     expect(materialById("scroll-biological-armor-element-fire")?.name)
       .toBe("Pergaminho Biológico de Armadura de Fogo");
+    // Duas mãos é tipo próprio da receita, comum a lendária e
+    // biológica de arma/escudo/armadura nas três categorias.
+    expect(parseScrollId("scroll-two-handed-weapon-rare")).toEqual({
+      scrollId: "scroll-two-handed-weapon-rare",
+      pieceType: "two-handed-weapon", rarity: "rare",
+    });
+    expect(
+      parseScrollId("scroll-biological-two-handed-weapon-hybrid-kheprid-ice")
+    ).toMatchObject({
+      pieceType: "two-handed-weapon", kind: "hybrid",
+      people: "kheprid", element: "ice",
+    });
+    expect(
+      parseScrollId("scroll-biological-shield-people-thalassai")
+    ).toMatchObject({ pieceType: "shield", kind: "people" });
+    expect(materialById("scroll-two-handed-weapon-rare")?.name)
+      .toBe("Pergaminho de Arma de Duas Mãos Rara");
+    // Material normal sempre; fragmento/núcleo só biológica.
+    expect(creationCost("weaponHybrid", "rare").materials).toEqual([
+      { materialId: "metal-rare", quantity: 3, role: "normal" },
+    ]);
+    expect(
+      creationCost("weaponPhysical", "corrupted", "chestplate", "", "people")
+        .materials
+    ).toEqual([
+      { materialId: "metal-legendary", quantity: 3, role: "normal" },
+      {
+        materialId: "corrupted-fragment", quantity: 3,
+        role: "biologicalFragment",
+      },
+    ]);
+    expect(
+      creationCost("shieldResistance", "corrupted", "chestplate", "", "element")
+        .materials.map((m) => m.materialId)
+    ).toEqual(["metal-legendary", "elemental-core"]);
+    expect(
+      creationCost("armorDefense", "corrupted", "gauntlets", "", "hybrid")
+        .materials.map((m) => m.materialId)
+    ).toEqual(["fiber-legendary", "corrupted-fragment", "elemental-core"]);
     const player = makePlayer(5, { "metal-rare": 9, "scroll-weapon-rare": 1 });
     const refused = player.createCard(
       { path: "weaponPhysical", rarity: "rare", name: "Espada do Teste" }, 5
@@ -108,7 +147,9 @@ describe("Fase 6 criar card (26/12)", () => {
     const peopleScroll = scrollMaterialId("weapon", "corrupted", "kheprid");
     expect(peopleScroll).toBe("scroll-biological-weapon-people-kheprid");
     expect(materialById(peopleScroll)?.name).toContain("Kheprid");
-    const player = makePlayer(30, { "corrupted-fragment": 6, [peopleScroll]: 1 });
+    const player = makePlayer(30, {
+      "metal-legendary": 3, "corrupted-fragment": 6, [peopleScroll]: 1,
+    });
     const result = player.createCard(
       {
         path: "weaponPhysical", rarity: "corrupted",
@@ -131,7 +172,9 @@ describe("Fase 6 criar card (26/12)", () => {
     expect(result.card.description).not.toContain("mais forte");
 
     const elementScroll = scrollMaterialId("armor", "corrupted", undefined, "fire");
-    const player2 = makePlayer(30, { "corrupted-fragment": 3, [elementScroll]: 1 });
+    const player2 = makePlayer(30, {
+      "fiber-legendary": 3, "elemental-core": 3, [elementScroll]: 1,
+    });
     const result2 = player2.createCard(
       {
         path: "armorDefense", rarity: "corrupted", armorSubclass: "gauntlets",
@@ -171,6 +214,65 @@ describe("Fase 6 criar card (26/12)", () => {
     );
     expect(wrongRarity.ok).toBe(false);
     expect(player.realEconomy.materials["scroll-armor-common"]).toBe(1);
+  });
+
+  it("arma híbrida, duas mãos e manopla elemental nascem na régua", () => {
+    const hybrid = forgeCreatedCard(
+      { path: "weaponHybrid", rarity: "rare", name: "Híbrida Minha" },
+      () => 0.5
+    );
+    expect(hybrid.attackKind).toBe("hybrid");
+    expect(hybrid.statsChanges.map((c) => c.stat)).toEqual([
+      "physicalAtk", "elementalAtk",
+    ]);
+    expect(hybrid.statsChanges.every((c) => c.value >= 6 && c.value <= 7))
+      .toBe(true);
+
+    const scroll = "scroll-two-handed-weapon-rare";
+    const player = makePlayer(10, { "metal-rare": 3, [scroll]: 1 });
+    const twoHanded = player.createCard(
+      {
+        path: "weaponHybrid", rarity: "rare", twoHanded: true,
+        scrollId: scroll, name: "Colossal Híbrida",
+      },
+      10, () => 0.5
+    );
+    expect(twoHanded.ok).toBe(true);
+    if (!twoHanded.ok) return;
+    expect(twoHanded.card.twoHanded).toBe(true);
+    expect(twoHanded.card.manaCost).toBe(3);
+    expect(twoHanded.card.durationTurns).toBe(4);
+    expect(
+      twoHanded.card.statsChanges
+        .filter((c) => c.value > 0)
+        .reduce((sum, c) => sum + c.value, 0)
+    ).toBeGreaterThanOrEqual(30); // 120% de duas raras híbridas
+    expect(
+      twoHanded.card.statsChanges.find((c) => c.stat === "vel")?.value
+    ).toBe(-5);
+
+    // Pergaminho de uma mão não cria duas mãos, e vice-versa.
+    const wrong = makePlayer(10, {
+      "metal-rare": 9, "scroll-weapon-rare": 1,
+    }).createCard(
+      {
+        path: "weaponPhysical", rarity: "rare", twoHanded: true,
+        scrollId: "scroll-weapon-rare", name: "Não Nasce Colossal",
+      },
+      10
+    );
+    expect(wrong.ok).toBe(false);
+
+    const gauntlets = forgeCreatedCard(
+      {
+        path: "armorDefense", rarity: "rare", armorSubclass: "gauntlets",
+        gauntletAttackKind: "elemental", name: "Manoplas do Núcleo",
+      },
+      () => 0.5
+    );
+    expect(gauntlets.statsChanges.map((c) => c.stat)).toEqual([
+      "elementalAtk", "resistance",
+    ]);
   });
 
   it("migração: pergaminhos antigos viram receita de arma", () => {

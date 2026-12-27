@@ -33,8 +33,9 @@ import {
  *   is never offered when it would do nothing: a card already
  *   at 1 mana (Humberto, 26/12) -- corrupted keeps it, since
  *   there Leve lowers the HP price instead.
- * - Legendary/corrupted spend jewels only near the top;
- *   corrupted forges with corrupted fragments.
+ * - Legendary/biological spend jewels only near the top;
+ *   biological improvement follows its category material:
+ *   people fragment, element elemental core, hybrid both.
  * - No failure: the band, the cost and the effect range show
  *   before confirming.
  *
@@ -145,7 +146,7 @@ export const FORGE = {
       materialRarity: Array(10).fill("legendary") as MaterialRarity[],
       jewels: [0, 0, 0, 0, 0, 0, 0, 1, 2, 3],
     },
-    // Corrupted: material column counts corrupted fragments.
+    // Biological: material column counts category material(s).
     corrupted: {
       coins: [70, 90, 120, 160, 210, 270, 350, 450, 570, 720],
       material: [1, 1, 2, 2, 3, 3, 4, 4, 5, 6],
@@ -282,6 +283,8 @@ export interface ForgeCost {
   materialId: string;
   materialName: string;
   material: number;
+  /** Every material spent (hybrid biological: fragment + core). */
+  materials: { materialId: string; materialName: string; quantity: number }[];
   coins: number;
   jewels: number;
 }
@@ -292,14 +295,49 @@ export function forgeCost(card: NexianCard, percent: number): ForgeCost | null {
   const band = Math.min(9, Math.max(0, Math.floor(percent / 10)));
   const table = FORGE.costs[card.rarity];
   const family = dismantleFamily(card);
-  const materialId =
+  const quantity = table.material[band];
+  const materials =
     family === "corrupted"
-      ? "corrupted-fragment"
-      : forgeMaterialId(family, table.materialRarity[band]);
+      ? (() => {
+          const kind =
+            card.biological?.kind ??
+            card.modifiers?.biologicalSkill?.kind ??
+            "people";
+          const ids =
+            kind === "hybrid"
+              ? ["corrupted-fragment", "elemental-core"]
+              : [
+                  kind === "element"
+                    ? "elemental-core"
+                    : "corrupted-fragment",
+                ];
+          // Hybrid splits the same total between fragment and core.
+          return ids.map((materialId, index) => ({
+            materialId,
+            materialName: materialById(materialId)?.name ?? materialId,
+            quantity:
+              ids.length === 1
+                ? quantity
+                : index === 0
+                  ? Math.ceil(quantity / 2)
+                  : Math.max(1, Math.floor(quantity / 2)),
+          })).filter((material) => material.quantity > 0);
+        })()
+      : [
+          {
+            materialId: forgeMaterialId(family, table.materialRarity[band]),
+            materialName:
+              materialById(
+                forgeMaterialId(family, table.materialRarity[band])
+              )?.name ?? forgeMaterialId(family, table.materialRarity[band]),
+            quantity,
+          },
+        ];
   return {
-    materialId,
-    materialName: materialById(materialId)?.name ?? materialId,
-    material: table.material[band],
+    materialId: materials[0].materialId,
+    materialName: materials[0].materialName,
+    material: quantity,
+    materials,
     coins: table.coins[band],
     jewels: table.jewels[band],
   };
@@ -309,14 +347,21 @@ export function canAffordForge(economy: EconomyState, cost: ForgeCost): boolean 
   return (
     economy.coins >= cost.coins &&
     economy.jewels >= cost.jewels &&
-    (economy.materials[cost.materialId] ?? 0) >= cost.material
+    cost.materials.every(
+      (material) =>
+        (economy.materials[material.materialId] ?? 0) >= material.quantity
+    )
   );
 }
 
 export function payForgeCost(economy: EconomyState, cost: ForgeCost): EconomyState {
   const materials = { ...economy.materials };
-  materials[cost.materialId] = (materials[cost.materialId] ?? 0) - cost.material;
-  if (materials[cost.materialId] <= 0) delete materials[cost.materialId];
+  for (const material of cost.materials) {
+    materials[material.materialId] =
+      (materials[material.materialId] ?? 0) - material.quantity;
+    if (materials[material.materialId] <= 0)
+      delete materials[material.materialId];
+  }
   return {
     ...economy,
     coins: economy.coins - cost.coins,

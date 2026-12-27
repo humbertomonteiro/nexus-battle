@@ -92,6 +92,8 @@ describe("telas da dupla", () => {
           "scroll-weapon-common": 1,
           "scroll-armor-legendary": 1,
           "scroll-biological-armor-element-fire": 1,
+          "scroll-two-handed-weapon-rare": 1,
+          "scroll-biological-shield-hybrid-thalassai-water": 1,
         },
       },
     });
@@ -158,24 +160,109 @@ describe("telas da dupla", () => {
     expect(host.querySelector('input[type="search"]')).toBeNull();
     expect(host.querySelector('[aria-label="Abrir filtros"]')).toBeNull();
     await click(host, "Criar card");
-    // Fase 6 (26/12): criar funciona -- pergaminho é a receita
-    // setada (tipo + raridade), caminho dentro dela, faixa, custo.
+    // Criar (26/12 noite): botão abre a lista de pergaminhos com
+    // filtro; sem escolher, centro e slots vazios, botão inativo.
+    expect(host.textContent).toContain("Pergaminhos");
+    expect(host.textContent).toContain("Sem pergaminho");
+    expect(host.textContent).toContain("Vazio");
+    const createButton = [...host.querySelectorAll("button")].find((b) =>
+      b.textContent?.includes("Criar na forja")
+    ) as HTMLButtonElement;
+    expect(createButton.disabled).toBe(true);
+    await click(host, "Pergaminhos");
+    expect(host.querySelector('[aria-label="Lista de pergaminhos"]')).toBeTruthy();
+    expect(host.querySelector('[aria-label="Filtro de tipo do pergaminho"]')).toBeTruthy();
+    expect(host.querySelector('[aria-label="Filtro de raridade do pergaminho"]')).toBeTruthy();
+    expect(host.querySelector('[aria-label="Filtro de categoria do pergaminho"]')).toBeTruthy();
     expect(host.textContent).toContain("Pergaminho de Arma Comum");
-    expect(host.querySelector('[aria-label="Raridade da receita"]')).toBeNull();
-    expect(host.textContent).toContain("Arma · dano físico");
+    // Filtro por tipo: só duas mãos.
+    const typeFilter = host.querySelector(
+      '[aria-label="Filtro de tipo do pergaminho"]'
+    ) as HTMLSelectElement;
+    await act(async () => {
+      typeFilter.value = "two-handed-weapon";
+      typeFilter.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    expect(host.textContent).toContain("Pergaminho de Arma de Duas Mãos Rara");
+    expect(host.textContent).not.toContain("Pergaminho de Armadura Lendária");
+    await click(host, "Pergaminho de Arma de Duas Mãos Rara");
+    // Lista fechou, pergaminho no centro, materiais ao redor.
+    expect(host.querySelector('[aria-label="Lista de pergaminhos"]')).toBeNull();
+    expect(host.querySelector('[aria-label="Pergaminho escolhido"]')?.textContent)
+      .toContain("Pergaminho de Arma de Duas Mãos Rara");
+    expect(host.textContent).toContain("Ataque físico");
+    expect(host.textContent).toContain("Ataque elemental");
+    expect(host.textContent).toContain("Híbrida");
+    expect(host.textContent).toContain("duas mãos");
     expect(host.textContent).toContain("Faixa:");
-    expect(host.textContent).toContain("Criar na forja");
-    // Pergaminho de armadura lendária: subclasse à escolha, sem
-    // caminho de arma; biológico de Fogo: elemento, sem raridade.
+    // Sem metal raro: slot vazio nomeado e botão inativo.
+    expect(host.textContent).toContain("Aço de Drakhar");
+    expect(host.textContent).toContain("faltam 3");
+    expect(createButton.disabled).toBe(true);
+
+    // Armadura lendária: subclasse com ícone, sem ataque de arma.
+    await click(host, "Pergaminhos");
+    const typeFilter2 = host.querySelector(
+      '[aria-label="Filtro de tipo do pergaminho"]'
+    ) as HTMLSelectElement;
+    await act(async () => {
+      typeFilter2.value = "armor";
+      typeFilter2.dispatchEvent(new Event("change", { bubbles: true }));
+    });
     await click(host, "Pergaminho de Armadura Lendária");
+    expect(host.textContent).toContain("Elmo");
     expect(host.textContent).toContain("Peitoral");
-    expect(host.textContent).not.toContain("Arma · dano físico");
+    expect(host.textContent).toContain("Manoplas");
+    expect(host.textContent).toContain("Perneiras");
+    expect(host.textContent).not.toContain("Ataque físico");
+    // Manoplas escolhem físico ou elemental, nunca os dois.
+    await click(host, "Manoplas");
+    expect(host.textContent).toContain("Ataque elemental");
+
+    // Biológica de elemento: material normal + Núcleo Elementar,
+    // sem Fragmento Biológico; identidade e habilidade no card.
+    await click(host, "Pergaminhos");
+    const kindFilter = host.querySelector(
+      '[aria-label="Filtro de categoria do pergaminho"]'
+    ) as HTMLSelectElement;
+    await act(async () => {
+      kindFilter.value = "element";
+      kindFilter.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    expect(host.textContent).toContain("Pergaminho Biológico de Armadura de Fogo");
+    expect(host.textContent).not.toContain("Pergaminho Biológico Híbrido de Escudo");
     await click(host, "Pergaminho Biológico de Armadura de Fogo");
-    expect(host.textContent).toContain("Receita:");
     expect(host.textContent).toContain("paga 28% do HP");
     expect(host.textContent).toContain("25 de dano, cooldown 2, 30% de chance de ativar o efeito de Fogo");
     expect(host.textContent).not.toContain("mais forte");
     expect(host.textContent).toContain("habilidade nova em batalha");
+    expect(host.textContent).toContain("Núcleo Elementar");
+    expect(
+      host.querySelector('[aria-label="Pergaminho e materiais de criação"]')
+        ?.textContent
+    ).not.toContain("Fragmento Biológico");
+
+    // Escudo biológico híbrido: só pool, fragmento + núcleo.
+    await click(host, "Pergaminhos");
+    const kindFilter2 = host.querySelector(
+      '[aria-label="Filtro de categoria do pergaminho"]'
+    ) as HTMLSelectElement;
+    await act(async () => {
+      kindFilter2.value = "hybrid";
+      kindFilter2.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    const typeFilter3 = host.querySelector(
+      '[aria-label="Filtro de tipo do pergaminho"]'
+    ) as HTMLSelectElement;
+    await act(async () => {
+      typeFilter3.value = "shield";
+      typeFilter3.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    await click(host, "Pergaminho Biológico Híbrido de Escudo Thalassai de Água");
+    expect(host.textContent).toContain("só pool de resistência");
+    expect(host.textContent).toContain("Fragmento Biológico");
+    expect(host.textContent).toContain("Núcleo Elementar");
+    expect(host.textContent).toContain("Metal de Escama Antiga");
     await click(host, "Fundir relíquias");
     expect(host.textContent).toContain("Em breve");
     await click(host, "Melhorar card");

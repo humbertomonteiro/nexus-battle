@@ -181,7 +181,7 @@ export interface NexianCard {
   resistancePool?: number;
   modifiers?: CardModifiers;
   /** Which attack attribute this piece feeds, when it is a weapon. */
-  attackKind?: "physical" | "elemental";
+  attackKind?: "physical" | "elemental" | "hybrid";
   /** Artwork key under public/assets/cards/. */
   art: string;
   /** Forge state applied by the alchemist (Fase 5); absent = 0%.
@@ -202,6 +202,8 @@ export interface NexianCard {
     kind?: BiologicalKind;
     people?: People;
     element?: NexianElement;
+    twoHanded?: boolean;
+    gauntletAttackKind?: "physical" | "elemental";
   };
   /** Base snapshot of a created card, so improvement re-applies
    *  over the forged base after save/load (no catalog entry). */

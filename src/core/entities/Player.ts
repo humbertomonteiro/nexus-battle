@@ -687,7 +687,9 @@ export class Player {
    * copy never dismantles, and a copy sitting in the deck is kept:
    * only a spare beyond deck use can go.
    */
-  dismantleDuplicate(cardName: string): { materialId: string; quantity: number } | null {
+  dismantleDuplicate(
+    cardName: string
+  ): ReturnType<typeof dismantleYield> | null {
     const owned = this.props.cardsAcquired.filter((c) => c.name === cardName);
     // A copy used by ANY of the three decks is kept; dev copies
     // are not real and never dismantle.
@@ -702,7 +704,12 @@ export class Player {
     const index = this.props.cardsAcquired.lastIndexOf(card);
     this.props.cardsAcquired = this.props.cardsAcquired.filter((_, i) => i !== index);
     const gained = dismantleYield(card);
-    this.applyEconomyReward({ coins: 0, materials: { [gained.materialId]: gained.quantity } });
+    this.applyEconomyReward({
+      coins: 0,
+      materials: Object.fromEntries(
+        gained.materials.map((m) => [m.materialId, m.quantity])
+      ),
+    });
     return gained;
   }
 
@@ -850,8 +857,9 @@ export class Player {
 
   /**
    * Forge II -- create card (Fase 6, 26/12): the scroll is the
-   * set recipe (piece type + rarity, or type + element/people
-   * for biological), cost in coins + 3 materials + that scroll,
+   * set recipe (piece type + rarity, or type + category for
+   * biological), cost in coins + normal materials (+ fragment
+   * and/or elemental core for biological) + that scroll,
    * level gate on the forge ruler, luck only inside the shown
    * band. The new piece joins the collection and can be
    * improved/decked like any other. DEV spends the overlay,
@@ -880,7 +888,7 @@ export class Player {
     const scrollId =
       request.scrollId ??
       scrollMaterialId(
-        creationPieceType(request.path),
+        creationPieceType(request.path, request.twoHanded),
         request.rarity,
         request.people,
         request.element
@@ -888,7 +896,8 @@ export class Player {
     const recipe = parseScrollId(scrollId);
     if (
       !recipe ||
-      recipe.pieceType !== creationPieceType(request.path) ||
+      recipe.pieceType !==
+        creationPieceType(request.path, request.twoHanded) ||
       recipe.rarity !== request.rarity ||
       recipe.people !== request.people ||
       recipe.element !== request.element ||
@@ -911,16 +920,22 @@ export class Player {
       request.rarity,
       request.armorSubclass,
       scrollId,
-      recipe.kind ?? "element"
+      recipe.kind ?? "element",
+      {
+        twoHanded: request.twoHanded,
+        gauntletAttackKind: request.gauntletAttackKind,
+      }
     );
     const economy = this.economy;
     if (economy.coins < cost.coins)
       return { ok: false, reason: `Moedas insuficientes: criar custa ${cost.coins}.` };
-    if ((economy.materials[cost.materialId] ?? 0) < cost.materialQuantity)
-      return {
-        ok: false,
-        reason: `${materialById(cost.materialId)?.name ?? cost.materialId} insuficiente: criar pede ${cost.materialQuantity}.`,
-      };
+    for (const material of cost.materials) {
+      if ((economy.materials[material.materialId] ?? 0) < material.quantity)
+        return {
+          ok: false,
+          reason: `${materialById(material.materialId)?.name ?? material.materialId} insuficiente: criar pede ${material.quantity}.`,
+        };
+    }
     if ((economy.materials[cost.scrollId] ?? 0) < 1)
       return {
         ok: false,
@@ -930,9 +945,11 @@ export class Player {
       const real = this.realEconomy;
       const materials = { ...real.materials };
       for (const [id, qty] of [
-        [cost.materialId, cost.materialQuantity],
-        [cost.scrollId, 1],
-      ] as const) {
+        ...cost.materials.map(
+          (material) => [material.materialId, material.quantity] as const
+        ),
+        [cost.scrollId, 1] as const,
+      ]) {
         materials[id] = (materials[id] ?? 0) - qty;
         if (materials[id] <= 0) delete materials[id];
       }

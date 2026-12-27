@@ -17,14 +17,17 @@ import { armorReactionForCard } from "./ArmorReaction";
  *   card that has not dropped. The player names it (a suggested
  *   name fills the field).
  * - The Pergaminho de Forja IS the recipe, set before the forge:
- *   piece type (weapon/shield/armor) + rarity set on the scroll
- *   (common 60 coins, rare 180, legendary 600), never gambled and
- *   never chosen below the scroll. Inside the recipe the player
- *   only picks what the type leaves open: weapon physical or
- *   elemental, armor subclass (and defense or duration), shield
- *   nothing. Always + 3 materials of the piece's family/rarity.
- *   Luck lives only inside the effect band shown before
- *   spending -- good or great, never a lost forge.
+ *   piece type (weapon / two-handed weapon / shield / armor) +
+ *   rarity set on the scroll (common 60 coins, rare 180,
+ *   legendary 600), never gambled and never chosen below the
+ *   scroll. Inside the recipe the player only picks what the
+ *   type leaves open: weapon physical, elemental or hybrid
+ *   (both attacks, split budget), two-handed weapon the same at
+ *   120% of two one-handed weapons, armor subclass (gauntlets
+ *   physical OR elemental), shield nothing. Always + 3 normal
+ *   materials of the piece's family/rarity. Luck lives only
+ *   inside the effect band shown before spending -- good or
+ *   great, never a lost forge.
  * - Gates follow the forge capacity ruler: rare from alchemist
  *   level 10, legendary/biological from 30.
  * - Common/rare are integers only; legendary/biological carry
@@ -38,8 +41,12 @@ import { armorReactionForCard } from "./ArmorReaction";
  *   people (new skill with the people's effect, no element,
  *   weaker stats, 30% HP), element (new skill of the element,
  *   28% HP), hybrid (one skill with both effects, 34% HP,
- *   scroll story-rare). The scroll carries piece type + category.
- *   Equipped, every biological piece opens its skill in battle
+ *   scroll story-rare). The scroll carries piece type + category
+ *   (weapon, two-handed weapon, shield or armor). Creation also
+ *   spends the normal material plus the category material:
+ *   Fragmento Biológico for people, Núcleo Elementar for
+ *   element, both for hybrid; ordinary creation never spends
+ *   either. Equipped, every biological piece opens its skill in battle
  *   beyond the stats; using it pays a smaller HP parcel, never
  *   synergy. Same people/element as the partner pays extra HP,
  *   both together more still.
@@ -52,17 +59,28 @@ import { armorReactionForCard } from "./ArmorReaction";
 export type CreationPath =
   | "weaponPhysical"
   | "weaponElemental"
+  | "weaponHybrid"
   | "shieldResistance"
   | "armorDefense"
+  /** Legacy created pieces only; no longer offered (26/12 night). */
   | "armorDuration";
 
 export const CREATION_PATH_LABELS: Record<CreationPath, string> = {
-  weaponPhysical: "Arma · dano físico",
-  weaponElemental: "Arma · dano elemental",
+  weaponPhysical: "Ataque físico",
+  weaponElemental: "Ataque elemental",
+  weaponHybrid: "Híbrida",
   shieldResistance: "Escudo · resistência",
   armorDefense: "Armadura · stats da peça",
   armorDuration: "Armadura · duração maior",
 };
+
+/** Choices the recipe leaves open beyond path/subclass. */
+export interface CreationOptions {
+  /** Weapon recipe is the two-handed type (120% of two weapons). */
+  twoHanded?: boolean;
+  /** Gauntlets only: physical OR elemental attack, never both. */
+  gauntletAttackKind?: "physical" | "elemental";
+}
 
 export type CreationRarity = CardRarity; // corrupted = biological
 
@@ -87,8 +105,11 @@ export const CREATION = {
     BiologicalKind,
     number
   >,
-  /** Fragments a hybrid creation spends (others: materialQuantity). */
-  hybridMaterialQuantity: 5,
+  /**
+   * Category material per biological creation, beside the normal
+   * material: people 3 fragments, element 3 cores, hybrid both.
+   */
+  biologicalMaterialQuantity: 3,
   /**
    * Own battle skill of every biological piece (Humberto's
    * description 26/12 night: Ímpeto, 21 de dano, cooldown 2,
@@ -174,23 +195,38 @@ export const CREATION_PEOPLES: People[] = [
 ];
 
 /** Piece type a scroll recipe is set for. */
-export type CreationPieceType = "weapon" | "shield" | "armor";
+export type CreationPieceType =
+  | "weapon"
+  | "two-handed-weapon"
+  | "shield"
+  | "armor";
 
 export const CREATION_PIECE_TYPES: CreationPieceType[] = [
-  "weapon", "shield", "armor",
+  "weapon", "two-handed-weapon", "shield", "armor",
 ];
+
+export const CREATION_PIECE_TYPE_LABELS: Record<CreationPieceType, string> = {
+  weapon: "Arma",
+  "two-handed-weapon": "Arma de duas mãos",
+  shield: "Escudo",
+  armor: "Armadura",
+};
 
 /** Paths each piece type leaves open inside its recipe. */
 export const CREATION_PATHS_BY_TYPE: Record<CreationPieceType, CreationPath[]> = {
-  weapon: ["weaponPhysical", "weaponElemental"],
+  weapon: ["weaponPhysical", "weaponElemental", "weaponHybrid"],
+  "two-handed-weapon": ["weaponPhysical", "weaponElemental", "weaponHybrid"],
   shield: ["shieldResistance"],
-  armor: ["armorDefense", "armorDuration"],
+  armor: ["armorDefense"],
 };
 
-export function creationPieceType(path: CreationPath): CreationPieceType {
+export function creationPieceType(
+  path: CreationPath,
+  twoHanded = false
+): CreationPieceType {
   if (path === "shieldResistance") return "shield";
   if (path === "armorDefense" || path === "armorDuration") return "armor";
-  return "weapon";
+  return twoHanded ? "two-handed-weapon" : "weapon";
 }
 
 /**
@@ -237,7 +273,7 @@ export function scrollMaterialId(
 
 /** Reads the set recipe back from a scroll id (null: not a scroll). */
 export function parseScrollId(id: string): ScrollRecipe | null {
-  const ordinary = /^scroll-(weapon|shield|armor)-(common|rare|legendary)$/.exec(id);
+  const ordinary = /^scroll-(weapon|two-handed-weapon|shield|armor)-(common|rare|legendary)$/.exec(id);
   if (ordinary)
     return {
       scrollId: id,
@@ -245,7 +281,7 @@ export function parseScrollId(id: string): ScrollRecipe | null {
       rarity: ordinary[2] as CardRarity,
     };
   const hybrid =
-    /^scroll-biological-(weapon|shield|armor)-hybrid-([a-z]+)-([a-z]+)$/.exec(id);
+    /^scroll-biological-(weapon|two-handed-weapon|shield|armor)-hybrid-([a-z]+)-([a-z]+)$/.exec(id);
   if (hybrid) {
     const people = hybrid[2] as People;
     const element = hybrid[3] as NexianElement;
@@ -261,7 +297,7 @@ export function parseScrollId(id: string): ScrollRecipe | null {
     };
   }
   const biological =
-    /^scroll-biological-(weapon|shield|armor)-(people|element)-([a-z]+)$/.exec(id);
+    /^scroll-biological-(weapon|two-handed-weapon|shield|armor)-(people|element)-([a-z]+)$/.exec(id);
   if (!biological) return null;
   const pieceType = biological[1] as CreationPieceType;
   if (biological[2] === "people") {
@@ -288,21 +324,29 @@ export interface CreationBand {
 }
 
 /**
- * Effect band per path + rarity, inside the 25/12 card ruler:
+ * Effect band per path + rarity, inside the card ruler:
  * common integer, rare integer well above common, legendary
  * integer + %, biological one step above legendary (paid in HP).
+ * Hybrid weapon splits the same budget between physical and
+ * elemental attack (common exception: the two attacks are one
+ * split main effect, no third stat). Two-handed is worth 120%
+ * of two one-handed weapons and pays speed, because a shield
+ * pool makes the player lose it.
  */
 export function creationBand(
   path: CreationPath,
   rarity: CardRarity,
   armorSubclass: ArmorSubclass = "chestplate",
-  kind: BiologicalKind = "element"
+  kind: BiologicalKind = "element",
+  options: CreationOptions = {}
 ): CreationBand {
-  // Card rules 26/12: stats by piece, common max 1 stat (mana 1,
-  // duration 4+), rare max 2 (mana 2, duration 4+), legendary /
-  // biological min 2 flat + 1 percentage (shield pool excepted),
-  // duration 3-5 with more mana = more duration.
-  const mainStat = creationMainStat(path, armorSubclass);
+  const twoHanded =
+    !!options.twoHanded &&
+    (path === "weaponPhysical" ||
+      path === "weaponElemental" ||
+      path === "weaponHybrid");
+  const hybridWeapon = path === "weaponHybrid";
+  const mainStat = creationMainStat(path, armorSubclass, options);
   const table: Record<string, Record<CardRarity, [number, number]>> = {
     physicalAtk: { common: [5, 7], rare: [8, 10], legendary: [9, 11], corrupted: [12, 15] },
     elementalAtk: { common: [5, 7], rare: [8, 10], legendary: [9, 11], corrupted: [12, 15] },
@@ -322,12 +366,51 @@ export function creationBand(
     mainMin += shift * scale;
     mainMax += shift * scale;
   }
+  if (hybridWeapon) {
+    // Each attack carries part of the one-weapon budget; the
+    // pair together stays inside the rarity ruler.
+    const hybridTable: Record<CardRarity, [number, number]> = {
+      common: [3, 4],
+      rare: [6, 7],
+      legendary: [7, 9],
+      corrupted:
+        kind === "people" ? [8, 10] : kind === "hybrid" ? [10, 12] : [9, 11],
+    };
+    [mainMin, mainMax] = hybridTable[rarity];
+  }
+  if (twoHanded) {
+    // 120% of two one-handed weapons of the same rarity/category.
+    const twoHandedTable: Record<CardRarity, [number, number]> = hybridWeapon
+      ? {
+          common: [7, 9],
+          rare: [15, 17],
+          legendary: [17, 21],
+          corrupted:
+            kind === "people"
+              ? [19, 23]
+              : kind === "hybrid"
+                ? [21, 25]
+                : [20, 24],
+        }
+      : {
+          common: [12, 15],
+          rare: [19, 22],
+          legendary: [22, 26],
+          corrupted:
+            kind === "people"
+              ? [24, 28]
+              : kind === "hybrid"
+                ? [28, 32]
+                : [26, 30],
+        };
+    [mainMin, mainMax] = twoHandedTable[rarity];
+  }
   if (path === "armorDuration") {
-    // Longer duration trades a little main stat.
+    // Legacy pieces only: longer duration trades a little main stat.
     mainMin = Math.max(1, mainMin - 1);
     mainMax = Math.max(mainMin, mainMax - 1);
   }
-  const percent =
+  let percent =
     rarity === "legendary"
       ? { min: 8, max: 12 }
       : rarity === "corrupted"
@@ -337,8 +420,29 @@ export function creationBand(
             ? { min: 12, max: 18 }
             : { min: 10, max: 15 }
         : { min: 0, max: 0 };
-  const manaCost =
-    rarity === "common"
+  if (hybridWeapon && percent.max > 0) {
+    // The percentage feeds both attacks, so each side is smaller.
+    percent =
+      rarity === "legendary"
+        ? { min: 6, max: 9 }
+        : kind === "people"
+          ? { min: 6, max: 9 }
+          : kind === "hybrid"
+            ? { min: 10, max: 15 }
+            : { min: 8, max: 12 };
+  }
+  if (twoHanded && percent.max > 0) {
+    percent = { min: percent.min + 2, max: percent.max + 4 };
+  }
+  const manaCost = twoHanded
+    ? rarity === "common"
+      ? 1
+      : rarity === "rare"
+        ? 3
+        : rarity === "legendary"
+          ? 5
+          : 0
+    : rarity === "common"
       ? 1
       : rarity === "rare"
         ? 2
@@ -347,8 +451,9 @@ export function creationBand(
             ? 5
             : 4
           : 0;
-  const durationTurns =
-    rarity === "legendary"
+  const durationTurns = twoHanded
+    ? 4
+    : rarity === "legendary"
       ? path === "armorDuration"
         ? 4
         : 3
@@ -359,13 +464,27 @@ export function creationBand(
         : path === "armorDuration"
           ? 5
           : 4;
-  const secondary = creationSecondary(path, rarity, armorSubclass, kind);
+  const secondary = creationSecondary(
+    path,
+    rarity,
+    armorSubclass,
+    kind,
+    options
+  );
+  const speedDebuff = twoHanded
+    ? rarity === "common"
+      ? -4
+      : rarity === "rare"
+        ? -5
+        : -6
+    : 0;
   const percentText =
     percent.max > 0 && path !== "shieldResistance"
-      ? ` e +${percent.min}% a +${percent.max}%`
+      ? ` e +${percent.min}% a +${percent.max}%${hybridWeapon ? " nos dois" : ""}`
       : "";
-  const mainLabel =
-    path === "shieldResistance"
+  const mainLabel = hybridWeapon
+    ? "atk físico e elemental"
+    : path === "shieldResistance"
       ? "resistência do escudo"
       : STAT_LABEL_PT[mainStat];
   return {
@@ -375,9 +494,9 @@ export function creationBand(
     percentMax: path === "shieldResistance" ? 0 : percent.max,
     manaCost,
     durationTurns,
-    label: `${mainLabel} +${mainMin} a +${mainMax}${percentText}${
+    label: `${twoHanded ? "duas mãos · " : ""}${mainLabel} +${mainMin} a +${mainMax}${hybridWeapon ? " cada" : ""}${percentText}${
       secondary ? ` · ${secondary.label}` : ""
-    } · ${
+    }${speedDebuff ? ` · ${speedDebuff} de velocidade` : ""} · ${
       rarity === "corrupted"
         ? `paga ${CREATION.biologicalHpCostPercent[kind]}% do HP`
         : `${manaCost} de mana`
@@ -398,9 +517,11 @@ const STAT_LABEL_PT: Record<string, string> = {
 /** Main stat a created piece is born with, by piece (26/12). */
 export function creationMainStat(
   path: CreationPath,
-  armorSubclass: ArmorSubclass = "chestplate"
+  armorSubclass: ArmorSubclass = "chestplate",
+  options: CreationOptions = {}
 ): StatsChanges["stat"] {
-  if (path === "weaponPhysical") return "physicalAtk";
+  if (path === "weaponPhysical" || path === "weaponHybrid")
+    return "physicalAtk";
   if (path === "weaponElemental") return "elementalAtk";
   if (path === "shieldResistance") return "resistance";
   switch (armorSubclass) {
@@ -409,7 +530,9 @@ export function creationMainStat(
     case "chestplate":
       return "def";
     case "gauntlets":
-      return "physicalAtk";
+      return options.gauntletAttackKind === "elemental"
+        ? "elementalAtk"
+        : "physicalAtk";
     case "greaves":
       return "vel";
   }
@@ -417,19 +540,40 @@ export function creationMainStat(
 
 /**
  * Second flat stat (rare and above; common has max 1, shield pool
- * only). Critical/resistance are half in points, accuracy double.
+ * only, hybrid weapon's second attack is its second stat).
+ * Critical/resistance are half in points, accuracy double.
  */
 export function creationSecondary(
   path: CreationPath,
   rarity: CardRarity,
   armorSubclass: ArmorSubclass = "chestplate",
-  kind: BiologicalKind = "element"
+  kind: BiologicalKind = "element",
+  options: CreationOptions = {}
 ): { stat: StatsChanges["stat"]; value: number; label: string } | null {
-  if (rarity === "common" || path === "shieldResistance") return null;
+  if (
+    rarity === "common" ||
+    path === "shieldResistance" ||
+    path === "weaponHybrid"
+  )
+    return null;
   const strong = rarity === "legendary" || rarity === "corrupted";
   const bio = rarity === "corrupted" && kind !== "people";
   if (path === "weaponPhysical" || path === "weaponElemental") {
-    const value = bio ? 4 : strong ? 3 : 2;
+    const value = options.twoHanded
+      ? rarity === "rare"
+        ? 5
+        : rarity === "legendary"
+          ? 7
+          : kind === "people"
+            ? 6
+            : kind === "hybrid"
+              ? 8
+              : 7
+      : bio
+        ? 4
+        : strong
+          ? 3
+          : 2;
     return { stat: "critical", value, label: `+${value} de crítico` };
   }
   switch (armorSubclass) {
@@ -452,44 +596,81 @@ export function creationSecondary(
   }
 }
 
+export interface CreationMaterialCost {
+  materialId: string;
+  quantity: number;
+  /** Normal forge material, or the biological category material. */
+  role: "normal" | "biologicalFragment" | "elementalCore";
+}
+
 export interface CreationCost {
   coins: number;
+  /** Normal material (kept for simple callers). */
   materialId: string;
   materialQuantity: number;
+  /** Every material slot around the scroll, in display order. */
+  materials: CreationMaterialCost[];
   scrollId: string;
 }
 
-/** Material family a created piece spends (same map as dismantle). */
+/**
+ * Creation cost: coins + scroll + 3 normal materials of the
+ * piece's family/rarity (legendary family for biological).
+ * Biological ALSO spends its category material -- Fragmento
+ * Biológico for people, Núcleo Elementar for element, both for
+ * hybrid. Ordinary creation never spends either (26/12 night).
+ */
 export function creationCost(
   path: CreationPath,
   rarity: CardRarity,
   armorSubclass: ArmorSubclass = "chestplate",
   scrollId: string = scrollMaterialId(creationPieceType(path), rarity),
-  kind: BiologicalKind = "element"
+  kind: BiologicalKind = "element",
+  options: CreationOptions = {}
 ): CreationCost {
-  const materialId =
-    rarity === "corrupted"
-      ? "corrupted-fragment"
-      : forgeMaterialId(
-          path === "weaponPhysical" ||
-            path === "weaponElemental" ||
-            path === "shieldResistance"
-            ? "metal"
-            : armorSubclass === "chestplate" || armorSubclass === "greaves"
-              ? "leather"
-              : "fiber",
-          rarity as MaterialRarity
-        );
+  void options;
+  const family =
+    path === "weaponPhysical" ||
+    path === "weaponElemental" ||
+    path === "weaponHybrid" ||
+    path === "shieldResistance"
+      ? "metal"
+      : armorSubclass === "chestplate" || armorSubclass === "greaves"
+        ? "leather"
+        : "fiber";
+  const materialId = forgeMaterialId(
+    family,
+    rarity === "corrupted" ? "legendary" : (rarity as MaterialRarity)
+  );
+  const materials: CreationMaterialCost[] = [
+    {
+      materialId,
+      quantity: CREATION.materialQuantity,
+      role: "normal",
+    },
+  ];
+  if (rarity === "corrupted") {
+    if (kind === "people" || kind === "hybrid")
+      materials.push({
+        materialId: "corrupted-fragment",
+        quantity: CREATION.biologicalMaterialQuantity,
+        role: "biologicalFragment",
+      });
+    if (kind === "element" || kind === "hybrid")
+      materials.push({
+        materialId: "elemental-core",
+        quantity: CREATION.biologicalMaterialQuantity,
+        role: "elementalCore",
+      });
+  }
   return {
     coins:
       rarity === "corrupted"
         ? CREATION.biologicalCoins[kind]
         : CREATION.coins[rarity],
     materialId,
-    materialQuantity:
-      rarity === "corrupted" && kind === "hybrid"
-        ? CREATION.hybridMaterialQuantity
-        : CREATION.materialQuantity,
+    materialQuantity: CREATION.materialQuantity,
+    materials,
     scrollId,
   };
 }
@@ -507,20 +688,32 @@ export function suggestedCreationName(
   rarity: CardRarity,
   armorSubclass: ArmorSubclass = "chestplate",
   people?: People,
-  element?: NexianElement
+  element?: NexianElement,
+  options: CreationOptions = {}
 ): string {
-  const base =
-    path === "weaponPhysical"
+  const base = options.twoHanded
+    ? path === "weaponHybrid"
+      ? "Arma Híbrida Colossal"
+      : path === "weaponElemental"
+        ? "Lança Colossal Forjada"
+        : "Espada Colossal Forjada"
+    : path === "weaponPhysical"
       ? "Espada Forjada"
       : path === "weaponElemental"
         ? "Lâmina Forjada"
-        : path === "shieldResistance"
-          ? "Escudo Forjado"
-          : `${SUBCLASS_NAME[armorSubclass]} Forjad${
-              armorSubclass === "gauntlets" || armorSubclass === "greaves"
-                ? "as"
-                : "o"
-            }`;
+        : path === "weaponHybrid"
+          ? "Lâmina Híbrida Forjada"
+          : path === "shieldResistance"
+            ? "Escudo Forjado"
+            : armorSubclass === "gauntlets" &&
+                options.gauntletAttackKind === "elemental"
+              ? "Manoplas Elementais Forjadas"
+              : `${SUBCLASS_NAME[armorSubclass]} Forjad${
+                  armorSubclass === "gauntlets" ||
+                  armorSubclass === "greaves"
+                    ? "as"
+                    : "o"
+                }`;
   if (rarity === "corrupted" && people && element)
     return `${base} ${PEOPLE_LABELS_PT[people]} de ${CRYSTAL_LABELS[element]}`;
   if (rarity === "corrupted" && people)
@@ -543,6 +736,10 @@ export interface CreationRequest {
   kind?: BiologicalKind;
   people?: People;
   element?: NexianElement;
+  /** Two-handed weapon recipe (occupies both hands). */
+  twoHanded?: boolean;
+  /** Gauntlets only: physical OR elemental attack. */
+  gauntletAttackKind?: "physical" | "elemental";
   name: string;
 }
 
@@ -590,36 +787,87 @@ export function forgeCreatedCard(
   const subclass = request.armorSubclass ?? "chestplate";
   const kind =
     request.kind ?? biologicalKindOf(request.people, request.element) ?? "element";
-  const band = creationBand(path, rarity, subclass, kind);
+  const options: CreationOptions = {
+    twoHanded: request.twoHanded,
+    gauntletAttackKind: request.gauntletAttackKind,
+  };
+  const twoHanded =
+    !!request.twoHanded &&
+    (path === "weaponPhysical" ||
+      path === "weaponElemental" ||
+      path === "weaponHybrid");
+  const band = creationBand(path, rarity, subclass, kind, options);
   const main = rollIn(band.mainMin, band.mainMax, random);
+  const secondMain =
+    path === "weaponHybrid"
+      ? rollIn(band.mainMin, band.mainMax, random)
+      : main;
   const percent =
     band.percentMax > 0 ? rollIn(band.percentMin, band.percentMax, random) : 0;
   const biological = rarity === "corrupted";
-  const stat = creationMainStat(path, subclass);
-  const secondary = creationSecondary(path, rarity, subclass, kind);
+  const stat = creationMainStat(path, subclass, options);
+  const secondary = creationSecondary(path, rarity, subclass, kind, options);
+  const speedDebuff = twoHanded
+    ? rarity === "common"
+      ? -4
+      : rarity === "rare"
+        ? -5
+        : -6
+    : 0;
   const statsChanges: StatsChanges[] =
     path === "shieldResistance"
       ? []
-      : [
-          { stat, value: main, type: "fixed" },
-          ...(secondary
-            ? [
-                {
-                  stat: secondary.stat,
-                  value: secondary.value,
-                  type: "fixed",
-                } as StatsChanges,
-              ]
-            : []),
-          ...(percent > 0
-            ? [{ stat, value: percent, type: "percentage" } as StatsChanges]
-            : []),
-        ];
-  const mainLabel = STAT_LABEL_PT[stat];
+      : path === "weaponHybrid"
+        ? [
+            { stat: "physicalAtk", value: main, type: "fixed" },
+            { stat: "elementalAtk", value: secondMain, type: "fixed" },
+            ...(percent > 0
+              ? [
+                  {
+                    stat: "physicalAtk",
+                    value: percent,
+                    type: "percentage",
+                  } as StatsChanges,
+                  {
+                    stat: "elementalAtk",
+                    value: percent,
+                    type: "percentage",
+                  } as StatsChanges,
+                ]
+              : []),
+            ...(speedDebuff
+              ? [{ stat: "vel", value: speedDebuff, type: "fixed" } as StatsChanges]
+              : []),
+          ]
+        : [
+            { stat, value: main, type: "fixed" },
+            ...(secondary
+              ? [
+                  {
+                    stat: secondary.stat,
+                    value: secondary.value,
+                    type: "fixed",
+                  } as StatsChanges,
+                ]
+              : []),
+            ...(percent > 0
+              ? [{ stat, value: percent, type: "percentage" } as StatsChanges]
+              : []),
+            ...(speedDebuff
+              ? [{ stat: "vel", value: speedDebuff, type: "fixed" } as StatsChanges]
+              : []),
+          ];
   const effectText =
     path === "shieldResistance"
       ? `Escudo com resistência ${main} — absorve o dano antes do HP`
-      : `+${main} de ${mainLabel}${secondary ? ` e ${secondary.label}` : ""}${percent > 0 ? ` e +${percent}% de ${mainLabel}` : ""}`;
+      : statsChanges
+          .map(
+            (change) =>
+              `${change.value > 0 ? "+" : ""}${change.value}${
+                change.type === "percentage" ? "%" : ""
+              } de ${STAT_LABEL_PT[change.stat]}`
+          )
+          .join(", ");
   const biologicalText = biological
     ? ` ${biologicalIdentityText(kind, request.people, request.element)}`
     : "";
@@ -649,13 +897,14 @@ export function forgeCreatedCard(
       biological
         ? `Paga ${CREATION.biologicalHpCostPercent[kind]}% do HP máximo: `
         : ""
-    }${effectText} por ${band.durationTurns} rounds.${biologicalText}`,
+    }${twoHanded ? "Duas mãos, " : ""}${effectText} por ${band.durationTurns} rounds.${biologicalText}`,
     slot:
       path === "shieldResistance"
         ? "leftHand"
         : path === "armorDefense" || path === "armorDuration"
           ? ARMOR_SUBCLASS_SLOT[subclass]
           : "rightHand",
+    twoHanded: twoHanded || undefined,
     reactive: path === "shieldResistance" ? true : undefined,
     resistancePool: path === "shieldResistance" ? main : undefined,
     modifiers: biological
@@ -672,19 +921,29 @@ export function forgeCreatedCard(
         ? "physical"
         : path === "weaponElemental"
           ? "elemental"
-          : undefined,
+          : path === "weaponHybrid"
+            ? "hybrid"
+            : undefined,
     art: biological
       ? "corrupted"
       : path === "shieldResistance"
         ? "shield"
         : path === "armorDefense" || path === "armorDuration"
           ? "armor"
-          : "oneHandWeapon",
+          : twoHanded
+            ? "twoHandWeapon"
+            : "oneHandWeapon",
     created: {
       path,
       kind: biological ? kind : undefined,
       people: request.people,
       element: request.element,
+      twoHanded: twoHanded || undefined,
+      gauntletAttackKind:
+        subclass === "gauntlets" &&
+        (path === "armorDefense" || path === "armorDuration")
+          ? request.gauntletAttackKind
+          : undefined,
     },
   };
   const reaction = armorReactionForCard(card);
