@@ -102,6 +102,29 @@ describe("padrões de design no root", () => {
     expect(gameButton).not.toContain("opacity:0.35");
   });
 
+  test("reação, vitória e derrota usam o popup dark do root", () => {
+    const battleCss = read("src/pages/BattleArena/BattleArena.module.css");
+    const battleTsx = read("src/pages/BattleArena/index.tsx");
+    const standards = read("docs/padroes-design.md");
+    const section = battleCss.slice(
+      battleCss.indexOf("Boxes de reação, vitória e derrota"),
+    );
+
+    expect(section).toContain("background: var(--popup-bg);");
+    expect(section).toContain("border-radius: var(--popup-radius);");
+    expect(section).toContain("border-radius: var(--box-radius);");
+    expect(section).toContain("border-radius: var(--button-radius);");
+    expect(section).toContain("background: var(--button-primary-bg);");
+    expect(section).toContain("background: var(--button-secondary-bg);");
+    expect(section).toContain("clip-path: none;");
+    expect(battleTsx).toContain("styles.battleEndVictory");
+    expect(battleTsx).toContain("styles.battleEndDefeat");
+    expect(battleTsx).toContain('<GameButton variant="primary" onClick={onRematch}>');
+    expect(battleTsx).toContain("<CoinIcon");
+    expect(battleTsx).toContain("<MaterialIcon");
+    expect(standards).toContain("Boxes de reação, vitória e derrota");
+  });
+
   test("AGENTS.md manda ler os padrões antes de qualquer design", () => {
     const agents = read("AGENTS.md");
     const standards = read("docs/padroes-design.md");

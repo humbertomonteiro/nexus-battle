@@ -125,6 +125,12 @@ Antes de escrever CSS novo, procure o componente que já resolve:
   raridade pela gema e biológica com todas/raça/elemento/
   híbrida pelos ícones de identidade; nome no `aria-label`/
   `title`, não escrito na tela;
+- Boxes de reação, vitória e derrota seguem o mesmo popup
+  dark sólido do root: topo vermelho escuro na reação/derrota
+  e dourado velho na vitória, ícone em orbe, recompensa/custo
+  em chips com ícone, opção de reação como box 8px com ação
+  principal viva 4px, “Não reagir” secundário e revanche no
+  `GameButton` principal — pouca escrita, sem recorte antigo;
 - Histórico de batalha lê em linhas ícone + nome/detalhe +
   valor à direita (`parseBattleLogMessage` em `src/ui/logText.ts`),
   nunca parágrafo corrido. Aviso de batalha **sem toast**

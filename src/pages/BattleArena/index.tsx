@@ -35,6 +35,8 @@ import {
   StatIcon,
   ManaCrystalIcon,
   ReactionIcon,
+  CoinIcon,
+  MaterialIcon,
 } from "../../ui/icons";
 import {
   parseBattleLogMessage,
@@ -1959,14 +1961,29 @@ function BattleArenaInner({
             transition={{ duration: 0.5 }}
           >
             <motion.div
-              className={styles.battleEndCard}
+              className={`${styles.battleEndCard} ${
+                winner === "player1"
+                  ? styles.battleEndVictory
+                  : winner === "player2"
+                    ? styles.battleEndDefeat
+                    : styles.battleEndDraw
+              }`}
+              role="dialog"
+              aria-modal="true"
+              aria-label={
+                winner === "player1"
+                  ? "Vitória"
+                  : winner === "player2"
+                    ? "Derrota"
+                    : "Empate"
+              }
               initial={{ scale: 0.4, y: 80 }}
               animate={{ scale: 1, y: 0 }}
               transition={{ type: "spring", stiffness: 220, damping: 18 }}
             >
               {winner === "player1" ? (
                 <>
-                  <div className={styles.resultIcon}><CrownIcon size={44} /></div>
+                  <div className={`${styles.resultIcon} ${styles.resultIconVictory}`}><CrownIcon size={40} /></div>
                   <h2 className={styles.victoryText}>VITÓRIA!</h2>
                   <p className={styles.resultSub}>
                     {p1.name} dominou a batalha!
@@ -1983,24 +2000,27 @@ function BattleArenaInner({
                         <span className={styles.rewardChip}>
                           <SparkIcon size={15} /> +{rewards.xp} EXP
                         </span>
-                        <span className={styles.rewardChip}>
-                          +{rewards.coins} moedas
+                        <span className={styles.rewardChip} title="Moedas">
+                          <CoinIcon size={15} /> +{rewards.coins}
                         </span>
                         {rewards.drops.map((drop) => (
                           <span key={drop.name} className={styles.rewardChip}>
-                            {drop.name}
+                            <MaterialIcon size={15} /> {drop.name}
                             {drop.quantity > 1 ? ` ×${drop.quantity}` : ""}
                           </span>
                         ))}
                         {rewards.levelsGained > 0 && (
                           <span className={styles.rewardChip}>
-                            NÍVEL {rewards.newLevel}!
+                            <CrownIcon size={15} /> Nível {rewards.newLevel}
                           </span>
                         )}
                         {rewards.humanPointsGained > 0 && (
-                          <span className={styles.rewardChip}>
-                            Humano: +{rewards.humanPointsGained} ponto(s) de
-                            atributo para distribuir
+                          <span
+                            className={styles.rewardChip}
+                            title="Pontos de atributo do humano para distribuir"
+                          >
+                            <HumanIcon size={15} /> +{rewards.humanPointsGained} ponto
+                            {rewards.humanPointsGained > 1 ? "s" : ""}
                           </span>
                         )}
                       </div>
@@ -2009,7 +2029,7 @@ function BattleArenaInner({
                   {cardDrop && (
                     <div className={styles.cardRewardSection}>
                       <h3 className={styles.rewardTitle}>
-                        DROP RARO — {cardDrop.name} entrou para sua coleção!
+                        <DeckIcon size={15} /> DROP RARO
                       </h3>
                       <div className={styles.cardRewardChoices}>
                         <Card
@@ -2020,14 +2040,14 @@ function BattleArenaInner({
                         />
                       </div>
                       <p className={styles.chosenCardText}>
-                        Monte o deck no painel de cartas (máx. 14).
+                        <DeckIcon size={14} /> Coleção · deck máx. 14
                       </p>
                     </div>
                   )}
                 </>
               ) : winner === "player2" ? (
                 <>
-                  <div className={styles.resultIcon}><SkullIcon size={44} /></div>
+                  <div className={`${styles.resultIcon} ${styles.resultIconDefeat}`}><SkullIcon size={40} /></div>
                   <h2 className={styles.defeatText}>DERROTA!</h2>
                   <p className={styles.resultSub}>
                     {p2.name} venceu desta vez...
@@ -2035,7 +2055,7 @@ function BattleArenaInner({
                 </>
               ) : (
                 <>
-                  <div className={styles.resultIcon}><SwordsIcon size={44} /></div>
+                  <div className={`${styles.resultIcon} ${styles.resultIconDraw}`}><SwordsIcon size={40} /></div>
                   <h2 className={styles.victoryText}>EMPATE!</h2>
                   <p className={styles.resultSub}>Ambos caíram juntos!</p>
                 </>
@@ -2044,21 +2064,17 @@ function BattleArenaInner({
                 <p className={styles.resultSub}>{battleState.endReason}</p>
               )}
               <div className={styles.resultStats}>
-                <span>Round final: {battleState.round}</span>
+                <span title="Round final">
+                  <HourglassIcon size={14} /> {battleState.round}
+                </span>
               </div>
               <div className={styles.battleEndActions}>
-                <button
-                  className={styles.rematchButton}
-                  onClick={onRematch}
-                >
-                  <SwordsIcon size={16} /> Revanche
-                </button>
-                <button
-                  className={styles.ghostButton}
-                  onClick={onChooseOpponent}
-                >
-                  <SwordsIcon size={16} /> Outro Oponente
-                </button>
+                <GameButton variant="primary" onClick={onRematch}>
+                  <RotateIcon size={16} /> Revanche
+                </GameButton>
+                <GameButton variant="ghost" onClick={onChooseOpponent}>
+                  <TargetIcon size={16} /> Outro oponente
+                </GameButton>
               </div>
             </motion.div>
           </motion.div>
@@ -3031,7 +3047,7 @@ function BattleArenaInner({
               <span className={styles.reactionTitleOrb}>
                 <ReactionIcon size={22} />
               </span>
-              <span>Reação!</span>
+              <span>Reação</span>
               {pendingForPlayer.stage !== "annulDodge" && (
                 <span
                   className={styles.reactionIncoming}
@@ -3044,15 +3060,18 @@ function BattleArenaInner({
             <p className={styles.reactionPopoverText}>
               {pendingForPlayer.stage === "annulDodge" ? (
                 <>
-                  {p2.activeNexian.name} desviou! Anular o desvio com o elmo?
+                  {p2.activeNexian.name} desviou. Anular com o elmo?
                 </>
               ) : (
                 <>
-                  {p2.activeNexian.name} usa <strong>{pendingForPlayer.skill.name}</strong> em{" "}
+                  <strong>{pendingForPlayer.skill.name}</strong>
+                  {" → "}
                   {p1.activeNexian.name}
-                  {pendingForPlayer.criticalIncoming
-                    ? " · crítico vindo — quebrar o peitoral evita"
-                    : ""}
+                  {pendingForPlayer.criticalIncoming && (
+                    <span className={styles.reactionCritical}>
+                      <WarningIcon size={13} /> Crítico
+                    </span>
+                  )}
                 </>
               )}
             </p>
@@ -3162,16 +3181,18 @@ function BattleArenaInner({
                 );
               })}
             </div>
-            <button className={styles.reactionPassBtn} onClick={() => resolveReaction({ type: "pass" })}>
+            <button
+              type="button"
+              className={styles.reactionPassBtn}
+              title={
+                pendingForPlayer.stage === "annulDodge"
+                  ? "Deixar desviar"
+                  : `Deixar acertar (~${pendingForPlayer.estimatedDamage} de dano)`
+              }
+              onClick={() => resolveReaction({ type: "pass" })}
+            >
               <span aria-hidden="true">✕</span>
-              <span>
-                Não reagir
-                <small>
-                  {pendingForPlayer.stage === "annulDodge"
-                    ? "deixar desviar"
-                    : `deixar acertar (~${pendingForPlayer.estimatedDamage} de dano)`}
-                </small>
-              </span>
+              <span>Não reagir</span>
             </button>
           </motion.div>
         )}
