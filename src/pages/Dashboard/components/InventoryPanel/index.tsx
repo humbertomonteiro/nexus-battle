@@ -6,11 +6,12 @@ import HelpTip from "../../../../ui/HelpTip";
 import styles from "./InventoryPanel.module.css";
 import {
   BagIcon,
+  BiologicalIdentityIcon,
+  DeckIcon,
   ElementIcon,
   HumanIcon,
   MaterialIcon,
   ScrollIcon,
-  SkullIcon,
   SparkIcon,
   VigorIcon,
 } from "../../../../ui/icons";
@@ -54,7 +55,7 @@ const CATEGORIES: {
   {
     id: "cards",
     label: "Cards",
-    icon: <ScrollIcon size={24} />,
+    icon: <DeckIcon size={24} />,
     useLabel: "Ir para a Forja",
     useTarget: "forge",
   },
@@ -88,7 +89,8 @@ function MaterialGlyph({ material }: { material: MaterialDef }) {
   if (material.family === "crystal" && material.element) {
     return <ElementIcon element={material.element} size={28} />;
   }
-  if (material.family === "corrupted") return <SkullIcon size={28} />;
+  if (material.family === "corrupted")
+    return <BiologicalIdentityIcon kind="people" size={28} />;
   if (material.family === "elementalCore") return <SparkIcon size={28} />;
   if (material.family === "scroll") return <ScrollIcon size={28} />;
   if (material.family === "essence") return <SparkIcon size={28} />;

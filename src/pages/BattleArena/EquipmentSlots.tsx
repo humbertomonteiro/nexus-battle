@@ -11,8 +11,9 @@ import styles from "./EquipmentSlots.module.css";
  * The six equipment slots on the field (Humberto, Fase 1): helmet,
  * chestplate, gauntlets, greaves, left hand, right hand — on both
  * sides of the arena. Each slot carries a worked monochrome
- * medieval SVG: large in the center while the slot is empty, shrunk
- * to the top-left corner once filled, so the subclass/type stays
+ * medieval SVG: large in the center while the slot is empty, and
+ * still large in the top-left corner once filled (Humberto, 27/12:
+ * read what is already set at a glance), so the subclass/type stays
  * identifiable either way. The glyph is essential information: it
  * never disappears under prefers-reduced-motion (only the shrink
  * transition calms down). A filled slot shows a miniature of the
@@ -37,11 +38,16 @@ interface Props {
   equipment: ActiveEffect[];
   recentGearName?: string;
   onSelect: (item: ActiveEffect) => void;
+  /** Empty slot as activator (Humberto, 27/12): clicking an empty
+   *  slot raises the card slide filtered to cards that fit it. */
+  onEmptySlot?: (slot: EquipmentSlot) => void;
   /** Hover preview of the whole card, fixed + clamped by the arena. */
   onHoverCard?: (card: NexianCard, rect: DOMRect) => void;
   onHoverEnd?: () => void;
-  /** "drawer": static compact row inside the mobile card drawer. */
-  variant?: "field" | "drawer";
+  /** "drawer": static compact row inside the card slide;
+   *  "strip": the player's larger slots beside the deck button
+   *  (Humberto, 27/12), where the fixed hand used to rest. */
+  variant?: "field" | "drawer" | "strip";
 }
 
 export default function EquipmentSlots({
@@ -50,6 +56,7 @@ export default function EquipmentSlots({
   equipment,
   recentGearName,
   onSelect,
+  onEmptySlot,
   onHoverCard,
   onHoverEnd,
   variant = "field",
@@ -58,7 +65,9 @@ export default function EquipmentSlots({
     <div
       className={`${styles.fieldSlots} ${
         side === "player1" ? styles.fieldSlotsPlayer : styles.fieldSlotsOpponent
-      } ${variant === "drawer" ? styles.fieldSlotsDrawer : ""}`}
+      } ${variant === "drawer" ? styles.fieldSlotsDrawer : ""} ${
+        variant === "strip" ? styles.fieldSlotsStrip : ""
+      }`}
       data-equipment-side={side}
       aria-label={
         side === "player1"
@@ -91,19 +100,29 @@ export default function EquipmentSlots({
                   ? styles.slotFlash
                   : ""
               }`}
-              onClick={() => item && onSelect(item)}
+              onClick={() =>
+                item ? onSelect(item) : onEmptySlot?.(slot)
+              }
               onMouseEnter={(e) => {
                 if (card && onHoverCard) {
                   onHoverCard(card, e.currentTarget.getBoundingClientRect());
                 }
               }}
               onMouseLeave={() => onHoverEnd?.()}
-              disabled={!item}
-              title={item ? undefined : `${SLOT_LABELS[slot]} vazio`}
+              disabled={!item && !onEmptySlot}
+              title={
+                item
+                  ? undefined
+                  : onEmptySlot
+                    ? `${SLOT_LABELS[slot]} vazio — ver cartas`
+                    : `${SLOT_LABELS[slot]} vazio`
+              }
               aria-label={
                 item
                   ? `${item.cardName} em ${SLOT_LABELS[slot]}, ${counter} rounds restantes`
-                  : `${SLOT_LABELS[slot]} vazio`
+                  : onEmptySlot
+                    ? `${SLOT_LABELS[slot]} vazio, ver cartas deste slot`
+                    : `${SLOT_LABELS[slot]} vazio`
               }
             >
               <span

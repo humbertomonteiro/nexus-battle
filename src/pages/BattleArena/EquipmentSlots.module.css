@@ -70,11 +70,11 @@
   border: 1.5px dashed rgba(217, 185, 104, 0.26);
   color: rgba(222, 208, 182, 0.62);
 }
-/* Corrupted version equipped: its specific purple marks the slot. */
+/* Biological version equipped: dark green marks the slot (27/12). */
 .equipmentSlotCorrupted {
-  border-color: rgba(196, 141, 255, 0.9);
-  background: linear-gradient(170deg, #2c1544, #0d0418 72%);
-  color: #ecd9ff;
+  border-color: var(--rarity-biological-edge);
+  background: linear-gradient(170deg, #0e3319, #04120a 72%);
+  color: #c9f2d6;
 }
 
 /* The slot glyph: centered and large while empty… */
@@ -120,7 +120,7 @@
   padding: 2.5px;
 }
 .equipmentSlotCorrupted .equipmentSlotGlyph {
-  border-color: rgba(196, 141, 255, 0.9);
+  border-color: var(--rarity-biological-edge);
 }
 
 /* Card miniature in the filled slot (Humberto, 23/12): the whole
@@ -161,8 +161,8 @@
   padding: 0 4px;
   display: grid;
   place-items: center;
-  background: radial-gradient(circle at 34% 28%, #f0d48a, var(--gold) 60%, #6e551f);
-  color: #1c1405;
+  background: radial-gradient(circle at 34% 28%, #e8b34a, var(--turn-amber) 60%, #7a520c);
+  color: var(--turn-amber-dark);
   font-family: var(--font-title);
   font-weight: 900;
   font-size: 0.8rem;
@@ -349,3 +349,117 @@
   width: 13px; height: 13px;
 }
 .fieldSlotsDrawer .equipmentSlotName { display: none; }
+
+/* ── Filled slot type icon, large (Humberto, 27/12): what is already
+   set reads at a glance, both sides. The glyph disc grows from the
+   old 19px corner shrink to a clear badge over the miniature. ── */
+.equipmentSlotFilled .equipmentSlotGlyph {
+  width: 30px;
+  height: 30px;
+  padding: 4px;
+  border-width: 1.5px;
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .equipmentSlotFilled .equipmentSlotGlyph { width: 22px; height: 22px; padding: 3px; }
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  .equipmentSlotFilled .equipmentSlotGlyph { width: 21px; height: 21px; padding: 3px; }
+}
+
+/* Strip variant (Humberto, 27/12): the player's slots beside the
+   deck button, larger, taking the place the fixed hand rested in. */
+.fieldSlotsStrip {
+  position: static;
+  width: min(560px, 100%);
+  flex: 1;
+  min-width: 0;
+  gap: 0.16rem;
+}
+.fieldSlotsStrip .fieldSlotsLabel { display: none; }
+.fieldSlotsStrip .equipmentSlots { gap: 0.42rem; }
+.fieldSlotsStrip .equipmentSlot {
+  min-height: 104px;
+  --mini-card-width: 58px;
+}
+.fieldSlotsStrip .equipmentSlotGlyph { width: 44px; height: 44px; }
+.fieldSlotsStrip .equipmentSlotFilled .equipmentSlotGlyph {
+  width: 34px; height: 34px; padding: 4.5px;
+}
+.fieldSlotsStrip .equipmentSlotName { font-size: 0.66rem; }
+@media (max-height: 500px) and (orientation: landscape) {
+  .fieldSlotsStrip .equipmentSlot { min-height: 72px; --mini-card-width: 40px; }
+  .fieldSlotsStrip .equipmentSlotGlyph { width: 32px; height: 32px; }
+  .fieldSlotsStrip .equipmentSlotFilled .equipmentSlotGlyph { width: 25px; height: 25px; padding: 3px; }
+  .fieldSlotsStrip .equipmentSlotName { display: none; }
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  .fieldSlotsStrip .equipmentSlot { min-height: 68px; --mini-card-width: 38px; }
+  .fieldSlotsStrip .equipmentSlotFilled .equipmentSlotGlyph { width: 24px; height: 24px; }
+  .fieldSlotsStrip .equipmentSlotName { display: none; }
+}
+/* Drawer slots keep the bigger filled badge too. */
+.fieldSlotsDrawer .equipmentSlotFilled .equipmentSlotGlyph {
+  width: 20px; height: 20px; padding: 2.5px;
+}
+
+/* Empty slot activator (Humberto, 27/12): clickable empty slots
+   invite the click that raises their cards. */
+.equipmentSlotEmpty:not(:disabled) { cursor: pointer; }
+.equipmentSlotEmpty:not(:disabled):hover {
+  border-color: rgba(217,185,104,.85);
+  filter: brightness(1.25);
+}
+
+/* Slots a little larger (Humberto, 27/12): player strip slots and
+   opponent field slots both grow, miniature and glyph with them. */
+.fieldSlotsStrip .equipmentSlot {
+  min-height: 116px;
+  --mini-card-width: 64px;
+}
+.fieldSlotsStrip .equipmentSlotGlyph { width: 48px; height: 48px; }
+.fieldSlotsStrip .equipmentSlotFilled .equipmentSlotGlyph {
+  width: 37px; height: 37px;
+}
+.equipmentSlot {
+  min-height: 94px;
+  --mini-card-width: 50px;
+}
+.equipmentSlotFilled .equipmentSlotGlyph { width: 33px; height: 33px; }
+@media (max-height: 500px) and (orientation: landscape) {
+  .fieldSlotsStrip .equipmentSlot { min-height: 80px; --mini-card-width: 44px; }
+  .fieldSlotsStrip .equipmentSlotGlyph { width: 35px; height: 35px; }
+  .fieldSlotsStrip .equipmentSlotFilled .equipmentSlotGlyph { width: 27px; height: 27px; }
+  .equipmentSlot { min-height: 58px; --mini-card-width: 32px; }
+  .equipmentSlotFilled .equipmentSlotGlyph { width: 24px; height: 24px; }
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  .fieldSlotsStrip .equipmentSlot { min-height: 74px; --mini-card-width: 41px; }
+  .fieldSlotsStrip .equipmentSlotFilled .equipmentSlotGlyph { width: 26px; height: 26px; }
+  .equipmentSlot { min-height: 66px; --mini-card-width: 35px; }
+}
+
+/* Player strip slots fill the height of the two stacked skill
+   rows (Humberto, 27/12): no empty space above the slots. The
+   strip root and its grid stretch; each slot takes the full
+   height, miniature and glyph a touch larger with the room. */
+.fieldSlotsStrip {
+  height: 100%;
+  align-self: stretch;
+}
+.fieldSlotsStrip .equipmentSlots {
+  flex: 1;
+  height: 100%;
+}
+.fieldSlotsStrip .equipmentSlot {
+  height: 100%;
+  --mini-card-width: 68px;
+}
+.fieldSlotsStrip .equipmentSlotGlyph { width: 52px; height: 52px; }
+@media (max-height: 500px) and (orientation: landscape) {
+  .fieldSlotsStrip .equipmentSlot { --mini-card-width: 44px; }
+  .fieldSlotsStrip .equipmentSlotGlyph { width: 38px; height: 38px; }
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  .fieldSlotsStrip .equipmentSlot { --mini-card-width: 41px; }
+  .fieldSlotsStrip .equipmentSlotGlyph { width: 34px; height: 34px; }
+}

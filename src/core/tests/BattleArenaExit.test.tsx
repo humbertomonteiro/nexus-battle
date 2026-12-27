@@ -82,6 +82,12 @@ describe("sair da partida", () => {
       );
     });
 
+    // Exit lives inside the hamburger menu (27/12).
+    const menuButton = container.querySelector<HTMLButtonElement>(
+      'button[aria-label="Menu da batalha"]'
+    );
+    expect(menuButton).not.toBeNull();
+    await act(async () => menuButton!.click());
     const leaveButton = container.querySelector<HTMLButtonElement>(
       'button[aria-label="Sair da partida"]'
     );
@@ -99,7 +105,11 @@ describe("sair da partida", () => {
     expect(container.textContent).not.toContain("Sair da partida?");
     expect(onLeaveBattle).not.toHaveBeenCalled();
 
-    await act(async () => leaveButton!.click());
+    await act(async () => menuButton!.click());
+    const leaveAgain = container.querySelector<HTMLButtonElement>(
+      'button[aria-label="Sair da partida"]'
+    );
+    await act(async () => leaveAgain!.click());
     const confirmButton = Array.from(
       container.querySelectorAll<HTMLButtonElement>("button")
     ).find(

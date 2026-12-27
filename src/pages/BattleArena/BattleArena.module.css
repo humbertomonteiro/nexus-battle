@@ -297,12 +297,21 @@
   gap: .3rem;
   max-width: min(560px, 92vw);
 }
+/* Turn hourglass in burnt yellow (27/12). */
+.turnAmber {
+  display: inline-flex;
+  color: var(--turn-amber);
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .9));
+}
 .roundBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
   font-family: var(--font-title);
-  font-size: .74rem;
+  font-size: .9rem;
   font-weight: 900;
-  letter-spacing: 3px;
-  color: var(--gold-light);
+  letter-spacing: 1px;
+  color: var(--bone);
   background: rgba(5,5,7,.82);
   border: 1px solid var(--border-gold);
   padding: .24rem .9rem;
@@ -2657,12 +2666,47 @@
   box-shadow: 0 0 0 1.5px rgba(240,214,140,.9), 0 0 18px rgba(217,185,104,.55);
 }
 .handStripControls {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
   gap: .35rem;
   padding-bottom: .15rem;
 }
+/* Hamburger panel (27/12): black, dark gray parts, gold on hover. */
+.battleMenu {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + .45rem);
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  min-width: 178px;
+  padding: .35rem;
+  background: linear-gradient(165deg, rgba(18,16,18,.97), rgba(5,4,6,.98));
+  border: 1px solid rgba(217,185,104,.45);
+  border-radius: 10px;
+  box-shadow: 0 14px 34px rgba(0,0,0,.65);
+}
+.battleMenuItem {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  min-height: 44px;
+  padding: .45rem .6rem;
+  cursor: pointer;
+  color: #e8dcc0;
+  background: rgba(255,255,255,.03);
+  border: 1px solid transparent;
+  border-radius: 7px;
+  font: inherit;
+  font-size: .86rem;
+  text-align: left;
+}
+.battleMenuItem:hover { border-color: rgba(217,185,104,.55); color: var(--gold-light); }
+.battleMenuState { margin-left: auto; color: #9a8f78; font-size: .74rem; }
+.battleMenuLeave { color: #f0b8ae; }
+.battleMenuLeave:hover { border-color: rgba(215,38,61,.65); color: #ffe9e4; }
 .soundButton {
   width: 44px;
   height: 44px;
@@ -4607,4 +4651,761 @@
   .fxGhost { animation-duration: 1.05s !important; animation-iteration-count: 1 !important; }
   .fxEletrocutado { animation-duration: .72s !important; animation-iteration-count: 1 !important; }
   .effectFxPersistent.fxEletrocutado { animation-duration: 1.5s !important; animation-iteration-count: infinite !important; }
+}
+
+/* ── Battle strip redesign (Humberto, 27/12): no fixed hand on any
+   platform. Deck button bottom-left raises the cards big (hover
+   enlarges with the description); the player's slots sit beside it,
+   larger; skills compact — element icon, category + grade, damage
+   value, rarity background — with room for five (two from cards).
+   No pass-turn button. ── */
+.handStrip {
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) auto;
+  align-items: end;
+}
+.handZone { align-items: flex-end; gap: .6rem; }
+.cardsDrawerButton {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  width: 64px; min-height: 104px; flex-shrink: 0; cursor: pointer; position: relative;
+  font-family: var(--font-title); font-size: .68rem; font-weight: 700;
+  letter-spacing: .8px; text-transform: uppercase; color: #f2e7cd;
+  background: linear-gradient(165deg, rgba(58,10,14,.95), rgba(16,4,7,.97));
+  border: 1px solid rgba(217,185,104,.65);
+  clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+  text-shadow: 0 1px 3px #000;
+  transition: transform .14s ease, filter .14s ease;
+}
+.cardsDrawerButton:hover { transform: translateY(-3px); filter: brightness(1.2); }
+.cardsDrawerCount {
+  position: absolute; top: 4px; right: 5px; min-width: 19px; height: 19px;
+  display: grid; place-items: center; padding: 0 4px;
+  font-size: .68rem; font-weight: 900; color: #0b0c0e;
+  background: linear-gradient(180deg, #f0d68c, #b08d3e);
+  clip-path: polygon(4px 0, 100% 0, calc(100% - 4px) 100%, 0 100%);
+}
+/* Cards raised big in the slide, readable even on desktop. */
+.cardDrawerCard > div { width: min(148px, 34dvh); }
+.cardDrawerCard { transition: transform .14s ease; }
+.cardDrawerCard:hover { transform: translateY(-6px); }
+
+/* Skill plaque: rarity is the background, always dark. */
+.skillPlaque { position: relative; }
+.skillRarity-common { background: linear-gradient(90deg, var(--rarity-common), rgba(8,8,10,.92)); border-color: var(--rarity-common-edge); }
+.skillRarity-rare { background: linear-gradient(90deg, var(--rarity-rare), rgba(6,10,20,.92)); border-color: var(--rarity-rare-edge); }
+.skillRarity-legendary { background: linear-gradient(90deg, var(--rarity-legendary), rgba(12,6,22,.92)); border-color: var(--rarity-legendary-edge); }
+.skillRarity-elite { background: linear-gradient(90deg, var(--rarity-legacy), rgba(20,14,4,.92)); border-color: var(--rarity-legacy-edge); }
+.skillRarity-biological { background: linear-gradient(90deg, var(--rarity-biological), rgba(4,16,8,.92)); border-color: var(--rarity-biological-edge); }
+.skillDamage {
+  margin-left: auto; flex-shrink: 0;
+  font-family: var(--font-title); font-size: 1.3rem; font-weight: 900;
+  color: #fff3d6; text-shadow: 0 2px 6px #000; line-height: 1;
+}
+.skillZone .skillPlaque { min-height: 52px; }
+.skillZone .skillPlaqueName { font-size: .82rem; white-space: nowrap; }
+.skillZone .skillPlaqueDetail {
+  display: inline-flex; align-items: center; gap: .18rem;
+  font-size: .66rem; color: var(--turn-amber, #e8b34a);
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .handStrip { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) auto; }
+  .cardsDrawerButton { width: 52px; min-height: 72px; font-size: .6rem; }
+  .cardDrawerCard > div { width: min(112px, 27dvh); }
+  .skillZone .skillPlaque { min-height: 44px; }
+  .skillZone .skillPlaqueName { font-size: .72rem; }
+  .skillDamage { font-size: 1.05rem; }
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  .cardsDrawerButton { width: 52px; min-height: 68px; }
+  .skillZone .skillPlaqueDetail { display: inline-flex; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cardsDrawerButton, .cardDrawerCard { transition: none !important; }
+  .cardsDrawerButton:hover, .cardDrawerCard:hover { transform: none; }
+}
+
+/* Compact skill plaque fit (27/12): category + grade never truncates
+   into the damage value, desktop or phone landscape. */
+.skillPlaqueBody { min-width: 0; flex: 1; }
+.skillZone .skillPlaque { gap: .38rem; padding: .3rem .5rem .3rem .32rem; }
+.skillZone .skillOrb { width: 34px; height: 34px; flex-shrink: 0; }
+.skillZone .skillPlaqueName { font-size: .78rem; letter-spacing: 0; }
+.skillDamage { font-size: 1.15rem; }
+.handStrip { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1.08fr) auto; }
+.cardDrawerSlots { max-width: 620px; }
+@media (max-height: 500px) and (orientation: landscape) {
+  .handStrip { grid-template-columns: minmax(0, .98fr) minmax(0, 1.12fr) auto; gap: .4rem; }
+  .skillZone .skillPlaque { gap: .26rem; padding: .22rem .38rem .22rem .24rem; }
+  .skillZone .skillOrb { width: 25px; height: 25px; }
+  .skillZone .skillPlaqueName { font-size: .64rem; }
+  .skillZone .skillPlaqueDetail { font-size: .58rem; }
+  .skillDamage { font-size: .92rem; }
+}
+
+/* ── Card slide above the slots (Humberto, 27/12): empty slot is
+   also an activator (filtered slide), deck bottom-left raises the
+   whole hand; the slide rests right above the slots, in front of
+   the nexian, never covering the slots — switching slot stays one
+   click. Deck button hides while the slide is open; evolution
+   closes the slide so the scene shows. ── */
+.cardDrawer {
+  left: .6rem; right: auto;
+  width: fit-content; max-width: min(840px, 97vw);
+  bottom: 134px;
+  border: 1px solid rgba(217,185,104,.55);
+  box-shadow: 0 18px 44px rgba(0,0,0,.85);
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .cardDrawer { bottom: 96px; max-width: 97vw; }
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  .cardDrawer { bottom: 92px; left: .3rem; }
+}
+
+/* ── Skill plaque worked design + cooldown sphere (Humberto,
+   27/12): name carries category + element + grade; cooldown lives
+   in its own deep-teal sphere (distinct from the burnt-amber turn
+   hourglass and the blue mana crystal) so it reads at a glance.
+   Plaque: rarity gradient, gold hairline, notched right edge,
+   double-ring element orb, damage in a dark notch. ── */
+.skillZone .skillPlaque {
+  border-radius: 10px 3px 3px 10px;
+  box-shadow:
+    inset 0 1px 0 rgba(217,185,104,.35),
+    inset 0 -10px 18px rgba(0,0,0,.55),
+    0 4px 12px rgba(0,0,0,.6);
+  overflow: visible;
+}
+.skillZone .skillPlaque:hover:not(:disabled) {
+  transform: translateY(-2px);
+  filter: brightness(1.18);
+}
+.skillZone .skillOrb {
+  border-width: 2px;
+  box-shadow:
+    0 0 0 2px rgba(0,0,0,.85),
+    0 0 0 3px rgba(217,185,104,.45),
+    inset 0 0 12px rgba(0,0,0,.8);
+  background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.16), rgba(0,0,0,.92) 72%);
+}
+.skillZone .skillPlaqueName {
+  white-space: normal;
+  line-height: 1.08;
+  text-shadow: 0 1px 3px #000;
+}
+.skillZone .skillPlaqueDetail {
+  text-transform: uppercase;
+  letter-spacing: .6px;
+  font-size: .58rem;
+  color: rgba(242,231,205,.72);
+}
+.skillDamage {
+  padding: .18rem .34rem;
+  border-radius: 6px;
+  background: rgba(0,0,0,.55);
+  border: 1px solid rgba(217,185,104,.35);
+  box-shadow: inset 0 0 10px rgba(0,0,0,.8);
+}
+.skillCooldownOrb {
+  flex-shrink: 0;
+  width: 30px; height: 30px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 0; line-height: 1;
+  font-family: var(--font-title); font-size: .72rem; font-weight: 900;
+  color: #a8ece2;
+  background: radial-gradient(circle at 35% 30%, #14655c, #04211e 74%);
+  border: 1px solid #2fae9d;
+  border-radius: 50%;
+  box-shadow: 0 2px 7px rgba(0,0,0,.85), inset 0 0 0 2px rgba(0,0,0,.55), 0 0 9px rgba(47,174,157,.35);
+  text-shadow: 0 1px 2px #000;
+}
+.skillCooldownOrb svg { width: 10px; height: 10px; opacity: .9; }
+.skillCooldownOrbActive {
+  color: #04211e;
+  background: radial-gradient(circle at 35% 30%, #7fe3d4, #2fae9d 76%);
+  border-color: #a8ece2;
+  box-shadow: 0 2px 7px rgba(0,0,0,.85), 0 0 14px rgba(47,174,157,.75);
+  text-shadow: none;
+}
+/* Deck always visible (27/12): open state glows instead of hiding. */
+.cardsDrawerButtonOpen {
+  filter: brightness(1.3);
+  box-shadow: 0 0 18px rgba(176,141,62,.55), inset 0 0 0 1px rgba(217,185,104,.8);
+}
+/* Hover explanation panel under the enlarged card (27/12). */
+.hoverCardPreview { display: flex; flex-direction: column; gap: .45rem; }
+.hoverCardArt { position: relative; flex-shrink: 0; }
+.hoverCardInfo {
+  padding: .55rem .65rem .6rem;
+  color: #f2e7cd;
+  background: linear-gradient(180deg, rgba(18,14,16,.97), rgba(6,4,6,.97));
+  border: 1px solid rgba(217,185,104,.6);
+  border-radius: 8px;
+  box-shadow: 0 14px 34px rgba(0,0,0,.9), inset 0 1px 0 rgba(217,185,104,.3);
+}
+.hoverCardInfo strong {
+  display: block;
+  font-family: var(--font-title); font-size: .92rem; letter-spacing: .3px;
+}
+.hoverCardMeta {
+  display: block; margin-top: 1px;
+  font-size: .66rem; text-transform: uppercase; letter-spacing: .7px;
+  color: rgba(242,231,205,.7);
+}
+.hoverCardInfo p { margin: .38rem 0 0; font-size: .8rem; line-height: 1.35; }
+.hoverCardBio { color: #9fe3b4; }
+.hoverCardChips { display: flex; gap: .35rem; margin-top: .45rem; flex-wrap: wrap; }
+.hoverCardChips > span {
+  display: inline-flex; align-items: center; gap: .22rem;
+  padding: .14rem .45rem; border-radius: 999px;
+  font-size: .7rem; font-weight: 700;
+  background: rgba(58,10,14,.85);
+  border: 1px solid rgba(217,185,104,.5);
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .skillCooldownOrb { width: 24px; height: 24px; font-size: .62rem; }
+  .skillCooldownOrb svg { display: none; }
+  .skillZone .skillPlaqueName { font-size: .66rem; }
+  .skillZone .skillPlaqueDetail { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skillZone .skillPlaque:hover:not(:disabled) { transform: none; }
+}
+
+/* Long skill names wrap whole, never ellipsis (27/12). */
+.skillZone .skillPlaqueName {
+  font-size: .74rem;
+  overflow: visible;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+}
+.hoverCardInfo p { font-size: .76rem; }
+/* Cooldown sphere overlaps the plaque corner (27/12): the name
+   keeps its width on desktop and phone landscape alike. */
+.skillZone .skillPlaque { overflow: visible; }
+.skillCooldownOrb {
+  position: absolute;
+  top: -9px; right: -5px;
+  z-index: 3;
+}
+.skillZone .skillPlaqueName { overflow-wrap: normal; word-break: normal; }
+@media (max-height: 500px) and (orientation: landscape) {
+  .skillZone .skillPlaqueName { font-size: .62rem; line-height: 1.05; }
+  .skillCooldownOrb { top: -7px; right: -4px; }
+}
+
+/* ── Battle adjustments (Humberto, 27/12, after playtest):
+   1. zoom information ABOVE the card (hover panel order in TSX);
+   2. card slide navigation arrows;
+   3. skill icon orb LARGER than the plaque box, overflowing it;
+   4. no right-side cut on skill plaques — full borders visible;
+   5. cooldown never hidden: burnt-amber hourglass BESIDE the
+      number, inline in the plaque (green made no sense);
+   6. slots a little larger (EquipmentSlots.module.css). ── */
+.cardDrawerBody {
+  display: flex;
+  align-items: stretch;
+  gap: .35rem;
+  min-width: 0;
+}
+.cardDrawerBody .cardDrawerScroll { flex: 1; min-width: 0; }
+.cardDrawerNav {
+  flex-shrink: 0;
+  width: 40px;
+  min-height: 44px;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-title);
+  font-size: 1.7rem;
+  font-weight: 900;
+  line-height: 1;
+  color: #e8cf8f;
+  background: linear-gradient(180deg, rgba(58,10,14,.95), rgba(16,4,7,.97));
+  border: 1px solid rgba(217,185,104,.6);
+  border-radius: 8px;
+  cursor: pointer;
+  text-shadow: 0 1px 3px #000;
+  transition: filter .14s ease, transform .14s ease;
+}
+.cardDrawerNav:hover { filter: brightness(1.3); }
+.cardDrawerNav:active { transform: scale(.96); }
+
+/* Skill plaque: whole border, no clip cut on the right. */
+.skillZone .skillPlaque {
+  clip-path: none;
+  border-radius: 10px;
+  overflow: visible;
+  /* room on the left for the overflowing orb */
+  padding-left: .55rem;
+}
+/* Orb bigger than the box: it spills over top, bottom and left. */
+.skillZone .skillOrb {
+  width: 58px;
+  height: 58px;
+  margin: -9px 0 -9px -14px;
+  position: relative;
+  z-index: 2;
+}
+.skillZone .skillBarSkills { gap: .55rem .7rem; padding: .45rem .1rem .45rem .55rem; }
+/* Cooldown inline chip: amber hourglass beside the number. */
+.skillCooldownOrb {
+  position: static;
+  width: auto;
+  height: auto;
+  min-width: 38px;
+  flex-direction: row;
+  gap: .22rem;
+  padding: .28rem .42rem;
+  border-radius: 999px;
+  color: #f0c46a;
+  background: linear-gradient(180deg, rgba(58,38,8,.95), rgba(24,15,3,.97));
+  border: 1px solid rgba(232,179,74,.75);
+  box-shadow: inset 0 0 8px rgba(0,0,0,.8), 0 2px 6px rgba(0,0,0,.7);
+  font-size: .82rem;
+}
+.skillCooldownOrb svg { width: 13px; height: 13px; opacity: 1; display: block; }
+.skillCooldownOrbActive {
+  color: #241503;
+  background: radial-gradient(circle at 35% 30%, #f6d488, #d99a2b 78%);
+  border-color: #f6d488;
+  box-shadow: 0 0 12px rgba(232,179,74,.65), 0 2px 6px rgba(0,0,0,.7);
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .cardDrawerNav { width: 34px; font-size: 1.4rem; }
+  .skillZone .skillOrb { width: 46px; height: 46px; margin: -7px 0 -7px -11px; }
+  .skillZone .skillOrb svg { width: 24px; height: 24px; }
+  .skillZone .skillBarSkills { gap: .42rem .55rem; padding: .38rem .05rem .38rem .45rem; }
+  .skillCooldownOrb { min-width: 32px; padding: .2rem .32rem; font-size: .72rem; }
+  .skillCooldownOrb svg { width: 11px; height: 11px; display: block; }
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  .skillZone .skillOrb { width: 48px; height: 48px; margin: -7px 0 -7px -11px; }
+  .skillZone .skillOrb svg { width: 25px; height: 25px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cardDrawerNav { transition: none !important; }
+  .cardDrawerNav:active { transform: none; }
+}
+
+/* Skill name fit with the overflowing orb + inline cooldown:
+   name wraps whole, never ellipsis, damage/cooldown compact. */
+.skillZone .skillPlaque { gap: .32rem; padding-right: .42rem; }
+.skillZone .skillOrb { width: 62px; height: 62px; margin: -11px 0 -11px -15px; }
+.skillZone .skillPlaqueName {
+  display: block;
+  font-size: .68rem;
+  line-height: 1.08;
+  overflow: visible;
+  -webkit-line-clamp: unset;
+}
+.skillZone .skillPlaqueDetail { font-size: .54rem; }
+.skillCooldownOrb { min-width: 34px; padding: .24rem .34rem; font-size: .76rem; }
+.skillDamage { font-size: 1rem; padding: .14rem .28rem; }
+@media (max-height: 500px) and (orientation: landscape) {
+  .skillZone .skillPlaque { min-height: 40px; gap: .22rem; padding-right: .3rem; }
+  .skillZone .skillOrb { width: 50px; height: 50px; margin: -8px 0 -8px -12px; }
+  .skillZone .skillPlaqueName { font-size: .56rem; line-height: 1.05; }
+  .skillCooldownOrb { min-width: 29px; padding: .16rem .26rem; font-size: .66rem; gap: .14rem; }
+  .skillDamage { font-size: .84rem; padding: .1rem .22rem; }
+}
+.skillZone .skillPlaqueDetail { font-size: .5rem; letter-spacing: .3px; }
+@media (max-height: 500px) and (orientation: landscape) {
+  /* Phone: cooldown chip sits inside the plaque bottom-right,
+     damage top-right, so the long name keeps its width. */
+  .skillZone .skillPlaque { position: relative; align-items: flex-start; }
+  .skillZone .skillPlaqueBody { padding-right: 2.1rem; padding-top: .12rem; }
+  .skillZone .skillPlaqueName { font-size: .58rem; }
+  .skillCooldownOrb {
+    position: absolute;
+    right: .3rem;
+    bottom: .24rem;
+    z-index: 3;
+  }
+  .skillDamage { margin-top: .18rem; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .skillZone .skillPlaque {
+    display: grid;
+    grid-template-columns: auto minmax(0,1fr) auto;
+    grid-template-rows: auto auto;
+    align-items: center;
+    column-gap: .28rem;
+    row-gap: .08rem;
+  }
+  .skillZone .skillOrb { grid-row: 1 / span 2; }
+  .skillZone .skillPlaqueBody { grid-column: 2; grid-row: 1 / span 2; padding-right: 0; }
+  .skillDamage { grid-column: 3; grid-row: 1; margin: 0; justify-self: end; }
+  .skillCooldownOrb { position: static; grid-column: 3; grid-row: 2; justify-self: end; }
+}
+.skillZone .skillPlaqueDetail { font-size: .46rem; }
+@media (max-height: 500px) and (orientation: landscape) {
+  .handStrip { grid-template-columns: minmax(0,.86fr) minmax(0,1.24fr) auto; }
+  .skillZone .skillPlaqueName { font-size: .6rem; }
+}
+
+/* ── Dano em cima, cooldown embaixo (Humberto, 27/12) ──
+   Same stacked column on desktop and phone: damage top-right,
+   amber cooldown chip right below it, orb spilling left. */
+.skillZone .skillPlaque {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-rows: auto auto;
+  align-items: center;
+  column-gap: .34rem;
+  row-gap: .1rem;
+}
+.skillZone .skillOrb { grid-row: 1 / span 2; }
+.skillZone .skillPlaqueBody { grid-column: 2; grid-row: 1 / span 2; min-width: 0; }
+.skillZone .skillDamage {
+  grid-column: 3; grid-row: 1;
+  justify-self: end; margin: 0;
+}
+.skillZone .skillCooldownOrb {
+  position: static;
+  grid-column: 3; grid-row: 2;
+  justify-self: end;
+}
+
+/* ── Detalhes do nexian no design novo (Humberto, 27/12):
+   preto, vermelho escuro e dourado velho; identidade em chips
+   com ícone, atributos com ícone grande sobre o número. ── */
+.plateDetails {
+  background:
+    radial-gradient(120% 60% at 50% -10%, rgba(122, 18, 28, .5), transparent 60%),
+    linear-gradient(165deg, rgba(26, 18, 20, .98), rgba(5, 4, 6, .99));
+  border: 1px solid rgba(217, 185, 104, .55);
+  border-radius: 14px;
+  box-shadow: 0 22px 48px rgba(0, 0, 0, .9), inset 0 1px 0 rgba(255, 233, 184, .14);
+}
+.plateDetailsHead { gap: .6rem; }
+.plateDetailsOrb {
+  width: 48px; height: 48px; flex-shrink: 0;
+  display: grid; place-items: center;
+  border-radius: 50%;
+  border: 2px solid;
+  background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.16), rgba(0,0,0,.92) 70%);
+}
+.plateDetailsTitle { flex: 1; min-width: 0; display: grid; gap: .05rem; }
+.plateDetailsTitle strong {
+  font-size: 1.12rem; letter-spacing: .4px; color: #f6ead0;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.plateDetailsTitle small { color: var(--gold-light); font-size: .72rem; letter-spacing: .6px; }
+.plateDetailsClose {
+  width: 38px; height: 38px; min-width: 38px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, rgba(90, 22, 30, .9), rgba(10, 5, 7, .95) 75%);
+  border: 1px solid rgba(217, 185, 104, .5);
+}
+.plateDetailsClose:hover { filter: brightness(1.25); }
+.plateChips { display: flex; flex-wrap: wrap; gap: .34rem; margin: .55rem 0 .45rem; }
+.plateChip {
+  display: inline-flex; align-items: center; gap: .32rem;
+  padding: .26rem .55rem;
+  border-radius: 999px;
+  font-size: .72rem; font-weight: 600; color: #ecdfc2;
+  background: linear-gradient(180deg, rgba(58, 20, 26, .85), rgba(14, 8, 10, .95));
+  border: 1px solid rgba(217, 185, 104, .38);
+}
+.plateChip svg { flex-shrink: 0; }
+.plateChipGold {
+  color: #ffe9b8;
+  border-color: rgba(232, 179, 74, .8);
+  background: linear-gradient(180deg, rgba(96, 64, 14, .9), rgba(30, 19, 4, .97));
+}
+.platePassive {
+  padding: .5rem .6rem;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, .55);
+  border-left: 3px solid rgba(176, 32, 48, .85);
+  border-top: 1px solid rgba(217, 185, 104, .18);
+  border-right: 1px solid rgba(217, 185, 104, .18);
+  border-bottom: 1px solid rgba(217, 185, 104, .18);
+}
+.platePassive strong { color: #ffb59d; }
+.detailStats { gap: .36rem; margin: .5rem 0 .3rem; }
+.detailStat {
+  padding: .42rem .12rem .34rem;
+  border-radius: 10px;
+  background: linear-gradient(180deg, rgba(40, 26, 30, .92), rgba(6, 4, 7, .97));
+  border: 1px solid rgba(217, 185, 104, .3);
+  box-shadow: inset 0 1px 0 rgba(255, 233, 184, .1);
+}
+.detailStatIcon { color: var(--gold-light); display: grid; place-items: center; }
+.detailStatValue { font-size: 1rem; line-height: 1.1; }
+.detailStatLabel { font-size: .5rem; letter-spacing: .8px; }
+.detailStatHuman {
+  border-color: rgba(150, 120, 220, .55);
+  background: linear-gradient(180deg, rgba(38, 24, 62, .92), rgba(10, 6, 20, .97));
+}
+.detailStatHuman .detailStatIcon { color: #c9b3ff; }
+.plateDetails .humanRow {
+  margin-top: .55rem; padding: .45rem .6rem;
+  border-radius: 10px;
+  background: linear-gradient(90deg, rgba(52, 34, 84, .55), rgba(8, 6, 14, .9));
+  border: 1px solid rgba(150, 120, 220, .4);
+}
+.plateDetails .humanName {
+  display: flex; align-items: center; gap: .55rem;
+  color: #e7ddff; font-size: .82rem;
+}
+.plateDetails .humanName small { display: block; color: rgba(201, 179, 255, .8); font-size: .68rem; }
+.humanOrb {
+  width: 38px; height: 38px; flex-shrink: 0;
+  display: grid; place-items: center;
+  border-radius: 50%;
+  color: #d9c8ff;
+  border: 2px solid rgba(150, 120, 220, .75);
+  background: radial-gradient(circle at 35% 30%, rgba(170, 140, 255, .3), rgba(8, 5, 18, .95) 72%);
+  box-shadow: 0 0 14px rgba(150, 120, 220, .45);
+}
+.plateSkillsTitle {
+  display: flex; align-items: center; gap: .45rem;
+}
+.plateSkillsTitle::after {
+  content: ""; flex: 1; height: 1px;
+  background: linear-gradient(90deg, rgba(217, 185, 104, .55), transparent);
+}
+.plateSkills .opponentSkillRow {
+  border-radius: 12px;
+  background: linear-gradient(90deg, rgba(66, 18, 26, .75), rgba(8, 6, 9, .94));
+  border: 1px solid rgba(217, 185, 104, .32);
+}
+.plateSkills .opponentSkillRow:hover { filter: brightness(1.18); }
+@media (max-height: 500px) and (orientation: landscape) {
+  .plateDetailsOrb { width: 40px; height: 40px; }
+  .plateDetailsTitle strong { font-size: .98rem; }
+  .detailStat { padding: .3rem .1rem .24rem; }
+  .detailStatValue { font-size: .86rem; }
+}
+
+/* ── Box de reação intuitivo (Humberto, 27/12): opção inteira é
+   o botão, ícone grande em orbe, verbo da ação, custo em chips
+   com ícone; recusar é a faixa quieta embaixo. ── */
+.reactionPopover {
+  width: min(380px, calc(100vw - 16px));
+  padding: .7rem .75rem .75rem;
+  background:
+    radial-gradient(120% 55% at 50% -12%, rgba(140, 22, 34, .55), transparent 62%),
+    linear-gradient(165deg, rgba(28, 19, 22, .98), rgba(5, 4, 6, .99));
+  border: 1.5px solid rgba(217, 185, 104, .75);
+  border-radius: 16px;
+  clip-path: none;
+  box-shadow: 0 24px 54px rgba(0, 0, 0, .92), 0 0 34px rgba(176, 32, 48, .35);
+}
+.reactionPopover::after { display: none; }
+.reactionPopoverTitle {
+  display: flex; align-items: center; gap: .55rem;
+  font-size: 1.12rem; letter-spacing: .6px;
+}
+.reactionTitleOrb {
+  width: 42px; height: 42px; flex-shrink: 0;
+  display: grid; place-items: center;
+  border-radius: 50%;
+  color: #ffd9a8;
+  border: 2px solid rgba(232, 179, 74, .85);
+  background: radial-gradient(circle at 35% 30%, rgba(176, 32, 48, .75), rgba(12, 4, 6, .96) 74%);
+  box-shadow: 0 0 18px rgba(176, 32, 48, .55);
+}
+.reactionIncoming {
+  margin-left: auto;
+  display: inline-flex; align-items: center; gap: .3rem;
+  padding: .3rem .6rem;
+  border-radius: 999px;
+  font-size: 1rem; font-weight: 800; color: #ffd9a8;
+  background: linear-gradient(180deg, rgba(110, 24, 34, .95), rgba(40, 8, 14, .98));
+  border: 1px solid rgba(255, 150, 120, .65);
+}
+.reactionPopoverText { margin: .45rem 0 .6rem; font-size: .84rem; }
+.reactionPopoverOptions { gap: .5rem; }
+.reactionOption {
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .65rem;
+  width: 100%;
+  padding: .55rem .65rem;
+  text-align: left;
+  font: inherit; color: #f4e8cd;
+  cursor: pointer;
+  border-radius: 14px;
+  background: linear-gradient(90deg, rgba(84, 22, 32, .8), rgba(12, 8, 11, .96));
+  border: 1px solid rgba(217, 185, 104, .5);
+  box-shadow: inset 0 1px 0 rgba(255, 233, 184, .12), 0 8px 20px rgba(0, 0, 0, .55);
+  transition: transform .13s ease, filter .13s ease, border-color .13s ease;
+}
+.reactionOption:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.22);
+  border-color: rgba(255, 214, 140, .95);
+}
+.reactionOption:active { transform: scale(.985); }
+.reactionOptionOrb {
+  width: 58px; height: 58px;
+  display: grid; place-items: center;
+  border-radius: 50%;
+  color: #ffe9b8;
+  border: 2px solid rgba(232, 179, 74, .8);
+  background: radial-gradient(circle at 35% 30%, rgba(255, 233, 184, .22), rgba(0, 0, 0, .94) 72%);
+  box-shadow: 0 0 16px rgba(217, 185, 104, .35), inset 0 0 14px rgba(0, 0, 0, .85);
+}
+.reactionOptionBody { min-width: 0; display: grid; gap: .14rem; }
+.reactionOptionBody strong {
+  font-family: var(--font-title);
+  font-size: 1.02rem; letter-spacing: .4px; color: #fff3da;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.reactionOptionBody small {
+  font-size: .74rem; color: #d8c69c;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.reactionChips { display: flex; flex-wrap: wrap; gap: .3rem; margin-top: .16rem; }
+.reactionChips > span {
+  display: inline-flex; align-items: center; gap: .26rem;
+  padding: .16rem .48rem;
+  border-radius: 999px;
+  font-size: .76rem; font-weight: 700; color: #ffe9b8;
+  background: rgba(0, 0, 0, .6);
+  border: 1px solid rgba(217, 185, 104, .45);
+}
+.reactionUseBtn {
+  display: grid; place-items: center;
+  min-height: 48px;
+  padding: .45rem .85rem;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 214, 140, .95);
+  background: linear-gradient(180deg, #a97c2a, #5e3d10);
+  color: #fff7e2;
+  font-family: var(--font-title);
+  font-size: .92rem; font-weight: 800; letter-spacing: .4px;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, .6), inset 0 1px 0 rgba(255, 240, 200, .5);
+}
+.reactionPopover .reactionPassBtn {
+  display: flex; align-items: center; justify-content: center; gap: .55rem;
+  width: 100%;
+  min-height: 48px;
+  margin-top: .55rem;
+  padding: .45rem .7rem;
+  border-radius: 12px;
+  border: 1px solid rgba(200, 190, 170, .35);
+  background: linear-gradient(180deg, rgba(44, 42, 46, .92), rgba(12, 11, 13, .97));
+  color: #ddd3ba;
+  font: inherit; font-weight: 700;
+  cursor: pointer;
+}
+.reactionPopover .reactionPassBtn small {
+  display: block; font-weight: 500; font-size: .7rem; color: #a99e83;
+}
+.reactionPopover .reactionPassBtn:hover {
+  filter: brightness(1.2);
+  border-color: rgba(230, 220, 195, .6);
+  color: #fff3da;
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .reactionPopover { width: min(352px, calc(100vw - 16px)); padding: .55rem .6rem .6rem; }
+  .reactionTitleOrb { width: 36px; height: 36px; }
+  .reactionPopoverTitle { font-size: 1rem; }
+  .reactionOption { grid-template-columns: 48px minmax(0, 1fr) auto; gap: .5rem; padding: .42rem .52rem; }
+  .reactionOptionOrb { width: 48px; height: 48px; }
+  .reactionOptionOrb svg { width: 25px; height: 25px; }
+  .reactionOptionBody strong { font-size: .92rem; }
+  .reactionUseBtn { min-height: 42px; padding: .38rem .66rem; }
+  .reactionPopover .reactionPassBtn { min-height: 42px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reactionOption { transition: none; }
+  .reactionOption:hover, .reactionOption:active { transform: none; }
+}
+
+/* ── Menu flutuante + slots na altura das habilidades (Humberto,
+   27/12, depois do playtest):
+   1. o hambúrguer (sair/sons) sai da faixa inferior e flutua
+      sobre a placa de stats do jogador — sem animação de flutuar,
+      ele só não mora mais no fundo dos slots/habilidades, e as
+      habilidades ganham a largura que ele ocupava;
+   2. os slots do jogador ocupam a altura disponível das duas
+      habilidades empilhadas, sem vazio em cima deles;
+   3. o fundo do ícone da habilidade é opaco (não se vê o fundo
+      da habilidade através dele) e o lado do ícone do box é bem
+      arredondado, sem pedaços de borda aparecendo. ── */
+.battleMenuFloat {
+  position: absolute;
+  z-index: 35;
+  top: 3.72rem;
+  left: calc(min(300px, 36vw) - 1.55rem);
+  animation: none;
+}
+.battleMenuFloat .soundButton {
+  animation: none;
+  background: linear-gradient(165deg, #241d20, #080609);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, .78);
+}
+.battleMenuFloat .soundButton:hover { transform: none; }
+.battleMenuFloat .battleMenu {
+  left: 0;
+  right: auto;
+  top: calc(100% + .45rem);
+  bottom: auto;
+}
+/* Bottom strip: only deck+slots and skills now. Both columns
+   stretch to the same height — the two stacked skill rows — so
+   nothing floats with empty space above it. */
+.handStrip {
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.15fr);
+  align-items: stretch;
+}
+.handZone { align-items: stretch; }
+.cardsDrawerButton { align-self: stretch; height: auto; }
+.skillZone {
+  align-self: stretch;
+  height: 100%;
+  justify-content: stretch;
+  padding-bottom: 0;
+}
+.skillZone .skillBar { height: 100%; }
+.skillZone .skillBarSkills {
+  height: 100%;
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+}
+.skillZone .skillPlaque { height: 100%; }
+/* Opaque icon disc: solid element-tinted black, no transparency
+   for the rarity background to show through. */
+.skillZone .skillOrb {
+  background: #050505;
+  background:
+    radial-gradient(
+      circle at 35% 30%,
+      color-mix(in srgb, currentColor 34%, #050505),
+      #050505 74%
+    );
+}
+/* Icon side of the plaque fully rounded, following the orb, so
+   no straight border fragments peek out beside it. */
+.skillZone .skillPlaque {
+  border-radius: 999px 12px 12px 999px;
+}
+/* Card slide rests above the taller strip. */
+.cardDrawer { bottom: 152px; }
+@media (max-height: 500px) and (orientation: landscape) {
+  .battleMenuFloat {
+    top: 3.08rem;
+    left: calc(min(232px, 30vw) - 1.35rem);
+  }
+  .battleMenuFloat .soundButton { width: 40px; height: 40px; }
+  .handStrip {
+    grid-template-columns: minmax(0, .86fr) minmax(0, 1.24fr);
+    align-items: stretch;
+  }
+  .handZone { align-items: stretch; }
+  .cardDrawer { bottom: 126px; }
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  .battleMenuFloat {
+    top: 4.05rem;
+    left: calc(50vw - 3.35rem);
+  }
+  .handStrip {
+    grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
+    align-items: stretch;
+  }
+  .cardDrawer { bottom: 128px; }
 }

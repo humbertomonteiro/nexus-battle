@@ -28,6 +28,29 @@
   --nexian-scene-bg: url("/assets/nexian-scene-dark.webp");
   --menu-bg: url("/assets/menu-hall-dark.webp");
   --touch: 44px;
+  /* Redesign 27/12 (Humberto): preto, vermelho escuro e dourado
+     velho só em destaque. Raridade sempre cor escura de fundo com
+     borda/gema legível: comum cinza, rara azul escuro, lendária
+     roxo escuro, legado/elite dourado velho (o topo), biológica
+     verde escuro. Mana cristal azul, turno/duração ampulheta
+     amarelo queimado. */
+  --rarity-common: #3a3a40;
+  --rarity-common-edge: #9a9aa2;
+  --rarity-rare: #16294d;
+  --rarity-rare-edge: #4a7dd6;
+  --rarity-legendary: #2c1547;
+  --rarity-legendary-edge: #8a5fd0;
+  --rarity-legacy: #4d3a0d;
+  --rarity-legacy-edge: #d9b968;
+  --rarity-biological: #0e3319;
+  --rarity-biological-edge: #3f9e5f;
+  --mana-blue: #2563eb;
+  --mana-blue-dark: #0a1f52;
+  --turn-amber: #c98f1b;
+  --turn-amber-dark: #2a1a00;
+  --bone: #f3e9d2;
+  --popup-bg: linear-gradient(180deg, #141416, #060607);
+  --popup-border: #3a3a40;
   --radial-bg-gradient: radial-gradient(
       circle at 50% 0%, rgba(163, 22, 33, 0.14) 0%, transparent 55%
     ),

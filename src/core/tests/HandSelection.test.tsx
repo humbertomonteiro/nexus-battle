@@ -6,11 +6,9 @@ import { PlayerContext } from "../../contexts/PlayerContext";
 import { Nexians } from "../../data/NexiansData";
 import { cardByName } from "../../data/NexianCards";
 
-// Regression (Humberto, 23/12: "Não tá dando para selecionar os
-// cards em batalha"): the hand scroller captured the pointer on
-// pointerdown, retargeting pointerup/click away from the card
-// button. Capture must happen only after a real drag starts; a
-// plain click plays the card, a drag pans without playing.
+// Deck slide selection (Humberto, 27/12): no fixed hand — the deck
+// button bottom-left raises the cards big, and a plain click in the
+// slide materializes the card into its slot.
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT =
   true;
@@ -31,23 +29,7 @@ function props(name: string, nexianName: string, deck: string[] = []): PlayerPro
   };
 }
 
-function pointer(
-  type: string,
-  init: { clientX: number; buttons?: number }
-): Event {
-  const event = new Event(type, { bubbles: true, cancelable: true });
-  Object.assign(event, {
-    pointerId: 7,
-    pointerType: "mouse",
-    button: 0,
-    buttons: init.buttons ?? 1,
-    clientX: init.clientX,
-    clientY: 0,
-  });
-  return event;
-}
-
-describe("seleção de cartas na mão (23/12)", () => {
+describe("seleção de cartas no deck (27/12)", () => {
   let container: HTMLDivElement;
   let root: Root;
 
@@ -93,6 +75,15 @@ describe("seleção de cartas na mão (23/12)", () => {
         </PlayerContext.Provider>
       );
     });
+    // Cards rest inside the deck: nothing to click until it opens.
+    expect(
+      container.querySelector('button[data-card-name="Espada Curta"]')
+    ).toBeNull();
+    const deck = container.querySelector<HTMLButtonElement>(
+      'button[aria-label^="Abrir deck"]'
+    );
+    expect(deck).not.toBeNull();
+    await act(async () => deck!.click());
     const card = container.querySelector<HTMLButtonElement>(
       'button[data-card-name="Espada Curta"]'
     );
@@ -100,46 +91,87 @@ describe("seleção de cartas na mão (23/12)", () => {
     return card!;
   }
 
-  test("clique simples não captura o ponteiro e joga a carta", async () => {
-    const card = await renderArena();
-    const scroller = card.closest("div")!.parentElement!.parentElement!;
-    const capture = jest.fn();
-    scroller.setPointerCapture = capture;
-
+  test("slot vazio abre o mostrador filtrado e troca de slot sem fechar", async () => {
+    const { default: BattleArena } = await import(
+      "../../pages/BattleArena/index"
+    );
+    const player = new Player(
+      props("Humberto", "Ignis", ["Espada Curta", "Elmo de Ferro"])
+    );
     await act(async () => {
-      card.dispatchEvent(pointer("pointerdown", { clientX: 100 }));
-      card.dispatchEvent(pointer("pointerup", { clientX: 100, buttons: 0 }));
+      root.render(
+        <PlayerContext.Provider
+          value={{
+            player,
+            setPlayer: jest.fn(),
+            getPlayer: () => player,
+            createPlayer: jest.fn(),
+          }}
+        >
+          <BattleArena opponent={props("Storm", "Storm")} />
+        </PlayerContext.Provider>
+      );
     });
-    expect(capture).not.toHaveBeenCalled();
-
-    await act(async () => card.click());
-    // Materialized: the equipment slot now names the card.
+    const headSlot = container.querySelector<HTMLButtonElement>(
+      '[data-slot-side="player1"][data-slot="head"]'
+    );
+    expect(headSlot).not.toBeNull();
+    expect(headSlot!.disabled).toBe(false);
+    await act(async () => headSlot!.click());
+    // Filtered to the helmet slot: only the helmet card shows, and
+    // the deck button STAYS visible while the slide is open (27/12).
     expect(
-      container.querySelector(
-        '[aria-label^="Espada Curta em"]'
-      )
+      container.querySelector('button[data-card-name="Elmo de Ferro"]')
+    ).not.toBeNull();
+    expect(
+      container.querySelector('button[data-card-name="Espada Curta"]')
+    ).toBeNull();
+    const deck = container.querySelector<HTMLButtonElement>(
+      'button[aria-label^="Abrir deck"]'
+    );
+    expect(deck).not.toBeNull();
+    expect(deck!.getAttribute("aria-hidden")).toBeNull();
+    expect(deck!.disabled).toBe(false);
+    // Slide navigation arrows page the cards (27/12).
+    expect(
+      container.querySelector('button[aria-label="Cartas anteriores"]')
+    ).not.toBeNull();
+    expect(
+      container.querySelector('button[aria-label="Próximas cartas"]')
+    ).not.toBeNull();
+    // Switching slot with the slide open refilters in place.
+    const handSlot = container.querySelector<HTMLButtonElement>(
+      '[data-slot-side="player1"][data-slot="rightHand"]'
+    );
+    await act(async () => handSlot!.click());
+    expect(
+      container.querySelector('button[data-card-name="Espada Curta"]')
+    ).not.toBeNull();
+    expect(
+      container.querySelector('button[data-card-name="Elmo de Ferro"]')
+    ).toBeNull();
+    // Deck never left; closing just closes the slide.
+    const close = container.querySelector<HTMLButtonElement>(
+      'button[aria-label="Fechar cartas"]'
+    );
+    await act(async () => close!.click());
+    expect(
+      container.querySelector('button[aria-label^="Abrir deck"]')
     ).not.toBeNull();
   });
 
-  test("arrastar rola a mão sem jogar a carta", async () => {
+  test("clique no card do deck materializa no slot", async () => {
     const card = await renderArena();
-    const scroller = card.closest("div")!.parentElement!.parentElement!;
-    const capture = jest.fn();
-    scroller.setPointerCapture = capture;
-
-    await act(async () => {
-      card.dispatchEvent(pointer("pointerdown", { clientX: 200 }));
-      card.dispatchEvent(pointer("pointermove", { clientX: 140 }));
-      card.dispatchEvent(pointer("pointerup", { clientX: 140, buttons: 0 }));
-    });
-    // Capture only after the drag threshold, and the strip panned.
-    expect(capture).toHaveBeenCalledTimes(1);
-    expect(scroller.scrollLeft).toBe(60);
-
-    // The click the drag produces is swallowed: nothing materializes.
     await act(async () => card.click());
+    // Materialized: the equipment slot now names the card, filled,
+    // with the type glyph in the corner badge.
+    const slot = container.querySelector(
+      '[aria-label^="Espada Curta em"]'
+    );
+    expect(slot).not.toBeNull();
+    expect(slot!.getAttribute("data-filled")).toBe("true");
     expect(
-      container.querySelector('[aria-label^="Espada Curta em"]')
-    ).toBeNull();
+      slot!.querySelector('[data-glyph-position="corner"]')
+    ).not.toBeNull();
   });
 });

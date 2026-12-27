@@ -300,12 +300,15 @@ describe("Fase 1 — slots SVG e carta biológica", () => {
     expect(hovered).toContain("Lente de Mira");
   });
 
-  test("carta biológica: selo de caveira e tipo/subclasse no rótulo", async () => {
+  test("carta biológica: selo de identidade raça+elemento, sem caveira, e tipo/subclasse no rótulo", async () => {
     const alma = cardByName("Alma Biológica")!;
     await act(async () => root.render(<Card card={alma} />));
-    expect(
-      container.querySelector('[aria-label="Versão biológica"]')
-    ).not.toBeNull();
+    const badge = container.querySelector('[aria-label="Versão biológica"]');
+    expect(badge).not.toBeNull();
+    // Alma Biológica is hybrid Drakony + Fogo: both identity icons.
+    expect(badge!.getAttribute("data-bio-people")).toBe("drakony");
+    expect(badge!.getAttribute("data-bio-element")).toBe("fire");
+    expect(badge!.querySelectorAll("svg").length).toBe(2);
     expect(container.innerHTML).toContain("Armadura · Manoplas biológica");
     const lente = cardByName("Lente de Mira")!;
     await act(async () => root.render(<Card card={lente} />));

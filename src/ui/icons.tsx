@@ -467,11 +467,70 @@ export function SwapIcon({ size, className }: IconProps) {
   );
 }
 
+/** Turn/duration hourglass (27/12): sand filled in, tinted burnt
+ *  yellow by the caller via currentColor. */
 export function HourglassIcon({ size, className }: IconProps) {
   return (
     <Base size={size} className={className}>
       <path d="M6 3h12M6 21h12" />
       <path d="M7.5 3c0 5 4.5 6 4.5 9s-4.5 4-4.5 9M16.5 3c0 5-4.5 6-4.5 9s4.5 4 4.5 9" />
+      <path
+        d="M9.2 5.6h5.6c-.5 2.4-1.7 3.6-2.8 4.4-1.1-.8-2.3-2-2.8-4.4Z"
+        fill="currentColor"
+        stroke="none"
+        opacity=".85"
+      />
+      <path
+        d="M8.6 19.4c.7-2.6 1.9-4 3.4-4.9 1.5.9 2.7 2.3 3.4 4.9H8.6Z"
+        fill="currentColor"
+        stroke="none"
+        opacity=".85"
+      />
+    </Base>
+  );
+}
+
+/** Mana crystal (27/12): faceted blue crystal, the mana symbol
+ *  everywhere — card cost, battle rail, costs in boxes. */
+export function ManaCrystalIcon({ size, className }: IconProps) {
+  return (
+    <svg
+      width={size ?? 20}
+      height={size ?? 20}
+      viewBox="0 0 24 24"
+      className={className}
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path
+        d="M12 1.8 18.6 7.2 20.4 14 12 22.2 3.6 14 5.4 7.2 12 1.8Z"
+        fill="#1d4fa8"
+        stroke="#7db8ff"
+        strokeWidth="1.2"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M12 1.8 9.4 8.6 12 22.2 14.6 8.6 12 1.8Z"
+        fill="#3f7fe0"
+        opacity=".85"
+      />
+      <path
+        d="M5.4 7.2h13.2M9.4 8.6 3.6 14M14.6 8.6l5.8 5.4"
+        fill="none"
+        stroke="#a9cfff"
+        strokeWidth=".9"
+        opacity=".8"
+      />
+    </svg>
+  );
+}
+
+/** Biological mark (27/12): double helix, replaces the DNA emoji. */
+export function BiologicalIcon({ size, className }: IconProps) {
+  return (
+    <Base size={size} className={className}>
+      <path d="M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9" />
+      <path d="M8.8 6.2h6.4M8.8 17.8h6.4M10 12h4" />
     </Base>
   );
 }
@@ -483,6 +542,84 @@ export function GradeIcon({ size, className }: IconProps) {
       <path d="M3 20h4.5v-4H12v-4h4.5V8H21" />
       <path d="M3 20v-4M21 8V4" />
     </Base>
+  );
+}
+
+/** Deck: stacked cards, never the scroll (Humberto, 27/12). */
+export function DeckIcon({ size, className }: IconProps) {
+  return (
+    <Base size={size} className={className}>
+      <path d="M8.5 5.5 17 3.8a1.6 1.6 0 0 1 1.9 1.2l1.6 8.2a1.6 1.6 0 0 1-1.2 1.9l-2.3.4" />
+      <rect x="4" y="7" width="11.5" height="14" rx="1.8" transform="rotate(-7 9.75 14)" />
+      <path d="m9.8 10.6 1.9 3-1.9 3-1.9-3 1.9-3Z" />
+    </Base>
+  );
+}
+
+/** Hamburger menu: exit and sounds live inside it (27/12). */
+export function MenuIcon({ size, className }: IconProps) {
+  return (
+    <Base size={size} className={className}>
+      <path d="M4 6.5h16M4 12h16M4 17.5h16" />
+    </Base>
+  );
+}
+
+/** Generic nexian head: raça identity before a people is chosen. */
+export function NexianIcon({ size, className }: IconProps) {
+  return (
+    <Base size={size} className={className}>
+      <path d="M6.5 3.5 9 7.5M17.5 3.5 15 7.5" />
+      <path d="M9 7.5c-2 .7-3.1 2.5-2.8 4.7L4.8 16.5l3.5-.5c.8 1.8 2.1 2.8 3.7 2.8s2.9-1 3.7-2.8l3.5.5-1.4-4.3C17.9 10 16.8 8.2 14.8 7.5" />
+      <circle cx="9.7" cy="12.3" r=".9" fill="currentColor" stroke="none" />
+      <circle cx="14.3" cy="12.3" r=".9" fill="currentColor" stroke="none" />
+      <path d="M10.2 16.2h3.6" />
+    </Base>
+  );
+}
+
+/** Generic element orb: elemento identity before an element is chosen. */
+export function ElementGlyphIcon({ size, className }: IconProps) {
+  return (
+    <Base size={size} className={className}>
+      <circle cx="12" cy="12" r="8.2" />
+      <path d="m12 7 3.2 5L12 17l-3.2-5L12 7Z" />
+    </Base>
+  );
+}
+
+/**
+ * Biological identity glyph, everywhere (Humberto, 27/12): people
+ * icon for raça, element icon for elemento, both side by side when
+ * híbrida — never a skull. Without a chosen people/element (recipe
+ * scroll, fragment) the generic nexian/element glyph stands in.
+ */
+export function BiologicalIdentityIcon({
+  people,
+  element,
+  kind,
+  size = 20,
+  className,
+}: {
+  people?: People | null;
+  element?: NexianElement | null;
+  kind?: "people" | "element" | "hybrid" | null;
+} & IconProps) {
+  const showPeople = Boolean(people) || kind === "people" || kind === "hybrid";
+  const showElement = Boolean(element) || kind === "element" || kind === "hybrid";
+  if (!showPeople && !showElement) return <BiologicalIcon size={size} className={className} />;
+  const each = showPeople && showElement ? Math.round(size * 0.82) : size;
+  return (
+    <span
+      className={className}
+      style={{ display: "inline-flex", alignItems: "center", gap: 1 }}
+      aria-hidden="true"
+    >
+      {showPeople &&
+        (people ? <PeopleIcon people={people} size={each} /> : <NexianIcon size={each} />)}
+      {showElement &&
+        (element ? <ElementIcon element={element} size={each} /> : <ElementGlyphIcon size={each} />)}
+    </span>
   );
 }
 
@@ -850,11 +987,17 @@ export function FuseIcon({ size, className }: IconProps) {
   );
 }
 
+/* Rarity bands (27/12): common gray, rare dark blue, legendary
+   dark purple, legacy/elite old gold on top, biological dark
+   green. Gem fill is the readable edge tone of the dark band. */
 const RARITY_COLORS: Record<string, string> = {
-  common: "#b8ab90",
-  rare: "#b24a3c",
-  legendary: "#d9a514",
-  corrupted: "#9a5fd0",
+  common: "#9a9aa2",
+  rare: "#4a7dd6",
+  legendary: "#8a5fd0",
+  legacy: "#d9b968",
+  elite: "#d9b968",
+  corrupted: "#3f9e5f",
+  biological: "#3f9e5f",
 };
 
 /** Rarity gem in the rarity color (same bands as the card frame). */

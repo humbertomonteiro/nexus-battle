@@ -96,8 +96,9 @@ export function cardTypeLabel(card: NexianCard): string {
  * the list, the detail and the battle. One text, from
  * CardCreation, so catalog/creation/front never drift.
  */
-export function biologicalIdentityText(card: NexianCard): string | null {
-  if (!isCorruptedCard(card)) return null;
+/** Identity of a biological piece: people / element / both (27/12,
+ *  the card badge shows these icons instead of a skull). */
+export function biologicalIdentityOf(card: NexianCard) {
   const people =
     card.biological?.people ??
     card.modifiers?.biologicalSkill?.people ??
@@ -111,6 +112,12 @@ export function biologicalIdentityText(card: NexianCard): string | null {
     card.biological?.kind ??
     card.modifiers?.biologicalSkill?.kind ??
     (people && element ? "hybrid" : people ? "people" : element ? "element" : null);
+  return { kind, people, element };
+}
+
+export function biologicalIdentityText(card: NexianCard): string | null {
+  if (!isCorruptedCard(card)) return null;
+  const { kind, people, element } = biologicalIdentityOf(card);
   if (!kind) return "Biológica: paga HP em vez de mana.";
   return creationBiologicalIdentityText(kind, people, element);
 }
