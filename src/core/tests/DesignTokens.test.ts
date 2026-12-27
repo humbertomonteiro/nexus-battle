@@ -100,4 +100,20 @@ describe("padrões de design no root", () => {
     expect(gameButton).not.toContain("opacity: .35");
     expect(gameButton).not.toContain("opacity:0.35");
   });
+
+  test("AGENTS.md manda ler os padrões antes de qualquer design", () => {
+    const agents = read("AGENTS.md");
+    const standards = read("docs/padroes-design.md");
+
+    expect(agents).toContain("docs/padroes-design.md");
+    expect(agents).toContain("src/styles/design-tokens.css");
+    expect(agents).toContain("antes de qualquer mudança visual");
+    expect(agents).toContain("Nada solto");
+    expect(agents).toContain("Botão principal vivo");
+    expect(standards).toContain("src/styles/design-tokens.css");
+    expect(standards).toContain("GameButton");
+    expect(standards).toContain("DecisionPopup");
+    expect(standards).toContain("4px");
+    expect(standards).toContain("14px");
+  });
 });
