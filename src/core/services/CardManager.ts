@@ -8,6 +8,7 @@ import {
 } from "../types/CardsTypes";
 import type { ActiveEffect, EffectBearer } from "../types/EffectTypes";
 import type { EffectManager } from "./EffectManager";
+import { biologicalMatchExtraPercent } from "./CardCreation";
 import {
   EMPTY_RELIC_BONUS,
   type RelicBonus,
@@ -106,10 +107,40 @@ export class CardManager {
     );
   }
 
-  /** HP a corrupted card charges the partner (0 for normal cards). */
-  hpCostFor(card: NexianCard): number {
+  /**
+   * HP a biological card charges the partner (0 for normal
+   * cards): base parcel + extra when the piece repeats the
+   * partner's people or element, both together more (26/12).
+   */
+  hpCostPercentFor(card: NexianCard): number {
     if (!card.hpCostPercent) return 0;
-    return Math.ceil((this.nexian.stats.hpMax * card.hpCostPercent) / 100);
+    const identity =
+      card.biological ??
+      (card.modifiers?.biologicalSkill
+        ? {
+            people: card.modifiers.biologicalSkill.people,
+            element: card.modifiers.biologicalSkill.element,
+          }
+        : undefined);
+    return (
+      card.hpCostPercent +
+      biologicalMatchExtraPercent(
+        identity,
+        {
+          people: this.nexian.people,
+          elements: [this.nexian.element, this.nexian.secondaryElement].filter(
+            (e): e is NonNullable<typeof e> => Boolean(e)
+          ),
+        },
+        "equip"
+      )
+    );
+  }
+
+  hpCostFor(card: NexianCard): number {
+    const percent = this.hpCostPercentFor(card);
+    if (!percent) return 0;
+    return Math.ceil((this.nexian.stats.hpMax * percent) / 100);
   }
 
   canUseCard(card: NexianCard): { canUse: boolean; reason?: string } {
@@ -261,10 +292,11 @@ export class CardManager {
       resistanceMax: this.resistancePoolFor(card),
       defenseWear: 0,
       modifiers: card.modifiers,
+      biological: card.biological,
       armorSubclass: card.armorSubclass,
       cardRarity: card.rarity,
       cardManaCost: card.manaCost,
-      cardHpCostPercent: card.hpCostPercent,
+      cardHpCostPercent: this.hpCostPercentFor(card) || card.hpCostPercent,
       synergyGain: cardSynergyGain(card),
     };
 

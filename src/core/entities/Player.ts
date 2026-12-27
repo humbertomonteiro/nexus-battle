@@ -40,6 +40,7 @@ import {
   FORGE,
   canAffordForge,
   forgeCapacityPercent,
+  forgeAffixOptions,
   forgeCost,
   forgedCard,
   normalizeCardForge,
@@ -50,6 +51,17 @@ import {
   type ForgeQuality,
 } from "../services/Forge";
 import { ALL_CARDS, cardByName } from "../../data/NexianCards";
+import {
+  CREATION,
+  biologicalKindOf,
+  creationCost,
+  creationPieceType,
+  forgeCreatedCard,
+  parseScrollId,
+  scrollMaterialId,
+  type CreationRequest,
+} from "../services/CardCreation";
+import { materialById } from "../services/Economy";
 import {
   effectiveRelics,
   emptyRelicState,
@@ -675,7 +687,9 @@ export class Player {
    * copy never dismantles, and a copy sitting in the deck is kept:
    * only a spare beyond deck use can go.
    */
-  dismantleDuplicate(cardName: string): { materialId: string; quantity: number } | null {
+  dismantleDuplicate(
+    cardName: string
+  ): ReturnType<typeof dismantleYield> | null {
     const owned = this.props.cardsAcquired.filter((c) => c.name === cardName);
     // A copy used by ANY of the three decks is kept; dev copies
     // are not real and never dismantle.
@@ -690,7 +704,12 @@ export class Player {
     const index = this.props.cardsAcquired.lastIndexOf(card);
     this.props.cardsAcquired = this.props.cardsAcquired.filter((_, i) => i !== index);
     const gained = dismantleYield(card);
-    this.applyEconomyReward({ coins: 0, materials: { [gained.materialId]: gained.quantity } });
+    this.applyEconomyReward({
+      coins: 0,
+      materials: Object.fromEntries(
+        gained.materials.map((m) => [m.materialId, m.quantity])
+      ),
+    });
     return gained;
   }
 
@@ -836,6 +855,121 @@ export class Player {
     return { ok: true, success, chance: terms.chance, jewelCost: terms.jewelCost };
   }
 
+  /**
+   * Forge II -- create card (Fase 6, 26/12): the scroll is the
+   * set recipe (piece type + rarity, or type + category recipe
+   * for biological, people/element chosen by the player), cost
+   * in coins + normal materials (+ fragment
+   * and/or elemental core for biological) + that scroll,
+   * level gate on the forge ruler, luck only inside the shown
+   * band. The new piece joins the collection and can be
+   * improved/decked like any other. DEV spends the overlay,
+   * never the real save.
+   */
+  createCard(
+    request: CreationRequest,
+    humanLevel: number,
+    random: () => number = Math.random
+  ):
+    | { ok: true; card: NexianCard }
+    | { ok: false; reason: string } {
+    const gate = CREATION.levelGate[request.rarity];
+    if (humanLevel < gate)
+      return {
+        ok: false,
+        reason: `Essa raridade abre no nível ${gate} do alquimista.`,
+      };
+    // Biological identity is the player's choice in the forge
+    // (26/12 night): fragment recipe chooses the people, core
+    // recipe the element, both materials hybrid chooses both.
+    const requestKind =
+      request.kind ??
+      (request.rarity === "corrupted"
+        ? biologicalKindOf(request.people, request.element)
+        : undefined);
+    if (request.rarity === "corrupted") {
+      const identityOk =
+        (requestKind === "people" && !!request.people && !request.element) ||
+        (requestKind === "element" && !!request.element && !request.people) ||
+        (requestKind === "hybrid" && !!request.people && !!request.element);
+      if (!identityOk)
+        return {
+          ok: false,
+          reason:
+            "Escolha a raça, o elemento ou os dois conforme a receita do pergaminho.",
+        };
+    }
+    // The scroll is the set recipe: it must match the piece type,
+    // the rarity and the biological category being forged.
+    const recipe = parseScrollId(
+      request.scrollId ??
+        scrollMaterialId(
+          creationPieceType(request.path, request.twoHanded),
+          request.rarity,
+          requestKind ?? "element"
+        )
+    );
+    if (
+      !recipe ||
+      recipe.pieceType !==
+        creationPieceType(request.path, request.twoHanded) ||
+      recipe.rarity !== request.rarity ||
+      (recipe.kind ?? undefined) !== requestKind
+    )
+      return {
+        ok: false,
+        reason: "Esse pergaminho não é a receita dessa peça.",
+      };
+    const scrollId = recipe.scrollId;
+    const name = request.name.trim();
+    if (!name) return { ok: false, reason: "Dê um nome para a peça." };
+    if (this.props.cardsAcquired.some((c) => c.name === name) || cardByName(name))
+      return { ok: false, reason: "Já existe um card com esse nome. Escolha outro." };
+    const cost = creationCost(
+      request.path,
+      request.rarity,
+      request.armorSubclass,
+      scrollId,
+      recipe.kind ?? "element",
+      {
+        twoHanded: request.twoHanded,
+        gauntletAttackKind: request.gauntletAttackKind,
+      }
+    );
+    const economy = this.economy;
+    if (economy.coins < cost.coins)
+      return { ok: false, reason: `Moedas insuficientes: criar custa ${cost.coins}.` };
+    for (const material of cost.materials) {
+      if ((economy.materials[material.materialId] ?? 0) < material.quantity)
+        return {
+          ok: false,
+          reason: `${materialById(material.materialId)?.name ?? material.materialId} insuficiente: criar pede ${material.quantity}.`,
+        };
+    }
+    if ((economy.materials[cost.scrollId] ?? 0) < 1)
+      return {
+        ok: false,
+        reason: `Falta o ${materialById(cost.scrollId)?.name ?? "Pergaminho de Forja"}.`,
+      };
+    if (!this.devAllCards) {
+      const real = this.realEconomy;
+      const materials = { ...real.materials };
+      for (const [id, qty] of [
+        ...cost.materials.map(
+          (material) => [material.materialId, material.quantity] as const
+        ),
+        [cost.scrollId, 1] as const,
+      ]) {
+        materials[id] = (materials[id] ?? 0) - qty;
+        if (materials[id] <= 0) delete materials[id];
+      }
+      this.props.economy = { ...real, coins: real.coins - cost.coins, materials };
+    }
+    const card = forgeCreatedCard({ ...request, name }, random);
+    this.props.cardsAcquired = [...this.props.cardsAcquired, card];
+    return { ok: true, card };
+  }
+
   get cardForge(): CardForgeRecord {
     return JSON.parse(JSON.stringify(this.props.cardForge ?? {}));
   }
@@ -906,6 +1040,14 @@ export class Player {
     const record = this.cardForge;
     const state = record[cardName];
     if (!state || state.pendingAffixes <= 0) return false;
+    // Leve on a card already at 1 mana would burn the choice
+    // on nothing (Humberto, 26/12): refuse, keep it pending.
+    const base =
+      cardByName(cardName) ??
+      this.props.cardsAcquired.find((c) => c.name === cardName)?.baseCard ??
+      this.props.cardsAcquired.find((c) => c.name === cardName);
+    if (base && !forgeAffixOptions(base, state.affixes).includes(affix))
+      return false;
     record[cardName] = {
       percent: state.percent,
       affixes: [...state.affixes, affix],

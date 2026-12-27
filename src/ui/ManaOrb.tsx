@@ -3,7 +3,7 @@ import styles from "./ManaOrb.module.css";
 /**
  * Esfera de mana igual à do card (Humberto, 25/12): gema azul
  * facetada com o número dentro, no lugar de "1 MANA" escrito.
- * Corrompida paga HP: esfera vermelha com a porcentagem.
+ * Biológica paga HP: esfera vermelha com a porcentagem.
  */
 export default function ManaOrb({
   manaCost,

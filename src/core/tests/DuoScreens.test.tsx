@@ -21,7 +21,7 @@ import { Nexians } from "../../data/NexiansData";
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT =
   true;
 
-function makePlayer(): Player {
+function makePlayer(extra: Record<string, unknown> = {}): Player {
   return new Player({
     id: "1",
     name: "Humberto",
@@ -34,6 +34,7 @@ function makePlayer(): Player {
     humanGender: "male",
     humanStats: { accuracy: 1, resistance: 0, critical: 0, unspent: 2 },
     economy: emptyEconomy(0),
+    ...extra,
   });
 }
 
@@ -82,7 +83,20 @@ describe("telas da dupla", () => {
   });
 
   test("alquimista: pontos funcionam, relíquias e forja honestas", async () => {
-    const player = makePlayer();
+    const player = makePlayer({
+      economy: {
+        ...emptyEconomy(0),
+        coins: 500,
+        materials: {
+          "metal-common": 9,
+          "scroll-weapon-common": 1,
+          "scroll-armor-legendary": 1,
+          "scroll-biological-armor-element": 1,
+          "scroll-two-handed-weapon-rare": 1,
+          "scroll-biological-shield-hybrid": 1,
+        },
+      },
+    });
     let saved = 0;
     let switched = 0;
     const host = await render(
@@ -132,53 +146,187 @@ describe("telas da dupla", () => {
     expect(host.textContent).not.toContain("Ganho:");
     expect(host.textContent).not.toContain("toque para ampliar");
     expect(host.textContent).not.toContain("Capacidade");
-    expect(host.textContent).toContain("Custo:");
+    expect(host.textContent).toContain("Custo");
+    // Fontes na horizontal sob as acoes e card a direita (26/12).
+    expect(host.textContent).toContain("Deck 1");
+    expect(host.textContent).toContain("Cards");
 
-    // Mesmo popup de filtros do deck/inventário (25/12): botão
-    // ao lado da busca, filtros fora da tela até abrir.
-    expect(host.textContent).not.toContain("Custo de mana");
-    const openFilters = host.querySelector(
-      '[aria-label="Abrir filtros"]'
+    // Forja redesenhada (Humberto, 26/12): tres acoes sob o
+    // subtitulo, sem busca nem filtros; deck/todos abre a lista
+    // e escolher fecha a lista melhorando o card escolhido.
+    expect(host.textContent).toContain("Melhorar card");
+    expect(host.textContent).toContain("Criar card");
+    expect(host.textContent).toContain("Fundir relíquias");
+    expect(host.querySelector('input[type="search"]')).toBeNull();
+    expect(host.querySelector('[aria-label="Abrir filtros"]')).toBeNull();
+    await click(host, "Criar card");
+    // Criar (26/12 noite, redesenho): duas colunas, receita a
+    // esquerda e escolhas a direita; sem escolher, receita vazia
+    // e botão inativo.
+    expect(host.textContent).toContain("Selecione o pergaminho de forja");
+    expect(host.textContent).toContain("Sem pergaminho");
+    expect(host.textContent).toContain("As subclasses aparecem aqui");
+    const createButton = [...host.querySelectorAll("button")].find((b) =>
+      b.textContent?.includes("Criar na forja")
     ) as HTMLButtonElement;
-    expect(openFilters).toBeTruthy();
-    await act(async () => { openFilters.click(); });
-    expect(document.body.querySelector('[role="dialog"]')).toBeTruthy();
-    expect(document.body.textContent).toContain("Custo de mana");
-    // Lendária: nenhum card inicial é lendário, lista esvazia.
-    const legendary = [...document.body.querySelectorAll("button")].find(
-      (b) => b.textContent?.trim() === "Lendária"
-    ) as HTMLButtonElement;
-    await act(async () => { legendary.click(); });
-    const done = [...document.body.querySelectorAll("button")].find(
-      (b) => b.textContent?.trim() === "Pronto"
-    ) as HTMLButtonElement;
-    await act(async () => { done.click(); });
-    expect(document.body.querySelector('[role="dialog"]')).toBeNull();
-    expect(host.textContent).toContain("Nenhum card encontrado");
+    expect(createButton.disabled).toBe(true);
+    await click(host, "Selecione o pergaminho de forja");
+    expect(host.querySelector('[aria-label="Lista de pergaminhos"]')).toBeTruthy();
+    expect(host.querySelector('[aria-label="Filtro de tipo do pergaminho"]')).toBeTruthy();
+    expect(host.querySelector('[aria-label="Filtro de raridade do pergaminho"]')).toBeTruthy();
+    expect(host.querySelector('[aria-label="Filtro de categoria do pergaminho"]')).toBeTruthy();
+    expect(host.textContent).toContain("Pergaminho de Arma Comum");
+    // Filtro por tipo: só duas mãos.
+    const typeFilter = host.querySelector(
+      '[aria-label="Filtro de tipo do pergaminho"]'
+    ) as HTMLSelectElement;
+    await act(async () => {
+      typeFilter.value = "two-handed-weapon";
+      typeFilter.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    expect(host.textContent).toContain("Pergaminho de Arma de Duas Mãos Rara");
+    expect(host.textContent).not.toContain("Pergaminho de Armadura Lendária");
+    await click(host, "Pergaminho de Arma de Duas Mãos Rara");
+    // Lista fechou, receita a esquerda com ingredientes.
+    expect(host.querySelector('[aria-label="Lista de pergaminhos"]')).toBeNull();
+    expect(host.querySelector('[aria-label="Receita de criação"]')?.textContent)
+      .toContain("Arma de duas mãos Ataque físico");
+    expect(host.querySelector('[aria-label="Receita de criação"]')?.textContent)
+      .toContain("Tipo: Arma de duas mãos");
+    expect(host.querySelector('[aria-label="Materiais necessários"]')?.textContent)
+      .toContain("Pergaminho de Arma de Duas Mãos Rara");
+    expect(host.textContent).toContain("Ataque físico");
+    expect(host.textContent).toContain("Ataque elemental");
+    expect(host.textContent).toContain("Híbrida");
+    expect(host.textContent).toContain("duas mãos");
+    expect(host.textContent).toContain("Faixa:");
+    // Sem metal raro: ingrediente com X vermelho e botão inativo.
+    expect(host.textContent).toContain("Aço de Drakhar");
+    expect(host.textContent).toContain("faltam 3");
+    expect(createButton.disabled).toBe(true);
+
+    // Armadura lendária: subclasse com ícone, sem ataque de arma.
+    await click(host, "Selecione o pergaminho de forja");
+    const typeFilter2 = host.querySelector(
+      '[aria-label="Filtro de tipo do pergaminho"]'
+    ) as HTMLSelectElement;
+    await act(async () => {
+      typeFilter2.value = "armor";
+      typeFilter2.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    await click(host, "Pergaminho de Armadura Lendária");
+    expect(host.textContent).toContain("Elmo");
+    expect(host.textContent).toContain("Peitoral");
+    expect(host.textContent).toContain("Manoplas");
+    expect(host.textContent).toContain("Perneiras");
+    expect(host.textContent).not.toContain("Ataque físico");
+    // Nome da receita muda com a subclasse (26/12 redesenho).
+    await click(host, "Elmo");
+    expect(host.querySelector('[aria-label="Receita de criação"]')?.textContent)
+      .toContain("Armadura Elmo");
+    // Manoplas escolhem físico ou elemental, nunca os dois.
+    await click(host, "Manoplas");
+    expect(host.textContent).toContain("Ataque elemental");
+
+    // Biológica de elemento: material normal + Núcleo Elementar,
+    // sem Fragmento Biológico; identidade e habilidade no card.
+    await click(host, "Selecione o pergaminho de forja");
+    const kindFilter = host.querySelector(
+      '[aria-label="Filtro de categoria do pergaminho"]'
+    ) as HTMLSelectElement;
+    await act(async () => {
+      kindFilter.value = "element";
+      kindFilter.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    expect(host.textContent).toContain("Pergaminho Biológico de Armadura · Elemento");
+    expect(host.textContent).not.toContain("Pergaminho Biológico de Escudo · Híbrida");
+    await click(host, "Pergaminho Biológico de Armadura · Elemento");
+    expect(host.textContent).toContain("paga 28% do HP");
+    // Elemento é escolha do player: trocar muda a habilidade.
+    await click(host, "Gelo");
+    expect(host.textContent).toContain("25 de dano, cooldown 2, 30% de chance de ativar o efeito de Gelo");
+    expect(host.textContent).not.toContain("mais forte");
+    expect(host.textContent).toContain("habilidade nova em batalha");
+    expect(host.textContent).toContain("Núcleo Elementar");
     expect(
-      host.querySelector('[aria-label="Abrir filtros, 1 ativo"]')
-    ).toBeTruthy();
-    // Limpar volta a lista.
-    const reopen = host.querySelector(
-      '[aria-label="Abrir filtros, 1 ativo"]'
-    ) as HTMLButtonElement;
-    await act(async () => { reopen.click(); });
-    const clear = [...document.body.querySelectorAll("button")].find(
-      (b) => b.textContent?.trim() === "Limpar filtros"
-    ) as HTMLButtonElement;
-    await act(async () => { clear.click(); });
-    const doneAgain = [...document.body.querySelectorAll("button")].find(
-      (b) => b.textContent?.trim() === "Pronto"
-    ) as HTMLButtonElement;
-    await act(async () => { doneAgain.click(); });
-    expect(host.textContent).not.toContain("Nenhum card encontrado");
+      host.querySelector('[aria-label="Materiais necessários"]')?.textContent
+    ).not.toContain("Fragmento Biológico");
+    // Receita biológica nomeia a subclasse escolhida.
+    expect(host.querySelector('[aria-label="Receita de criação"]')?.textContent)
+      .toContain("Armadura Biológica Manoplas");
+    expect(host.textContent).toContain("Valor para criar:");
+
+    // Escudo biológico híbrido: só pool, fragmento + núcleo.
+    await click(host, "Selecione o pergaminho de forja");
+    const kindFilter2 = host.querySelector(
+      '[aria-label="Filtro de categoria do pergaminho"]'
+    ) as HTMLSelectElement;
+    await act(async () => {
+      kindFilter2.value = "hybrid";
+      kindFilter2.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    const typeFilter3 = host.querySelector(
+      '[aria-label="Filtro de tipo do pergaminho"]'
+    ) as HTMLSelectElement;
+    await act(async () => {
+      typeFilter3.value = "shield";
+      typeFilter3.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    await click(host, "Pergaminho Biológico de Escudo · Híbrida");
+    expect(host.textContent).toContain("só pool de resistência");
+    // Híbrida escolhe raça e elemento nos quadrados.
+    await click(host, "Thalassai");
+    await click(host, "Água");
+    expect(host.textContent).toContain("Cura de Água");
+    expect(host.textContent).toContain("Fragmento Biológico");
+    expect(host.textContent).toContain("Núcleo Elementar");
+    expect(host.textContent).toContain("Metal de Escama Antiga");
+    await click(host, "Fundir relíquias");
+    expect(host.textContent).toContain("Em breve");
+    await click(host, "Melhorar card");
+    await click(host, "Cards");
+    // Busca e botão de filtro dentro da lista (26/12).
+    expect(host.querySelector('input[type="search"]')).toBeTruthy();
     expect(host.querySelector('[aria-label="Abrir filtros"]')).toBeTruthy();
+    expect(host.textContent).toContain("aprimorado");
+    // A lista mostra os cards de verdade, clicáveis (26/12).
+    const picks = [...host.querySelectorAll('[aria-label^="Melhorar "]')];
+    expect(picks.length).toBeGreaterThan(0);
+    expect(picks[0].textContent).toContain("Elmo de Ferro");
+    await act(async () => { (picks[0] as HTMLElement).click(); });
+    // Lista fechou e o detalhe de melhorar voltou.
+    expect(host.textContent).toContain("Aprimorar");
+    expect(host.textContent).toContain("Deck 1");
 
     await click(host, "Decks");
     expect(host.textContent).toContain("Montagem de Deck");
     expect(host.textContent).toContain("Deck Iniciante");
     expect(host.textContent).toContain("Deck 2");
     expect(host.textContent).toContain("Deck 3");
+  });
+
+  test("forja: card de custo 1 não oferece o afixo Leve", async () => {
+    const player = makePlayer({
+      cardForge: {
+        "Espada Curta": { percent: 50, affixes: [], pendingAffixes: 1 },
+      },
+    });
+    const host = await render(
+      <AlchemistScreen
+        player={player}
+        createPlayer={() => undefined}
+        onBack={() => undefined}
+        onSwitch={() => undefined}
+      />
+    );
+    await click(host, "Forja");
+    expect(host.textContent).toContain("Escolha o afixo ganho");
+    const options = [...host.querySelectorAll("button")].map(
+      (b) => b.textContent ?? ""
+    );
+    expect(options.some((t) => t.startsWith("Duradouro"))).toBe(true);
+    expect(options.some((t) => t.startsWith("Sinérgico"))).toBe(true);
+    expect(options.some((t) => t.startsWith("Leve"))).toBe(false);
   });
 
   test("nexian: habilidades, treinamento e progresso", async () => {

@@ -8,7 +8,7 @@ import type { Skill } from "../types/NexianTypes";
 import type { People, Stats } from "../types/Types";
 
 // Balanceamento dos 41 cards + reações de armadura (Humberto, 25/12):
-// comum/rara inteiros, lendária/corrompida inteiro + percentual,
+// comum/rara inteiros, lendária/biológica inteiro + percentual,
 // duração 4+ (3 só rara/lendária de mana baixa), debuff no próprio
 // usuário como pagamento, reação de armadura = efeito do card +30%
 // gastando 1 de duração e sinergia gerada/duração, uma por turno,
@@ -63,18 +63,24 @@ beforeEach(() => jest.spyOn(Math, "random").mockReturnValue(0.99));
 afterEach(() => jest.restoreAllMocks());
 
 describe("régua dos cards (25/12)", () => {
-  test("41 cards, duração 4+ salvo rara/lendária de mana até 3", () => {
-    expect(ALL_CARDS).toHaveLength(41);
+  test("56 cards, duração/mana pelas regras 26/12", () => {
+    expect(ALL_CARDS).toHaveLength(56);
     for (const card of ALL_CARDS) {
-      if (card.durationTurns < 4) {
-        expect(card.durationTurns).toBe(3);
-        expect(["rare", "legendary"]).toContain(card.rarity);
+      if (card.rarity === "common") {
+        expect(card.manaCost).toBe(1);
+        expect(card.durationTurns).toBeGreaterThanOrEqual(4);
+      } else if (card.rarity === "rare") {
+        expect(card.manaCost).toBeGreaterThanOrEqual(2);
         expect(card.manaCost).toBeLessThanOrEqual(3);
+        expect(card.durationTurns).toBeGreaterThanOrEqual(4);
+      } else {
+        expect(card.durationTurns).toBeGreaterThanOrEqual(3);
+        expect(card.durationTurns).toBeLessThanOrEqual(5);
       }
     }
   });
 
-  test("comum e rara só inteiros; lendária e corrompida inteiro + %", () => {
+  test("comum e rara só inteiros; lendária e biológica inteiro + %", () => {
     for (const card of ALL_CARDS) {
       const positive = card.statsChanges.filter((c) => c.value > 0);
       if (card.rarity === "common" || card.rarity === "rare") {
@@ -88,19 +94,18 @@ describe("régua dos cards (25/12)", () => {
 
   test("exemplos da régua aprovada", () => {
     expect(cardByName("Espada Curta")!.statsChanges).toContainEqual({
-      stat: "physicalAtk", value: 3, type: "fixed",
+      stat: "physicalAtk", value: 6, type: "fixed",
     });
     expect(cardByName("Botas de Impulso")!.statsChanges).toContainEqual({
-      stat: "vel", value: 7, type: "fixed",
+      stat: "vel", value: 8, type: "fixed",
     });
     expect(rulerValue("rare", 2)).toBe(7);
     expect(rulerValue("legendary", 6)).toBe(12);
-    // Corrompido não garante crítico nem forjado: base no máximo +12.
-    for (const name of ["Alma Corrompida", "Vínculo Maligno"]) {
-      const crit = cardByName(name)!.statsChanges.find(
-        (c) => c.stat === "critical"
-      );
-      expect(crit!.value).toBeLessThanOrEqual(12);
+    // Manopla biológica: ataque + resistência, sem crítico (26/12).
+    for (const name of ["Alma Biológica", "Vínculo Maligno"]) {
+      expect(
+        cardByName(name)!.statsChanges.some((c) => c.stat === "critical")
+      ).toBe(false);
     }
   });
 
@@ -124,12 +129,12 @@ describe("régua dos cards (25/12)", () => {
 });
 
 describe("reação de armadura (25/12)", () => {
-  test("valor = efeito do card +30%, sinergia = gerada/duração p/ cima", () => {
+  test("perneira desvia com chance por raridade, sinergia = gerada/duração p/ cima", () => {
     const botas = cardByName("Botas de Impulso")!;
     const reaction = armorReactionForCard(botas)!;
-    expect(reaction.statsChanges).toEqual([
-      { stat: "vel", value: 9, type: "fixed" },
-    ]);
+    expect(reaction.kind).toBe("dodge");
+    expect(reaction.dodgeChance).toBe(30); // rara
+    expect(reaction.statsChanges).toEqual([]);
     expect(reaction.synergyCost).toBe(
       Math.ceil(cardSynergyGain(botas) / botas.durationTurns)
     );
@@ -176,15 +181,15 @@ describe("reação de armadura (25/12)", () => {
       cardName: "Botas de Impulso",
     });
     expect(resolved.messages.join(" ")).toContain("Reação de Botas de Impulso");
-    // Synergy slice: ceil(15/3) = 5 spent.
-    expect(battle.getBattleState().battleSynergy.player2).toBe(synergyBefore - 5);
-    // Piece lost 1 duration (3 -> 2, minus turn ticks).
+    // Synergy slice: ceil(15/4) = 4 spent.
+    expect(battle.getBattleState().battleSynergy.player2).toBe(synergyBefore - 4);
+    // Piece lost 1 duration (4 -> 3, minus turn ticks).
     const piece = battle
       .getBattleState()
       .player2.activeNexian.activeEffects.find(
         (e) => e.cardName === "Botas de Impulso"
       );
-    expect(piece!.remainingTurns).toBeLessThan(3);
+    expect(piece!.remainingTurns).toBeLessThan(4);
   });
 
   test("contra-ataque das manoplas devolve dano após o golpe", () => {

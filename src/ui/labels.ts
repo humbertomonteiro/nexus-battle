@@ -7,6 +7,7 @@ import {
   type EquipmentSlot,
   type NexianCard,
 } from "../core/types/CardsTypes";
+import { biologicalIdentityText as creationBiologicalIdentityText } from "../core/services/CardCreation";
 
 /** Front labels (pt-BR). Code identifiers stay in English. */
 export const PEOPLE_LABELS: Record<People, string> = {
@@ -53,7 +54,7 @@ export const RARITY_LABELS: Record<CardRarity, string> = {
   common: "COMUM",
   rare: "RARA",
   legendary: "LENDÁRIA",
-  corrupted: "CORROMPIDA",
+  corrupted: "BIOLÓGICA",
 };
 
 export const TYPE_LABELS: Record<CardType, string> = {
@@ -84,6 +85,32 @@ export function cardTypeLabel(card: NexianCard): string {
         ? `Armadura · ${ARMOR_SUBCLASS_LABELS[card.armorSubclass]}`
         : TYPE_LABELS[card.cardType];
   return isCorruptedCard(card)
-    ? `${base} ${card.cardType === "shield" ? "corrompido" : "corrompida"}`
+    ? `${base} ${card.cardType === "shield" ? "biológico" : "biológica"}`
     : base;
+}
+
+/**
+ * Biological identity line (Humberto, 26/12): every biological
+ * piece shows its category -- people / element / hybrid -- the
+ * new battle skill it opens and what it changes, in the card,
+ * the list, the detail and the battle. One text, from
+ * CardCreation, so catalog/creation/front never drift.
+ */
+export function biologicalIdentityText(card: NexianCard): string | null {
+  if (!isCorruptedCard(card)) return null;
+  const people =
+    card.biological?.people ??
+    card.modifiers?.biologicalSkill?.people ??
+    card.created?.people;
+  const element =
+    card.biological?.element ??
+    card.modifiers?.biologicalSkill?.element ??
+    card.modifiers?.elementalSkill?.element ??
+    card.created?.element;
+  const kind =
+    card.biological?.kind ??
+    card.modifiers?.biologicalSkill?.kind ??
+    (people && element ? "hybrid" : people ? "people" : element ? "element" : null);
+  if (!kind) return "Biológica: paga HP em vez de mana.";
+  return creationBiologicalIdentityText(kind, people, element);
 }

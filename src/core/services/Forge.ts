@@ -5,6 +5,7 @@ import {
 } from "../types/CardsTypes";
 import { cardByName } from "../../data/NexianCards";
 import { armorReactionForCard } from "./ArmorReaction";
+import { biologicalSkillName } from "./CardCreation";
 import {
   dismantleFamily,
   forgeMaterialId,
@@ -28,9 +29,13 @@ import {
  *   legendary/corrupted -- the expensive cards -- also get a
  *   small percentage push on top.
  * - Affix choice when crossing 50% and 100% (Duradouro / Leve /
- *   Sinérgico), chosen right after the roll that crossed.
- * - Legendary/corrupted spend jewels only near the top;
- *   corrupted forges with corrupted fragments.
+ *   Sinérgico), chosen right after the roll that crossed. Leve
+ *   is never offered when it would do nothing: a card already
+ *   at 1 mana (Humberto, 26/12) -- corrupted keeps it, since
+ *   there Leve lowers the HP price instead.
+ * - Legendary/biological spend jewels only near the top;
+ *   biological improvement follows its category material:
+ *   people fragment, element elemental core, hybrid both.
  * - No failure: the band, the cost and the effect range show
  *   before confirming.
  *
@@ -48,9 +53,35 @@ export const FORGE_AFFIX_LABELS: Record<ForgeAffix, string> = {
 
 export const FORGE_AFFIX_DESCRIPTIONS: Record<ForgeAffix, string> = {
   durable: "+1 rodada de duração",
-  light: "−1 de mana (mínimo 1); corrompida paga −5% de HP",
+  light: "−1 de mana (mínimo 1); biológica paga −5% de HP",
   synergic: "+5 de sinergia ao materializar",
 };
+
+/**
+ * Affixes that actually do something on this card, given the
+ * ones already chosen. Leve drops out once the mana cost is
+ * already 1 (base cost 1, or a previous Leve brought it there):
+ * offering it would burn the earned choice on nothing.
+ */
+export function forgeAffixOptions(
+  card: NexianCard,
+  chosen: ForgeAffix[] = []
+): ForgeAffix[] {
+  const all: ForgeAffix[] = ["durable", "light", "synergic"];
+  if (isCorruptedCard(card)) return all;
+  const effectiveMana =
+    card.manaCost - chosen.filter((a) => a === "light").length;
+  return effectiveMana <= 1 ? all.filter((a) => a !== "light") : all;
+}
+
+/** Keeps only affixes that do something, in order (old saves). */
+function validAffixes(card: NexianCard, affixes: ForgeAffix[]): ForgeAffix[] {
+  const kept: ForgeAffix[] = [];
+  for (const affix of affixes.slice(0, 2)) {
+    if (forgeAffixOptions(card, kept).includes(affix)) kept.push(affix);
+  }
+  return kept;
+}
 
 export interface CardForgeState {
   /** Capacity percentage reached, 0-100. */
@@ -115,7 +146,7 @@ export const FORGE = {
       materialRarity: Array(10).fill("legendary") as MaterialRarity[],
       jewels: [0, 0, 0, 0, 0, 0, 0, 1, 2, 3],
     },
-    // Corrupted: material column counts corrupted fragments.
+    // Biological: material column counts category material(s).
     corrupted: {
       coins: [70, 90, 120, 160, 210, 270, 350, 450, 570, 720],
       material: [1, 1, 2, 2, 3, 3, 4, 4, 5, 6],
@@ -252,6 +283,8 @@ export interface ForgeCost {
   materialId: string;
   materialName: string;
   material: number;
+  /** Every material spent (hybrid biological: fragment + core). */
+  materials: { materialId: string; materialName: string; quantity: number }[];
   coins: number;
   jewels: number;
 }
@@ -262,14 +295,49 @@ export function forgeCost(card: NexianCard, percent: number): ForgeCost | null {
   const band = Math.min(9, Math.max(0, Math.floor(percent / 10)));
   const table = FORGE.costs[card.rarity];
   const family = dismantleFamily(card);
-  const materialId =
+  const quantity = table.material[band];
+  const materials =
     family === "corrupted"
-      ? "corrupted-fragment"
-      : forgeMaterialId(family, table.materialRarity[band]);
+      ? (() => {
+          const kind =
+            card.biological?.kind ??
+            card.modifiers?.biologicalSkill?.kind ??
+            "people";
+          const ids =
+            kind === "hybrid"
+              ? ["corrupted-fragment", "elemental-core"]
+              : [
+                  kind === "element"
+                    ? "elemental-core"
+                    : "corrupted-fragment",
+                ];
+          // Hybrid splits the same total between fragment and core.
+          return ids.map((materialId, index) => ({
+            materialId,
+            materialName: materialById(materialId)?.name ?? materialId,
+            quantity:
+              ids.length === 1
+                ? quantity
+                : index === 0
+                  ? Math.ceil(quantity / 2)
+                  : Math.max(1, Math.floor(quantity / 2)),
+          })).filter((material) => material.quantity > 0);
+        })()
+      : [
+          {
+            materialId: forgeMaterialId(family, table.materialRarity[band]),
+            materialName:
+              materialById(
+                forgeMaterialId(family, table.materialRarity[band])
+              )?.name ?? forgeMaterialId(family, table.materialRarity[band]),
+            quantity,
+          },
+        ];
   return {
-    materialId,
-    materialName: materialById(materialId)?.name ?? materialId,
-    material: table.material[band],
+    materialId: materials[0].materialId,
+    materialName: materials[0].materialName,
+    material: quantity,
+    materials,
     coins: table.coins[band],
     jewels: table.jewels[band],
   };
@@ -279,14 +347,21 @@ export function canAffordForge(economy: EconomyState, cost: ForgeCost): boolean 
   return (
     economy.coins >= cost.coins &&
     economy.jewels >= cost.jewels &&
-    (economy.materials[cost.materialId] ?? 0) >= cost.material
+    cost.materials.every(
+      (material) =>
+        (economy.materials[material.materialId] ?? 0) >= material.quantity
+    )
   );
 }
 
 export function payForgeCost(economy: EconomyState, cost: ForgeCost): EconomyState {
   const materials = { ...economy.materials };
-  materials[cost.materialId] = (materials[cost.materialId] ?? 0) - cost.material;
-  if (materials[cost.materialId] <= 0) delete materials[cost.materialId];
+  for (const material of cost.materials) {
+    materials[material.materialId] =
+      (materials[material.materialId] ?? 0) - material.quantity;
+    if (materials[material.materialId] <= 0)
+      delete materials[material.materialId];
+  }
   return {
     ...economy,
     coins: economy.coins - cost.coins,
@@ -342,8 +417,6 @@ export function applyForge(base: NexianCard, state: CardForgeState): NexianCard 
     const identityPoints = positive.length === 0 ? points : secondaryPoints;
     const raise = (value: number, pts: number): number =>
       value + pts + (expensive ? push(value) : 0);
-    if (modifiers.passiveBoost)
-      modifiers.passiveBoost.percent = raise(modifiers.passiveBoost.percent, identityPoints);
     if (modifiers.elementBoost)
       modifiers.elementBoost.percent = raise(modifiers.elementBoost.percent, identityPoints);
     if (modifiers.healPowerPercent != null)
@@ -370,7 +443,7 @@ export function applyForge(base: NexianCard, state: CardForgeState): NexianCard 
     }
   }
 
-  const affixes = state.affixes.slice(0, 2);
+  const affixes = validAffixes(base, state.affixes);
   const count = (affix: ForgeAffix) => affixes.filter((a) => a === affix).length;
   const corrupted = isCorruptedCard(base);
   const durationTurns = base.durationTurns + count("durable");
@@ -390,6 +463,9 @@ export function applyForge(base: NexianCard, state: CardForgeState): NexianCard 
       : `+${points} no efeito principal`;
   return {
     ...base,
+    // A created piece must keep its base snapshot after forging:
+    // save migration and the forge Base -> Agora detail read it.
+    baseCard: base.baseCard ?? (base.created ? base : undefined),
     statsChanges,
     modifiers,
     durationTurns,
@@ -413,7 +489,7 @@ export function forgedCard(card: NexianCard, record: CardForgeRecord): NexianCar
     card.forge.affixes.length === state.affixes.length
   )
     return card;
-  return applyForge(cardByName(card.name) ?? card, state);
+  return applyForge(card.baseCard ?? cardByName(card.name) ?? card, state);
 }
 
 const STAT_LABELS: Record<string, string> = {
@@ -438,8 +514,28 @@ export function forgeEffectLines(card: NexianCard): string[] {
     lines.push(`${sign}${change.value}${suffix} de ${STAT_LABELS[change.stat] ?? change.stat}`);
   }
   const m = card.modifiers;
-  if (m?.passiveBoost) lines.push(`Passiva do povo ${m.passiveBoost.percent}% mais forte`);
-  if (m?.elementBoost) lines.push(`+${m.elementBoost.percent}% nos elementos do catalisador`);
+  if (m?.biologicalSkill || m?.elementBoost) {
+    const skill = m.biologicalSkill;
+    const people = skill?.people ?? card.biological?.people;
+    const element = skill?.element ?? card.biological?.element ?? m.elementBoost?.elements[0];
+    const elementLabel = element ? {fire:"Fogo",water:"Água",earth:"Terra",wind:"Vento",ice:"Gelo",lightning:"Raio",forest:"Floresta",light:"Luz",darkness:"Trevas",physical:"Físico"}[element] : "";
+    const peopleLabel = people ? people[0].toUpperCase() + people.slice(1) : "";
+    const kindLabel = skill?.kind === "hybrid" ? "híbrida" : skill?.kind === "people" ? "de raça" : "de elemento";
+    const chanceText = skill
+      ? skill.kind === "people"
+        ? `${skill.effectChance}% de chance de ativar a passiva`
+        : skill.kind === "element"
+          ? `${skill.effectChance}% de chance de ativar o efeito de ${elementLabel}`
+          : `${skill.effectChance}% de chance de ativar a passiva e o efeito de ${elementLabel}`
+      : "";
+    lines.push(
+      `Biológica ${kindLabel}${peopleLabel ? ` ${peopleLabel}` : ""}${elementLabel && skill?.kind !== "people" ? ` de ${elementLabel}` : ""}: ` +
+        [
+          skill ? `habilidade nova em batalha: ${biologicalSkillName(skill.kind, people, element)}, ${skill.damage} de dano, cooldown ${skill.cooldownRounds}, ${chanceText}, usar paga ${skill.hpCostPercent}% do HP` : "",
+          m.elementBoost ? `habilidades do elemento +${m.elementBoost.percent}%` : "",
+        ].filter(Boolean).join(" · ")
+    );
+  }
   if (m?.healPowerPercent != null) lines.push(`Curas elementais +${m.healPowerPercent}%`);
   if (m?.elementalPowerPercent != null)
     lines.push(`Técnicas elementais +${m.elementalPowerPercent}%`);
@@ -473,7 +569,11 @@ export function normalizeCardForge(raw: unknown): CardForgeRecord {
   };
   for (const [name, value] of Object.entries(raw as Record<string, unknown>)) {
     const base = cardByName(name);
-    if (!base || !value || typeof value !== "object") continue;
+    if (!value || typeof value !== "object") continue;
+    // Unknown name only survives as a player-forged piece (percent
+    // shape); legacy step entries for unknown cards still drop.
+    if (!base && typeof (value as { percent?: unknown }).percent !== "number")
+      continue;
     const data = value as {
       percent?: unknown;
       level?: unknown;
@@ -484,24 +584,31 @@ export function normalizeCardForge(raw: unknown): CardForgeRecord {
       typeof data.percent === "number"
         ? Math.round(data.percent)
         : typeof data.level === "number"
-          ? Math.round((data.level / legacySteps[base.rarity]) * 100)
+          ? Math.round((data.level / legacySteps[base?.rarity ?? "common"]) * 100)
           : 0;
     percent = Math.max(0, Math.min(100, percent));
     if (percent <= 0) continue;
     const earned = FORGE.affixThresholds.filter((t) => percent >= t).length;
-    const affixes = Array.isArray(data.affixes)
+    const stored = Array.isArray(data.affixes)
       ? (data.affixes.filter(
           (a): a is ForgeAffix =>
             a === "durable" || a === "light" || a === "synergic"
         ) as ForgeAffix[]).slice(0, earned)
       : [];
+    // A stored Leve that does nothing (card already at 1 mana)
+    // is dropped and its choice returns as pending, so the
+    // player picks a replacement instead of losing the affix.
+    const affixes = base ? validAffixes(base, stored) : stored;
     const pendingRaw =
       typeof data.pendingAffixes === "number"
         ? Math.floor(data.pendingAffixes)
-        : earned - affixes.length;
+        : earned - stored.length;
     const pendingAffixes = Math.max(
       0,
-      Math.min(earned - affixes.length, pendingRaw)
+      Math.min(
+        earned - affixes.length,
+        pendingRaw + (stored.length - affixes.length)
+      )
     );
     record[name] = { percent, affixes, pendingAffixes };
   }

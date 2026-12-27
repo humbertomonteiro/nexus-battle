@@ -114,9 +114,9 @@ function expectedStat(card: NexianCard, stat: StatType): number {
   return Math.max(1, Math.round((BASE[stat] + fixedTotal) * multiplier));
 }
 
-describe("Fase 1.2 — auditoria de efeitos dos 41 cards", () => {
+describe("Fase 1.2 — auditoria de efeitos dos 56 cards", () => {
   test("cada card aplica atributos, debuffs, slot, duração e expira", () => {
-    expect(ALL_CARDS).toHaveLength(41);
+    expect(ALL_CARDS).toHaveLength(56);
     for (const card of ALL_CARDS) {
       const { nexian, player, effects, manager } = freshSetup(card);
       const hpBefore = nexian.stats.hp;
@@ -156,7 +156,8 @@ describe("Fase 1.2 — auditoria de efeitos dos 41 cards", () => {
 
       // Costs: corrupted pays HP and no mana; normal pays mana.
       if (isCorruptedCard(card)) {
-        const hpCost = Math.ceil((BASE.hpMax * (card.hpCostPercent ?? 0)) / 100);
+        // Base parcel + same-people/element extra (26/12).
+        const hpCost = manager.hpCostFor(card);
         expect(nexian.stats.hp).toBe(hpBefore - hpCost);
         expect(player.mana).toBe(manaBefore);
         expect(result.hpConsumed).toBe(hpCost);
@@ -184,11 +185,11 @@ describe("Fase 1.2 — auditoria de efeitos dos 41 cards", () => {
   });
 
   test("crítico e resistência somam pontos, não multiplicam a base", () => {
-    // Alma Corrompida: +8 de crítico sobre base 10 -> 18.
-    const alma = cardByName("Alma Corrompida")!;
-    const a = freshSetup(alma);
-    a.manager.useCard(alma);
-    expect(a.nexian.getEffectiveStat("critical")).toBe(18);
+    // Garra Dilaceradora: +3 de crítico sobre base 10 -> 13.
+    const garra = cardByName("Garra Dilaceradora")!;
+    const a = freshSetup(garra);
+    a.manager.useCard(garra);
+    expect(a.nexian.getEffectiveStat("critical")).toBe(13);
 
     // Elmo de Ferro: +3 de resistência sobre base 5 -> 8.
     const elmo = cardByName("Elmo de Ferro")!;
@@ -197,33 +198,14 @@ describe("Fase 1.2 — auditoria de efeitos dos 41 cards", () => {
     expect(b.nexian.getEffectiveStat("resistance")).toBe(8);
   });
 
-  test("modificadores são consumidos: passiva, elemento, execute, guarda, cura, on-hit", () => {
+  test("modificadores: povo/elemento só biológica; sem amplificação em card", () => {
     const cases: [string, (n: Nexian) => void][] = [
-      ["Manoplas do Ímpeto", (n) => expect(n.passiveBoostPercent("drakony")).toBe(50)],
-      ["Garras do Dreno", (n) => expect(n.passiveBoostPercent("nharuk")).toBe(50)],
-      ["Ferrões de Quitina", (n) => expect(n.passiveBoostPercent("kheprid")).toBe(50)],
-      ["Grevas do Instinto", (n) => expect(n.passiveBoostPercent("ferani")).toBe(50)],
-      ["Manto da Ilusão", (n) => expect(n.passiveBoostPercent("etheren")).toBe(50)],
-      ["Amuleto da Maré", (n) => {
-        expect(n.passiveBoostPercent("thalassai")).toBe(50);
-        expect(n.healPowerPercent("water")).toBe(20);
-      }],
-      ["Catalisador Ígneo", (n) => {
-        expect(n.elementBoostPercent("fire")).toBe(6);
-        expect(n.elementBoostPercent("water")).toBe(0);
-      }],
-      ["Catalisador Abissal", (n) => expect(n.elementBoostPercent("darkness")).toBe(6)],
-      ["Catalisador Primordial", (n) => expect(n.elementBoostPercent("forest")).toBe(6)],
-      ["Espada Sombria", (n) => {
-        expect(n.executeBonusPercent(40)).toBe(15);
-        expect(n.executeBonusPercent(80)).toBe(0);
-      }],
-      ["Coroa de Guerra", (n) => expect(n.amplificationBonusPercent()).toBe(4)],
-      ["Armadura de Âncora", (n) => expect(n.amplificationBonusPercent()).toBe(6)],
-      ["Armadura Casulo", (n) => expect(n.amplificationBonusPercent()).toBe(4)],
-      ["Lâmina Envenenada", (n) => expect(n.onHitRiders()).toHaveLength(1)],
-      ["Maça de Impacto", (n) => expect(n.onHitRiders()).toHaveLength(1)],
-      ["Lâmina de Forja", (n) => expect(n.onHitRiders()).toHaveLength(1)],
+      ["Coroa de Guerra", (n) => expect(n.amplificationBonusPercent()).toBe(0)],
+      ["Armadura de Âncora", (n) => expect(n.amplificationBonusPercent()).toBe(0)],
+      ["Armadura Casulo", (n) => expect(n.amplificationBonusPercent()).toBe(0)],
+      ["Manoplas de Guerra", (n) => expect(n.elementBoostPercent("fire")).toBe(0)],
+      ["Manoplas Ígneas", (n) => expect(n.elementBoostPercent("fire")).toBe(0)],
+      ["Lâmina Afiada", (n) => expect(n.onHitRiders()).toHaveLength(0)],
     ];
     for (const [name, check] of cases) {
       const card = cardByName(name)!;
@@ -233,15 +215,15 @@ describe("Fase 1.2 — auditoria de efeitos dos 41 cards", () => {
     }
   });
 
-  test("escudo absorve antes do HP e corrompida não se destrói", () => {
+  test("escudo absorve antes do HP e biológica não se destrói", () => {
     const shield = cardByName("Escudo de Ferro")!;
     const s = freshSetup(shield);
     s.manager.useCard(shield);
     const absorbed = s.effects.absorbDefense(s.nexian, 30);
-    expect(absorbed.absorbed).toBe(24);
-    expect(absorbed.remaining).toBe(6);
+    expect(absorbed.absorbed).toBe(25);
+    expect(absorbed.remaining).toBe(5);
 
-    const alma = cardByName("Alma Corrompida")!;
+    const alma = cardByName("Alma Biológica")!;
     const c = freshSetup(alma);
     expect(c.manager.useCard(alma).success).toBe(true);
     // Stays in the deck and can materialize again next battle.
@@ -256,7 +238,7 @@ describe("Fase 1.2 — auditoria de efeitos dos 41 cards", () => {
 });
 
 describe("Fase 1.2 — sons de carta", () => {
-  test("hover folheia com throttle; metal por tipo; corrompida mais densa; mute silencia", async () => {
+  test("hover folheia com throttle; metal por tipo; biológica mais densa; mute silencia", async () => {
     let nodes = 0;
     const param = () => ({
       value: 0,

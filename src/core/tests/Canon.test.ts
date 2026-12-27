@@ -65,9 +65,9 @@ describe("Canon data (Etapa 2.1)", () => {
     expect(names).not.toContain("Raio Laser");
   });
 
-  test("starter deck: 10 cards, five cost 1 and five cost 2", () => {
+  test("starter deck: 10 cards, commons cost 1 and the rare costs 2 (26/12)", () => {
     expect(starterCards).toHaveLength(10);
-    expect(starterCards.map((c) => c.manaCost)).toEqual([1, 1, 1, 1, 1, 2, 2, 2, 2, 2]);
+    expect(starterCards.map((c) => c.manaCost)).toEqual([1, 1, 1, 1, 1, 1, 1, 1, 1, 2]);
   });
 
   test("the 6 biological passives exist with guide names", () => {

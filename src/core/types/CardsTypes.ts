@@ -1,5 +1,5 @@
 import type { StatsChanges } from "./EffectTypes";
-import type { Element, People } from "./Types";
+import type { NexianElement, People } from "./Types";
 
 /**
  * Rarity is mostly tied to cost (common 1-2, rare 3-4, legendary
@@ -41,21 +41,20 @@ export const ARMOR_SUBCLASS_SLOT: Record<ArmorSubclass, EquipmentSlot> = {
 
 /**
  * Positive attributes each armor subclass may grant (Humberto's map,
- * 23/12): helmet accuracy/resistance/human amplification, chestplate
- * defense/resistance/human amplification, gauntlets physical attack/
- * elemental attack/resistance/critical, greaves speed/
- * critical/resistance. "Resistance" is the resistance
- * stat, as armor resistance already worked; human amplification is
- * the humanAmplificationBonusPercent modifier (helmet/chestplate
- * only, converted from the old human guard in Fase 3). Debuffs (the
- * weight/price of a piece) and identity modifiers (passive/element
- * amplifiers) are not positive attributes and stay allowed.
+ * 23/12): helmet accuracy/resistance/critical, chestplate defense/
+ * resistance (the big defense piece), gauntlets physical OR elemental
+ * attack + resistance (never both attacks), greaves speed/accuracy/
+ * resistance (Humberto, 26/12 card rules). Weapon: physical attack,
+ * elemental attack and critical (both attacks may coexist). Shield:
+ * resistance pool only. Debuffs are speed-only, on the wearer, as the
+ * price of an out-of-curve piece. Identity modifiers (passive/element
+ * amplifiers) live only on biological pieces.
  */
 export const ARMOR_ATTRIBUTE_MAP: Record<ArmorSubclass, readonly string[]> = {
-  helmet: ["accuracy", "resistance"],
+  helmet: ["accuracy", "resistance", "critical"],
   chestplate: ["def", "resistance"],
-  gauntlets: ["physicalAtk", "elementalAtk", "resistance", "critical"],
-  greaves: ["vel", "critical", "resistance"],
+  gauntlets: ["physicalAtk", "elementalAtk", "resistance"],
+  greaves: ["vel", "accuracy", "resistance"],
 };
 
 export const AMPLIFICATION_SUBCLASSES: readonly ArmorSubclass[] = [
@@ -72,12 +71,60 @@ export interface CardUseResult {
   hpConsumed?: number;
 }
 
+/**
+ * Biological categories (Humberto, 26/12, canon-faithful): in the
+ * story the human wears the biological weapon to gain a people's
+ * effect and/or an elemental skill. In the game the human does not
+ * fight, so the piece carries it:
+ * - "people": a new battle skill with the people's effect and no
+ *   element (plus the passive amplifier), weaker, lower HP price.
+ * - "element": a new battle skill of the element, with the
+ *   element's effect chance -- stronger.
+ * - "hybrid": ONE battle skill carrying both effects, very
+ *   powerful, higher HP price, scroll is story-rare.
+ * Every biological piece opens its skill in battle (Humberto,
+ * 26/12): using it pays a smaller HP parcel, never synergy.
+ * Same people/element as the partner nexian pays extra HP
+ * (both together, more still) -- repeated power costs more.
+ */
+export type BiologicalKind = "people" | "element" | "hybrid";
+
+export interface BiologicalIdentity {
+  kind: BiologicalKind;
+  people?: People;
+  element?: NexianElement;
+}
+
 /** Extra identity a card can carry beyond flat stat changes. */
 export interface CardModifiers {
-  /** Amplifies the named people's biological passive by this %. */
-  passiveBoost?: { people: People; percent: number };
+  /**
+   * The piece's own battle skill (every biological category):
+   * equipped, it opens a new skill in battle beyond the stats.
+   * People = people's effect, no element; element = element's
+   * effect; hybrid = one skill with both effects. Using it pays
+   * hpCostPercent of max HP (smaller than equipping).
+   */
+  biologicalSkill?: {
+    kind: BiologicalKind;
+    people?: People;
+    element?: NexianElement;
+    /** Skill base damage (added to physical/elemental attack). */
+    damage: number;
+    cooldownRounds: number;
+    /** % of max HP paid per use, before same-people/element extra. */
+    hpCostPercent: number;
+    /** Chance % of the people/element effect proccing. */
+    effectChance: number;
+  };
+  /** Legacy shape (pre habilidade biológica): read-only fallback. */
+  elementalSkill?: {
+    element: NexianElement;
+    damage: number;
+    synergyCost: number;
+    cooldownRounds: number;
+  };
   /** Amplifies elemental technique damage/healing of these elements. */
-  elementBoost?: { elements: Element[]; percent: number };
+  elementBoost?: { elements: NexianElement[]; percent: number };
   /** Amplifies every elemental technique (damage and healing). */
   elementalPowerPercent?: number;
   /** Amplifies elemental healing techniques only. */
@@ -113,6 +160,8 @@ export interface NexianCard {
   armorSubclass?: ArmorSubclass;
   /** Corrupted version of its type: own color, pays HP, not mana. */
   corrupted?: boolean;
+  /** Biological identity: people / element / hybrid (26/12). */
+  biological?: BiologicalIdentity;
   /** Mana cost; corrupted cards use 0 and pay hpCostPercent instead. */
   manaCost: number;
   /** Corrupted only: % of the partner's max HP paid on materialization. */
@@ -132,7 +181,7 @@ export interface NexianCard {
   resistancePool?: number;
   modifiers?: CardModifiers;
   /** Which attack attribute this piece feeds, when it is a weapon. */
-  attackKind?: "physical" | "elemental";
+  attackKind?: "physical" | "elemental" | "hybrid";
   /** Artwork key under public/assets/cards/. */
   art: string;
   /** Forge state applied by the alchemist (Fase 5); absent = 0%.
@@ -147,6 +196,18 @@ export interface NexianCard {
   /** Development access copy (all cards unlocked for testing);
    *  not a real owned copy -- never dismantles. */
   devOnly?: boolean;
+  /** Forged by the player (Fase 6): path + biological identity. */
+  created?: {
+    path: string;
+    kind?: BiologicalKind;
+    people?: People;
+    element?: NexianElement;
+    twoHanded?: boolean;
+    gauntletAttackKind?: "physical" | "elemental";
+  };
+  /** Base snapshot of a created card, so improvement re-applies
+   *  over the forged base after save/load (no catalog entry). */
+  baseCard?: NexianCard;
 }
 
 export function isCorruptedCard(card: NexianCard): boolean {

@@ -1,13 +1,23 @@
 import { BattleActor } from "../services/BattleActor";
 import { EffectManager } from "../services/EffectManager";
-import { PassiveManager } from "../services/PassiveManager";
+import { BIOLOGICAL_GUARDS, PassiveManager } from "../services/PassiveManager";
+import {
+  biologicalMatchExtraPercent,
+  biologicalSkillFor,
+  biologicalSkillName,
+} from "../services/CardCreation";
+import {
+  ELECTROCUTED_CHANCE,
+  ELEMENTAL_EFFECT_CHANCE,
+} from "../services/ElementalEffects";
 import { CardManager, cardSynergyGain } from "../services/CardManager";
 import {
   armorReactionForEffect,
   type ArmorReaction,
 } from "../services/ArmorReaction";
 import type { Skill } from "../types/NexianTypes";
-import type { NexianCard } from "../types/CardsTypes";
+import type { BiologicalKind, NexianCard } from "../types/CardsTypes";
+import type { NexianElement, People } from "../types/Types";
 import type {
   ActiveEffect,
   EffectAnimationEvent,
@@ -52,6 +62,39 @@ export interface TurnQueueEntry {
 
 export type EnemyIntent = "nexian" | "heal";
 
+export type ReactionStage = "defense" | "annulDodge";
+
+/**
+ * Own battle skill of an equipped biological piece (Humberto,
+ * 26/12): equipping opens a NEW skill beyond the stats -- people
+ * (people's effect, no element), element (element's effect) or
+ * hybrid (one skill, both effects). Using it pays a smaller HP
+ * parcel, never synergy; same people/element as the partner
+ * pays extra, both together more. One per turn per pair,
+ * cooldown per piece, does not consume the nexian's attack.
+ */
+export interface BiologicalSkillOption {
+  cardName: string;
+  kind: BiologicalKind;
+  people?: People;
+  element?: NexianElement;
+  /** Ímpeto / Fogo / Instinto de Trevas. */
+  skillName: string;
+  damage: number;
+  cooldownRounds: number;
+  /** Rounds until ready again (0 = ready). */
+  cooldownLeft: number;
+  /** Chance % of the people/element effect proccing. */
+  effectChance: number;
+  /** HP % paid per use, same-people/element extra included. */
+  hpCostPercent: number;
+  /** HP paid per use at the partner's current max HP. */
+  hpCost: number;
+  samePeople: boolean;
+  sameElement: boolean;
+  affordable: boolean;
+}
+
 export interface PendingReaction {
   /** Unique per declared hit: the UI timer keys on it, never leaks. */
   id: number;
@@ -59,6 +102,11 @@ export interface PendingReaction {
   windowMs: number;
   attacker: BattleSide;
   defender: BattleSide;
+  /** Who must decide now (defender, or attacker annulling a dodge). */
+  decisionSide: BattleSide;
+  stage: ReactionStage;
+  /** A critical is coming: chestplate may break to avoid it. */
+  criticalIncoming: boolean;
   skill: Skill;
   estimatedDamage: number;
   /** Affordable reactive shields in the defender's hand. */
@@ -135,6 +183,11 @@ export interface BattleState {
   /** Probable enemy target this round (never exact: Instinto is a reflex now). */
   enemyIntent: EnemyIntent;
   enemyIntentExact: boolean;
+  /** Biological piece skills equipped per side (26/12). */
+  biologicalSkills: {
+    player1: BiologicalSkillOption[];
+    player2: BiologicalSkillOption[];
+  };
 }
 
 export class Battle {
@@ -178,6 +231,16 @@ export class Battle {
     player1: null,
     player2: null,
   };
+  /** Biological skill cooldown: side -> card name -> ready round. */
+  private biologicalReadyRound: {
+    player1: Map<string, number>;
+    player2: Map<string, number>;
+  } = { player1: new Map(), player2: new Map() };
+  /** One biological skill per turn per pair (26/12). */
+  private biologicalUsedTurn: { player1: string | null; player2: string | null } = {
+    player1: null,
+    player2: null,
+  };
   /** Mana spent on reactive cards since that player's last turn. */
   private reactiveSpent = { player1: 0, player2: 0 };
   private evolvedThisBattle = { player1: false, player2: false };
@@ -186,6 +249,10 @@ export class Battle {
     id: number;
     attacker: BattleSide;
     skill: Skill;
+    stage: ReactionStage;
+    /** Critical pre-rolled at declaration so the chestplate warning
+     *  is honest: the player decides knowing a critical is coming. */
+    critical: boolean;
   } | null = null;
   private pendingSeq = 0;
   private endReason: string | null = null;
@@ -438,8 +505,17 @@ export class Battle {
     return this.reactionUsedTurn[side] !== this.turnKey();
   }
 
-  /** Equipped armor that can react now (synergy pays the slice). */
-  armorReactionOptions(side: BattleSide): ArmorReaction[] {
+  /**
+   * Equipped armor that can react now (26/12): defender greaves
+   * (dodge chance), gauntlets (counter) and -- only when a critical
+   * is actually coming -- chestplate (breaks to avoid it). Helmet
+   * reacts for the attacker, annulling a dodge, in its own stage.
+   */
+  armorReactionOptions(
+    side: BattleSide,
+    critical = this.pending?.critical ?? false,
+    stage: ReactionStage = this.pending?.stage ?? "defense"
+  ): ArmorReaction[] {
     if (!this.reactionAvailable(side)) return [];
     const nexian = this.sidePlayer(side).activeNexian;
     return nexian.activeEffects
@@ -451,6 +527,13 @@ export class Battle {
       )
       .map((e) => armorReactionForEffect(e))
       .filter((r): r is ArmorReaction => Boolean(r))
+      .filter((r) =>
+        stage === "annulDodge"
+          ? r.kind === "annulDodge"
+          : r.kind === "dodge" ||
+            r.kind === "counter" ||
+            (r.kind === "breakCritical" && critical)
+      )
       .filter((r) => this.battleSynergy[side] >= r.synergyCost);
   }
 
@@ -480,15 +563,25 @@ export class Battle {
   getPendingReaction(): PendingReaction | null {
     if (!this.pending) return null;
     const defender = this.otherSide(this.pending.attacker);
+    const decisionSide =
+      this.pending.stage === "annulDodge" ? this.pending.attacker : defender;
     return {
       id: this.pending.id,
       windowMs: REACTION_WINDOW_MS,
       attacker: this.pending.attacker,
       defender,
+      decisionSide,
+      stage: this.pending.stage,
+      criticalIncoming: this.pending.critical,
       skill: this.pending.skill,
       estimatedDamage: this.estimateFor(this.pending.attacker, this.pending.skill),
-      reactiveCards: this.reactiveOptions(defender),
-      armorReactions: this.armorReactionOptions(defender),
+      reactiveCards:
+        this.pending.stage === "defense" ? this.reactiveOptions(defender) : [],
+      armorReactions: this.armorReactionOptions(
+        decisionSide,
+        this.pending.critical,
+        this.pending.stage
+      ),
     };
   }
 
@@ -689,6 +782,10 @@ export class Battle {
       },
       enemyIntent: this.enemyIntent(),
       enemyIntentExact: false,
+      biologicalSkills: {
+        player1: this.biologicalSkillOptions("player1"),
+        player2: this.biologicalSkillOptions("player2"),
+      },
     };
   }
 
@@ -786,14 +883,29 @@ export class Battle {
     // damaging hit, not only strong ones.
     if (!skill.healPercent && skill.damage > 0) {
       const estimated = this.estimateFor(player, skill);
+      // Critical is pre-rolled at declaration (26/12) so a
+      // chestplate warning only appears when a critical is truly
+      // coming, and the player decides knowing it.
+      const critical =
+        Math.random() * 100 < attacker.getEffectiveStat("critical");
       if (
         this.reactiveOptions(targetPlayer).length > 0 ||
-        this.armorReactionOptions(targetPlayer).length > 0
+        this.armorReactionOptions(targetPlayer, critical, "defense").length > 0
       ) {
-        this.pending = { id: ++this.pendingSeq, attacker: player, skill };
+        this.pending = {
+          id: ++this.pendingSeq,
+          attacker: player,
+          skill,
+          stage: "defense",
+          critical,
+        };
         messages.push(
           `⚠️ ${attacker.name} declarou ${skill.name} contra ${defender.name} (dano estimado ~${estimated}). Janela de reação!`
         );
+        if (critical)
+          messages.push(
+            `⚡ Crítico vindo! ${defender.name} pode quebrar o peitoral para evitar.`
+          );
         this.messages = messages;
         return { messages, success: false, target: targetPlayer, pendingReaction: true };
       }
@@ -808,7 +920,7 @@ export class Battle {
    * it) or let it land — also what the 5s timer expiring does.
    */
   resolveReaction(
-    defender: BattleSide,
+    decider: BattleSide,
     choice:
       | { type: "reactive"; card: NexianCard }
       | { type: "armor"; cardName: string }
@@ -825,12 +937,43 @@ export class Battle {
     effectAnimations?: EffectAnimationEvent[];
   } {
     const messages: string[] = [];
-    if (!this.pending || this.otherSide(this.pending.attacker) !== defender) {
+    const pendingInfo = this.getPendingReaction();
+    if (!this.pending || !pendingInfo || pendingInfo.decisionSide !== decider) {
       messages.push("Não há ataque aguardando reação.");
       this.messages = messages;
-      return { messages, success: false, target: defender };
+      return { messages, success: false, target: decider };
     }
     const { attacker, skill } = this.pending;
+    const defender = this.otherSide(attacker);
+    let critical = this.pending.critical;
+
+    // Stage 2 (26/12 order): greaves dodged; the attacker's helmet
+    // may annul the dodge paying duration + synergy.
+    if (this.pending.stage === "annulDodge") {
+      if (choice.type === "armor") {
+        const result = this.executeArmorReaction(attacker, choice.cardName);
+        messages.push(...result.messages);
+        if (!result.success) {
+          this.messages = messages;
+          return { messages, success: false, target: defender, pendingReaction: true };
+        }
+        this.pending = null;
+        const resolved = this.resolveSkill(attacker, skill, critical);
+        return {
+          messages: [...messages, ...resolved.messages],
+          success: resolved.success,
+          target: resolved.target,
+          missed: resolved.missed,
+          criticalMultiplier: resolved.criticalMultiplier,
+          defenseAbsorbed: resolved.defenseAbsorbed,
+          defenseWear: resolved.defenseWear,
+          effectAnimations: resolved.effectAnimations,
+        };
+      }
+      // Let the dodge stand: the attack misses entirely.
+      this.pending = null;
+      return this.finishDodgedAttack(attacker, skill, messages);
+    }
 
     let counter: { damage: number; percent: number; cardName: string } | null =
       null;
@@ -839,30 +982,40 @@ export class Battle {
       messages.push(...result.messages);
       if (!result.success) {
         this.messages = messages;
-        return {
-          messages,
-          success: false,
-          target: defender,
-          pendingReaction: true,
-        };
+        return { messages, success: false, target: defender, pendingReaction: true };
       }
     } else if (choice.type === "armor") {
       const result = this.executeArmorReaction(defender, choice.cardName);
       messages.push(...result.messages);
       if (!result.success) {
         this.messages = messages;
-        return {
-          messages,
-          success: false,
-          target: defender,
-          pendingReaction: true,
-        };
+        return { messages, success: false, target: defender, pendingReaction: true };
       }
       counter = result.counter;
+      if (result.kind === "breakCritical") critical = false;
+      if (result.kind === "dodge" && result.dodged) {
+        // Dodge succeeded: attacker's helmet may annul it.
+        if (this.armorReactionOptions(attacker, critical, "annulDodge").length > 0) {
+          this.pending = { ...this.pending, stage: "annulDodge", critical };
+          messages.push(
+            `🪖 ${this.sidePlayer(attacker).activeNexian.name} pode anular o desvio com o elmo!`
+          );
+          this.messages = messages;
+          return {
+            messages,
+            success: false,
+            target: defender,
+            pendingReaction: true,
+            missed: true,
+          };
+        }
+        this.pending = null;
+        return this.finishDodgedAttack(attacker, skill, messages);
+      }
     }
 
     this.pending = null;
-    const resolved = this.resolveSkill(attacker, skill);
+    const resolved = this.resolveSkill(attacker, skill, critical);
     if (counter && !this.isBattleOver()) {
       const defenderNexian = this.sidePlayer(defender).activeNexian;
       const attackerNexian = this.sidePlayer(attacker).activeNexian;
@@ -897,9 +1050,46 @@ export class Battle {
     };
   }
 
+  /** Greaves dodge stood: skill is spent, no damage, turn passes. */
+  private finishDodgedAttack(
+    attacker: BattleSide,
+    skill: Skill,
+    messages: string[]
+  ): {
+    messages: string[];
+    success: boolean;
+    target: "player1" | "player2";
+    missed?: boolean;
+    criticalMultiplier?: number;
+    defenseAbsorbed?: number;
+    defenseWear?: number;
+    effectAnimations?: EffectAnimationEvent[];
+  } {
+    const defender = this.otherSide(attacker);
+    const cooldowns = attacker === "player1" ? this.p1Cooldowns : this.p2Cooldowns;
+    cooldowns.set(skill.id ?? skill.name, skill.turnCooldown);
+    messages.push(
+      `💨 ${this.sidePlayer(defender).activeNexian.name} desviou do ataque ${skill.name}!`
+    );
+    this.hasUsedSkillOrPassed[attacker] = true;
+    this.messages = messages;
+    if (!this.isBattleOver()) messages.push(...this.switchTurn());
+    return {
+      messages,
+      success: false,
+      target: defender,
+      missed: true,
+      criticalMultiplier: 1,
+      defenseAbsorbed: 0,
+      defenseWear: 0,
+      effectAnimations: this.drainEffectAnimations(),
+    };
+  }
+
   private resolveSkill(
     player: BattleSide,
-    skill: Skill
+    skill: Skill,
+    forcedCritical?: boolean
   ): {
     messages: string[];
     success: boolean;
@@ -922,7 +1112,8 @@ export class Battle {
       attacker,
       defender,
       skill,
-      this.amplificationPercentFor(player, skill)
+      this.amplificationPercentFor(player, skill),
+      { forcedCritical }
     );
     messages.push(...battleResult.messages);
 
@@ -1036,6 +1227,340 @@ export class Battle {
       defenseWear: battleResult.defenseWear,
       effectAnimations: [...effectAnimations, ...this.drainEffectAnimations()],
     };
+  }
+
+
+  /**
+   * Equipped biological pieces and the new skill each opens
+   * (26/12). Legacy pieces (elementalSkill only) still open
+   * theirs under the new rules.
+   */
+  biologicalSkillOptions(side: BattleSide): BiologicalSkillOption[] {
+    const nexian = this.sidePlayer(side).activeNexian;
+    const partnerElements = [nexian.element, nexian.secondaryElement].filter(
+      (e): e is NexianElement => Boolean(e)
+    );
+    return nexian.activeEffects
+      .filter((e) => e.slot && (e.biological || e.modifiers?.biologicalSkill || e.modifiers?.elementalSkill))
+      .map((e) => {
+        const identity = e.biological ?? {
+          kind: e.modifiers?.biologicalSkill?.kind ??
+            (e.modifiers?.biologicalSkill?.people && e.modifiers?.biologicalSkill?.element
+              ? "hybrid"
+              : e.modifiers?.biologicalSkill?.people
+                ? "people"
+                : "element"),
+          people: e.modifiers?.biologicalSkill?.people,
+          element: e.modifiers?.biologicalSkill?.element ?? e.modifiers?.elementalSkill?.element,
+        };
+        const skill =
+          e.modifiers?.biologicalSkill ??
+          biologicalSkillFor(identity.kind, identity.people, identity.element);
+        const ready =
+          this.biologicalReadyRound[side].get(e.cardName ?? e.name) ?? 0;
+        const hpCostPercent =
+          skill.hpCostPercent +
+          biologicalMatchExtraPercent(
+            identity,
+            { people: nexian.people, elements: partnerElements },
+            "use"
+          );
+        const hpCost = Math.ceil((nexian.stats.hpMax * hpCostPercent) / 100);
+        return {
+          cardName: e.cardName ?? e.name,
+          kind: identity.kind,
+          people: identity.people,
+          element: identity.element,
+          skillName: biologicalSkillName(
+            identity.kind,
+            identity.people,
+            identity.element
+          ),
+          damage: skill.damage,
+          cooldownRounds: skill.cooldownRounds,
+          cooldownLeft: Math.max(0, ready - this.round),
+          effectChance: skill.effectChance,
+          hpCostPercent,
+          hpCost,
+          samePeople: !!identity.people && identity.people === nexian.people,
+          sameElement:
+            !!identity.element && partnerElements.includes(identity.element),
+          affordable: nexian.stats.hp > hpCost,
+        };
+      });
+  }
+
+  /**
+   * The pair uses the biological piece's own skill (26/12):
+   * pays a smaller HP parcel (never synergy, never killing the
+   * partner), strikes through the nexian and rolls the
+   * people/element effect at the category chance. A nexian of
+   * another people uses the weapon's power all the same; same
+   * people/element already paid extra in the option's HP cost.
+   * Caps: one per turn, cooldown per piece, guards are
+   * single-use. No passive amplifier: same people/element only
+   * pays extra HP (in the option cost).
+   */
+  executeBiologicalSkillAction(
+    player: BattleSide,
+    cardName: string
+  ): {
+    messages: string[];
+    success: boolean;
+    target: BattleSide;
+    effectAnimations?: EffectAnimationEvent[];
+  } {
+    const targetPlayer = this.otherSide(player);
+    const fail = (message: string) => {
+      this.messages = [message];
+      return { messages: [message], success: false, target: targetPlayer };
+    };
+    if (this.isBattleOver()) return fail("A batalha já acabou.");
+    if (this.currentTurn !== player) return fail("Não é a vez da sua dupla.");
+    if (this.isExtraActionTurn)
+      return fail("Ação extra é só do nexian: o humano já deu suporte neste round.");
+    if (this.biologicalUsedTurn[player] === this.turnKey())
+      return fail("Já houve uma habilidade biológica neste turno.");
+    const option = this.biologicalSkillOptions(player).find(
+      (o) => o.cardName === cardName
+    );
+    if (!option) return fail("Essa peça biológica não está equipada.");
+    if (option.cooldownLeft > 0)
+      return fail(
+        `${option.skillName} em recarga por ${option.cooldownLeft} round(s).`
+      );
+    if (!option.affordable)
+      return fail(
+        `HP insuficiente: ${option.skillName} pede ${option.hpCost} de HP (${option.hpCostPercent}%).`
+      );
+
+    const attacker = this.sidePlayer(player).activeNexian;
+    const defender = this.sidePlayer(targetPlayer).activeNexian;
+    attacker.stats.hp = Math.max(1, attacker.stats.hp - option.hpCost);
+    this.biologicalUsedTurn[player] = this.turnKey();
+    this.biologicalReadyRound[player].set(
+      cardName,
+      this.round + option.cooldownRounds
+    );
+
+    const element = option.element ?? "physical";
+    const baseChance =
+      element === "lightning" ? ELECTROCUTED_CHANCE : ELEMENTAL_EFFECT_CHANCE;
+    const skill: Skill = {
+      id: `biological-${cardName}`,
+      name: `${option.skillName} (${cardName})`,
+      animation: element === "physical" ? "physical" : "projectile",
+      damage: option.damage,
+      element,
+      grade: 2,
+      category: element === "physical" ? "physical" : "projection",
+      rarity: "rare",
+      // Category chance on the element's effect (30/40%), not
+      // guaranteed: bonus over the inherent base chance.
+      elementalChanceBonus: option.element
+        ? Math.max(0, option.effectChance - baseChance)
+        : 0,
+      turnCooldown: option.cooldownRounds,
+      effect: {
+        name: option.skillName,
+        chance: option.effectChance,
+        statsChanges: [],
+        duration: 0,
+        target: "enemy",
+        description: `Habilidade biológica de ${cardName}: dano ${option.damage}, ${option.effectChance}% de chance do efeito, usar paga ${option.hpCostPercent}% do HP.`,
+      },
+    };
+    const result = this.battleActor.attack(
+      attacker,
+      defender,
+      skill,
+      this.amplificationPercentFor(player, skill)
+    );
+    const extraNote =
+      option.samePeople && option.sameElement
+        ? " (mesma raça e elemento: HP extra)"
+        : option.samePeople
+          ? " (mesma raça: HP extra)"
+          : option.sameElement
+            ? " (mesmo elemento: HP extra)"
+            : "";
+    const messages = [
+      `🧬 ${attacker.name} usou ${option.skillName} de ${cardName} pagando ${option.hpCost} de HP${extraNote}!`,
+      ...result.messages,
+    ];
+    const animations: EffectAnimationEvent[] = result.effectAnimations.map(
+      (e) => ({
+        kind: e.kind,
+        side: e.bearer === "attacker" ? player : targetPlayer,
+      })
+    );
+    // People's effect of the skill (people/hybrid): rolls at the
+    // category chance when the strike connects.
+    if (option.people && !result.missed && attacker.stats.hp > 0) {
+      const peopleResult = this.applyBiologicalPeopleEffect(
+        option.people,
+        option.effectChance,
+        attacker,
+        defender,
+        result.finalDamage
+      );
+      messages.push(...peopleResult.messages);
+      if (peopleResult.animation)
+        animations.push({
+          kind: peopleResult.animation,
+          side: peopleResult.animationBearer === "defender" ? targetPlayer : player,
+        });
+      if (peopleResult.drainMana) result.drainMana = true;
+    }
+    if (result.drainMana) {
+      const opponentPlayer = this.sidePlayer(targetPlayer);
+      if (opponentPlayer.mana > 0) {
+        opponentPlayer.consumeMana(1);
+        this.sidePlayer(player).addMana(1);
+      }
+    }
+    if (result.synergySteal > 0) {
+      const stolen = Math.min(
+        result.synergySteal,
+        this.battleSynergy[targetPlayer]
+      );
+      if (stolen > 0) {
+        this.battleSynergy[targetPlayer] -= stolen;
+        this.syncSynergyPower();
+        this.addBattleSynergy(player, stolen, messages);
+      }
+    }
+    if (this.isBattleOver()) {
+      this.endReason = this.derivedEndReason();
+      if (this.endReason) messages.push(`☠️ ${this.endReason}`);
+    }
+    this.messages = messages;
+    return {
+      messages,
+      success: true,
+      target: targetPlayer,
+      effectAnimations: animations,
+    };
+  }
+
+  /**
+   * Active people's effect of the biological skill, whoever the
+   * partner is: Ímpeto charges the next skill, Dreno steals
+   * mana, Veneno poisons, Instinto/Ilusão raise a single-use
+   * guard, Cura restores HP. Same values as the passives,
+   * active strength for Cura (6%).
+   */
+  private applyBiologicalPeopleEffect(
+    people: People,
+    chance: number,
+    attacker: Nexian,
+    defender: Nexian,
+    hpDamage: number
+  ): {
+    messages: string[];
+    drainMana?: boolean;
+    animation?: EffectAnimationEvent["kind"];
+    animationBearer?: "attacker" | "defender";
+  } {
+    if (Math.random() * 100 >= chance) return { messages: [] };
+    switch (people) {
+      case "drakony": {
+        if (attacker.hasEffect("Ímpeto")) return { messages: [] };
+        this.effectManager.applyEffect(
+          {
+            name: "Ímpeto",
+            duration: "all",
+            chance: 100,
+            target: "self",
+            kind: "charge",
+            nextSkillBoostPercent: 15,
+            description: "Próxima habilidade +15% (dano, cura ou efeito). Um uso só.",
+            statsChanges: [],
+          },
+          attacker
+        );
+        return {
+          messages: [`[Ímpeto] 🔥 ${attacker.name} concentrou mana: próxima habilidade +15%!`],
+          animation: "impeto",
+        };
+      }
+      case "nharuk": {
+        if (hpDamage <= 0) return { messages: [] };
+        return {
+          messages: [`[Dreno] 🌑 ${attacker.name} drenou a mana do alquimista oponente!`],
+          drainMana: true,
+          animation: "dreno",
+        };
+      }
+      case "kheprid": {
+        if (hpDamage <= 0 || defender.hasEffect("Veneno")) return { messages: [] };
+        this.effectManager.applyEffect(
+          {
+            name: "Veneno",
+            duration: 2,
+            chance: 100,
+            target: "enemy",
+            kind: "status",
+            negative: true,
+            hpPerTurn: true,
+            description: "-2% do HP máximo por round e -15% de velocidade, por 2 rounds.",
+            statsChanges: [
+              { stat: "hp", value: -2, type: "percentage" },
+              { stat: "vel", value: -15, type: "percentage" },
+            ],
+          },
+          defender
+        );
+        return {
+          messages: [`[Veneno] 🦂 ${defender.name} foi envenenado e ficou entorpecido!`],
+          animation: "veneno",
+          animationBearer: "defender",
+        };
+      }
+      case "ferani":
+      case "etheren": {
+        const guardName = BIOLOGICAL_GUARDS[people];
+        if (attacker.hasEffect(guardName)) return { messages: [] };
+        this.effectManager.applyEffect(
+          {
+            name: guardName,
+            duration: 2,
+            chance: 100,
+            target: "self",
+            kind: "status",
+            refreshable: true,
+            description:
+              people === "ferani"
+                ? "Desvia do próximo golpe inteiro e devolve 30% do dano. Um uso só."
+                : "O próximo golpe atinge a ilusão e erra. Um uso só.",
+            statsChanges: [],
+          },
+          attacker
+        );
+        return {
+          messages: [
+            people === "ferani"
+              ? `[Instinto] 🐾 ${attacker.name} ficou em reflexo: próximo golpe será desviado!`
+              : `[Ilusão] ✨ ${attacker.name} criou uma ilusão: próximo golpe vai errar!`,
+          ],
+          animation: people === "ferani" ? "instinto" : "ilusao",
+        };
+      }
+      case "thalassai": {
+        if (attacker.stats.hp >= attacker.stats.hpMax) return { messages: [] };
+        const before = attacker.stats.hp;
+        attacker.stats.hp = Math.min(
+          attacker.stats.hpMax,
+          attacker.stats.hp + (attacker.stats.hpMax * 6) / 100
+        );
+        return {
+          messages: [
+            `[Cura] 💧 ${attacker.name} recuperou ${Math.round(attacker.stats.hp - before)} de HP pela peça biológica.`,
+          ],
+          animation: "cura",
+        };
+      }
+    }
   }
 
   executeCardAction(
@@ -1153,6 +1678,8 @@ export class Battle {
   ): {
     messages: string[];
     success: boolean;
+    kind?: ArmorReaction["kind"];
+    dodged?: boolean;
     counter: { damage: number; percent: number; cardName: string } | null;
   } {
     const messages: string[] = [];
@@ -1161,8 +1688,6 @@ export class Battle {
       return { messages, success: false, counter: null };
     };
     if (this.isBattleOver()) return fail("A batalha já acabou.");
-    if (this.currentTurn === player)
-      return fail("Reação de armadura só no turno do oponente.");
     if (!this.reactionAvailable(player))
       return fail("Já houve uma reação neste turno.");
     const nexian = this.sidePlayer(player).activeNexian;
@@ -1172,12 +1697,28 @@ export class Battle {
     if (!effect) return fail(`${cardName} não está equipado.`);
     const reaction = armorReactionForEffect(effect);
     if (!reaction) return fail(`${cardName} não tem reação de armadura.`);
+    // Helmet annuls a dodge for the attacker (own turn); every
+    // other armor reaction belongs to the defender.
+    if (reaction.kind === "annulDodge") {
+      if (this.currentTurn !== player)
+        return fail("Anular desvio é reação de quem atacou.");
+    } else if (this.currentTurn === player) {
+      return fail("Reação de armadura só no turno do oponente.");
+    }
     if (this.battleSynergy[player] < reaction.synergyCost)
       return fail(
         `Sinergia insuficiente para a reação de ${cardName} (custa ${reaction.synergyCost}, dupla tem ${this.battleSynergy[player]}).`
       );
-    // Pay: 1 duration off the piece (it may expire right there;
-    // the reaction buff is its own effect) and the synergy slice.
+    this.reactionUsedTurn[player] = this.turnKey();
+    if (reaction.kind === "breakCritical") {
+      // The piece itself is the cost: it breaks, critical avoided.
+      nexian.setEffects(nexian.activeEffects.filter((e) => e !== effect));
+      messages.push(
+        `💥 ${cardName} quebrou para evitar o crítico! O golpe vira normal.`
+      );
+      return { messages, success: true, kind: reaction.kind, counter: null };
+    }
+    // Standard cost: 1 duration + synergy slice.
     if (effect.remainingTurns !== "all") {
       effect.remainingTurns -= 1;
       if (effect.remainingTurns <= 0) {
@@ -1187,29 +1728,26 @@ export class Battle {
     }
     this.battleSynergy[player] -= reaction.synergyCost;
     this.syncSynergyPower();
-    this.reactionUsedTurn[player] = this.turnKey();
     messages.push(
       `🛡️ Reação de ${cardName}: ${reaction.label.replace(/^Reação: /, "")}`
     );
-    if (reaction.statsChanges.length > 0) {
-      this.effectManager.applyEffect(
-        {
-          name: `Reação: ${cardName}`,
-          target: "self",
-          // Accuracy must survive until the defender's own attack;
-          // defense/speed only cover the incoming hit.
-          duration: reaction.armorSubclass === "helmet" ? 2 : 1,
-          statsChanges: reaction.statsChanges,
-          description: reaction.label,
-          chance: 100,
-          refreshable: true,
-        },
-        nexian
+    if (reaction.kind === "dodge") {
+      const dodged = Math.random() * 100 < (reaction.dodgeChance ?? 0);
+      messages.push(
+        dodged
+          ? `💨 ${nexian.name} desviou com ${cardName}!`
+          : `💨 ${cardName} não conseguiu desviar.`
       );
+      return { messages, success: true, kind: reaction.kind, dodged, counter: null };
+    }
+    if (reaction.kind === "annulDodge") {
+      messages.push(`🪖 ${cardName} anulou o desvio: o golpe acerta!`);
+      return { messages, success: true, kind: reaction.kind, counter: null };
     }
     return {
       messages,
       success: true,
+      kind: reaction.kind,
       counter:
         reaction.counterDamage > 0 || reaction.counterPercent > 0
           ? {

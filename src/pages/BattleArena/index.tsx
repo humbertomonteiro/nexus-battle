@@ -7,7 +7,7 @@ import {
   isCorruptedCard,
   type NexianCard,
 } from "../../core/types/CardsTypes";
-import { PEOPLE_LABELS, PASSIVE_LABELS } from "../../ui/labels";
+import { PEOPLE_LABELS, PASSIVE_LABELS, RARITY_LABELS, SLOT_LABELS, cardTypeLabel } from "../../ui/labels";
 import { nexianArt, handleNexianArtError, shouldFlipArt, hasCutoutArt } from "../../ui/nexianArt";
 import {
   ElementIcon,
@@ -71,6 +71,8 @@ import {
   elementalEffectShortText,
 } from "../../core/services/ElementalEffects";
 import HelpTip from "../../ui/HelpTip";
+import CardZoom from "../../ui/CardZoom";
+import { forgeEffectLines } from "../../core/services/Forge";
 
 /**
  * BattleArena — medieval dark layout from Humberto's reference:
@@ -326,6 +328,7 @@ function BattleArenaInner({
     reason: string | null;
   } | null>(null);
   const [leaveConfirmOpen, setLeaveConfirmOpen] = useState(false);
+  const [dropZoom, setDropZoom] = useState(false);
   /** Mobile landscape card drawer (Humberto, 24/12): the hand rests
    *  as tiny cards so the duelists own the field; this button opens
    *  a slide of big readable cards to drag through and choose. */
@@ -967,7 +970,8 @@ function BattleArenaInner({
       [
         battleState!.player2.activeNexian.element,
         battleState!.player2.activeNexian.secondaryElement,
-      ].filter((e): e is NexianElement => Boolean(e))
+      ].filter((e): e is NexianElement => Boolean(e)),
+      Math.random
     );
 
     const { levelsGained, newLevel } = player.mainNexian.gainExp(xp);
@@ -1009,7 +1013,7 @@ function BattleArenaInner({
 
 
   const pending = battleState.pendingReaction;
-  const pendingForPlayer = pending?.defender === "player1" ? pending : null;
+  const pendingForPlayer = pending?.decisionSide === "player1" ? pending : null;
 
   const handleSkillClick = (skill: Skill) => {
     if (battleState.currentTurn !== "player1" || isAITThinking || battleOver)
@@ -1024,6 +1028,12 @@ function BattleArenaInner({
     setCardPreview(null);
     // Drawer stays open while another card fits the mana; the
     // effect above closes it when none does (Humberto, 24/12).
+  };
+
+  const handleBiologicalClick = (cardName: string) => {
+    if (battleState.currentTurn !== "player1" || isAITThinking || battleOver)
+      return;
+    executeAction({ type: "biological", player: "player1", cardName });
   };
 
   const handlePassClick = () => {
@@ -1600,6 +1610,7 @@ function BattleArenaInner({
    */
   const PlayerSkillBar = () => {
     const skills = p1.activeNexian.skills;
+    const biologicalSkills = battleState.biologicalSkills?.player1 ?? [];
     return (
       <nav
         className={`${styles.skillBar} ${
@@ -1622,7 +1633,7 @@ function BattleArenaInner({
           className={styles.skillBarSkills}
           style={{
             gridTemplateColumns: `repeat(${Math.ceil(
-              (skills.length + 1) / 2
+              (skills.length + biologicalSkills.length + 1) / 2
             )}, minmax(0, 1fr))`,
           }}
         >
@@ -1680,6 +1691,70 @@ function BattleArenaInner({
                     {onCooldown
                       ? "em recarga"
                       : `${detail}${skill.turnCooldown > 0 ? ` · CD ${skill.turnCooldown}` : ""}`}
+                  </span>
+                </span>
+              </button>
+            );
+          })}
+          {biologicalSkills.map((option) => {
+            const meta = option.element
+              ? ELEMENT_META[option.element] ?? ELEMENT_META.fire
+              : null;
+            const ready =
+              option.cooldownLeft === 0 && option.affordable;
+            const category =
+              option.kind === "people"
+                ? "raça"
+                : option.kind === "element"
+                  ? "elemento"
+                  : "híbrida";
+            return (
+              <button
+                key={`biological-${option.cardName}`}
+                className={`${styles.skillPlaque} ${
+                  ready ? "" : styles.skillCooldown
+                }`}
+                onClick={() => handleBiologicalClick(option.cardName)}
+                disabled={!isPlayerTurn || !ready}
+                title={
+                  option.cooldownLeft > 0
+                    ? `${option.skillName} em recarga por ${option.cooldownLeft} round(s)`
+                    : !option.affordable
+                      ? `HP insuficiente: pede ${option.hpCost} de HP (${option.hpCostPercent}%)`
+                      : `Habilidade biológica de ${category} de ${option.cardName} — ${option.skillName}, ${option.damage} de dano, cooldown ${option.cooldownRounds}, ${option.effectChance}% de chance de ativar ${option.kind === "people" ? "a passiva" : option.kind === "element" ? "o efeito do elemento" : "a passiva e o efeito do elemento"}, usar paga ${option.hpCost} de HP (${option.hpCostPercent}%)${option.samePeople && option.sameElement ? ", mesma raça e elemento: HP extra" : option.samePeople ? ", mesma raça: HP extra" : option.sameElement ? ", mesmo elemento: HP extra" : ""}`
+                }
+              >
+                <span
+                  className={styles.skillOrb}
+                  style={
+                    meta
+                      ? {
+                          color: meta.color,
+                          borderColor: meta.color,
+                          boxShadow: `0 0 14px ${meta.color}66, inset 0 0 12px ${meta.color}44`,
+                        }
+                      : {
+                          color: "#c084fc",
+                          borderColor: "#c084fc",
+                          boxShadow:
+                            "0 0 14px #c084fc66, inset 0 0 12px #c084fc44",
+                        }
+                  }
+                >
+                  {option.element ? (
+                    <ElementIcon element={option.element} size={20} />
+                  ) : (
+                    <span aria-hidden="true">🧬</span>
+                  )}
+                </span>
+                <span className={styles.skillPlaqueBody}>
+                  <span className={styles.skillPlaqueName}>
+                    🧬 {option.skillName} · {option.cardName}
+                  </span>
+                  <span className={styles.skillPlaqueDetail}>
+                    {option.cooldownLeft > 0
+                      ? `recarga ${option.cooldownLeft} round(s)`
+                      : `${option.damage} dano · ${option.effectChance}% efeito · ${option.hpCost} HP · CD ${option.cooldownRounds}`}
                   </span>
                 </span>
               </button>
@@ -1763,7 +1838,12 @@ function BattleArenaInner({
                         DROP RARO — {cardDrop.name} entrou para sua coleção!
                       </h3>
                       <div className={styles.cardRewardChoices}>
-                        <Card card={cardDrop} variant="collection" />
+                        <Card
+                          card={cardDrop}
+                          variant="collection"
+                          ariaLabel={`Ampliar ${cardDrop.name}`}
+                          onClick={() => setDropZoom(true)}
+                        />
                       </div>
                       <p className={styles.chosenCardText}>
                         Monte o deck no painel de cartas (máx. 14).
@@ -2906,9 +2986,20 @@ function BattleArenaInner({
               Uma reação por turno, sem tempo — escolha com calma.
             </p>
             <p className={styles.reactionPopoverText}>
-              {p2.activeNexian.name} usa <strong>{pendingForPlayer.skill.name}</strong> em{" "}
-              {p1.activeNexian.name}
-              {" "}· ~{pendingForPlayer.estimatedDamage} de dano
+              {pendingForPlayer.stage === "annulDodge" ? (
+                <>
+                  {p2.activeNexian.name} desviou! Anular o desvio com o elmo?
+                </>
+              ) : (
+                <>
+                  {p2.activeNexian.name} usa <strong>{pendingForPlayer.skill.name}</strong> em{" "}
+                  {p1.activeNexian.name}
+                  {" "}· ~{pendingForPlayer.estimatedDamage} de dano
+                  {pendingForPlayer.criticalIncoming
+                    ? " · ⚡ crítico vindo — quebrar o peitoral evita"
+                    : ""}
+                </>
+              )}
             </p>
             <div className={styles.reactionPopoverOptions}>
               {pendingForPlayer.reactiveCards.map((card) => {
@@ -2964,11 +3055,21 @@ function BattleArenaInner({
               ))}
             </div>
             <button className={styles.reactionPassBtn} onClick={() => resolveReaction({ type: "pass" })}>
-              Não usar — deixar acertar
+              {pendingForPlayer.stage === "annulDodge" ? "Não anular — deixar desviar" : "Não usar — deixar acertar"}
             </button>
           </motion.div>
         )}
       </AnimatePresence>
+
+      {dropZoom && cardDrop && (
+        <CardZoom
+          card={cardDrop}
+          heading={cardDrop.name}
+          meta={`${cardTypeLabel(cardDrop)} · ${RARITY_LABELS[cardDrop.rarity]} · ${SLOT_LABELS[cardDrop.slot]}${cardDrop.twoHanded ? " · duas mãos" : ""}`}
+          effects={forgeEffectLines(cardDrop)}
+          onClose={() => setDropZoom(false)}
+        />
+      )}
 
       {/* ── Hover preview: whole card, fixed + clamped, never eaten ── */}
       {hoverCard && (

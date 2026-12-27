@@ -9,7 +9,7 @@ import {
   isCorruptedCard,
   type NexianCard,
 } from "../../core/types/CardsTypes";
-import { cardTypeLabel, RARITY_LABELS, SLOT_LABELS } from "../../ui/labels";
+import { biologicalIdentityText, cardTypeLabel, RARITY_LABELS, SLOT_LABELS } from "../../ui/labels";
 
 interface CardProps {
   card: NexianCard;
@@ -67,7 +67,7 @@ export default function Card({ card, disabled, variant, inDeck, silhouette, aria
             }
           : undefined
       }
-      aria-label={ariaLabel ?? (silhouette ? `Card não obtido — ${cardTypeLabel(card)}, ${RARITY_LABELS[card.rarity]}` : `${card.name} — ${cardTypeLabel(card)}, ${RARITY_LABELS[card.rarity]}, ${SLOT_LABELS[card.slot]}${card.reactive ? ", carta de reação" : ""}`)}
+      aria-label={ariaLabel ?? (silhouette ? `Card não obtido — ${cardTypeLabel(card)}, ${RARITY_LABELS[card.rarity]}` : `${card.name} — ${cardTypeLabel(card)}, ${RARITY_LABELS[card.rarity]}, ${SLOT_LABELS[card.slot]}${card.reactive ? ", carta de reação" : ""}${biologicalIdentityText(card) ? `. ${biologicalIdentityText(card)}` : ""}`)}
     >
       {/* muted type tint inside the card, behind the frame texture;
           corrupted version overrides with its specific purple */}
@@ -127,8 +127,8 @@ export default function Card({ card, disabled, variant, inDeck, silhouette, aria
       {corrupted && (
         <div
           className={styles.corruptedBadge}
-          title="Versão corrompida — paga HP em vez de mana e não se destrói"
-          aria-label="Versão corrompida"
+          title="Versão biológica — paga HP em vez de mana e não se destrói"
+          aria-label="Versão biológica"
           role="img"
         >
           <SkullIcon size={20} />

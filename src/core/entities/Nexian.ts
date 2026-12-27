@@ -11,7 +11,7 @@ import {
   skillStatBonuses,
   unlockedSkillSlots,
 } from "../services/Skills";
-import type { Element, ItemBag, People, StatType } from "../types/Types";
+import type { Element, ItemBag, StatType } from "../types/Types";
 import {
   normalizeAttributeTraining,
   type AttributeTrainingState,
@@ -354,25 +354,13 @@ export class Nexian {
     return Math.max(reductionFloor, Math.max(1, Math.round(effectiveValue)));
   }
 
-  /** Sum of equipped passive amplifiers for this nexian's people. */
-  passiveBoostPercent(people: People = this.props.people): number {
-    return this.props.activeEffects.reduce(
-      (sum, e) =>
-        sum +
-        (e.modifiers?.passiveBoost?.people === people
-          ? e.modifiers.passiveBoost.percent
-          : 0),
-      0
-    );
-  }
-
   /** Elemental technique power % from catalysts/colete (damage + heal). */
   elementBoostPercent(element: Element): number {
     return this.props.activeEffects.reduce((sum, e) => {
       const m = e.modifiers;
       if (!m) return sum;
       let add = m.elementalPowerPercent ?? 0;
-      if (m.elementBoost?.elements.includes(element)) {
+      if (element !== "physical" && m.elementBoost?.elements.includes(element)) {
         add += m.elementBoost.percent;
       }
       return sum + add;

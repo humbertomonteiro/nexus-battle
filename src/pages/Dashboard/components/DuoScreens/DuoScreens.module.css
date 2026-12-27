@@ -239,8 +239,8 @@
 .forgeSearchRow{display:flex;gap:8px;align-items:stretch}
 .forgeSearch{flex:1;min-width:0;min-height:42px;padding:.5rem .7rem;border-radius:6px;border:1px solid rgba(217,185,104,.4);background:rgba(0,0,0,.6);color:#fff7e0;font-family:inherit}
 .forgeEmpty{margin:0;font-size:.78rem;line-height:1.45;color:rgba(220,200,160,.7)}
-.forgeList{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;max-height:540px;overflow-y:auto}
-.forgeRow{width:100%;display:flex;flex-direction:column;gap:3px;padding:9px 12px;text-align:left;cursor:pointer;background:rgba(5,3,5,.72);border:1px solid rgba(150,116,58,.28);border-radius:4px;color:rgba(220,200,160,.8);font-family:'Cinzel',serif}
+.forgeList{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;max-height:540px;overflow-y:auto}
+.forgeRow{width:100%;display:flex;flex-direction:row;align-items:center;gap:10px;padding:9px 12px;text-align:left;cursor:pointer;background:rgba(5,3,5,.72);border:1px solid rgba(150,116,58,.28);border-radius:4px;color:rgba(220,200,160,.8);font-family:'Cinzel',serif}
 .forgeRow:hover{border-color:rgba(176,141,62,.55)}
 .forgeRowActive{border-color:rgba(217,185,104,.85);background:rgba(90,24,22,.45);color:#cdb06a}
 .forgeRowName{font-weight:700;font-size:.82rem}
@@ -319,4 +319,210 @@
   .forgeLine{font-size:.72rem}
   .forgeAction{bottom:10px;padding-bottom:2px}
   .forgeButton{padding:.55rem .9rem;font-size:.74rem}
+}
+
+/* Forge redesign (Humberto, 26/12): three actions, deck sources, list opens on demand. */
+.forgeActions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 12px}
+.forgeActionButton{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 8px;cursor:pointer;background:rgba(5,3,5,.72);border:1px solid rgba(150,116,58,.4);border-radius:6px;color:rgba(220,200,160,.85);font-family:'Cinzel',serif;font-weight:700;font-size:.82rem}
+.forgeActionButton:hover{border-color:rgba(217,185,104,.7)}
+.forgeActionActive{border-color:rgba(217,185,104,.9);background:rgba(90,24,22,.5);color:#ffe9a3}
+.forgeSources{display:flex;flex-direction:column;gap:8px;min-height:0}
+.forgeSourceButton{display:flex;flex-direction:column;gap:2px;padding:12px;text-align:left;cursor:pointer;background:rgba(5,3,5,.72);border:1px solid rgba(150,116,58,.35);border-radius:6px;color:rgba(232,220,190,.92);font-family:'Cinzel',serif;font-weight:700;font-size:.85rem}
+.forgeSourceButton:hover{border-color:rgba(217,185,104,.75);background:rgba(90,24,22,.4)}
+.forgeSourceButton span{font-family:inherit;font-weight:400;font-size:.72rem;color:rgba(220,200,160,.6)}
+.forgeListHead{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#e8d9ae;font-family:'Cinzel',serif}
+.forgeListClose{width:36px;height:36px;cursor:pointer;background:rgba(5,3,5,.72);border:1px solid rgba(150,116,58,.45);border-radius:6px;color:#e8d9ae;font-size:1rem}
+.forgeRowIcon{display:flex;flex:none;align-items:center;justify-content:center;width:38px;height:38px;border:1px solid rgba(217,185,104,.4);border-radius:50%;color:#cdb06a;background:rgba(0,0,0,.45)}
+.forgeRowMain{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}
+.forgeRowMeta{display:flex;align-items:center;gap:5px}
+@media (max-width:1100px){.forgeSources{flex-direction:row;flex-wrap:wrap}.forgeSourceButton{flex:1;min-width:120px}.forgeList{grid-template-columns:minmax(0,1fr)}}
+@media (max-height:500px) and (orientation:landscape){.forgeActions{margin:6px 0 8px}.forgeActionButton{min-height:38px;padding:6px;font-size:.74rem}.forgeList{flex-direction:column;grid-template-columns:repeat(2,minmax(0,1fr));overflow-y:auto;overflow-x:hidden}.forgeList li{width:auto}.forgeSources{flex-direction:row;flex-wrap:nowrap}.forgeSourceButton{flex:1;min-width:0;padding:7px 8px;font-size:.72rem}.forgeSourceButton span{font-size:.64rem}}
+
+/* Forge detail/list (Humberto, 26/12): three equal columns with
+   the card in the center; the deck list shows the real cards. */
+.forgeLayout{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}
+.forgeSources{flex-direction:column;flex-wrap:nowrap}
+.forgeListWrap{flex-direction:column}
+.forgeFigure{min-width:0}
+.forgeCardWrap{width:100%;max-width:225px;margin:0 auto}
+.forgeList{grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:12px;max-height:560px;padding:2px}
+.forgeCardPick{display:flex;flex-direction:column;align-items:center;gap:5px;padding:6px;border:1px solid transparent;border-radius:8px}
+.forgeCardPick>*:first-child{width:100%}
+.forgeCardPick:hover{border-color:rgba(217,185,104,.45)}
+.forgeCardPickActive{border-color:rgba(217,185,104,.9);background:rgba(90,24,22,.35)}
+.forgeCardPickMeta{font-family:'Cinzel',serif;font-size:.7rem;font-weight:700;color:rgba(220,200,160,.75)}
+@media (max-width:900px) and (orientation:portrait){
+  .forgeLayout{grid-template-columns:minmax(0,1fr)}
+  .forgeSources{flex-direction:row;flex-wrap:wrap}
+  .forgeSourceButton{flex:1;min-width:120px}
+}
+@media (max-height:500px) and (orientation:landscape){
+  .forgeLayout{grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem}
+  .forgeSources{flex-direction:column;flex-wrap:nowrap}
+  .forgeCardWrap{max-width:118px}
+  .forgeList{grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;max-height:250px;overflow-y:auto}
+  .forgeList li{width:auto}
+  .forgeCardPick{padding:3px;gap:3px}
+  .forgeCardPickMeta{font-size:.6rem}
+}
+.forgeSearchRow{align-items:stretch}
+.forgeSearch{min-height:40px}
+@media (max-height:500px) and (orientation:landscape){
+  .forgeSearchRow{flex:none}
+  .forgeSearch{width:auto;flex:1;min-height:36px}
+}
+@media (max-height:500px) and (orientation:landscape){
+  .forgeAction{position:static;background:none;padding-top:0}
+  .forgeInfo{gap:.45rem}
+}
+
+/* Forge wide improvement (Humberto, 26/12): sources horizontal
+   under the actions, card on the right, wide analysis on the left. */
+.forgeSources{flex-direction:row;flex-wrap:nowrap;margin:0 0 12px}
+.forgeSourceButton{flex:1;min-width:0;flex-direction:row;align-items:baseline;justify-content:center;gap:8px;padding:10px 8px;white-space:nowrap}
+.forgeSourceActive{border-color:rgba(217,185,104,.9);background:rgba(90,24,22,.5);color:#ffe9a3}
+.forgeLayout{grid-template-columns:minmax(0,1fr) 240px;gap:18px}
+.forgeFigure{order:2}
+.forgeCardWrap{max-width:240px}
+.forgeInfo{order:1;gap:12px;padding:14px;border:1px solid rgba(150,116,58,.3);border-radius:8px;background:rgba(5,3,5,.55)}
+.forgeInfoHead{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.forgeInfoTitle{display:flex;align-items:center;gap:8px;font-family:'Cinzel',serif;font-weight:800;font-size:1.05rem;color:#e8d9ae}
+.forgeInfoTitle span{font-size:.72rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:rgba(220,200,160,.6)}
+.forgePercent{font-family:'Cinzel Decorative',serif;font-size:1.7rem;color:#ffe9a3;text-shadow:0 0 18px rgba(217,164,20,.45)}
+.forgeBar{height:18px;border-radius:9px}
+.forgeBarFill{border-radius:9px}
+.forgeBarMeta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0;font-size:.74rem;color:rgba(220,200,160,.7)}
+.forgeBarMeta span:first-child{font-weight:800;color:#e8d9ae}
+.forgeDetailsHead,.forgeDetails li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,1.2fr);gap:10px;align-items:center}
+.forgeDetailsHead{grid-template-columns:28px minmax(0,1fr) minmax(0,1.2fr);padding:0 10px;font-family:'Cinzel',serif;font-size:.68rem;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:rgba(220,200,160,.55)}
+.forgeDetailsHead span:first-child{display:flex;align-items:center;gap:6px;color:#cdb06a}
+.forgeDetails{gap:6px;font-size:.92rem}
+.forgeDetails li{grid-template-columns:28px minmax(0,1fr) minmax(0,1.2fr);padding:9px 10px;border:1px solid rgba(150,116,58,.25);border-radius:6px;background:rgba(0,0,0,.35)}
+.forgeDetailIcon{display:flex;align-items:center;justify-content:center;width:28px;height:28px;border:1px solid rgba(217,185,104,.4);border-radius:50%;color:#cdb06a}
+.forgeDetails strong{font-size:1rem;color:#ffe9a3}
+.forgeDetailFull{color:rgba(220,200,160,.65)}
+.forgeAffixChips{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0;font-size:.8rem;color:rgba(220,200,160,.7)}
+.forgeAffixChips strong{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border:1px solid rgba(217,185,104,.45);border-radius:999px;color:#ffe9a3;background:rgba(90,24,22,.35)}
+.forgeCost{display:flex;align-items:stretch;gap:8px;flex-wrap:wrap}
+.forgeCost>span{align-self:center;font-family:'Cinzel',serif;font-size:.7rem;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:rgba(220,200,160,.6)}
+.forgeCost strong{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border:1px solid rgba(150,116,58,.4);border-radius:6px;background:rgba(0,0,0,.45);color:#e8d9ae;font-size:.86rem}
+.forgeCost small{font-weight:400;color:rgba(220,200,160,.6)}
+@media (max-width:900px) and (orientation:portrait){
+  .forgeLayout{grid-template-columns:minmax(0,1fr)}
+  .forgeFigure{order:1}.forgeInfo{order:2}
+  .forgeSources{flex-wrap:wrap}
+}
+@media (max-height:500px) and (orientation:landscape){
+  .forgeSources{margin-bottom:8px}
+  .forgeSourceButton{padding:6px 4px;font-size:.7rem;gap:5px}
+  .forgeLayout{grid-template-columns:minmax(0,1fr) 118px;gap:.7rem}
+  .forgeInfo{gap:.45rem;padding:9px}
+  .forgeInfoTitle{font-size:.82rem}.forgePercent{font-size:1.05rem}
+  .forgeBar{height:12px}.forgeBarMeta{font-size:.62rem}
+  .forgeDetails{font-size:.72rem;gap:4px}
+  .forgeDetails li{padding:5px 7px;grid-template-columns:22px minmax(0,1fr) minmax(0,1.2fr)}
+  .forgeDetailIcon{width:22px;height:22px}
+  .forgeDetails strong{font-size:.78rem}
+  .forgeCost strong{padding:5px 8px;font-size:.72rem}
+}
+@media (max-height:500px) and (orientation:landscape){
+  .forgeSourceButton{font-size:.62rem;padding:6px 2px}
+  .forgeSourceButton span{display:none}
+}
+
+.createWrap{display:flex;flex-direction:column;gap:10px;min-height:0;overflow-y:auto;padding-right:2px}
+.createChoices{display:flex;flex-wrap:wrap;gap:8px}
+.createChoices .forgeSourceButton{flex:1;min-width:130px}
+@media (max-height:500px) and (orientation:landscape){.createChoices .forgeSourceButton{min-width:100px;padding:7px 8px;font-size:.72rem}}
+.createChoices .forgeSourceButton{overflow:hidden;text-overflow:ellipsis;white-space:normal;overflow-wrap:anywhere}
+.createChoices .forgeSourceButton span{display:block}
+.createScrolls{max-height:150px;overflow-y:auto}
+.createScrolls .forgeSourceButton{min-width:200px}
+.createChoices .forgeSourceButton{flex-direction:column;align-items:flex-start}
+
+/* Create card two columns (Humberto, 26/12 night redesign):
+   recipe on the left as an ingredient list with verified/red-X
+   seals and the coin value last; subclass squares, name input
+   and create button on the right. */
+.createWrap{overflow:visible;padding-right:0}
+.createTopBar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.createScrollListButton{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:9px 14px;cursor:pointer;background:rgba(90,24,22,.45);border:1px solid rgba(217,185,104,.65);border-radius:6px;color:#ffe9a3;font-family:'Cinzel',serif;font-weight:800}
+.createScrollListButton span{font-family:inherit;font-size:.72rem;font-weight:400;color:rgba(220,200,160,.7)}
+.createRecipeSummary{font-family:'Cinzel',serif;font-size:.76rem;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:rgba(220,200,160,.75)}
+.createScrollPanel{display:flex;flex-direction:column;gap:8px;padding:10px;border:1px solid rgba(150,116,58,.35);border-radius:8px;background:rgba(0,0,0,.45)}
+.createScrollFilters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.createScrollFilters label{display:flex;align-items:center;gap:6px;font-family:'Cinzel',serif;font-size:.68rem;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:rgba(220,200,160,.7)}
+.createScrollFilters select{flex:1;min-width:0;min-height:38px;padding:6px;border:1px solid rgba(217,185,104,.4);border-radius:6px;background:#120a10;color:#fff7e0;font-family:inherit}
+.createScrollList{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;max-height:250px;overflow-y:auto}
+.createScrollItem{width:100%;display:flex;align-items:center;gap:10px;padding:9px 11px;text-align:left;cursor:pointer;background:rgba(5,3,5,.72);border:1px solid rgba(150,116,58,.32);border-radius:6px;color:rgba(232,220,190,.94);font-family:inherit}
+.createScrollItem:hover{border-color:rgba(217,185,104,.75)}
+.createScrollItemActive{border-color:rgba(217,185,104,.95);background:rgba(90,24,22,.5)}
+.createScrollItemIcon{display:grid;place-items:center;flex:none;width:38px;height:38px;border:1px solid rgba(217,185,104,.4);border-radius:50%;color:#cdb06a}
+.createScrollItemText{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.createScrollItemText strong{font-family:'Cinzel',serif;font-size:.78rem;line-height:1.25}
+.createScrollItemText small{font-size:.68rem;color:rgba(220,200,160,.62)}
+.createScrollCount{font-family:'Cinzel',serif;font-weight:800;color:#ffe9a3}
+.createLayout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+.createRecipePanel,.createChoicesPanel{display:flex;flex-direction:column;gap:10px;min-width:0;padding:12px;border:1px solid rgba(150,116,58,.3);border-radius:8px;background:rgba(5,3,5,.55)}
+.createRecipeHead{display:flex;align-items:center;gap:12px}
+.createRecipeIcon{display:grid;place-items:center;flex:none;width:64px;height:64px;border:1px solid rgba(217,185,104,.55);border-radius:50%;color:#cdb06a;background:rgba(0,0,0,.4)}
+.createRecipeTitle{display:flex;flex-direction:column;gap:3px;min-width:0}
+.createRecipeTitle strong{font-family:'Cinzel',serif;font-size:1.02rem;line-height:1.3;color:#ffe9a3}
+.createRecipeTitle small{font-size:.74rem;color:rgba(220,200,160,.7)}
+.createRecipeIdentity{display:inline-flex;align-items:center;gap:5px}
+.createIngredients{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.createIngredients li,.createValue{display:flex;align-items:center;gap:9px;padding:8px 10px;border:1px solid rgba(150,116,58,.28);border-radius:6px;background:rgba(0,0,0,.35)}
+.createIngredientSeal{display:grid;place-items:center;flex:none;width:24px;height:24px;border-radius:50%;font-size:.82rem;font-weight:900}
+.createIngredientOk .createIngredientSeal{color:#0d1a0d;background:#7fb069;border:1px solid #a8d08d}
+.createIngredientMissing .createIngredientSeal{color:#fff;background:#a31621;border:1px solid #e05252}
+.createIngredientMissing{border-color:rgba(224,82,82,.45)}
+.createIngredientIcon{display:grid;place-items:center;flex:none;width:34px;height:34px;border:1px solid rgba(217,185,104,.4);border-radius:50%;color:#cdb06a}
+.createIngredientText{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.createIngredientText strong{font-size:.84rem;color:#e8d9ae}
+.createIngredientText small{font-size:.7rem;color:rgba(220,200,160,.68)}
+.createValue{border-color:rgba(217,185,104,.55);background:rgba(90,24,22,.28)}
+.createChoiceGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.createChoiceGrid3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.createChoiceButton{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;aspect-ratio:1;padding:10px 6px;cursor:pointer;background:rgba(5,3,5,.72);border:1px solid rgba(150,116,58,.35);border-radius:8px;color:rgba(232,220,190,.92);font-family:'Cinzel',serif;font-weight:700;font-size:.78rem;text-align:center}
+.createChoiceButton:hover{border-color:rgba(217,185,104,.75)}
+.createChoiceActive{border-color:rgba(217,185,104,.95);background:rgba(90,24,22,.5);color:#ffe9a3}
+.createChoiceIcons{display:inline-flex;gap:2px}
+.createIdentityGrid .createChoiceButton{aspect-ratio:auto;min-height:44px;padding:5px 4px;gap:3px}
+.createChoicesPanel .forgeButton{min-height:48px}
+.createCreatedFigure{margin:0;width:150px;max-width:100%;align-self:center}
+.createCreatedFigure>*{width:100%}
+@media (max-width:900px) and (orientation:portrait){
+  .createLayout{grid-template-columns:minmax(0,1fr)}
+  .createScrollList{grid-template-columns:minmax(0,1fr)}
+  .createScrollFilters{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-height:500px) and (orientation:landscape){
+  .createWrap{gap:.5rem}
+  .createScrollListButton{min-height:36px;padding:6px 10px;font-size:.72rem}
+  .createRecipeSummary{font-size:.62rem}
+  .createScrollPanel{padding:7px}
+  .createScrollFilters{gap:5px}
+  .createScrollFilters label{font-size:.56rem;gap:3px}
+  .createScrollFilters select{min-height:32px;padding:3px;font-size:.68rem}
+  .createScrollList{max-height:150px;gap:5px}
+  .createScrollItem{padding:6px 8px;gap:7px}
+  .createScrollItemIcon{width:30px;height:30px}
+  .createScrollItemText strong{font-size:.64rem}
+  .createScrollItemText small{font-size:.56rem}
+  .createLayout{gap:.6rem}
+  .createRecipePanel,.createChoicesPanel{gap:.45rem;padding:8px}
+  .createRecipeIcon{width:44px;height:44px}
+  .createRecipeTitle strong{font-size:.82rem}
+  .createRecipeTitle small{font-size:.62rem}
+  .createIngredients{gap:4px}
+  .createIngredients li,.createValue{padding:5px 7px;gap:6px}
+  .createIngredientSeal{width:19px;height:19px;font-size:.68rem}
+  .createIngredientIcon{width:27px;height:27px}
+  .createIngredientText strong{font-size:.7rem}
+  .createIngredientText small{font-size:.6rem}
+  .createChoiceGrid{gap:5px}
+  .createChoiceButton{padding:6px 4px;font-size:.62rem;gap:4px}
+  .createIdentityGrid .createChoiceButton{min-height:36px;padding:3px}
+  .createChoicesPanel .forgeButton{min-height:38px;padding:.5rem}
+  .createCreatedFigure{width:104px}
 }

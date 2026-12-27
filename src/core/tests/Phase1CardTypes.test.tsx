@@ -24,20 +24,20 @@ import type { ActiveEffect } from "../types/EffectTypes";
   true;
 
 describe("Fase 1 — três tipos, subclasses de armadura", () => {
-  test("41 cartas: 10 armas, 5 escudos, 26 armaduras (4/7/9/6)", () => {
-    expect(ALL_CARDS).toHaveLength(41);
+  test("56 cartas: 13 armas, 6 escudos, 37 armaduras (7/9/12/9)", () => {
+    expect(ALL_CARDS).toHaveLength(56);
     const byType = (t: string) => ALL_CARDS.filter((c) => c.cardType === t);
-    expect(byType("weapon")).toHaveLength(10);
-    expect(byType("weapon").filter((c) => !c.twoHanded)).toHaveLength(6);
+    expect(byType("weapon")).toHaveLength(13);
+    expect(byType("weapon").filter((c) => !c.twoHanded)).toHaveLength(9);
     expect(byType("weapon").filter((c) => c.twoHanded)).toHaveLength(4);
-    expect(byType("shield")).toHaveLength(5);
-    expect(byType("armor")).toHaveLength(26);
+    expect(byType("shield")).toHaveLength(6);
+    expect(byType("armor")).toHaveLength(37);
     const bySubclass = (s: string) =>
       ALL_CARDS.filter((c) => c.armorSubclass === s);
-    expect(bySubclass("helmet")).toHaveLength(4);
-    expect(bySubclass("chestplate")).toHaveLength(7);
-    expect(bySubclass("gauntlets")).toHaveLength(9);
-    expect(bySubclass("greaves")).toHaveLength(6);
+    expect(bySubclass("helmet")).toHaveLength(7);
+    expect(bySubclass("chestplate")).toHaveLength(9);
+    expect(bySubclass("gauntlets")).toHaveLength(12);
+    expect(bySubclass("greaves")).toHaveLength(9);
     // No old family survives anywhere on the cards.
     for (const card of ALL_CARDS) {
       expect(
@@ -54,12 +54,12 @@ describe("Fase 1 — três tipos, subclasses de armadura", () => {
 
   test("percepção virou elmo; movimento virou perneiras/peitoral", () => {
     expect(cardByName("Lente de Mira")!.armorSubclass).toBe("helmet");
-    expect(cardByName("Amuleto da Maré")!.armorSubclass).toBe("helmet");
-    expect(cardByName("Manto da Ilusão")!.armorSubclass).toBe("chestplate");
+    expect(cardByName("Amuleto da Mira")!.armorSubclass).toBe("helmet");
+    expect(cardByName("Manto Reforçado")!.armorSubclass).toBe("chestplate");
     for (const name of [
       "Passos Sincronizados",
       "Botas de Impulso",
-      "Grevas do Instinto",
+      "Grevas Velozes",
       "Propulsor Sônico",
     ]) {
       expect(cardByName(name)!.armorSubclass).toBe("greaves");
@@ -89,34 +89,37 @@ describe("Fase 1 — três tipos, subclasses de armadura", () => {
     const stat = (name: string, key: string) =>
       cardByName(name)!.statsChanges.find((c) => c.stat === key)?.value;
     expect(stat("Elmo de Ferro", "resistance")).toBe(3);
-    expect(stat("Coroa de Guerra", "accuracy")).toBe(14);
-    expect(cardByName("Coroa de Guerra")!.modifiers?.humanAmplificationBonusPercent).toBe(4);
-    expect(stat("Colete Elemental", "resistance")).toBe(4);
-    expect(stat("Manoplas de Ferro", "resistance")).toBe(1);
+    expect(stat("Coroa de Guerra", "accuracy")).toBe(16);
+    expect(stat("Coroa de Guerra", "critical")).toBe(2);
+    expect(stat("Colete Elemental", "resistance")).toBe(3);
+    expect(stat("Manoplas de Ferro", "physicalAtk")).toBe(6);
     expect(stat("Perneiras de Ferro", "resistance")).toBe(3);
-    expect(stat("Lente de Mira", "resistance")).toBe(1);
-    expect(stat("Manto da Ilusão", "resistance")).toBe(3);
-    expect(stat("Passos Sincronizados", "critical")).toBe(2);
-    // Vínculo Maligno moved to gauntlets, where crit/elemental belong.
+    expect(stat("Lente de Mira", "accuracy")).toBe(12);
+    expect(stat("Manto Reforçado", "resistance")).toBe(4);
+    expect(stat("Passos Sincronizados", "vel")).toBe(6);
+    // Vínculo Maligno: manopla elemental + resistência (26/12).
     const vinculo = cardByName("Vínculo Maligno")!;
     expect(vinculo.armorSubclass).toBe("gauntlets");
     expect(vinculo.slot).toBe("arms");
-    expect(stat("Vínculo Maligno", "critical")).toBe(12);
+    expect(stat("Vínculo Maligno", "resistance")).toBe(3);
   });
 
-  test("corrompida é versão do tipo: cor própria, HP em vez de mana", () => {
+  test("biológica é versão do tipo: cor própria, HP em vez de mana", () => {
     const corrupted = ALL_CARDS.filter(isCorruptedCard);
-    expect(corrupted).toHaveLength(4);
+    expect(corrupted).toHaveLength(19);
     for (const card of corrupted) {
       expect(card.corrupted).toBe(true);
       expect(["weapon", "shield", "armor"]).toContain(card.cardType);
       expect(card.manaCost).toBe(0);
-      expect(card.hpCostPercent).toBeGreaterThanOrEqual(25);
-      expect(card.reactive).toBeFalsy();
+      expect(card.hpCostPercent).toBeGreaterThanOrEqual(15);
+      if (card.cardType !== "shield") expect(card.reactive).toBeFalsy();
     }
-    expect(corrupted.map((c) => c.armorSubclass).sort()).toEqual(
-      ["chestplate", "gauntlets", "gauntlets", "greaves"].sort()
-    );
+    // Três categorias (26/12): 6 raça, 9 elemento, 4 híbridas.
+    const byKind = (k: string) =>
+      corrupted.filter((c) => c.biological?.kind === k);
+    expect(byKind("people")).toHaveLength(6);
+    expect(byKind("element")).toHaveLength(9);
+    expect(byKind("hybrid")).toHaveLength(4);
   });
 
   test("escudo continua o único reativo; arma mantém uma/duas mãos", () => {
@@ -139,7 +142,7 @@ describe("Fase 1 — migração de save sem perder nada", () => {
     "Elmo de Ferro": "armor",
     "Lente de Mira": "movement",
     "Passos Sincronizados": "movement",
-    "Alma Corrompida": "corrupted",
+    "Alma Biológica": "corrupted",
     "Vínculo Maligno": "corrupted",
   };
 
@@ -152,7 +155,7 @@ describe("Fase 1 — migração de save sem perder nada", () => {
         slot: c.slot,
       })),
       { name: "Lente de Mira", family: "movement", slot: "head" },
-      { name: "Alma Corrompida", family: "corrupted", slot: "arms" },
+      { name: "Alma Biológica", family: "corrupted", slot: "arms" },
     ];
     const oldDeck = [
       { name: "Lente de Mira", family: "movement", slot: "head" },
@@ -187,7 +190,7 @@ describe("Fase 1 — migração de save sem perder nada", () => {
   });
 });
 
-describe("Fase 1 — slots SVG e carta corrompida", () => {
+describe("Fase 1 — slots SVG e carta biológica", () => {
   let container: HTMLDivElement;
   let root: Root;
   beforeEach(() => {
@@ -226,7 +229,7 @@ describe("Fase 1 — slots SVG e carta corrompida", () => {
               resistance: 24,
               resistanceMax: 24,
             }),
-            effect({ slot: "arms", cardName: "Alma Corrompida" }),
+            effect({ slot: "arms", cardName: "Alma Biológica" }),
           ]}
           onSelect={() => undefined}
         />
@@ -297,17 +300,17 @@ describe("Fase 1 — slots SVG e carta corrompida", () => {
     expect(hovered).toContain("Lente de Mira");
   });
 
-  test("carta corrompida: selo de caveira e tipo/subclasse no rótulo", async () => {
-    const alma = cardByName("Alma Corrompida")!;
+  test("carta biológica: selo de caveira e tipo/subclasse no rótulo", async () => {
+    const alma = cardByName("Alma Biológica")!;
     await act(async () => root.render(<Card card={alma} />));
     expect(
-      container.querySelector('[aria-label="Versão corrompida"]')
+      container.querySelector('[aria-label="Versão biológica"]')
     ).not.toBeNull();
-    expect(container.innerHTML).toContain("Armadura · Manoplas corrompida");
+    expect(container.innerHTML).toContain("Armadura · Manoplas biológica");
     const lente = cardByName("Lente de Mira")!;
     await act(async () => root.render(<Card card={lente} />));
     expect(
-      container.querySelector('[aria-label="Versão corrompida"]')
+      container.querySelector('[aria-label="Versão biológica"]')
     ).toBeNull();
     expect(container.innerHTML).toContain("Armadura · Elmo");
   });

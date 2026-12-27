@@ -817,3 +817,67 @@ export function VigorIcon({ size, className }: IconProps) {
     </Base>
   );
 }
+
+/** Forge hammer: improve a card (Humberto, 26/12). */
+export function HammerIcon({ size, className }: IconProps) {
+  return (
+    <Base size={size} className={className}>
+      <path d="M13.5 3.5c2.8-.6 5.6.7 7 3.2l-2.6 1.5c-.9-1.5-2.4-2.3-4-2.1L13.5 3.5Z" />
+      <path d="M13.9 6.1 5.2 14.8c-.8.8-.8 2 0 2.8l1.4 1.4c.8.8 2 .8 2.8 0l8.7-8.7" />
+      <path d="M4 20.5h7" opacity=".65" />
+    </Base>
+  );
+}
+
+/** New card with a plus: create a card in the forge. */
+export function CreateCardIcon({ size, className }: IconProps) {
+  return (
+    <Base size={size} className={className}>
+      <rect x="5" y="3" width="14" height="18" rx="2" />
+      <path d="M12 8v8M8 12h8" />
+    </Base>
+  );
+}
+
+/** Two gems fusing into one: fuse relics in the forge. */
+export function FuseIcon({ size, className }: IconProps) {
+  return (
+    <Base size={size} className={className}>
+      <path d="M7 3.5 10 7 7 12 4 7 7 3.5Z" />
+      <path d="M17 3.5 20 7l-3 5-3-5 3-3.5Z" />
+      <path d="M12 12.5 15.5 16 12 21.5 8.5 16 12 12.5Z" />
+    </Base>
+  );
+}
+
+const RARITY_COLORS: Record<string, string> = {
+  common: "#b8ab90",
+  rare: "#b24a3c",
+  legendary: "#d9a514",
+  corrupted: "#9a5fd0",
+};
+
+/** Rarity gem in the rarity color (same bands as the card frame). */
+export function RarityIcon({
+  rarity,
+  size = 14,
+  className,
+}: { rarity: string } & IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill={RARITY_COLORS[rarity] ?? "#b8ab90"}
+      stroke="rgba(0,0,0,.55)"
+      strokeWidth="1.2"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path d="M12 2.8 19 9l-7 12.2L5 9l7-6.2Z" />
+      <path d="M5 9h14M12 2.8 8.8 9 12 21.2 15.2 9 12 2.8" fill="none" stroke="rgba(0,0,0,.35)" />
+    </svg>
+  );
+}

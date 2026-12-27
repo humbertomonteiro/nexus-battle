@@ -198,13 +198,10 @@ describe("humano amplificador, nunca alvo", () => {
     ).toBeCloseTo(150 - 27.405);
   });
 
-  test("guarda convertida: elmo/peitoral viram amplificação do humano", () => {
-    expect(cardByName("Coroa de Guerra")!.modifiers?.humanAmplificationBonusPercent).toBe(4);
-    expect(cardByName("Armadura de Âncora")!.modifiers?.humanAmplificationBonusPercent).toBe(6);
-    expect(cardByName("Armadura Casulo")!.modifiers?.humanAmplificationBonusPercent).toBe(4);
+  test("cards não amplificam o humano: stats da peça só (26/12)", () => {
     for (const name of ["Coroa de Guerra", "Armadura de Âncora", "Armadura Casulo"]) {
-      expect(cardByName(name)!.description).toContain("amplificação do humano");
-      expect(cardByName(name)!.description).not.toContain("guarda");
+      expect(cardByName(name)!.modifiers?.humanAmplificationBonusPercent).toBeUndefined();
+      expect(cardByName(name)!.description).not.toContain("amplificação do humano");
     }
     const coroa = cardByName("Coroa de Guerra")!;
     const battle = new Battle(
@@ -212,12 +209,11 @@ describe("humano amplificador, nunca alvo", () => {
       makePlayerProps("B", 10)
     );
     passBoth(battle);
-    passBoth(battle);
-    passBoth(battle); // round 4: mana 4, coroa custa 4
+    passBoth(battle); // round 3: mana 3, coroa custa 3
     expect(battle.getBattleState().currentTurn).toBe("player1");
     expect(battle.executeCardAction("player1", coroa).success).toBe(true);
-    // Tier 4 = +12% elemental, +4% da coroa.
-    expect(battle.getBattleState().amplification.player1.elementalPercent).toBe(16);
+    // Tier 3 = +9% elemental; a coroa não soma amplificação.
+    expect(battle.getBattleState().amplification.player1.elementalPercent).toBe(9);
   });
 });
 

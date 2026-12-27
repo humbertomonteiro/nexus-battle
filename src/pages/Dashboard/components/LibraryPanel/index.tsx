@@ -35,6 +35,10 @@ import styles from "./LibraryPanel.module.css";
  * with the same confirm notice as deck building). The
  * development key unlocks every card for testing.
  *
+ * Created pieces (26/12) have player-chosen names and do not
+ * live in the fixed catalog, so the grid unions the catalog
+ * with every obtained non-catalog card, once per name.
+ *
  * Filters (25/12): same popup as deck building -- filter
  * button beside the search, filters off screen until it
  * opens, instead of overflowing the right menu.
@@ -62,8 +66,23 @@ export default function LibraryPanel({ player, createPlayer, filterHost, embedde
     for (const card of player.effectiveCards) {
       if (!effective.has(card.name)) effective.set(card.name, card);
     }
-    return ALL_CARDS.map((base) => {
-      const copies = player.cardsAcquired.filter((c) => c.name === base.name).length;
+    const copiesByName = new Map<string, number>();
+    for (const card of player.cardsAcquired) {
+      copiesByName.set(card.name, (copiesByName.get(card.name) ?? 0) + 1);
+    }
+    const catalogNames = new Set(ALL_CARDS.map((card) => card.name));
+    const bases = [
+      ...ALL_CARDS,
+      // Forge-created pieces (and any obtained legacy snapshot)
+      // are real collection cards even though their names are
+      // not in the fixed catalog. One entry per name; copies
+      // still count every physical copy for dismantling.
+      ...[...effective.values()].filter(
+        (card) => !catalogNames.has(card.name) && copiesByName.has(card.name)
+      ),
+    ];
+    return bases.map((base) => {
+      const copies = copiesByName.get(base.name) ?? 0;
       const card = effective.get(base.name) ?? base;
       return { card, copies, owned: copies > 0, devOnly: card.devOnly === true };
     });
@@ -107,7 +126,12 @@ export default function LibraryPanel({ player, createPlayer, filterHost, embedde
     }
     createPlayer(player.toProps());
     setNotice(
-      `${card.name} desmontada: +${gained.quantity} ${materialById(gained.materialId)?.name ?? gained.materialId}.`
+      `${card.name} desmontada: ${gained.materials
+          .map(
+            (material) =>
+              `+${material.quantity} ${materialById(material.materialId)?.name ?? material.materialId}`
+          )
+          .join(" · ")}.`
     );
   };
 
@@ -129,7 +153,7 @@ export default function LibraryPanel({ player, createPlayer, filterHost, embedde
         <ScrollIcon size={18} /> {embeddedFilters ? "FILTROS" : "BIBLIOTECA"}
       </h2>
       <p className={styles.menuSummary}>
-        {ownedKinds}/{ALL_CARDS.length} obtidos
+        {ownedKinds}/{entries.length} obtidos
         {player.devAllCards ? " · DEV" : ""}
       </p>
       <div className={styles.searchRow}>
@@ -246,7 +270,7 @@ export default function LibraryPanel({ player, createPlayer, filterHost, embedde
         >
           <p>
             {isCorruptedCard(preview)
-              ? "Versão corrompida: paga HP em vez de mana e não se destrói."
+              ? "Versão biológica: paga HP em vez de mana e não se destrói."
               : "Materializado pelo alquimista no parceiro."}
           </p>
           {spareCount(preview.name) > 0 && (

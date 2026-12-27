@@ -142,7 +142,7 @@ describe("mana crescente (curva do round)", () => {
 
   test("materializa várias cartas no mesmo turno enquanto houver mana (23/12)", () => {
     const battle = new Battle(
-      makePlayerProps("A", 15, ["Peitoral Leve", "Elmo de Ferro", "Manoplas de Ferro"]),
+      makePlayerProps("A", 15, ["Peitoral Leve", "Elmo de Ferro", "Manoplas de Guerra"]),
       makePlayerProps("B", 15)
     );
     // Avança até o round 3 (mana 3) sem gastar.
@@ -156,12 +156,12 @@ describe("mana crescente (curva do round)", () => {
     expect(battle.getBattleState().player1.mana).toBe(3);
     const peitoral = cardByName("Peitoral Leve")!; // custo 1
     const elmo = cardByName("Elmo de Ferro")!; // custo 1
-    const garras = cardByName("Manoplas de Ferro")!; // custo 2
+    const garras = cardByName("Manoplas de Guerra")!; // custo 3
     expect(battle.executeCardAction("player1", peitoral).success).toBe(true);
     // Segunda carta no MESMO turno: permitido.
     expect(battle.executeCardAction("player1", elmo).success).toBe(true);
     expect(battle.getBattleState().player1.mana).toBe(1);
-    // Sem mana suficiente (1 < 2): bloqueia.
+    // Sem mana suficiente (1 < 3): bloqueia.
     expect(battle.executeCardAction("player1", garras).success).toBe(false);
     expect(
       battle.getBattleState().equipment.player1.map((e) => e.slot).sort()
@@ -192,11 +192,11 @@ describe("mana crescente (curva do round)", () => {
     const escudoLeve = cardByName("Escudo Leve")!;
     const reactive = battle.executeReactiveCardAction("player1", escudoLeve);
     expect(reactive.success).toBe(true);
-    expect(battle.getBattleState().player1.mana).toBe(0);
-    // Escudo Leve: resistência fixa 22, sem escalar com sinergia.
+    expect(battle.getBattleState().player1.mana).toBe(1);
+    // Escudo Leve: resistência fixa 21, sem escalar com sinergia.
     expect(
       battle.getBattleState().equipment.player1[0].resistance
-    ).toBe(22);
+    ).toBe(21);
 
     // Um reativo por round; só escudo reage.
     const basalto = cardByName("Escudo de Basalto")!;
@@ -207,8 +207,8 @@ describe("mana crescente (curva do round)", () => {
     battle.executePassAction("player2"); // round 3
     const state = battle.getBattleState();
     expect(state.round).toBe(3);
-    // Teto 3 menos 2 gastos na reação = começa com 1, sem mana cheia.
-    expect(state.player1.mana).toBe(1);
+    // Teto 3 menos 1 gasto na reação = começa com 2, sem mana cheia.
+    expect(state.player1.mana).toBe(2);
   });
 
   test("reativo fora do turno do oponente ou sem ser escudo é recusado", () => {
@@ -256,17 +256,17 @@ describe("slots do corpo e substituição com descarte", () => {
     expect(equipped).toHaveLength(1);
     expect(equipped[0].cardName).toBe("Peitoral de Raízes");
     expect(equipped[0].slot).toBe("chest");
-    // Buff do descartado não soma: só +7 de def das Raízes.
-    expect(nexian.getEffectiveStat("def")).toBe(17);
+    // Buff do descartado não soma: só +8 de def das Raízes.
+    expect(nexian.getEffectiveStat("def")).toBe(18);
   });
 
   test("duas armas de uma mão ocupam as duas mãos", () => {
     const { manager, nexian } = managerWith([
       "Garra Dilaceradora",
-      "Lâmina Envenenada",
+      "Lâmina Afiada",
     ]);
     manager.useCard(cardByName("Garra Dilaceradora")!, nexian);
-    manager.useCard(cardByName("Lâmina Envenenada")!, nexian);
+    manager.useCard(cardByName("Lâmina Afiada")!, nexian);
     const slots = manager
       .getEquipped()
       .map((e) => e.slot)
@@ -347,11 +347,11 @@ describe("escudo (mão esquerda, reação)", () => {
     expect(partial.absorbed).toBe(20);
     expect(partial.remaining).toBe(0);
     expect(partial.blockedAll).toBe(true);
-    expect(manager.getEquipped()[0].resistance).toBe(4);
+    expect(manager.getEquipped()[0].resistance).toBe(5);
 
     const breaking = effects.absorbDefense(player.activeNexian, 25);
-    expect(breaking.absorbed).toBe(4);
-    expect(breaking.remaining).toBe(21);
+    expect(breaking.absorbed).toBe(5);
+    expect(breaking.remaining).toBe(20);
     expect(breaking.blockedAll).toBe(false);
     expect(manager.getEquipped()).toHaveLength(0);
   });
@@ -447,7 +447,7 @@ describe("evolução automática e única (correção do Humberto)", () => {
           "Lente de Mira",
           "Espada Curta",
           "Manoplas de Ferro",
-          "Passos Sincronizados",
+          "Espada Sombria",
         ],
         999
       ),
@@ -455,7 +455,7 @@ describe("evolução automática e única (correção do Humberto)", () => {
     );
     const deck = battle.getBattleState().player1.deckBattle;
 
-    // Jogo perfeito: equipar (comuns +11/+13) e acertar (+5) todo
+    // Jogo perfeito: equipar (comuns +11, rara +15) e acertar (+5) todo
     // round: 70 das cartas + 30 dos acertos = 100 no golpe do round 6,
     // e a evolução acontece NA HORA, sem custar mana nem perguntar.
     let lastMessages: string[] = [];

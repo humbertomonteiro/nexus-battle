@@ -16,7 +16,7 @@ export interface EffectAnimationEvent {
   kind: EffectAnimationKind;
   side: "player1" | "player2";
 }
-import type { ArmorSubclass, CardModifiers, CardRarity, EquipmentSlot } from "./CardsTypes";
+import type { ArmorSubclass, BiologicalIdentity, CardModifiers, CardRarity, EquipmentSlot } from "./CardsTypes";
 
 export interface Effect {
   name: string;
@@ -41,6 +41,8 @@ export interface Effect {
   defenseWear?: number;
   /** Card identity modifiers carried by equipped items. */
   modifiers?: CardModifiers;
+  /** Biological identity of the equipped piece, when any. */
+  biological?: BiologicalIdentity;
   /** Armor subclass of the equipped piece (armor reactions, 25/12). */
   armorSubclass?: ArmorSubclass;
   cardRarity?: CardRarity;

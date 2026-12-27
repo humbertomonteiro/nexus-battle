@@ -19,8 +19,8 @@ export class BattleAI {
     battle: Battle,
     playerId: "player1" | "player2"
   ): {
-    type: "skill" | "card" | "pass";
-    data?: Skill | NexianCard;
+    type: "skill" | "card" | "pass" | "biological";
+    data?: Skill | NexianCard | string;
   }[] {
     if (battle.isBattleOver()) return [];
     const state = battle.getBattleState();
@@ -43,8 +43,8 @@ export class BattleAI {
     });
 
     const actions: {
-      type: "skill" | "card" | "pass";
-      data?: Skill | NexianCard;
+      type: "skill" | "card" | "pass" | "biological";
+      data?: Skill | NexianCard | string;
     }[] = [];
 
     const ownNexianDown = activeNexian.stats.hp <= 0;
@@ -100,6 +100,21 @@ export class BattleAI {
       return actions;
     }
 
+    // Biological piece skill (26/12): ready and the HP parcel
+    // does not endanger the nexian -- same rules as the player.
+    if (!isExtraTurn) {
+      const nexian = state[playerId].activeNexian;
+      const option = battle
+        .biologicalSkillOptions(playerId)
+        .find(
+          (o) =>
+            o.cooldownLeft === 0 &&
+            o.affordable &&
+            nexian.stats.hp - o.hpCost > nexian.stats.hpMax * 0.25
+        );
+      if (option) actions.push({ type: "biological", data: option.cardName });
+    }
+
     // Elemental healing technique when the nexian is badly hurt.
     const healSkill = availableSkills.find((skill) => skill.healPercent);
     if (healthPercentage < 40 && healSkill) {
@@ -149,40 +164,57 @@ export class BattleAI {
    */
   static decideReaction(
     battle: Battle,
-    defenderId: "player1" | "player2"
+    deciderId: "player1" | "player2"
   ): { reactiveCard?: NexianCard; armorCardName?: string } {
     const pending = battle.getPendingReaction();
-    if (!pending || pending.defender !== defenderId) return {};
+    if (!pending || pending.decisionSide !== deciderId) return {};
     const state = battle.getBattleState();
-    const partner = state[defenderId].activeNexian;
+    const partner = state[pending.defender].activeNexian;
+    const strong = pending.estimatedDamage >= partner.stats.hpMax * 0.15;
+
+    // Attacker stage: annul a dodge when the hit matters.
+    if (pending.stage === "annulDodge") {
+      const helmet = pending.armorReactions.find((r) => r.kind === "annulDodge");
+      return helmet && strong ? { armorCardName: helmet.cardName } : {};
+    }
+
+    // Critical warning: break the chestplate when the critical
+    // would hurt badly or drop the partner; keep a legendary
+    // chestplate unless it saves the nexian.
+    if (pending.criticalIncoming) {
+      const chest = pending.armorReactions.find(
+        (r) => r.kind === "breakCritical"
+      );
+      const critDamage = pending.estimatedDamage * 1.5;
+      if (
+        chest &&
+        (critDamage >= partner.stats.hp ||
+          critDamage >= partner.stats.hpMax * 0.3)
+      ) {
+        return { armorCardName: chest.cardName };
+      }
+    }
 
     let reactiveCard: NexianCard | undefined;
     if (
       pending.estimatedDamage >= partner.stats.hpMax * 0.18 &&
       pending.reactiveCards.length > 0
     ) {
-      // Strongest shield resistance first.
       reactiveCard = [...pending.reactiveCards].sort((a, b) => {
         const score = (c: NexianCard) => c.resistancePool ?? 0;
         return score(b) - score(a);
       })[0];
     }
-    if (!reactiveCard && pending.armorReactions.length > 0) {
-      // Armor reaction on a strong hit: defense first, then
-      // counterattack, then speed (accuracy does not help now).
-      const order = ["chestplate", "gauntlets", "greaves"];
+    if (!reactiveCard && pending.armorReactions.length > 0 && strong) {
+      // Dodge first on a strong hit, then counterattack.
+      const order = ["greaves", "gauntlets"];
       const useful = pending.armorReactions
         .filter((r) => order.includes(r.armorSubclass))
         .sort(
           (a, b) =>
             order.indexOf(a.armorSubclass) - order.indexOf(b.armorSubclass)
         );
-      if (
-        useful.length > 0 &&
-        pending.estimatedDamage >= partner.stats.hpMax * 0.15
-      ) {
-        return { armorCardName: useful[0].cardName };
-      }
+      if (useful.length > 0) return { armorCardName: useful[0].cardName };
     }
     return { reactiveCard };
   }
@@ -207,13 +239,13 @@ export class BattleAI {
           ((card.slot === "rightHand" || card.slot === "leftHand") &&
             (!occupied.has("rightHand") || !occupied.has("leftHand")));
 
-    // Build identity first: passive amplifier / elemental catalyst
-    // that actually matches this nexian beats a generic piece.
+    // Build identity first: a biological piece (its own battle
+    // skill) or elemental catalyst beats a generic piece.
     const buildCard = affordable
       .filter((card) => {
         const m = card.modifiers;
         if (!m || !nexian) return false;
-        if (m.passiveBoost?.people === nexian.people) return true;
+        if (m.biologicalSkill || m.elementalSkill) return true;
         return Boolean(
           m.elementBoost?.elements.some(
             (e) => e === nexian.element || e === nexian.secondaryElement

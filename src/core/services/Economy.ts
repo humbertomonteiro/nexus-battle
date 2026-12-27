@@ -15,8 +15,10 @@ import {
  *
  * - Forge materials: ores/metals for weapon+shield, fiber/leather
  *   for armor, named world tiers, rarity common/rare/legendary.
- * - Corrupted fragment: only creates corrupted cards (Fase 6),
- *   scarce, mostly Elite.
+ * - Biological materials (26/12 night): Fragmento Biológico for
+ *   people-category pieces, Núcleo Elementar for element-category
+ *   pieces, both for hybrid -- always beside the normal forge
+ *   material, never on ordinary creation. Scarce, mostly Elite.
  * - Coins: general spending across the game. Jewels: only things
  *   that give a lot of power, scarce by design (no training drop).
  * - Energy: playing/farming (raid, Fase 12); regenerates over time,
@@ -41,7 +43,15 @@ export interface MaterialDef {
   id: string;
   /** Front name (pt-BR), named world tier. */
   name: string;
-  family: MaterialFamily | "corrupted" | "essence" | "crystal" | "vigor";
+  family:
+    | MaterialFamily
+    | "corrupted"
+    | "elementalCore"
+    | "essence"
+    | "crystal"
+    | "vigor"
+    | "scroll";
+  people?: import("../types/Types").People;
   rarity: MaterialRarity | "corrupted";
   /** What it is for, shown in the inventory. */
   purpose: string;
@@ -66,10 +76,17 @@ export const MATERIALS: MaterialDef[] = [
   { id: "leather-legendary", name: "Couro de Drakony Ancião", family: "leather", rarity: "legendary", purpose: FORGE_PURPOSE.leather },
   {
     id: "corrupted-fragment",
-    name: "Fragmento Corrompido",
+    name: "Fragmento Biológico",
     family: "corrupted",
     rarity: "corrupted",
-    purpose: "Forja: só cria card corrompido",
+    purpose: "Forja: card biológico de raça ou híbrido, junto do material normal",
+  },
+  {
+    id: "elemental-core",
+    name: "Núcleo Elementar",
+    family: "elementalCore",
+    rarity: "corrupted",
+    purpose: "Forja: card biológico de elemento ou híbrido, junto do material normal",
   },
   {
     id: "elemental-essence",
@@ -107,6 +124,55 @@ for (const element of CRYSTAL_ELEMENTS) {
     purpose: `Troca uma habilidade do nexian por outra de ${CRYSTAL_LABELS[element]}`,
     element,
   });
+}
+
+// Pergaminhos de Forja (Fase 6, Humberto 26/12): the scroll IS
+// the recipe, set before the forge -- piece type + rarity set on
+// it, never chosen below. Inside the recipe the player only
+// picks what the type leaves open (weapon physical/elemental/
+// hybrid, two-handed weapon the same, armor subclass, shield
+// nothing). The biological scroll has no rarity and carries no
+// people/element (26/12 night simplification): only piece type +
+// category recipe -- fragment recipe (player chooses the
+// people), core recipe (player chooses the element) or hybrid
+// (both materials, chooses both, story-rare).
+const SCROLL_TYPES = [
+  ["weapon", "Arma", "físico, elemental ou híbrida"],
+  ["two-handed-weapon", "Arma de Duas Mãos", "físico, elemental ou híbrida"],
+  ["shield", "Escudo", "resistência"],
+  ["armor", "Armadura", "subclasse à escolha"],
+] as const;
+const SCROLL_RARITY_LABEL = {
+  common: ["Comum", "Comum", "Comum", "Comum"],
+  rare: ["Rara", "Rara", "Raro", "Rara"],
+  legendary: ["Lendária", "Lendária", "Lendário", "Lendária"],
+} as const;
+for (const rarity of ["common", "rare", "legendary"] as const) {
+  SCROLL_TYPES.forEach(([type, label, choice], i) => {
+    MATERIALS.push({
+      id: `scroll-${type}-${rarity}`,
+      name: `Pergaminho de ${label} ${SCROLL_RARITY_LABEL[rarity][i]}`,
+      family: "scroll",
+      rarity,
+      purpose: `Forja: receita de ${label.toLowerCase()} ${SCROLL_RARITY_LABEL[rarity][i].toLowerCase()} — ${choice}`,
+    });
+  });
+}
+const SCROLL_BIOLOGICAL_KINDS = [
+  ["people", "Raça", "escolha a raça na forja — habilidade do povo sem elemento, material normal + Fragmento Biológico"],
+  ["element", "Elemento", "escolha o elemento na forja — habilidade do elemento, material normal + Núcleo Elementar"],
+  ["hybrid", "Híbrida", "escolha raça e elemento na forja — uma habilidade com os dois efeitos, material normal + Fragmento Biológico + Núcleo Elementar"],
+] as const;
+for (const [type, label] of SCROLL_TYPES) {
+  for (const [kind, kindLabel, choice] of SCROLL_BIOLOGICAL_KINDS) {
+    MATERIALS.push({
+      id: `scroll-biological-${type}-${kind}`,
+      name: `Pergaminho Biológico de ${label} · ${kindLabel}`,
+      family: "scroll",
+      rarity: "corrupted",
+      purpose: `Forja: cria ${label.toLowerCase()} biológica — ${choice}, paga HP ao equipar e ao usar`,
+    });
+  }
 }
 
 export const materialById = (id: string): MaterialDef | undefined =>
@@ -167,7 +233,11 @@ export const ECONOMY = {
   vigorChance: { easy: 40, normal: 60, hard: 75, elite: 90 },
   vigorQuantity: { easy: 1, normal: 2, hard: 3, elite: 5 },
   crystalChance: { easy: 2, normal: 5, hard: 9, elite: 16 },
-  corruptedFragmentChance: { easy: 0, normal: 0.5, hard: 2, elite: 6 },
+  /** One special biological material roll: fragment OR core. */
+  biologicalMaterialChance: { easy: 0, normal: 0.5, hard: 2, elite: 6 },
+  /** Pergaminho de Forja: provisional training source until the
+   *  story phases define the real drops (Humberto, 26/12). */
+  scrollChance: { easy: 5, normal: 8, hard: 12, elite: 18 },
   /** Dismantling a duplicate: units of its family material. */
   dismantleYield: { common: 2, rare: 2, legendary: 1, corrupted: 1 } as Record<
     CardRarity,
@@ -268,6 +338,24 @@ const LEGACY_ITEM_MAP: Record<string, string> = {
  * save has no economy: the old generic bag migrates into named
  * materials and past wins pay retroactive coins.
  */
+
+/**
+ * Old scroll ids convert to the current recipe item, quantity
+ * preserved: generic rarity scroll -> weapon recipe; biological
+ * scrolls that carried people/element -> simplified type +
+ * category recipe (26/12 night).
+ */
+function convertScrollId(id: string): string {
+  const legacyRarity = /^scroll-(common|rare|legendary)$/.exec(id);
+  if (legacyRarity) return `scroll-weapon-${legacyRarity[1]}`;
+  const specific =
+    /^scroll-biological-(weapon|two-handed-weapon|shield|armor)-(people|element|hybrid)(?:-[a-z]+(?:-[a-z]+)?)?$/.exec(id);
+  if (specific) return `scroll-biological-${specific[1]}-${specific[2]}`;
+  const legacyBio = /^scroll-biological-([a-z]+)-[a-z]+$/.exec(id);
+  if (legacyBio) return `scroll-biological-weapon-people`;
+  return id;
+}
+
 export function normalizeEconomy(
   raw: unknown,
   legacyBag: unknown,
@@ -282,7 +370,12 @@ export function normalizeEconomy(
       data.materials as Record<string, unknown>
     )) {
       const quantity = nonNegInt(qty);
-      if (quantity > 0 && materialById(id)) materials[id] = quantity;
+      if (quantity <= 0) continue;
+      // Old scroll ids convert to the current recipe item;
+      // quantity preserved -- nothing owned disappears.
+      const converted = convertScrollId(id);
+      if (materialById(converted))
+        materials[converted] = (materials[converted] ?? 0) + quantity;
     }
   }
   if (!hasEconomy && Array.isArray(legacyBag)) {
@@ -296,7 +389,9 @@ export function normalizeEconomy(
   const seen = new Set<string>();
   if (Array.isArray(data.seenMaterialIds)) {
     for (const id of data.seenMaterialIds) {
-      if (typeof id === "string" && materialById(id)) seen.add(id);
+      if (typeof id !== "string") continue;
+      const converted = convertScrollId(id);
+      if (materialById(converted)) seen.add(converted);
     }
   }
   // Migration: whatever the player owns today already counts as
@@ -386,8 +481,44 @@ export function rollVictoryEconomy(
       opponentElements.length > 0 ? opponentElements : CRYSTAL_ELEMENTS;
     add(`crystal-${pool[Math.floor(rng() * pool.length)]}`, 1);
   }
-  if (rollPercent(ECONOMY.corruptedFragmentChance[difficulty], rng)) {
-    add("corrupted-fragment", 1);
+  if (rollPercent(ECONOMY.biologicalMaterialChance[difficulty], rng)) {
+    // Fragment (people) or elemental core (element), one roll --
+    // hybrid creation spends both, so both need a source.
+    add(rng() < 0.5 ? "corrupted-fragment" : "elemental-core", 1);
+  }
+  if (rollPercent(ECONOMY.scrollChance[difficulty], rng)) {
+    // The recipe is set on the scroll: piece type rolls, rarity
+    // follows the difficulty ladder; biological only on Elite,
+    // category recipe only -- people/element are chosen in the
+    // forge (provisional source until story phases define the
+    // real drops). Two-handed
+    // recipes are the scarce type (120% of two weapons).
+    const typeRoll = rng() * 100;
+    const type =
+      typeRoll < 30
+        ? "weapon"
+        : typeRoll < 40
+          ? "two-handed-weapon"
+          : typeRoll < 65
+            ? "shield"
+            : "armor";
+    const roll = rng() * 100;
+    if (difficulty === "easy") add(`scroll-${type}-common`, 1);
+    else if (difficulty === "normal")
+      add(`scroll-${type}-${roll < 70 ? "common" : "rare"}`, 1);
+    else if (difficulty === "hard")
+      add(
+        `scroll-${type}-${roll < 55 ? "rare" : roll < 90 ? "common" : "legendary"}`,
+        1
+      );
+    else if (roll < 15) {
+      // Hybrid recipe is story-rare: 10% of the already rare
+      // biological Elite scroll; otherwise fragment (people) or
+      // core (element) recipe, identity chosen in the forge.
+      if (rng() < 0.1) add(`scroll-biological-${type}-hybrid`, 1);
+      else if (rng() < 0.5) add(`scroll-biological-${type}-people`, 1);
+      else add(`scroll-biological-${type}-element`, 1);
+    } else add(`scroll-${type}-${roll < 55 ? "rare" : "legendary"}`, 1);
   }
   return { coins, materials };
 }
@@ -424,19 +555,50 @@ export function dismantleFamily(card: NexianCard): MaterialFamily | "corrupted" 
     : "fiber";
 }
 
-/** Material a dismantled duplicate yields (family + its rarity). */
-export function dismantleYield(card: NexianCard): {
+export interface DismantleYield {
+  /** First material (kept for simple callers/messages). */
   materialId: string;
   quantity: number;
-} {
+  /** Every material gained (hybrid yields fragment + core). */
+  materials: { materialId: string; quantity: number }[];
+}
+
+/**
+ * Materials a dismantled duplicate yields (family + its rarity).
+ * Biological follows its category (26/12 night): people returns
+ * Fragmento Biológico, element Núcleo Elementar, hybrid both.
+ */
+export function dismantleYield(card: NexianCard): DismantleYield {
   const family = dismantleFamily(card);
   const quantity = ECONOMY.dismantleYield[card.rarity];
   if (family === "corrupted") {
-    return { materialId: "corrupted-fragment", quantity };
+    const kind =
+      card.biological?.kind ??
+      card.modifiers?.biologicalSkill?.kind ??
+      "people";
+    const materials =
+      kind === "hybrid"
+        ? [
+            { materialId: "corrupted-fragment", quantity },
+            { materialId: "elemental-core", quantity },
+          ]
+        : [
+            {
+              materialId:
+                kind === "element" ? "elemental-core" : "corrupted-fragment",
+              quantity,
+            },
+          ];
+    return { materialId: materials[0].materialId, quantity, materials };
   }
   const rarity: MaterialRarity =
     card.rarity === "legendary" ? "legendary" : card.rarity === "rare" ? "rare" : "common";
-  return { materialId: forgeMaterialId(family, rarity), quantity };
+  const materialId = forgeMaterialId(family, rarity);
+  return {
+    materialId,
+    quantity,
+    materials: [{ materialId, quantity }],
+  };
 }
 
 export const totalMaterials = (state: EconomyState): number =>

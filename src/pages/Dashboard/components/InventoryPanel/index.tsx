@@ -89,6 +89,8 @@ function MaterialGlyph({ material }: { material: MaterialDef }) {
     return <ElementIcon element={material.element} size={28} />;
   }
   if (material.family === "corrupted") return <SkullIcon size={28} />;
+  if (material.family === "elementalCore") return <SparkIcon size={28} />;
+  if (material.family === "scroll") return <ScrollIcon size={28} />;
   if (material.family === "essence") return <SparkIcon size={28} />;
   if (material.family === "vigor") return <VigorIcon size={28} />;
   return <MaterialIcon size={28} />;
@@ -124,7 +126,10 @@ export default function InventoryPanel({ player, createPlayer, inventoryHost, on
   const found = known.filter((material) => matches(material.name));
   const weaponShield = found.filter((m) => m.family === "metal");
   const armor = found.filter((m) => m.family === "fiber" || m.family === "leather");
-  const corrupted = found.filter((m) => m.family === "corrupted");
+  const corrupted = found.filter(
+    (m) => m.family === "corrupted" || m.family === "elementalCore"
+  );
+  const scrolls = found.filter((m) => m.family === "scroll");
   const essence = found.filter((m) => m.family === "essence");
   const vigor = found.filter((m) => m.family === "vigor");
   const crystals = found.filter((m) => m.family === "crystal");
@@ -286,9 +291,16 @@ export default function InventoryPanel({ player, createPlayer, inventoryHost, on
             )}
             {corrupted.length > 0 &&
               renderSection(
-                "Fragmento Corrompido",
-                "Cards corrompidos",
+                "Materiais biológicos",
+                "Raça: fragmento · elemento: núcleo · híbrida: os dois",
                 corrupted,
+                styles.sectionWide
+              )}
+            {scrolls.length > 0 &&
+              renderSection(
+                "Pergaminhos de Forja",
+                "Receitas para criar cards",
+                scrolls,
                 styles.sectionWide
               )}
           </div>

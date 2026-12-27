@@ -11,6 +11,12 @@ import { normalizeRelics } from "./Relics";
 import { normalizeAttributeTraining } from "./AttributeTraining";
 import { normalizeSkillKit } from "./Skills";
 import type { NexianCard } from "../types/CardsTypes";
+import {
+  CREATION,
+  biologicalKindOf,
+  forgeCreatedCard,
+  type CreationPath,
+} from "./CardCreation";
 import type { NexianProps } from "../types/NexianTypes";
 
 /**
@@ -25,7 +31,7 @@ const CARD_NAME_MAP: Record<string, string> = {
   "Raio Laser": "Lente de Mira",
   "Ataque pesado": "Núcleo de Massa",
   "Energia Cortante": "Garras Armazenadas",
-  "Veneno Sombrio": "Lâmina Envenenada Armazenada",
+  "Veneno Sombrio": "Lâmina Afiada Armazenada",
   "Cura Sinergica": "Sincronia Vital",
   "Cura Sinérgica": "Sincronia Vital",
   "Bênção da Floresta": "Peitoral de Raízes",
@@ -43,12 +49,25 @@ const CARD_NAME_MAP: Record<string, string> = {
   "Lente de Mira Armazenada": "Lente de Mira",
   "Núcleo de Massa": "Machado de Guerra",
   "Garras Armazenadas": "Garra Dilaceradora",
-  "Lâmina Envenenada Armazenada": "Lâmina Envenenada",
+  "Lâmina Afiada Armazenada": "Lâmina Afiada",
   "Manoplas de Ataque": "Manoplas de Ferro",
   "Amplificador de Impacto": "Coroa de Guerra",
   "Colete de Suporte Vital": "Colete Elemental",
   "Maça de Impacto Armazenada": "Maça de Impacto",
-  "Núcleo de Sobrecarga": "Alma Corrompida",
+  "Núcleo de Sobrecarga": "Alma Biológica",
+  "Alma Corrompida": "Alma Biológica",
+  // Fase 6 (26/12): people/elemental power only on biological
+  // pieces or skills -- renamed cards keep owners whole.
+  "Lâmina Envenenada": "Lâmina Afiada",
+  "Manoplas do Ímpeto": "Manoplas de Guerra",
+  "Garras do Dreno": "Garras de Aço",
+  "Ferrões de Quitina": "Manoplas de Quitina",
+  "Catalisador Ígneo": "Manoplas Ígneas",
+  "Catalisador Abissal": "Manoplas Abissais",
+  "Catalisador Primordial": "Manoplas Primordiais",
+  "Amuleto da Maré": "Amuleto da Mira",
+  "Manto da Ilusão": "Manto Reforçado",
+  "Grevas do Instinto": "Grevas Velozes",
   "Fortaleza Armazenada": "Égide do Castelo",
   // Human cards were removed: they become partner equipment.
   "Peitoral de Emergência": "Peitoral Leve",
@@ -77,10 +96,122 @@ export function migrateCard(raw: unknown): NexianCard | null {
   for (let hop = 0; hop < 4 && CARD_NAME_MAP[mapped]; hop++) {
     mapped = CARD_NAME_MAP[mapped];
   }
-  return (
+  const catalog =
     cardByName(mapped) ??
-    ALL_CARDS.find((c) => c.name.toLowerCase() === mapped.toLowerCase()) ??
-    null
+    ALL_CARDS.find((c) => c.name.toLowerCase() === mapped.toLowerCase());
+  if (catalog) return catalog;
+  // Player-forged piece (Fase 6): no catalog entry -- it survives
+  // as its own base snapshot, sanitized to the known shape.
+  const data = raw as Partial<NexianCard>;
+  if (
+    data.created &&
+    data.baseCard &&
+    typeof data.baseCard.name === "string" &&
+    Array.isArray(data.baseCard.statsChanges)
+  ) {
+    const base = JSON.parse(JSON.stringify(data.baseCard)) as NexianCard;
+    const normalized = normalizeCreatedCard(base);
+    return { ...normalized, baseCard: normalized.baseCard ?? normalized };
+  }
+  return null;
+}
+
+/**
+ * Card rules 26/12: a created piece from before the rules (e.g. a
+ * helmet with only defense, common costing 2 mana) is re-forged
+ * under the new rules keeping name, path, subclass and biological
+ * identity -- deterministic by name, nothing is lost. A piece that
+ * already obeys the rules keeps its exact roll.
+ */
+function createdObeysCardRules(card: NexianCard): boolean {
+  const positives = card.statsChanges.filter((c) => c.value > 0);
+  const flat = positives.filter((c) => c.type === "fixed");
+  const percent = positives.filter((c) => c.type === "percentage");
+  if (card.statsChanges.some((c) => c.value < 0 && c.stat !== "vel"))
+    return false;
+  if (card.cardType === "shield")
+    return positives.length === 0 && (card.resistancePool ?? 0) > 0;
+  const allowed: Record<string, string[]> = {
+    weapon: ["physicalAtk", "elementalAtk", "critical"],
+    helmet: ["accuracy", "resistance", "critical"],
+    chestplate: ["def", "resistance"],
+    gauntlets: ["physicalAtk", "elementalAtk", "resistance"],
+    greaves: ["vel", "accuracy", "resistance"],
+  };
+  const key =
+    card.cardType === "armor" ? (card.armorSubclass ?? "") : card.cardType;
+  if (!positives.every((c) => (allowed[key] ?? []).includes(c.stat)))
+    return false;
+  if (
+    card.armorSubclass === "gauntlets" &&
+    positives.some((c) => c.stat === "physicalAtk") &&
+    positives.some((c) => c.stat === "elementalAtk")
+  )
+    return false;
+  if (card.rarity === "common")
+    // Hybrid weapon exception: physical + elemental are one split
+    // main effect, with no third stat.
+    return (
+      (flat.length <= 1 ||
+        (card.created?.path === "weaponHybrid" && flat.length === 2)) &&
+      percent.length === 0 &&
+      card.manaCost === 1 &&
+      card.durationTurns >= 4
+    );
+  if (card.rarity === "rare")
+    return flat.length <= 2 && percent.length === 0 && card.manaCost >= 2 && card.manaCost <= 3 && card.durationTurns >= 4;
+  if (card.rarity === "corrupted") {
+    // Biological categories (26/12): a piece from before them
+    // (element boost instead of its own skill, no kind) reforges
+    // keeping name/path/identity.
+    const kind = biologicalKindOf(card.created?.people, card.created?.element);
+    if (!kind || card.biological?.kind !== kind) return false;
+    const skill = card.modifiers?.biologicalSkill;
+    if (!skill) return false;
+    // No passive amplifier (26/12 night): a piece carrying the
+    // old amplifier, or the old skill values (cooldown 3, people
+    // chance 20%), reforges keeping name/path/identity -- the
+    // description then shows the skill it grants, nothing more.
+    if ((card.modifiers as { passiveBoost?: unknown })?.passiveBoost)
+      return false;
+    const current = CREATION.biologicalSkill[kind];
+    if (
+      skill.damage !== current.damage ||
+      skill.cooldownRounds !== current.cooldownRounds ||
+      skill.effectChance !== current.effectChance ||
+      skill.hpCostPercent !== current.hpCostPercent
+    )
+      return false;
+  }
+  return flat.length >= 2 && percent.length >= 1 && card.durationTurns >= 3 && card.durationTurns <= 5;
+}
+
+function normalizeCreatedCard(base: NexianCard): NexianCard {
+  if (createdObeysCardRules(base)) return base;
+  let seed = 0;
+  for (const ch of base.name) seed = (seed * 31 + ch.charCodeAt(0)) >>> 0;
+  const random = () => {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+  return forgeCreatedCard(
+    {
+      path: (base.created?.path ?? "weaponPhysical") as CreationPath,
+      rarity: base.rarity,
+      armorSubclass: base.armorSubclass,
+      kind: biologicalKindOf(base.created?.people, base.created?.element),
+      people: base.created?.people,
+      element: base.created?.element as never,
+      twoHanded: base.created?.twoHanded ?? base.twoHanded,
+      gauntletAttackKind:
+        base.created?.gauntletAttackKind ??
+        (base.armorSubclass === "gauntlets" &&
+        base.statsChanges.some((c) => c.stat === "elementalAtk" && c.value > 0)
+          ? "elemental"
+          : undefined),
+      name: base.name,
+    },
+    random
   );
 }
 
@@ -235,11 +366,11 @@ export function migrateSavedPlayer(parsed: Record<string, unknown>) {
             return {
               id: entry.id,
               name: entry.name,
-              cards: migrateCards(
-                Array.isArray(entry.cards)
-                  ? entry.cards.map((name) => ({ name }))
-                  : []
-              ).map((c) => c.name),
+              cards: (Array.isArray(entry.cards) ? entry.cards : []).filter(
+                (name): name is string =>
+                  typeof name === "string" &&
+                  (acquiredNames.has(name) || migrateCards([{ name }]).length > 0)
+              ).map((name) => migrateCards([{ name }])[0]?.name ?? name),
             };
           })
         : undefined,
