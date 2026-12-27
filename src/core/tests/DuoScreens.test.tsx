@@ -416,6 +416,24 @@ describe("telas da dupla", () => {
     expect(host.querySelector("[data-card-showcase]")).toBeNull();
     expect(host.textContent).toContain("Aprimorar");
     expect(host.textContent).toContain("Deck 1");
+    // Selecionado é detalhe: indicador de mana presente (foto
+    // 27/12), mesmo com o mostrador da build sem mana.
+    const selectedCost = host.querySelector(
+      '[aria-label="Ampliar Espada Curta"] [data-card-cost]'
+    );
+    expect(selectedCost).toBeTruthy();
+    expect(selectedCost!.textContent?.trim()).toBe("1");
+    // E o zoom do selecionado também mostra o custo.
+    const selectedCard = host.querySelector(
+      '[aria-label="Ampliar Espada Curta"]'
+    ) as HTMLElement;
+    await act(async () => { selectedCard.click(); });
+    const zoom = document.body.querySelector('[role="dialog"]');
+    expect(zoom).toBeTruthy();
+    expect(zoom!.querySelector("[data-card-cost]")?.textContent?.trim()).toBe("1");
+    await act(async () => {
+      (zoom!.querySelector('[aria-label="Fechar carta ampliada"]') as HTMLElement).click();
+    });
 
     await click(host, "Decks");
     expect(host.textContent).toContain("Montagem de Deck");
@@ -458,10 +476,24 @@ describe("telas da dupla", () => {
       expect(explanation).toBeTruthy();
       expect(explanation!.className).toContain("tapInfo");
       expect(explanation!.textContent).not.toContain("mana");
-      expect(host.querySelector("[data-card-cost]")).toBeNull();
+      // Sem mana no mostrador/toque da build; o detalhe do
+      // selecionado atrás dele já mostra o indicador.
+      expect(
+        host.querySelector("[data-card-showcase] [data-card-cost]")
+      ).toBeNull();
+      expect(
+        host.querySelector(
+          '[role="dialog"][aria-label="Detalhes de Espada Curta"] [data-card-cost]'
+        )
+      ).toBeNull();
       await click(host, "Aprimorar este card");
       expect(host.querySelector("[data-card-showcase]")).toBeNull();
       expect(host.textContent).toContain("Espada Curta");
+      // Depois de selecionar, o detalhe mostra a mana de novo.
+      expect(
+        host.querySelector('[aria-label="Ampliar Espada Curta"] [data-card-cost]')
+          ?.textContent?.trim()
+      ).toBe("1");
     } finally {
       window.matchMedia = originalMatchMedia;
     }

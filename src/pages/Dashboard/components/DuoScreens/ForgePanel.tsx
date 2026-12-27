@@ -1537,10 +1537,12 @@ export default function ForgePanel({
               }`}
               key={rolling?.key ?? "still"}
             >
+              {/* Selecionado é detalhe, não mostrador: o indicador
+                  de mana volta aqui e no zoom (bug da foto, 27/12).
+                  O mostrador da build continua sem mana. */}
               <Card
                 card={selected}
                 variant="detail"
-                hideCost
                 ariaLabel={`Ampliar ${selected.name}`}
                 onClick={() => setZoom(true)}
               />
