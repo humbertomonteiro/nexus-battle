@@ -401,3 +401,11 @@
 .fieldSlotsDrawer .equipmentSlotFilled .equipmentSlotGlyph {
   width: 20px; height: 20px; padding: 2.5px;
 }
+
+/* Empty slot activator (Humberto, 27/12): clickable empty slots
+   invite the click that raises their cards. */
+.equipmentSlotEmpty:not(:disabled) { cursor: pointer; }
+.equipmentSlotEmpty:not(:disabled):hover {
+  border-color: rgba(217,185,104,.85);
+  filter: brightness(1.25);
+}

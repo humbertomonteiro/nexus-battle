@@ -4705,3 +4705,24 @@
   .skillZone .skillPlaqueDetail { font-size: .58rem; }
   .skillDamage { font-size: .92rem; }
 }
+
+/* ── Card slide above the slots (Humberto, 27/12): empty slot is
+   also an activator (filtered slide), deck bottom-left raises the
+   whole hand; the slide rests right above the slots, in front of
+   the nexian, never covering the slots — switching slot stays one
+   click. Deck button hides while the slide is open; evolution
+   closes the slide so the scene shows. ── */
+.cardDrawer {
+  left: .6rem; right: auto;
+  width: fit-content; max-width: min(840px, 97vw);
+  bottom: 134px;
+  border: 1px solid rgba(217,185,104,.55);
+  box-shadow: 0 18px 44px rgba(0,0,0,.85);
+}
+.cardsDrawerButtonHidden { visibility: hidden; }
+@media (max-height: 500px) and (orientation: landscape) {
+  .cardDrawer { bottom: 96px; max-width: 97vw; }
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  .cardDrawer { bottom: 92px; left: .3rem; }
+}

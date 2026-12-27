@@ -91,6 +91,64 @@ describe("seleção de cartas no deck (27/12)", () => {
     return card!;
   }
 
+  test("slot vazio abre o mostrador filtrado e troca de slot sem fechar", async () => {
+    const { default: BattleArena } = await import(
+      "../../pages/BattleArena/index"
+    );
+    const player = new Player(
+      props("Humberto", "Ignis", ["Espada Curta", "Elmo de Ferro"])
+    );
+    await act(async () => {
+      root.render(
+        <PlayerContext.Provider
+          value={{
+            player,
+            setPlayer: jest.fn(),
+            getPlayer: () => player,
+            createPlayer: jest.fn(),
+          }}
+        >
+          <BattleArena opponent={props("Storm", "Storm")} />
+        </PlayerContext.Provider>
+      );
+    });
+    const headSlot = container.querySelector<HTMLButtonElement>(
+      '[data-slot-side="player1"][data-slot="head"]'
+    );
+    expect(headSlot).not.toBeNull();
+    expect(headSlot!.disabled).toBe(false);
+    await act(async () => headSlot!.click());
+    // Filtered to the helmet slot: only the helmet card shows, and
+    // the deck button hides while the slide is open.
+    expect(
+      container.querySelector('button[data-card-name="Elmo de Ferro"]')
+    ).not.toBeNull();
+    expect(
+      container.querySelector('button[data-card-name="Espada Curta"]')
+    ).toBeNull();
+    const deck = container.querySelector<HTMLButtonElement>(
+      'button[aria-label^="Abrir deck"]'
+    );
+    expect(deck!.getAttribute("aria-hidden")).toBe("true");
+    // Switching slot with the slide open refilters in place.
+    const handSlot = container.querySelector<HTMLButtonElement>(
+      '[data-slot-side="player1"][data-slot="rightHand"]'
+    );
+    await act(async () => handSlot!.click());
+    expect(
+      container.querySelector('button[data-card-name="Espada Curta"]')
+    ).not.toBeNull();
+    expect(
+      container.querySelector('button[data-card-name="Elmo de Ferro"]')
+    ).toBeNull();
+    // Closing brings the deck button back.
+    const close = container.querySelector<HTMLButtonElement>(
+      'button[aria-label="Fechar cartas"]'
+    );
+    await act(async () => close!.click());
+    expect(deck!.getAttribute("aria-hidden")).toBe("false");
+  });
+
   test("clique no card do deck materializa no slot", async () => {
     const card = await renderArena();
     await act(async () => card.click());

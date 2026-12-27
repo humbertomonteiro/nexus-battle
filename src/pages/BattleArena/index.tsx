@@ -5,6 +5,7 @@ import { useBattle } from "../../hooks/useBattle";
 import type { Skill } from "../../core/types/NexianTypes";
 import {
   isCorruptedCard,
+  type EquipmentSlot,
   type NexianCard,
 } from "../../core/types/CardsTypes";
 import { PEOPLE_LABELS, PASSIVE_LABELS, RARITY_LABELS, SLOT_LABELS, cardTypeLabel } from "../../ui/labels";
@@ -337,6 +338,20 @@ function BattleArenaInner({
    *  player's equipment slots sit beside it, larger, where the
    *  hand used to rest. */
   const [handDrawerOpen, setHandDrawerOpen] = useState(false);
+  /** Slot filter of the card slide (Humberto, 27/12): clicking an
+   *  empty slot raises only the cards that fit that slot; the deck
+   *  button raises the whole hand (easier with more mana). The
+   *  slide rests right above the slots, in front of the nexian,
+   *  without covering the other slots — switching slot is one
+   *  click. The deck button hides while the slide is open and the
+   *  slide closes by itself when an evolution happens, so the
+   *  scene is visible. */
+  const [drawerSlotFilter, setDrawerSlotFilter] =
+    useState<EquipmentSlot | null>(null);
+  const openCardSlide = useCallback((slot: EquipmentSlot | null) => {
+    setDrawerSlotFilter(slot);
+    setHandDrawerOpen(true);
+  }, []);
   /** Skill whose effect is expanded in the plate details (24/12):
    *  elemental techniques carry effects that were invisible in
    *  battle — tapping the skill row shows what it does. */
@@ -759,6 +774,12 @@ function BattleArenaInner({
     return () => clearTimeout(t);
   }, [battleOver, reducedMotion]);
 
+  // Evolution owns the scene (Humberto, 27/12): the card slide
+  // closes by itself so the evolution is visible.
+  useEffect(() => {
+    if (nexEvoDisplay) setHandDrawerOpen(false);
+  }, [nexEvoDisplay]);
+
   // Reaction prompt waits for the declared strike to travel.
   const pendingKey = battleState?.pendingReaction
     ? `reaction-${battleState.pendingReaction.id}`
@@ -1001,6 +1022,14 @@ function BattleArenaInner({
       Number(canAfford(b)) - Number(canAfford(a)) ||
       a.manaCost - b.manaCost
   );
+  const slideCards =
+    drawerSlotFilter === null
+      ? allCards
+      : allCards.filter((card) =>
+          drawerSlotFilter === "rightHand" || drawerSlotFilter === "leftHand"
+            ? card.slot === "rightHand" || card.slot === "leftHand"
+            : card.slot === drawerSlotFilter
+        );
   const availableSkillIds = new Set(
     getAvailableSkills("player1").map((s) => s.id ?? s.name)
   );
@@ -2586,10 +2615,14 @@ function BattleArenaInner({
         <div className={styles.handZone}>
           <button
             type="button"
-            className={styles.cardsDrawerButton}
+            className={`${styles.cardsDrawerButton} ${
+              handDrawerOpen ? styles.cardsDrawerButtonHidden : ""
+            }`}
             aria-label={`Abrir deck (${allCards.length} cartas na mão)`}
             aria-expanded={handDrawerOpen}
-            onClick={() => setHandDrawerOpen(true)}
+            aria-hidden={handDrawerOpen}
+            tabIndex={handDrawerOpen ? -1 : 0}
+            onClick={() => openCardSlide(null)}
           >
             <ScrollIcon size={22} />
             <span>Deck</span>
@@ -2604,6 +2637,7 @@ function BattleArenaInner({
               recentGear?.side === "player1" ? recentGear.name : undefined
             }
             onSelect={setSelectedEffect}
+            onEmptySlot={openCardSlide}
             onHoverCard={openHoverCard}
             onHoverEnd={() => setHoverCard(null)}
           />
@@ -2661,13 +2695,6 @@ function BattleArenaInner({
       <AnimatePresence>
         {handDrawerOpen && (
           <>
-            <motion.div
-              className={styles.cardDrawerBackdrop}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setHandDrawerOpen(false)}
-            />
             <motion.aside
               className={styles.cardDrawer}
               initial={{ y: "105%" }}
@@ -2675,10 +2702,19 @@ function BattleArenaInner({
               exit={{ y: "105%" }}
               transition={{ type: "spring", stiffness: 340, damping: 34 }}
               role="dialog"
-              aria-label="Suas cartas"
+              aria-label={
+                drawerSlotFilter
+                  ? `Cartas para ${SLOT_LABELS[drawerSlotFilter]}`
+                  : "Suas cartas"
+              }
+              data-slot-filter={drawerSlotFilter ?? "all"}
             >
               <div className={styles.cardDrawerHead}>
-                <strong>Suas cartas</strong>
+                <strong>
+                  {drawerSlotFilter
+                    ? SLOT_LABELS[drawerSlotFilter]
+                    : "Suas cartas"}
+                </strong>
                 <span>passe o mouse para ampliar</span>
                 {/* Mana crystals horizontal in the drawer head
                     (Humberto, 24/12, annotated screenshot): see
@@ -2700,23 +2736,13 @@ function BattleArenaInner({
                   ✕
                 </button>
               </div>
-              {/* Slots ride with the drawer (Humberto, 24/12): see
-                  where each card lands without closing it. */}
-              <div className={styles.cardDrawerSlots}>
-                <EquipmentSlots
-                  side="player1"
-                  variant="drawer"
-                  label={`Equipamentos · ${p1.activeNexian.name}`}
-                  equipment={battleState.equipment.player1}
-                  recentGearName={
-                    recentGear?.side === "player1" ? recentGear.name : undefined
-                  }
-                  onSelect={setSelectedEffect}
-                />
-              </div>
+              {/* No slots inside the slide anymore (Humberto,
+                  27/12): it rests right above the strip slots, in
+                  front of the nexian, and the slots stay visible
+                  and clickable to switch the filter. */}
               <div className={styles.cardDrawerScroll}>
                 <div className={styles.cardDrawerCards}>
-                  {allCards.map((card, cardIndex) => {
+                  {slideCards.map((card, cardIndex) => {
                     const noMana = card.manaCost > p1.mana;
                     const noHp = p1.activeNexian.stats.hp <= hpCostOf(card);
                     const cardDisabled = !isPlayerTurn || noMana || noHp;
@@ -2765,8 +2791,12 @@ function BattleArenaInner({
                       </button>
                     );
                   })}
-                  {allCards.length === 0 && (
-                    <div className={styles.noCards}>Nenhuma carta disponível</div>
+                  {slideCards.length === 0 && (
+                    <div className={styles.noCards}>
+                      {drawerSlotFilter
+                        ? `Nenhuma carta para ${SLOT_LABELS[drawerSlotFilter]}`
+                        : "Nenhuma carta disponível"}
+                    </div>
                   )}
                 </div>
               </div>

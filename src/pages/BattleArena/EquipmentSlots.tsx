@@ -38,6 +38,9 @@ interface Props {
   equipment: ActiveEffect[];
   recentGearName?: string;
   onSelect: (item: ActiveEffect) => void;
+  /** Empty slot as activator (Humberto, 27/12): clicking an empty
+   *  slot raises the card slide filtered to cards that fit it. */
+  onEmptySlot?: (slot: EquipmentSlot) => void;
   /** Hover preview of the whole card, fixed + clamped by the arena. */
   onHoverCard?: (card: NexianCard, rect: DOMRect) => void;
   onHoverEnd?: () => void;
@@ -53,6 +56,7 @@ export default function EquipmentSlots({
   equipment,
   recentGearName,
   onSelect,
+  onEmptySlot,
   onHoverCard,
   onHoverEnd,
   variant = "field",
@@ -96,19 +100,29 @@ export default function EquipmentSlots({
                   ? styles.slotFlash
                   : ""
               }`}
-              onClick={() => item && onSelect(item)}
+              onClick={() =>
+                item ? onSelect(item) : onEmptySlot?.(slot)
+              }
               onMouseEnter={(e) => {
                 if (card && onHoverCard) {
                   onHoverCard(card, e.currentTarget.getBoundingClientRect());
                 }
               }}
               onMouseLeave={() => onHoverEnd?.()}
-              disabled={!item}
-              title={item ? undefined : `${SLOT_LABELS[slot]} vazio`}
+              disabled={!item && !onEmptySlot}
+              title={
+                item
+                  ? undefined
+                  : onEmptySlot
+                    ? `${SLOT_LABELS[slot]} vazio — ver cartas`
+                    : `${SLOT_LABELS[slot]} vazio`
+              }
               aria-label={
                 item
                   ? `${item.cardName} em ${SLOT_LABELS[slot]}, ${counter} rounds restantes`
-                  : `${SLOT_LABELS[slot]} vazio`
+                  : onEmptySlot
+                    ? `${SLOT_LABELS[slot]} vazio, ver cartas deste slot`
+                    : `${SLOT_LABELS[slot]} vazio`
               }
             >
               <span
