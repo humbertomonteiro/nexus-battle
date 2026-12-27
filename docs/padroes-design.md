@@ -112,7 +112,9 @@ Antes de escrever CSS novo, procure o componente que já resolve:
   “Limpar filtros” que limpa e traz os cards de volta; na
   batalha, sem backdrop para os slots seguirem clicáveis,
   tocar fora fecha o mostrador — menos em card, slot,
-  detalhe e botão, que têm ação própria; fecha sozinho
+  detalhe e botão, que têm ação própria; clicar numa
+  habilidade (inclusive biológica) fecha o mostrador antes
+  da ação; fecha sozinho
   também quando acontece uma evolução e quando, depois de
   materializar, nenhum card mostrado continua jogável
   (mana para card de mana, HP para o pacto biológico —

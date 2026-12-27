@@ -1008,6 +1008,9 @@ function BattleArenaInner({
   const handleSkillClick = (skill: Skill) => {
     if (battleState.currentTurn !== "player1" || isAITThinking || battleOver)
       return;
+    // Clicar na habilidade fecha o selecionador de cards antes da
+    // ação, para a cena ficar livre (Humberto, 27/12).
+    setHandDrawerOpen(false);
     executeAction({ type: "skill", player: "player1", skill });
   };
 
@@ -1054,6 +1057,8 @@ function BattleArenaInner({
   const handleBiologicalClick = (cardName: string) => {
     if (battleState.currentTurn !== "player1" || isAITThinking || battleOver)
       return;
+    // Habilidade biológica também fecha o selecionador (27/12).
+    setHandDrawerOpen(false);
     executeAction({ type: "biological", player: "player1", cardName });
   };
 

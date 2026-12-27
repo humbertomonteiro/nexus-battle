@@ -195,6 +195,20 @@ describe("seleção de cartas no deck (27/12)", () => {
     expect(showcase()).toBeNull();
   });
 
+  test("clicar na habilidade fecha o mostrador antes da ação", async () => {
+    await renderArena();
+    expect(container.querySelector("[data-card-showcase]")).not.toBeNull();
+    const skill = Array.from(
+      container.querySelectorAll<HTMLButtonElement>("button")
+    ).find(
+      (button) =>
+        button.className.includes("skillPlaque") && !button.disabled
+    );
+    expect(skill).not.toBeNull();
+    await act(async () => skill!.click());
+    expect(container.querySelector("[data-card-showcase]")).toBeNull();
+  });
+
   test("toque mobile abre carta no centro com explicação ao lado e botões novos", async () => {
     window.matchMedia = ((query: string) => ({
       matches: query === "(hover: none) and (pointer: coarse)",
