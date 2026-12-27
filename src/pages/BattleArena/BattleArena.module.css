@@ -5409,3 +5409,57 @@
   }
   .cardDrawer { bottom: 128px; }
 }
+
+/* ── Ajuste mobile da foto (Humberto, 27/12): slots mais largos,
+   ícones e fonte das habilidades menores liberando o espaço;
+   cantos direitos das habilidades arredondados no padrão do
+   game; menu flutuante ao lado da placa de detalhes do nexian
+   do jogador (não sobre os stats); detalhes do nexian com mais
+   padding embaixo para ver tudo até o fim da rolagem. ── */
+/* Right corners rounded like the rest of the game (cards, popup,
+   details): pill on the icon side, clear round on the right. */
+.skillZone .skillPlaque {
+  border-radius: 999px 18px 18px 999px;
+  clip-path: none;
+}
+/* Details panel: no corner cut, generous bottom padding inside
+   the scroll so the last row is fully visible, never clipped
+   against the bottom strip. */
+.plateDetails {
+  clip-path: none;
+  padding-bottom: 1.6rem;
+  scroll-padding-bottom: 1.6rem;
+}
+/* Hamburger beside the player's nexian plate (the details door),
+   aligned with it — not floating over the stats corner. */
+.battleMenuFloat {
+  top: .72rem;
+  left: calc(min(300px, 36vw) + 1.05rem);
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .battleMenuFloat {
+    top: .48rem;
+    left: calc(min(232px, 30vw) + .85rem);
+  }
+  .battleMenuFloat .soundButton { width: 38px; height: 38px; }
+  .plateDetails { padding-bottom: 1.5rem; scroll-padding-bottom: 1.5rem; }
+  /* Slots win width from the skills: strip ratio flips toward
+     deck+slots, deck slims, skill icon/font/damage shrink. */
+  .handStrip { grid-template-columns: minmax(0, 1.04fr) minmax(0, 1.06fr); gap: .35rem; }
+  .handZone { gap: .35rem; }
+  .cardsDrawerButton { width: 46px; font-size: .56rem; }
+  .skillZone .skillBarSkills { gap: .36rem .45rem; padding: .36rem .05rem .36rem .42rem; }
+  .skillZone .skillPlaque { gap: .18rem; padding-right: .26rem; }
+  .skillZone .skillOrb { width: 42px; height: 42px; margin: -6px 0 -6px -10px; }
+  .skillZone .skillOrb svg { width: 20px; height: 20px; }
+  .skillZone .skillPlaqueName { font-size: .56rem; line-height: 1.04; }
+  .skillZone .skillDamage { font-size: .78rem; padding: .08rem .2rem; }
+  .skillZone .skillCooldownOrb { min-width: 27px; padding: .13rem .22rem; font-size: .62rem; }
+  .skillZone .skillCooldownOrb svg { width: 10px; height: 10px; }
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  .battleMenuFloat {
+    top: .72rem;
+    left: calc(50vw - 1.2rem);
+  }
+}

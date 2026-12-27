@@ -2242,9 +2242,11 @@ function BattleArenaInner({
         <div className={styles.fieldShade} aria-hidden="true" />
 
         <CornerPlate side="player1" />
-        {/* Hamburger floats over the player stats plate (Humberto,
-            27/12): no float animation, it just leaves the bottom
-            strip so the skills own that width. */}
+        {/* Hamburger floats beside the player's nexian plate, the
+            details door (Humberto, 27/12): no float animation, it
+            just leaves the bottom strip so the skills own that
+            width, and sits next to the plate instead of over the
+            stats corner. */}
         <div className={styles.battleMenuFloat}>
           <button
             type="button"

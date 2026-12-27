@@ -463,3 +463,13 @@
   .fieldSlotsStrip .equipmentSlot { --mini-card-width: 41px; }
   .fieldSlotsStrip .equipmentSlotGlyph { width: 34px; height: 34px; }
 }
+
+/* Ajuste mobile da foto (Humberto, 27/12): player slots wider —
+   tighter gap, miniature and glyph grow into the freed width
+   (the strip ratio itself lives in BattleArena.module.css). */
+@media (max-height: 500px) and (orientation: landscape) {
+  .fieldSlotsStrip .equipmentSlots { gap: 0.3rem; }
+  .fieldSlotsStrip .equipmentSlot { --mini-card-width: 46px; }
+  .fieldSlotsStrip .equipmentSlotGlyph { width: 40px; height: 40px; }
+  .fieldSlotsStrip .equipmentSlotFilled .equipmentSlotGlyph { width: 28px; height: 28px; }
+}
