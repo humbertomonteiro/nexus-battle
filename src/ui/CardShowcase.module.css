@@ -184,6 +184,19 @@
   text-transform: uppercase;
   color: var(--color-text-dim);
 }
+/* Vazio por filtro: aviso curto + limpar, dentro do próprio
+   slot (Humberto, 27/12). */
+.emptyFilterNote {
+  font-size: 0.68rem;
+  color: var(--color-text-faint);
+}
+.emptySlot .emptyClear {
+  max-width: 100%;
+  padding-inline: 0.45rem;
+  white-space: normal;
+  text-align: center;
+  line-height: 1.15;
+}
 /* Seta curta (Humberto, 27/12): menor na vertical, centrada
    nos cards — antes esticava a altura inteira do mostrador. */
 .nav {

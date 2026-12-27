@@ -311,6 +311,14 @@ export default function ForgePanel({
         return devGroup !== 0 ? devGroup : compare(a, b);
       });
   })();
+  // Busca ou filtro de ícone ativo: mostrador vazio avisa e
+  // oferece limpar (Humberto, 27/12).
+  const improveFilterApplied =
+    search.trim() !== "" ||
+    filters.type !== "all" ||
+    filters.subclass !== "all" ||
+    filters.rarity !== "all" ||
+    filters.biologicalKind !== "all";
   const deckLabel = (deck: (typeof decks)[number]) =>
     deck.id === "starter" ? "Deck 1" : deck.name;
   const listTitle =
@@ -820,6 +828,15 @@ export default function ForgePanel({
                       ownedScrolls.length === 0
                         ? "Sem pergaminho"
                         : "Nada nesse filtro"
+                    }
+                    onClearFilters={
+                      ownedScrolls.length === 0
+                        ? undefined
+                        : () => {
+                            setScrollTypeFilter("all");
+                            setScrollRarityFilter("all");
+                            setScrollKindFilter("all");
+                          }
                     }
                   />
                 ) : undefined
@@ -1590,13 +1607,17 @@ export default function ForgePanel({
                 listCards.length === 0 ? (
                   <EmptyCardSlot
                     label={
-                      search.trim() ||
-                      filters.type !== "all" ||
-                      filters.subclass !== "all" ||
-                      filters.rarity !== "all" ||
-                      filters.biologicalKind !== "all"
+                      improveFilterApplied
                         ? "Nenhum card"
                         : "Sem cards aqui"
+                    }
+                    onClearFilters={
+                      improveFilterApplied
+                        ? () => {
+                            setSearch("");
+                            setFilters(defaultCardFilters("type"));
+                          }
+                        : undefined
                     }
                   />
                 ) : undefined

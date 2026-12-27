@@ -388,15 +388,26 @@ describe("telas da dupla", () => {
     ) as HTMLButtonElement;
     await act(async () => { hybridFilter.click(); });
     expect(hybridFilter.getAttribute("aria-pressed")).toBe("true");
-    // Sem cards no filtro: slot de card vazio, sem texto longo.
+    // Sem cards no filtro: slot de card vazio, sem texto longo,
+    // avisando o filtro aplicado com botão de limpar (27/12).
     const emptySlot = host.querySelector("[data-empty-card-slot]");
     expect(emptySlot).toBeTruthy();
     expect(emptySlot!.textContent).toContain("Nenhum card");
+    expect(emptySlot!.textContent).toContain("Filtro aplicado");
     expect(host.textContent).not.toContain("Monte o deck no alquimista");
+    const clearFilters = [...emptySlot!.querySelectorAll("button")].find(
+      (b) => b.textContent?.trim() === "Limpar filtros",
+    ) as HTMLButtonElement;
+    expect(clearFilters).toBeTruthy();
+    await act(async () => { clearFilters.click(); });
+    // Limpar traz os cards de volta e o slot vazio some.
+    expect(host.querySelector("[data-empty-card-slot]")).toBeNull();
+    expect(
+      host.querySelectorAll('[aria-label^="Melhorar "]').length,
+    ).toBeGreaterThan(0);
     const allFilter = showcase!.querySelector(
       '[data-card-icon-filter="all"]',
     ) as HTMLButtonElement;
-    await act(async () => { allFilter.click(); });
     expect(allFilter.getAttribute("aria-pressed")).toBe("true");
     expect(showcase!.querySelector("[data-card-cost]")).toBeNull();
     expect(showcase!.textContent).not.toContain("mana");

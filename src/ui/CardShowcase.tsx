@@ -5,6 +5,7 @@ import {
   type ReactNode,
 } from "react";
 import Card from "../components/Card";
+import GameButton from "./GameButton";
 import {
   isCorruptedCard,
   type NexianCard,
@@ -158,15 +159,20 @@ export default function CardShowcase({
 export function EmptyCardSlot({
   label = "Sem cards aqui",
   icon = "deck",
+  onClearFilters,
 }: {
   label?: string;
   icon?: "deck" | "scroll";
+  /** Vazio por filtro/busca (Humberto, 27/12): avisa que há
+   * filtro aplicado e o botão limpa, trazendo os cards de
+   * volta. Sem filtro, o slot é só o aviso de vazio. */
+  onClearFilters?: () => void;
 }) {
   return (
     <div className={styles.emptyWrap}>
       <div
         className={styles.emptySlot}
-        role="img"
+        role={onClearFilters ? "group" : "img"}
         aria-label={label}
         data-empty-card-slot=""
       >
@@ -178,6 +184,19 @@ export function EmptyCardSlot({
           )}
         </span>
         <span className={styles.emptyLabel}>{label}</span>
+        {onClearFilters && (
+          <>
+            <span className={styles.emptyFilterNote}>Filtro aplicado</span>
+            <GameButton
+              variant="primary"
+              small
+              className={styles.emptyClear}
+              onClick={onClearFilters}
+            >
+              Limpar filtros
+            </GameButton>
+          </>
+        )}
       </div>
     </div>
   );

@@ -104,7 +104,9 @@ Antes de escrever CSS novo, procure o componente que já resolve:
   slide), com navegação curta na vertical, explicação no hover
   desktop acima do card e no toque mobile ao lado da carta;
   sem cards, mostra slot de card vazio (`EmptyCardSlot`) com
-  ícone e rótulo curto, nunca parágrafo explicando;
+  ícone e rótulo curto, nunca parágrafo explicando; vazio por
+  filtro/busca avisa “Filtro aplicado” no slot com botão
+  “Limpar filtros” que limpa e traz os cards de volta;
 - `CardFilterPopup` — filtro padrão com chips;
 - `CardIconFilters` — filtros do mostrador só com ícones, igual
   aos slots sem a caixa do slot: equipamento pela forma,
