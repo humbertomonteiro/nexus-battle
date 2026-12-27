@@ -4,527 +4,2108 @@
    192px landscape (grid columns), standard border, dark
    yellows, no box inside a box. */
 
-.sideMenu,.characterPanel{
-  height:100%;min-height:0;min-width:0;overflow-y:auto;
-  padding:20px;text-align:left;
-  display:flex;flex-direction:column;gap:10px;
+.sideMenu,
+.characterPanel {
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  overflow-y: auto;
+  padding: 20px;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
   background:
-    linear-gradient(180deg, rgba(6,4,6,.86), rgba(6,4,6,.93)),
+    linear-gradient(180deg, rgba(6, 4, 6, 0.86), rgba(6, 4, 6, 0.93)),
     var(--menu-bg) center / cover no-repeat,
     var(--arena-bg) center / cover no-repeat,
-    rgba(8,7,9,.92);
-  border:1px solid rgba(217,185,104,.28);border-radius:8px;
-  box-shadow:inset 0 0 0 1px rgba(0,0,0,.65), 0 14px 34px rgba(0,0,0,.55);
-  backdrop-filter:blur(4px);
+    rgba(8, 7, 9, 0.92);
+  border: 1px solid rgba(217, 185, 104, 0.28);
+  border-radius: 8px;
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.65),
+    0 14px 34px rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(4px);
 }
-.menuTitle{
-  margin:0 0 4px;font-family:'Cinzel Decorative',serif;
-  font-size:.95rem;font-weight:700;letter-spacing:2px;
-  text-transform:uppercase;color:#b8934a;text-align:center;
+.menuTitle {
+  margin: 0 0 4px;
+  font-family: "Cinzel Decorative", serif;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: #b8934a;
+  text-align: center;
 }
-.menuNote{margin:auto 0 0;font-size:.76rem;line-height:1.45;color:rgba(220,200,160,.6);text-align:center}
+.menuNote {
+  margin: auto 0 0;
+  font-size: 0.76rem;
+  line-height: 1.45;
+  color: rgba(220, 200, 160, 0.6);
+  text-align: center;
+}
 
-.accessButton,.menuButton{
-  display:flex;align-items:center;gap:12px;width:100%;
-  padding:14px 15px;text-align:left;cursor:pointer;
-  background:rgba(8,5,7,.72);
-  border:1px solid rgba(176,141,62,.18);border-radius:4px;
-  color:rgba(220,200,160,.75);font-family:'Cinzel',serif;
-  transition:border-color .25s, background .25s, color .25s, box-shadow .25s;
+.accessButton,
+.menuButton {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 14px 15px;
+  text-align: left;
+  cursor: pointer;
+  background: rgba(8, 5, 7, 0.72);
+  border: 1px solid rgba(176, 141, 62, 0.18);
+  border-radius: 4px;
+  color: rgba(220, 200, 160, 0.75);
+  font-family: "Cinzel", serif;
+  transition:
+    border-color 0.25s,
+    background 0.25s,
+    color 0.25s,
+    box-shadow 0.25s;
 }
-.accessButton:hover,.menuButton:hover{
-  background:rgba(176,141,62,.07);border-color:rgba(176,141,62,.3);color:#cdb06a;
+.accessButton:hover,
+.menuButton:hover {
+  background: rgba(176, 141, 62, 0.07);
+  border-color: rgba(176, 141, 62, 0.3);
+  color: #cdb06a;
 }
-.menuButtonActive{
-  background:linear-gradient(135deg,#5a1816 0%,#8c2a28 100%);
-  border-color:rgba(168,50,48,.5);color:#cdb06a;
-  box-shadow:0 0 16px rgba(168,50,48,.3), inset 0 1px 0 rgba(255,180,180,.07);
+.menuButtonActive {
+  background: linear-gradient(135deg, #5a1816 0%, #8c2a28 100%);
+  border-color: rgba(168, 50, 48, 0.5);
+  color: #cdb06a;
+  box-shadow:
+    0 0 16px rgba(168, 50, 48, 0.3),
+    inset 0 1px 0 rgba(255, 180, 180, 0.07);
 }
-.accessIcon{color:#93763a;display:grid;place-items:center;flex-shrink:0}
-.menuButtonActive .accessIcon{color:#cdb06a}
-.accessBody{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
-.accessName{font-weight:700;font-size:.86rem;letter-spacing:.6px;text-transform:uppercase}
-.accessDesc{font-size:.72rem;color:rgba(220,200,160,.55)}
-.badge{
-  min-width:22px;height:22px;display:grid;place-items:center;padding:0 6px;
-  border-radius:11px;background:#6d1420;color:#cdb06a;
-  border:1px solid rgba(217,185,104,.6);font-size:.72rem;font-weight:800;
+.accessIcon {
+  color: #93763a;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
 }
-.backRow{display:flex;gap:8px;flex-wrap:wrap}
-.backButton{
-  align-self:flex-start;padding:8px 14px;cursor:pointer;
-  background:rgba(8,5,7,.72);color:#c2a05a;
-  border:1px solid rgba(217,185,104,.45);border-radius:4px;
-  font-family:'Cinzel',serif;font-size:.78rem;font-weight:700;letter-spacing:1px;
+.menuButtonActive .accessIcon {
+  color: #cdb06a;
 }
-.backButton:hover{border-color:rgba(217,185,104,.85);color:#cdb06a}
+.accessBody {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.accessName {
+  font-weight: 700;
+  font-size: 0.86rem;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+}
+.accessDesc {
+  font-size: 0.72rem;
+  color: rgba(220, 200, 160, 0.55);
+}
+.badge {
+  min-width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  padding: 0 6px;
+  border-radius: 11px;
+  background: #6d1420;
+  color: #cdb06a;
+  border: 1px solid rgba(217, 185, 104, 0.6);
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+.backRow {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.backButton {
+  align-self: flex-start;
+  padding: 8px 14px;
+  cursor: pointer;
+  background: rgba(8, 5, 7, 0.72);
+  color: #c2a05a;
+  border: 1px solid rgba(217, 185, 104, 0.45);
+  border-radius: 4px;
+  font-family: "Cinzel", serif;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+.backButton:hover {
+  border-color: rgba(217, 185, 104, 0.85);
+  color: #cdb06a;
+}
 
 /* Character on the left, standing in the scene. */
-.characterPanel{align-items:center;text-align:center;overflow:hidden}
-.characterScene{
-  flex:1;min-height:0;width:100%;
-  display:flex;align-items:flex-end;justify-content:center;
-  border-radius:6px;overflow:hidden;
+.characterPanel {
+  align-items: center;
+  text-align: center;
+  overflow: hidden;
+}
+.characterScene {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  border-radius: 6px;
+  overflow: hidden;
   background:
-    linear-gradient(180deg, rgba(0,0,0,.10) 55%, rgba(0,0,0,.55) 100%),
+    linear-gradient(180deg, rgba(0, 0, 0, 0.1) 55%, rgba(0, 0, 0, 0.55) 100%),
     var(--nexian-scene-bg) center 58% / cover no-repeat,
     var(--arena-bg) center 58% / cover no-repeat,
     #0a0508;
-  box-shadow:inset 0 0 50px rgba(0,0,0,.55);
+  box-shadow: inset 0 0 50px rgba(0, 0, 0, 0.55);
 }
-.characterFigure{height:96%}
-.characterName{
-  margin:4px 0 0;font-family:'Cinzel Decorative',serif;font-size:1.25rem;font-weight:700;
-  background:linear-gradient(135deg,#b8934a 0%,#b08d3e 50%,#a8843c 100%);
-  background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;
+.characterFigure {
+  height: 96%;
 }
-.characterMeta{margin:0;font-size:.78rem;color:rgba(220,200,160,.7)}
+.characterName {
+  margin: 4px 0 0;
+  font-family: "Cinzel Decorative", serif;
+  font-size: 1.25rem;
+  font-weight: 700;
+  background: linear-gradient(135deg, #b8934a 0%, #b08d3e 50%, #a8843c 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.characterMeta {
+  margin: 0;
+  font-size: 0.78rem;
+  color: rgba(220, 200, 160, 0.7);
+}
 
 /* Center: the chosen action, standard border like the menus. */
-.centerContent{
-  min-height:0;min-width:0;overflow-y:auto;
-  border:1px solid rgba(217,185,104,.28);border-radius:8px;
-  box-shadow:inset 0 0 0 1px rgba(0,0,0,.65), 0 14px 34px rgba(0,0,0,.55);
+.centerContent {
+  min-height: 0;
+  min-width: 0;
+  overflow-y: auto;
+  border: 1px solid rgba(217, 185, 104, 0.28);
+  border-radius: 8px;
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.65),
+    0 14px 34px rgba(0, 0, 0, 0.55);
   background:
-    linear-gradient(180deg, rgba(5,3,5,.78), rgba(5,3,5,.92)),
+    linear-gradient(180deg, rgba(5, 3, 5, 0.78), rgba(5, 3, 5, 0.92)),
     var(--menu-bg) center / cover no-repeat,
     var(--arena-bg) center / cover no-repeat,
-    rgba(3,1,7,.92);
+    rgba(3, 1, 7, 0.92);
 }
-.centerInner{padding:22px 26px;display:flex;flex-direction:column;gap:12px}
-.centerTitle{
-  margin:0;font-family:'Cinzel Decorative',serif;font-size:1.1rem;
-  letter-spacing:2px;text-transform:uppercase;color:#b8934a;
+.centerInner {
+  padding: 22px 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
-.centerTitleRow{display:flex;align-items:center;gap:8px}
-.centerNote{margin:0;font-size:.84rem;line-height:1.5;color:rgba(232,220,240,.85)}
-.unspent{margin:0;color:#b8934a;font-size:.8rem;font-weight:700}
+.centerTitle {
+  margin: 0;
+  font-family: "Cinzel Decorative", serif;
+  font-size: 1.1rem;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: #b8934a;
+}
+.centerTitleRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.centerNote {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: rgba(232, 220, 240, 0.85);
+}
+.unspent {
+  margin: 0;
+  color: #b8934a;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
 
-.statList{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}
-.statRow{
-  display:flex;align-items:center;gap:10px;padding:10px 14px;
-  background:rgba(5,3,5,.72);border:1px solid rgba(150,116,58,.28);border-radius:4px;
+.statList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
-.statLabel{flex:1;font-family:'Cinzel',serif;font-size:.76rem;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:rgba(220,200,240,.8)}
-.statValue{font-family:'Cinzel',serif;font-size:1.05rem;font-weight:800;color:#cdb06a}
-.addButton{
-  width:44px;height:44px;min-width:44px;border-radius:4px;cursor:pointer;
-  border:1px solid rgba(180,144,80,.55);background:rgba(74,32,28,.6);
-  color:#e8dcc0;font-size:1.2rem;font-weight:700;
+.statRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  background: rgba(5, 3, 5, 0.72);
+  border: 1px solid rgba(150, 116, 58, 0.28);
+  border-radius: 4px;
 }
-.addButton:disabled{opacity:.3;cursor:default}
+.statLabel {
+  flex: 1;
+  font-family: "Cinzel", serif;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: rgba(220, 200, 240, 0.8);
+}
+.statValue {
+  font-family: "Cinzel", serif;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #cdb06a;
+}
+.addButton {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  border-radius: 4px;
+  cursor: pointer;
+  border: 1px solid rgba(180, 144, 80, 0.55);
+  background: rgba(74, 32, 28, 0.6);
+  color: #e8dcc0;
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+.addButton:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
 
-.infoBlock{
-  display:flex;flex-direction:column;gap:5px;
-  padding-top:12px;border-top:1px solid rgba(150,116,58,.3);
-  font-size:.84rem;color:rgba(232,220,240,.88);
+.infoBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(150, 116, 58, 0.3);
+  font-size: 0.84rem;
+  color: rgba(232, 220, 240, 0.88);
 }
-.infoTitle{font-family:'Cinzel',serif;font-size:.7rem;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:#b8934a}
-.expBar{display:block;height:6px;border-radius:3px;overflow:hidden;background:rgba(10,5,15,.9);border:1px solid rgba(176,141,62,.15)}
-.expFill{display:block;height:100%;background:linear-gradient(90deg,#6a1210,#c0401c,#d88020)}
+.infoTitle {
+  font-family: "Cinzel", serif;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: #b8934a;
+}
+.expBar {
+  display: block;
+  height: 6px;
+  border-radius: 3px;
+  overflow: hidden;
+  background: rgba(10, 5, 15, 0.9);
+  border: 1px solid rgba(176, 141, 62, 0.15);
+}
+.expFill {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #6a1210, #c0401c, #d88020);
+}
 
-.relicSlots{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-.relicSlot{
-  display:flex;flex-direction:column;align-items:center;gap:6px;
-  padding:26px 10px;text-align:center;
-  background:rgba(5,3,5,.72);border:1px dashed rgba(150,116,58,.45);border-radius:6px;
-  font-family:'Cinzel',serif;font-size:.8rem;font-weight:700;color:rgba(220,200,160,.75);
+.relicSlots {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
 }
-.relicGlyph{font-size:1.6rem;color:rgba(180,144,80,.5)}
-.relicEmpty{font-size:.7rem;font-weight:400;color:rgba(220,200,160,.5)}
+.relicSlot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 26px 10px;
+  text-align: center;
+  background: rgba(5, 3, 5, 0.72);
+  border: 1px dashed rgba(150, 116, 58, 0.45);
+  border-radius: 6px;
+  font-family: "Cinzel", serif;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: rgba(220, 200, 160, 0.75);
+}
+.relicGlyph {
+  font-size: 1.6rem;
+  color: rgba(180, 144, 80, 0.5);
+}
+.relicEmpty {
+  font-size: 0.7rem;
+  font-weight: 400;
+  color: rgba(220, 200, 160, 0.5);
+}
 
-.forgeSoon{
-  display:flex;flex-direction:column;align-items:center;gap:8px;
-  padding:34px 16px;text-align:center;color:#93763a;
-  background:rgba(5,3,5,.72);border:1px dashed rgba(150,116,58,.45);border-radius:6px;
+.forgeSoon {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 34px 16px;
+  text-align: center;
+  color: #93763a;
+  background: rgba(5, 3, 5, 0.72);
+  border: 1px dashed rgba(150, 116, 58, 0.45);
+  border-radius: 6px;
 }
-.forgeSoon strong{font-family:'Cinzel',serif;letter-spacing:2px;text-transform:uppercase;color:#b8934a}
-.forgeSoon span{font-size:.82rem;color:rgba(220,200,160,.65)}
+.forgeSoon strong {
+  font-family: "Cinzel", serif;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: #b8934a;
+}
+.forgeSoon span {
+  font-size: 0.82rem;
+  color: rgba(220, 200, 160, 0.65);
+}
 
-.skillList{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}
-.skillRow{
-  display:flex;flex-direction:column;gap:4px;padding:12px 16px;
-  background:rgba(5,3,5,.72);border:1px solid rgba(150,116,58,.28);border-radius:4px;
+.skillList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
-.skillHead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
-.skillHead strong{font-family:'Cinzel',serif;font-size:.92rem;color:#cdb06a}
-.skillMeta{font-size:.76rem;color:rgba(220,200,160,.65)}
-.skillEffect{font-size:.82rem;line-height:1.45;color:rgba(232,220,240,.85)}
+.skillRow {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 16px;
+  background: rgba(5, 3, 5, 0.72);
+  border: 1px solid rgba(150, 116, 58, 0.28);
+  border-radius: 4px;
+}
+.skillHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.skillHead strong {
+  font-family: "Cinzel", serif;
+  font-size: 0.92rem;
+  color: #cdb06a;
+}
+.skillMeta {
+  font-size: 0.76rem;
+  color: rgba(220, 200, 160, 0.65);
+}
+.skillEffect {
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: rgba(232, 220, 240, 0.85);
+}
 
-.statGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.statSquare{
-  display:flex;flex-direction:column;align-items:center;gap:4px;
-  padding:16px 8px;text-align:center;
-  background:rgba(5,3,5,.72);border:1px solid rgba(150,116,58,.28);border-radius:4px;
+.statGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
 }
-.statSquare .statLabel{flex:none}
+.statSquare {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 16px 8px;
+  text-align: center;
+  background: rgba(5, 3, 5, 0.72);
+  border: 1px solid rgba(150, 116, 58, 0.28);
+  border-radius: 4px;
+}
+.statSquare .statLabel {
+  flex: none;
+}
 
 /* Mobile paisagem = desktop em escala, sem scroll de página. */
-@media (max-height:500px) and (orientation:landscape){
-  .sideMenu,.characterPanel{padding:.55rem .6rem;gap:.45rem}
-  .menuTitle{font-size:.72rem;margin-bottom:0}
-  .menuNote{display:none}
-  .accessButton,.menuButton{padding:.5rem .55rem;gap:.5rem}
-  .accessName{font-size:.68rem}
-  .accessDesc{font-size:.6rem}
-  .backButton{padding:.3rem .6rem;font-size:.66rem}
-  .characterName{font-size:.95rem}
-  .characterMeta{font-size:.64rem}
-  .centerInner{padding:.7rem .9rem;gap:.5rem}
-  .centerTitle{font-size:.85rem}
-  .centerNote{font-size:.7rem}
-  .statRow{padding:.35rem .6rem}
-  .addButton{width:34px;height:34px;min-width:34px}
-  .skillRow{padding:.45rem .7rem}
-  .skillHead strong{font-size:.78rem}
-  .skillEffect{font-size:.7rem}
-  .statGrid{gap:.45rem}
-  .statSquare{padding:.5rem .3rem}
-  .relicSlot{padding:.8rem .4rem}
-  .forgeSoon{padding:1rem .6rem}
-  .infoBlock{padding-top:.5rem;font-size:.72rem}
+@media (max-height: 500px) and (orientation: landscape) {
+  .sideMenu,
+  .characterPanel {
+    padding: 0.55rem 0.6rem;
+    gap: 0.45rem;
+  }
+  .menuTitle {
+    font-size: 0.72rem;
+    margin-bottom: 0;
+  }
+  .menuNote {
+    display: none;
+  }
+  .accessButton,
+  .menuButton {
+    padding: 0.5rem 0.55rem;
+    gap: 0.5rem;
+  }
+  .accessName {
+    font-size: 0.68rem;
+  }
+  .accessDesc {
+    font-size: 0.6rem;
+  }
+  .backButton {
+    padding: 0.3rem 0.6rem;
+    font-size: 0.66rem;
+  }
+  .characterName {
+    font-size: 0.95rem;
+  }
+  .characterMeta {
+    font-size: 0.64rem;
+  }
+  .centerInner {
+    padding: 0.7rem 0.9rem;
+    gap: 0.5rem;
+  }
+  .centerTitle {
+    font-size: 0.85rem;
+  }
+  .centerNote {
+    font-size: 0.7rem;
+  }
+  .statRow {
+    padding: 0.35rem 0.6rem;
+  }
+  .addButton {
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+  }
+  .skillRow {
+    padding: 0.45rem 0.7rem;
+  }
+  .skillHead strong {
+    font-size: 0.78rem;
+  }
+  .skillEffect {
+    font-size: 0.7rem;
+  }
+  .statGrid {
+    gap: 0.45rem;
+  }
+  .statSquare {
+    padding: 0.5rem 0.3rem;
+  }
+  .relicSlot {
+    padding: 0.8rem 0.4rem;
+  }
+  .forgeSoon {
+    padding: 1rem 0.6rem;
+  }
+  .infoBlock {
+    padding-top: 0.5rem;
+    font-size: 0.72rem;
+  }
 }
-@media (max-width:900px) and (orientation:portrait){
-  .sideMenu,.characterPanel{height:auto}
-  .characterScene{min-height:300px}
-  .statGrid{grid-template-columns:repeat(2,1fr)}
-  .relicSlots{grid-template-columns:1fr}
+@media (max-width: 900px) and (orientation: portrait) {
+  .sideMenu,
+  .characterPanel {
+    height: auto;
+  }
+  .characterScene {
+    min-height: 300px;
+  }
+  .statGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .relicSlots {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* Treino: placa vermelha por ultimo no menu direito (25/12). */
-.trainingLink{
-  text-decoration:none;min-height:88px;box-sizing:border-box;
-  padding:.6rem .7rem;gap:.55rem;overflow:hidden;color:#cdb06a;
+.trainingLink {
+  text-decoration: none;
+  min-height: 88px;
+  box-sizing: border-box;
+  padding: 0.6rem 0.7rem;
+  gap: 0.55rem;
+  overflow: hidden;
+  color: #cdb06a;
   background:
-    radial-gradient(ellipse 90% 130% at 18% 0%, rgba(215,38,61,.5), transparent 60%),
-    linear-gradient(180deg,#57101a 0%,#3d0a10 48%,#1c0407 100%);
-  border:none;
-  clip-path:polygon(16px 0,calc(100% - 16px) 0,100% 50%,calc(100% - 16px) 100%,16px 100%,0 50%);
-  filter:drop-shadow(0 12px 24px rgba(0,0,0,.72)) drop-shadow(0 0 14px rgba(163,22,33,.35));
-  transition:filter .25s, transform .25s;
+    radial-gradient(
+      ellipse 90% 130% at 18% 0%,
+      rgba(215, 38, 61, 0.5),
+      transparent 60%
+    ),
+    linear-gradient(180deg, #57101a 0%, #3d0a10 48%, #1c0407 100%);
+  border: none;
+  clip-path: polygon(
+    16px 0,
+    calc(100% - 16px) 0,
+    100% 50%,
+    calc(100% - 16px) 100%,
+    16px 100%,
+    0 50%
+  );
+  filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.72))
+    drop-shadow(0 0 14px rgba(163, 22, 33, 0.35));
+  transition:
+    filter 0.25s,
+    transform 0.25s;
 }
-.trainingLink:hover{
+.trainingLink:hover {
   background:
-    radial-gradient(ellipse 90% 130% at 18% 0%, rgba(215,38,61,.55), transparent 60%),
-    linear-gradient(180deg,#57101a 0%,#3d0a10 48%,#1c0407 100%);
-  color:#fff3cf;transform:translateY(-1px);
-  filter:drop-shadow(0 14px 28px rgba(0,0,0,.78)) drop-shadow(0 0 22px rgba(215,38,61,.55));
+    radial-gradient(
+      ellipse 90% 130% at 18% 0%,
+      rgba(215, 38, 61, 0.55),
+      transparent 60%
+    ),
+    linear-gradient(180deg, #57101a 0%, #3d0a10 48%, #1c0407 100%);
+  color: #fff3cf;
+  transform: translateY(-1px);
+  filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.78))
+    drop-shadow(0 0 22px rgba(215, 38, 61, 0.55));
 }
-.trainingIcon{
-  width:38px;height:38px;flex:0 0 auto;display:grid;place-items:center;
-  color:#cdb06a;
-  background:radial-gradient(circle at 50% 36%,#6d1420,#22050a 78%);
-  border:1px solid rgba(217,185,104,.75);
-  clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);
+.trainingIcon {
+  width: 38px;
+  height: 38px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  color: #cdb06a;
+  background: radial-gradient(circle at 50% 36%, #6d1420, #22050a 78%);
+  border: 1px solid rgba(217, 185, 104, 0.75);
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
 }
-.trainingTitle{
-  font-family:'Cinzel Decorative',serif;font-size:.92rem;font-weight:800;
-  letter-spacing:1px;white-space:nowrap;color:#cdb06a;
-  text-shadow:0 2px 10px rgba(0,0,0,.85),0 0 18px rgba(215,38,61,.45);
+.trainingTitle {
+  font-family: "Cinzel Decorative", serif;
+  font-size: 0.92rem;
+  font-weight: 800;
+  letter-spacing: 1px;
+  white-space: nowrap;
+  color: #cdb06a;
+  text-shadow:
+    0 2px 10px rgba(0, 0, 0, 0.85),
+    0 0 18px rgba(215, 38, 61, 0.45);
 }
-.trainingDesc{font-size:.68rem;line-height:1.3;color:rgba(255,233,163,.82);overflow-wrap:break-word}
-@media (max-height:500px) and (orientation:landscape){
-  .trainingLink{min-height:58px;padding:.45rem .5rem;gap:.4rem}
-  .trainingIcon{width:30px;height:30px}
-  .trainingTitle{font-size:.8rem}
-  .trainingDesc{font-size:.6rem}
+.trainingDesc {
+  font-size: 0.68rem;
+  line-height: 1.3;
+  color: rgba(255, 233, 163, 0.82);
+  overflow-wrap: break-word;
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .trainingLink {
+    min-height: 58px;
+    padding: 0.45rem 0.5rem;
+    gap: 0.4rem;
+  }
+  .trainingIcon {
+    width: 30px;
+    height: 30px;
+  }
+  .trainingTitle {
+    font-size: 0.8rem;
+  }
+  .trainingDesc {
+    font-size: 0.6rem;
+  }
 }
 
 /* Forge I refined (Fase 5, 25/12): capacity % with guaranteed
    luck band, zoom card with details beside it, animation
    sized by the roll. Essential motion stays under reduced
    motion; only shake/flash soften. */
-.forgeLayout{display:grid;grid-template-columns:minmax(190px,220px) minmax(0,1fr);gap:14px;min-height:0}
-.forgeListWrap{display:flex;flex-direction:column;gap:8px;min-height:0}
-.forgeSearchRow{display:flex;gap:8px;align-items:stretch}
-.forgeSearch{flex:1;min-width:0;min-height:42px;padding:.5rem .7rem;border-radius:6px;border:1px solid rgba(217,185,104,.4);background:rgba(0,0,0,.6);color:#fff7e0;font-family:inherit}
-.forgeEmpty{margin:0;font-size:.78rem;line-height:1.45;color:rgba(220,200,160,.7)}
-.forgeList{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;max-height:540px;overflow-y:auto}
-.forgeRow{width:100%;display:flex;flex-direction:row;align-items:center;gap:10px;padding:9px 12px;text-align:left;cursor:pointer;background:rgba(5,3,5,.72);border:1px solid rgba(150,116,58,.28);border-radius:4px;color:rgba(220,200,160,.8);font-family:'Cinzel',serif}
-.forgeRow:hover{border-color:rgba(176,141,62,.55)}
-.forgeRowActive{border-color:rgba(217,185,104,.85);background:rgba(90,24,22,.45);color:#cdb06a}
-.forgeRowName{font-weight:700;font-size:.82rem}
-.forgeRowMeta{font-size:.7rem;color:rgba(220,200,160,.55)}
-.forgeMiniBar{display:block;height:5px;border-radius:3px;background:rgba(217,185,104,.15);overflow:hidden}
-.forgeMiniBar span{display:block;height:100%;background:linear-gradient(90deg,#8e1f30,#d9a514)}
-.forgeDetail{display:flex;flex-direction:column;gap:10px;min-width:0}
-.forgeStage{display:grid;grid-template-columns:195px minmax(0,1fr);gap:16px;align-items:start}
-.forgeFigure{margin:0;display:flex;flex-direction:column;gap:8px;align-items:center}
-.forgeCardWrap{position:relative;width:195px;max-width:100%}
-.forgeCardWrap>*{width:100%}
-.forgeDetails{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;font-size:.84rem;line-height:1.45;color:rgba(220,200,160,.75)}
-.forgeDetails li{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
-.forgeDetails strong{color:#e8d9ae}
-.forgeInfo{display:flex;flex-direction:column;gap:10px;min-width:0}
-.forgeBar{position:relative;height:14px;border-radius:7px;background:rgba(10,5,15,.9);border:1px solid rgba(217,185,104,.4);overflow:visible}
-.forgeBarFill{display:block;height:100%;border-radius:7px;background:linear-gradient(90deg,#6a1210,#c0401c,#d9a514);transition:width .7s ease}
-.forgeBarGate{position:absolute;top:-4px;bottom:-4px;width:2px;background:#cdb06a;box-shadow:0 0 8px rgba(217,185,104,.8)}
-.forgeLine{margin:0;font-size:.84rem;line-height:1.5;color:rgba(232,220,240,.88)}
-.forgeNotice{margin:0;font-size:.86rem;font-weight:700;color:#cdb06a}
-.forgeAffixes{border:1px solid rgba(217,185,104,.55);border-radius:6px;padding:10px 14px;display:flex;flex-direction:column;gap:8px}
-.forgeAffixes legend{font-family:'Cinzel',serif;font-size:.78rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#b8934a;padding:0 6px}
-.forgeAffixButton{padding:10px 12px;text-align:left;cursor:pointer;background:rgba(90,24,22,.35);border:1px solid rgba(217,185,104,.45);border-radius:4px;color:rgba(240,230,205,.95);font-family:inherit;font-size:.84rem}
-.forgeAffixButton:hover{border-color:#cdb06a;background:rgba(90,24,22,.6)}
-.forgeAction{position:sticky;bottom:0;display:flex;flex-direction:column;gap:8px;padding-top:8px;background:linear-gradient(180deg,rgba(18,10,16,0),#120a10 30%)}
-.forgeButton{align-self:stretch;padding:12px 22px;cursor:pointer;background:linear-gradient(135deg,#5a1816,#8c2a28);border:1px solid rgba(217,185,104,.7);border-radius:4px;color:#ffe9a3;font-family:'Cinzel',serif;font-weight:800;letter-spacing:1px;text-transform:uppercase}
-.forgeButton:disabled{opacity:.45;cursor:not-allowed}
+.forgeLayout {
+  display: grid;
+  grid-template-columns: minmax(190px, 220px) minmax(0, 1fr);
+  gap: 14px;
+  min-height: 0;
+}
+.forgeListWrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+}
+.forgeSearchRow {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+.forgeSearch {
+  flex: 1;
+  min-width: 0;
+  min-height: 42px;
+  padding: 0.5rem 0.7rem;
+  border-radius: 6px;
+  border: 1px solid rgba(217, 185, 104, 0.4);
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff7e0;
+  font-family: inherit;
+}
+.forgeEmpty {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: rgba(220, 200, 160, 0.7);
+}
+.forgeList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  max-height: 540px;
+  overflow-y: auto;
+}
+.forgeRow {
+  width: 100%;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  text-align: left;
+  cursor: pointer;
+  background: rgba(5, 3, 5, 0.72);
+  border: 1px solid rgba(150, 116, 58, 0.28);
+  border-radius: 4px;
+  color: rgba(220, 200, 160, 0.8);
+  font-family: "Cinzel", serif;
+}
+.forgeRow:hover {
+  border-color: rgba(176, 141, 62, 0.55);
+}
+.forgeRowActive {
+  border-color: rgba(217, 185, 104, 0.85);
+  background: rgba(90, 24, 22, 0.45);
+  color: #cdb06a;
+}
+.forgeRowName {
+  font-weight: 700;
+  font-size: 0.82rem;
+}
+.forgeRowMeta {
+  font-size: 0.7rem;
+  color: rgba(220, 200, 160, 0.55);
+}
+.forgeMiniBar {
+  display: block;
+  height: 5px;
+  border-radius: 3px;
+  background: rgba(217, 185, 104, 0.15);
+  overflow: hidden;
+}
+.forgeMiniBar span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #8e1f30, #d9a514);
+}
+.forgeDetail {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.forgeStage {
+  display: grid;
+  grid-template-columns: 195px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.forgeFigure {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+}
+.forgeCardWrap {
+  position: relative;
+  width: 195px;
+  max-width: 100%;
+}
+.forgeCardWrap > * {
+  width: 100%;
+}
+.forgeDetails {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: rgba(220, 200, 160, 0.75);
+}
+.forgeDetails li {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  flex-wrap: wrap;
+}
+.forgeDetails strong {
+  color: #e8d9ae;
+}
+.forgeInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.forgeBar {
+  position: relative;
+  height: 14px;
+  border-radius: 7px;
+  background: rgba(10, 5, 15, 0.9);
+  border: 1px solid rgba(217, 185, 104, 0.4);
+  overflow: visible;
+}
+.forgeBarFill {
+  display: block;
+  height: 100%;
+  border-radius: 7px;
+  background: linear-gradient(90deg, #6a1210, #c0401c, #d9a514);
+  transition: width 0.7s ease;
+}
+.forgeBarGate {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 2px;
+  background: #cdb06a;
+  box-shadow: 0 0 8px rgba(217, 185, 104, 0.8);
+}
+.forgeLine {
+  margin: 0;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: rgba(232, 220, 240, 0.88);
+}
+.forgeNotice {
+  margin: 0;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: #cdb06a;
+}
+.forgeAffixes {
+  border: 1px solid rgba(217, 185, 104, 0.55);
+  border-radius: 6px;
+  padding: 10px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.forgeAffixes legend {
+  font-family: "Cinzel", serif;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #b8934a;
+  padding: 0 6px;
+}
+.forgeAffixButton {
+  padding: 10px 12px;
+  text-align: left;
+  cursor: pointer;
+  background: rgba(90, 24, 22, 0.35);
+  border: 1px solid rgba(217, 185, 104, 0.45);
+  border-radius: 4px;
+  color: rgba(240, 230, 205, 0.95);
+  font-family: inherit;
+  font-size: 0.84rem;
+}
+.forgeAffixButton:hover {
+  border-color: #cdb06a;
+  background: rgba(90, 24, 22, 0.6);
+}
+.forgeAction {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 8px;
+  background: linear-gradient(180deg, rgba(18, 10, 16, 0), #120a10 30%);
+}
+.forgeButton {
+  align-self: stretch;
+  padding: 12px 22px;
+  cursor: pointer;
+  background: linear-gradient(135deg, #5a1816, #8c2a28);
+  border: 1px solid rgba(217, 185, 104, 0.7);
+  border-radius: 4px;
+  color: #fff;
+  font-family: "Cinzel", serif;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+.forgeButton:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
 
 /* Roll animation: bigger gain, bigger show. The card pulse and
    the rising gain badge are essential and always play; shake
    and flash only soften under reduced motion. */
-.forgeGainBadge{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);z-index:3;font-family:'Cinzel Decorative',serif;font-weight:900;color:#ffe9a3;text-shadow:0 2px 14px rgba(0,0,0,.9),0 0 24px rgba(217,164,20,.75);pointer-events:none;animation:forgeGainRise 1.6s ease forwards}
-.forgeQuality1{animation:forgePulse1 1s ease}
-.forgeQuality2{animation:forgePulse2 1.2s ease}
-.forgeQuality3{animation:forgePulse3 1.45s ease}
-.forgeQuality4{animation:forgePulse4 1.7s ease}
-.forgeQuality1 .forgeGainBadge{font-size:1.5rem}
-.forgeQuality2 .forgeGainBadge{font-size:1.9rem}
-.forgeQuality3 .forgeGainBadge{font-size:2.4rem}
-.forgeQuality4 .forgeGainBadge{font-size:3rem}
-.forgeBurst{position:absolute;inset:0;z-index:2;pointer-events:none}
-.forgeBurst span{position:absolute;left:50%;top:45%;width:7px;height:7px;border-radius:50%;background:radial-gradient(circle,#ffe9a3,#d9a514 70%,transparent);opacity:0;animation:forgeSpark 1.3s ease-out forwards;transform:rotate(calc(var(--i)*30deg)) translateY(0)}
-.forgeQuality1 .forgeBurst span{animation-duration:.9s}
-.forgeQuality4 .forgeBurst span{width:10px;height:10px;animation-duration:1.6s}
-@keyframes forgeGainRise{0%{opacity:0;transform:translate(-50%,-30%) scale(.7)}25%{opacity:1;transform:translate(-50%,-55%) scale(1.12)}55%{transform:translate(-50%,-70%) scale(1)}100%{opacity:0;transform:translate(-50%,-110%) scale(1)}}
-@keyframes forgeSpark{0%{opacity:0;transform:rotate(calc(var(--i)*30deg)) translateY(-8px) scale(.6)}25%{opacity:1}100%{opacity:0;transform:rotate(calc(var(--i)*30deg)) translateY(-118px) scale(1.15)}}
-@keyframes forgePulse1{0%{filter:brightness(1)}35%{filter:brightness(1.35) drop-shadow(0 0 14px rgba(217,164,20,.55));transform:scale(1.02)}100%{filter:brightness(1);transform:scale(1)}}
-@keyframes forgePulse2{0%{filter:brightness(1)}35%{filter:brightness(1.55) drop-shadow(0 0 24px rgba(217,164,20,.75));transform:scale(1.04)}100%{filter:brightness(1);transform:scale(1)}}
-@keyframes forgePulse3{0%{filter:brightness(1)}30%{filter:brightness(1.85) drop-shadow(0 0 38px rgba(217,164,20,.95));transform:scale(1.07) rotate(-1deg)}55%{transform:scale(1.04) rotate(1deg)}100%{filter:brightness(1);transform:scale(1)}}
-@keyframes forgePulse4{0%{filter:brightness(1)}25%{filter:brightness(2.3) drop-shadow(0 0 56px rgba(255,233,163,1));transform:scale(1.11) rotate(-1.6deg)}50%{transform:scale(1.06) rotate(1.6deg)}75%{filter:brightness(1.5) drop-shadow(0 0 34px rgba(217,164,20,.9));transform:scale(1.03)}100%{filter:brightness(1);transform:scale(1)}}
-@media (prefers-reduced-motion:reduce){
+.forgeGainBadge {
+  position: absolute;
+  left: 50%;
+  top: 38%;
+  transform: translate(-50%, -50%);
+  z-index: 3;
+  font-family: "Cinzel Decorative", serif;
+  font-weight: 900;
+  color: #ffe9a3;
+  text-shadow:
+    0 2px 14px rgba(0, 0, 0, 0.9),
+    0 0 24px rgba(217, 164, 20, 0.75);
+  pointer-events: none;
+  animation: forgeGainRise 1.6s ease forwards;
+}
+.forgeQuality1 {
+  animation: forgePulse1 1s ease;
+}
+.forgeQuality2 {
+  animation: forgePulse2 1.2s ease;
+}
+.forgeQuality3 {
+  animation: forgePulse3 1.45s ease;
+}
+.forgeQuality4 {
+  animation: forgePulse4 1.7s ease;
+}
+.forgeQuality1 .forgeGainBadge {
+  font-size: 1.5rem;
+}
+.forgeQuality2 .forgeGainBadge {
+  font-size: 1.9rem;
+}
+.forgeQuality3 .forgeGainBadge {
+  font-size: 2.4rem;
+}
+.forgeQuality4 .forgeGainBadge {
+  font-size: 3rem;
+}
+.forgeBurst {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+.forgeBurst span {
+  position: absolute;
+  left: 50%;
+  top: 45%;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffe9a3, #d9a514 70%, transparent);
+  opacity: 0;
+  animation: forgeSpark 1.3s ease-out forwards;
+  transform: rotate(calc(var(--i) * 30deg)) translateY(0);
+}
+.forgeQuality1 .forgeBurst span {
+  animation-duration: 0.9s;
+}
+.forgeQuality4 .forgeBurst span {
+  width: 10px;
+  height: 10px;
+  animation-duration: 1.6s;
+}
+@keyframes forgeGainRise {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -30%) scale(0.7);
+  }
+  25% {
+    opacity: 1;
+    transform: translate(-50%, -55%) scale(1.12);
+  }
+  55% {
+    transform: translate(-50%, -70%) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -110%) scale(1);
+  }
+}
+@keyframes forgeSpark {
+  0% {
+    opacity: 0;
+    transform: rotate(calc(var(--i) * 30deg)) translateY(-8px) scale(0.6);
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(calc(var(--i) * 30deg)) translateY(-118px) scale(1.15);
+  }
+}
+@keyframes forgePulse1 {
+  0% {
+    filter: brightness(1);
+  }
+  35% {
+    filter: brightness(1.35) drop-shadow(0 0 14px rgba(217, 164, 20, 0.55));
+    transform: scale(1.02);
+  }
+  100% {
+    filter: brightness(1);
+    transform: scale(1);
+  }
+}
+@keyframes forgePulse2 {
+  0% {
+    filter: brightness(1);
+  }
+  35% {
+    filter: brightness(1.55) drop-shadow(0 0 24px rgba(217, 164, 20, 0.75));
+    transform: scale(1.04);
+  }
+  100% {
+    filter: brightness(1);
+    transform: scale(1);
+  }
+}
+@keyframes forgePulse3 {
+  0% {
+    filter: brightness(1);
+  }
+  30% {
+    filter: brightness(1.85) drop-shadow(0 0 38px rgba(217, 164, 20, 0.95));
+    transform: scale(1.07) rotate(-1deg);
+  }
+  55% {
+    transform: scale(1.04) rotate(1deg);
+  }
+  100% {
+    filter: brightness(1);
+    transform: scale(1);
+  }
+}
+@keyframes forgePulse4 {
+  0% {
+    filter: brightness(1);
+  }
+  25% {
+    filter: brightness(2.3) drop-shadow(0 0 56px rgba(255, 233, 163, 1));
+    transform: scale(1.11) rotate(-1.6deg);
+  }
+  50% {
+    transform: scale(1.06) rotate(1.6deg);
+  }
+  75% {
+    filter: brightness(1.5) drop-shadow(0 0 34px rgba(217, 164, 20, 0.9));
+    transform: scale(1.03);
+  }
+  100% {
+    filter: brightness(1);
+    transform: scale(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
   /* Essential pulse/badge/sparks stay; shake (rotate) and the
      strongest flash soften. */
-  .forgeQuality3{animation-name:forgePulse2}
-  .forgeQuality4{animation-name:forgePulse2;animation-duration:1.4s}
+  .forgeQuality3 {
+    animation-name: forgePulse2;
+  }
+  .forgeQuality4 {
+    animation-name: forgePulse2;
+    animation-duration: 1.4s;
+  }
 }
-@media (max-width:1100px){
-  .forgeLayout{grid-template-columns:minmax(0,1fr)}
-  .forgeList{max-height:150px}
-  .forgeStage{grid-template-columns:180px minmax(0,1fr)}
-  .forgeCardWrap{width:180px}
+@media (max-width: 1100px) {
+  .forgeLayout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .forgeList {
+    max-height: 150px;
+  }
+  .forgeStage {
+    grid-template-columns: 180px minmax(0, 1fr);
+  }
+  .forgeCardWrap {
+    width: 180px;
+  }
 }
-@media (max-height:500px) and (orientation:landscape){
-  .forgeLayout{grid-template-columns:minmax(0,1fr);gap:.6rem}
-  .forgeListWrap{flex-direction:row;align-items:stretch}
-  .forgeSearchRow{flex:none;align-items:center}
-  .forgeSearch{min-height:36px;width:110px;flex:none}
-  .forgeEmpty{align-self:center;max-width:180px}
-  .forgeList{flex-direction:row;max-height:none;overflow-x:auto;overflow-y:hidden;padding-bottom:4px}
-  .forgeList li{flex:none;width:132px}
-  .forgeStage{grid-template-columns:118px minmax(0,1fr);gap:.7rem}
-  .forgeCardWrap{width:118px}
-  .forgeRow{padding:6px 8px}
-  .forgeSearch{width:110px}
-  .forgeDetails{font-size:.72rem}
-  .forgeLine{font-size:.72rem}
-  .forgeAction{bottom:10px;padding-bottom:2px}
-  .forgeButton{padding:.55rem .9rem;font-size:.74rem}
+@media (max-height: 500px) and (orientation: landscape) {
+  .forgeLayout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.6rem;
+  }
+  .forgeListWrap {
+    flex-direction: row;
+    align-items: stretch;
+  }
+  .forgeSearchRow {
+    flex: none;
+    align-items: center;
+  }
+  .forgeSearch {
+    min-height: 36px;
+    width: 110px;
+    flex: none;
+  }
+  .forgeEmpty {
+    align-self: center;
+    max-width: 180px;
+  }
+  .forgeList {
+    flex-direction: row;
+    max-height: none;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-bottom: 4px;
+  }
+  .forgeList li {
+    flex: none;
+    width: 132px;
+  }
+  .forgeStage {
+    grid-template-columns: 118px minmax(0, 1fr);
+    gap: 0.7rem;
+  }
+  .forgeCardWrap {
+    width: 118px;
+  }
+  .forgeRow {
+    padding: 6px 8px;
+  }
+  .forgeSearch {
+    width: 110px;
+  }
+  .forgeDetails {
+    font-size: 0.72rem;
+  }
+  .forgeLine {
+    font-size: 0.65rem;
+  }
+  .forgeAction {
+    bottom: 10px;
+    padding-bottom: 2px;
+  }
+  .forgeButton {
+    padding: 0.55rem 0.9rem;
+    font-size: 0.74rem;
+  }
 }
 
 /* Forge redesign (Humberto, 26/12): three actions, deck sources, list opens on demand. */
-.forgeActions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 12px}
-.forgeActionButton{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 8px;cursor:pointer;background:rgba(5,3,5,.72);border:1px solid rgba(150,116,58,.4);border-radius:6px;color:rgba(220,200,160,.85);font-family:'Cinzel',serif;font-weight:700;font-size:.82rem}
-.forgeActionButton:hover{border-color:rgba(217,185,104,.7)}
-.forgeActionActive{border-color:rgba(217,185,104,.9);background:rgba(90,24,22,.5);color:#ffe9a3}
-.forgeSources{display:flex;flex-direction:column;gap:8px;min-height:0}
-.forgeSourceButton{display:flex;flex-direction:column;gap:2px;padding:12px;text-align:left;cursor:pointer;background:rgba(5,3,5,.72);border:1px solid rgba(150,116,58,.35);border-radius:6px;color:rgba(232,220,190,.92);font-family:'Cinzel',serif;font-weight:700;font-size:.85rem}
-.forgeSourceButton:hover{border-color:rgba(217,185,104,.75);background:rgba(90,24,22,.4)}
-.forgeSourceButton span{font-family:inherit;font-weight:400;font-size:.72rem;color:rgba(220,200,160,.6)}
-.forgeListHead{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#e8d9ae;font-family:'Cinzel',serif}
-.forgeListClose{width:36px;height:36px;cursor:pointer;background:rgba(5,3,5,.72);border:1px solid rgba(150,116,58,.45);border-radius:6px;color:#e8d9ae;font-size:1rem}
-.forgeRowIcon{display:flex;flex:none;align-items:center;justify-content:center;width:38px;height:38px;border:1px solid rgba(217,185,104,.4);border-radius:50%;color:#cdb06a;background:rgba(0,0,0,.45)}
-.forgeRowMain{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}
-.forgeRowMeta{display:flex;align-items:center;gap:5px}
-@media (max-width:1100px){.forgeSources{flex-direction:row;flex-wrap:wrap}.forgeSourceButton{flex:1;min-width:120px}.forgeList{grid-template-columns:minmax(0,1fr)}}
-@media (max-height:500px) and (orientation:landscape){.forgeActions{margin:6px 0 8px}.forgeActionButton{min-height:38px;padding:6px;font-size:.74rem}.forgeList{flex-direction:column;grid-template-columns:repeat(2,minmax(0,1fr));overflow-y:auto;overflow-x:hidden}.forgeList li{width:auto}.forgeSources{flex-direction:row;flex-wrap:nowrap}.forgeSourceButton{flex:1;min-width:0;padding:7px 8px;font-size:.72rem}.forgeSourceButton span{font-size:.64rem}}
+.forgeActions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 10px 0 12px;
+}
+.forgeActionButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 10px 8px;
+  cursor: pointer;
+  background: rgba(5, 3, 5, 0.72);
+  border: 1px solid rgba(150, 116, 58, 0.4);
+  border-radius: 6px;
+  color: rgba(220, 200, 160, 0.85);
+  font-family: "Cinzel", serif;
+  font-weight: 700;
+  font-size: 0.82rem;
+}
+.forgeActionButton:hover {
+  border-color: rgba(217, 185, 104, 0.7);
+}
+.forgeActionActive {
+  border-color: rgba(217, 185, 104, 0.9);
+  background: rgba(90, 24, 22, 0.5);
+  color: #ffe9a3;
+}
+.forgeSources {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+}
+.forgeSourceButton {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px;
+  text-align: left;
+  cursor: pointer;
+  background: rgba(5, 3, 5, 0.72);
+  border: 1px solid rgba(150, 116, 58, 0.35);
+  border-radius: 6px;
+  color: rgba(232, 220, 190, 0.92);
+  font-family: "Cinzel", serif;
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+.forgeSourceButton:hover {
+  border-color: rgba(217, 185, 104, 0.75);
+  background: rgba(90, 24, 22, 0.4);
+}
+.forgeSourceButton span {
+  font-family: inherit;
+  font-weight: 400;
+  font-size: 0.72rem;
+  color: rgba(220, 200, 160, 0.6);
+}
+.forgeListHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  color: #e8d9ae;
+  font-family: "Cinzel", serif;
+}
+.forgeListClose {
+  width: 36px;
+  height: 36px;
+  cursor: pointer;
+  background: rgba(5, 3, 5, 0.72);
+  border: 1px solid rgba(150, 116, 58, 0.45);
+  border-radius: 6px;
+  color: #e8d9ae;
+  font-size: 1rem;
+}
+.forgeRowIcon {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid rgba(217, 185, 104, 0.4);
+  border-radius: 50%;
+  color: #cdb06a;
+  background: rgba(0, 0, 0, 0.45);
+}
+.forgeRowMain {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 3px;
+}
+.forgeRowMeta {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+@media (max-width: 1100px) {
+  .forgeSources {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+  .forgeSourceButton {
+    flex: 1;
+    min-width: 120px;
+  }
+  .forgeList {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .forgeActions {
+    margin: 6px 0 8px;
+  }
+  .forgeActionButton {
+    min-height: 38px;
+    padding: 6px;
+    font-size: 0.74rem;
+  }
+  .forgeList {
+    flex-direction: column;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+  .forgeList li {
+    width: auto;
+  }
+  .forgeSources {
+    flex-direction: row;
+    flex-wrap: nowrap;
+  }
+  .forgeSourceButton {
+    flex: 1;
+    min-width: 0;
+    padding: 7px 8px;
+    font-size: 0.72rem;
+  }
+  .forgeSourceButton span {
+    font-size: 0.64rem;
+  }
+}
 
 /* Forge detail/list (Humberto, 26/12): three equal columns with
    the card in the center; the deck list shows the real cards. */
-.forgeLayout{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}
-.forgeSources{flex-direction:column;flex-wrap:nowrap}
-.forgeListWrap{flex-direction:column}
-.forgeFigure{min-width:0}
-.forgeCardWrap{width:100%;max-width:225px;margin:0 auto}
-.forgeList{grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:12px;max-height:560px;padding:2px}
-.forgeCardPick{display:flex;flex-direction:column;align-items:center;gap:5px;padding:6px;border:1px solid transparent;border-radius:8px}
-.forgeCardPick>*:first-child{width:100%}
-.forgeCardPick:hover{border-color:rgba(217,185,104,.45)}
-.forgeCardPickActive{border-color:rgba(217,185,104,.9);background:rgba(90,24,22,.35)}
-.forgeCardPickMeta{font-family:'Cinzel',serif;font-size:.7rem;font-weight:700;color:rgba(220,200,160,.75)}
-@media (max-width:900px) and (orientation:portrait){
-  .forgeLayout{grid-template-columns:minmax(0,1fr)}
-  .forgeSources{flex-direction:row;flex-wrap:wrap}
-  .forgeSourceButton{flex:1;min-width:120px}
+.forgeLayout {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
 }
-@media (max-height:500px) and (orientation:landscape){
-  .forgeLayout{grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem}
-  .forgeSources{flex-direction:column;flex-wrap:nowrap}
-  .forgeCardWrap{max-width:118px}
-  .forgeList{grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;max-height:250px;overflow-y:auto}
-  .forgeList li{width:auto}
-  .forgeCardPick{padding:3px;gap:3px}
-  .forgeCardPickMeta{font-size:.6rem}
+.forgeSources {
+  flex-direction: column;
+  flex-wrap: nowrap;
 }
-.forgeSearchRow{align-items:stretch}
-.forgeSearch{min-height:40px}
-@media (max-height:500px) and (orientation:landscape){
-  .forgeSearchRow{flex:none}
-  .forgeSearch{width:auto;flex:1;min-height:36px}
+.forgeListWrap {
+  flex-direction: column;
 }
-@media (max-height:500px) and (orientation:landscape){
-  .forgeAction{position:static;background:none;padding-top:0}
-  .forgeInfo{gap:.45rem}
+.forgeFigure {
+  min-width: 0;
+}
+.forgeCardWrap {
+  width: 100%;
+  max-width: 225px;
+  margin: 0 auto;
+}
+.forgeList {
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  gap: 12px;
+  max-height: 560px;
+  padding: 2px;
+}
+.forgeCardPick {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 6px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+}
+.forgeCardPick > *:first-child {
+  width: 100%;
+}
+.forgeCardPick:hover {
+  border-color: rgba(217, 185, 104, 0.45);
+}
+.forgeCardPickActive {
+  border-color: rgba(217, 185, 104, 0.9);
+  background: rgba(90, 24, 22, 0.35);
+}
+.forgeCardPickMeta {
+  font-family: "Cinzel", serif;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: rgba(220, 200, 160, 0.75);
+}
+@media (max-width: 900px) and (orientation: portrait) {
+  .forgeLayout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .forgeSources {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+  .forgeSourceButton {
+    flex: 1;
+    min-width: 120px;
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .forgeLayout {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.6rem;
+  }
+  .forgeSources {
+    flex-direction: column;
+    flex-wrap: nowrap;
+  }
+  .forgeCardWrap {
+    max-width: 118px;
+  }
+  .forgeList {
+    grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+    gap: 8px;
+    max-height: 250px;
+    overflow-y: auto;
+  }
+  .forgeList li {
+    width: auto;
+  }
+  .forgeCardPick {
+    padding: 3px;
+    gap: 3px;
+  }
+  .forgeCardPickMeta {
+    font-size: 0.6rem;
+  }
+}
+.forgeSearchRow {
+  align-items: stretch;
+}
+.forgeSearch {
+  min-height: 40px;
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .forgeSearchRow {
+    flex: none;
+  }
+  .forgeSearch {
+    width: auto;
+    flex: 1;
+    min-height: 36px;
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .forgeAction {
+    position: static;
+    background: none;
+    padding-top: 0;
+  }
+  .forgeInfo {
+    gap: 0.45rem;
+  }
 }
 
 /* Forge wide improvement (Humberto, 26/12): sources horizontal
    under the actions, card on the right, wide analysis on the left. */
-.forgeSources{flex-direction:row;flex-wrap:nowrap;margin:0 0 12px}
-.forgeSourceButton{flex:1;min-width:0;flex-direction:row;align-items:baseline;justify-content:center;gap:8px;padding:10px 8px;white-space:nowrap}
-.forgeSourceActive{border-color:rgba(217,185,104,.9);background:rgba(90,24,22,.5);color:#ffe9a3}
-.forgeLayout{grid-template-columns:minmax(0,1fr) 240px;gap:18px}
-.forgeFigure{order:2}
-.forgeCardWrap{max-width:240px}
-.forgeInfo{order:1;gap:12px;padding:14px;border:1px solid rgba(150,116,58,.3);border-radius:8px;background:rgba(5,3,5,.55)}
-.forgeInfoHead{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.forgeInfoTitle{display:flex;align-items:center;gap:8px;font-family:'Cinzel',serif;font-weight:800;font-size:1.05rem;color:#e8d9ae}
-.forgeInfoTitle span{font-size:.72rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:rgba(220,200,160,.6)}
-.forgePercent{font-family:'Cinzel Decorative',serif;font-size:1.7rem;color:#ffe9a3;text-shadow:0 0 18px rgba(217,164,20,.45)}
-.forgeBar{height:18px;border-radius:9px}
-.forgeBarFill{border-radius:9px}
-.forgeBarMeta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0;font-size:.74rem;color:rgba(220,200,160,.7)}
-.forgeBarMeta span:first-child{font-weight:800;color:#e8d9ae}
-.forgeDetailsHead,.forgeDetails li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,1.2fr);gap:10px;align-items:center}
-.forgeDetailsHead{grid-template-columns:28px minmax(0,1fr) minmax(0,1.2fr);padding:0 10px;font-family:'Cinzel',serif;font-size:.68rem;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:rgba(220,200,160,.55)}
-.forgeDetailsHead span:first-child{display:flex;align-items:center;gap:6px;color:#cdb06a}
-.forgeDetails{gap:6px;font-size:.92rem}
-.forgeDetails li{grid-template-columns:28px minmax(0,1fr) minmax(0,1.2fr);padding:9px 10px;border:1px solid rgba(150,116,58,.25);border-radius:6px;background:rgba(0,0,0,.35)}
-.forgeDetailIcon{display:flex;align-items:center;justify-content:center;width:28px;height:28px;border:1px solid rgba(217,185,104,.4);border-radius:50%;color:#cdb06a}
-.forgeDetails strong{font-size:1rem;color:#ffe9a3}
-.forgeDetailFull{color:rgba(220,200,160,.65)}
-.forgeAffixChips{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0;font-size:.8rem;color:rgba(220,200,160,.7)}
-.forgeAffixChips strong{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border:1px solid rgba(217,185,104,.45);border-radius:999px;color:#ffe9a3;background:rgba(90,24,22,.35)}
-.forgeCost{display:flex;align-items:stretch;gap:8px;flex-wrap:wrap}
-.forgeCost>span{align-self:center;font-family:'Cinzel',serif;font-size:.7rem;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:rgba(220,200,160,.6)}
-.forgeCost strong{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border:1px solid rgba(150,116,58,.4);border-radius:6px;background:rgba(0,0,0,.45);color:#e8d9ae;font-size:.86rem}
-.forgeCost small{font-weight:400;color:rgba(220,200,160,.6)}
-@media (max-width:900px) and (orientation:portrait){
-  .forgeLayout{grid-template-columns:minmax(0,1fr)}
-  .forgeFigure{order:1}.forgeInfo{order:2}
-  .forgeSources{flex-wrap:wrap}
+.forgeSources {
+  flex-direction: row;
+  flex-wrap: nowrap;
+  margin: 0 0 12px;
 }
-@media (max-height:500px) and (orientation:landscape){
-  .forgeSources{margin-bottom:8px}
-  .forgeSourceButton{padding:6px 4px;font-size:.7rem;gap:5px}
-  .forgeLayout{grid-template-columns:minmax(0,1fr) 118px;gap:.7rem}
-  .forgeInfo{gap:.45rem;padding:9px}
-  .forgeInfoTitle{font-size:.82rem}.forgePercent{font-size:1.05rem}
-  .forgeBar{height:12px}.forgeBarMeta{font-size:.62rem}
-  .forgeDetails{font-size:.72rem;gap:4px}
-  .forgeDetails li{padding:5px 7px;grid-template-columns:22px minmax(0,1fr) minmax(0,1.2fr)}
-  .forgeDetailIcon{width:22px;height:22px}
-  .forgeDetails strong{font-size:.78rem}
-  .forgeCost strong{padding:5px 8px;font-size:.72rem}
+.forgeSourceButton {
+  flex: 1;
+  min-width: 0;
+  flex-direction: row;
+  align-items: baseline;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 8px;
+  white-space: nowrap;
 }
-@media (max-height:500px) and (orientation:landscape){
-  .forgeSourceButton{font-size:.62rem;padding:6px 2px}
-  .forgeSourceButton span{display:none}
+.forgeSourceActive {
+  border-color: rgba(217, 185, 104, 0.9);
+  background: rgba(90, 24, 22, 0.5);
+  color: #ffe9a3;
+}
+.forgeLayout {
+  grid-template-columns: minmax(0, 1fr) 240px;
+  gap: 18px;
+}
+.forgeFigure {
+  order: 2;
+}
+.forgeCardWrap {
+  max-width: 240px;
+}
+.forgeInfo {
+  order: 1;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid rgba(150, 116, 58, 0.3);
+  border-radius: 8px;
+  background: rgba(5, 3, 5, 0.55);
+}
+.forgeInfoHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.forgeInfoTitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: "Cinzel", serif;
+  font-weight: 800;
+  font-size: 1.05rem;
+  color: #e8d9ae;
+}
+.forgeInfoTitle span {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: rgba(220, 200, 160, 0.6);
+}
+.forgePercent {
+  font-family: "Cinzel Decorative", serif;
+  font-size: 1.7rem;
+  color: #ffe9a3;
+  text-shadow: 0 0 18px rgba(217, 164, 20, 0.45);
+}
+.forgeBar {
+  height: 18px;
+  border-radius: 9px;
+}
+.forgeBarFill {
+  border-radius: 9px;
+}
+.forgeBarMeta {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 0;
+  font-size: 0.74rem;
+  color: rgba(220, 200, 160, 0.7);
+}
+.forgeBarMeta span:first-child {
+  font-weight: 800;
+  color: #e8d9ae;
+}
+.forgeDetailsHead,
+.forgeDetails li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1.2fr);
+  gap: 10px;
+  align-items: center;
+}
+.forgeDetailsHead {
+  grid-template-columns: 28px minmax(0, 1fr) minmax(0, 1.2fr);
+  padding: 0 10px;
+  font-family: "Cinzel", serif;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: rgba(220, 200, 160, 0.55);
+}
+.forgeDetailsHead span:first-child {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #cdb06a;
+}
+.forgeDetails {
+  gap: 6px;
+  font-size: 0.92rem;
+}
+.forgeDetails li {
+  grid-template-columns: 28px minmax(0, 1fr) minmax(0, 1.2fr);
+  padding: 9px 10px;
+  border: 1px solid rgba(150, 116, 58, 0.25);
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.35);
+}
+.forgeDetailIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid rgba(217, 185, 104, 0.4);
+  border-radius: 50%;
+  color: #cdb06a;
+}
+.forgeDetails strong {
+  font-size: 1rem;
+  color: #ffe9a3;
+}
+.forgeDetailFull {
+  color: rgba(220, 200, 160, 0.65);
+}
+.forgeAffixChips {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 0;
+  font-size: 0.8rem;
+  color: rgba(220, 200, 160, 0.7);
+}
+.forgeAffixChips strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border: 1px solid rgba(217, 185, 104, 0.45);
+  border-radius: 999px;
+  color: #ffe9a3;
+  background: rgba(90, 24, 22, 0.35);
+}
+.forgeCost {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.forgeCost > span {
+  align-self: center;
+  font-family: "Cinzel", serif;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: rgba(220, 200, 160, 0.6);
+}
+.forgeCost strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border: 1px solid rgba(150, 116, 58, 0.4);
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.45);
+  color: #e8d9ae;
+  font-size: 0.86rem;
+}
+.forgeCost small {
+  font-weight: 400;
+  color: rgba(220, 200, 160, 0.6);
+}
+@media (max-width: 900px) and (orientation: portrait) {
+  .forgeLayout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .forgeFigure {
+    order: 1;
+  }
+  .forgeInfo {
+    order: 2;
+  }
+  .forgeSources {
+    flex-wrap: wrap;
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .forgeSources {
+    margin-bottom: 8px;
+  }
+  .forgeSourceButton {
+    padding: 6px 4px;
+    font-size: 0.7rem;
+    gap: 5px;
+  }
+  .forgeLayout {
+    grid-template-columns: minmax(0, 1fr) 118px;
+    gap: 0.7rem;
+  }
+  .forgeInfo {
+    gap: 0.45rem;
+    padding: 9px;
+  }
+  .forgeInfoTitle {
+    font-size: 0.82rem;
+  }
+  .forgePercent {
+    font-size: 1.05rem;
+  }
+  .forgeBar {
+    height: 12px;
+  }
+  .forgeBarMeta {
+    font-size: 0.62rem;
+  }
+  .forgeDetails {
+    font-size: 0.72rem;
+    gap: 4px;
+  }
+  .forgeDetails li {
+    padding: 5px 7px;
+    grid-template-columns: 22px minmax(0, 1fr) minmax(0, 1.2fr);
+  }
+  .forgeDetailIcon {
+    width: 22px;
+    height: 22px;
+  }
+  .forgeDetails strong {
+    font-size: 0.78rem;
+  }
+  .forgeCost strong {
+    padding: 5px 8px;
+    font-size: 0.72rem;
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .forgeSourceButton {
+    font-size: 0.62rem;
+    padding: 6px 2px;
+  }
+  .forgeSourceButton span {
+    display: none;
+  }
 }
 
-.createWrap{display:flex;flex-direction:column;gap:10px;min-height:0;overflow-y:auto;padding-right:2px}
-.createChoices{display:flex;flex-wrap:wrap;gap:8px}
-.createChoices .forgeSourceButton{flex:1;min-width:130px}
-@media (max-height:500px) and (orientation:landscape){.createChoices .forgeSourceButton{min-width:100px;padding:7px 8px;font-size:.72rem}}
-.createChoices .forgeSourceButton{overflow:hidden;text-overflow:ellipsis;white-space:normal;overflow-wrap:anywhere}
-.createChoices .forgeSourceButton span{display:block}
-.createScrolls{max-height:150px;overflow-y:auto}
-.createScrolls .forgeSourceButton{min-width:200px}
-.createChoices .forgeSourceButton{flex-direction:column;align-items:flex-start}
+.createWrap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+.createChoices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.createChoices .forgeSourceButton {
+  flex: 1;
+  min-width: 130px;
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .createChoices .forgeSourceButton {
+    min-width: 100px;
+    padding: 7px 8px;
+    font-size: 0.72rem;
+  }
+}
+.createChoices .forgeSourceButton {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.createChoices .forgeSourceButton span {
+  display: block;
+}
+.createScrolls {
+  max-height: 150px;
+  overflow-y: auto;
+}
+.createScrolls .forgeSourceButton {
+  min-width: 200px;
+}
+.createChoices .forgeSourceButton {
+  flex-direction: column;
+  align-items: flex-start;
+}
 
 /* Create card two columns (Humberto, 26/12 night redesign):
    recipe on the left as an ingredient list with verified/red-X
    seals and the coin value last; subclass squares, name input
    and create button on the right. */
-.createWrap{overflow:visible;padding-right:0}
-.createTopBar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.createScrollListButton{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:9px 14px;cursor:pointer;background:rgba(90,24,22,.45);border:1px solid rgba(217,185,104,.65);border-radius:6px;color:#ffe9a3;font-family:'Cinzel',serif;font-weight:800}
-.createScrollListButton span{font-family:inherit;font-size:.72rem;font-weight:400;color:rgba(220,200,160,.7)}
-.createRecipeSummary{font-family:'Cinzel',serif;font-size:.76rem;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:rgba(220,200,160,.75)}
-.createScrollPanel{display:flex;flex-direction:column;gap:8px;padding:10px;border:1px solid rgba(150,116,58,.35);border-radius:8px;background:rgba(0,0,0,.45)}
-.createScrollFilters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.createScrollFilters label{display:flex;align-items:center;gap:6px;font-family:'Cinzel',serif;font-size:.68rem;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:rgba(220,200,160,.7)}
-.createScrollFilters select{flex:1;min-width:0;min-height:38px;padding:6px;border:1px solid rgba(217,185,104,.4);border-radius:6px;background:#120a10;color:#fff7e0;font-family:inherit}
-.createScrollList{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;max-height:250px;overflow-y:auto}
-.createScrollItem{width:100%;display:flex;align-items:center;gap:10px;padding:9px 11px;text-align:left;cursor:pointer;background:rgba(5,3,5,.72);border:1px solid rgba(150,116,58,.32);border-radius:6px;color:rgba(232,220,190,.94);font-family:inherit}
-.createScrollItem:hover{border-color:rgba(217,185,104,.75)}
-.createScrollItemActive{border-color:rgba(217,185,104,.95);background:rgba(90,24,22,.5)}
-.createScrollItemIcon{display:grid;place-items:center;flex:none;width:38px;height:38px;border:1px solid rgba(217,185,104,.4);border-radius:50%;color:#cdb06a}
-.createScrollItemText{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.createScrollItemText strong{font-family:'Cinzel',serif;font-size:.78rem;line-height:1.25}
-.createScrollItemText small{font-size:.68rem;color:rgba(220,200,160,.62)}
-.createScrollCount{font-family:'Cinzel',serif;font-weight:800;color:#ffe9a3}
-.createLayout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
-.createRecipePanel,.createChoicesPanel{display:flex;flex-direction:column;gap:10px;min-width:0;padding:12px;border:1px solid rgba(150,116,58,.3);border-radius:8px;background:rgba(5,3,5,.55)}
-.createRecipeHead{display:flex;align-items:center;gap:12px}
-.createRecipeIcon{display:grid;place-items:center;flex:none;width:64px;height:64px;border:1px solid rgba(217,185,104,.55);border-radius:50%;color:#cdb06a;background:rgba(0,0,0,.4)}
-.createRecipeTitle{display:flex;flex-direction:column;gap:3px;min-width:0}
-.createRecipeTitle strong{font-family:'Cinzel',serif;font-size:1.02rem;line-height:1.3;color:#ffe9a3}
-.createRecipeTitle small{font-size:.74rem;color:rgba(220,200,160,.7)}
-.createRecipeIdentity{display:inline-flex;align-items:center;gap:5px}
-.createIngredients{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
-.createIngredients li,.createValue{display:flex;align-items:center;gap:9px;padding:8px 10px;border:1px solid rgba(150,116,58,.28);border-radius:6px;background:rgba(0,0,0,.35)}
-.createIngredientSeal{display:grid;place-items:center;flex:none;width:24px;height:24px;border-radius:50%;font-size:.82rem;font-weight:900}
-.createIngredientOk .createIngredientSeal{color:#0d1a0d;background:#7fb069;border:1px solid #a8d08d}
-.createIngredientMissing .createIngredientSeal{color:#fff;background:#a31621;border:1px solid #e05252}
-.createIngredientMissing{border-color:rgba(224,82,82,.45)}
-.createIngredientIcon{display:grid;place-items:center;flex:none;width:34px;height:34px;border:1px solid rgba(217,185,104,.4);border-radius:50%;color:#cdb06a}
-.createIngredientText{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
-.createIngredientText strong{font-size:.84rem;color:#e8d9ae}
-.createIngredientText small{font-size:.7rem;color:rgba(220,200,160,.68)}
-.createValue{border-color:rgba(217,185,104,.55);background:rgba(90,24,22,.28)}
-.createChoiceGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.createChoiceGrid3{grid-template-columns:repeat(3,minmax(0,1fr))}
-.createChoiceButton{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;aspect-ratio:1;padding:10px 6px;cursor:pointer;background:rgba(5,3,5,.72);border:1px solid rgba(150,116,58,.35);border-radius:8px;color:rgba(232,220,190,.92);font-family:'Cinzel',serif;font-weight:700;font-size:.78rem;text-align:center}
-.createChoiceButton:hover{border-color:rgba(217,185,104,.75)}
-.createChoiceActive{border-color:rgba(217,185,104,.95);background:rgba(90,24,22,.5);color:#ffe9a3}
-.createChoiceIcons{display:inline-flex;gap:2px}
-.createIdentityGrid .createChoiceButton{aspect-ratio:auto;min-height:44px;padding:5px 4px;gap:3px}
-.createChoicesPanel .forgeButton{min-height:48px}
-.createCreatedFigure{margin:0;width:150px;max-width:100%;align-self:center}
-.createCreatedFigure>*{width:100%}
-@media (max-width:900px) and (orientation:portrait){
-  .createLayout{grid-template-columns:minmax(0,1fr)}
-  .createScrollList{grid-template-columns:minmax(0,1fr)}
-  .createScrollFilters{grid-template-columns:minmax(0,1fr)}
+.createWrap {
+  overflow: visible;
+  padding-right: 0;
 }
-@media (max-height:500px) and (orientation:landscape){
-  .createWrap{gap:.5rem}
-  .createScrollListButton{min-height:36px;padding:6px 10px;font-size:.72rem}
-  .createRecipeSummary{font-size:.62rem}
-  .createScrollPanel{padding:7px}
-  .createScrollFilters{gap:5px}
-  .createScrollFilters label{font-size:.56rem;gap:3px}
-  .createScrollFilters select{min-height:32px;padding:3px;font-size:.68rem}
-  .createScrollList{max-height:150px;gap:5px}
-  .createScrollItem{padding:6px 8px;gap:7px}
-  .createScrollItemIcon{width:30px;height:30px}
-  .createScrollItemText strong{font-size:.64rem}
-  .createScrollItemText small{font-size:.56rem}
-  .createLayout{gap:.6rem}
-  .createRecipePanel,.createChoicesPanel{gap:.45rem;padding:8px}
-  .createRecipeIcon{width:44px;height:44px}
-  .createRecipeTitle strong{font-size:.82rem}
-  .createRecipeTitle small{font-size:.62rem}
-  .createIngredients{gap:4px}
-  .createIngredients li,.createValue{padding:5px 7px;gap:6px}
-  .createIngredientSeal{width:19px;height:19px;font-size:.68rem}
-  .createIngredientIcon{width:27px;height:27px}
-  .createIngredientText strong{font-size:.7rem}
-  .createIngredientText small{font-size:.6rem}
-  .createChoiceGrid{gap:5px}
-  .createChoiceButton{padding:6px 4px;font-size:.62rem;gap:4px}
-  .createIdentityGrid .createChoiceButton{min-height:36px;padding:3px}
-  .createChoicesPanel .forgeButton{min-height:38px;padding:.5rem}
-  .createCreatedFigure{width:104px}
+.createTopBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.createScrollListButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 9px 14px;
+  cursor: pointer;
+  background: rgba(90, 24, 22, 0.45);
+  border: 1px solid rgba(217, 185, 104, 0.65);
+  border-radius: 6px;
+  color: #ffe9a3;
+  font-family: "Cinzel", serif;
+  font-weight: 800;
+}
+.createScrollListButton span {
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 400;
+  color: rgba(220, 200, 160, 0.7);
+}
+.createRecipeSummary {
+  font-family: "Cinzel", serif;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: rgba(220, 200, 160, 0.75);
+}
+.createScrollPanel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid rgba(150, 116, 58, 0.35);
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.45);
+}
+.createScrollFilters {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.createScrollFilters label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: "Cinzel", serif;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: rgba(220, 200, 160, 0.7);
+}
+.createScrollFilters select {
+  flex: 1;
+  min-width: 0;
+  min-height: 38px;
+  padding: 6px;
+  border: 1px solid rgba(217, 185, 104, 0.4);
+  border-radius: 6px;
+  background: #120a10;
+  color: #fff7e0;
+  font-family: inherit;
+}
+.createScrollList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+  max-height: 250px;
+  overflow-y: auto;
+}
+.createScrollItem {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 11px;
+  text-align: left;
+  cursor: pointer;
+  background: rgba(5, 3, 5, 0.72);
+  border: 1px solid rgba(150, 116, 58, 0.32);
+  border-radius: 6px;
+  color: rgba(232, 220, 190, 0.94);
+  font-family: inherit;
+}
+.createScrollItem:hover {
+  border-color: rgba(217, 185, 104, 0.75);
+}
+.createScrollItemActive {
+  border-color: rgba(217, 185, 104, 0.95);
+  background: rgba(90, 24, 22, 0.5);
+}
+.createScrollItemIcon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border: 1px solid rgba(217, 185, 104, 0.4);
+  border-radius: 50%;
+  color: #cdb06a;
+}
+.createScrollItemText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.createScrollItemText strong {
+  font-family: "Cinzel", serif;
+  font-size: 0.78rem;
+  line-height: 1.25;
+}
+.createScrollItemText small {
+  font-size: 0.68rem;
+  color: rgba(220, 200, 160, 0.62);
+}
+.createScrollCount {
+  font-family: "Cinzel", serif;
+  font-weight: 800;
+  color: #ffe9a3;
+}
+.createLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+.createRecipePanel,
+.createChoicesPanel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid rgba(150, 116, 58, 0.3);
+  border-radius: 8px;
+  background: rgba(5, 3, 5, 0.55);
+}
+.createRecipeHead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.createRecipeIcon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 64px;
+  height: 64px;
+  border: 1px solid rgba(217, 185, 104, 0.55);
+  border-radius: 50%;
+  color: #cdb06a;
+  background: rgba(0, 0, 0, 0.4);
+}
+.createRecipeTitle {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.createRecipeTitle strong {
+  font-family: "Cinzel", serif;
+  font-size: 1.02rem;
+  line-height: 1.3;
+  color: #ffe9a3;
+}
+.createRecipeTitle small {
+  font-size: 0.74rem;
+  color: rgba(220, 200, 160, 0.7);
+}
+.createRecipeIdentity {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.createIngredients {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.createIngredients li,
+.createValue {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 10px;
+  border: 1px solid rgba(150, 116, 58, 0.28);
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.35);
+}
+.createIngredientSeal {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  font-size: 0.82rem;
+  font-weight: 900;
+}
+.createIngredientOk .createIngredientSeal {
+  color: #0d1a0d;
+  background: #7fb069;
+  border: 1px solid #a8d08d;
+}
+.createIngredientMissing .createIngredientSeal {
+  color: #fff;
+  background: #a31621;
+  border: 1px solid #e05252;
+}
+.createIngredientMissing {
+  border-color: rgba(224, 82, 82, 0.45);
+}
+.createIngredientIcon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border: 1px solid rgba(217, 185, 104, 0.4);
+  border-radius: 50%;
+  color: #cdb06a;
+}
+.createIngredientText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.createIngredientText strong {
+  font-size: 0.84rem;
+  color: #e8d9ae;
+}
+.createIngredientText small {
+  font-size: 0.7rem;
+  color: rgba(220, 200, 160, 0.68);
+}
+.createValue {
+  border-color: rgba(217, 185, 104, 0.55);
+  background: rgba(90, 24, 22, 0.28);
+}
+.createChoiceGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.createChoiceGrid3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.createChoiceButton {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  aspect-ratio: 1;
+  padding: 10px 6px;
+  cursor: pointer;
+  background: rgba(5, 3, 5, 0.72);
+  border: 1px solid rgba(150, 116, 58, 0.35);
+  border-radius: 8px;
+  color: rgba(232, 220, 190, 0.92);
+  font-family: "Cinzel", serif;
+  font-weight: 700;
+  font-size: 0.78rem;
+  text-align: center;
+}
+.createChoiceButton:hover {
+  border-color: rgba(217, 185, 104, 0.75);
+}
+.createChoiceActive {
+  border-color: rgba(217, 185, 104, 0.95);
+  background: rgba(90, 24, 22, 0.5);
+  color: #ffe9a3;
+}
+.createChoiceIcons {
+  display: inline-flex;
+  gap: 2px;
+}
+.createIdentityGrid .createChoiceButton {
+  aspect-ratio: auto;
+  min-height: 44px;
+  padding: 5px 4px;
+  gap: 3px;
+}
+.createChoicesPanel .forgeButton {
+  min-height: 48px;
+}
+.createCreatedFigure {
+  margin: 0;
+  width: 150px;
+  max-width: 100%;
+  align-self: center;
+}
+.createCreatedFigure > * {
+  width: 100%;
+}
+@media (max-width: 900px) and (orientation: portrait) {
+  .createLayout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .createScrollList {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .createScrollFilters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .createWrap {
+    gap: 0.5rem;
+  }
+  .createScrollListButton {
+    min-height: 36px;
+    padding: 6px 10px;
+    font-size: 0.72rem;
+  }
+  .createRecipeSummary {
+    font-size: 0.62rem;
+  }
+  .createScrollPanel {
+    padding: 7px;
+  }
+  .createScrollFilters {
+    gap: 5px;
+  }
+  .createScrollFilters label {
+    font-size: 0.56rem;
+    gap: 3px;
+  }
+  .createScrollFilters select {
+    min-height: 32px;
+    padding: 3px;
+    font-size: 0.68rem;
+  }
+  .createScrollList {
+    max-height: 150px;
+    gap: 5px;
+  }
+  .createScrollItem {
+    padding: 6px 8px;
+    gap: 7px;
+  }
+  .createScrollItemIcon {
+    width: 30px;
+    height: 30px;
+  }
+  .createScrollItemText strong {
+    font-size: 0.64rem;
+  }
+  .createScrollItemText small {
+    font-size: 0.56rem;
+  }
+  .createLayout {
+    gap: 0.6rem;
+  }
+  .createRecipePanel,
+  .createChoicesPanel {
+    gap: 0.45rem;
+    padding: 8px;
+  }
+  .createRecipeIcon {
+    width: 44px;
+    height: 44px;
+  }
+  .createRecipeTitle strong {
+    font-size: 0.82rem;
+  }
+  .createRecipeTitle small {
+    font-size: 0.62rem;
+  }
+  .createIngredients {
+    gap: 4px;
+  }
+  .createIngredients li,
+  .createValue {
+    padding: 5px 7px;
+    gap: 6px;
+  }
+  .createIngredientSeal {
+    width: 19px;
+    height: 19px;
+    font-size: 0.68rem;
+  }
+  .createIngredientIcon {
+    width: 27px;
+    height: 27px;
+  }
+  .createIngredientText strong {
+    font-size: 0.7rem;
+  }
+  .createIngredientText small {
+    font-size: 0.6rem;
+  }
+  .createChoiceGrid {
+    gap: 5px;
+  }
+  .createChoiceButton {
+    padding: 6px 4px;
+    font-size: 0.62rem;
+    gap: 4px;
+  }
+  .createIdentityGrid .createChoiceButton {
+    min-height: 36px;
+    padding: 3px;
+  }
+  .createChoicesPanel .forgeButton {
+    min-height: 38px;
+    padding: 0.5rem;
+  }
+  .createCreatedFigure {
+    width: 104px;
+  }
 }
 
 /* Criar como receita (Humberto, 27/12): mostrador de pergaminhos
@@ -532,103 +2113,573 @@
    subclasses com cor própria e card criado surgindo sobre a
    receita. Radius: 4px pequeno/botão, 8px card, 14px box grande,
    chip pílula, orbe círculo. */
-.createScrollListButton{border-radius:4px;background:linear-gradient(180deg,rgba(90,24,22,.72),rgba(24,5,8,.9));border-color:rgba(176,141,62,.72);color:var(--bone)}
-.createScrollPanel{border-radius:14px;background:linear-gradient(165deg,rgba(18,8,10,.96),rgba(5,3,5,.97));border-color:rgba(176,141,62,.42);box-shadow:inset 0 1px 0 rgba(243,233,210,.06),0 14px 34px rgba(0,0,0,.42)}
-.createScrollFilters select{border-radius:4px;background:#0a0708;border-color:rgba(176,141,62,.48)}
-.createScrollList{display:flex;gap:10px;max-height:none;overflow-x:auto;overflow-y:hidden;padding:4px 2px 10px;scroll-snap-type:x proximity}
-.createScrollList>li{flex:0 0 196px;scroll-snap-align:start}
-.createScrollItem{position:relative;height:100%;min-height:232px;flex-direction:column;align-items:center;gap:8px;padding:16px 12px 12px;text-align:center;border-radius:8px;background:linear-gradient(180deg,var(--recipe-bg,#242428),#070507 78%);border-color:var(--recipe-edge,rgba(176,141,62,.45));box-shadow:inset 0 1px 0 rgba(243,233,210,.08),0 10px 24px rgba(0,0,0,.34);transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
-.createScrollItem:hover{transform:translateY(-3px);border-color:var(--recipe-edge,#d9b968);box-shadow:inset 0 1px 0 rgba(243,233,210,.1),0 14px 30px rgba(0,0,0,.46)}
-.createScrollItemActive{border-color:var(--recipe-edge,#d9b968);box-shadow:0 0 0 1px var(--recipe-edge,#d9b968),0 14px 30px rgba(0,0,0,.5)}
-.createRarityCommon{--recipe-bg:#2b2b31;--recipe-edge:#9a9aa2}
-.createRarityRare{--recipe-bg:#16294d;--recipe-edge:#4a7dd6}
-.createRarityLegendary{--recipe-bg:#2c1547;--recipe-edge:#8a5fd0}
-.createRarityBiological{--recipe-bg:#0e3319;--recipe-edge:#3f9e5f}
-.createScrollCount{position:absolute;top:8px;right:8px;padding:2px 8px;border:1px solid rgba(243,233,210,.28);border-radius:999px;background:rgba(0,0,0,.58);font-size:.72rem;color:var(--bone)}
-.createScrollItemIcon{position:relative;width:66px;height:66px;border:2px solid var(--recipe-edge,#d9b968);background:radial-gradient(circle at 35% 28%,rgba(243,233,210,.2),transparent 42%),var(--recipe-bg,#242428);color:var(--bone);box-shadow:inset 0 0 18px rgba(0,0,0,.55),0 6px 16px rgba(0,0,0,.4)}
-.createScrollKindBadge{position:absolute;right:-7px;bottom:-5px;display:grid;place-items:center;width:27px;height:27px;border:1px solid var(--rarity-biological-edge);border-radius:50%;background:#071a0d;color:#b9e4c6}
-.createScrollItemText{align-items:center;flex:none}
-.createScrollItemText strong{font-size:.86rem;color:var(--bone)}
-.createScrollItemText small{padding:2px 8px;border:1px solid rgba(243,233,210,.18);border-radius:999px;background:rgba(0,0,0,.42);color:rgba(243,233,210,.78);text-transform:uppercase;letter-spacing:.45px;font-size:.6rem}
-.createScrollNeeds{display:flex;flex-direction:column;gap:5px;width:100%;margin-top:auto;padding-top:9px;border-top:1px solid rgba(243,233,210,.14);text-align:left}
-.createScrollNeeds>span{display:flex;align-items:center;gap:6px;min-height:24px;padding:3px 7px;border-radius:4px;background:rgba(0,0,0,.42);font-size:.68rem;line-height:1.15;color:rgba(243,233,210,.88)}
-.createScrollNeeds b{margin-left:auto;font-size:.72rem}
-.createScrollNeedOk b{color:#9ed08a}.createScrollNeedMissing{color:#f0b7b7!important}.createScrollNeedMissing b{color:#ff7b7b}
-.createRecipePanel,.createChoicesPanel{border-radius:14px;background:linear-gradient(165deg,rgba(18,8,10,.94),rgba(5,3,5,.97));border-color:rgba(176,141,62,.38)}
-.createRecipePanel{position:relative;overflow:visible;background:linear-gradient(180deg,var(--recipe-bg,rgba(36,36,40,.72)),rgba(5,3,5,.97) 58%);border-color:var(--recipe-edge,rgba(176,141,62,.38))}
-.createRecipeArriving{animation:createRecipeArrive .52s cubic-bezier(.22,.8,.24,1)}
-@keyframes createRecipeArrive{0%{transform:translateX(18px) scale(.985);box-shadow:0 0 0 rgba(217,185,104,0)}55%{box-shadow:0 0 28px rgba(217,185,104,.28)}100%{transform:none;box-shadow:none}}
-.createRecipeHead{flex-direction:column;align-items:center;text-align:center;gap:8px}
-.createRecipeIcon{width:72px;height:72px;border:2px solid var(--recipe-edge,rgba(217,185,104,.65));background:radial-gradient(circle at 35% 28%,rgba(243,233,210,.18),transparent 42%),var(--recipe-bg,#171216);color:var(--bone);box-shadow:inset 0 0 20px rgba(0,0,0,.55),0 8px 20px rgba(0,0,0,.42)}
-.createRecipeTitle{align-items:center}
-.createRecipeTitle strong{color:var(--bone)}
-.createRecipeTitle small{color:rgba(243,233,210,.72)}
-.createIngredients li,.createValue{border-radius:4px;background:rgba(0,0,0,.5)}
-.createChoiceButton{border-radius:4px;background:linear-gradient(180deg,var(--choice-bg,rgba(20,16,20,.92)),rgba(5,3,5,.96));border-color:var(--choice-edge,rgba(176,141,62,.38));color:var(--bone);transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease}
-.createChoiceButton:hover{transform:translateY(-2px);border-color:var(--choice-edge,#d9b968)}
-.createChoiceActive{border-color:var(--choice-edge,#d9b968);box-shadow:0 0 0 1px var(--choice-edge,#d9b968),0 8px 20px rgba(0,0,0,.38);color:var(--bone)}
-.createChoiceButton[data-tone="physical"]{--choice-bg:#3d0d12;--choice-edge:#c94b55}
-.createChoiceButton[data-tone="elemental"]{--choice-bg:#1d1440;--choice-edge:#8a5fd0}
-.createChoiceButton[data-tone="hybrid"]{--choice-bg:#2b1024;--choice-edge:#d9b968;background:linear-gradient(135deg,#3d0d12,#1d1440)}
-.createChoiceButton[data-tone="helmet"]{--choice-bg:#25252b;--choice-edge:#9a9aa2}
-.createChoiceButton[data-tone="chestplate"]{--choice-bg:#33200d;--choice-edge:#b08d3e}
-.createChoiceButton[data-tone="gauntlets"]{--choice-bg:#2b160f;--choice-edge:#c47a4a}
-.createChoiceButton[data-tone="greaves"]{--choice-bg:#17251b;--choice-edge:#6f9e78}
-.createChoiceButton[data-people="drakony"]{--choice-bg:#3d0d12;--choice-edge:#d7263d}
-.createChoiceButton[data-people="nharuk"]{--choice-bg:#211033;--choice-edge:#8a5fd0}
-.createChoiceButton[data-people="kheprid"]{--choice-bg:#2d2408;--choice-edge:#c9a227}
-.createChoiceButton[data-people="thalassai"]{--choice-bg:#0b2742;--choice-edge:#4a9fd6}
-.createChoiceButton[data-people="ferani"]{--choice-bg:#12301c;--choice-edge:#58b06a}
-.createChoiceButton[data-people="etheren"]{--choice-bg:#1d1d33;--choice-edge:#9aa7e8}
-.createChoiceButton[data-element="fire"]{--choice-bg:#3d1208;--choice-edge:#e06428}
-.createChoiceButton[data-element="water"]{--choice-bg:#0b2742;--choice-edge:#4a9fd6}
-.createChoiceButton[data-element="earth"]{--choice-bg:#2b1d0d;--choice-edge:#a8793a}
-.createChoiceButton[data-element="wind"]{--choice-bg:#0d2b29;--choice-edge:#4ab8a8}
-.createChoiceButton[data-element="ice"]{--choice-bg:#12303d;--choice-edge:#6fc6e8}
-.createChoiceButton[data-element="lightning"]{--choice-bg:#332a08;--choice-edge:#d9b928}
-.createChoiceButton[data-element="forest"]{--choice-bg:#12301c;--choice-edge:#58b06a}
-.createChoiceButton[data-element="light"]{--choice-bg:#38300f;--choice-edge:#e8d478}
-.createChoiceButton[data-element="darkness"]{--choice-bg:#211033;--choice-edge:#8a5fd0}
-.createRecipeFlight{position:fixed;z-index:90;display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 12px;pointer-events:none;border:1px solid var(--recipe-edge,#d9b968);border-radius:8px;background:linear-gradient(180deg,var(--recipe-bg,#242428),#070507 78%);color:var(--bone);box-shadow:0 18px 42px rgba(0,0,0,.62);transform-origin:center}
-.createRecipeFlight strong{font-family:'Cinzel',serif;font-size:.86rem;text-align:center}
-.createCreatedOverlay{position:absolute;inset:0;z-index:5;display:grid;place-items:center;padding:18px;border-radius:14px;background:radial-gradient(circle at 50% 42%,rgba(217,185,104,.2),transparent 48%),rgba(0,0,0,.58);backdrop-filter:blur(1.5px)}
-.createCreatedFigure{width:168px;animation:createCardRise .58s cubic-bezier(.18,.9,.24,1.18);filter:drop-shadow(0 18px 30px rgba(0,0,0,.62))}
-@keyframes createCardRise{0%{opacity:0;transform:translateY(34px) scale(.72) rotate(-2deg)}62%{opacity:1;transform:translateY(-6px) scale(1.04) rotate(.5deg)}100%{opacity:1;transform:none}}
-.createCreatedClose{position:absolute;top:10px;right:10px;width:36px;height:36px;border:1px solid rgba(217,185,104,.62);border-radius:4px;background:rgba(5,3,5,.88);color:var(--bone);cursor:pointer;font-weight:900}
-@media (max-height:500px) and (orientation:landscape){
-  .createScrollList>li{flex-basis:154px}
-  .createScrollItem{min-height:176px;padding:11px 9px 9px;gap:6px}
-  .createScrollItemIcon{width:48px;height:48px}
-  .createScrollItemText strong{font-size:.68rem}
-  .createScrollNeeds{gap:3px;padding-top:6px}
-  .createScrollNeeds>span{min-height:20px;padding:2px 5px;font-size:.58rem}
-  .createRecipeIcon{width:52px;height:52px}
-  .createCreatedFigure{width:118px}
-  .createCreatedOverlay{padding:8px}
+.createScrollListButton {
+  border-radius: 4px;
+  background: linear-gradient(
+    180deg,
+    rgba(90, 24, 22, 0.72),
+    rgba(24, 5, 8, 0.9)
+  );
+  border-color: rgba(176, 141, 62, 0.72);
+  color: var(--bone);
 }
-@media (prefers-reduced-motion:reduce){
-  .createRecipeArriving,.createCreatedFigure{animation-duration:.01ms}
-  .createScrollItem,.createChoiceButton{transition-duration:.01ms}
+.createScrollPanel {
+  border-radius: 14px;
+  background: linear-gradient(
+    165deg,
+    rgba(18, 8, 10, 0.96),
+    rgba(5, 3, 5, 0.97)
+  );
+  border-color: rgba(176, 141, 62, 0.42);
+  box-shadow:
+    inset 0 1px 0 rgba(243, 233, 210, 0.06),
+    0 14px 34px rgba(0, 0, 0, 0.42);
 }
-.createScrollShowcase{position:relative}
-.createScrollList{align-items:flex-start;padding-left:34px;padding-right:34px}
-.createScrollItem{height:auto}
-.createScrollNav{position:absolute;top:50%;z-index:2;width:30px;height:54px;transform:translateY(-50%);border:1px solid rgba(217,185,104,.58);border-radius:4px;background:rgba(5,3,5,.9);color:var(--bone);font-size:1.45rem;font-weight:900;cursor:pointer}
-.createScrollNav:first-child{left:0}.createScrollNav:last-child{right:0}
-@media (max-height:500px) and (orientation:landscape){
-  .createScrollList{padding-left:28px;padding-right:28px}
-  .createScrollNav{width:24px;height:44px}
-  .createScrollItem{min-height:164px}
-  .createScrollItemIcon{width:44px;height:44px}
-  .createScrollNeeds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-  .createScrollNeeds>span{align-items:flex-start}
+.createScrollFilters select {
+  border-radius: 4px;
+  background: #0a0708;
+  border-color: rgba(176, 141, 62, 0.48);
 }
-.createScrollShowcase{display:grid;grid-template-columns:30px minmax(0,1fr) 30px;align-items:center;gap:6px}
-.createScrollList{padding-left:2px;padding-right:2px;min-width:0}
-.createScrollNav{position:static;transform:none;width:30px}
-@media (max-height:500px) and (orientation:landscape){
-  .createScrollShowcase{grid-template-columns:24px minmax(0,1fr) 24px;gap:4px}
-  .createScrollNav{width:24px}
+.createScrollList {
+  display: flex;
+  gap: 10px;
+  max-height: none;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 4px 2px 10px;
+  scroll-snap-type: x proximity;
+}
+.createScrollList > li {
+  flex: 0 0 196px;
+  scroll-snap-align: start;
+}
+.createScrollItem {
+  position: relative;
+  height: 100%;
+  min-height: 232px;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 16px 12px 12px;
+  text-align: center;
+  border-radius: 8px;
+  background: linear-gradient(180deg, var(--recipe-bg, #242428), #070507 78%);
+  border-color: var(--recipe-edge, rgba(176, 141, 62, 0.45));
+  box-shadow:
+    inset 0 1px 0 rgba(243, 233, 210, 0.08),
+    0 10px 24px rgba(0, 0, 0, 0.34);
+  transition:
+    transform 0.18s ease,
+    border-color 0.18s ease,
+    box-shadow 0.18s ease;
+}
+.createScrollItem:hover {
+  transform: translateY(-3px);
+  border-color: var(--recipe-edge, #d9b968);
+  box-shadow:
+    inset 0 1px 0 rgba(243, 233, 210, 0.1),
+    0 14px 30px rgba(0, 0, 0, 0.46);
+}
+.createScrollItemActive {
+  border-color: var(--recipe-edge, #d9b968);
+  box-shadow:
+    0 0 0 1px var(--recipe-edge, #d9b968),
+    0 14px 30px rgba(0, 0, 0, 0.5);
+}
+.createRarityCommon {
+  --recipe-bg: #2b2b31;
+  --recipe-edge: #9a9aa2;
+}
+.createRarityRare {
+  --recipe-bg: #16294d;
+  --recipe-edge: #4a7dd6;
+}
+.createRarityLegendary {
+  --recipe-bg: #2c1547;
+  --recipe-edge: #8a5fd0;
+}
+.createRarityBiological {
+  --recipe-bg: #0e3319;
+  --recipe-edge: #3f9e5f;
+}
+.createScrollCount {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  padding: 2px 8px;
+  border: 1px solid rgba(243, 233, 210, 0.28);
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.58);
+  font-size: 0.72rem;
+  color: var(--bone);
+}
+.createScrollItemIcon {
+  position: relative;
+  width: 66px;
+  height: 66px;
+  border: 2px solid var(--recipe-edge, #d9b968);
+  background:
+    radial-gradient(
+      circle at 35% 28%,
+      rgba(243, 233, 210, 0.2),
+      transparent 42%
+    ),
+    var(--recipe-bg, #242428);
+  color: var(--bone);
+  box-shadow:
+    inset 0 0 18px rgba(0, 0, 0, 0.55),
+    0 6px 16px rgba(0, 0, 0, 0.4);
+}
+.createScrollKindBadge {
+  position: absolute;
+  right: -7px;
+  bottom: -5px;
+  display: grid;
+  place-items: center;
+  width: 27px;
+  height: 27px;
+  border: 1px solid var(--rarity-biological-edge);
+  border-radius: 50%;
+  background: #071a0d;
+  color: #b9e4c6;
+}
+.createScrollItemText {
+  align-items: center;
+  flex: none;
+}
+.createScrollItemText strong {
+  font-size: 0.86rem;
+  color: var(--bone);
+}
+.createScrollItemText small {
+  padding: 2px 8px;
+  border: 1px solid rgba(243, 233, 210, 0.18);
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.42);
+  color: rgba(243, 233, 210, 0.78);
+  text-transform: uppercase;
+  letter-spacing: 0.45px;
+  font-size: 0.6rem;
+}
+.createScrollNeeds {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  width: 100%;
+  margin-top: auto;
+  padding-top: 9px;
+  border-top: 1px solid rgba(243, 233, 210, 0.14);
+  text-align: left;
+}
+.createScrollNeeds > span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 24px;
+  padding: 3px 7px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.42);
+  font-size: 0.68rem;
+  line-height: 1.15;
+  color: rgba(243, 233, 210, 0.88);
+}
+.createScrollNeeds b {
+  margin-left: auto;
+  font-size: 0.72rem;
+}
+.createScrollNeedOk b {
+  color: #9ed08a;
+}
+.createScrollNeedMissing {
+  color: #f0b7b7 !important;
+}
+.createScrollNeedMissing b {
+  color: #ff7b7b;
+}
+.createRecipePanel,
+.createChoicesPanel {
+  border-radius: 14px;
+  background: linear-gradient(
+    165deg,
+    rgba(18, 8, 10, 0.94),
+    rgba(5, 3, 5, 0.97)
+  );
+  border-color: rgba(176, 141, 62, 0.38);
+}
+.createRecipePanel {
+  position: relative;
+  overflow: visible;
+  background: linear-gradient(
+    180deg,
+    var(--recipe-bg, rgba(36, 36, 40, 0.72)),
+    rgba(5, 3, 5, 0.97) 58%
+  );
+  border-color: var(--recipe-edge, rgba(176, 141, 62, 0.38));
+}
+.createRecipeArriving {
+  animation: createRecipeArrive 0.52s cubic-bezier(0.22, 0.8, 0.24, 1);
+}
+@keyframes createRecipeArrive {
+  0% {
+    transform: translateX(18px) scale(0.985);
+    box-shadow: 0 0 0 rgba(217, 185, 104, 0);
+  }
+  55% {
+    box-shadow: 0 0 28px rgba(217, 185, 104, 0.28);
+  }
+  100% {
+    transform: none;
+    box-shadow: none;
+  }
+}
+.createRecipeHead {
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+}
+.createRecipeIcon {
+  width: 72px;
+  height: 72px;
+  border: 2px solid var(--recipe-edge, rgba(217, 185, 104, 0.65));
+  background:
+    radial-gradient(
+      circle at 35% 28%,
+      rgba(243, 233, 210, 0.18),
+      transparent 42%
+    ),
+    var(--recipe-bg, #171216);
+  color: var(--bone);
+  box-shadow:
+    inset 0 0 20px rgba(0, 0, 0, 0.55),
+    0 8px 20px rgba(0, 0, 0, 0.42);
+}
+.createRecipeTitle {
+  align-items: center;
+}
+.createRecipeTitle strong {
+  color: var(--bone);
+}
+.createRecipeTitle small {
+  color: rgba(243, 233, 210, 0.72);
+}
+.createIngredients li,
+.createValue {
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.5);
+}
+.createChoiceButton {
+  display: flex;
+  flex-direction: column;
+  border-radius: 4px;
+  background: linear-gradient(
+    180deg,
+    var(--choice-bg, rgba(20, 16, 20, 0.92)),
+    rgba(5, 3, 5, 0.96)
+  );
+  border-color: var(--choice-edge, rgba(176, 141, 62, 0.38));
+  color: var(--bone);
+  transition:
+    transform 0.16s ease,
+    border-color 0.16s ease,
+    box-shadow 0.16s ease;
+}
+.createChoiceButton:hover {
+  transform: translateY(-2px);
+  border-color: var(--choice-edge, #d9b968);
+}
+.createChoiceActive {
+  border-color: var(--choice-edge, #d9b968);
+  box-shadow:
+    0 0 0 1px var(--choice-edge, #d9b968),
+    0 8px 20px rgba(0, 0, 0, 0.38);
+  color: var(--bone);
+}
+.createChoiceButton[data-tone="physical"] {
+  --choice-bg: #3d0d12;
+  --choice-edge: #c94b55;
+}
+.createChoiceButton[data-tone="elemental"] {
+  --choice-bg: #1d1440;
+  --choice-edge: #8a5fd0;
+}
+.createChoiceButton[data-tone="hybrid"] {
+  --choice-bg: #2b1024;
+  --choice-edge: #d9b968;
+  background: linear-gradient(135deg, #3d0d12, #1d1440);
+}
+.createChoiceButton[data-tone="helmet"] {
+  --choice-bg: #25252b;
+  --choice-edge: #9a9aa2;
+}
+.createChoiceButton[data-tone="chestplate"] {
+  --choice-bg: #33200d;
+  --choice-edge: #b08d3e;
+}
+.createChoiceButton[data-tone="gauntlets"] {
+  --choice-bg: #2b160f;
+  --choice-edge: #c47a4a;
+}
+.createChoiceButton[data-tone="greaves"] {
+  --choice-bg: #17251b;
+  --choice-edge: #6f9e78;
+}
+.createChoiceButton[data-people="drakony"] {
+  --choice-bg: #3d0d12;
+  --choice-edge: #d7263d;
+}
+.createChoiceButton[data-people="nharuk"] {
+  --choice-bg: #211033;
+  --choice-edge: #8a5fd0;
+}
+.createChoiceButton[data-people="kheprid"] {
+  --choice-bg: #2d2408;
+  --choice-edge: #c9a227;
+}
+.createChoiceButton[data-people="thalassai"] {
+  --choice-bg: #0b2742;
+  --choice-edge: #4a9fd6;
+}
+.createChoiceButton[data-people="ferani"] {
+  --choice-bg: #12301c;
+  --choice-edge: #58b06a;
+}
+.createChoiceButton[data-people="etheren"] {
+  --choice-bg: #1d1d33;
+  --choice-edge: #9aa7e8;
+}
+.createChoiceButton[data-element="fire"] {
+  --choice-bg: #3d1208;
+  --choice-edge: #e06428;
+}
+.createChoiceButton[data-element="water"] {
+  --choice-bg: #0b2742;
+  --choice-edge: #4a9fd6;
+}
+.createChoiceButton[data-element="earth"] {
+  --choice-bg: #2b1d0d;
+  --choice-edge: #a8793a;
+}
+.createChoiceButton[data-element="wind"] {
+  --choice-bg: #0d2b29;
+  --choice-edge: #4ab8a8;
+}
+.createChoiceButton[data-element="ice"] {
+  --choice-bg: #12303d;
+  --choice-edge: #6fc6e8;
+}
+.createChoiceButton[data-element="lightning"] {
+  --choice-bg: #332a08;
+  --choice-edge: #d9b928;
+}
+.createChoiceButton[data-element="forest"] {
+  --choice-bg: #12301c;
+  --choice-edge: #58b06a;
+}
+.createChoiceButton[data-element="light"] {
+  --choice-bg: #38300f;
+  --choice-edge: #e8d478;
+}
+.createChoiceButton[data-element="darkness"] {
+  --choice-bg: #211033;
+  --choice-edge: #8a5fd0;
+}
+.createRecipeFlight {
+  position: fixed;
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 16px 12px;
+  pointer-events: none;
+  border: 1px solid var(--recipe-edge, #d9b968);
+  border-radius: 8px;
+  background: linear-gradient(180deg, var(--recipe-bg, #242428), #070507 78%);
+  color: var(--bone);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.62);
+  transform-origin: center;
+}
+.createRecipeFlight strong {
+  font-family: "Cinzel", serif;
+  font-size: 0.86rem;
+  text-align: center;
+}
+.createCreatedOverlay {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  border-radius: 14px;
+  background:
+    radial-gradient(
+      circle at 50% 42%,
+      rgba(217, 185, 104, 0.2),
+      transparent 48%
+    ),
+    rgba(0, 0, 0, 0.58);
+  backdrop-filter: blur(1.5px);
+}
+.createCreatedFigure {
+  width: 168px;
+  animation: createCardRise 0.58s cubic-bezier(0.18, 0.9, 0.24, 1.18);
+  filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.62));
+}
+@keyframes createCardRise {
+  0% {
+    opacity: 0;
+    transform: translateY(34px) scale(0.72) rotate(-2deg);
+  }
+  62% {
+    opacity: 1;
+    transform: translateY(-6px) scale(1.04) rotate(0.5deg);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+.createCreatedClose {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 36px;
+  height: 36px;
+  border: 1px solid rgba(217, 185, 104, 0.62);
+  border-radius: 4px;
+  background: rgba(5, 3, 5, 0.88);
+  color: var(--bone);
+  cursor: pointer;
+  font-weight: 900;
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .createScrollList > li {
+    flex-basis: 154px;
+  }
+  .createScrollItem {
+    min-height: 176px;
+    padding: 11px 9px 9px;
+    gap: 6px;
+  }
+  .createScrollItemIcon {
+    width: 48px;
+    height: 48px;
+  }
+  .createScrollItemText strong {
+    font-size: 0.68rem;
+  }
+  .createScrollNeeds {
+    gap: 3px;
+    padding-top: 6px;
+  }
+  .createScrollNeeds > span {
+    min-height: 20px;
+    padding: 2px 5px;
+    font-size: 0.58rem;
+  }
+  .createRecipeIcon {
+    width: 52px;
+    height: 52px;
+  }
+  .createCreatedFigure {
+    width: 118px;
+  }
+  .createCreatedOverlay {
+    padding: 8px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .createRecipeArriving,
+  .createCreatedFigure {
+    animation-duration: 0.01ms;
+  }
+  .createScrollItem,
+  .createChoiceButton {
+    transition-duration: 0.01ms;
+  }
+}
+.createScrollShowcase {
+  position: relative;
+}
+.createScrollList {
+  align-items: flex-start;
+  padding-left: 34px;
+  padding-right: 34px;
+}
+.createScrollItem {
+  height: auto;
+}
+.createScrollNav {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  width: 30px;
+  height: 54px;
+  transform: translateY(-50%);
+  border: 1px solid rgba(217, 185, 104, 0.58);
+  border-radius: 4px;
+  background: rgba(5, 3, 5, 0.9);
+  color: var(--bone);
+  font-size: 1.45rem;
+  font-weight: 900;
+  cursor: pointer;
+}
+.createScrollNav:first-child {
+  left: 0;
+}
+.createScrollNav:last-child {
+  right: 0;
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .createScrollList {
+    padding-left: 28px;
+    padding-right: 28px;
+  }
+  .createScrollNav {
+    width: 24px;
+    height: 44px;
+  }
+  .createScrollItem {
+    min-height: 164px;
+  }
+  .createScrollItemIcon {
+    width: 44px;
+    height: 44px;
+  }
+  .createScrollNeeds {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .createScrollNeeds > span {
+    align-items: flex-start;
+  }
+}
+.createScrollShowcase {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) 30px;
+  align-items: center;
+  gap: 6px;
+}
+.createScrollList {
+  padding-left: 2px;
+  padding-right: 2px;
+  min-width: 0;
+}
+.createScrollNav {
+  position: static;
+  transform: none;
+  width: 30px;
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .createScrollShowcase {
+    grid-template-columns: 24px minmax(0, 1fr) 24px;
+    gap: 4px;
+  }
+  .createScrollNav {
+    width: 24px;
+  }
 }
 
 /* Ajustes da receita (Humberto, 27/12 tarde): mostrador fora do
@@ -637,121 +2688,549 @@
    retângulos separados por grupo; card criado maior; botões no
    padrão — principal dourado velho escuro, secundário preto/cinza,
    perigo vermelho escuro, radius 4px. */
-.forgeButton{background:linear-gradient(180deg,#8a6a2f,#4f3a16);border:1px solid #2e210d;border-radius:4px;color:#f3e9d2;box-shadow:inset 0 1px 0 rgba(243,233,210,.22),0 2px 6px rgba(0,0,0,.55)}
-.forgeButton:hover:not(:disabled){filter:brightness(1.14)}
-.forgeActionButton,.forgeSourceButton{border-radius:4px;background:linear-gradient(180deg,#232327,#0c0c0e);border:1px solid #3a3a40;color:#d8d2c2}
-.forgeActionButton:hover,.forgeSourceButton:hover{border-color:rgba(176,141,62,.75);background:linear-gradient(180deg,#2b2b31,#101013)}
-.forgeActionActive{border-color:#b08d3e;background:linear-gradient(180deg,#3a2c12,#171006);color:#f3e9d2;box-shadow:inset 0 0 0 1px rgba(176,141,62,.45)}
-.forgeSourceActive{border-color:#b08d3e;background:linear-gradient(180deg,#3a2c12,#171006);color:#f3e9d2}
-.forgeAffixButton{border-radius:4px;background:linear-gradient(180deg,#232327,#0c0c0e);border-color:#3a3a40}
-.forgeAffixButton:hover{border-color:#b08d3e;background:linear-gradient(180deg,#2b2b31,#101013)}
-.createScrollBackdrop{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.52)}
-.createScrollPanel{position:fixed;left:0;right:0;bottom:0;z-index:61;max-height:78dvh;padding:10px 14px calc(12px + env(safe-area-inset-bottom));border:none;border-top:1px solid rgba(176,141,62,.6);border-radius:14px 14px 0 0;background:linear-gradient(180deg,rgba(18,11,14,.98),rgba(5,4,6,.99));box-shadow:0 -18px 44px rgba(0,0,0,.82);animation:createShowcaseRise .34s cubic-bezier(.22,.8,.24,1)}
-@keyframes createShowcaseRise{from{transform:translateY(46px);opacity:.4}to{transform:none;opacity:1}}
-.createScrollHead{display:flex;align-items:center;gap:10px;min-height:40px}
-.createScrollHead strong{font-family:'Cinzel',serif;font-size:.92rem;letter-spacing:.8px;text-transform:uppercase;color:var(--bone)}
-.createScrollHead span{font-size:.72rem;color:rgba(243,233,210,.62)}
-.createScrollClose{margin-left:auto;width:40px;height:40px;display:grid;place-items:center;cursor:pointer;border:1px solid #3a3a40;border-radius:4px;background:linear-gradient(180deg,#232327,#0c0c0e);color:#d8d2c2;font-weight:900}
-.createScrollClose:hover{border-color:rgba(176,141,62,.75)}
-.createRecipeHead{width:100%;padding:6px 4px 2px;cursor:pointer;background:none;border:none;border-radius:4px;color:inherit;font-family:inherit}
-.createRecipeHead:hover .createRecipeSwap{border-color:#b08d3e;color:#f3e9d2}
-.createRecipeSwap{white-space:nowrap;display:inline-flex;align-items:center;gap:6px;margin-top:2px;padding:5px 12px;border:1px solid #3a3a40;border-radius:999px;background:linear-gradient(180deg,#232327,#0c0c0e);color:#d8d2c2;font-family:'Cinzel',serif;font-size:.68rem;font-weight:800;letter-spacing:.6px;text-transform:uppercase;transition:border-color .15s ease,color .15s ease}
-.createRecipeSwap small{font-family:inherit;font-size:.64rem;font-weight:400;letter-spacing:0;text-transform:none;color:rgba(243,233,210,.6)}
-.createChoicesPanel{gap:14px}
-.createChoiceGroup{display:flex;flex-direction:column;gap:7px;padding-top:10px;border-top:1px solid rgba(243,233,210,.12)}
-.createChoiceGroup:first-child{padding-top:0;border-top:none}
-.createChoiceGroupTitle{margin:0;font-family:'Cinzel',serif;font-size:.66rem;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;color:rgba(243,233,210,.58)}
-.createChoiceGrid{gap:8px}
-.createChoiceButton{flex-direction:row;align-items:center;justify-content:flex-start;gap:10px;aspect-ratio:auto;min-height:54px;padding:8px 12px;text-align:left;border-left:3px solid var(--choice-edge,rgba(176,141,62,.5))}
-.createChoiceButton svg{flex:none}
-.createIdentityGrid .createChoiceButton{min-height:46px;padding:6px 10px;gap:7px;font-size:.72rem}
-.createCreatedFigure{width:min(248px,88%)}
-@media (max-height:500px) and (orientation:landscape){
-  .createScrollPanel{max-height:88dvh;padding:6px 10px calc(8px + env(safe-area-inset-bottom))}
-  .createScrollHead{min-height:32px}
-  .createScrollClose{width:34px;height:34px}
-  .createChoiceButton{min-height:42px;padding:5px 9px;gap:7px}
-  .createIdentityGrid .createChoiceButton{min-height:36px}
-  .createChoicesPanel{gap:9px}
-  .createChoiceGroup{gap:5px;padding-top:7px}
-  .createCreatedFigure{width:min(196px,56dvh)}
+.forgeButton {
+  background: linear-gradient(180deg, #8a6a2f, #4f3a16);
+  border: 1px solid #2e210d;
+  border-radius: 4px;
+  color: #fff;
+  box-shadow:
+    inset 0 1px 0 rgba(243, 233, 210, 0.22),
+    0 2px 6px rgba(0, 0, 0, 0.55);
 }
-@media (prefers-reduced-motion:reduce){
-  .createScrollPanel{animation-duration:.01ms}
+.forgeButton:hover:not(:disabled) {
+  filter: brightness(1.14);
+}
+.forgeActionButton,
+.forgeSourceButton {
+  border-radius: 4px;
+  background: linear-gradient(180deg, #232327, #0c0c0e);
+  border: 1px solid #3a3a40;
+  color: #d8d2c2;
+}
+.forgeActionButton:hover,
+.forgeSourceButton:hover {
+  border-color: rgba(176, 141, 62, 0.75);
+  background: linear-gradient(180deg, #2b2b31, #101013);
+}
+.forgeActionActive {
+  border-color: #b08d3e;
+  background: linear-gradient(180deg, #3a2c12, #171006);
+  color: #f3e9d2;
+  box-shadow: inset 0 0 0 1px rgba(176, 141, 62, 0.45);
+}
+.forgeSourceActive {
+  border-color: #b08d3e;
+  background: linear-gradient(180deg, #3a2c12, #171006);
+  color: #f3e9d2;
+}
+.forgeAffixButton {
+  border-radius: 4px;
+  background: linear-gradient(180deg, #232327, #0c0c0e);
+  border-color: #3a3a40;
+}
+.forgeAffixButton:hover {
+  border-color: #b08d3e;
+  background: linear-gradient(180deg, #2b2b31, #101013);
+}
+.createScrollBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(0, 0, 0, 0.52);
+}
+.createScrollPanel {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 61;
+  max-height: 78dvh;
+  padding: 10px 14px calc(12px + env(safe-area-inset-bottom));
+  border: none;
+  border-top: 1px solid rgba(176, 141, 62, 0.6);
+  border-radius: 14px 14px 0 0;
+  background: linear-gradient(
+    180deg,
+    rgba(18, 11, 14, 0.98),
+    rgba(5, 4, 6, 0.99)
+  );
+  box-shadow: 0 -18px 44px rgba(0, 0, 0, 0.82);
+  animation: createShowcaseRise 0.34s cubic-bezier(0.22, 0.8, 0.24, 1);
+}
+@keyframes createShowcaseRise {
+  from {
+    transform: translateY(46px);
+    opacity: 0.4;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+.createScrollHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+}
+.createScrollHead strong {
+  font-family: "Cinzel", serif;
+  font-size: 0.92rem;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: var(--bone);
+}
+.createScrollHead span {
+  font-size: 0.72rem;
+  color: rgba(243, 233, 210, 0.62);
+}
+.createScrollClose {
+  margin-left: auto;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  border: 1px solid #3a3a40;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #232327, #0c0c0e);
+  color: #d8d2c2;
+  font-weight: 900;
+}
+.createScrollClose:hover {
+  border-color: rgba(176, 141, 62, 0.75);
+}
+.createRecipeHead {
+  width: 100%;
+  padding: 6px 4px 2px;
+  cursor: pointer;
+  background: none;
+  border: none;
+  border-radius: 4px;
+  color: inherit;
+  font-family: inherit;
+}
+.createRecipeHead:hover .createRecipeSwap {
+  border-color: #b08d3e;
+  color: #f3e9d2;
+}
+.createRecipeSwap {
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+  padding: 5px 12px;
+  border: 1px solid #3a3a40;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #232327, #0c0c0e);
+  color: #d8d2c2;
+  font-family: "Cinzel", serif;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  transition:
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+.createRecipeSwap small {
+  font-family: inherit;
+  font-size: 0.64rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  color: rgba(243, 233, 210, 0.6);
+}
+.createChoicesPanel {
+  gap: 14px;
+}
+.createChoiceGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(243, 233, 210, 0.12);
+}
+.createChoiceGroup:first-child {
+  padding-top: 0;
+  border-top: none;
+}
+.createChoiceGroupTitle {
+  margin: 0;
+  font-family: "Cinzel", serif;
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: rgba(243, 233, 210, 0.58);
+}
+.createChoiceGrid {
+  gap: 8px;
+}
+.createChoiceButton {
+  align-items: center;
+  justify-content: space-around;
+  gap: 10px;
+  aspect-ratio: auto;
+  min-height: 54px;
+  padding: 8px 12px;
+  text-align: center;
+  border-left: 3px solid var(--choice-edge, rgba(176, 141, 62, 0.5));
+}
+.createChoiceButton svg {
+  flex: none;
+}
+.createIdentityGrid .createChoiceButton {
+  min-height: 46px;
+  padding: 6px 10px;
+  gap: 7px;
+  font-size: 0.72rem;
+}
+.createCreatedFigure {
+  width: min(248px, 88%);
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .createScrollPanel {
+    max-height: 88dvh;
+    padding: 6px 10px calc(8px + env(safe-area-inset-bottom));
+  }
+  .createScrollHead {
+    min-height: 32px;
+  }
+  .createScrollClose {
+    width: 34px;
+    height: 34px;
+  }
+  .createChoiceButton {
+    min-height: 42px;
+    padding: 5px 9px;
+    gap: 7px;
+  }
+  .createIdentityGrid .createChoiceButton {
+    min-height: 36px;
+  }
+  .createChoicesPanel {
+    gap: 9px;
+  }
+  .createChoiceGroup {
+    gap: 5px;
+    padding-top: 7px;
+  }
+  .createCreatedFigure {
+    width: min(196px, 56dvh);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .createScrollPanel {
+    animation-duration: 0.01ms;
+  }
 }
 
 /* Dark de verdade (Humberto, 27/12): menos transparência e
    gradientes sólidos bem escuros na receita, nas escolhas e nos
    botões padrão. Cor identifica, mas sempre puxando para o preto;
    borda é tom fechado da cor, não neon. */
-.createRarityCommon{--recipe-bg:#17171b;--recipe-edge:#55555e}
-.createRarityRare{--recipe-bg:#0a1626;--recipe-edge:#2c4a78}
-.createRarityLegendary{--recipe-bg:#170b28;--recipe-edge:#4c2f78}
-.createRarityBiological{--recipe-bg:#061c0e;--recipe-edge:#1f5c33}
-.createScrollBackdrop{background:rgba(0,0,0,.72)}
-.createScrollPanel{background:linear-gradient(180deg,#0d080a,#050304);border-top-color:#4a3a1c}
-.createScrollItem{background:linear-gradient(180deg,var(--recipe-bg,#17171b),#030303 82%);box-shadow:inset 0 1px 0 rgba(243,233,210,.04),0 10px 24px rgba(0,0,0,.5)}
-.createScrollItemIcon,.createRecipeIcon{background:radial-gradient(circle at 35% 28%,rgba(243,233,210,.07),transparent 42%),#050505;box-shadow:inset 0 0 18px rgba(0,0,0,.8),0 6px 16px rgba(0,0,0,.55)}
-.createScrollKindBadge{background:#04120a;color:#7fae8c}
-.createScrollCount{background:#050505;border-color:#33302a}
-.createScrollItemText small{background:#050505;border-color:#2c2a26;color:rgba(243,233,210,.66)}
-.createScrollNeeds{border-top-color:#26221c}
-.createScrollNeeds>span{background:#050505;color:rgba(243,233,210,.8)}
-.createRecipePanel,.createChoicesPanel{background:linear-gradient(165deg,#0d080a,#050304);border-color:#33291a}
-.createRecipePanel{background:linear-gradient(180deg,var(--recipe-bg,#17171b),#040404 62%)}
-.createIngredients li,.createValue{background:#050505}
-.createChoiceButton{background:linear-gradient(180deg,var(--choice-bg,#121013),#040404)}
-.createChoiceButton[data-tone="physical"]{--choice-bg:#26080c;--choice-edge:#7a2a31}
-.createChoiceButton[data-tone="elemental"]{--choice-bg:#120b26;--choice-edge:#4c2f78}
-.createChoiceButton[data-tone="hybrid"]{--choice-bg:#1c0a16;--choice-edge:#6e5324;background:linear-gradient(135deg,#26080c,#120b26)}
-.createChoiceButton[data-tone="helmet"]{--choice-bg:#16161a;--choice-edge:#55555e}
-.createChoiceButton[data-tone="chestplate"]{--choice-bg:#201407;--choice-edge:#6e5324}
-.createChoiceButton[data-tone="gauntlets"]{--choice-bg:#1c0e08;--choice-edge:#7a4a2c}
-.createChoiceButton[data-tone="greaves"]{--choice-bg:#0d1810;--choice-edge:#40604a}
-.createChoiceButton[data-people="drakony"]{--choice-bg:#26080c;--choice-edge:#8c1a26}
-.createChoiceButton[data-people="nharuk"]{--choice-bg:#150a20;--choice-edge:#4c2f78}
-.createChoiceButton[data-people="kheprid"]{--choice-bg:#1d1705;--choice-edge:#7a6216}
-.createChoiceButton[data-people="thalassai"]{--choice-bg:#071726;--choice-edge:#2c5f80}
-.createChoiceButton[data-people="ferani"]{--choice-bg:#0a1f11;--choice-edge:#326b3e}
-.createChoiceButton[data-people="etheren"]{--choice-bg:#11111f;--choice-edge:#565e8c}
-.createChoiceButton[data-element="fire"]{--choice-bg:#260b04;--choice-edge:#8c3d16}
-.createChoiceButton[data-element="water"]{--choice-bg:#071726;--choice-edge:#2c5f80}
-.createChoiceButton[data-element="earth"]{--choice-bg:#1a1207;--choice-edge:#664a22}
-.createChoiceButton[data-element="wind"]{--choice-bg:#071b19;--choice-edge:#2c6e64}
-.createChoiceButton[data-element="ice"]{--choice-bg:#0a1e28;--choice-edge:#3d748c}
-.createChoiceButton[data-element="lightning"]{--choice-bg:#201a05;--choice-edge:#7a6a16}
-.createChoiceButton[data-element="forest"]{--choice-bg:#0a1f11;--choice-edge:#326b3e}
-.createChoiceButton[data-element="light"]{--choice-bg:#221d08;--choice-edge:#8c7a3d}
-.createChoiceButton[data-element="darkness"]{--choice-bg:#150a20;--choice-edge:#4c2f78}
-.createRecipeFlight{background:linear-gradient(180deg,var(--recipe-bg,#17171b),#030303 82%)}
-.createCreatedOverlay{background:radial-gradient(circle at 50% 42%,rgba(110,83,36,.16),transparent 48%),rgba(0,0,0,.8);backdrop-filter:none}
-.createCreatedClose{background:#080808;border-color:#4a3a1c}
-.createScrollNav{background:#080808;border-color:#4a3a1c}
-.forgeButton{background:linear-gradient(180deg,#6e5324,#3d2c11);box-shadow:inset 0 1px 0 rgba(243,233,210,.14),0 2px 6px rgba(0,0,0,.6)}
-.forgeActionButton,.forgeSourceButton,.forgeAffixButton,.createScrollClose,.createRecipeSwap{background:linear-gradient(180deg,#17171a,#080809);border-color:#2c2c31}
-.forgeActionButton:hover,.forgeSourceButton:hover,.forgeAffixButton:hover{background:linear-gradient(180deg,#1d1d21,#0b0b0d)}
-.forgeActionActive,.forgeSourceActive{background:linear-gradient(180deg,#2c210d,#120c04);border-color:#6e5324}
+.createRarityCommon {
+  --recipe-bg: #17171b;
+  --recipe-edge: #55555e;
+}
+.createRarityRare {
+  --recipe-bg: #0a1626;
+  --recipe-edge: #2c4a78;
+}
+.createRarityLegendary {
+  --recipe-bg: #170b28;
+  --recipe-edge: #4c2f78;
+}
+.createRarityBiological {
+  --recipe-bg: #061c0e;
+  --recipe-edge: #1f5c33;
+}
+.createScrollBackdrop {
+  background: rgba(0, 0, 0, 0.72);
+}
+.createScrollPanel {
+  background: linear-gradient(180deg, #0d080a, #050304);
+  border-top-color: #4a3a1c;
+}
+.createScrollItem {
+  background: linear-gradient(180deg, var(--recipe-bg, #17171b), #030303 82%);
+  box-shadow:
+    inset 0 1px 0 rgba(243, 233, 210, 0.04),
+    0 10px 24px rgba(0, 0, 0, 0.5);
+}
+.createScrollItemIcon,
+.createRecipeIcon {
+  background:
+    radial-gradient(
+      circle at 35% 28%,
+      rgba(243, 233, 210, 0.07),
+      transparent 42%
+    ),
+    #050505;
+  box-shadow:
+    inset 0 0 18px rgba(0, 0, 0, 0.8),
+    0 6px 16px rgba(0, 0, 0, 0.55);
+}
+.createScrollKindBadge {
+  background: #04120a;
+  color: #7fae8c;
+}
+.createScrollCount {
+  background: #050505;
+  border-color: #33302a;
+}
+.createScrollItemText small {
+  background: #050505;
+  border-color: #2c2a26;
+  color: rgba(243, 233, 210, 0.66);
+}
+.createScrollNeeds {
+  border-top-color: #26221c;
+}
+.createScrollNeeds > span {
+  background: #050505;
+  color: rgba(243, 233, 210, 0.8);
+}
+.createRecipePanel,
+.createChoicesPanel {
+  background: linear-gradient(165deg, #0d080a, #050304);
+  border-color: #33291a;
+}
+.createRecipePanel {
+  background: linear-gradient(180deg, var(--recipe-bg, #17171b), #040404 62%);
+}
+.createIngredients li,
+.createValue {
+  background: #050505;
+}
+.createChoiceButton {
+  background: linear-gradient(180deg, var(--choice-bg, #121013), #040404);
+}
+.createChoiceButton[data-tone="physical"] {
+  --choice-bg: #26080c;
+  --choice-edge: #7a2a31;
+}
+.createChoiceButton[data-tone="elemental"] {
+  --choice-bg: #120b26;
+  --choice-edge: #4c2f78;
+}
+.createChoiceButton[data-tone="hybrid"] {
+  --choice-bg: #1c0a16;
+  --choice-edge: #6e5324;
+  background: linear-gradient(135deg, #26080c, #120b26);
+}
+.createChoiceButton[data-tone="helmet"] {
+  --choice-bg: #16161a;
+  --choice-edge: #55555e;
+}
+.createChoiceButton[data-tone="chestplate"] {
+  --choice-bg: #201407;
+  --choice-edge: #6e5324;
+}
+.createChoiceButton[data-tone="gauntlets"] {
+  --choice-bg: #1c0e08;
+  --choice-edge: #7a4a2c;
+}
+.createChoiceButton[data-tone="greaves"] {
+  --choice-bg: #0d1810;
+  --choice-edge: #40604a;
+}
+.createChoiceButton[data-people="drakony"] {
+  --choice-bg: #26080c;
+  --choice-edge: #8c1a26;
+}
+.createChoiceButton[data-people="nharuk"] {
+  --choice-bg: #150a20;
+  --choice-edge: #4c2f78;
+}
+.createChoiceButton[data-people="kheprid"] {
+  --choice-bg: #1d1705;
+  --choice-edge: #7a6216;
+}
+.createChoiceButton[data-people="thalassai"] {
+  --choice-bg: #071726;
+  --choice-edge: #2c5f80;
+}
+.createChoiceButton[data-people="ferani"] {
+  --choice-bg: #0a1f11;
+  --choice-edge: #326b3e;
+}
+.createChoiceButton[data-people="etheren"] {
+  --choice-bg: #11111f;
+  --choice-edge: #565e8c;
+}
+.createChoiceButton[data-element="fire"] {
+  --choice-bg: #260b04;
+  --choice-edge: #8c3d16;
+}
+.createChoiceButton[data-element="water"] {
+  --choice-bg: #071726;
+  --choice-edge: #2c5f80;
+}
+.createChoiceButton[data-element="earth"] {
+  --choice-bg: #1a1207;
+  --choice-edge: #664a22;
+}
+.createChoiceButton[data-element="wind"] {
+  --choice-bg: #071b19;
+  --choice-edge: #2c6e64;
+}
+.createChoiceButton[data-element="ice"] {
+  --choice-bg: #0a1e28;
+  --choice-edge: #3d748c;
+}
+.createChoiceButton[data-element="lightning"] {
+  --choice-bg: #201a05;
+  --choice-edge: #7a6a16;
+}
+.createChoiceButton[data-element="forest"] {
+  --choice-bg: #0a1f11;
+  --choice-edge: #326b3e;
+}
+.createChoiceButton[data-element="light"] {
+  --choice-bg: #221d08;
+  --choice-edge: #8c7a3d;
+}
+.createChoiceButton[data-element="darkness"] {
+  --choice-bg: #150a20;
+  --choice-edge: #4c2f78;
+}
+.createRecipeFlight {
+  background: linear-gradient(180deg, var(--recipe-bg, #17171b), #030303 82%);
+}
+.createCreatedOverlay {
+  background:
+    radial-gradient(
+      circle at 50% 42%,
+      rgba(110, 83, 36, 0.16),
+      transparent 48%
+    ),
+    rgba(0, 0, 0, 0.8);
+  backdrop-filter: none;
+}
+.createCreatedClose {
+  background: #080808;
+  border-color: #4a3a1c;
+}
+.createScrollNav {
+  background: #080808;
+  border-color: #4a3a1c;
+}
+.forgeButton {
+  background: linear-gradient(180deg, #6e5324, #3d2c11);
+  box-shadow:
+    inset 0 1px 0 rgba(243, 233, 210, 0.14),
+    0 2px 6px rgba(0, 0, 0, 0.6);
+}
+.forgeActionButton,
+.forgeSourceButton,
+.forgeAffixButton,
+.createScrollClose,
+.createRecipeSwap {
+  background: linear-gradient(180deg, #17171a, #080809);
+  border-color: #2c2c31;
+}
+.forgeActionButton:hover,
+.forgeSourceButton:hover,
+.forgeAffixButton:hover {
+  background: linear-gradient(180deg, #1d1d21, #0b0b0d);
+}
+.forgeActionActive,
+.forgeSourceActive {
+  background: linear-gradient(180deg, #2c210d, #120c04);
+  border-color: #6e5324;
+}
 
 /* Fonte das subclasses (Humberto, 27/12): menor, sem negrito e
    ícone menor para caber dentro do retângulo; selecionador da
    receita contido na própria área, também no mobile. */
-.createChoiceButton{font-size:.68rem;font-weight:400;line-height:1.15;min-width:0;overflow:hidden}
-.createChoiceButton svg{width:18px;height:18px}
-.createChoiceIcons svg{width:15px;height:15px}
-.createIdentityGrid .createChoiceButton{font-size:.64rem}
-.createIdentityGrid .createChoiceButton svg{width:16px;height:16px}
-.createRecipeHead{box-sizing:border-box;max-width:100%;min-width:0;overflow:hidden}
-.createRecipeTitle{max-width:100%;min-width:0}
-.createRecipeTitle strong,.createRecipeTitle small{max-width:100%;overflow-wrap:anywhere;text-align:center}
-.createRecipeSwap{box-sizing:border-box;max-width:100%;white-space:normal;justify-content:center;text-align:center}
-@media (max-height:500px) and (orientation:landscape){
-  .createChoiceButton{min-height:38px;padding:4px 7px;gap:5px;font-size:.58rem}
-  .createChoiceButton svg{width:15px;height:15px}
-  .createChoiceIcons svg{width:13px;height:13px}
-  .createIdentityGrid .createChoiceButton{min-height:32px;padding:3px;gap:3px;font-size:.5rem;letter-spacing:0}
-  .createIdentityGrid .createChoiceButton svg{width:12px;height:12px}
-  .createRecipeHead{padding:4px 2px 0;gap:5px}
-  .createRecipeSwap{padding:4px 8px;font-size:.58rem;gap:4px}
-  .createRecipeSwap small{font-size:.54rem}
-  .createRecipeSwap svg{width:12px;height:12px}
+.createChoiceButton {
+  font-size: 0.68rem;
+  font-weight: 400;
+  line-height: 1.15;
+  min-width: 0;
+  overflow: hidden;
+}
+.createChoiceButton svg {
+  width: 18px;
+  height: 18px;
+}
+.createChoiceIcons svg {
+  width: 15px;
+  height: 15px;
+}
+.createIdentityGrid .createChoiceButton {
+  font-size: 0.64rem;
+}
+.createIdentityGrid .createChoiceButton svg {
+  width: 16px;
+  height: 16px;
+}
+.createRecipeHead {
+  box-sizing: border-box;
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+.createRecipeTitle {
+  max-width: 100%;
+  min-width: 0;
+}
+.createRecipeTitle strong,
+.createRecipeTitle small {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+.createRecipeSwap {
+  box-sizing: border-box;
+  max-width: 100%;
+  white-space: normal;
+  justify-content: center;
+  text-align: center;
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .createChoiceButton {
+    min-height: 38px;
+    padding: 4px 7px;
+    gap: 5px;
+    font-size: 0.58rem;
+  }
+  .createChoiceButton svg {
+    width: 15px;
+    height: 15px;
+  }
+  .createChoiceIcons svg {
+    width: 13px;
+    height: 13px;
+  }
+  .createIdentityGrid .createChoiceButton {
+    min-height: 32px;
+    padding: 3px;
+    gap: 3px;
+    font-size: 0.5rem;
+    letter-spacing: 0;
+  }
+  .createIdentityGrid .createChoiceButton svg {
+    width: 12px;
+    height: 12px;
+  }
+  .createRecipeHead {
+    padding: 4px 2px 0;
+    gap: 5px;
+  }
+  .createRecipeSwap {
+    padding: 4px 8px;
+    font-size: 0.58rem;
+    gap: 4px;
+  }
+  .createRecipeSwap small {
+    font-size: 0.54rem;
+  }
+  .createRecipeSwap svg {
+    width: 12px;
+    height: 12px;
+  }
 }
