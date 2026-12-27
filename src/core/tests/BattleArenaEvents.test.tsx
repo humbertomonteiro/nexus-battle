@@ -220,6 +220,12 @@ describe("campo de batalha (captura anotada 23/12)", () => {
     plaques.forEach((plaque) =>
       expect(plaque.className).toMatch(/skillRarity-/)
     );
+    // Name carries category + element + grade, cooldown in its own
+    // sphere (27/12).
+    expect(skillGrid!.textContent).toMatch(/de Fogo (I|II|III|IV)/);
+    expect(
+      skillGrid!.querySelectorAll('[aria-label^="Recarga "]').length
+    ).toBe(plaques.length);
   });
 
   test("placas enxutas: só HP e sinergia; detalhes no toque; sem contagem de mana", async () => {

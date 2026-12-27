@@ -119,7 +119,7 @@ describe("seleção de cartas no deck (27/12)", () => {
     expect(headSlot!.disabled).toBe(false);
     await act(async () => headSlot!.click());
     // Filtered to the helmet slot: only the helmet card shows, and
-    // the deck button hides while the slide is open.
+    // the deck button STAYS visible while the slide is open (27/12).
     expect(
       container.querySelector('button[data-card-name="Elmo de Ferro"]')
     ).not.toBeNull();
@@ -129,7 +129,9 @@ describe("seleção de cartas no deck (27/12)", () => {
     const deck = container.querySelector<HTMLButtonElement>(
       'button[aria-label^="Abrir deck"]'
     );
-    expect(deck!.getAttribute("aria-hidden")).toBe("true");
+    expect(deck).not.toBeNull();
+    expect(deck!.getAttribute("aria-hidden")).toBeNull();
+    expect(deck!.disabled).toBe(false);
     // Switching slot with the slide open refilters in place.
     const handSlot = container.querySelector<HTMLButtonElement>(
       '[data-slot-side="player1"][data-slot="rightHand"]'
@@ -141,12 +143,14 @@ describe("seleção de cartas no deck (27/12)", () => {
     expect(
       container.querySelector('button[data-card-name="Elmo de Ferro"]')
     ).toBeNull();
-    // Closing brings the deck button back.
+    // Deck never left; closing just closes the slide.
     const close = container.querySelector<HTMLButtonElement>(
       'button[aria-label="Fechar cartas"]'
     );
     await act(async () => close!.click());
-    expect(deck!.getAttribute("aria-hidden")).toBe("false");
+    expect(
+      container.querySelector('button[aria-label^="Abrir deck"]')
+    ).not.toBeNull();
   });
 
   test("clique no card do deck materializa no slot", async () => {

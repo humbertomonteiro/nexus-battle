@@ -1,15 +1,17 @@
 import styles from "./card.module.css";
 import {
+  BiologicalIcon,
   CardTypeIcon,
+  ElementIcon,
   HourglassIcon,
+  PeopleIcon,
   ReactionIcon,
-  SkullIcon,
 } from "../../ui/icons";
 import {
   isCorruptedCard,
   type NexianCard,
 } from "../../core/types/CardsTypes";
-import { biologicalIdentityText, cardTypeLabel, RARITY_LABELS, SLOT_LABELS } from "../../ui/labels";
+import { biologicalIdentityOf, biologicalIdentityText, cardTypeLabel, ELEMENT_LABELS, PEOPLE_LABELS, RARITY_LABELS, SLOT_LABELS } from "../../ui/labels";
 
 interface CardProps {
   card: NexianCard;
@@ -41,6 +43,7 @@ interface CardProps {
  */
 export default function Card({ card, disabled, variant, inDeck, silhouette, ariaLabel, onClick }: CardProps) {
   const corrupted = isCorruptedCard(card);
+  const bioIdentity = corrupted ? biologicalIdentityOf(card) : null;
   const artSrc = card.art.includes("/")
     ? `/assets/cards/${card.art}.webp`
     : `/assets/cards/${card.art}.jpg`;
@@ -123,14 +126,26 @@ export default function Card({ card, disabled, variant, inDeck, silhouette, aria
         {card.durationTurns}
       </div>
 
-      {corrupted && (
+      {corrupted && bioIdentity && (
         <div
-          className={styles.corruptedBadge}
-          title="Versão biológica — paga HP em vez de mana e não se destrói"
+          className={`${styles.corruptedBadge} ${
+            bioIdentity.people && bioIdentity.element ? styles.corruptedBadgeHybrid : ""
+          }`}
+          title={`Versão biológica${
+            bioIdentity.people ? ` · ${PEOPLE_LABELS[bioIdentity.people]}` : ""
+          }${
+            bioIdentity.element ? ` · ${ELEMENT_LABELS[bioIdentity.element]}` : ""
+          } — paga HP em vez de mana e não se destrói`}
           aria-label="Versão biológica"
+          data-bio-people={bioIdentity.people ?? undefined}
+          data-bio-element={bioIdentity.element ?? undefined}
           role="img"
         >
-          <SkullIcon size={20} />
+          {/* Identity, not a skull (Humberto, 27/12): people glyph
+              for raça, element glyph for elemento, both when hybrid. */}
+          {bioIdentity.people && <PeopleIcon people={bioIdentity.people} size={20} />}
+          {bioIdentity.element && <ElementIcon element={bioIdentity.element} size={20} />}
+          {!bioIdentity.people && !bioIdentity.element && <BiologicalIcon size={20} />}
         </div>
       )}
       {card.reactive && (

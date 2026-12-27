@@ -461,3 +461,18 @@
   line-height: 1.25;
   pointer-events: none;
 }
+
+/* Hybrid biological badge (27/12): people + element glyphs side by
+   side in a wider seal — identity readable, no skull. */
+.corruptedBadgeHybrid {
+  width: 26cqw;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2cqw;
+}
+.corruptedBadgeHybrid svg {
+  width: 10.5cqw;
+  height: 10.5cqw;
+}

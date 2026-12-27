@@ -793,6 +793,13 @@ export class Battle {
     return this.currentTurn;
   }
 
+  /** Remaining cooldown per skill id (27/12: the plaque sphere
+   *  shows the real remaining rounds, not just the total). */
+  getSkillCooldowns(player: "player1" | "player2"): Record<string, number> {
+    const cooldowns = player === "player1" ? this.p1Cooldowns : this.p2Cooldowns;
+    return Object.fromEntries(cooldowns);
+  }
+
   getAvailableSkills(player: "player1" | "player2"): Skill[] {
     const currentPlayer = player === "player1" ? this.player1 : this.player2;
     if (currentPlayer.activeNexian.stats.hp <= 0) return [];

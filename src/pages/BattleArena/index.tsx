@@ -8,7 +8,7 @@ import {
   type EquipmentSlot,
   type NexianCard,
 } from "../../core/types/CardsTypes";
-import { PEOPLE_LABELS, PASSIVE_LABELS, RARITY_LABELS, SLOT_LABELS, cardTypeLabel } from "../../ui/labels";
+import { PEOPLE_LABELS, PASSIVE_LABELS, RARITY_LABELS, SLOT_LABELS, ELEMENT_LABELS, biologicalIdentityText, cardTypeLabel } from "../../ui/labels";
 import { nexianArt, handleNexianArtError, shouldFlipArt, hasCutoutArt } from "../../ui/nexianArt";
 import {
   ElementIcon,
@@ -283,6 +283,7 @@ function BattleArenaInner({
     isBattleActive,
     isAITThinking,
     getAvailableSkills,
+    getSkillCooldowns,
     getAvailableCards,
     isBattleOver,
     getWinner,
@@ -343,9 +344,10 @@ function BattleArenaInner({
    *  button raises the whole hand (easier with more mana). The
    *  slide rests right above the slots, in front of the nexian,
    *  without covering the other slots — switching slot is one
-   *  click. The deck button hides while the slide is open and the
-   *  slide closes by itself when an evolution happens, so the
-   *  scene is visible. */
+   *  click. The deck button ALWAYS stays visible (Humberto,
+   *  27/12) — clicking it switches to the whole hand, clicking
+   *  again closes; the slide closes by itself when an evolution
+   *  happens, so the scene is visible. */
   const [drawerSlotFilter, setDrawerSlotFilter] =
     useState<EquipmentSlot | null>(null);
   const openCardSlide = useCallback((slot: EquipmentSlot | null) => {
@@ -383,7 +385,7 @@ function BattleArenaInner({
       return;
     playCardHoverSound();
     const width = Math.min(
-      230,
+      205,
       window.innerWidth - 16,
       (window.innerHeight - 16) * (1011 / 1600)
     );
@@ -1033,6 +1035,7 @@ function BattleArenaInner({
   const availableSkillIds = new Set(
     getAvailableSkills("player1").map((s) => s.id ?? s.name)
   );
+  const skillCooldowns = getSkillCooldowns("player1");
 
 
   const groupedLogs = battleLogs.reduce<
@@ -1660,13 +1663,31 @@ function BattleArenaInner({
                   <span className={styles.skillPlaqueName}>
                     {isPhysical
                       ? "Golpe físico"
-                      : `${skill.category === "physical" || skill.category === "support" ? "Golpe" : CATEGORY_LABELS[skill.category]} ${["", "I", "II", "III", "IV"][skill.grade]}`}
+                      : `${skill.category === "physical" || skill.category === "support" ? "Golpe" : CATEGORY_LABELS[skill.category]} de ${ELEMENT_LABELS[skill.element as NexianElement] ?? skill.element} ${["", "I", "II", "III", "IV"][skill.grade]}`}
                   </span>
-                  {skill.turnCooldown > 0 && (
-                    <span className={styles.skillPlaqueDetail}>
-                      <HourglassIcon size={10} /> {skill.turnCooldown}
-                    </span>
-                  )}
+                  <span className={styles.skillPlaqueDetail}>
+                    {skill.healPercent
+                      ? `cura ${skill.healPercent}%`
+                      : skill.field
+                        ? "campo"
+                        : attackKind}
+                  </span>
+                </span>
+                <span
+                  className={`${styles.skillCooldownOrb} ${
+                    onCooldown ? styles.skillCooldownOrbActive : ""
+                  }`}
+                  title={
+                    onCooldown
+                      ? `Recarga: faltam ${skillCooldowns[skill.id ?? skill.name] ?? skill.turnCooldown} round(s)`
+                      : `Recarga de ${skill.turnCooldown} round(s) após usar`
+                  }
+                  aria-label={`Recarga ${onCooldown ? (skillCooldowns[skill.id ?? skill.name] ?? skill.turnCooldown) : skill.turnCooldown} rounds`}
+                >
+                  <HourglassIcon size={11} />
+                  {onCooldown
+                    ? (skillCooldowns[skill.id ?? skill.name] ?? skill.turnCooldown)
+                    : skill.turnCooldown}
                 </span>
                 <span className={styles.skillDamage} aria-hidden="true">
                   {skill.healPercent
@@ -1734,14 +1755,22 @@ function BattleArenaInner({
                     {option.skillName}
                   </span>
                   <span className={styles.skillPlaqueDetail}>
-                    {option.cooldownLeft > 0 ? (
-                      <>
-                        <HourglassIcon size={10} /> {option.cooldownLeft}
-                      </>
-                    ) : (
-                      `${option.hpCost} HP`
-                    )}
+                    {`${option.hpCost} HP · ${option.effectChance}%`}
                   </span>
+                </span>
+                <span
+                  className={`${styles.skillCooldownOrb} ${
+                    option.cooldownLeft > 0 ? styles.skillCooldownOrbActive : ""
+                  }`}
+                  title={
+                    option.cooldownLeft > 0
+                      ? `Recarga: faltam ${option.cooldownLeft} round(s)`
+                      : `Recarga de ${option.cooldownRounds} round(s) após usar`
+                  }
+                  aria-label={`Recarga ${option.cooldownLeft > 0 ? option.cooldownLeft : option.cooldownRounds} rounds`}
+                >
+                  <HourglassIcon size={11} />
+                  {option.cooldownLeft > 0 ? option.cooldownLeft : option.cooldownRounds}
                 </span>
                 <span className={styles.skillDamage} aria-hidden="true">
                   {option.damage}
@@ -2616,13 +2645,19 @@ function BattleArenaInner({
           <button
             type="button"
             className={`${styles.cardsDrawerButton} ${
-              handDrawerOpen ? styles.cardsDrawerButtonHidden : ""
+              handDrawerOpen ? styles.cardsDrawerButtonOpen : ""
             }`}
-            aria-label={`Abrir deck (${allCards.length} cartas na mão)`}
+            aria-label={
+              handDrawerOpen && drawerSlotFilter === null
+                ? `Fechar deck (${allCards.length} cartas na mão)`
+                : `Abrir deck (${allCards.length} cartas na mão)`
+            }
             aria-expanded={handDrawerOpen}
-            aria-hidden={handDrawerOpen}
-            tabIndex={handDrawerOpen ? -1 : 0}
-            onClick={() => openCardSlide(null)}
+            onClick={() =>
+              handDrawerOpen && drawerSlotFilter === null
+                ? setHandDrawerOpen(false)
+                : openCardSlide(null)
+            }
           >
             <ScrollIcon size={22} />
             <span>Deck</span>
@@ -2914,11 +2949,51 @@ function BattleArenaInner({
       {hoverCard && (
         <div
           className={styles.hoverCardPreview}
-          style={{ left: hoverCard.left, width: hoverCard.width, height: hoverCard.width * (1600 / 1011) }}
+          style={{ left: hoverCard.left, width: hoverCard.width }}
           aria-hidden="true"
+          data-hover-explanation={hoverCard.card.name}
         >
-          <div style={{ transform: `scale(${hoverCard.width / 140})`, transformOrigin: "top left" }}>
-            <Card card={hoverCard.card} disabled={hoverCard.disabled} variant="plain" />
+          <div
+            className={styles.hoverCardArt}
+            style={{ height: hoverCard.width * (1600 / 1011) }}
+          >
+            <div style={{ transform: `scale(${hoverCard.width / 140})`, transformOrigin: "top left" }}>
+              <Card card={hoverCard.card} disabled={hoverCard.disabled} variant="plain" />
+            </div>
+          </div>
+          {/* Explanation on hover (Humberto, 27/12): readable panel
+              under the enlarged card — what it is, what it does,
+              cost and duration, without opening anything. */}
+          <div className={styles.hoverCardInfo}>
+            <strong>{hoverCard.card.name}</strong>
+            <span className={styles.hoverCardMeta}>
+              {cardTypeLabel(hoverCard.card)}
+              {isCorruptedCard(hoverCard.card) ? "" : ` · ${RARITY_LABELS[hoverCard.card.rarity]}`} ·{" "}
+              {SLOT_LABELS[hoverCard.card.slot]}
+              {hoverCard.card.twoHanded ? " · duas mãos" : ""}
+            </span>
+            <p>
+              {hoverCard.card.description.replace(/,? por \d+ rounds\.?$/i, ".")}
+            </p>
+            {biologicalIdentityText(hoverCard.card) &&
+              !hoverCard.card.description.includes(
+                biologicalIdentityText(hoverCard.card)!.slice(0, 24)
+              ) && (
+              <p className={styles.hoverCardBio}>
+                {biologicalIdentityText(hoverCard.card)}
+              </p>
+            )}
+            <span className={styles.hoverCardChips}>
+              <span>
+                {isCorruptedCard(hoverCard.card)
+                  ? `${hoverCard.card.hpCostPercent}% HP`
+                  : `${hoverCard.card.manaCost} mana`}
+              </span>
+              <span>
+                <HourglassIcon size={11} /> {hoverCard.card.durationTurns} rounds
+              </span>
+              {hoverCard.card.reactive && <span>reação</span>}
+            </span>
           </div>
         </div>
       )}

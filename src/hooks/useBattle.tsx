@@ -375,6 +375,14 @@ export const useBattle = (p1Props: PlayerProps, p2Props: PlayerProps) => {
     [battle, isBattleActive]
   );
 
+  const getSkillCooldowns = useCallback(
+    (player: "player1" | "player2") => {
+      if (!battle || !isBattleActive) return {};
+      return battle.getSkillCooldowns(player);
+    },
+    [battle, isBattleActive]
+  );
+
   const getAvailableCards = useCallback(
     (player: "player1" | "player2") => {
       if (!battle || !isBattleActive) return [];
@@ -488,6 +496,7 @@ export const useBattle = (p1Props: PlayerProps, p2Props: PlayerProps) => {
     startBattle,
     executeAction,
     getAvailableSkills,
+    getSkillCooldowns,
     getAvailableCards,
     isBattleActive,
     isAITThinking,
