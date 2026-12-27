@@ -1726,6 +1726,24 @@
 .logKind_fall .logLineIcon {
   color: var(--color-red-400);
 }
+.logKind_blocked .logLineIcon,
+.logKind_break .logLineIcon,
+.logKind_break .logLineValue,
+.logKind_overload .logLineIcon,
+.logKind_failed .logLineIcon {
+  color: var(--toast-danger-edge);
+}
+.logKind_reaction .logLineIcon,
+.logKind_counter .logLineIcon,
+.logKind_counter .logLineValue,
+.logKind_dodge .logLineIcon {
+  color: var(--toast-reaction-edge);
+}
+.logKind_removed .logLineIcon,
+.logKind_expired .logLineIcon,
+.logKind_effect .logLineIcon {
+  color: var(--toast-effect-edge);
+}
 .clearLogBtn {
   min-height: var(--touch);
   margin: 0.6rem;

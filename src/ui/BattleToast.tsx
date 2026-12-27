@@ -6,10 +6,22 @@ import styles from "./BattleToast.module.css";
  * Battle notice toast (Humberto, 27/12): a discreet but noticeable
  * box that slides in, stays a few seconds and leaves on its own —
  * icon + short text, never a paragraph and never blocking play.
- * Used for the notices that matter mid-battle: attacking again by
- * speed, an effect landing, and not having enough mana.
+ * Used for every notice that is hard to see mid-battle (Humberto,
+ * 27/12): attacking again by speed, effects applied/removed/
+ * expired/blocked/failed, heal and purification, passives,
+ * reactions, dodge, counter, shield absorption, critical, break,
+ * synergy, evolution, overload and not having enough mana.
+ * Plain damage and materializing stay in the scene itself.
  */
-export type BattleToastKind = "speed" | "effect" | "mana";
+export type BattleToastKind =
+  | "speed"
+  | "effect"
+  | "mana"
+  | "heal"
+  | "danger"
+  | "reaction"
+  | "synergy"
+  | "evolution";
 
 export interface BattleToastData {
   id: number;
@@ -23,6 +35,11 @@ const KIND_CLASS: Record<BattleToastKind, string> = {
   speed: styles.toastSpeed,
   effect: styles.toastEffect,
   mana: styles.toastMana,
+  heal: styles.toastHeal,
+  danger: styles.toastDanger,
+  reaction: styles.toastReaction,
+  synergy: styles.toastSynergy,
+  evolution: styles.toastEvolution,
 };
 
 export default function BattleToasts({

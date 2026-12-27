@@ -130,8 +130,16 @@ Antes de escrever CSS novo, procure o componente que já resolve:
   perceptível no topo da cena, ícone em orbe + texto curto,
   animação de entrada, fica alguns segundos e sai sozinho, sem
   bloquear o jogo (reduced-motion só com fade). Avisos:
-  atacar de novo por velocidade, efeito aplicado (ícone do
-  elemento) e mana insuficiente ao tocar num card sem mana.
+  atacar de novo por velocidade, mana insuficiente ao tocar
+  num card sem mana e **todos os efeitos difíceis de ver**
+  (27/12) — efeito aplicado/removido/expirado, eletrocutado
+  que não atacou, efeito que não pegou, cura e purificação,
+  passiva, reação, desvio, contra-ataque, absorção do
+  escudo, crítico, quebra, sinergia, evolução e sobrecarga.
+  Dano comum, materializar, round e troca de turno ficam na
+  cena/histórico, sem toast. Com muitos avisos numa ação, a
+  pilha de três mantém os mais importantes (bloqueado,
+  evolução e sobrecarga primeiro).
   Histórico de batalha lê em linhas ícone + nome/detalhe +
   valor à direita (`parseBattleLogMessage` em `src/ui/logText.ts`),
   nunca parágrafo corrido;

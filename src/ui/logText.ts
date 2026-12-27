@@ -6,7 +6,7 @@
 export function stripEmoji(text: string): string {
   return text
     .replace(/[\u{1F000}-\u{1FAFF}]/gu, "")
-    .replace(/[\u{2600}-\u{27BF}]/gu, "")
+    .replace(/[\u{2300}-\u{27BF}]/gu, "")
     .replace(/[\u{2B00}-\u{2BFF}]/gu, "")
     .replace(/\uFE0F/g, "")
     .replace(/\u200D/g, "")
@@ -29,6 +29,14 @@ export type BattleLogKind =
   | "evolution"
   | "synergy"
   | "shield"
+  | "blocked"
+  | "removed"
+  | "expired"
+  | "failed"
+  | "reaction"
+  | "counter"
+  | "break"
+  | "overload"
   | "fall"
   | "round"
   | "generic";
@@ -59,6 +67,10 @@ export const EFFECT_LOG_ELEMENT: Record<string, string> = {
   Veneno: "forest",
   Ímpeto: "fire",
   Dreno: "darkness",
+  Cura: "water",
+  Instinto: "forest",
+  Ilusão: "darkness",
+  Sobrecarga: "darkness",
 };
 
 const EFFECT_NAMES = Object.keys(EFFECT_LOG_ELEMENT).sort(
@@ -68,10 +80,157 @@ const EFFECT_NAMES = Object.keys(EFFECT_LOG_ELEMENT).sort(
 export function parseBattleLogMessage(raw: string): BattleLogLine {
   const text = stripEmoji(raw)
     .replace(/^\[([^\]]+)\]\s*/, "$1: ")
-    .replace(/!+$/, "")
+    .replace(/[!]+$/, "")
+    .replace(/\.$/, "")
     .trim();
 
   let m: RegExpMatchArray | null;
+
+  // Eletrocutado bloqueando o ataque (o aviso que o Humberto não
+  // via, 27/12): toast próprio, cards continuam liberados.
+  if (
+    (m = text.match(
+      /^(.+?) está eletrocutado e não consegue atacar neste turno/
+    ))
+  )
+    return {
+      kind: "blocked",
+      title: "Eletrocutado",
+      detail: `${m[1]} não atacou · cards ainda pode`,
+      element: "lightning",
+    };
+
+  // Fim da evolução: sobrecarga pós-evolução.
+  if ((m = text.match(/^A evolução de (.+?) acabou: sobrecarga/)))
+    return {
+      kind: "overload",
+      title: "Sobrecarga",
+      detail: `${m[1]} · -20% atk/def · sinergia 30`,
+      element: "darkness",
+    };
+
+  // Efeito removido (purificação/Campo) e efeito que expirou.
+  if ((m = text.match(/^Efeito negativo (.+?) removido de (.+)$/)))
+    return {
+      kind: "removed",
+      title: m[1],
+      detail: `removido de ${m[2]}`,
+      element: EFFECT_LOG_ELEMENT[m[1]],
+    };
+  if ((m = text.match(/^O Campo de (.+?) limpou os efeitos negativos$/)))
+    return {
+      kind: "removed",
+      title: "Efeitos negativos removidos",
+      detail: `Campo de ${m[1]}`,
+    };
+  if ((m = text.match(/^O efeito (.+?) em (.+?) acabou$/)))
+    return {
+      kind: "expired",
+      title: m[1],
+      detail: `acabou em ${m[2]}`,
+      element: EFFECT_LOG_ELEMENT[m[1]],
+    };
+
+  // Efeito que não pegou: falha de chance, já ativo, dreno vazio.
+  if ((m = text.match(/^Falha ao aplicar (.+?) em (.+)$/)))
+    return {
+      kind: "failed",
+      title: m[1],
+      detail: `não pegou em ${m[2]}`,
+      element: EFFECT_LOG_ELEMENT[m[1]],
+    };
+  if ((m = text.match(/^(.+?) já está ativo em (.+?), não reaplicado$/)))
+    return {
+      kind: "failed",
+      title: m[1],
+      detail: `já ativo em ${m[2]}`,
+      element: EFFECT_LOG_ELEMENT[m[1]],
+    };
+  if (/^Dreno sem efeito/.test(text))
+    return {
+      kind: "failed",
+      title: "Dreno",
+      detail: "oponente sem mana para roubar",
+      element: "darkness",
+    };
+
+  // Quebra: peitoral pelo crítico, duração derrubada/gasta.
+  if ((m = text.match(/^(.+?) quebrou para evitar o crítico/)))
+    return {
+      kind: "break",
+      title: m[1],
+      detail: "quebrou · golpe vira normal",
+    };
+  if ((m = text.match(/^O crítico derrubou a última duração de (.+)$/)))
+    return { kind: "break", title: m[1], detail: "caiu no crítico" };
+  if ((m = text.match(/^(.+?) gastou a última duração na reação e caiu$/)))
+    return { kind: "break", title: m[1], detail: "última duração · caiu" };
+  if (
+    (m = text.match(
+      /^Crítico! A armadura de (.+?) perdeu 1 de duração \((.+)\)$/
+    ))
+  )
+    return {
+      kind: "break",
+      title: "Crítico na armadura",
+      detail: `${m[1]} · ${m[2]}`,
+      value: "-1 duração",
+    };
+
+  // Reação: janela, escolha feita e desvio anulado.
+  if ((m = text.match(/^Crítico vindo! (.+?) pode quebrar o peitoral/)))
+    return {
+      kind: "reaction",
+      title: "Crítico vindo",
+      detail: `${m[1]} pode quebrar o peitoral`,
+    };
+  if ((m = text.match(/^(.+?) pode anular o desvio com o elmo$/)))
+    return {
+      kind: "reaction",
+      title: "Anular desvio?",
+      detail: `${m[1]} · elmo`,
+    };
+  if ((m = text.match(/^Reação de (.+?): (.+)$/)))
+    return { kind: "reaction", title: m[1], detail: m[2] };
+  if ((m = text.match(/^(.+?) anulou o desvio: o golpe acerta$/)))
+    return { kind: "reaction", title: m[1], detail: "anulou o desvio" };
+
+  // Purificação e Campo: cura com nome próprio, sem parede.
+  if (
+    (m = text.match(
+      /^Purificação: (.+?) se purificou e recuperou (\d+) de HP$/
+    ))
+  )
+    return {
+      kind: "heal",
+      title: "Purificação",
+      detail: m[1],
+      value: `+${m[2]}`,
+      element: "water",
+    };
+  if ((m = text.match(/^O Campo restaurou (\d+) de HP de (.+)$/)))
+    return { kind: "heal", title: "Campo", detail: m[2], value: `+${m[1]}` };
+  if ((m = text.match(/^(.+?) abriu (.+?): buff de área por (\d+) rounds$/)))
+    return {
+      kind: "effect",
+      title: m[2],
+      detail: `Campo de ${m[1]}`,
+      value: `${m[3]} rounds`,
+    };
+  if (
+    (m = text.match(
+      /^Ímpeto: a habilidade de (.+?) saiu (\d+)% mais forte$/
+    ))
+  )
+    return {
+      kind: "effect",
+      title: "Ímpeto",
+      detail: m[1],
+      value: `+${m[2]}%`,
+      element: "fire",
+    };
+  if ((m = text.match(/^Nova habilidade desbloqueada: (.+)$/)))
+    return { kind: "evolution", title: m[1], detail: "nova habilidade" };
 
   // "Ignis usou Projeção de Fogo I e causou 25 de dano em Varkoth"
   if ((m = text.match(/^(.+?) usou (.+?) e causou (\d+) de dano em (.+)$/)))
@@ -85,13 +244,27 @@ export function parseBattleLogMessage(raw: string): BattleLogLine {
   // "Contra-ataque de Manoplas: Ignis sofreu 9 de dano"
   if ((m = text.match(/^Contra-ataque de (.+?): (.+?) sofreu (\d+) de dano$/)))
     return {
-      kind: "damage",
+      kind: "counter",
       title: `Contra-ataque · ${m[1]}`,
       detail: m[2],
       value: `-${m[3]}`,
     };
 
+  // "Ignis usou Manipulação de Água I e restaurou 20 de HP"
+  if ((m = text.match(/^(.+?) usou (.+?) e restaurou (\d+) de HP$/)))
+    return { kind: "heal", title: m[2], detail: m[1], value: `+${m[3]}` };
+
   // "Varkoth sofreu 12 de dano devolvido pelo Instinto"
+  if (
+    (m = text.match(/^(.+?) sofreu (\d+) de dano devolvido pelo Instinto$/))
+  )
+    return {
+      kind: "counter",
+      title: "Instinto",
+      detail: `${m[1]} · dano devolvido`,
+      value: `-${m[2]}`,
+      element: "forest",
+    };
   if ((m = text.match(/^(.+?) sofreu (\d+) de dano(.*)$/)))
     return {
       kind: "damage",

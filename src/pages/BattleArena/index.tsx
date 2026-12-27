@@ -172,38 +172,92 @@ function EffectGlyph({
 
 /** History line icon by kind (Humberto, 27/12): the shape says what
  *  happened, the name and number say the rest. */
-function LogLineIcon({ line }: { line: BattleLogLine }) {
+function LogLineIcon({
+  line,
+  size = 16,
+}: {
+  line: BattleLogLine;
+  size?: number;
+}) {
+  if (line.element)
+    return <ElementIcon element={line.element as NexianElement} size={size} />;
   switch (line.kind) {
     case "damage":
-      return <SwordsIcon size={16} />;
+    case "counter":
+      return <SwordsIcon size={size} />;
     case "crit":
-      return <StatIcon stat="critical" size={16} />;
+    case "break":
+      return <StatIcon stat="critical" size={size} />;
     case "heal":
-      return <StatIcon stat="hpMax" size={16} />;
+      return <StatIcon stat="hpMax" size={size} />;
     case "dodge":
-      return <StatIcon stat="vel" size={16} />;
-    case "effect":
-      return line.element ? (
-        <ElementIcon element={line.element as NexianElement} size={16} />
-      ) : (
-        <SparkIcon size={16} />
-      );
+      return <StatIcon stat="vel" size={size} />;
+    case "reaction":
+      return <ReactionIcon size={size} />;
+    case "blocked":
+    case "failed":
+      return <WarningIcon size={size} />;
+    case "removed":
+    case "expired":
+      return <HourglassIcon size={size} />;
     case "materialize":
-      return <DeckIcon size={16} />;
-    case "evolution":
-      return <SparkIcon size={16} />;
-    case "synergy":
-      return <SparkIcon size={16} />;
+      return <DeckIcon size={size} />;
     case "shield":
-      return <StatIcon stat="resistance" size={16} />;
+      return <StatIcon stat="resistance" size={size} />;
     case "fall":
-      return <SkullIcon size={16} />;
+      return <SkullIcon size={size} />;
     case "round":
-      return <HourglassIcon size={16} />;
+      return <HourglassIcon size={size} />;
+    case "effect":
+    case "evolution":
+    case "overload":
+    case "synergy":
+      return <SparkIcon size={size} />;
     default:
-      return <ScrollIcon size={16} />;
+      return <ScrollIcon size={size} />;
   }
 }
+
+/** Log kind → toast kind (Humberto, 27/12): every hard-to-see
+ *  notice announces in toast; plain damage, materializing, round
+ *  and turn chatter stay in the scene/history only. */
+const TOAST_KIND_BY_LOG: Partial<Record<BattleLogLine["kind"], BattleToastKind>> = {
+  effect: "effect",
+  removed: "effect",
+  expired: "effect",
+  heal: "heal",
+  blocked: "danger",
+  failed: "danger",
+  break: "danger",
+  overload: "danger",
+  reaction: "reaction",
+  counter: "reaction",
+  dodge: "reaction",
+  shield: "reaction",
+  crit: "reaction",
+  synergy: "synergy",
+  evolution: "evolution",
+};
+
+/** When one action logs many notices, the stack keeps the three
+ *  that matter most: blocked/evolution/overload first. */
+const TOAST_PRIORITY: Partial<Record<BattleLogLine["kind"], number>> = {
+  blocked: 90,
+  evolution: 85,
+  overload: 85,
+  crit: 80,
+  break: 75,
+  reaction: 70,
+  counter: 65,
+  dodge: 60,
+  shield: 55,
+  effect: 50,
+  heal: 45,
+  removed: 40,
+  expired: 35,
+  failed: 30,
+  synergy: 20,
+};
 
 function getEffectStyle(effect: ActiveEffect): string {
   if (effect.statsChanges.length === 0) return styles.effectStatus;
@@ -952,23 +1006,30 @@ function BattleArenaInner({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lastLog?.id]);
 
-  // Toast: an effect just landed (elemental or people passive).
+  // Toast: every hard-to-see notice in the newest log entry —
+  // effect applied/removed/expired/blocked/failed, heal and
+  // purification, passive, reaction, dodge, counter, shield
+  // absorption, critical, break, synergy, evolution, overload
+  // (Humberto, 27/12). Pushed lowest-priority first so the stack
+  // of three keeps the notices that matter most.
   const toastLogRef = useRef<string | null>(null);
   useEffect(() => {
     if (!lastLog || toastLogRef.current === lastLog.id) return;
     toastLogRef.current = lastLog.id;
-    for (const msg of lastLog.messages) {
-      const line = parseBattleLogMessage(msg);
-      if (line.kind !== "effect") continue;
+    const lines = lastLog.messages
+      .map((msg) => parseBattleLogMessage(msg))
+      .filter((line) => TOAST_KIND_BY_LOG[line.kind])
+      .sort(
+        (a, b) =>
+          (TOAST_PRIORITY[a.kind] ?? 0) - (TOAST_PRIORITY[b.kind] ?? 0)
+      );
+    for (const line of lines) {
+      const detail = [line.detail, line.value].filter(Boolean).join(" · ");
       pushToast(
-        "effect",
+        TOAST_KIND_BY_LOG[line.kind]!,
         line.title,
-        line.detail,
-        line.element ? (
-          <ElementIcon element={line.element as NexianElement} size={20} />
-        ) : (
-          <SparkIcon size={20} />
-        )
+        detail || undefined,
+        <LogLineIcon line={line} size={20} />
       );
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -2535,7 +2596,7 @@ function BattleArenaInner({
           </button>
         </div>
 
-        {/* Notice toasts: extra attack, effect landed, no mana. */}
+        {/* Notice toasts: every hard-to-see battle notice. */}
         <BattleToasts toasts={toasts} />
 
         {/* Duelists face to face: art flipped only when its native

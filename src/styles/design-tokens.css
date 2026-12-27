@@ -206,6 +206,16 @@
   --toast-effect-dark: var(--color-gold-950);
   --toast-mana-edge: var(--mana-blue-light);
   --toast-mana-dark: var(--mana-blue-dark);
+  --toast-heal-edge: var(--element-forest);
+  --toast-heal-dark: var(--element-forest-dark);
+  --toast-danger-edge: var(--color-red-300);
+  --toast-danger-dark: var(--color-red-950);
+  --toast-reaction-edge: var(--turn-amber);
+  --toast-reaction-dark: var(--turn-amber-dark);
+  --toast-synergy-edge: var(--synergy-violet);
+  --toast-synergy-dark: var(--synergy-violet-dark);
+  --toast-evolution-edge: var(--color-gold-300);
+  --toast-evolution-dark: var(--color-gold-950);
 
   /* ── Botões ───────────────────────────────────────────────
      Principal = mesmo dourado vivo do "Materializar card" da

@@ -65,6 +65,51 @@
   color: var(--toast-mana-edge);
 }
 
+.toastHeal {
+  border-color: var(--toast-heal-edge);
+}
+.toastHeal .toastOrb {
+  background: var(--toast-heal-dark);
+  border-color: var(--toast-heal-edge);
+  color: var(--toast-heal-edge);
+}
+
+.toastDanger {
+  border-color: var(--toast-danger-edge);
+}
+.toastDanger .toastOrb {
+  background: var(--toast-danger-dark);
+  border-color: var(--toast-danger-edge);
+  color: var(--toast-danger-edge);
+}
+
+.toastReaction {
+  border-color: var(--toast-reaction-edge);
+}
+.toastReaction .toastOrb {
+  background: var(--toast-reaction-dark);
+  border-color: var(--toast-reaction-edge);
+  color: var(--toast-reaction-edge);
+}
+
+.toastSynergy {
+  border-color: var(--toast-synergy-edge);
+}
+.toastSynergy .toastOrb {
+  background: var(--toast-synergy-dark);
+  border-color: var(--toast-synergy-edge);
+  color: var(--toast-synergy-edge);
+}
+
+.toastEvolution {
+  border-color: var(--toast-evolution-edge);
+}
+.toastEvolution .toastOrb {
+  background: var(--toast-evolution-dark);
+  border-color: var(--toast-evolution-edge);
+  color: var(--toast-evolution-edge);
+}
+
 .toastBody {
   display: flex;
   flex-direction: column;
