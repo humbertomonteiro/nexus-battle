@@ -463,3 +463,50 @@
   .fieldSlotsStrip .equipmentSlot { --mini-card-width: 41px; }
   .fieldSlotsStrip .equipmentSlotGlyph { width: 34px; height: 34px; }
 }
+
+/* Ajuste mobile da foto (Humberto, 27/12): player slots wider —
+   tighter gap, miniature and glyph grow into the freed width
+   (the strip ratio itself lives in BattleArena.module.css). */
+@media (max-height: 500px) and (orientation: landscape) {
+  .fieldSlotsStrip .equipmentSlots { gap: 0.3rem; }
+  .fieldSlotsStrip .equipmentSlot { --mini-card-width: 46px; }
+  .fieldSlotsStrip .equipmentSlotGlyph { width: 40px; height: 40px; }
+  .fieldSlotsStrip .equipmentSlotFilled .equipmentSlotGlyph { width: 28px; height: 28px; }
+}
+
+/* Filled slot type icon at the bottom center (Humberto, 27/12):
+   both player and opponent keep the card image and its central orb
+   visible; the type badge rests below them instead of in the top
+   corner. Empty slots keep their large centered glyph. */
+.equipmentSlotFilled .equipmentSlotGlyph {
+  left: 50%;
+  top: auto;
+  bottom: 3px;
+  transform: translateX(-50%);
+}
+.equipmentSlotFilled .equipmentSlotName {
+  padding-left: 14px;
+  padding-right: 14px;
+  padding-bottom: 34px;
+}
+/* Shield resistance sits just above the bottom type badge so the
+   two centered markers never overlap. */
+.equipmentResistance {
+  bottom: 39px;
+}
+.fieldSlotsStrip .equipmentResistance {
+  bottom: 43px;
+}
+.fieldSlotsDrawer .equipmentResistance {
+  bottom: 26px;
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .equipmentSlotFilled .equipmentSlotGlyph { bottom: 2px; }
+  .equipmentResistance { bottom: 28px; }
+  .fieldSlotsStrip .equipmentResistance { bottom: 32px; }
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  .equipmentSlotFilled .equipmentSlotGlyph { bottom: 2px; }
+  .equipmentResistance { bottom: 25px; }
+  .fieldSlotsStrip .equipmentResistance { bottom: 30px; }
+}

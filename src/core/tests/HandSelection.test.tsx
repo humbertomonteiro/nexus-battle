@@ -160,18 +160,48 @@ describe("seleção de cartas no deck (27/12)", () => {
     ).not.toBeNull();
   });
 
+  test("toque mobile abre carta no centro com explicação ao lado e botões novos", async () => {
+    window.matchMedia = ((query: string) => ({
+      matches: query === "(hover: none)",
+      media: query,
+      onchange: null,
+      addListener: jest.fn(),
+      removeListener: jest.fn(),
+      addEventListener: jest.fn(),
+      removeEventListener: jest.fn(),
+      dispatchEvent: jest.fn(),
+    })) as typeof window.matchMedia;
+    const card = await renderArena();
+    await act(async () => card.click());
+
+    const explanation = container.querySelector(
+      '[data-card-explanation="Espada Curta"]'
+    );
+    expect(explanation).not.toBeNull();
+    expect(explanation!.textContent).toContain("Espada Curta");
+    expect(explanation!.className).toContain("cardPreviewInfo");
+    const back = Array.from(container.querySelectorAll("button")).find(
+      (button) => button.textContent?.trim() === "Voltar"
+    );
+    const play = Array.from(container.querySelectorAll("button")).find(
+      (button) => button.textContent?.includes("Materializar card")
+    );
+    expect(back?.className).toContain("cardPreviewBack");
+    expect(play?.className).toContain("cardPreviewPlay");
+  });
+
   test("clique no card do deck materializa no slot", async () => {
     const card = await renderArena();
     await act(async () => card.click());
     // Materialized: the equipment slot now names the card, filled,
-    // with the type glyph in the corner badge.
+    // with the type glyph in the bottom-center badge.
     const slot = container.querySelector(
       '[aria-label^="Espada Curta em"]'
     );
     expect(slot).not.toBeNull();
     expect(slot!.getAttribute("data-filled")).toBe("true");
     expect(
-      slot!.querySelector('[data-glyph-position="corner"]')
+      slot!.querySelector('[data-glyph-position="bottom-center"]')
     ).not.toBeNull();
   });
 });
