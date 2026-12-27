@@ -5315,3 +5315,97 @@
   .reactionOption { transition: none; }
   .reactionOption:hover, .reactionOption:active { transform: none; }
 }
+
+/* ── Menu flutuante + slots na altura das habilidades (Humberto,
+   27/12, depois do playtest):
+   1. o hambúrguer (sair/sons) sai da faixa inferior e flutua
+      sobre a placa de stats do jogador — sem animação de flutuar,
+      ele só não mora mais no fundo dos slots/habilidades, e as
+      habilidades ganham a largura que ele ocupava;
+   2. os slots do jogador ocupam a altura disponível das duas
+      habilidades empilhadas, sem vazio em cima deles;
+   3. o fundo do ícone da habilidade é opaco (não se vê o fundo
+      da habilidade através dele) e o lado do ícone do box é bem
+      arredondado, sem pedaços de borda aparecendo. ── */
+.battleMenuFloat {
+  position: absolute;
+  z-index: 35;
+  top: 3.72rem;
+  left: calc(min(300px, 36vw) - 1.55rem);
+  animation: none;
+}
+.battleMenuFloat .soundButton {
+  animation: none;
+  background: linear-gradient(165deg, #241d20, #080609);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, .78);
+}
+.battleMenuFloat .soundButton:hover { transform: none; }
+.battleMenuFloat .battleMenu {
+  left: 0;
+  right: auto;
+  top: calc(100% + .45rem);
+  bottom: auto;
+}
+/* Bottom strip: only deck+slots and skills now. Both columns
+   stretch to the same height — the two stacked skill rows — so
+   nothing floats with empty space above it. */
+.handStrip {
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.15fr);
+  align-items: stretch;
+}
+.handZone { align-items: stretch; }
+.cardsDrawerButton { align-self: stretch; height: auto; }
+.skillZone {
+  align-self: stretch;
+  height: 100%;
+  justify-content: stretch;
+  padding-bottom: 0;
+}
+.skillZone .skillBar { height: 100%; }
+.skillZone .skillBarSkills {
+  height: 100%;
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+}
+.skillZone .skillPlaque { height: 100%; }
+/* Opaque icon disc: solid element-tinted black, no transparency
+   for the rarity background to show through. */
+.skillZone .skillOrb {
+  background: #050505;
+  background:
+    radial-gradient(
+      circle at 35% 30%,
+      color-mix(in srgb, currentColor 34%, #050505),
+      #050505 74%
+    );
+}
+/* Icon side of the plaque fully rounded, following the orb, so
+   no straight border fragments peek out beside it. */
+.skillZone .skillPlaque {
+  border-radius: 999px 12px 12px 999px;
+}
+/* Card slide rests above the taller strip. */
+.cardDrawer { bottom: 152px; }
+@media (max-height: 500px) and (orientation: landscape) {
+  .battleMenuFloat {
+    top: 3.08rem;
+    left: calc(min(232px, 30vw) - 1.35rem);
+  }
+  .battleMenuFloat .soundButton { width: 40px; height: 40px; }
+  .handStrip {
+    grid-template-columns: minmax(0, .86fr) minmax(0, 1.24fr);
+    align-items: stretch;
+  }
+  .handZone { align-items: stretch; }
+  .cardDrawer { bottom: 126px; }
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  .battleMenuFloat {
+    top: 4.05rem;
+    left: calc(50vw - 3.35rem);
+  }
+  .handStrip {
+    grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
+    align-items: stretch;
+  }
+  .cardDrawer { bottom: 128px; }
+}

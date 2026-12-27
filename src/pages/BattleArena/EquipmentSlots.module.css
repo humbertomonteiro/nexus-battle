@@ -437,3 +437,29 @@
   .fieldSlotsStrip .equipmentSlotFilled .equipmentSlotGlyph { width: 26px; height: 26px; }
   .equipmentSlot { min-height: 66px; --mini-card-width: 35px; }
 }
+
+/* Player strip slots fill the height of the two stacked skill
+   rows (Humberto, 27/12): no empty space above the slots. The
+   strip root and its grid stretch; each slot takes the full
+   height, miniature and glyph a touch larger with the room. */
+.fieldSlotsStrip {
+  height: 100%;
+  align-self: stretch;
+}
+.fieldSlotsStrip .equipmentSlots {
+  flex: 1;
+  height: 100%;
+}
+.fieldSlotsStrip .equipmentSlot {
+  height: 100%;
+  --mini-card-width: 68px;
+}
+.fieldSlotsStrip .equipmentSlotGlyph { width: 52px; height: 52px; }
+@media (max-height: 500px) and (orientation: landscape) {
+  .fieldSlotsStrip .equipmentSlot { --mini-card-width: 44px; }
+  .fieldSlotsStrip .equipmentSlotGlyph { width: 38px; height: 38px; }
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  .fieldSlotsStrip .equipmentSlot { --mini-card-width: 41px; }
+  .fieldSlotsStrip .equipmentSlotGlyph { width: 34px; height: 34px; }
+}

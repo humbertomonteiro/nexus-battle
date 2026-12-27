@@ -2242,6 +2242,75 @@ function BattleArenaInner({
         <div className={styles.fieldShade} aria-hidden="true" />
 
         <CornerPlate side="player1" />
+        {/* Hamburger floats over the player stats plate (Humberto,
+            27/12): no float animation, it just leaves the bottom
+            strip so the skills own that width. */}
+        <div className={styles.battleMenuFloat}>
+          <button
+            type="button"
+            className={styles.soundButton}
+            onClick={() => setBattleMenuOpen((open) => !open)}
+            aria-label="Menu da batalha"
+            aria-expanded={battleMenuOpen}
+            aria-haspopup="menu"
+            title="Menu: sons e sair"
+          >
+            <MenuIcon size={18} />
+          </button>
+          {battleMenuOpen && (
+            <div className={styles.battleMenu} role="menu" aria-label="Sons e sair">
+              <button
+                type="button"
+                role="menuitem"
+                className={styles.battleMenuItem}
+                onClick={() => {
+                  const next = !soundMuted;
+                  setSoundMuted(next);
+                  setSoundMutedState(next);
+                  if (!next) playBattleSound("click");
+                }}
+                aria-label={soundMuted ? "Ligar o som" : "Desligar o som"}
+                aria-pressed={soundMuted}
+              >
+                {soundMuted ? <SoundMutedIcon size={16} /> : <SoundIcon size={16} />}
+                <span>Som</span>
+                <span className={styles.battleMenuState}>{soundMuted ? "desligado" : "ligado"}</span>
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                className={styles.battleMenuItem}
+                onClick={() => {
+                  const next = !musicMuted;
+                  unlockAudio();
+                  setMusicMuted(next);
+                  setMusicMutedState(next);
+                }}
+                aria-label={musicMuted ? "Ligar a música" : "Desligar a música"}
+                aria-pressed={musicMuted}
+              >
+                {musicMuted ? <MusicMutedIcon size={16} /> : <MusicIcon size={16} />}
+                <span>Música</span>
+                <span className={styles.battleMenuState}>{musicMuted ? "desligada" : "ligada"}</span>
+              </button>
+              {!battleOver && (
+                <button
+                  type="button"
+                  role="menuitem"
+                  className={`${styles.battleMenuItem} ${styles.battleMenuLeave}`}
+                  onClick={() => {
+                    setBattleMenuOpen(false);
+                    setLeaveConfirmOpen(true);
+                  }}
+                  aria-label="Sair da partida"
+                >
+                  <ExitIcon size={16} />
+                  <span>Sair</span>
+                </button>
+              )}
+            </div>
+          )}
+        </div>
         <CornerPlate side="player2" />
         {plateDetails && <PlateDetails side={plateDetails} />}
 
@@ -2753,72 +2822,6 @@ function BattleArenaInner({
           <PlayerSkillBar />
         </div>
 
-        <div className={styles.handStripControls}>
-          <button
-            type="button"
-            className={styles.soundButton}
-            onClick={() => setBattleMenuOpen((open) => !open)}
-            aria-label="Menu da batalha"
-            aria-expanded={battleMenuOpen}
-            aria-haspopup="menu"
-            title="Menu: sons e sair"
-          >
-            <MenuIcon size={18} />
-          </button>
-          {battleMenuOpen && (
-            <div className={styles.battleMenu} role="menu" aria-label="Sons e sair">
-              <button
-                type="button"
-                role="menuitem"
-                className={styles.battleMenuItem}
-                onClick={() => {
-                  const next = !soundMuted;
-                  setSoundMuted(next);
-                  setSoundMutedState(next);
-                  if (!next) playBattleSound("click");
-                }}
-                aria-label={soundMuted ? "Ligar o som" : "Desligar o som"}
-                aria-pressed={soundMuted}
-              >
-                {soundMuted ? <SoundMutedIcon size={16} /> : <SoundIcon size={16} />}
-                <span>Som</span>
-                <span className={styles.battleMenuState}>{soundMuted ? "desligado" : "ligado"}</span>
-              </button>
-              <button
-                type="button"
-                role="menuitem"
-                className={styles.battleMenuItem}
-                onClick={() => {
-                  const next = !musicMuted;
-                  unlockAudio();
-                  setMusicMuted(next);
-                  setMusicMutedState(next);
-                }}
-                aria-label={musicMuted ? "Ligar a música" : "Desligar a música"}
-                aria-pressed={musicMuted}
-              >
-                {musicMuted ? <MusicMutedIcon size={16} /> : <MusicIcon size={16} />}
-                <span>Música</span>
-                <span className={styles.battleMenuState}>{musicMuted ? "desligada" : "ligada"}</span>
-              </button>
-              {!battleOver && (
-                <button
-                  type="button"
-                  role="menuitem"
-                  className={`${styles.battleMenuItem} ${styles.battleMenuLeave}`}
-                  onClick={() => {
-                    setBattleMenuOpen(false);
-                    setLeaveConfirmOpen(true);
-                  }}
-                  aria-label="Sair da partida"
-                >
-                  <ExitIcon size={16} />
-                  <span>Sair</span>
-                </button>
-              )}
-            </div>
-          )}
-        </div>
       </section>
 
       {/* ── Card drawer (mobile landscape, Humberto 24/12): slide of
