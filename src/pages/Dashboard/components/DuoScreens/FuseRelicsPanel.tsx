@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { Player, PlayerProps } from "../../../../core/entities/Player";
 import {
   RELIC_RARITIES,
@@ -13,37 +13,40 @@ import {
   type RelicRarity,
   type RelicType,
 } from "../../../../core/services/Relics";
+import CardShowcase, { EmptyCardSlot } from "../../../../ui/CardShowcase";
 import DecisionPopup from "../../../../ui/DecisionPopup";
 import GameButton from "../../../../ui/GameButton";
+import { playBattleSound } from "../../../../ui/battleSounds";
 import {
   CrownIcon,
   FuseIcon,
-  GearIcon,
-  HumanIcon,
   JewelIcon,
-  SparkIcon,
+  RarityIcon,
+  RelicTypeIcon,
 } from "../../../../ui/icons";
 import styles from "./FuseRelicsPanel.module.css";
 
 /**
- * Fundir relíquias na forja (Humberto, 27/12): choose button like
- * creation opens the list filtered by the rarity chosen to evolve;
- * picking the main closes it. The three sacrifice slots open a
- * list already filtered to the same family and rarity, select
- * three and close. Main on top, sacrifices below, try button with
- * the success chance above it. Equipped relics never sacrifice.
- * Rules: common->rare 100%, rare->legendary 60% (main kept,
- * sacrifices lost), legendary->Legado player's choice: try
- * without jewels at 40% or guarantee with jewels. Guaranteed
- * fuses never ask; only the risky try opens the decision popup
- * (with "não mostrar novamente"), and the result shows in a
- * popup, not lost at the bottom (27/12).
+ * Fundir relíquias na forja (Humberto, 27/12 noite): relíquia é
+ * objeto, não card — por enquanto ícone (imagem sem fundo quando
+ * houver arte). Um círculo grande no centro é a principal e o
+ * próprio selecionador: clicar sobe o mostrador das receitas com
+ * as relíquias. Embaixo, três círculos menores já em tela, mas
+ * desativados enquanto a principal estiver vazia; clicar em
+ * qualquer um abre o selecionador já filtrado pela família e
+ * raridade da principal, escolhe os três e fecha. O botão só
+ * habilita com os três, com a chance acima dele: comum→rara
+ * 85%, rara→lendária 50%, lendária→Legado 30% ou garantido com
+ * joias. Ao fundir, o objeto brilha carregando; sucesso aumenta
+ * o brilho na nova raridade, falha apaga com tremor — com sons
+ * de forja. Equipada nunca sacrifica. Risco abre o popup de
+ * decisão (com "não mostrar novamente"); garantido não pergunta.
  */
 
-const TYPE_ICONS: Record<RelicType, React.ReactNode> = {
-  gauntlet: <HumanIcon size={24} />,
-  hammer: <GearIcon size={24} />,
-  orb: <SparkIcon size={24} />,
+const TYPE_ICONS: Record<RelicType, (size: number) => React.ReactNode> = {
+  gauntlet: (size) => <RelicTypeIcon type="gauntlet" size={size} />,
+  hammer: (size) => <RelicTypeIcon type="hammer" size={size} />,
+  orb: (size) => <RelicTypeIcon type="orb" size={size} />,
 };
 
 interface RelicStack {
@@ -81,6 +84,8 @@ function stackRelics(relics: OwnedRelic[]): RelicStack[] {
   });
 }
 
+type FusePhase = "charging" | "success" | "fail";
+
 export default function FuseRelicsPanel({
   player,
   createPlayer,
@@ -91,17 +96,34 @@ export default function FuseRelicsPanel({
   const [rarityFilter, setRarityFilter] = useState<
     Exclude<RelicRarity, "legacy">
   >("common");
-  const [mainListOpen, setMainListOpen] = useState(false);
-  const [sacrificeListOpen, setSacrificeListOpen] = useState(false);
+  const [selector, setSelector] = useState<"main" | "sacrifices" | null>(
+    null
+  );
   const [mainUid, setMainUid] = useState<string | null>(null);
   const [sacrificeUids, setSacrificeUids] = useState<string[]>([]);
   const [confirming, setConfirming] = useState(false);
   const [result, setResult] = useState<{ title: string; text: string } | null>(
     null
   );
+  const [phase, setPhase] = useState<FusePhase | null>(null);
+  // Snapshot do que está fundindo: o sacrifício consome as peças
+  // na hora (e a principal DEV troca de uid), mas a animação
+  // mostra o objeto brilhando até o resultado.
+  const [animSnapshot, setAnimSnapshot] = useState<{
+    main: OwnedRelic;
+    sacrifices: OwnedRelic[];
+  } | null>(null);
   // Legado choice: risky without jewels by default, so a
   // guaranteed fuse never spends jewels unasked (27/12).
   const [legacyWithJewels, setLegacyWithJewels] = useState(false);
+  const timers = useRef<number[]>([]);
+
+  useEffect(
+    () => () => {
+      timers.current.forEach((timer) => window.clearTimeout(timer));
+    },
+    []
+  );
 
   const state = player.relics;
   const usable = player.effectiveRelics;
@@ -119,6 +141,7 @@ export default function FuseRelicsPanel({
   const jewels = player.economy.jewels;
   const jewelMissing =
     terms !== null && terms.jewelCost > 0 && jewels < terms.jewelCost;
+  const fusing = phase !== null;
 
   const mainStacks = useMemo(
     () => stackRelics(usable.filter((r) => r.rarity === rarityFilter)),
@@ -145,6 +168,11 @@ export default function FuseRelicsPanel({
   const sacrifices = sacrificeUids
     .map((uid) => byUid.get(uid))
     .filter((r): r is OwnedRelic => !!r);
+  const displayMain = animSnapshot?.main ?? main;
+  const displayMainDef = displayMain
+    ? relicDefById(displayMain.defId)
+    : undefined;
+  const displaySacrifices = animSnapshot?.sacrifices ?? sacrifices;
 
   const chooseMain = (stack: RelicStack) => {
     const uid =
@@ -152,8 +180,7 @@ export default function FuseRelicsPanel({
       stack.relics[0].uid;
     setMainUid(uid);
     setSacrificeUids([]);
-    setMainListOpen(false);
-    setSacrificeListOpen(false);
+    setSelector(null);
     setConfirming(false);
     setResult(null);
     setLegacyWithJewels(false);
@@ -164,7 +191,10 @@ export default function FuseRelicsPanel({
       if (sacrificeUids.length >= RELICS.sacrificeCount) return;
       const next = stack.relics.find((r) => !sacrificeUids.includes(r.uid));
       if (!next) return;
-      setSacrificeUids([...sacrificeUids, next.uid]);
+      const chosen = [...sacrificeUids, next.uid];
+      setSacrificeUids(chosen);
+      // Escolheu os três, o selecionador fecha (27/12).
+      if (chosen.length >= RELICS.sacrificeCount) setSelector(null);
     } else {
       const selected = stack.relics.filter((r) =>
         sacrificeUids.includes(r.uid)
@@ -177,8 +207,9 @@ export default function FuseRelicsPanel({
   };
 
   const tryFuse = (dontShowAgain = false) => {
-    if (!main || !mainDef || !terms) return;
+    if (!main || !mainDef || !terms || fusing) return;
     if (dontShowAgain) player.setFuseWarningDisabled(true);
+    setAnimSnapshot({ main, sacrifices });
     const outcome = player.sacrificeRelic(
       main.uid,
       sacrificeUids,
@@ -187,24 +218,44 @@ export default function FuseRelicsPanel({
     );
     setConfirming(false);
     if (!outcome.ok) {
+      setAnimSnapshot(null);
       setResult({ title: "Não deu para fundir", text: outcome.reason });
       createPlayer(player.toProps());
       return;
     }
-    setResult(
-      outcome.success
-        ? {
-            title: "Fusão deu certo!",
-            text: `${mainDef.name} fundiu e subiu para ${RELIC_RARITY_LABELS[terms.next]}!`,
-          }
-        : {
-            title: "A fusão falhou",
-            text: `${mainDef.name} foi mantida e os sacrifícios se perderam.`,
-          }
+    // O objeto brilha carregando e só então mostra se melhorou
+    // (brilho maior) ou falhou (apaga) — com som de forja.
+    const reduced = window.matchMedia?.(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+    const chargeMs = reduced ? 300 : 1250;
+    const settleMs = reduced ? 350 : 1150;
+    setPhase("charging");
+    playBattleSound("forgeFuse");
+    timers.current.push(
+      window.setTimeout(() => {
+        setPhase(outcome.success ? "success" : "fail");
+        playBattleSound(outcome.success ? "forgeSuccess" : "forgeFail");
+      }, chargeMs),
+      window.setTimeout(() => {
+        setPhase(null);
+        setAnimSnapshot(null);
+        setResult(
+          outcome.success
+            ? {
+                title: "Fusão deu certo!",
+                text: `${mainDef.name} fundiu e subiu para ${RELIC_RARITY_LABELS[terms.next]}!`,
+              }
+            : {
+                title: "A fusão falhou",
+                text: `${mainDef.name} foi mantida e os sacrifícios se perderam.`,
+              }
+        );
+        setMainUid(null);
+        setSacrificeUids([]);
+        createPlayer(player.toProps());
+      }, chargeMs + settleMs)
     );
-    setMainUid(null);
-    setSacrificeUids([]);
-    createPlayer(player.toProps());
   };
 
   // Guaranteed (100%) never asks; only the risky try opens the
@@ -219,309 +270,323 @@ export default function FuseRelicsPanel({
     !!main &&
     !!terms &&
     sacrificeUids.length === RELICS.sacrificeCount &&
-    !jewelMissing;
+    !jewelMissing &&
+    !fusing;
+
+  const mainRarityClass =
+    phase === "success" && terms
+      ? styles[`rarity-${terms.next}`]
+      : displayMain
+        ? styles[`rarity-${displayMain.rarity}`]
+        : "";
+
+  const relicPick = (
+    stack: RelicStack,
+    onPick: () => void,
+    label: string,
+    selectedHere = 0
+  ) => {
+    const def = relicDefById(stack.defId)!;
+    const equippedHere = stack.relics.some((r) => equippedUids.has(r.uid));
+    return (
+      <li key={stack.key} className={styles.pickWrap}>
+        <button
+          type="button"
+          className={`${styles.pick} ${styles[`rarity-${stack.rarity}`]} ${
+            selectedHere > 0 ? styles.pickActive : ""
+          }`}
+          aria-label={label}
+          aria-pressed={selectedHere > 0}
+          onClick={onPick}
+        >
+          <span className={styles.pickDisc}>{TYPE_ICONS[def.type](34)}</span>
+          <span className={styles.pickText}>
+            <strong>
+              {def.name}
+              {stack.relics.length > 1 ? ` ×${stack.relics.length}` : ""}
+            </strong>
+            <small>
+              {RELIC_TYPE_LABELS[def.type]} · {def.variant} ·{" "}
+              {RELIC_RARITY_LABELS[stack.rarity]}
+              {stack.devOnly ? " · DEV" : ""}
+              {equippedHere ? " · equipada" : ""}
+            </small>
+            <small>{relicEffectText(def, stack.rarity)}</small>
+          </span>
+          {selectedHere > 0 && (
+            <span className={styles.pickBadge}>{selectedHere}</span>
+          )}
+        </button>
+        {selectedHere > 0 && (
+          <button
+            type="button"
+            className={styles.pickMinus}
+            aria-label={`Tirar uma ${def.name} dos sacrifícios`}
+            onClick={() => toggleSacrifice(stack, -1)}
+          >
+            −
+          </button>
+        )}
+      </li>
+    );
+  };
 
   return (
     <div className={styles.wrap}>
-      <div className={styles.topBar}>
+      <div className={styles.stage} aria-label="Fundir relíquias">
         <button
           type="button"
-          className={styles.chooseButton}
-          aria-expanded={mainListOpen}
-          onClick={() => {
-            setMainListOpen(!mainListOpen);
-            setSacrificeListOpen(false);
-          }}
+          className={`${styles.mainCircle} ${mainRarityClass} ${
+            phase === "charging" ? styles.charging : ""
+          } ${phase === "success" ? styles.fusedGlow : ""} ${
+            phase === "fail" ? styles.fuseFailed : ""
+          }`}
+          aria-label={
+            displayMain && displayMainDef
+              ? `Relíquia principal ${displayMainDef.name}. Trocar principal`
+              : "Escolher a relíquia principal"
+          }
+          disabled={fusing}
+          onClick={() => setSelector("main")}
         >
-          <FuseIcon size={19} />
-          Selecione a relíquia principal
-          <span>
-            {usable.filter((r) => r.rarity !== "legacy").length} relíquias
-          </span>
+          {displayMain && displayMainDef ? (
+            <>
+              <span className={styles.mainDisc}>
+                {TYPE_ICONS[displayMainDef.type](58)}
+              </span>
+              <strong>
+                {displayMainDef.name}
+                {terms?.next === "legacy" && <CrownIcon size={14} />}
+              </strong>
+              <small className={styles.mainMeta}>
+                {RELIC_TYPE_LABELS[displayMainDef.type]} ·{" "}
+                {displayMainDef.variant}
+                {displayMain.devOnly ? " · DEV" : ""}
+                {equippedUids.has(displayMain.uid) ? " · equipada" : ""}
+              </small>
+              {terms && (
+                <small className={styles.mainStep}>
+                  <RarityIcon rarity={displayMain.rarity} size={13} />
+                  {RELIC_RARITY_LABELS[displayMain.rarity]} →{" "}
+                  <RarityIcon rarity={terms.next} size={13} />
+                  {RELIC_RARITY_LABELS[terms.next]}
+                </small>
+              )}
+            </>
+          ) : (
+            <>
+              <span className={`${styles.mainDisc} ${styles.discEmpty}`}>
+                <FuseIcon size={52} />
+              </span>
+              <strong>Relíquia principal</strong>
+              <small>Toque para escolher quem vai evoluir</small>
+            </>
+          )}
         </button>
-        <span className={styles.summary}>
-          {main && mainDef && terms
-            ? `${mainDef.name} · ${RELIC_RARITY_LABELS[main.rarity]} → ${RELIC_RARITY_LABELS[terms.next]}`
-            : "Escolha quem vai evoluir"}
-        </span>
+
+        {main && mainDef && terms && (
+          <p className={styles.effectLine}>
+            Agora: {relicEffectText(mainDef, main.rarity)} · Depois:{" "}
+            {relicEffectText(mainDef, terms.next)}
+          </p>
+        )}
+
+        <div className={styles.sacrificeRow} aria-label="Sacrifícios">
+          {Array.from({ length: RELICS.sacrificeCount }, (_, index) => {
+            const sacrifice = displaySacrifices[index];
+            const def = sacrifice ? relicDefById(sacrifice.defId) : undefined;
+            return (
+              <button
+                key={index}
+                type="button"
+                className={`${styles.sacrificeCircle} ${
+                  sacrifice ? styles[`rarity-${sacrifice.rarity}`] : ""
+                } ${fusing && sacrifice ? styles.sacrificeConsuming : ""}`}
+                disabled={!main || fusing}
+                aria-label={
+                  sacrifice && def
+                    ? `Sacrifício ${index + 1}: ${def.name}. Trocar sacrifícios`
+                    : `Escolher sacrifício ${index + 1}`
+                }
+                onClick={() => setSelector("sacrifices")}
+              >
+                {sacrifice && def ? (
+                  <>
+                    <span className={styles.sacrificeDisc}>
+                      {TYPE_ICONS[def.type](34)}
+                    </span>
+                    <strong>{def.name}</strong>
+                    <small>
+                      {RELIC_RARITY_LABELS[sacrifice.rarity]}
+                      {sacrifice.devOnly ? " · DEV" : ""}
+                    </small>
+                  </>
+                ) : (
+                  <>
+                    <span
+                      className={`${styles.sacrificeDisc} ${styles.discEmpty}`}
+                    >
+                      <FuseIcon size={30} />
+                    </span>
+                    <small>sacrifício {index + 1}</small>
+                  </>
+                )}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className={styles.tryBox}>
+          {terms ? (
+            <>
+              <span className={styles.chance}>
+                Chance de acerto: {terms.chance}%
+                {terms.jewelCost > 0 && (
+                  <>
+                    {" · "}
+                    <JewelIcon size={15} /> {terms.jewelCost} joias (você tem{" "}
+                    {jewels})
+                  </>
+                )}
+              </span>
+              {jewelMissing && (
+                <span className={styles.warning}>
+                  Joias insuficientes para garantir o Legado.
+                </span>
+              )}
+              {terms.chance < 100 && (
+                <span className={styles.warning}>
+                  Se falhar, a principal fica e os sacrifícios se perdem.
+                </span>
+              )}
+              {terms.next === "legacy" && (
+                <div
+                  className={styles.legacyChoice}
+                  role="group"
+                  aria-label="Como tentar o Legado"
+                >
+                  <button
+                    type="button"
+                    className={`${styles.rarityButton} ${!legacyWithJewels ? styles.rarityActive : ""}`}
+                    aria-pressed={!legacyWithJewels}
+                    disabled={fusing}
+                    onClick={() => setLegacyWithJewels(false)}
+                  >
+                    Tentar sem joia · {RELICS.legacyChanceWithoutJewels}%
+                  </button>
+                  <button
+                    type="button"
+                    className={`${styles.rarityButton} ${legacyWithJewels ? styles.rarityActive : ""}`}
+                    aria-pressed={legacyWithJewels}
+                    disabled={fusing}
+                    onClick={() => setLegacyWithJewels(true)}
+                  >
+                    <JewelIcon size={15} /> Garantir com{" "}
+                    {RELICS.legacyJewelCost} joias · 100%
+                  </button>
+                </div>
+              )}
+            </>
+          ) : (
+            <span className={styles.chanceHint}>
+              Comum → rara 85% · rara → lendária 50% · lendária → legado
+              30%
+            </span>
+          )}
+          <GameButton variant="primary" disabled={!canTry} onClick={onTry}>
+            <FuseIcon size={17} /> Fundir
+            {main ? ` (${sacrificeUids.length}/${RELICS.sacrificeCount})` : ""}
+          </GameButton>
+        </div>
       </div>
 
-      {mainListOpen && (
-        <section className={styles.listPanel} aria-label="Lista de relíquias">
-          <div
-            className={styles.rarityFilters}
-            role="group"
-            aria-label="Raridade para evoluir"
-          >
-            {(["common", "rare", "legendary"] as const).map((rarity) => (
-              <button
-                key={rarity}
-                type="button"
-                className={`${styles.rarityButton} ${rarityFilter === rarity ? styles.rarityActive : ""}`}
-                aria-pressed={rarityFilter === rarity}
-                onClick={() => setRarityFilter(rarity)}
-              >
-                {RELIC_RARITY_LABELS[rarity]}
-                <span>
-                  {usable.filter((r) => r.rarity === rarity).length}
-                </span>
-              </button>
-            ))}
-          </div>
-          {mainStacks.length === 0 ? (
-            <p className={styles.empty}>
-              Nenhuma relíquia {RELIC_RARITY_LABELS[rarityFilter].toLowerCase()}{" "}
-              ainda. Relíquias caem na história, em fases específicas de cada
-              área.
-            </p>
-          ) : (
-            <ul className={styles.list}>
-              {mainStacks.map((stack) => {
-                const def = relicDefById(stack.defId)!;
-                const equippedHere = stack.relics.some((r) =>
-                  equippedUids.has(r.uid)
-                );
-                return (
-                  <li key={stack.key}>
-                    <button
-                      type="button"
-                      className={styles.item}
-                      onClick={() => chooseMain(stack)}
-                      aria-label={`Escolher ${def.name} como principal`}
-                    >
-                      <span className={styles.itemIcon}>
-                        {TYPE_ICONS[def.type]}
-                      </span>
-                      <span className={styles.itemText}>
-                        <strong>
-                          {def.name}
-                          {stack.relics.length > 1
-                            ? ` ×${stack.relics.length}`
-                            : ""}
-                        </strong>
-                        <small>
-                          {RELIC_TYPE_LABELS[def.type]} · {def.variant} ·{" "}
-                          {RELIC_RARITY_LABELS[stack.rarity]}
-                          {stack.devOnly ? " · DEV" : ""}
-                          {equippedHere ? " · equipada" : ""}
-                        </small>
-                        <small>{relicEffectText(def, stack.rarity)}</small>
-                      </span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
+      {selector === "main" && (
+        <CardShowcase
+          title="Relíquia principal"
+          subtitle={`${usable.filter((r) => r.rarity !== "legacy").length} relíquias`}
+          ariaLabel="Selecionador de relíquia principal"
+          closeLabel="Fechar selecionador de relíquias"
+          onClose={() => setSelector(null)}
+          navPrevLabel="Relíquias anteriores"
+          navNextLabel="Próximas relíquias"
+          listLabel="Relíquias para evoluir"
+          filters={
+            <div
+              className={styles.rarityFilters}
+              role="group"
+              aria-label="Raridade para evoluir"
+            >
+              {(["common", "rare", "legendary"] as const).map((rarity) => (
+                <button
+                  key={rarity}
+                  type="button"
+                  className={`${styles.rarityButton} ${rarityFilter === rarity ? styles.rarityActive : ""}`}
+                  aria-pressed={rarityFilter === rarity}
+                  aria-label={`Filtrar ${RELIC_RARITY_LABELS[rarity]}`}
+                  onClick={() => setRarityFilter(rarity)}
+                >
+                  <RarityIcon rarity={rarity} size={14} />
+                  {RELIC_RARITY_LABELS[rarity]}
+                  <span>{usable.filter((r) => r.rarity === rarity).length}</span>
+                </button>
+              ))}
+            </div>
+          }
+          empty={
+            mainStacks.length === 0 ? (
+              <EmptyCardSlot
+                label={`Sem relíquia ${RELIC_RARITY_LABELS[rarityFilter].toLowerCase()}`}
+              />
+            ) : undefined
+          }
+        >
+          {mainStacks.map((stack) =>
+            relicPick(
+              stack,
+              () => chooseMain(stack),
+              `Escolher ${relicDefById(stack.defId)!.name} como principal`
+            )
           )}
-        </section>
+        </CardShowcase>
       )}
 
-      {main && mainDef && terms && (
-        <div className={styles.stage}>
-          <div
-            className={`${styles.mainCard} ${styles[`rarity-${main.rarity}`]}`}
-            aria-label="Relíquia a evoluir"
-          >
-            <span className={styles.itemIcon}>{TYPE_ICONS[mainDef.type]}</span>
-            <span className={styles.itemText}>
-              <strong>
-                {mainDef.name}
-                {terms.next === "legacy" && <CrownIcon size={14} />}
-              </strong>
-              <small>
-                {RELIC_TYPE_LABELS[mainDef.type]} · {mainDef.variant} ·{" "}
-                {RELIC_RARITY_LABELS[main.rarity]} →{" "}
-                {RELIC_RARITY_LABELS[terms.next]}
-                {main.devOnly ? " · DEV" : ""}
-                {equippedUids.has(main.uid) ? " · equipada" : ""}
-              </small>
-              <small>
-                Agora: {relicEffectText(mainDef, main.rarity)}
-              </small>
-              <small>
-                Depois: {relicEffectText(mainDef, terms.next)}
-              </small>
-            </span>
-          </div>
-
-          <button
-            type="button"
-            className={styles.chooseButton}
-            aria-expanded={sacrificeListOpen}
-            onClick={() => {
-              setSacrificeListOpen(!sacrificeListOpen);
-              setMainListOpen(false);
-            }}
-          >
-            <FuseIcon size={19} />
-            Escolher os sacrifícios
-            <span>
-              {sacrificeUids.length}/{RELICS.sacrificeCount} · mesma família e
-              raridade
-            </span>
-          </button>
-
-          {sacrificeListOpen && (
-            <section
-              className={styles.listPanel}
-              aria-label="Lista de sacrifícios"
+      {selector === "sacrifices" && main && mainDef && (
+        <CardShowcase
+          title="Sacrifícios"
+          subtitle={`${sacrificeUids.length}/${RELICS.sacrificeCount} · ${RELIC_TYPE_LABELS[mainDef.type]} ${RELIC_RARITY_LABELS[main.rarity].toLowerCase()} · equipada não entra`}
+          ariaLabel="Selecionador de sacrifícios"
+          closeLabel="Fechar selecionador de sacrifícios"
+          onClose={() => setSelector(null)}
+          navPrevLabel="Sacrifícios anteriores"
+          navNextLabel="Próximos sacrifícios"
+          listLabel="Relíquias para sacrificar"
+          filters={
+            <GameButton
+              variant="primary"
+              small
+              onClick={() => setSelector(null)}
             >
-              {sacrificeStacks.length === 0 ? (
-                <p className={styles.empty}>
-                  Nenhuma relíquia {RELIC_TYPE_LABELS[mainDef.type]}{" "}
-                  {RELIC_RARITY_LABELS[main.rarity].toLowerCase()} livre para
-                  sacrificar. Equipada não entra.
-                </p>
-              ) : (
-                <ul className={styles.list}>
-                  {sacrificeStacks.map((stack) => {
-                    const def = relicDefById(stack.defId)!;
-                    const selectedHere = stack.relics.filter((r) =>
-                      sacrificeUids.includes(r.uid)
-                    ).length;
-                    return (
-                      <li key={stack.key} className={styles.item}>
-                        <span className={styles.itemIcon}>
-                          {TYPE_ICONS[def.type]}
-                        </span>
-                        <span className={styles.itemText}>
-                          <strong>
-                            {def.name}
-                            {stack.relics.length > 1
-                              ? ` ×${stack.relics.length}`
-                              : ""}
-                          </strong>
-                          <small>
-                            {RELIC_TYPE_LABELS[def.type]} · {def.variant} ·{" "}
-                            {RELIC_RARITY_LABELS[stack.rarity]}
-                            {stack.devOnly ? " · DEV" : ""}
-                          </small>
-                          <small>{relicEffectText(def, stack.rarity)}</small>
-                        </span>
-                        <span className={styles.picker}>
-                          <GameButton
-                            variant="icon"
-                            small
-                            disabled={selectedHere === 0}
-                            onClick={() => toggleSacrifice(stack, -1)}
-                            aria-label={`Tirar uma ${def.name} dos sacrifícios`}
-                          >
-                            −
-                          </GameButton>
-                          <span aria-label={`${selectedHere} selecionadas`}>
-                            {selectedHere}
-                          </span>
-                          <GameButton
-                            variant="icon"
-                            small
-                            disabled={
-                              selectedHere >= stack.relics.length ||
-                              sacrificeUids.length >= RELICS.sacrificeCount
-                            }
-                            onClick={() => toggleSacrifice(stack, 1)}
-                            aria-label={`Adicionar uma ${def.name} aos sacrifícios`}
-                          >
-                            +
-                          </GameButton>
-                        </span>
-                      </li>
-                    );
-                  })}
-                </ul>
-              )}
-              <GameButton
-                variant="primary"
-                small
-                onClick={() => setSacrificeListOpen(false)}
-              >
-                Fechar ({sacrificeUids.length}/{RELICS.sacrificeCount})
-              </GameButton>
-            </section>
-          )}
-
-          <div className={styles.sacrificeSlots} aria-label="Sacrifícios">
-            {Array.from({ length: RELICS.sacrificeCount }, (_, index) => {
-              const sacrifice = sacrifices[index];
-              const def = sacrifice
-                ? relicDefById(sacrifice.defId)
-                : undefined;
-              return (
-                <div
-                  key={index}
-                  className={`${styles.slot} ${sacrifice ? styles.slotFilled : ""}`}
-                >
-                  {sacrifice && def ? (
-                    <>
-                      <span className={styles.itemIcon}>
-                        {TYPE_ICONS[def.type]}
-                      </span>
-                      <strong>{def.name}</strong>
-                      <small>
-                        {RELIC_RARITY_LABELS[sacrifice.rarity]}
-                        {sacrifice.devOnly ? " · DEV" : ""}
-                      </small>
-                    </>
-                  ) : (
-                    <span className={styles.slotEmpty}>
-                      sacrifício {index + 1}
-                    </span>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-
-          <div className={styles.tryBox}>
-            <span className={styles.chance}>
-              Chance de acerto: {terms.chance}%
-              {terms.jewelCost > 0 && (
-                <>
-                  {" · "}
-                  <JewelIcon size={15} /> {terms.jewelCost} joias (você tem{" "}
-                  {jewels})
-                </>
-              )}
-            </span>
-            {jewelMissing && (
-              <span className={styles.warning}>
-                Joias insuficientes para o Legado.
-              </span>
-            )}
-            {terms.chance < 100 && (
-              <span className={styles.warning}>
-                Se falhar, a principal fica e os sacrifícios se perdem.
-              </span>
-            )}
-            {terms.next === "legacy" && (
-              <div
-                className={styles.legacyChoice}
-                role="group"
-                aria-label="Como tentar o Legado"
-              >
-                <button
-                  type="button"
-                  className={`${styles.rarityButton} ${!legacyWithJewels ? styles.rarityActive : ""}`}
-                  aria-pressed={!legacyWithJewels}
-                  onClick={() => setLegacyWithJewels(false)}
-                >
-                  Tentar sem joia · {RELICS.legacyChanceWithoutJewels}%
-                </button>
-                <button
-                  type="button"
-                  className={`${styles.rarityButton} ${legacyWithJewels ? styles.rarityActive : ""}`}
-                  aria-pressed={legacyWithJewels}
-                  onClick={() => setLegacyWithJewels(true)}
-                >
-                  <JewelIcon size={15} /> Garantir com {RELICS.legacyJewelCost}{" "}
-                  joias · 100%
-                </button>
-              </div>
-            )}
-            <GameButton variant="primary" disabled={!canTry} onClick={onTry}>
-              Tentar fundir
+              Fechar ({sacrificeUids.length}/{RELICS.sacrificeCount})
             </GameButton>
-          </div>
-        </div>
+          }
+          empty={
+            sacrificeStacks.length === 0 ? (
+              <EmptyCardSlot label="Sem relíquia livre" />
+            ) : undefined
+          }
+        >
+          {sacrificeStacks.map((stack) => {
+            const selectedHere = stack.relics.filter((r) =>
+              sacrificeUids.includes(r.uid)
+            ).length;
+            return relicPick(
+              stack,
+              () => toggleSacrifice(stack, 1),
+              `Adicionar uma ${relicDefById(stack.defId)!.name} aos sacrifícios`,
+              selectedHere
+            );
+          })}
+        </CardShowcase>
       )}
 
       {confirming && main && mainDef && terms && (

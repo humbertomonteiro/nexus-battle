@@ -66,15 +66,15 @@ describe("catálogo e termos do sacrifício", () => {
     expect(relicEffectText(speed, "common")).toContain("velocidade");
   });
 
-  test("chance escrita: garantido, 60%, Legado com joia ou 40% sem", () => {
+  test("chance escrita: 85%, 50%, Legado garantido com joia ou 30% sem", () => {
     expect(sacrificeTerms("common")).toEqual({
       next: "rare",
-      chance: 100,
+      chance: 85,
       jewelCost: 0,
     });
     expect(sacrificeTerms("rare")).toEqual({
       next: "legendary",
-      chance: 60,
+      chance: 50,
       jewelCost: 0,
     });
     expect(sacrificeTerms("legendary")).toEqual({
@@ -84,7 +84,7 @@ describe("catálogo e termos do sacrifício", () => {
     });
     expect(sacrificeTerms("legendary", false)).toEqual({
       next: "legacy",
-      chance: 40,
+      chance: 30,
       jewelCost: 0,
     });
     expect(sacrificeTerms("legacy")).toBeNull();
@@ -141,16 +141,16 @@ describe("sacrifício", () => {
       relic("s3", "gauntlet-synergy", "common"),
     ]);
 
-  test("comum -> rara garantido, sacrificadas somem", () => {
+  test("comum -> rara 85%, sacrificadas somem", () => {
     const player = makePlayer({ relics: fourCommons() });
-    const result = player.sacrificeRelic("main", ["s1", "s2", "s3"], () => 0.99);
-    expect(result).toMatchObject({ ok: true, success: true, chance: 100 });
+    const result = player.sacrificeRelic("main", ["s1", "s2", "s3"], () => 0.5);
+    expect(result).toMatchObject({ ok: true, success: true, chance: 85 });
     expect(player.relics.owned).toEqual([
       { uid: "main", defId: "gauntlet-synergy", rarity: "rare" },
     ]);
   });
 
-  test("rara -> lendária 60%: falha mantém principal e perde sacrificadas", () => {
+  test("rara -> lendária 50%: falha mantém principal e perde sacrificadas", () => {
     const player = makePlayer({
       relics: stateWith([
         relic("main", "orb-speed", "rare"),
@@ -160,7 +160,7 @@ describe("sacrifício", () => {
       ]),
     });
     const fail = player.sacrificeRelic("main", ["s1", "s2", "s3"], () => 0.9);
-    expect(fail).toMatchObject({ ok: true, success: false, chance: 60 });
+    expect(fail).toMatchObject({ ok: true, success: false, chance: 50 });
     expect(player.relics.owned).toEqual([
       { uid: "main", defId: "orb-speed", rarity: "rare" },
     ]);

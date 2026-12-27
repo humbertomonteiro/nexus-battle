@@ -1,56 +1,569 @@
-/* Fundir relíquias (27/12): choose button like creation, main on
-   top, three sacrifice slots below, chance above the try button. */
-.wrap{display:flex;flex-direction:column;gap:10px;min-height:0}
-.topBar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.chooseButton{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:9px 14px;cursor:pointer;background:color-mix(in srgb, var(--color-red-800) 45%, transparent);border:1px solid color-mix(in srgb, var(--color-gold-300) 65%, transparent);border-radius:var(--radius-sm);color:var(--color-gold-100);font-family: var(--font-title);font-weight:800}
-.chooseButton span{font-size:.72rem;font-weight:400;color:color-mix(in srgb, var(--color-text-muted) 70%, transparent)}
-.summary{font-size:.8rem;color:color-mix(in srgb, var(--color-text-muted) 75%, transparent)}
-.listPanel{display:flex;flex-direction:column;gap:8px;padding:10px;border:1px solid color-mix(in srgb, var(--color-gold-625) 35%, transparent);border-radius:var(--radius-md);background:color-mix(in srgb, var(--color-black) 45%, transparent)}
-.rarityFilters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.rarityButton{display:flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:7px 10px;cursor:pointer;background:color-mix(in srgb, var(--color-bg) 72%, transparent);border:1px solid color-mix(in srgb, var(--color-gold-625) 40%, transparent);border-radius:var(--radius-sm);color:rgba(232,220,190,.9);font-family: var(--font-title);font-weight:800;font-size:.74rem;letter-spacing:.6px}
-.rarityButton span{color:color-mix(in srgb, var(--color-text-muted) 65%, transparent);font-weight:400}
-.rarityActive{border-color:color-mix(in srgb, var(--color-gold-300) 95%, transparent);background:color-mix(in srgb, var(--color-red-800) 50%, transparent);color:var(--color-gold-100)}
-.list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;max-height:250px;overflow-y:auto}
-.item{width:100%;display:flex;align-items:center;gap:10px;padding:9px 11px;text-align:left;background:color-mix(in srgb, var(--color-bg) 72%, transparent);border:1px solid color-mix(in srgb, var(--color-gold-625) 32%, transparent);border-radius:var(--radius-sm);color:rgba(232,220,190,.94);font-family:inherit}
-button.item{cursor:pointer}
-button.item:hover{border-color:color-mix(in srgb, var(--color-gold-300) 75%, transparent)}
-.itemIcon{display:grid;place-items:center;flex:none;width:38px;height:38px;border:1px solid color-mix(in srgb, var(--color-gold-300) 40%, transparent);border-radius:var(--radius-round);color:var(--color-gold-400)}
-.itemText{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.itemText strong{display:flex;align-items:center;gap:5px;font-family: var(--font-title);font-size:.8rem;line-height:1.25;color:var(--color-text-soft)}
-.itemText small{font-size:.68rem;line-height:1.35;color:color-mix(in srgb, var(--color-text-muted) 65%, transparent)}
-.picker{display:flex;align-items:center;gap:6px;color:var(--color-gold-400);font-weight:700;flex:none}
-.empty{margin:0;font-size:.82rem;line-height:1.5;color:color-mix(in srgb, var(--color-text-muted) 75%, transparent)}
-.message{margin:0;padding:10px 14px;font-size:.84rem;color:var(--color-text-soft);background:rgba(74,32,28,.45);border:1px solid color-mix(in srgb, var(--color-gold-500) 45%, transparent);border-radius:var(--radius-sm)}
-.stage{display:flex;flex-direction:column;gap:10px;min-height:0;overflow-y:auto;padding-right:2px}
-.mainCard{display:flex;align-items:center;gap:12px;padding:14px 16px;background:color-mix(in srgb, var(--color-bg) 72%, transparent);border:1px solid color-mix(in srgb, var(--color-gold-300) 60%, transparent);border-radius:var(--radius-sm)}
-.rarity-common{border-color:var(--rarity-common-edge)}
-.rarity-rare{border-color:var(--rarity-rare-edge)}
-.rarity-legendary{border-color:var(--rarity-legendary-edge);box-shadow:0 0 14px color-mix(in srgb, var(--rarity-legendary-edge) 30%, transparent)}
-.rarity-legacy{border-color:var(--rarity-legacy-edge);box-shadow:0 0 16px color-mix(in srgb, var(--color-gold-300) 35%, transparent)}
-.sacrificeSlots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.slot{display:flex;flex-direction:column;align-items:center;gap:5px;padding:14px 8px;text-align:center;background:color-mix(in srgb, var(--color-bg) 50%, transparent);border:1px dashed color-mix(in srgb, var(--color-gold-625) 45%, transparent);border-radius:var(--radius-sm);color:color-mix(in srgb, var(--color-text-muted) 85%, transparent)}
-.slotFilled{border-style:solid;border-color:color-mix(in srgb, var(--color-gold-300) 65%, transparent)}
-.slot strong{font-family: var(--font-title);font-size:.78rem;color:var(--color-text-soft)}
-.slot small{font-size:.66rem;color:color-mix(in srgb, var(--color-text-muted) 60%, transparent)}
-.slotEmpty{font-size:.74rem;color:color-mix(in srgb, var(--color-text-muted) 50%, transparent)}
-.tryBox{display:flex;flex-direction:column;align-items:center;gap:7px;padding:12px;border:1px solid color-mix(in srgb, var(--color-gold-625) 35%, transparent);border-radius:var(--radius-md);background:color-mix(in srgb, var(--color-black) 40%, transparent)}
-.chance{display:inline-flex;align-items:center;gap:5px;font-family: var(--font-title);font-weight:800;color:var(--color-gold-100)}
-.warning{font-size:.76rem;color:rgba(255,190,160,.85);text-align:center}
-.legacyChoice{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%}
-
-@media (max-height:500px) and (orientation:landscape){
-  .wrap{gap:.5rem}
-  .chooseButton{min-height:36px;padding:6px 10px;font-size:.72rem}
-  .listPanel{padding:7px}
-  .list{max-height:150px;gap:5px}
-  .item{padding:6px 8px;gap:7px}
-  .itemIcon{width:30px;height:30px}
-  .itemText strong{font-size:.66rem}
-  .itemText small{font-size:.56rem}
-  .mainCard{padding:8px 10px}
-  .slot{padding:8px 5px}
-  .tryBox{padding:8px}
+/* Fundir relíquias (Humberto, 27/12 noite): círculo grande no
+   centro é a principal e o selecionador; três círculos menores
+   embaixo já em tela, desativados sem principal; chance acima
+   do botão. Relíquia é objeto com ícone, não card. Só tokens do
+   root; brilho usa a cor da raridade. */
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
 }
-@media (max-width:760px){
-  .list{grid-template-columns:minmax(0,1fr)}
+.stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 6px 2px 2px;
+}
+.mainCircle {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: min(216px, 72%);
+  padding: 18px 16px 14px;
+  cursor: pointer;
+  text-align: center;
+  background: var(--box-bg);
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius-round);
+  aspect-ratio: 1;
+  justify-content: center;
+  color: var(--color-text-soft);
+  font-family: inherit;
+  box-shadow: var(--box-shadow);
+}
+.mainCircle:hover:not(:disabled) {
+  border-color: var(--border-gold-strong);
+}
+.mainCircle:disabled {
+  cursor: default;
+}
+.mainCircle strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-title);
+  font-size: 0.92rem;
+  line-height: 1.2;
+}
+.mainCircle small {
+  font-size: 0.68rem;
+  line-height: 1.3;
+  color: var(--color-text-faint);
+}
+.mainStep {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-title);
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  color: var(--color-gold-200);
+}
+.mainDisc {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 82px;
+  height: 82px;
+  border-radius: var(--radius-orb);
+  border: 1px solid var(--border-gold);
+  background: radial-gradient(
+    circle at 50% 38%,
+    var(--color-surface-650),
+    var(--color-surface-950) 72%
+  );
+  color: var(--color-gold-300);
+}
+.mainDisc svg,.sacrificeDisc svg,.pickDisc svg{width:56%;height:56%}
+.discEmpty {
+  border-style: dashed;
+  color: var(--color-text-faint);
+}
+.rarity-common {
+  border-color: var(--rarity-common-edge);
+}
+.rarity-common .mainDisc,
+.rarity-common .sacrificeDisc,
+.rarity-common .pickDisc {
+  background: radial-gradient(
+    circle at 50% 38%,
+    var(--rarity-common),
+    var(--rarity-common-dark) 74%
+  );
+  border-color: var(--rarity-common-edge);
+  color: var(--color-text-strong);
+}
+.rarity-rare {
+  border-color: var(--rarity-rare-edge);
+}
+.rarity-rare .mainDisc,
+.rarity-rare .sacrificeDisc,
+.rarity-rare .pickDisc {
+  background: radial-gradient(
+    circle at 50% 38%,
+    var(--rarity-rare),
+    var(--rarity-rare-dark) 74%
+  );
+  border-color: var(--rarity-rare-edge);
+  color: var(--color-text-strong);
+}
+.rarity-legendary {
+  border-color: var(--rarity-legendary-edge);
+  box-shadow:
+    var(--box-shadow),
+    0 0 18px color-mix(in srgb, var(--rarity-legendary-edge) 32%, transparent);
+}
+.rarity-legendary .mainDisc,
+.rarity-legendary .sacrificeDisc,
+.rarity-legendary .pickDisc {
+  background: radial-gradient(
+    circle at 50% 38%,
+    var(--rarity-legendary),
+    var(--rarity-legendary-dark) 74%
+  );
+  border-color: var(--rarity-legendary-edge);
+  color: var(--color-text-strong);
+}
+.rarity-legacy {
+  border-color: var(--rarity-legacy-edge);
+  box-shadow:
+    var(--box-shadow),
+    0 0 22px color-mix(in srgb, var(--color-gold-300) 38%, transparent);
+}
+.rarity-legacy .mainDisc,
+.rarity-legacy .sacrificeDisc,
+.rarity-legacy .pickDisc {
+  background: radial-gradient(
+    circle at 50% 38%,
+    var(--rarity-legacy),
+    var(--rarity-legacy-dark) 74%
+  );
+  border-color: var(--rarity-legacy-edge);
+  color: var(--color-gold-100);
+}
+.effectLine {
+  margin: 0;
+  max-width: 560px;
+  text-align: center;
+  font-size: 0.74rem;
+  line-height: 1.45;
+  color: var(--color-text-dim);
+}
+.sacrificeRow {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  width: min(430px, 100%);
+}
+.sacrificeCircle {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  aspect-ratio: 1;
+  padding: 10px 6px;
+  cursor: pointer;
+  text-align: center;
+  background: var(--box-bg);
+  border: 1px dashed var(--border-gold);
+  border-radius: var(--radius-round);
+  color: var(--color-text-soft);
+  font-family: inherit;
+}
+.sacrificeCircle:hover:not(:disabled) {
+  border-color: var(--border-gold-strong);
+}
+.sacrificeCircle:disabled {
+  cursor: not-allowed;
+  background: var(--button-disabled-bg);
+  border-color: var(--button-disabled-border);
+  color: var(--button-disabled-text);
+}
+.sacrificeCircle strong {
+  font-family: var(--font-title);
+  font-size: 0.68rem;
+  line-height: 1.2;
+}
+.sacrificeCircle small {
+  font-size: 0.6rem;
+  color: var(--color-text-faint);
+}
+.sacrificeCircle:disabled small {
+  color: var(--button-disabled-text);
+}
+.sacrificeDisc {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 54px;
+  height: 54px;
+  border-radius: var(--radius-orb);
+  border: 1px solid var(--border-gold);
+  background: radial-gradient(
+    circle at 50% 38%,
+    var(--color-surface-650),
+    var(--color-surface-950) 74%
+  );
+  color: var(--color-gold-300);
+}
+.tryBox {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  width: min(430px, 100%);
+  padding: 10px;
+  border: 1px solid var(--box-border);
+  border-radius: var(--box-radius);
+  background: var(--box-bg);
+}
+.chance {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-title);
+  font-weight: 800;
+  color: var(--color-gold-100);
+}
+.chanceHint {
+  font-size: 0.72rem;
+  color: var(--color-text-faint);
+  text-align: center;
+}
+.warning {
+  font-size: 0.76rem;
+  color: var(--color-red-200);
+  text-align: center;
+}
+.legacyChoice {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+}
+.rarityFilters {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  width: min(520px, 100%);
+}
+.rarityButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 7px 10px;
+  cursor: pointer;
+  background: var(--button-ghost-bg);
+  border: 1px solid var(--button-ghost-border);
+  border-radius: var(--radius-button);
+  color: var(--button-ghost-text);
+  font-family: var(--font-title);
+  font-weight: 800;
+  font-size: 0.74rem;
+  letter-spacing: 0.6px;
+}
+.rarityButton span {
+  color: var(--color-text-faint);
+  font-weight: 400;
+}
+.rarityButton:disabled {
+  cursor: not-allowed;
+  background: var(--button-disabled-bg);
+  border-color: var(--button-disabled-border);
+  color: var(--button-disabled-text);
+}
+.rarityActive {
+  border-color: var(--border-gold-strong);
+  background: var(--chip-bg-active);
+  color: var(--chip-text);
+}
+.pickWrap {
+  position: relative;
+  flex: none;
+}
+.pick {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 126px;
+  min-height: 196px;
+  padding: 14px 10px 10px;
+  cursor: pointer;
+  text-align: center;
+  background: var(--box-bg);
+  border: 1px solid var(--box-border);
+  border-radius: var(--radius-box-large);
+  color: var(--color-text-soft);
+  font-family: inherit;
+}
+.pick:hover {
+  border-color: var(--border-gold-strong);
+}
+.pickActive {
+  border-color: var(--border-gold-strong);
+  box-shadow: 0 0 14px
+    color-mix(in srgb, var(--color-gold-600) 38%, transparent);
+}
+.pickDisc {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 74px;
+  height: 68px;
+  border-radius: var(--radius-orb);
+  border: 1px solid var(--border-gold);
+  background: radial-gradient(
+    circle at 50% 38%,
+    var(--color-surface-650),
+    var(--color-surface-950) 74%
+  );
+  color: var(--color-gold-300);
+}
+.pickText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.pickText strong {
+  font-family: var(--font-title);
+  font-size: 0.76rem;
+  line-height: 1.25;
+}
+.pickText small {
+  font-size: 0.64rem;
+  line-height: 1.35;
+  color: var(--color-text-faint);
+}
+.pickBadge {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-orb);
+  background: var(--chip-bg-active);
+  border: 1px solid var(--chip-border);
+  color: var(--chip-text);
+  font-family: var(--font-title);
+  font-weight: 800;
+  font-size: 0.78rem;
+}
+.pickMinus {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  cursor: pointer;
+  border-radius: var(--radius-button);
+  background: var(--button-secondary-bg);
+  border: 1px solid var(--button-secondary-border);
+  color: var(--button-secondary-text);
+  font-weight: 800;
+}
+
+/* Animação da fusão: brilha carregando, sucesso aumenta o
+   brilho, falha apaga tremendo. Essencial sempre visível;
+   reduced-motion só suaviza (fade, sem tremor). */
+@keyframes fuseCharge {
+  0% {
+    box-shadow:
+      var(--box-shadow),
+      0 0 8px color-mix(in srgb, var(--color-gold-600) 30%, transparent);
+    transform: scale(1);
+  }
+  55% {
+    box-shadow:
+      var(--box-shadow),
+      0 0 42px color-mix(in srgb, var(--color-gold-300) 62%, transparent);
+    transform: scale(1.035);
+  }
+  100% {
+    box-shadow:
+      var(--box-shadow),
+      0 0 66px color-mix(in srgb, var(--color-gold-200) 78%, transparent);
+    transform: scale(1.055);
+  }
+}
+@keyframes fuseBurst {
+  0% {
+    box-shadow:
+      var(--box-shadow),
+      0 0 66px color-mix(in srgb, var(--color-gold-200) 78%, transparent);
+    transform: scale(1.055);
+  }
+  45% {
+    box-shadow:
+      var(--box-shadow),
+      0 0 96px color-mix(in srgb, var(--color-gold-100) 88%, transparent);
+    transform: scale(1.09);
+  }
+  100% {
+    box-shadow:
+      var(--box-shadow),
+      0 0 34px color-mix(in srgb, var(--color-gold-300) 52%, transparent);
+    transform: scale(1.02);
+  }
+}
+@keyframes fuseDie {
+  0% {
+    box-shadow:
+      var(--box-shadow),
+      0 0 60px color-mix(in srgb, var(--color-gold-200) 70%, transparent);
+    transform: translateX(0);
+    filter: brightness(1.25);
+  }
+  25% {
+    transform: translateX(-5px);
+  }
+  50% {
+    transform: translateX(5px);
+    filter: brightness(0.85);
+  }
+  75% {
+    transform: translateX(-3px);
+  }
+  100% {
+    box-shadow:
+      var(--box-shadow),
+      0 0 10px color-mix(in srgb, var(--color-red-500) 42%, transparent);
+    transform: translateX(0);
+    filter: brightness(0.72) saturate(0.7);
+  }
+}
+@keyframes sacrificeConsume {
+  from {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+  to {
+    opacity: 0.18;
+    transform: scale(0.62) translateY(-26px);
+  }
+}
+.charging {
+  animation: fuseCharge 1.25s ease-in forwards;
+}
+.charging .mainDisc {
+  filter: brightness(1.45);
+}
+.fusedGlow {
+  animation: fuseBurst 1.15s ease-out forwards;
+}
+.fusedGlow .mainDisc {
+  filter: brightness(1.6);
+}
+.fuseFailed {
+  animation: fuseDie 1.15s ease-out forwards;
+}
+.sacrificeConsuming {
+  animation: sacrificeConsume 1.25s ease-in forwards;
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .stage {
+    gap: 5px;
+    padding-top: 0;
+  }
+  .mainCircle {
+    width: 86px;
+    height: 86px;
+    padding: 6px 8px;
+    gap: 2px;
+    overflow: hidden;
+  }
+  .mainDisc {
+    width: 27px;
+    height: 27px;
+  }
+  .mainCircle strong {
+    font-size: 0.72rem;
+  }
+  .mainCircle small {
+    font-size: 0.52rem;
+    white-space: nowrap;
+  }
+  .effectLine {
+    font-size: 0.62rem;
+  }
+  .sacrificeRow {
+    width: min(216px, 100%);
+    gap: 8px;
+  }
+  .sacrificeCircle {
+    height: 68px;
+    padding: 5px 4px;
+    gap: 1px;
+    overflow: hidden;
+  }
+  .sacrificeDisc {
+    width: 24px;
+    height: 24px;
+  }
+  .sacrificeCircle strong {
+    font-size: 0.56rem;
+  }
+  .sacrificeCircle small {
+    font-size: 0.52rem;
+  }
+  .tryBox {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 6px 8px;
+    gap: 4px 10px;
+  }
+  .legacyChoice {
+    order: 3;
+  }
+  .chance {
+    font-size: 0.82rem;
+  }
+  .warning {
+    display: none;
+  }
+  .mainStep {
+    display: none;
+  }
+  .effectLine {
+    display: none;
+  }
+  .mainMeta {
+    display: none;
+  }
+  .pick {
+    width: 138px;
+    min-height: 158px;
+    padding: 10px 8px 8px;
+  }
+  .pickDisc {
+    width: 54px;
+    height: 54px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .charging,
+  .fusedGlow,
+  .fuseFailed,
+  .sacrificeConsuming {
+    animation-duration: 0.3s;
+  }
+  .fuseFailed {
+    animation-name: fuseDie;
+  }
 }

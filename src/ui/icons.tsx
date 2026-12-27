@@ -976,6 +976,40 @@ export function CreateCardIcon({ size, className }: IconProps) {
   );
 }
 
+/** Relic type symbol (Humberto, 27/12 noite): gauntlet, hammer
+ * and orb as objects — relics are not cards, icon until art. */
+export function RelicTypeIcon({
+  type,
+  size,
+  className,
+}: { type: "gauntlet" | "hammer" | "orb" } & IconProps) {
+  if (type === "hammer") {
+    return (
+      <Base size={size} className={className}>
+        <path d="M13.2 3.2h6.4v5.2h-6.4z" />
+        <path d="M13.2 4.6 9.4 6.4l1.2 2.4 2.6-1.2" />
+        <path d="M15.6 8.4 7.2 17.6c-.7.8-.7 2 .1 2.7.8.7 2 .6 2.7-.2l6.8-7.4" />
+        <path d="M4.5 21h6" opacity=".65" />
+      </Base>
+    );
+  }
+  if (type === "orb") {
+    return (
+      <Base size={size} className={className}>
+        <circle cx="12" cy="11" r="7.5" />
+        <path d="M12 6.2l1.3 3.4 3.5.4-2.7 2.2.9 3.4-3-2-3 2 .9-3.4-2.7-2.2 3.5-.4L12 6.2Z" />
+        <path d="M8.5 21h7M10 18.8h4" opacity=".8" />
+      </Base>
+    );
+  }
+  return (
+    <Base size={size} className={className}>
+      <path d="M8.5 11.5V6.8a1.7 1.7 0 0 1 3.4 0V5.6a1.7 1.7 0 0 1 3.4 0v1a1.7 1.7 0 0 1 3.4 0v5.2c0 3.4-2.2 5.7-5.4 5.7-2 0-3.4-.8-4.8-2.6L6.4 12c-.6-.8-.4-1.9.4-2.4.7-.4 1.6-.1 1.7.7v1.2Z" />
+      <path d="M8.8 17.5h9.4v3.3H8.8z" />
+    </Base>
+  );
+}
+
 /** Two gems fusing into one: fuse relics in the forge. */
 export function FuseIcon({ size, className }: IconProps) {
   return (

@@ -12,12 +12,7 @@ import {
 } from "../../../../core/services/Relics";
 import GameButton from "../../../../ui/GameButton";
 import HelpTip from "../../../../ui/HelpTip";
-import {
-  CrownIcon,
-  GearIcon,
-  HumanIcon,
-  SparkIcon,
-} from "../../../../ui/icons";
+import { CrownIcon, RelicTypeIcon } from "../../../../ui/icons";
 import styles from "./RelicPanel.module.css";
 
 /**
@@ -28,9 +23,9 @@ import styles from "./RelicPanel.module.css";
  */
 
 const TYPE_ICONS: Record<RelicType, React.ReactNode> = {
-  gauntlet: <HumanIcon size={26} />,
-  hammer: <GearIcon size={26} />,
-  orb: <SparkIcon size={26} />,
+  gauntlet: <RelicTypeIcon type="gauntlet" size={26} />,
+  hammer: <RelicTypeIcon type="hammer" size={26} />,
+  orb: <RelicTypeIcon type="orb" size={26} />,
 };
 
 const TYPE_SUBTITLES: Record<RelicType, string> = {

@@ -338,7 +338,8 @@ describe("telas da dupla", () => {
     ).toBeTruthy();
     await click(host, "Fundir");
     // Fundir existe de verdade (27/12): nada de "Em breve".
-    expect(host.textContent).toContain("Selecione a relíquia principal");
+    expect(host.textContent).toContain("Relíquia principal");
+    expect(host.textContent).toContain("Comum → rara 85%");
     expect(host.textContent).not.toContain("Em breve");
     await click(host, "Aprimorar");
     await click(host, "Cards");

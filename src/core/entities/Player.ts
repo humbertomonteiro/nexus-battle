@@ -765,10 +765,10 @@ export class Player {
 
   /**
    * Sacrifice (Fase 5.6): 3 relics of the same type and rarity
-   * raise the main one step. Common -> rare guaranteed, rare ->
-   * legendary 60% (main kept, sacrifices lost), legendary ->
-   * Legado guaranteed spending jewels or risky without them
-   * (27/12). DEV copies sacrifice among
+   * raise the main one step. Common -> rare 85%, rare ->
+   * legendary 50%, legendary -> Legado 30% or guaranteed
+   * spending jewels (Humberto, 27/12 night; main kept and
+   * sacrifices lost on failure). DEV copies sacrifice among
    * themselves and never touch the real collection; with the DEV
    * key on, jewels come from the overlay, never the real save.
    */

@@ -20,10 +20,11 @@ import type { HumanArtifact } from "./Economy";
  * so only the mana variation carries mana.
  *
  * Improvement is sacrifice: 3 relics of the same type and rarity
- * are sacrificed to raise the main one step. Common -> rare is
- * guaranteed; rare -> legendary is 60% (main kept, sacrifices
- * lost on failure); legendary -> Legado is guaranteed and spends
- * jewels. Every number lives in RELICS / the catalog below.
+ * are sacrificed to raise the main one step. Chances (Humberto,
+ * 27/12 night): common -> rare 85%, rare -> legendary 50%,
+ * legendary -> Legado 30% -- or guaranteed spending jewels.
+ * On failure the main is kept and the sacrifices are lost.
+ * Every number lives in RELICS / the catalog below.
  */
 
 export type RelicType = "gauntlet" | "hammer" | "orb";
@@ -93,14 +94,14 @@ export const RELICS = {
   /** Sacrifices needed to raise the main relic one step. */
   sacrificeCount: 3,
   /** Success chance % per step (from rarity). */
-  sacrificeChance: { common: 100, rare: 60, legendary: 100 } as Record<
+  sacrificeChance: { common: 85, rare: 50, legendary: 30 } as Record<
     Exclude<RelicRarity, "legacy">,
     number
   >,
   /** Jewels spent to guarantee the legendary -> Legado step. */
   legacyJewelCost: 3,
   /** Legendary -> Legado without jewels: the risky try (27/12). */
-  legacyChanceWithoutJewels: 40,
+  legacyChanceWithoutJewels: 30,
 } as const;
 
 export interface RelicDef {
@@ -492,9 +493,7 @@ export function sacrificeTerms(
   if (!next || rarity === "legacy") return null;
   if (next === "legacy" && !legacyWithJewels)
     return { next, chance: RELICS.legacyChanceWithoutJewels, jewelCost: 0 };
-  return {
-    next,
-    chance: RELICS.sacrificeChance[rarity],
-    jewelCost: next === "legacy" ? RELICS.legacyJewelCost : 0,
-  };
+  if (next === "legacy")
+    return { next, chance: 100, jewelCost: RELICS.legacyJewelCost };
+  return { next, chance: RELICS.sacrificeChance[rarity], jewelCost: 0 };
 }
