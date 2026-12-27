@@ -71,6 +71,7 @@ import {
   materialById,
 } from "../../../../core/services/Economy";
 import type { NexianElement, People } from "../../../../core/types/Types";
+import FuseRelicsPanel from "./FuseRelicsPanel";
 import styles from "./DuoScreens.module.css";
 
 /**
@@ -79,8 +80,9 @@ import styles from "./DuoScreens.module.css";
  * by alchemist level, zoom on the card with details beside it, and an animation sized by how good the roll was.
  *
  * Redesign (Humberto, 26/12): three forge actions under the
- * subtitle -- improve card, create card, fuse relics (honest
- * "em breve" until its phase). Improving picks a deck (or every
+ * subtitle -- improve card, create card, fuse relics (27/12:
+ * choose button, main on top, three sacrifices below, chance
+ * above the try button). Improving picks a deck (or every
  * card), which opens the list showing the real cards; choosing
  * one closes the list and improves that card. Creating opens a
  * filtered scroll list; two columns (26/12 night redesign):
@@ -462,11 +464,15 @@ export default function ForgePanel({
           por último. Biológica: pergaminho só do tipo e da
           receita — Fragmento Biológico escolhe a raça, Núcleo
           Elementar o elemento, os dois a híbrida, sempre junto
-          do material normal.
+          do material normal. Fundir relíquias: escolha a principal
+          pela raridade, três sacrifícios da mesma família e
+          raridade, chance escrita acima do botão — comum para
+          rara garantido, rara para lendária 60%, lendária para
+          Legado garantido gastando joias. Equipada não sacrifica.
         </HelpTip>
       </div>
       <p className={styles.centerNote}>
-        Aprimore um card · teto do alquimista {cap}%
+        Aprimore, crie e funda · teto do alquimista {cap}%
       </p>
 
       <div className={styles.forgeActions} role="group" aria-label="Ações da forja">
@@ -526,10 +532,7 @@ export default function ForgePanel({
       )}
 
       {action === "fuse" ? (
-        <div className={styles.forgeSoon}>
-          <strong>Fundir relíquias</strong>
-          <span>Em breve: fundir relíquias aqui na forja.</span>
-        </div>
+        <FuseRelicsPanel player={player} createPlayer={createPlayer} />
       ) : action === "create" ? (
         <div className={styles.createWrap}>
           <div className={styles.createTopBar}>
