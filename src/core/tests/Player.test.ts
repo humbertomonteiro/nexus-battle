@@ -635,6 +635,7 @@ describe("Player", () => {
           consumedDevUids: [],
         },
         skillSwapWarningDisabled: false,
+        fuseWarningDisabled: false,
         humanStats: { accuracy: 0, resistance: 0, critical: 0, unspent: 0 },
         economy: expect.objectContaining({
           coins: 0,

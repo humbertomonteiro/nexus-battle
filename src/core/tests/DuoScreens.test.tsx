@@ -129,7 +129,7 @@ describe("telas da dupla", () => {
     expect(host.textContent).toContain("Nenhuma relíquia ainda");
 
     await click(host, "Forja");
-    expect(host.textContent).toContain("Aprimore um card");
+    expect(host.textContent).toContain("Aprimore, crie e funda");
     expect(host.textContent).toContain("Aprimorar");
     expect(host.textContent).not.toContain("Melhore um card");
     // Explicação longa fora da tela: só abre no "?" (25/12).
@@ -282,7 +282,9 @@ describe("telas da dupla", () => {
     expect(host.textContent).toContain("Núcleo Elementar");
     expect(host.textContent).toContain("Metal de Escama Antiga");
     await click(host, "Fundir relíquias");
-    expect(host.textContent).toContain("Em breve");
+    // Fundir existe de verdade (27/12): nada de "Em breve".
+    expect(host.textContent).toContain("Selecione a relíquia principal");
+    expect(host.textContent).not.toContain("Em breve");
     await click(host, "Melhorar card");
     await click(host, "Cards");
     // Busca e botão de filtro dentro da lista (26/12).

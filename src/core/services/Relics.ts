@@ -97,8 +97,10 @@ export const RELICS = {
     Exclude<RelicRarity, "legacy">,
     number
   >,
-  /** Jewels spent on the legendary -> Legado step. */
+  /** Jewels spent to guarantee the legendary -> Legado step. */
   legacyJewelCost: 3,
+  /** Legendary -> Legado without jewels: the risky try (27/12). */
+  legacyChanceWithoutJewels: 40,
 } as const;
 
 export interface RelicDef {
@@ -473,14 +475,23 @@ export const nextRelicRarity = (
         ? "legacy"
         : null;
 
-/** Sacrifice terms for a main relic, written before confirming. */
-export function sacrificeTerms(rarity: RelicRarity): {
+/**
+ * Sacrifice terms for a main relic, written before trying.
+ * Legendary -> Legado is the player's choice (27/12): pay jewels
+ * and guarantee, or try without jewels at the risky chance.
+ */
+export function sacrificeTerms(
+  rarity: RelicRarity,
+  legacyWithJewels = true
+): {
   next: RelicRarity;
   chance: number;
   jewelCost: number;
 } | null {
   const next = nextRelicRarity(rarity);
   if (!next || rarity === "legacy") return null;
+  if (next === "legacy" && !legacyWithJewels)
+    return { next, chance: RELICS.legacyChanceWithoutJewels, jewelCost: 0 };
   return {
     next,
     chance: RELICS.sacrificeChance[rarity],
