@@ -358,6 +358,19 @@ function BattleArenaInner({
     setDrawerSlotFilter(slot);
     setHandDrawerOpen(true);
   }, []);
+  /** Card slide navigation buttons (Humberto, 27/12): arrows page
+   *  the slide sideways, no drag hunting needed. */
+  const cardSlideScrollRef = useRef<HTMLDivElement>(null);
+  const scrollCardSlide = useCallback((direction: 1 | -1) => {
+    const el = cardSlideScrollRef.current;
+    if (!el) return;
+    el.scrollBy({
+      left: direction * Math.max(220, el.clientWidth * 0.8),
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "auto"
+        : "smooth",
+    });
+  }, []);
   /** Skill whose effect is expanded in the plate details (24/12):
    *  elemental techniques carry effects that were invisible in
    *  battle — tapping the skill row shows what it does. */
@@ -1661,7 +1674,7 @@ function BattleArenaInner({
                     boxShadow: `0 0 14px ${meta.color}66, inset 0 0 12px ${meta.color}44`,
                   }}
                 >
-                  {isPhysical ? <SwordsIcon size={20} /> : <ElementIcon element={skill.element as NexianElement} size={20} />}
+                  {isPhysical ? <SwordsIcon size={30} /> : <ElementIcon element={skill.element as NexianElement} size={30} />}
                 </span>
                 <span className={styles.skillPlaqueBody}>
                   <span className={styles.skillPlaqueName}>
@@ -1688,10 +1701,12 @@ function BattleArenaInner({
                   }
                   aria-label={`Recarga ${onCooldown ? (skillCooldowns[skill.id ?? skill.name] ?? skill.turnCooldown) : skill.turnCooldown} rounds`}
                 >
-                  <HourglassIcon size={11} />
-                  {onCooldown
-                    ? (skillCooldowns[skill.id ?? skill.name] ?? skill.turnCooldown)
-                    : skill.turnCooldown}
+                  <HourglassIcon size={13} />
+                  <span>
+                    {onCooldown
+                      ? (skillCooldowns[skill.id ?? skill.name] ?? skill.turnCooldown)
+                      : skill.turnCooldown}
+                  </span>
                 </span>
                 <span className={styles.skillDamage} aria-hidden="true">
                   {skill.healPercent
@@ -1752,7 +1767,7 @@ function BattleArenaInner({
                     people={option.people}
                     element={option.element}
                     kind={option.kind}
-                    size={20}
+                    size={27}
                   />
                 </span>
                 <span className={styles.skillPlaqueBody}>
@@ -1774,8 +1789,10 @@ function BattleArenaInner({
                   }
                   aria-label={`Recarga ${option.cooldownLeft > 0 ? option.cooldownLeft : option.cooldownRounds} rounds`}
                 >
-                  <HourglassIcon size={11} />
-                  {option.cooldownLeft > 0 ? option.cooldownLeft : option.cooldownRounds}
+                  <HourglassIcon size={13} />
+                  <span>
+                    {option.cooldownLeft > 0 ? option.cooldownLeft : option.cooldownRounds}
+                  </span>
                 </span>
                 <span className={styles.skillDamage} aria-hidden="true">
                   {option.damage}
@@ -2806,8 +2823,17 @@ function BattleArenaInner({
                   27/12): it rests right above the strip slots, in
                   front of the nexian, and the slots stay visible
                   and clickable to switch the filter. */}
-              <div className={styles.cardDrawerScroll}>
-                <div className={styles.cardDrawerCards}>
+              <div className={styles.cardDrawerBody}>
+                <button
+                  type="button"
+                  className={styles.cardDrawerNav}
+                  aria-label="Cartas anteriores"
+                  onClick={() => scrollCardSlide(-1)}
+                >
+                  ‹
+                </button>
+                <div className={styles.cardDrawerScroll} ref={cardSlideScrollRef}>
+                  <div className={styles.cardDrawerCards}>
                   {slideCards.map((card, cardIndex) => {
                     const noMana = card.manaCost > p1.mana;
                     const noHp = p1.activeNexian.stats.hp <= hpCostOf(card);
@@ -2857,14 +2883,23 @@ function BattleArenaInner({
                       </button>
                     );
                   })}
-                  {slideCards.length === 0 && (
-                    <div className={styles.noCards}>
-                      {drawerSlotFilter
-                        ? `Nenhuma carta para ${SLOT_LABELS[drawerSlotFilter]}`
-                        : "Nenhuma carta disponível"}
-                    </div>
-                  )}
+                    {slideCards.length === 0 && (
+                      <div className={styles.noCards}>
+                        {drawerSlotFilter
+                          ? `Nenhuma carta para ${SLOT_LABELS[drawerSlotFilter]}`
+                          : "Nenhuma carta disponível"}
+                      </div>
+                    )}
+                  </div>
                 </div>
+                <button
+                  type="button"
+                  className={styles.cardDrawerNav}
+                  aria-label="Próximas cartas"
+                  onClick={() => scrollCardSlide(1)}
+                >
+                  ›
+                </button>
               </div>
             </motion.aside>
           </>
@@ -2984,16 +3019,9 @@ function BattleArenaInner({
           aria-hidden="true"
           data-hover-explanation={hoverCard.card.name}
         >
-          <div
-            className={styles.hoverCardArt}
-            style={{ height: hoverCard.width * (1600 / 1011) }}
-          >
-            <div style={{ transform: `scale(${hoverCard.width / 140})`, transformOrigin: "top left" }}>
-              <Card card={hoverCard.card} disabled={hoverCard.disabled} variant="plain" />
-            </div>
-          </div>
           {/* Explanation on hover (Humberto, 27/12): readable panel
-              under the enlarged card — what it is, what it does,
+              ABOVE the enlarged card (Humberto, 27/12: information
+              on top of the card in the zoom, never below) — what it is, what it does,
               cost and duration, without opening anything. */}
           <div className={styles.hoverCardInfo}>
             <strong>{hoverCard.card.name}</strong>
@@ -3025,6 +3053,14 @@ function BattleArenaInner({
               </span>
               {hoverCard.card.reactive && <span>reação</span>}
             </span>
+          </div>
+          <div
+            className={styles.hoverCardArt}
+            style={{ height: hoverCard.width * (1600 / 1011) }}
+          >
+            <div style={{ transform: `scale(${hoverCard.width / 140})`, transformOrigin: "top left" }}>
+              <Card card={hoverCard.card} disabled={hoverCard.disabled} variant="plain" />
+            </div>
           </div>
         </div>
       )}

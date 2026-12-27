@@ -132,6 +132,13 @@ describe("seleção de cartas no deck (27/12)", () => {
     expect(deck).not.toBeNull();
     expect(deck!.getAttribute("aria-hidden")).toBeNull();
     expect(deck!.disabled).toBe(false);
+    // Slide navigation arrows page the cards (27/12).
+    expect(
+      container.querySelector('button[aria-label="Cartas anteriores"]')
+    ).not.toBeNull();
+    expect(
+      container.querySelector('button[aria-label="Próximas cartas"]')
+    ).not.toBeNull();
     // Switching slot with the slide open refilters in place.
     const handSlot = container.querySelector<HTMLButtonElement>(
       '[data-slot-side="player1"][data-slot="rightHand"]'

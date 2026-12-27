@@ -409,3 +409,31 @@
   border-color: rgba(217,185,104,.85);
   filter: brightness(1.25);
 }
+
+/* Slots a little larger (Humberto, 27/12): player strip slots and
+   opponent field slots both grow, miniature and glyph with them. */
+.fieldSlotsStrip .equipmentSlot {
+  min-height: 116px;
+  --mini-card-width: 64px;
+}
+.fieldSlotsStrip .equipmentSlotGlyph { width: 48px; height: 48px; }
+.fieldSlotsStrip .equipmentSlotFilled .equipmentSlotGlyph {
+  width: 37px; height: 37px;
+}
+.equipmentSlot {
+  min-height: 94px;
+  --mini-card-width: 50px;
+}
+.equipmentSlotFilled .equipmentSlotGlyph { width: 33px; height: 33px; }
+@media (max-height: 500px) and (orientation: landscape) {
+  .fieldSlotsStrip .equipmentSlot { min-height: 80px; --mini-card-width: 44px; }
+  .fieldSlotsStrip .equipmentSlotGlyph { width: 35px; height: 35px; }
+  .fieldSlotsStrip .equipmentSlotFilled .equipmentSlotGlyph { width: 27px; height: 27px; }
+  .equipmentSlot { min-height: 58px; --mini-card-width: 32px; }
+  .equipmentSlotFilled .equipmentSlotGlyph { width: 24px; height: 24px; }
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  .fieldSlotsStrip .equipmentSlot { min-height: 74px; --mini-card-width: 41px; }
+  .fieldSlotsStrip .equipmentSlotFilled .equipmentSlotGlyph { width: 26px; height: 26px; }
+  .equipmentSlot { min-height: 66px; --mini-card-width: 35px; }
+}
