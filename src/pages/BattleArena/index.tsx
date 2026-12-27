@@ -32,6 +32,9 @@ import {
   BiologicalIdentityIcon,
   DeckIcon,
   MenuIcon,
+  StatIcon,
+  ManaCrystalIcon,
+  ReactionIcon,
 } from "../../ui/icons";
 import { stripEmoji } from "../../ui/logText";
 import {
@@ -1262,9 +1265,22 @@ function BattleArenaInner({
         }}
       >
         <div className={styles.plateDetailsHead}>
-          <strong>
-            {nexian.name} · Lv. {nexian.level} · Est. {nexian.stage}
-          </strong>
+          <span
+            className={styles.plateDetailsOrb}
+            style={{
+              color: ELEMENT_META[nexian.element]?.color,
+              borderColor: ELEMENT_META[nexian.element]?.color,
+              boxShadow: `0 0 16px ${ELEMENT_META[nexian.element]?.color}66, inset 0 0 12px ${ELEMENT_META[nexian.element]?.color}44`,
+            }}
+          >
+            <PeopleIcon people={nexian.people} size={26} />
+          </span>
+          <span className={styles.plateDetailsTitle}>
+            <strong>{nexian.name}</strong>
+            <small>
+              Lv. {nexian.level} · Estágio {nexian.stage}
+            </small>
+          </span>
           <button
             type="button"
             className={styles.plateDetailsClose}
@@ -1274,23 +1290,44 @@ function BattleArenaInner({
             ✕
           </button>
         </div>
-        <div className={styles.plateSub}>
-          {PEOPLE_LABELS[nexian.people]} · {PASSIVE_LABELS[nexian.people]}{" "}
-          · {ELEMENT_META[nexian.element]?.label}
-          {nexian.secondaryElement
-            ? ` + ${ELEMENT_META[nexian.secondaryElement]?.label}`
-            : ""}
-          {` · precisão ${nexian.getEffectiveStat("accuracy")}`}
-          {` · fraqueza: ${getWeaknesses(nexian.element)
-            .map((w) => ELEMENT_META[w]?.label)
-            .join(", ")}`}
-          {active
-            ? " · evoluído"
-            : evolved
-              ? " · evolução usada"
-              : synVal >= 100
-                ? " · sinergia cheia"
-                : ""}
+        {/* Identity as icon chips (Humberto, 27/12): people, element,
+            weakness and precision read by shape, not by sentence. */}
+        <div className={styles.plateChips}>
+          <span className={styles.plateChip}>
+            <PeopleIcon people={nexian.people} size={15} />
+            {PEOPLE_LABELS[nexian.people]} · {PASSIVE_LABELS[nexian.people]}
+          </span>
+          <span
+            className={styles.plateChip}
+            style={{ color: ELEMENT_META[nexian.element]?.color }}
+          >
+            <ElementIcon element={nexian.element} size={15} />
+            {ELEMENT_META[nexian.element]?.label}
+            {nexian.secondaryElement
+              ? ` + ${ELEMENT_META[nexian.secondaryElement]?.label}`
+              : ""}
+          </span>
+          <span className={styles.plateChip}>
+            <StatIcon stat="accuracy" size={15} />
+            precisão {nexian.getEffectiveStat("accuracy")}
+          </span>
+          <span className={styles.plateChip}>
+            <WarningIcon size={15} />
+            fraqueza:{" "}
+            {getWeaknesses(nexian.element)
+              .map((w) => ELEMENT_META[w]?.label)
+              .join(", ")}
+          </span>
+          {(active || evolved || synVal >= 100) && (
+            <span className={`${styles.plateChip} ${styles.plateChipGold}`}>
+              <SparkIcon size={15} />
+              {active
+                ? "evoluído"
+                : evolved
+                  ? "evolução usada"
+                  : "sinergia cheia"}
+            </span>
+          )}
         </div>
         <p className={styles.platePassive}>
           <strong>Passiva {PASSIVE_LABELS[nexian.people]}:</strong>{" "}
@@ -1301,30 +1338,42 @@ function BattleArenaInner({
             running text. */}
         <div className={styles.detailStats}>
           {[
-            { label: "ATK F", value: nexian.getEffectiveStat("physicalAtk") },
-            { label: "ATK E", value: nexian.getEffectiveStat("elementalAtk") },
-            { label: "DEF", value: nexian.getEffectiveStat("def") },
-            { label: "VEL", value: nexian.getEffectiveStat("vel") },
-            { label: "SIN", value: `+${Math.floor(synVal / 10)}%` },
-            { label: "AMP E", value: `+${amp.elementalPercent}%`, human: true },
-            { label: "AMP F", value: `+${amp.physicalPercent}%`, human: true },
-            { label: "PRE", value: `+${human.statPoints.accuracy}`, human: true },
-            { label: "RES", value: `+${human.statPoints.resistance}`, human: true },
-            { label: "CRI", value: `+${human.statPoints.critical}`, human: true },
+            { label: "ATK F", icon: "physicalAtk" as const, value: nexian.getEffectiveStat("physicalAtk") },
+            { label: "ATK E", icon: "elementalAtk" as const, value: nexian.getEffectiveStat("elementalAtk") },
+            { label: "DEF", icon: "def" as const, value: nexian.getEffectiveStat("def") },
+            { label: "VEL", icon: "vel" as const, value: nexian.getEffectiveStat("vel") },
+            { label: "SIN", icon: null, value: `+${Math.floor(synVal / 10)}%` },
+            { label: "AMP E", icon: "elementalAtk" as const, value: `+${amp.elementalPercent}%`, human: true },
+            { label: "AMP F", icon: "physicalAtk" as const, value: `+${amp.physicalPercent}%`, human: true },
+            { label: "PRE", icon: "accuracy" as const, value: `+${human.statPoints.accuracy}`, human: true },
+            { label: "RES", icon: "resistance" as const, value: `+${human.statPoints.resistance}`, human: true },
+            { label: "CRI", icon: "critical" as const, value: `+${human.statPoints.critical}`, human: true },
           ].map((stat) => (
             <div
               key={stat.label}
               className={`${styles.detailStat} ${stat.human ? styles.detailStatHuman : ""}`}
             >
-              <span className={styles.detailStatLabel}>{stat.label}</span>
+              <span className={styles.detailStatIcon} aria-hidden="true">
+                {stat.icon ? (
+                  <StatIcon stat={stat.icon} size={17} />
+                ) : (
+                  <SparkIcon size={17} />
+                )}
+              </span>
               <span className={styles.detailStatValue}>{stat.value}</span>
+              <span className={styles.detailStatLabel}>{stat.label}</span>
             </div>
           ))}
         </div>
         <div className={styles.humanRow}>
           <span className={styles.humanName}>
-            <HumanIcon size={14} /> {human.name} · Lv. {human.level} ·
-            amplifica o parceiro
+            <span className={styles.humanOrb}>
+              <HumanIcon size={18} />
+            </span>
+            <span>
+              <strong>{human.name}</strong> · Lv. {human.level}
+              <small>amplifica o parceiro</small>
+            </span>
           </span>
         </div>
         {/* Skills live hidden in the details (Fase 1.4 refinement):
@@ -2920,11 +2969,19 @@ function BattleArenaInner({
             aria-label="Janela de reação"
           >
             <div className={styles.reactionPopoverTitle}>
-              <WarningIcon size={15} /> Usar reação?
+              <span className={styles.reactionTitleOrb}>
+                <ReactionIcon size={22} />
+              </span>
+              <span>Reação!</span>
+              {pendingForPlayer.stage !== "annulDodge" && (
+                <span
+                  className={styles.reactionIncoming}
+                  title={`Dano estimado: ${pendingForPlayer.estimatedDamage}`}
+                >
+                  <SwordsIcon size={16} /> ~{pendingForPlayer.estimatedDamage}
+                </span>
+              )}
             </div>
-            <p className={styles.reactionPopoverText}>
-              Uma reação por turno, sem tempo — escolha com calma.
-            </p>
             <p className={styles.reactionPopoverText}>
               {pendingForPlayer.stage === "annulDodge" ? (
                 <>
@@ -2934,68 +2991,128 @@ function BattleArenaInner({
                 <>
                   {p2.activeNexian.name} usa <strong>{pendingForPlayer.skill.name}</strong> em{" "}
                   {p1.activeNexian.name}
-                  {" "}· ~{pendingForPlayer.estimatedDamage} de dano
                   {pendingForPlayer.criticalIncoming
-                    ? " · ⚡ crítico vindo — quebrar o peitoral evita"
+                    ? " · crítico vindo — quebrar o peitoral evita"
                     : ""}
                 </>
               )}
             </p>
+            {/* Choice by shape (Humberto, 27/12): the whole option is
+                the button — big icon in an orb, the verb of what it
+                does, cost as icon chips. One reaction, no timer. */}
             <div className={styles.reactionPopoverOptions}>
               {pendingForPlayer.reactiveCards.map((card) => {
                 const resistance = card.resistancePool ?? 0;
                 return (
-                  <div key={card.name} className={styles.reactionOption}>
-                    <span className={styles.reactionOptionIcon}>
-                      <CardTypeIcon card={card} size={18} />
+                  <button
+                    key={card.name}
+                    type="button"
+                    className={styles.reactionOption}
+                    title={`Usar ${card.name}: absorve até ${resistance} de dano`}
+                    onClick={(e) => {
+                      const r = e.currentTarget.getBoundingClientRect();
+                      pendingFlightStartRef.current = {
+                        x: r.left + r.width / 2,
+                        y: r.top + r.height / 2,
+                      };
+                      resolveReaction({ type: "reactive", card });
+                    }}
+                  >
+                    <span className={styles.reactionOptionOrb}>
+                      <CardTypeIcon card={card} size={30} />
                     </span>
                     <span className={styles.reactionOptionBody}>
-                      <strong>{card.name}</strong>
-                      <small>
-                        resistência {resistance} · {card.manaCost} mana · {card.durationTurns} rounds
-                      </small>
+                      <strong>Absorver</strong>
+                      <small>{card.name}</small>
+                      <span className={styles.reactionChips}>
+                        <span title="Resistência do escudo">
+                          <StatIcon stat="resistance" size={13} /> {resistance}
+                        </span>
+                        <span title="Custo de mana">
+                          <ManaCrystalIcon size={13} /> {card.manaCost}
+                        </span>
+                        <span title="Duração em rounds">
+                          <HourglassIcon size={13} /> {card.durationTurns}
+                        </span>
+                      </span>
                     </span>
-                    <button
-                      className={styles.reactionUseBtn}
-                      onClick={(e) => {
-                        const r = e.currentTarget.getBoundingClientRect();
-                        pendingFlightStartRef.current = {
-                          x: r.left + r.width / 2,
-                          y: r.top + r.height / 2,
-                        };
-                        resolveReaction({ type: "reactive", card });
-                      }}
-                    >
-                      Usar
-                    </button>
-                  </div>
+                    <span className={styles.reactionUseBtn}>Usar</span>
+                  </button>
                 );
               })}
-              {pendingForPlayer.armorReactions.map((reaction) => (
-                <div key={reaction.cardName} className={styles.reactionOption}>
-                  <span className={styles.reactionOptionIcon}>
-                    <CardTypeIcon
-                      card={{ cardType: "armor", armorSubclass: reaction.armorSubclass } as NexianCard}
-                      size={18}
-                    />
-                  </span>
-                  <span className={styles.reactionOptionBody}>
-                    <strong>{reaction.cardName}</strong>
-                    <small>{reaction.label.replace(/^Reação: /, "")}</small>
-                  </span>
+              {pendingForPlayer.armorReactions.map((reaction) => {
+                const verb =
+                  reaction.kind === "dodge"
+                    ? "Desviar"
+                    : reaction.kind === "counter"
+                      ? "Contra-atacar"
+                      : reaction.kind === "breakCritical"
+                        ? "Quebrar peitoral"
+                        : "Anular desvio";
+                return (
                   <button
-                    className={styles.reactionUseBtn}
+                    key={reaction.cardName}
+                    type="button"
+                    className={styles.reactionOption}
+                    title={reaction.label}
                     onClick={() =>
                       resolveReaction({ type: "armor", cardName: reaction.cardName })
                     }
                   >
-                    Reagir
+                    <span className={styles.reactionOptionOrb}>
+                      <CardTypeIcon
+                        card={{ cardType: "armor", armorSubclass: reaction.armorSubclass } as NexianCard}
+                        size={30}
+                      />
+                    </span>
+                    <span className={styles.reactionOptionBody}>
+                      <strong>{verb}</strong>
+                      <small>{reaction.cardName}</small>
+                      <span className={styles.reactionChips}>
+                        {reaction.kind === "dodge" && (
+                          <span title="Chance de desviar do ataque inteiro">
+                            <TargetIcon size={13} /> {reaction.dodgeChance}%
+                          </span>
+                        )}
+                        {reaction.kind === "counter" && (
+                          <span title="Dano do contra-ataque">
+                            <SwordsIcon size={13} /> {reaction.counterDamage}
+                            {reaction.counterPercent
+                              ? ` +${reaction.counterPercent}%`
+                              : ""}
+                          </span>
+                        )}
+                        {reaction.kind === "breakCritical" ? (
+                          <span title="A peça quebra">
+                            <WarningIcon size={13} /> peça quebra
+                          </span>
+                        ) : (
+                          <>
+                            <span title="Gasta 1 de duração">
+                              <HourglassIcon size={13} /> 1
+                            </span>
+                            <span title="Custo de sinergia">
+                              <SparkIcon size={13} /> {reaction.synergyCost}
+                            </span>
+                          </>
+                        )}
+                      </span>
+                    </span>
+                    <span className={styles.reactionUseBtn}>Reagir</span>
                   </button>
-                </div>
-              ))}
+                );
+              })}
             </div>
             <button className={styles.reactionPassBtn} onClick={() => resolveReaction({ type: "pass" })}>
-              {pendingForPlayer.stage === "annulDodge" ? "Não anular — deixar desviar" : "Não usar — deixar acertar"}
+              <span aria-hidden="true">✕</span>
+              <span>
+                Não reagir
+                <small>
+                  {pendingForPlayer.stage === "annulDodge"
+                    ? "deixar desviar"
+                    : `deixar acertar (~${pendingForPlayer.estimatedDamage} de dano)`}
+                </small>
+              </span>
             </button>
           </motion.div>
         )}

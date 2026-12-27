@@ -5041,3 +5041,277 @@
   .handStrip { grid-template-columns: minmax(0,.86fr) minmax(0,1.24fr) auto; }
   .skillZone .skillPlaqueName { font-size: .6rem; }
 }
+
+/* ── Dano em cima, cooldown embaixo (Humberto, 27/12) ──
+   Same stacked column on desktop and phone: damage top-right,
+   amber cooldown chip right below it, orb spilling left. */
+.skillZone .skillPlaque {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-rows: auto auto;
+  align-items: center;
+  column-gap: .34rem;
+  row-gap: .1rem;
+}
+.skillZone .skillOrb { grid-row: 1 / span 2; }
+.skillZone .skillPlaqueBody { grid-column: 2; grid-row: 1 / span 2; min-width: 0; }
+.skillZone .skillDamage {
+  grid-column: 3; grid-row: 1;
+  justify-self: end; margin: 0;
+}
+.skillZone .skillCooldownOrb {
+  position: static;
+  grid-column: 3; grid-row: 2;
+  justify-self: end;
+}
+
+/* ── Detalhes do nexian no design novo (Humberto, 27/12):
+   preto, vermelho escuro e dourado velho; identidade em chips
+   com ícone, atributos com ícone grande sobre o número. ── */
+.plateDetails {
+  background:
+    radial-gradient(120% 60% at 50% -10%, rgba(122, 18, 28, .5), transparent 60%),
+    linear-gradient(165deg, rgba(26, 18, 20, .98), rgba(5, 4, 6, .99));
+  border: 1px solid rgba(217, 185, 104, .55);
+  border-radius: 14px;
+  box-shadow: 0 22px 48px rgba(0, 0, 0, .9), inset 0 1px 0 rgba(255, 233, 184, .14);
+}
+.plateDetailsHead { gap: .6rem; }
+.plateDetailsOrb {
+  width: 48px; height: 48px; flex-shrink: 0;
+  display: grid; place-items: center;
+  border-radius: 50%;
+  border: 2px solid;
+  background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.16), rgba(0,0,0,.92) 70%);
+}
+.plateDetailsTitle { flex: 1; min-width: 0; display: grid; gap: .05rem; }
+.plateDetailsTitle strong {
+  font-size: 1.12rem; letter-spacing: .4px; color: #f6ead0;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.plateDetailsTitle small { color: var(--gold-light); font-size: .72rem; letter-spacing: .6px; }
+.plateDetailsClose {
+  width: 38px; height: 38px; min-width: 38px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, rgba(90, 22, 30, .9), rgba(10, 5, 7, .95) 75%);
+  border: 1px solid rgba(217, 185, 104, .5);
+}
+.plateDetailsClose:hover { filter: brightness(1.25); }
+.plateChips { display: flex; flex-wrap: wrap; gap: .34rem; margin: .55rem 0 .45rem; }
+.plateChip {
+  display: inline-flex; align-items: center; gap: .32rem;
+  padding: .26rem .55rem;
+  border-radius: 999px;
+  font-size: .72rem; font-weight: 600; color: #ecdfc2;
+  background: linear-gradient(180deg, rgba(58, 20, 26, .85), rgba(14, 8, 10, .95));
+  border: 1px solid rgba(217, 185, 104, .38);
+}
+.plateChip svg { flex-shrink: 0; }
+.plateChipGold {
+  color: #ffe9b8;
+  border-color: rgba(232, 179, 74, .8);
+  background: linear-gradient(180deg, rgba(96, 64, 14, .9), rgba(30, 19, 4, .97));
+}
+.platePassive {
+  padding: .5rem .6rem;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, .55);
+  border-left: 3px solid rgba(176, 32, 48, .85);
+  border-top: 1px solid rgba(217, 185, 104, .18);
+  border-right: 1px solid rgba(217, 185, 104, .18);
+  border-bottom: 1px solid rgba(217, 185, 104, .18);
+}
+.platePassive strong { color: #ffb59d; }
+.detailStats { gap: .36rem; margin: .5rem 0 .3rem; }
+.detailStat {
+  padding: .42rem .12rem .34rem;
+  border-radius: 10px;
+  background: linear-gradient(180deg, rgba(40, 26, 30, .92), rgba(6, 4, 7, .97));
+  border: 1px solid rgba(217, 185, 104, .3);
+  box-shadow: inset 0 1px 0 rgba(255, 233, 184, .1);
+}
+.detailStatIcon { color: var(--gold-light); display: grid; place-items: center; }
+.detailStatValue { font-size: 1rem; line-height: 1.1; }
+.detailStatLabel { font-size: .5rem; letter-spacing: .8px; }
+.detailStatHuman {
+  border-color: rgba(150, 120, 220, .55);
+  background: linear-gradient(180deg, rgba(38, 24, 62, .92), rgba(10, 6, 20, .97));
+}
+.detailStatHuman .detailStatIcon { color: #c9b3ff; }
+.plateDetails .humanRow {
+  margin-top: .55rem; padding: .45rem .6rem;
+  border-radius: 10px;
+  background: linear-gradient(90deg, rgba(52, 34, 84, .55), rgba(8, 6, 14, .9));
+  border: 1px solid rgba(150, 120, 220, .4);
+}
+.plateDetails .humanName {
+  display: flex; align-items: center; gap: .55rem;
+  color: #e7ddff; font-size: .82rem;
+}
+.plateDetails .humanName small { display: block; color: rgba(201, 179, 255, .8); font-size: .68rem; }
+.humanOrb {
+  width: 38px; height: 38px; flex-shrink: 0;
+  display: grid; place-items: center;
+  border-radius: 50%;
+  color: #d9c8ff;
+  border: 2px solid rgba(150, 120, 220, .75);
+  background: radial-gradient(circle at 35% 30%, rgba(170, 140, 255, .3), rgba(8, 5, 18, .95) 72%);
+  box-shadow: 0 0 14px rgba(150, 120, 220, .45);
+}
+.plateSkillsTitle {
+  display: flex; align-items: center; gap: .45rem;
+}
+.plateSkillsTitle::after {
+  content: ""; flex: 1; height: 1px;
+  background: linear-gradient(90deg, rgba(217, 185, 104, .55), transparent);
+}
+.plateSkills .opponentSkillRow {
+  border-radius: 12px;
+  background: linear-gradient(90deg, rgba(66, 18, 26, .75), rgba(8, 6, 9, .94));
+  border: 1px solid rgba(217, 185, 104, .32);
+}
+.plateSkills .opponentSkillRow:hover { filter: brightness(1.18); }
+@media (max-height: 500px) and (orientation: landscape) {
+  .plateDetailsOrb { width: 40px; height: 40px; }
+  .plateDetailsTitle strong { font-size: .98rem; }
+  .detailStat { padding: .3rem .1rem .24rem; }
+  .detailStatValue { font-size: .86rem; }
+}
+
+/* ── Box de reação intuitivo (Humberto, 27/12): opção inteira é
+   o botão, ícone grande em orbe, verbo da ação, custo em chips
+   com ícone; recusar é a faixa quieta embaixo. ── */
+.reactionPopover {
+  width: min(380px, calc(100vw - 16px));
+  padding: .7rem .75rem .75rem;
+  background:
+    radial-gradient(120% 55% at 50% -12%, rgba(140, 22, 34, .55), transparent 62%),
+    linear-gradient(165deg, rgba(28, 19, 22, .98), rgba(5, 4, 6, .99));
+  border: 1.5px solid rgba(217, 185, 104, .75);
+  border-radius: 16px;
+  clip-path: none;
+  box-shadow: 0 24px 54px rgba(0, 0, 0, .92), 0 0 34px rgba(176, 32, 48, .35);
+}
+.reactionPopover::after { display: none; }
+.reactionPopoverTitle {
+  display: flex; align-items: center; gap: .55rem;
+  font-size: 1.12rem; letter-spacing: .6px;
+}
+.reactionTitleOrb {
+  width: 42px; height: 42px; flex-shrink: 0;
+  display: grid; place-items: center;
+  border-radius: 50%;
+  color: #ffd9a8;
+  border: 2px solid rgba(232, 179, 74, .85);
+  background: radial-gradient(circle at 35% 30%, rgba(176, 32, 48, .75), rgba(12, 4, 6, .96) 74%);
+  box-shadow: 0 0 18px rgba(176, 32, 48, .55);
+}
+.reactionIncoming {
+  margin-left: auto;
+  display: inline-flex; align-items: center; gap: .3rem;
+  padding: .3rem .6rem;
+  border-radius: 999px;
+  font-size: 1rem; font-weight: 800; color: #ffd9a8;
+  background: linear-gradient(180deg, rgba(110, 24, 34, .95), rgba(40, 8, 14, .98));
+  border: 1px solid rgba(255, 150, 120, .65);
+}
+.reactionPopoverText { margin: .45rem 0 .6rem; font-size: .84rem; }
+.reactionPopoverOptions { gap: .5rem; }
+.reactionOption {
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .65rem;
+  width: 100%;
+  padding: .55rem .65rem;
+  text-align: left;
+  font: inherit; color: #f4e8cd;
+  cursor: pointer;
+  border-radius: 14px;
+  background: linear-gradient(90deg, rgba(84, 22, 32, .8), rgba(12, 8, 11, .96));
+  border: 1px solid rgba(217, 185, 104, .5);
+  box-shadow: inset 0 1px 0 rgba(255, 233, 184, .12), 0 8px 20px rgba(0, 0, 0, .55);
+  transition: transform .13s ease, filter .13s ease, border-color .13s ease;
+}
+.reactionOption:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.22);
+  border-color: rgba(255, 214, 140, .95);
+}
+.reactionOption:active { transform: scale(.985); }
+.reactionOptionOrb {
+  width: 58px; height: 58px;
+  display: grid; place-items: center;
+  border-radius: 50%;
+  color: #ffe9b8;
+  border: 2px solid rgba(232, 179, 74, .8);
+  background: radial-gradient(circle at 35% 30%, rgba(255, 233, 184, .22), rgba(0, 0, 0, .94) 72%);
+  box-shadow: 0 0 16px rgba(217, 185, 104, .35), inset 0 0 14px rgba(0, 0, 0, .85);
+}
+.reactionOptionBody { min-width: 0; display: grid; gap: .14rem; }
+.reactionOptionBody strong {
+  font-family: var(--font-title);
+  font-size: 1.02rem; letter-spacing: .4px; color: #fff3da;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.reactionOptionBody small {
+  font-size: .74rem; color: #d8c69c;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.reactionChips { display: flex; flex-wrap: wrap; gap: .3rem; margin-top: .16rem; }
+.reactionChips > span {
+  display: inline-flex; align-items: center; gap: .26rem;
+  padding: .16rem .48rem;
+  border-radius: 999px;
+  font-size: .76rem; font-weight: 700; color: #ffe9b8;
+  background: rgba(0, 0, 0, .6);
+  border: 1px solid rgba(217, 185, 104, .45);
+}
+.reactionUseBtn {
+  display: grid; place-items: center;
+  min-height: 48px;
+  padding: .45rem .85rem;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 214, 140, .95);
+  background: linear-gradient(180deg, #a97c2a, #5e3d10);
+  color: #fff7e2;
+  font-family: var(--font-title);
+  font-size: .92rem; font-weight: 800; letter-spacing: .4px;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, .6), inset 0 1px 0 rgba(255, 240, 200, .5);
+}
+.reactionPopover .reactionPassBtn {
+  display: flex; align-items: center; justify-content: center; gap: .55rem;
+  width: 100%;
+  min-height: 48px;
+  margin-top: .55rem;
+  padding: .45rem .7rem;
+  border-radius: 12px;
+  border: 1px solid rgba(200, 190, 170, .35);
+  background: linear-gradient(180deg, rgba(44, 42, 46, .92), rgba(12, 11, 13, .97));
+  color: #ddd3ba;
+  font: inherit; font-weight: 700;
+  cursor: pointer;
+}
+.reactionPopover .reactionPassBtn small {
+  display: block; font-weight: 500; font-size: .7rem; color: #a99e83;
+}
+.reactionPopover .reactionPassBtn:hover {
+  filter: brightness(1.2);
+  border-color: rgba(230, 220, 195, .6);
+  color: #fff3da;
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .reactionPopover { width: min(352px, calc(100vw - 16px)); padding: .55rem .6rem .6rem; }
+  .reactionTitleOrb { width: 36px; height: 36px; }
+  .reactionPopoverTitle { font-size: 1rem; }
+  .reactionOption { grid-template-columns: 48px minmax(0, 1fr) auto; gap: .5rem; padding: .42rem .52rem; }
+  .reactionOptionOrb { width: 48px; height: 48px; }
+  .reactionOptionOrb svg { width: 25px; height: 25px; }
+  .reactionOptionBody strong { font-size: .92rem; }
+  .reactionUseBtn { min-height: 42px; padding: .38rem .66rem; }
+  .reactionPopover .reactionPassBtn { min-height: 42px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reactionOption { transition: none; }
+  .reactionOption:hover, .reactionOption:active { transform: none; }
+}
