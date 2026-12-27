@@ -38,6 +38,7 @@ import {
 import HelpTip from "../../../../ui/HelpTip";
 import CardShowcase, {
   CardHoverPreview,
+  EmptyCardSlot,
   CardTapPreview,
 } from "../../../../ui/CardShowcase";
 import GameButton from "../../../../ui/GameButton";
@@ -813,11 +814,14 @@ export default function ForgePanel({
               }
               empty={
                 filteredScrolls.length === 0 ? (
-                  <p className={styles.forgeEmpty}>
-                    {ownedScrolls.length === 0
-                      ? "Sem Pergaminho de Forja — ele é a receita da peça."
-                      : "Nenhum pergaminho nesse filtro."}
-                  </p>
+                  <EmptyCardSlot
+                    icon="scroll"
+                    label={
+                      ownedScrolls.length === 0
+                        ? "Sem pergaminho"
+                        : "Nada nesse filtro"
+                    }
+                  />
                 ) : undefined
               }
             >
@@ -1582,15 +1586,17 @@ export default function ForgePanel({
               }
               empty={
                 listCards.length === 0 ? (
-                  <p className={styles.forgeEmpty}>
-                    {search.trim() ||
-                    filters.type !== "all" ||
-                    filters.subclass !== "all" ||
-                    filters.rarity !== "all" ||
-                    filters.biologicalKind !== "all"
-                      ? "Nenhum card encontrado. Limpe a busca ou troque o filtro."
-                      : "Nenhum card aqui ainda. Monte o deck no alquimista ou escolha Cards."}
-                  </p>
+                  <EmptyCardSlot
+                    label={
+                      search.trim() ||
+                      filters.type !== "all" ||
+                      filters.subclass !== "all" ||
+                      filters.rarity !== "all" ||
+                      filters.biologicalKind !== "all"
+                        ? "Nenhum card"
+                        : "Sem cards aqui"
+                    }
+                  />
                 ) : undefined
               }
             >

@@ -81,6 +81,7 @@ import HelpTip from "../../ui/HelpTip";
 import CardZoom from "../../ui/CardZoom";
 import CardShowcase, {
   CardHoverPreview,
+  EmptyCardSlot,
   CardTapPreview,
 } from "../../ui/CardShowcase";
 import GameButton from "../../ui/GameButton";
@@ -2849,11 +2850,13 @@ function BattleArenaInner({
           }
           empty={
             slideCards.length === 0 ? (
-              <div className={styles.noCards}>
-                {drawerSlotFilter
-                  ? `Nenhuma carta para ${SLOT_LABELS[drawerSlotFilter]}`
-                  : "Nenhuma carta disponível"}
-              </div>
+              <EmptyCardSlot
+                label={
+                  drawerSlotFilter
+                    ? `Sem carta p/ ${SLOT_LABELS[drawerSlotFilter]}`
+                    : "Sem cartas aqui"
+                }
+              />
             ) : undefined
           }
         >

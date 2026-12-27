@@ -9,7 +9,7 @@ import {
   isCorruptedCard,
   type NexianCard,
 } from "../core/types/CardsTypes";
-import { HourglassIcon } from "./icons";
+import { DeckIcon, HourglassIcon, ScrollIcon } from "./icons";
 import {
   RARITY_LABELS,
   SLOT_LABELS,
@@ -147,6 +147,39 @@ export default function CardShowcase({
         )}
       </section>
     </>
+  );
+}
+
+/**
+ * Mostrador sem cards (Humberto, 27/12): em vez de texto longo,
+ * um slot de card vazio — forma de card, ícone no centro e
+ * rótulo curto embaixo informando que não tem cards aqui.
+ */
+export function EmptyCardSlot({
+  label = "Sem cards aqui",
+  icon = "deck",
+}: {
+  label?: string;
+  icon?: "deck" | "scroll";
+}) {
+  return (
+    <div className={styles.emptyWrap}>
+      <div
+        className={styles.emptySlot}
+        role="img"
+        aria-label={label}
+        data-empty-card-slot=""
+      >
+        <span className={styles.emptyOrb} aria-hidden="true">
+          {icon === "scroll" ? (
+            <ScrollIcon size={34} />
+          ) : (
+            <DeckIcon size={34} />
+          )}
+        </span>
+        <span className={styles.emptyLabel}>{label}</span>
+      </div>
+    </div>
   );
 }
 

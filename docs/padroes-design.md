@@ -103,6 +103,8 @@ Antes de escrever CSS novo, procure o componente que já resolve:
   deck com busca/filtros e sem mana; receitas da forja no mesmo
   slide), com navegação curta na vertical, explicação no hover
   desktop acima do card e no toque mobile ao lado da carta;
+  sem cards, mostra slot de card vazio (`EmptyCardSlot`) com
+  ícone e rótulo curto, nunca parágrafo explicando;
 - `CardFilterPopup` — filtro padrão com chips;
 - `CardIconFilters` — filtros do mostrador só com ícones, igual
   aos slots sem a caixa do slot: equipamento pela forma,

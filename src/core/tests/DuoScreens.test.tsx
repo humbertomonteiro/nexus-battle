@@ -388,7 +388,11 @@ describe("telas da dupla", () => {
     ) as HTMLButtonElement;
     await act(async () => { hybridFilter.click(); });
     expect(hybridFilter.getAttribute("aria-pressed")).toBe("true");
-    expect(host.textContent).toContain("Nenhum card encontrado");
+    // Sem cards no filtro: slot de card vazio, sem texto longo.
+    const emptySlot = host.querySelector("[data-empty-card-slot]");
+    expect(emptySlot).toBeTruthy();
+    expect(emptySlot!.textContent).toContain("Nenhum card");
+    expect(host.textContent).not.toContain("Monte o deck no alquimista");
     const allFilter = showcase!.querySelector(
       '[data-card-icon-filter="all"]',
     ) as HTMLButtonElement;

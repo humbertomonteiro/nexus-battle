@@ -635,12 +635,6 @@
   color: var(--color-text-bright);
   font-family: inherit;
 }
-.forgeEmpty {
-  margin: 0;
-  font-size: 0.78rem;
-  line-height: 1.45;
-  color: color-mix(in srgb, var(--color-text-muted) 70%, transparent);
-}
 .forgeList {
   list-style: none;
   margin: 0;
@@ -1046,10 +1040,6 @@
     min-height: 36px;
     width: 110px;
     flex: none;
-  }
-  .forgeEmpty {
-    align-self: center;
-    max-width: 180px;
   }
   .forgeList {
     flex-direction: row;
