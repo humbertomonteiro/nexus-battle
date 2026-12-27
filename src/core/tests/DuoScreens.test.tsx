@@ -59,6 +59,20 @@ async function click(host: HTMLElement, label: string) {
 }
 
 describe("telas da dupla", () => {
+  beforeEach(() => {
+    // Desktop por padrão: hover existe; o teste mobile troca.
+    window.matchMedia = ((query: string) => ({
+      matches: false,
+      media: query,
+      onchange: null,
+      addListener: jest.fn(),
+      removeListener: jest.fn(),
+      addEventListener: jest.fn(),
+      removeEventListener: jest.fn(),
+      dispatchEvent: jest.fn(),
+    })) as typeof window.matchMedia;
+  });
+
   test("principal oferece as duas entradas, sem distribuir pontos", async () => {
     const opened: string[] = [];
     let training = 0;
@@ -328,16 +342,28 @@ describe("telas da dupla", () => {
     expect(host.textContent).not.toContain("Em breve");
     await click(host, "Aprimorar");
     await click(host, "Cards");
-    // Busca e botão de filtro dentro da lista (26/12).
+    // Mostrador compartilhado sobe como na batalha (27/12 noite):
+    // busca e filtros dentro dele, mana fora da build.
+    const showcase = host.querySelector("[data-card-showcase]");
+    expect(showcase).toBeTruthy();
     expect(host.querySelector('input[type="search"]')).toBeTruthy();
     expect(host.querySelector('[aria-label="Abrir filtros"]')).toBeTruthy();
+    expect(showcase!.querySelector("[data-card-cost]")).toBeNull();
+    expect(showcase!.textContent).not.toContain("mana");
+    expect(
+      host.querySelector('button[aria-label="Cartas anteriores"]')
+    ).toBeTruthy();
+    expect(
+      host.querySelector('button[aria-label="Próximas cartas"]')
+    ).toBeTruthy();
     expect(host.textContent).toContain("aprimorado");
-    // A lista mostra os cards de verdade, clicáveis (26/12).
+    // O mostrador mostra os cards de verdade, clicáveis.
     const picks = [...host.querySelectorAll('[aria-label^="Melhorar "]')];
     expect(picks.length).toBeGreaterThan(0);
-    expect(picks[0].textContent).toContain("Elmo de Ferro");
+    expect(picks[0].textContent).toContain("Espada Curta");
     await act(async () => { (picks[0] as HTMLElement).click(); });
-    // Lista fechou e o detalhe de melhorar voltou.
+    // Mostrador fechou e o detalhe de melhorar voltou.
+    expect(host.querySelector("[data-card-showcase]")).toBeNull();
     expect(host.textContent).toContain("Aprimorar");
     expect(host.textContent).toContain("Deck 1");
 
@@ -346,6 +372,49 @@ describe("telas da dupla", () => {
     expect(host.textContent).toContain("Deck Iniciante");
     expect(host.textContent).toContain("Deck 2");
     expect(host.textContent).toContain("Deck 3");
+  });
+
+  test("forja mobile: toque no mostrador abre detalhe ao lado, sem mana", async () => {
+    const originalMatchMedia = window.matchMedia;
+    window.matchMedia = ((query: string) => ({
+      matches: query === "(hover: none) and (pointer: coarse)",
+      media: query,
+      onchange: null,
+      addListener: jest.fn(),
+      removeListener: jest.fn(),
+      addEventListener: jest.fn(),
+      removeEventListener: jest.fn(),
+      dispatchEvent: jest.fn(),
+    })) as typeof window.matchMedia;
+    try {
+      const host = await render(
+        <AlchemistScreen
+          player={makePlayer()}
+          createPlayer={() => undefined}
+          onBack={() => undefined}
+          onSwitch={() => undefined}
+        />
+      );
+      await click(host, "Forja");
+      await click(host, "Deck 1");
+      const pick = host.querySelector(
+        '[aria-label="Melhorar Espada Curta"]'
+      ) as HTMLButtonElement;
+      expect(pick).toBeTruthy();
+      await act(async () => { pick.click(); });
+      const explanation = host.querySelector(
+        '[data-card-explanation="Espada Curta"]'
+      );
+      expect(explanation).toBeTruthy();
+      expect(explanation!.className).toContain("tapInfo");
+      expect(explanation!.textContent).not.toContain("mana");
+      expect(host.querySelector("[data-card-cost]")).toBeNull();
+      await click(host, "Aprimorar este card");
+      expect(host.querySelector("[data-card-showcase]")).toBeNull();
+      expect(host.textContent).toContain("Espada Curta");
+    } finally {
+      window.matchMedia = originalMatchMedia;
+    }
   });
 
   test("forja: card de custo 1 não oferece o afixo Leve", async () => {

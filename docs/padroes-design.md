@@ -98,6 +98,11 @@ Antes de escrever CSS novo, procure o componente que já resolve:
 - `DecisionPopup` — caixa de decisão e resultado importante;
 - `DismantleConfirm` — confirmação de desmontar;
 - `CardZoom` — zoom/detalhe padrão de card;
+- `CardShowcase` — mostrador que sobe com os cards (batalha sem
+  filtros, pois os slots filtram; build/aprimorar e montagem de
+  deck com busca/filtros e sem mana; receitas da forja no mesmo
+  slide), com navegação curta na vertical, explicação no hover
+  desktop acima do card e no toque mobile ao lado da carta;
 - `CardFilterPopup` — filtro padrão com chips;
 - `HelpTip` — `?` de explicação curta e setorizada;
 - `ManaOrb` — cristal/orbe de mana;

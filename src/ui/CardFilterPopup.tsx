@@ -105,13 +105,17 @@ export function compareCardsBySort(
   }
 }
 
-function activeCount(filters: CardFilters, defaultSort: CardSortMode): number {
+function activeCount(
+  filters: CardFilters,
+  defaultSort: CardSortMode,
+  showCost = true
+): number {
   return (
     Number(filters.type !== "all") +
     Number(filters.subclass !== "all") +
     Number(filters.rarity !== "all") +
     Number(filters.possession !== "all") +
-    Number(filters.cost !== "all") +
+    Number(showCost && filters.cost !== "all") +
     Number(filters.sort !== defaultSort)
   );
 }
@@ -152,6 +156,7 @@ export default function CardFilterPopup({
   onChange,
   defaultSort,
   showPossession = false,
+  showCost = true,
 }: {
   filters: CardFilters;
   onChange: (filters: CardFilters) => void;
@@ -159,9 +164,11 @@ export default function CardFilterPopup({
   defaultSort: CardSortMode;
   /** Library only: deck building lists usable cards already. */
   showPossession?: boolean;
+  /** Build sem mana (aprimorar): sem grupo nem ordenação por custo. */
+  showCost?: boolean;
 }) {
   const [open, setOpen] = useState(false);
-  const active = activeCount(filters, defaultSort);
+  const active = activeCount(filters, defaultSort, showCost);
 
   useEffect(() => {
     if (!open) return;
@@ -282,6 +289,7 @@ export default function CardFilterPopup({
                   })),
                 ]}
               />
+              {showCost && (
               <ChipGroup<CardCostFilter>
                 label="Custo de mana"
                 value={filters.cost}
@@ -294,13 +302,16 @@ export default function CardFilterPopup({
                   { id: "4+", label: "4+" },
                 ]}
               />
+              )}
               <ChipGroup<CardSortMode>
                 label="Ordenar"
                 value={filters.sort}
                 onPick={(sort) => patch({ sort })}
                 options={[
                   { id: "type", label: "Por tipo" },
-                  { id: "cost", label: "Por custo" },
+                  ...(showCost
+                    ? [{ id: "cost" as CardSortMode, label: "Por custo" }]
+                    : []),
                   { id: "rarity", label: "Por raridade" },
                   { id: "name", label: "Por nome" },
                 ]}

@@ -22,6 +22,8 @@ interface CardProps {
   silhouette?: boolean;
   ariaLabel?: string;
   onClick?: () => void;
+  /** Build (aprimorar/deck): mana é assunto da batalha, some o orbe de custo. */
+  hideCost?: boolean;
 }
 
 /**
@@ -39,7 +41,7 @@ interface CardProps {
  * with the rarity hue, not the type. Degrades gracefully without
  * the frame asset.
  */
-export default function Card({ card, disabled, variant, inDeck, silhouette, ariaLabel, onClick }: CardProps) {
+export default function Card({ card, disabled, variant, inDeck, silhouette, ariaLabel, onClick, hideCost }: CardProps) {
   const corrupted = isCorruptedCard(card);
   const bioIdentity = corrupted ? biologicalIdentityOf(card) : null;
   const artSrc = card.art.includes("/")
@@ -113,12 +115,17 @@ export default function Card({ card, disabled, variant, inDeck, silhouette, aria
           : card.description.replace(/,? por \d+ rounds\.?$/i, ".")}
       </div>
 
-      <div
-        className={`${styles.cost} ${corrupted ? styles.hpCost : ""}`}
-        title={corrupted ? "Custo em HP do parceiro" : "Custo de mana"}
-      >
-        {corrupted ? `${card.hpCostPercent}%` : card.manaCost}
-      </div>
+      {hideCost ? (
+        <div className={styles.costCover} aria-hidden="true" />
+      ) : (
+        <div
+          className={`${styles.cost} ${corrupted ? styles.hpCost : ""}`}
+          title={corrupted ? "Custo em HP do parceiro" : "Custo de mana"}
+          data-card-cost=""
+        >
+          {corrupted ? `${card.hpCostPercent}%` : card.manaCost}
+        </div>
+      )}
       <div className={styles.rounds} title="Quantidade de rounds">
         <HourglassIcon size={11} />
         {card.durationTurns}

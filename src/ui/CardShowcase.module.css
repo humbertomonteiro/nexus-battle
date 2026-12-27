@@ -1,0 +1,388 @@
+/* Mostrador reutilizável (Humberto, 27/12): batalha, aprimorar,
+   receitas e, depois, montagem de deck usam o mesmo slide.
+   Dark sólido e tokens do root; navegação curta na vertical. */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: color-mix(in srgb, var(--color-black) 72%, transparent);
+}
+.panel {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 61;
+  max-height: 82dvh;
+  display: flex;
+  flex-direction: column;
+  padding: 10px 14px calc(12px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--color-gold-900);
+  border-radius: var(--radius-lg) var(--radius-lg) var(--radius-none)
+    var(--radius-none);
+  background: linear-gradient(
+    180deg,
+    var(--color-bg-red),
+    var(--color-surface-950) 72%
+  );
+  box-shadow: var(--shadow-lg);
+  animation: showcaseRise 0.34s cubic-bezier(0.22, 0.8, 0.24, 1);
+}
+/* Batalha: descansa acima da faixa de slots/habilidades, sem
+   tapar os slots — trocar de slot refiltra sem fechar. */
+.aboveStrip {
+  left: 0.6rem;
+  right: auto;
+  bottom: 152px;
+  width: fit-content;
+  max-width: min(840px, 97vw);
+  max-height: 72dvh;
+  padding: 0.35rem 0.6rem 0.5rem;
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius-lg) var(--radius-lg) var(--radius-sm)
+    var(--radius-sm);
+}
+@keyframes showcaseRise {
+  from {
+    transform: translateY(46px);
+    opacity: 0.4;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+.head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+}
+.head > strong {
+  font-family: var(--font-title);
+  font-size: 0.92rem;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: var(--bone);
+  white-space: nowrap;
+}
+.subtitle {
+  font-size: 0.72rem;
+  color: var(--color-text-dim);
+  white-space: nowrap;
+}
+.close {
+  margin-left: auto;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  border: 1px solid var(--button-secondary-border);
+  border-radius: var(--radius-button);
+  background: var(--button-secondary-bg);
+  color: var(--button-ghost-text);
+  font-weight: 900;
+}
+.close:hover {
+  border-color: var(--color-gold-600);
+}
+.filters {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 2px 0 8px;
+}
+.body {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.scroll {
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  touch-action: pan-x;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-gold-600) var(--color-surface-900);
+  -webkit-overflow-scrolling: touch;
+}
+.scroll::-webkit-scrollbar {
+  height: 8px;
+}
+.scroll::-webkit-scrollbar-track {
+  background: var(--color-surface-900);
+  border-radius: var(--radius-sm);
+}
+.scroll::-webkit-scrollbar-thumb {
+  background: linear-gradient(
+    90deg,
+    var(--color-gold-650),
+    var(--color-gold-300),
+    var(--color-gold-650)
+  );
+  border-radius: var(--radius-sm);
+}
+.track {
+  display: flex;
+  gap: 0.7rem;
+  align-items: flex-start;
+  width: max-content;
+  min-width: 100%;
+  margin: 0;
+  padding: 0.35rem 0.3rem 0.45rem;
+  list-style: none;
+}
+.track > li {
+  flex-shrink: 0;
+}
+/* Seta curta (Humberto, 27/12): menor na vertical, centrada
+   nos cards — antes esticava a altura inteira do mostrador. */
+.nav {
+  flex-shrink: 0;
+  width: 32px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-title);
+  font-size: 1.45rem;
+  font-weight: 900;
+  line-height: 1;
+  color: var(--color-gold-200);
+  background: var(--button-secondary-bg);
+  border: 1px solid var(--color-gold-900);
+  border-radius: var(--radius-button);
+  cursor: pointer;
+  text-shadow: 0 1px 3px var(--color-black);
+  transition:
+    filter 0.14s ease,
+    transform 0.14s ease;
+}
+.nav:hover {
+  filter: brightness(var(--button-hover-brightness));
+}
+.nav:active {
+  transform: scale(0.96);
+}
+
+/* Explicação do card: mesma caixa no hover e no toque. */
+.explanation {
+  padding: 0.55rem 0.65rem 0.6rem;
+  color: var(--color-text-warm);
+  background: linear-gradient(
+    180deg,
+    var(--color-surface-850),
+    var(--color-surface-950) 72%
+  );
+  border: 1px solid var(--border-gold-strong);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-md), var(--shadow-inset-light);
+}
+.explanation strong {
+  display: block;
+  font-family: var(--font-title);
+  font-size: 0.92rem;
+  letter-spacing: 0.3px;
+}
+.explanationMeta {
+  display: block;
+  margin-top: 1px;
+  font-size: 0.66rem;
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+  color: var(--color-text-dim);
+}
+.explanation p {
+  margin: 0.38rem 0 0;
+  font-size: 0.76rem;
+  line-height: 1.35;
+}
+.explanationBio {
+  color: var(--rarity-biological-edge);
+}
+.explanationChips {
+  display: flex;
+  gap: 0.35rem;
+  margin-top: 0.45rem;
+  flex-wrap: wrap;
+}
+.explanationChips > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.22rem;
+  padding: 0.14rem 0.45rem;
+  border-radius: var(--radius-chip);
+  font-size: 0.7rem;
+  font-weight: 700;
+  background: var(--color-red-950);
+  border: 1px solid var(--border-gold);
+}
+
+/* Hover desktop: fixo, explicação acima do card ampliado. */
+.hoverPreview {
+  position: fixed;
+  bottom: 10px;
+  z-index: 3000;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  pointer-events: none;
+  filter: drop-shadow(
+    0 24px 48px color-mix(in srgb, var(--color-black) 92%, transparent)
+  );
+}
+.hoverArt {
+  position: relative;
+  flex-shrink: 0;
+}
+
+/* Toque mobile: carta no centro, explicação à direita. */
+.tapOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  overflow-y: auto;
+  background: color-mix(in srgb, var(--color-black) 78%, transparent);
+}
+.tapBox {
+  width: min(780px, 96vw);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.45rem;
+  overflow: visible;
+  animation: showcaseRise 0.28s cubic-bezier(0.22, 0.8, 0.24, 1);
+}
+.tapStage {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+}
+.tapCard {
+  grid-column: 2;
+  transform: scale(1.02);
+  margin: 0.7rem 0;
+}
+.tapInfo {
+  grid-column: 3;
+  justify-self: start;
+  width: min(260px, calc(50vw - 92px));
+  margin-left: 0.85rem;
+  border-color: var(--color-gold-600);
+  background: linear-gradient(
+    165deg,
+    var(--color-red-925),
+    var(--color-surface-950) 58%
+  );
+}
+.tapReason {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--color-red-200);
+  text-align: center;
+}
+.tapActions {
+  display: flex;
+  justify-content: center;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .panel {
+    max-height: 90dvh;
+    padding: 6px 10px calc(8px + env(safe-area-inset-bottom));
+  }
+  .aboveStrip {
+    bottom: 126px;
+    max-width: 97vw;
+    padding: 0.25rem 0.45rem 0.4rem;
+  }
+  .head {
+    min-height: 32px;
+  }
+  .close {
+    width: 34px;
+    height: 34px;
+  }
+  .nav {
+    width: 28px;
+    height: 38px;
+    font-size: 1.25rem;
+  }
+  .filters {
+    padding-bottom: 5px;
+  }
+  .tapBox {
+    gap: 0.35rem;
+    padding: 0.25rem;
+  }
+  .tapCard {
+    transform: scale(0.82);
+    margin: -0.65rem 0;
+  }
+  .tapInfo {
+    width: min(252px, calc(50vw - 82px));
+    margin-left: 0.7rem;
+    padding: 0.5rem 0.6rem 0.55rem;
+  }
+  .tapInfo strong {
+    font-size: 0.86rem;
+  }
+  .tapInfo p {
+    font-size: 0.72rem;
+    line-height: 1.28;
+  }
+  .tapActions {
+    gap: 0.45rem;
+  }
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  .aboveStrip {
+    left: 0.3rem;
+    bottom: 128px;
+  }
+  .subtitle {
+    display: none;
+  }
+  .tapBox {
+    width: 98vw;
+  }
+  .tapCard {
+    transform: scale(0.78);
+    margin: -0.8rem -0.9rem;
+  }
+  .tapInfo {
+    width: calc(50vw - 64px);
+    margin-left: 0.45rem;
+    padding: 0.45rem 0.5rem;
+  }
+  .tapInfo strong {
+    font-size: 0.78rem;
+  }
+  .tapInfo p {
+    font-size: 0.68rem;
+    line-height: 1.25;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .panel,
+  .tapBox {
+    animation-duration: 0.01ms;
+  }
+  .nav {
+    transition: none;
+  }
+  .nav:active {
+    transform: none;
+  }
+}

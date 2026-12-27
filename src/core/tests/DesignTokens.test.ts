@@ -87,8 +87,9 @@ describe("padrões de design no root", () => {
       "src/pages/Dashboard/components/DuoScreens/DuoScreens.module.css",
     );
 
-    expect(tokens).toContain(
-      "--button-primary-bg: linear-gradient(165deg, var(--color-gold-700), var(--color-gold-900) 72%);",
+    // Gradiente escolhido pelo Humberto no root (27/12).
+    expect(tokens).toMatch(
+      /--button-primary-bg:\s*linear-gradient\(\s*165deg,\s*var\(--color-gold-600\),\s*var\(--color-gold-800\) 72%\s*\);/,
     );
     expect(tokens).toContain("--button-disabled-bg:");
     expect(gameButton).toContain("background: var(--button-primary-bg);");

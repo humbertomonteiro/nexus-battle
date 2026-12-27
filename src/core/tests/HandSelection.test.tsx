@@ -162,7 +162,7 @@ describe("seleção de cartas no deck (27/12)", () => {
 
   test("toque mobile abre carta no centro com explicação ao lado e botões novos", async () => {
     window.matchMedia = ((query: string) => ({
-      matches: query === "(hover: none)",
+      matches: query === "(hover: none) and (pointer: coarse)",
       media: query,
       onchange: null,
       addListener: jest.fn(),
@@ -179,15 +179,15 @@ describe("seleção de cartas no deck (27/12)", () => {
     );
     expect(explanation).not.toBeNull();
     expect(explanation!.textContent).toContain("Espada Curta");
-    expect(explanation!.className).toContain("cardPreviewInfo");
+    expect(explanation!.className).toContain("tapInfo");
     const back = Array.from(container.querySelectorAll("button")).find(
       (button) => button.textContent?.trim() === "Voltar"
     );
     const play = Array.from(container.querySelectorAll("button")).find(
       (button) => button.textContent?.includes("Materializar card")
     );
-    expect(back?.className).toContain("cardPreviewBack");
-    expect(play?.className).toContain("cardPreviewPlay");
+    expect(back?.className).toContain("ghost");
+    expect(play?.className).toContain("primary");
   });
 
   test("clique no card do deck materializa no slot", async () => {

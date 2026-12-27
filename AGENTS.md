@@ -9,7 +9,7 @@ borda, botão, box, popup, chip ou animação visual, leia **nesta ordem**:
 2. `src/styles/design-tokens.css` — o root único de variáveis do game.
 3. Os componentes recorrentes que já resolvem o caso em `src/ui/`
    (por exemplo `GameButton`, `DecisionPopup`, `CardZoom`, `HelpTip`,
-   `CardFilterPopup` e os ícones de `src/ui/icons.tsx`).
+   `CardShowcase`, `CardFilterPopup` e os ícones de `src/ui/icons.tsx`).
 
 Não faça design “de qualquer jeito” nem recrie um padrão local para uma tela.
 

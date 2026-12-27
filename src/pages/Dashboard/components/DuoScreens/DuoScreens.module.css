@@ -3231,3 +3231,55 @@
     height: 12px;
   }
 }
+
+/* Aprimorar no mostrador compartilhado (Humberto, 27/12 noite):
+   botões de deck sobem os cards como na batalha, com busca e
+   filtros; mana não aparece na build. */
+.forgeShowcaseCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 4px;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: var(--radius-card);
+  cursor: pointer;
+  touch-action: pan-x;
+  transition:
+    transform 0.14s ease,
+    border-color 0.14s ease;
+}
+.forgeShowcaseCard > div:first-child {
+  width: min(148px, 34dvh);
+}
+.forgeShowcaseCard:hover {
+  transform: translateY(-6px);
+  border-color: var(--border-gold);
+}
+.forgeShowcaseCardActive {
+  border-color: var(--color-gold-600);
+  background: linear-gradient(
+    180deg,
+    var(--color-surface-800),
+    var(--color-surface-950)
+  );
+  box-shadow: var(--shadow-md);
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .forgeShowcaseCard > div:first-child {
+    width: min(112px, 27dvh);
+  }
+  .forgeShowcaseCard {
+    gap: 3px;
+    padding: 2px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .forgeShowcaseCard {
+    transition: none;
+  }
+  .forgeShowcaseCard:hover {
+    transform: none;
+  }
+}

@@ -8,7 +8,7 @@ import {
   type EquipmentSlot,
   type NexianCard,
 } from "../../core/types/CardsTypes";
-import { PEOPLE_LABELS, PASSIVE_LABELS, RARITY_LABELS, SLOT_LABELS, ELEMENT_LABELS, biologicalIdentityText, cardTypeLabel } from "../../ui/labels";
+import { PEOPLE_LABELS, PASSIVE_LABELS, RARITY_LABELS, SLOT_LABELS, ELEMENT_LABELS, cardTypeLabel } from "../../ui/labels";
 import { nexianArt, handleNexianArtError, shouldFlipArt, hasCutoutArt } from "../../ui/nexianArt";
 import {
   ElementIcon,
@@ -79,6 +79,11 @@ import {
 } from "../../core/services/ElementalEffects";
 import HelpTip from "../../ui/HelpTip";
 import CardZoom from "../../ui/CardZoom";
+import CardShowcase, {
+  CardHoverPreview,
+  CardTapPreview,
+} from "../../ui/CardShowcase";
+import GameButton from "../../ui/GameButton";
 import { forgeEffectLines } from "../../core/services/Forge";
 import { CATEGORY_LABELS } from "../../core/services/Skills";
 
@@ -253,50 +258,6 @@ function EffectFx({
 
 const MAX_MANA_DISPLAY = 10;
 
-/**
- * One explanation for both readings of a card (Humberto, 27/12):
- * desktop hover puts it ABOVE the enlarged card; the mobile tap
- * preview puts the same panel on the RIGHT of the centered card.
- */
-function CardExplanation({
-  card,
-  className = "",
-}: {
-  card: NexianCard;
-  className?: string;
-}) {
-  const identity = biologicalIdentityText(card);
-  return (
-    <div
-      className={`${styles.hoverCardInfo} ${className}`}
-      data-card-explanation={card.name}
-    >
-      <strong>{card.name}</strong>
-      <span className={styles.hoverCardMeta}>
-        {cardTypeLabel(card)}
-        {isCorruptedCard(card) ? "" : ` · ${RARITY_LABELS[card.rarity]}`} ·{" "}
-        {SLOT_LABELS[card.slot]}
-        {card.twoHanded ? " · duas mãos" : ""}
-      </span>
-      <p>{card.description.replace(/,? por \d+ rounds\.?$/i, ".")}</p>
-      {identity && !card.description.includes(identity.slice(0, 24)) && (
-        <p className={styles.hoverCardBio}>{identity}</p>
-      )}
-      <span className={styles.hoverCardChips}>
-        <span>
-          {isCorruptedCard(card)
-            ? `${card.hpCostPercent}% HP`
-            : `${card.manaCost} mana`}
-        </span>
-        <span>
-          <HourglassIcon size={11} /> {card.durationTurns} rounds
-        </span>
-        {card.reactive && <span>reação</span>}
-      </span>
-    </div>
-  );
-}
-
 interface BattleArenaProps {
   opponent: PlayerProps;
   onRematch?: () => void;
@@ -405,19 +366,6 @@ function BattleArenaInner({
     setDrawerSlotFilter(slot);
     setHandDrawerOpen(true);
   }, []);
-  /** Card slide navigation buttons (Humberto, 27/12): arrows page
-   *  the slide sideways, no drag hunting needed. */
-  const cardSlideScrollRef = useRef<HTMLDivElement>(null);
-  const scrollCardSlide = useCallback((direction: 1 | -1) => {
-    const el = cardSlideScrollRef.current;
-    if (!el) return;
-    el.scrollBy({
-      left: direction * Math.max(220, el.clientWidth * 0.8),
-      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
-        ? "auto"
-        : "smooth",
-    });
-  }, []);
   /** Skill whose effect is expanded in the plate details (24/12):
    *  elemental techniques carry effects that were invisible in
    *  battle — tapping the skill row shows what it does. */
@@ -445,7 +393,7 @@ function BattleArenaInner({
    *  (deck-slide cards and filled equipment slots share it). */
   const openHoverCard = useCallback((card: NexianCard, rect: DOMRect) => {
     if (Date.now() < hoverSuppressUntilRef.current) return;
-    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches)
+    if (!window.matchMedia?.("(hover: hover) and (pointer: fine)")?.matches)
       return;
     playCardHoverSound();
     const width = Math.min(
@@ -510,7 +458,7 @@ function BattleArenaInner({
   const reducedMotion = useMemo(
     () =>
       typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+      window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches,
     []
   );
   const [historyOpen, setHistoryOpen] = useState(false);
@@ -2870,139 +2818,97 @@ function BattleArenaInner({
 
       </section>
 
-      {/* ── Card drawer (mobile landscape, Humberto 24/12): slide of
-          big readable cards over the bottom of the field — drag to
-          browse, tap to read/confirm, close without playing. ── */}
-      <AnimatePresence>
-        {handDrawerOpen && (
-          <>
-            <motion.aside
-              className={styles.cardDrawer}
-              initial={{ y: "105%" }}
-              animate={{ y: 0 }}
-              exit={{ y: "105%" }}
-              transition={{ type: "spring", stiffness: 340, damping: 34 }}
-              role="dialog"
-              aria-label={
-                drawerSlotFilter
-                  ? `Cartas para ${SLOT_LABELS[drawerSlotFilter]}`
-                  : "Suas cartas"
-              }
-              data-slot-filter={drawerSlotFilter ?? "all"}
+      {/* ── Card showcase (Humberto, 27/12): o mesmo mostrador
+          reutilizável da build, aqui sem filtros — os slots já
+          filtram. Descansa acima da faixa, slots clicáveis. ── */}
+      {handDrawerOpen && (
+        <CardShowcase
+          title={
+            drawerSlotFilter ? SLOT_LABELS[drawerSlotFilter] : "Suas cartas"
+          }
+          subtitle="passe o mouse para ampliar"
+          ariaLabel={
+            drawerSlotFilter
+              ? `Cartas para ${SLOT_LABELS[drawerSlotFilter]}`
+              : "Suas cartas"
+          }
+          closeLabel="Fechar cartas"
+          onClose={() => setHandDrawerOpen(false)}
+          backdrop={false}
+          placement="aboveStrip"
+          dataAttrs={{ "data-slot-filter": drawerSlotFilter ?? "all" }}
+          headerExtra={
+            <div
+              className={styles.cardDrawerMana}
+              role="img"
+              aria-label={`Sua mana ${p1.mana} de ${battleState.manaCaps.player1}`}
+              title={`Mana ${p1.mana}/${battleState.manaCaps.player1}`}
             >
-              <div className={styles.cardDrawerHead}>
-                <strong>
-                  {drawerSlotFilter
-                    ? SLOT_LABELS[drawerSlotFilter]
-                    : "Suas cartas"}
-                </strong>
-                <span>passe o mouse para ampliar</span>
-                {/* Mana crystals horizontal in the drawer head
-                    (Humberto, 24/12, annotated screenshot): see
-                    what is left without closing the drawer. */}
-                <div
-                  className={styles.cardDrawerMana}
-                  role="img"
-                  aria-label={`Sua mana ${p1.mana} de ${battleState.manaCaps.player1}`}
-                  title={`Mana ${p1.mana}/${battleState.manaCaps.player1}`}
-                >
-                  <ManaCrystalRow side="player1" idSuffix="drawer" />
-                </div>
-                <button
-                  type="button"
-                  className={styles.cardDrawerClose}
-                  aria-label="Fechar cartas"
-                  onClick={() => setHandDrawerOpen(false)}
-                >
-                  ✕
-                </button>
+              <ManaCrystalRow side="player1" idSuffix="drawer" />
+            </div>
+          }
+          empty={
+            slideCards.length === 0 ? (
+              <div className={styles.noCards}>
+                {drawerSlotFilter
+                  ? `Nenhuma carta para ${SLOT_LABELS[drawerSlotFilter]}`
+                  : "Nenhuma carta disponível"}
               </div>
-              {/* No slots inside the slide anymore (Humberto,
-                  27/12): it rests right above the strip slots, in
-                  front of the nexian, and the slots stay visible
-                  and clickable to switch the filter. */}
-              <div className={styles.cardDrawerBody}>
+            ) : undefined
+          }
+        >
+          {slideCards.map((card, cardIndex) => {
+            const noMana = card.manaCost > p1.mana;
+            const noHp = p1.activeNexian.stats.hp <= hpCostOf(card);
+            const cardDisabled = !isPlayerTurn || noMana || noHp;
+            const playable = isPlayerTurn && !noMana && !noHp;
+            const reason = noHp
+              ? `HP insuficiente p/ o pacto (${hpCostOf(card)})`
+              : noMana
+                ? `Falta mana (${card.manaCost})`
+                : !isPlayerTurn
+                  ? "Aguarde seu turno"
+                  : null;
+            return (
+              <li key={`${card.name}-${cardIndex}`}>
                 <button
                   type="button"
-                  className={styles.cardDrawerNav}
-                  aria-label="Cartas anteriores"
-                  onClick={() => scrollCardSlide(-1)}
+                  data-card-name={card.name}
+                  className={`${styles.cardDrawerCard} ${
+                    playable ? styles.cardPlayable : ""
+                  } ${noMana || noHp ? styles.cardNoMana : ""}`}
+                  aria-disabled={cardDisabled}
+                  aria-label={`${card.name}, ${isCorruptedCard(card) ? `custo ${card.hpCostPercent}% de HP` : `custo ${card.manaCost} de mana`}${reason ? `. ${reason}` : ""}`}
+                  onMouseEnter={(e) =>
+                    openHoverCard(card, e.currentTarget.getBoundingClientRect())
+                  }
+                  onMouseLeave={() => setHoverCard(null)}
+                  onClick={(e) => {
+                    const r = e.currentTarget.getBoundingClientRect();
+                    pendingFlightStartRef.current = {
+                      x: r.left + r.width / 2,
+                      y: r.top + r.height / 2,
+                    };
+                    setHoverCard(null);
+                    hoverSuppressUntilRef.current = Date.now() + 900;
+                    if (window.matchMedia?.("(hover: none) and (pointer: coarse)")?.matches) {
+                      setCardPreview({
+                        card,
+                        disabled: cardDisabled,
+                        reason,
+                      });
+                    } else if (!cardDisabled) {
+                      handleCardClick(card);
+                    }
+                  }}
                 >
-                  ‹
+                  <Card card={card} disabled={cardDisabled} variant="plain" />
                 </button>
-                <div className={styles.cardDrawerScroll} ref={cardSlideScrollRef}>
-                  <div className={styles.cardDrawerCards}>
-                  {slideCards.map((card, cardIndex) => {
-                    const noMana = card.manaCost > p1.mana;
-                    const noHp = p1.activeNexian.stats.hp <= hpCostOf(card);
-                    const cardDisabled = !isPlayerTurn || noMana || noHp;
-                    const playable = isPlayerTurn && !noMana && !noHp;
-                    const reason = noHp
-                      ? `HP insuficiente p/ o pacto (${hpCostOf(card)})`
-                      : noMana
-                        ? `Falta mana (${card.manaCost})`
-                        : !isPlayerTurn
-                          ? "Aguarde seu turno"
-                          : null;
-                    return (
-                      <button
-                        key={`${card.name}-${cardIndex}`}
-                        type="button"
-                        data-card-name={card.name}
-                        className={`${styles.cardDrawerCard} ${
-                          playable ? styles.cardPlayable : ""
-                        } ${noMana || noHp ? styles.cardNoMana : ""}`}
-                        aria-disabled={cardDisabled}
-                        aria-label={`${card.name}, ${isCorruptedCard(card) ? `custo ${card.hpCostPercent}% de HP` : `custo ${card.manaCost} de mana`}${reason ? `. ${reason}` : ""}`}
-                        onMouseEnter={(e) =>
-                          openHoverCard(card, e.currentTarget.getBoundingClientRect())
-                        }
-                        onMouseLeave={() => setHoverCard(null)}
-                        onClick={(e) => {
-                          const r = e.currentTarget.getBoundingClientRect();
-                          pendingFlightStartRef.current = {
-                            x: r.left + r.width / 2,
-                            y: r.top + r.height / 2,
-                          };
-                          setHoverCard(null);
-                          hoverSuppressUntilRef.current = Date.now() + 900;
-                          if (window.matchMedia("(hover: none)").matches) {
-                            setCardPreview({
-                              card,
-                              disabled: cardDisabled,
-                              reason,
-                            });
-                          } else if (!cardDisabled) {
-                            handleCardClick(card);
-                          }
-                        }}
-                      >
-                        <Card card={card} disabled={cardDisabled} variant="plain" />
-                      </button>
-                    );
-                  })}
-                    {slideCards.length === 0 && (
-                      <div className={styles.noCards}>
-                        {drawerSlotFilter
-                          ? `Nenhuma carta para ${SLOT_LABELS[drawerSlotFilter]}`
-                          : "Nenhuma carta disponível"}
-                      </div>
-                    )}
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  className={styles.cardDrawerNav}
-                  aria-label="Próximas cartas"
-                  onClick={() => scrollCardSlide(1)}
-                >
-                  ›
-                </button>
-              </div>
-            </motion.aside>
-          </>
-        )}
-      </AnimatePresence>
+              </li>
+            );
+          })}
+        </CardShowcase>
+      )}
 
       {/* ── Reaction popover: small, above the usable card, field visible ── */}
       <AnimatePresence>
@@ -3177,86 +3083,43 @@ function BattleArenaInner({
         />
       )}
 
-      {/* ── Hover preview: whole card, fixed + clamped, never eaten ── */}
+      {/* ── Hover preview: explicação acima do card ampliado ── */}
       {hoverCard && (
-        <div
-          className={styles.hoverCardPreview}
-          style={{ left: hoverCard.left, width: hoverCard.width }}
-          aria-hidden="true"
-          data-hover-explanation={hoverCard.card.name}
-        >
-          {/* Explanation on hover (Humberto, 27/12): readable panel
-              ABOVE the enlarged card (Humberto, 27/12: information
-              on top of the card in the zoom, never below) — what it is, what it does,
-              cost and duration, without opening anything. */}
-          <CardExplanation card={hoverCard.card} />
-          <div
-            className={styles.hoverCardArt}
-            style={{ height: hoverCard.width * (1600 / 1011) }}
-          >
-            <div style={{ transform: `scale(${hoverCard.width / 140})`, transformOrigin: "top left" }}>
-              <Card card={hoverCard.card} disabled={hoverCard.disabled} variant="plain" />
-            </div>
-          </div>
-        </div>
+        <CardHoverPreview
+          card={hoverCard.card}
+          left={hoverCard.left}
+          width={hoverCard.width}
+          disabled={hoverCard.disabled}
+        />
       )}
 
-      {/* ── Card preview (touch): enlarged, Materializar confirms ── */}
-      <AnimatePresence>
-        {cardPreview && (
-          <motion.div
-            className={styles.overlay}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setCardPreview(null)}
-          >
-            <motion.div
-              className={styles.cardPreviewBox}
-              initial={{ scale: 0.85, y: 24 }}
-              animate={{ scale: 1, y: 0 }}
-              exit={{ scale: 0.9, y: 16 }}
-              transition={{ type: "spring", stiffness: 300, damping: 24 }}
-              onClick={(e) => e.stopPropagation()}
-            >
-              {/* Mobile tap (Humberto, 27/12): card stays centered
-                  and the hover explanation rides on its RIGHT side,
-                  never above it like the desktop zoom. */}
-              <div className={styles.cardPreviewStage}>
-                <div className={styles.cardPreviewCard}>
-                  <Card card={cardPreview.card} disabled={cardPreview.disabled} />
-                </div>
-                <CardExplanation
-                  card={cardPreview.card}
-                  className={styles.cardPreviewInfo}
-                />
-              </div>
-              {cardPreview.reason && (
-                <p className={styles.cardPreviewReason}>
-                  {cardPreview.reason}
-                </p>
-              )}
-              <div className={styles.cardPreviewActions}>
-                <button
-                  type="button"
-                  className={styles.cardPreviewBack}
-                  onClick={() => setCardPreview(null)}
-                >
-                  Voltar
-                </button>
-                <button
-                  type="button"
-                  className={styles.cardPreviewPlay}
-                  disabled={cardPreview.disabled}
-                  onClick={() => handleCardClick(cardPreview.card)}
-                >
-                  <SparkIcon size={16} /> Materializar card
-                </button>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {/* ── Card preview (touch): carta no centro, explicação
+          à direita, Materializar confirma ── */}
+      {cardPreview && (
+        <CardTapPreview
+          card={cardPreview.card}
+          disabled={cardPreview.disabled}
+          reason={cardPreview.reason}
+          onClose={() => setCardPreview(null)}
+          actions={
+            <>
+              <GameButton
+                variant="ghost"
+                onClick={() => setCardPreview(null)}
+              >
+                Voltar
+              </GameButton>
+              <GameButton
+                variant="primary"
+                disabled={cardPreview.disabled}
+                onClick={() => handleCardClick(cardPreview.card)}
+              >
+                <SparkIcon size={16} /> Materializar card
+              </GameButton>
+            </>
+          }
+        />
+      )}
 
       {/* ── History drawer ───────────────────────── */}
       <AnimatePresence>

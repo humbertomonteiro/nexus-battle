@@ -36,6 +36,11 @@ import {
   StatIcon,
 } from "../../../../ui/icons";
 import HelpTip from "../../../../ui/HelpTip";
+import CardShowcase, {
+  CardHoverPreview,
+  CardTapPreview,
+} from "../../../../ui/CardShowcase";
+import GameButton from "../../../../ui/GameButton";
 import CardZoom from "../../../../ui/CardZoom";
 import CardFilterPopup, {
   compareCardsBySort,
@@ -92,7 +97,10 @@ import styles from "./DuoScreens.module.css";
  * card), which opens the list showing the real cards; choosing
  * one closes the list and improves that card. Creating opens a
  * filtered scroll showcase; two columns (26/12 night redesign,
- * recipe showcase 27/12): each scroll reads as a recipe card
+ * recipe showcase 27/12; improve showcase 27/12 night): deck
+ * buttons raise the shared CardShowcase slide like battle, with
+ * search/filters and no mana shown in the build; each scroll
+ * reads as a recipe card
  * (icon on top, name below, needed items), selecting it flies
  * to the reserved recipe area on the left, subclass choices sit
  * on the right with their own colors/icons, and the created
@@ -136,7 +144,7 @@ export default function ForgePanel({
   // Search + filter button live inside the card list (26/12).
   const [search, setSearch] = useState("");
   const [filters, setFilters] = useState<CardFilters>(() =>
-    defaultCardFilters("cost"),
+    defaultCardFilters("type"),
   );
   const [notice, setNotice] = useState("");
   const [createPath, setCreatePath] = useState<CreationPath>("weaponPhysical");
@@ -174,7 +182,12 @@ export default function ForgePanel({
   } | null>(null);
   const recipePanelRef = useRef<HTMLElement | null>(null);
   const recipeFlightRef = useRef<HTMLDivElement | null>(null);
-  const scrollShowcaseRef = useRef<HTMLUListElement | null>(null);
+  const [improveHover, setImproveHover] = useState<{
+    card: NexianCard;
+    left: number;
+    width: number;
+  } | null>(null);
+  const [improveTap, setImproveTap] = useState<NexianCard | null>(null);
   const [zoom, setZoom] = useState(false);
   const [createdZoom, setCreatedZoom] = useState(false);
   const [lastRoll, setLastRoll] = useState<LastRoll | null>(null);
@@ -192,7 +205,7 @@ export default function ForgePanel({
     const to = target.getBoundingClientRect();
     const reduced = window.matchMedia?.(
       "(prefers-reduced-motion: reduce)",
-    ).matches;
+    )?.matches;
     const dx =
       to.left +
       to.width / 2 -
@@ -306,6 +319,27 @@ export default function ForgePanel({
           return deck ? deckLabel(deck) : "";
         })();
   const rolling = lastRoll?.cardName === selected.name ? lastRoll : null;
+  const pickImproveCard = (card: NexianCard) => {
+    setSelectedName(card.name);
+    setNotice("");
+    setImproveHover(null);
+    setImproveTap(null);
+    setListSource(null);
+  };
+  const openImproveHover = (card: NexianCard, rect: DOMRect) => {
+    if (!window.matchMedia?.("(hover: hover) and (pointer: fine)")?.matches)
+      return;
+    const width = Math.min(
+      205,
+      window.innerWidth - 16,
+      (window.innerHeight - 16) * (1011 / 1600),
+    );
+    const left = Math.min(
+      Math.max(rect.left + rect.width / 2 - width / 2, 8),
+      window.innerWidth - width - 8,
+    );
+    setImproveHover({ card, left, width });
+  };
 
   const forge = () => {
     const result = player.forgeCard(selected.name, humanLevel);
@@ -704,35 +738,20 @@ export default function ForgePanel({
       ) : action === "create" ? (
         <div className={styles.createWrap}>
           {scrollListOpen && (
-            <>
-              <div
-                className={styles.createScrollBackdrop}
-                aria-hidden="true"
-                onClick={() => setScrollListOpen(false)}
-              />
-              <section
-                className={styles.createScrollPanel}
-                aria-label="Lista de pergaminhos"
-              >
-                <div className={styles.createScrollHead}>
-                  <strong>Receitas</strong>
-                  <span>
-                    {ownedScrolls.reduce(
-                      (sum, entry) =>
-                        sum + (economy.materials[entry.material.id] ?? 0),
-                      0,
-                    )}{" "}
-                    pergaminhos na bolsa
-                  </span>
-                  <button
-                    type="button"
-                    className={styles.createScrollClose}
-                    aria-label="Fechar mostrador de receitas"
-                    onClick={() => setScrollListOpen(false)}
-                  >
-                    ✕
-                  </button>
-                </div>
+            <CardShowcase
+              title="Receitas"
+              subtitle={`${ownedScrolls.reduce(
+                (sum, entry) =>
+                  sum + (economy.materials[entry.material.id] ?? 0),
+                0,
+              )} pergaminhos na bolsa`}
+              ariaLabel="Lista de pergaminhos"
+              closeLabel="Fechar mostrador de receitas"
+              onClose={() => setScrollListOpen(false)}
+              navPrevLabel="Receitas anteriores"
+              navNextLabel="Próximas receitas"
+              listLabel="Mostrador de receitas"
+              filters={
                 <div className={styles.createScrollFilters}>
                   <label>
                     <FilterIcon size={15} /> Tipo
@@ -790,32 +809,17 @@ export default function ForgePanel({
                     </select>
                   </label>
                 </div>
-                {filteredScrolls.length === 0 ? (
+              }
+              empty={
+                filteredScrolls.length === 0 ? (
                   <p className={styles.forgeEmpty}>
                     {ownedScrolls.length === 0
                       ? "Sem Pergaminho de Forja — ele é a receita da peça."
                       : "Nenhum pergaminho nesse filtro."}
                   </p>
-                ) : (
-                  <div className={styles.createScrollShowcase}>
-                    <button
-                      type="button"
-                      className={styles.createScrollNav}
-                      aria-label="Receitas anteriores"
-                      onClick={() =>
-                        scrollShowcaseRef.current?.scrollBy({
-                          left: -(scrollShowcaseRef.current.clientWidth * 0.8),
-                          behavior: "smooth",
-                        })
-                      }
-                    >
-                      ‹
-                    </button>
-                    <ul
-                      ref={scrollShowcaseRef}
-                      className={styles.createScrollList}
-                      aria-label="Mostrador de receitas"
-                    >
+                ) : undefined
+              }
+            >
                       {filteredScrolls.map(
                         ({ material: scroll, recipe: entry }) => {
                           const preview = scrollPreview(scroll, entry);
@@ -923,24 +927,7 @@ export default function ForgePanel({
                           );
                         },
                       )}
-                    </ul>
-                    <button
-                      type="button"
-                      className={styles.createScrollNav}
-                      aria-label="Próximas receitas"
-                      onClick={() =>
-                        scrollShowcaseRef.current?.scrollBy({
-                          left: scrollShowcaseRef.current.clientWidth * 0.8,
-                          behavior: "smooth",
-                        })
-                      }
-                    >
-                      ›
-                    </button>
-                  </div>
-                )}
-              </section>
-            </>
+            </CardShowcase>
           )}
 
           <div className={styles.createLayout}>
@@ -1115,6 +1102,7 @@ export default function ForgePanel({
                     <Card
                       card={createdCard}
                       variant="detail"
+                      hideCost
                       ariaLabel={`Ampliar ${createdCard.name}`}
                       onClick={() => setCreatedZoom(true)}
                     />
@@ -1393,75 +1381,8 @@ export default function ForgePanel({
             </p>
           )}
         </div>
-      ) : listSource ? (
-        <div className={styles.forgeListWrap}>
-          <div className={styles.forgeListHead}>
-            <strong>{listTitle}</strong>
-            <button
-              type="button"
-              className={styles.forgeListClose}
-              aria-label="Fechar lista de cards"
-              onClick={() => setListSource(null)}
-            >
-              ✕
-            </button>
-          </div>
-          <div className={styles.forgeSearchRow}>
-            <input
-              className={styles.forgeSearch}
-              type="search"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Buscar card…"
-              aria-label="Buscar card para melhorar"
-            />
-            <CardFilterPopup
-              filters={filters}
-              onChange={setFilters}
-              defaultSort="cost"
-            />
-          </div>
-          {listCards.length === 0 && (
-            <p className={styles.forgeEmpty}>
-              {search.trim()
-                ? "Nenhum card encontrado. Limpe a busca ou troque o filtro."
-                : "Nenhum card aqui ainda. Monte o deck no alquimista ou escolha Cards."}
-            </p>
-          )}
-          <ul
-            className={styles.forgeList}
-            aria-label={`Cards de ${listTitle} para melhorar`}
-          >
-            {listCards.map((card) => {
-              const percent = record[card.name]?.percent ?? 0;
-              return (
-                <li key={card.name}>
-                  <div
-                    className={`${styles.forgeCardPick} ${
-                      card.name === selected.name
-                        ? styles.forgeCardPickActive
-                        : ""
-                    }`}
-                  >
-                    <Card
-                      card={card}
-                      ariaLabel={`Melhorar ${card.name}`}
-                      onClick={() => {
-                        setSelectedName(card.name);
-                        setNotice("");
-                        setListSource(null);
-                      }}
-                    />
-                    <span className={styles.forgeCardPickMeta}>
-                      {percent}% aprimorado{card.devOnly ? " · DEV" : ""}
-                    </span>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
       ) : (
+        <>
         <div className={styles.forgeLayout}>
           <div className={styles.forgeInfo}>
             <div className={styles.forgeInfoHead}>
@@ -1614,6 +1535,7 @@ export default function ForgePanel({
               <Card
                 card={selected}
                 variant="detail"
+                hideCost
                 ariaLabel={`Ampliar ${selected.name}`}
                 onClick={() => setZoom(true)}
               />
@@ -1630,6 +1552,121 @@ export default function ForgePanel({
             </div>
           </figure>
         </div>
+          {listSource && (
+            <CardShowcase
+              title={listTitle}
+              subtitle={`${listCards.length} cards · passe o mouse ou toque para ver`}
+              ariaLabel={`Cards de ${listTitle} para melhorar`}
+              closeLabel="Fechar mostrador de cards"
+              onClose={() => {
+                setImproveHover(null);
+                setListSource(null);
+              }}
+              listLabel={`Cards de ${listTitle} para melhorar`}
+              filters={
+                <>
+                  <input
+                    className={styles.forgeSearch}
+                    type="search"
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                    placeholder="Buscar card…"
+                    aria-label="Buscar card para melhorar"
+                  />
+                  <CardFilterPopup
+                    filters={filters}
+                    onChange={setFilters}
+                    defaultSort="type"
+                    showCost={false}
+                  />
+                </>
+              }
+              empty={
+                listCards.length === 0 ? (
+                  <p className={styles.forgeEmpty}>
+                    {search.trim()
+                      ? "Nenhum card encontrado. Limpe a busca ou troque o filtro."
+                      : "Nenhum card aqui ainda. Monte o deck no alquimista ou escolha Cards."}
+                  </p>
+                ) : undefined
+              }
+            >
+              {listCards.map((card) => {
+                const percent = record[card.name]?.percent ?? 0;
+                return (
+                  <li key={card.name}>
+                    <button
+                      type="button"
+                      data-card-name={card.name}
+                      className={`${styles.forgeShowcaseCard} ${
+                        card.name === selected.name
+                          ? styles.forgeShowcaseCardActive
+                          : ""
+                      }`}
+                      aria-label={`Melhorar ${card.name}`}
+                      aria-pressed={card.name === selected.name}
+                      onMouseEnter={(event) =>
+                        openImproveHover(
+                          card,
+                          event.currentTarget.getBoundingClientRect(),
+                        )
+                      }
+                      onMouseLeave={() => setImproveHover(null)}
+                      onClick={() => {
+                        setImproveHover(null);
+                        if (
+                          window.matchMedia?.("(hover: none) and (pointer: coarse)")?.matches
+                        ) {
+                          setImproveTap(card);
+                        } else {
+                          pickImproveCard(card);
+                        }
+                      }}
+                    >
+                      <Card card={card} variant="plain" hideCost />
+                      <span className={styles.forgeCardPickMeta}>
+                        {percent}% aprimorado{card.devOnly ? " · DEV" : ""}
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </CardShowcase>
+          )}
+          {improveHover && (
+            <CardHoverPreview
+              card={improveHover.card}
+              left={improveHover.left}
+              width={improveHover.width}
+              hideCost
+            />
+          )}
+          {improveTap && (
+            <CardTapPreview
+              card={improveTap}
+              hideCost
+              reason={`${record[improveTap.name]?.percent ?? 0}% aprimorado`}
+              onClose={() => setImproveTap(null)}
+              actions={
+                <>
+                  <GameButton
+                    variant="ghost"
+                    onClick={() => setImproveTap(null)}
+                  >
+                    Voltar
+                  </GameButton>
+                  <GameButton
+                    variant="primary"
+                    onClick={() => pickImproveCard(improveTap)}
+                  >
+                    <HammerIcon size={16} /> Aprimorar este card
+                  </GameButton>
+                </>
+              }
+            />
+          )}
+        </>
+
       )}
 
       {createdZoom && createdCard && (
