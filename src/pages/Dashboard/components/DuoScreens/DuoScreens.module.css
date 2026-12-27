@@ -526,3 +526,107 @@
   .createChoicesPanel .forgeButton{min-height:38px;padding:.5rem}
   .createCreatedFigure{width:104px}
 }
+
+/* Criar como receita (Humberto, 27/12): mostrador de pergaminhos
+   como cards de receita, voo para a área reservada à esquerda,
+   subclasses com cor própria e card criado surgindo sobre a
+   receita. Radius: 4px pequeno/botão, 8px card, 14px box grande,
+   chip pílula, orbe círculo. */
+.createScrollListButton{border-radius:4px;background:linear-gradient(180deg,rgba(90,24,22,.72),rgba(24,5,8,.9));border-color:rgba(176,141,62,.72);color:var(--bone)}
+.createScrollPanel{border-radius:14px;background:linear-gradient(165deg,rgba(18,8,10,.96),rgba(5,3,5,.97));border-color:rgba(176,141,62,.42);box-shadow:inset 0 1px 0 rgba(243,233,210,.06),0 14px 34px rgba(0,0,0,.42)}
+.createScrollFilters select{border-radius:4px;background:#0a0708;border-color:rgba(176,141,62,.48)}
+.createScrollList{display:flex;gap:10px;max-height:none;overflow-x:auto;overflow-y:hidden;padding:4px 2px 10px;scroll-snap-type:x proximity}
+.createScrollList>li{flex:0 0 196px;scroll-snap-align:start}
+.createScrollItem{position:relative;height:100%;min-height:232px;flex-direction:column;align-items:center;gap:8px;padding:16px 12px 12px;text-align:center;border-radius:8px;background:linear-gradient(180deg,var(--recipe-bg,#242428),#070507 78%);border-color:var(--recipe-edge,rgba(176,141,62,.45));box-shadow:inset 0 1px 0 rgba(243,233,210,.08),0 10px 24px rgba(0,0,0,.34);transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+.createScrollItem:hover{transform:translateY(-3px);border-color:var(--recipe-edge,#d9b968);box-shadow:inset 0 1px 0 rgba(243,233,210,.1),0 14px 30px rgba(0,0,0,.46)}
+.createScrollItemActive{border-color:var(--recipe-edge,#d9b968);box-shadow:0 0 0 1px var(--recipe-edge,#d9b968),0 14px 30px rgba(0,0,0,.5)}
+.createRarityCommon{--recipe-bg:#2b2b31;--recipe-edge:#9a9aa2}
+.createRarityRare{--recipe-bg:#16294d;--recipe-edge:#4a7dd6}
+.createRarityLegendary{--recipe-bg:#2c1547;--recipe-edge:#8a5fd0}
+.createRarityBiological{--recipe-bg:#0e3319;--recipe-edge:#3f9e5f}
+.createScrollCount{position:absolute;top:8px;right:8px;padding:2px 8px;border:1px solid rgba(243,233,210,.28);border-radius:999px;background:rgba(0,0,0,.58);font-size:.72rem;color:var(--bone)}
+.createScrollItemIcon{position:relative;width:66px;height:66px;border:2px solid var(--recipe-edge,#d9b968);background:radial-gradient(circle at 35% 28%,rgba(243,233,210,.2),transparent 42%),var(--recipe-bg,#242428);color:var(--bone);box-shadow:inset 0 0 18px rgba(0,0,0,.55),0 6px 16px rgba(0,0,0,.4)}
+.createScrollKindBadge{position:absolute;right:-7px;bottom:-5px;display:grid;place-items:center;width:27px;height:27px;border:1px solid var(--rarity-biological-edge);border-radius:50%;background:#071a0d;color:#b9e4c6}
+.createScrollItemText{align-items:center;flex:none}
+.createScrollItemText strong{font-size:.86rem;color:var(--bone)}
+.createScrollItemText small{padding:2px 8px;border:1px solid rgba(243,233,210,.18);border-radius:999px;background:rgba(0,0,0,.42);color:rgba(243,233,210,.78);text-transform:uppercase;letter-spacing:.45px;font-size:.6rem}
+.createScrollNeeds{display:flex;flex-direction:column;gap:5px;width:100%;margin-top:auto;padding-top:9px;border-top:1px solid rgba(243,233,210,.14);text-align:left}
+.createScrollNeeds>span{display:flex;align-items:center;gap:6px;min-height:24px;padding:3px 7px;border-radius:4px;background:rgba(0,0,0,.42);font-size:.68rem;line-height:1.15;color:rgba(243,233,210,.88)}
+.createScrollNeeds b{margin-left:auto;font-size:.72rem}
+.createScrollNeedOk b{color:#9ed08a}.createScrollNeedMissing{color:#f0b7b7!important}.createScrollNeedMissing b{color:#ff7b7b}
+.createRecipePanel,.createChoicesPanel{border-radius:14px;background:linear-gradient(165deg,rgba(18,8,10,.94),rgba(5,3,5,.97));border-color:rgba(176,141,62,.38)}
+.createRecipePanel{position:relative;overflow:visible;background:linear-gradient(180deg,var(--recipe-bg,rgba(36,36,40,.72)),rgba(5,3,5,.97) 58%);border-color:var(--recipe-edge,rgba(176,141,62,.38))}
+.createRecipeArriving{animation:createRecipeArrive .52s cubic-bezier(.22,.8,.24,1)}
+@keyframes createRecipeArrive{0%{transform:translateX(18px) scale(.985);box-shadow:0 0 0 rgba(217,185,104,0)}55%{box-shadow:0 0 28px rgba(217,185,104,.28)}100%{transform:none;box-shadow:none}}
+.createRecipeHead{flex-direction:column;align-items:center;text-align:center;gap:8px}
+.createRecipeIcon{width:72px;height:72px;border:2px solid var(--recipe-edge,rgba(217,185,104,.65));background:radial-gradient(circle at 35% 28%,rgba(243,233,210,.18),transparent 42%),var(--recipe-bg,#171216);color:var(--bone);box-shadow:inset 0 0 20px rgba(0,0,0,.55),0 8px 20px rgba(0,0,0,.42)}
+.createRecipeTitle{align-items:center}
+.createRecipeTitle strong{color:var(--bone)}
+.createRecipeTitle small{color:rgba(243,233,210,.72)}
+.createIngredients li,.createValue{border-radius:4px;background:rgba(0,0,0,.5)}
+.createChoiceButton{border-radius:4px;background:linear-gradient(180deg,var(--choice-bg,rgba(20,16,20,.92)),rgba(5,3,5,.96));border-color:var(--choice-edge,rgba(176,141,62,.38));color:var(--bone);transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease}
+.createChoiceButton:hover{transform:translateY(-2px);border-color:var(--choice-edge,#d9b968)}
+.createChoiceActive{border-color:var(--choice-edge,#d9b968);box-shadow:0 0 0 1px var(--choice-edge,#d9b968),0 8px 20px rgba(0,0,0,.38);color:var(--bone)}
+.createChoiceButton[data-tone="physical"]{--choice-bg:#3d0d12;--choice-edge:#c94b55}
+.createChoiceButton[data-tone="elemental"]{--choice-bg:#1d1440;--choice-edge:#8a5fd0}
+.createChoiceButton[data-tone="hybrid"]{--choice-bg:#2b1024;--choice-edge:#d9b968;background:linear-gradient(135deg,#3d0d12,#1d1440)}
+.createChoiceButton[data-tone="helmet"]{--choice-bg:#25252b;--choice-edge:#9a9aa2}
+.createChoiceButton[data-tone="chestplate"]{--choice-bg:#33200d;--choice-edge:#b08d3e}
+.createChoiceButton[data-tone="gauntlets"]{--choice-bg:#2b160f;--choice-edge:#c47a4a}
+.createChoiceButton[data-tone="greaves"]{--choice-bg:#17251b;--choice-edge:#6f9e78}
+.createChoiceButton[data-people="drakony"]{--choice-bg:#3d0d12;--choice-edge:#d7263d}
+.createChoiceButton[data-people="nharuk"]{--choice-bg:#211033;--choice-edge:#8a5fd0}
+.createChoiceButton[data-people="kheprid"]{--choice-bg:#2d2408;--choice-edge:#c9a227}
+.createChoiceButton[data-people="thalassai"]{--choice-bg:#0b2742;--choice-edge:#4a9fd6}
+.createChoiceButton[data-people="ferani"]{--choice-bg:#12301c;--choice-edge:#58b06a}
+.createChoiceButton[data-people="etheren"]{--choice-bg:#1d1d33;--choice-edge:#9aa7e8}
+.createChoiceButton[data-element="fire"]{--choice-bg:#3d1208;--choice-edge:#e06428}
+.createChoiceButton[data-element="water"]{--choice-bg:#0b2742;--choice-edge:#4a9fd6}
+.createChoiceButton[data-element="earth"]{--choice-bg:#2b1d0d;--choice-edge:#a8793a}
+.createChoiceButton[data-element="wind"]{--choice-bg:#0d2b29;--choice-edge:#4ab8a8}
+.createChoiceButton[data-element="ice"]{--choice-bg:#12303d;--choice-edge:#6fc6e8}
+.createChoiceButton[data-element="lightning"]{--choice-bg:#332a08;--choice-edge:#d9b928}
+.createChoiceButton[data-element="forest"]{--choice-bg:#12301c;--choice-edge:#58b06a}
+.createChoiceButton[data-element="light"]{--choice-bg:#38300f;--choice-edge:#e8d478}
+.createChoiceButton[data-element="darkness"]{--choice-bg:#211033;--choice-edge:#8a5fd0}
+.createRecipeFlight{position:fixed;z-index:90;display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 12px;pointer-events:none;border:1px solid var(--recipe-edge,#d9b968);border-radius:8px;background:linear-gradient(180deg,var(--recipe-bg,#242428),#070507 78%);color:var(--bone);box-shadow:0 18px 42px rgba(0,0,0,.62);transform-origin:center}
+.createRecipeFlight strong{font-family:'Cinzel',serif;font-size:.86rem;text-align:center}
+.createCreatedOverlay{position:absolute;inset:0;z-index:5;display:grid;place-items:center;padding:18px;border-radius:14px;background:radial-gradient(circle at 50% 42%,rgba(217,185,104,.2),transparent 48%),rgba(0,0,0,.58);backdrop-filter:blur(1.5px)}
+.createCreatedFigure{width:168px;animation:createCardRise .58s cubic-bezier(.18,.9,.24,1.18);filter:drop-shadow(0 18px 30px rgba(0,0,0,.62))}
+@keyframes createCardRise{0%{opacity:0;transform:translateY(34px) scale(.72) rotate(-2deg)}62%{opacity:1;transform:translateY(-6px) scale(1.04) rotate(.5deg)}100%{opacity:1;transform:none}}
+.createCreatedClose{position:absolute;top:10px;right:10px;width:36px;height:36px;border:1px solid rgba(217,185,104,.62);border-radius:4px;background:rgba(5,3,5,.88);color:var(--bone);cursor:pointer;font-weight:900}
+@media (max-height:500px) and (orientation:landscape){
+  .createScrollList>li{flex-basis:154px}
+  .createScrollItem{min-height:176px;padding:11px 9px 9px;gap:6px}
+  .createScrollItemIcon{width:48px;height:48px}
+  .createScrollItemText strong{font-size:.68rem}
+  .createScrollNeeds{gap:3px;padding-top:6px}
+  .createScrollNeeds>span{min-height:20px;padding:2px 5px;font-size:.58rem}
+  .createRecipeIcon{width:52px;height:52px}
+  .createCreatedFigure{width:118px}
+  .createCreatedOverlay{padding:8px}
+}
+@media (prefers-reduced-motion:reduce){
+  .createRecipeArriving,.createCreatedFigure{animation-duration:.01ms}
+  .createScrollItem,.createChoiceButton{transition-duration:.01ms}
+}
+.createScrollShowcase{position:relative}
+.createScrollList{align-items:flex-start;padding-left:34px;padding-right:34px}
+.createScrollItem{height:auto}
+.createScrollNav{position:absolute;top:50%;z-index:2;width:30px;height:54px;transform:translateY(-50%);border:1px solid rgba(217,185,104,.58);border-radius:4px;background:rgba(5,3,5,.9);color:var(--bone);font-size:1.45rem;font-weight:900;cursor:pointer}
+.createScrollNav:first-child{left:0}.createScrollNav:last-child{right:0}
+@media (max-height:500px) and (orientation:landscape){
+  .createScrollList{padding-left:28px;padding-right:28px}
+  .createScrollNav{width:24px;height:44px}
+  .createScrollItem{min-height:164px}
+  .createScrollItemIcon{width:44px;height:44px}
+  .createScrollNeeds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .createScrollNeeds>span{align-items:flex-start}
+}
+.createScrollShowcase{display:grid;grid-template-columns:30px minmax(0,1fr) 30px;align-items:center;gap:6px}
+.createScrollList{padding-left:2px;padding-right:2px;min-width:0}
+.createScrollNav{position:static;transform:none;width:30px}
+@media (max-height:500px) and (orientation:landscape){
+  .createScrollShowcase{grid-template-columns:24px minmax(0,1fr) 24px;gap:4px}
+  .createScrollNav{width:24px}
+}

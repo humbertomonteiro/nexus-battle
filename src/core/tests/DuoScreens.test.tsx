@@ -176,6 +176,14 @@ describe("telas da dupla", () => {
     expect(host.querySelector('[aria-label="Filtro de raridade do pergaminho"]')).toBeTruthy();
     expect(host.querySelector('[aria-label="Filtro de categoria do pergaminho"]')).toBeTruthy();
     expect(host.textContent).toContain("Pergaminho de Arma Comum");
+    // Mostrador de receitas (27/12): card com itens necessários,
+    // não só uma linha de lista.
+    expect(host.querySelector('[aria-label="Mostrador de receitas"]')).toBeTruthy();
+    expect(
+      host.querySelector(
+        '[aria-label="Itens necessários para Pergaminho de Arma Comum"]'
+      )?.textContent
+    ).toContain("60 moedas");
     // Filtro por tipo: só duas mãos.
     const typeFilter = host.querySelector(
       '[aria-label="Filtro de tipo do pergaminho"]'
@@ -281,6 +289,36 @@ describe("telas da dupla", () => {
     expect(host.textContent).toContain("Fragmento Biológico");
     expect(host.textContent).toContain("Núcleo Elementar");
     expect(host.textContent).toContain("Metal de Escama Antiga");
+    // Criar de verdade: o card surge na frente da área da receita.
+    player.activeNexian.gainExp(100);
+    await click(host, "Selecione o pergaminho de forja");
+    const kindFilter3 = host.querySelector(
+      '[aria-label="Filtro de categoria do pergaminho"]'
+    ) as HTMLSelectElement;
+    await act(async () => {
+      kindFilter3.value = "all";
+      kindFilter3.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    const typeFilter4 = host.querySelector(
+      '[aria-label="Filtro de tipo do pergaminho"]'
+    ) as HTMLSelectElement;
+    await act(async () => {
+      typeFilter4.value = "weapon";
+      typeFilter4.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    await click(host, "Pergaminho de Arma Comum");
+    expect(
+      [...host.querySelectorAll("button")].find((b) =>
+        b.textContent?.includes("Ataque físico")
+      )?.getAttribute("data-tone")
+    ).toBe("physical");
+    await click(host, "Criar na forja");
+    expect(host.textContent).toContain("nasceu na forja");
+    expect(
+      host
+        .querySelector('[aria-label="Receita de criação"]')
+        ?.querySelector('[aria-label^="Card criado "]')
+    ).toBeTruthy();
     await click(host, "Fundir relíquias");
     // Fundir existe de verdade (27/12): nada de "Em breve".
     expect(host.textContent).toContain("Selecione a relíquia principal");

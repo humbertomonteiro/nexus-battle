@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { Player, PlayerProps } from "../../../../core/entities/Player";
 import type { NexianCard } from "../../../../core/types/CardsTypes";
 import {
@@ -86,10 +86,12 @@ import styles from "./DuoScreens.module.css";
  * above the try button). Improving picks a deck (or every
  * card), which opens the list showing the real cards; choosing
  * one closes the list and improves that card. Creating opens a
- * filtered scroll list; two columns (26/12 night redesign):
- * recipe on the left as an ingredient list with verified/red-X
- * seals and the coin value last, subclass squares, name input
- * and create button on the right.
+ * filtered scroll showcase; two columns (26/12 night redesign,
+ * recipe showcase 27/12): each scroll reads as a recipe card
+ * (icon on top, name below, needed items), selecting it flies
+ * to the reserved recipe area on the left, subclass choices sit
+ * on the right with their own colors/icons, and the created
+ * card rises in front of where the recipe was.
  */
 
 interface LastRoll {
@@ -155,9 +157,67 @@ export default function ForgePanel({
   const [createElement, setCreateElement] = useState<NexianElement>("fire");
   const [createName, setCreateName] = useState("");
   const [createdCard, setCreatedCard] = useState<NexianCard | null>(null);
+  const [createdKey, setCreatedKey] = useState(0);
+  const [recipeFlight, setRecipeFlight] = useState<{
+    key: number;
+    name: string;
+    kind?: BiologicalKind;
+    rarity: CardRarity;
+    pieceType: CreationPieceType;
+    from: { left: number; top: number; width: number; height: number };
+  } | null>(null);
+  const recipePanelRef = useRef<HTMLElement | null>(null);
+  const recipeFlightRef = useRef<HTMLDivElement | null>(null);
+  const scrollShowcaseRef = useRef<HTMLUListElement | null>(null);
   const [zoom, setZoom] = useState(false);
   const [createdZoom, setCreatedZoom] = useState(false);
   const [lastRoll, setLastRoll] = useState<LastRoll | null>(null);
+  // Selecting a recipe flies a small copy from the showcase to
+  // the reserved recipe area on the left (27/12). Decorative
+  // travel only: reduced motion gets a quick fade in place.
+  useEffect(() => {
+    if (!recipeFlight) return;
+    const clone = recipeFlightRef.current;
+    const target = recipePanelRef.current;
+    if (!clone || !target || typeof clone.animate !== "function") {
+      const timer = window.setTimeout(() => setRecipeFlight(null), 60);
+      return () => window.clearTimeout(timer);
+    }
+    const to = target.getBoundingClientRect();
+    const reduced = window.matchMedia?.(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+    const dx = to.left + to.width / 2 - (recipeFlight.from.left + recipeFlight.from.width / 2);
+    const dy = to.top + Math.min(120, to.height / 2) - (recipeFlight.from.top + recipeFlight.from.height / 2);
+    const animation = clone.animate(
+      reduced
+        ? [{ opacity: 1 }, { opacity: 0 }]
+        : [
+            { transform: "translate(0, 0) scale(1)", opacity: 1 },
+            {
+              transform: `translate(${dx * 0.72}px, ${dy - 34}px) scale(.82)`,
+              opacity: 0.96,
+              offset: 0.68,
+            },
+            {
+              transform: `translate(${dx}px, ${dy}px) scale(.58)`,
+              opacity: 0,
+            },
+          ],
+      { duration: reduced ? 90 : 520, easing: "cubic-bezier(.22,.8,.24,1)", fill: "forwards" }
+    );
+    let cancelled = false;
+    animation.finished
+      .catch(() => undefined)
+      .then(() => {
+        if (!cancelled) setRecipeFlight(null);
+      });
+    return () => {
+      cancelled = true;
+      animation.cancel();
+    };
+  }, [recipeFlight]);
+
   const selected = owned.find((c) => c.name === selectedName) ?? owned[0];
   if (!selected) {
     return (
@@ -413,8 +473,74 @@ export default function ForgePanel({
       ]
     : [];
 
-  const chooseScroll = (scrollId: string) => {
+  const rarityClass = (rarity: CardRarity) =>
+    rarity === "rare"
+      ? styles.createRarityRare
+      : rarity === "legendary"
+        ? styles.createRarityLegendary
+        : rarity === "corrupted"
+          ? styles.createRarityBiological
+          : styles.createRarityCommon;
+  const scrollPieceIcon = (
+    entryRecipe: Pick<NonNullable<ReturnType<typeof parseScrollId>>, "pieceType">,
+    size: number
+  ) =>
+    entryRecipe.pieceType === "armor" ? (
+      <SlotIcon slot="chest" size={size} />
+    ) : entryRecipe.pieceType === "shield" ? (
+      <SlotIcon slot="leftHand" size={size} />
+    ) : (
+      <CardTypeIcon
+        cardType="weapon"
+        twoHanded={entryRecipe.pieceType === "two-handed-weapon"}
+        size={size}
+      />
+    );
+  const scrollPreview = (
+    scroll: (typeof ownedScrolls)[number]["material"],
+    entryRecipe: NonNullable<ReturnType<typeof parseScrollId>>
+  ) => {
+    const previewCost = creationCost(
+      CREATION_PATHS_BY_TYPE[entryRecipe.pieceType][0],
+      entryRecipe.rarity,
+      "chestplate",
+      scroll.id,
+      entryRecipe.kind ?? "element",
+      { twoHanded: entryRecipe.pieceType === "two-handed-weapon" }
+    );
+    return {
+      cost: previewCost,
+      gate: CREATION.levelGate[entryRecipe.rarity],
+      items: previewCost.materials.map((material) => ({
+        ...material,
+        name: materialById(material.materialId)?.name ?? material.materialId,
+        owned: economy.materials[material.materialId] ?? 0,
+      })),
+    };
+  };
+
+  const chooseScroll = (
+    scrollId: string,
+    event?: React.MouseEvent<HTMLButtonElement>
+  ) => {
     const nextRecipe = parseScrollId(scrollId);
+    const source = event?.currentTarget.getBoundingClientRect();
+    const scroll = ownedScrolls.find((entry) => entry.material.id === scrollId);
+    if (nextRecipe && scroll && source && source.width > 0) {
+      setRecipeFlight({
+        key: Date.now(),
+        name: scroll.material.name,
+        kind: nextRecipe.kind,
+        rarity: nextRecipe.rarity,
+        pieceType: nextRecipe.pieceType,
+        from: {
+          left: source.left,
+          top: source.top,
+          width: source.width,
+          height: source.height,
+        },
+      });
+    }
     setCreateScrollId(scrollId);
     setScrollListOpen(false);
     setCreatedCard(null);
@@ -440,6 +566,7 @@ export default function ForgePanel({
     );
     if (!result.ok) { setNotice(result.reason); return; }
     setCreatedCard(result.card);
+    setCreatedKey(Date.now());
     setSelectedName(result.card.name);
     setCreateName("");
     setNotice(`${result.card.name} nasceu na forja e entrou na coleção.`);
@@ -629,53 +756,129 @@ export default function ForgePanel({
                     : "Nenhum pergaminho nesse filtro."}
                 </p>
               ) : (
-                <ul className={styles.createScrollList}>
-                  {filteredScrolls.map(({ material: scroll, recipe: entry }) => (
-                    <li key={scroll.id}>
-                      <button
-                        type="button"
-                        className={`${styles.createScrollItem} ${
-                          chosenScroll?.id === scroll.id
-                            ? styles.createScrollItemActive
-                            : ""
-                        }`}
-                        aria-pressed={chosenScroll?.id === scroll.id}
-                        onClick={() => chooseScroll(scroll.id)}
-                      >
-                        <span className={styles.createScrollItemIcon}>
-                          {entry.kind ? (
-                            <BiologicalIdentityIcon kind={entry.kind} size={22} />
-                          ) : (
-                            <RarityIcon rarity={entry.rarity} size={20} />
-                          )}
-                        </span>
-                        <span className={styles.createScrollItemText}>
-                          <strong>{scroll.name}</strong>
-                          <small>
-                            {CREATION_PIECE_TYPE_LABELS[entry.pieceType]} ·{" "}
-                            {entry.kind
-                              ? entry.kind === "people"
-                                ? "raça"
-                                : entry.kind === "element"
-                                  ? "elemento"
-                                  : "híbrida"
-                              : RARITY_LABELS[entry.rarity].toLowerCase()}
-                          </small>
-                        </span>
-                        <span className={styles.createScrollCount}>
-                          ×{economy.materials[scroll.id] ?? 0}
-                        </span>
-                      </button>
-                    </li>
-                  ))}
+                <div className={styles.createScrollShowcase}>
+                  <button
+                    type="button"
+                    className={styles.createScrollNav}
+                    aria-label="Receitas anteriores"
+                    onClick={() =>
+                      scrollShowcaseRef.current?.scrollBy({
+                        left: -(scrollShowcaseRef.current.clientWidth * 0.8),
+                        behavior: "smooth",
+                      })
+                    }
+                  >
+                    ‹
+                  </button>
+                <ul
+                  ref={scrollShowcaseRef}
+                  className={styles.createScrollList}
+                  aria-label="Mostrador de receitas"
+                >
+                  {filteredScrolls.map(({ material: scroll, recipe: entry }) => {
+                    const preview = scrollPreview(scroll, entry);
+                    const kindLabel = entry.kind
+                      ? entry.kind === "people"
+                        ? "raça"
+                        : entry.kind === "element"
+                          ? "elemento"
+                          : "híbrida"
+                      : RARITY_LABELS[entry.rarity].toLowerCase();
+                    return (
+                      <li key={scroll.id}>
+                        <button
+                          type="button"
+                          className={`${styles.createScrollItem} ${rarityClass(entry.rarity)} ${
+                            chosenScroll?.id === scroll.id
+                              ? styles.createScrollItemActive
+                              : ""
+                          }`}
+                          aria-pressed={chosenScroll?.id === scroll.id}
+                          aria-label={`Usar receita ${scroll.name}`}
+                          onClick={(event) => chooseScroll(scroll.id, event)}
+                        >
+                          <span className={styles.createScrollCount}>
+                            ×{economy.materials[scroll.id] ?? 0}
+                          </span>
+                          <span className={styles.createScrollItemIcon}>
+                            {scrollPieceIcon(entry, 34)}
+                            {entry.kind && (
+                              <span className={styles.createScrollKindBadge}>
+                                <BiologicalIdentityIcon kind={entry.kind} size={17} />
+                              </span>
+                            )}
+                          </span>
+                          <span className={styles.createScrollItemText}>
+                            <strong>{scroll.name}</strong>
+                            <small>
+                              {CREATION_PIECE_TYPE_LABELS[entry.pieceType]} · {kindLabel}
+                              {preview.gate > 1 ? ` · Nv. ${preview.gate}` : ""}
+                            </small>
+                          </span>
+                          <span
+                            className={styles.createScrollNeeds}
+                            aria-label={`Itens necessários para ${scroll.name}`}
+                          >
+                            {preview.items.map((item) => (
+                              <span
+                                key={item.materialId}
+                                className={
+                                  item.owned >= item.quantity
+                                    ? styles.createScrollNeedOk
+                                    : styles.createScrollNeedMissing
+                                }
+                              >
+                                {item.role === "biologicalFragment" ? (
+                                  <BiologicalIdentityIcon kind="people" size={15} />
+                                ) : item.role === "elementalCore" ? (
+                                  <SparkIcon size={15} />
+                                ) : (
+                                  <MaterialIcon size={15} />
+                                )}
+                                {item.quantity}× {item.name}
+                                <b>{item.owned >= item.quantity ? "✓" : "✕"}</b>
+                              </span>
+                            ))}
+                            <span
+                              className={
+                                economy.coins >= preview.cost.coins
+                                  ? styles.createScrollNeedOk
+                                  : styles.createScrollNeedMissing
+                              }
+                            >
+                              <CoinIcon size={15} />
+                              {preview.cost.coins} moedas
+                              <b>{economy.coins >= preview.cost.coins ? "✓" : "✕"}</b>
+                            </span>
+                          </span>
+                        </button>
+                      </li>
+                    );
+                  })}
                 </ul>
+                  <button
+                    type="button"
+                    className={styles.createScrollNav}
+                    aria-label="Próximas receitas"
+                    onClick={() =>
+                      scrollShowcaseRef.current?.scrollBy({
+                        left: scrollShowcaseRef.current.clientWidth * 0.8,
+                        behavior: "smooth",
+                      })
+                    }
+                  >
+                    ›
+                  </button>
+                </div>
               )}
             </section>
           )}
 
           <div className={styles.createLayout}>
             <section
-              className={styles.createRecipePanel}
+              ref={recipePanelRef}
+              key={createScrollId || "sem-receita"}
+              className={`${styles.createRecipePanel} ${recipe ? rarityClass(recipe.rarity) : ""} ${recipe ? styles.createRecipeArriving : ""}`}
               aria-label="Receita de criação"
             >
               <div className={styles.createRecipeHead}>
@@ -818,6 +1021,30 @@ export default function ForgePanel({
                   aparecem aqui.
                 </p>
               )}
+              {createdCard && (
+                <div
+                  key={createdKey}
+                  className={styles.createCreatedOverlay}
+                  aria-label={`Card criado ${createdCard.name}`}
+                >
+                  <figure className={styles.createCreatedFigure}>
+                    <Card
+                      card={createdCard}
+                      variant="detail"
+                      ariaLabel={`Ampliar ${createdCard.name}`}
+                      onClick={() => setCreatedZoom(true)}
+                    />
+                  </figure>
+                  <button
+                    type="button"
+                    className={styles.createCreatedClose}
+                    aria-label="Fechar card criado"
+                    onClick={() => setCreatedCard(null)}
+                  >
+                    ✕
+                  </button>
+                </div>
+              )}
             </section>
 
             <section
@@ -847,6 +1074,13 @@ export default function ForgePanel({
                               : ""
                           }`}
                           aria-pressed={effectivePath === path}
+                          data-tone={
+                            path === "weaponHybrid"
+                              ? "hybrid"
+                              : path === "weaponElemental"
+                                ? "elemental"
+                                : "physical"
+                          }
                           onClick={() => setCreatePath(path)}
                         >
                           {path === "weaponHybrid" ? (
@@ -893,6 +1127,7 @@ export default function ForgePanel({
                                 : ""
                             }`}
                             aria-pressed={createSubclass === sub}
+                            data-tone={sub}
                             onClick={() => setCreateSubclass(sub)}
                           >
                             <SlotIcon slot={slot} size={30} />
@@ -921,6 +1156,7 @@ export default function ForgePanel({
                                   : ""
                               }`}
                               aria-pressed={gauntletAttackKind === kind}
+                              data-tone={kind}
                               onClick={() => setGauntletAttackKind(kind)}
                             >
                               <StatIcon stat={stat} size={22} />
@@ -953,6 +1189,7 @@ export default function ForgePanel({
                               : ""
                           }`}
                           aria-pressed={createPeople === people}
+                          data-people={people}
                           onClick={() => setCreatePeople(people)}
                         >
                           <PeopleIcon people={people} size={22} />
@@ -977,6 +1214,7 @@ export default function ForgePanel({
                               : ""
                           }`}
                           aria-pressed={createElement === element}
+                          data-element={element}
                           onClick={() => setCreateElement(element)}
                         >
                           <ElementIcon element={element} size={22} />
@@ -1003,18 +1241,36 @@ export default function ForgePanel({
               >
                 Criar na forja
               </button>
-              {createdCard && (
-                <figure className={styles.createCreatedFigure}>
-                  <Card
-                    card={createdCard}
-                    variant="detail"
-                    ariaLabel={`Ampliar ${createdCard.name}`}
-                    onClick={() => setCreatedZoom(true)}
-                  />
-                </figure>
-              )}
             </section>
           </div>
+
+          {recipeFlight && (
+            <div
+              key={recipeFlight.key}
+              ref={recipeFlightRef}
+              className={`${styles.createRecipeFlight} ${rarityClass(recipeFlight.rarity)}`}
+              style={{
+                left: recipeFlight.from.left,
+                top: recipeFlight.from.top,
+                width: recipeFlight.from.width,
+                minHeight: recipeFlight.from.height,
+              }}
+              aria-hidden="true"
+            >
+              <span className={styles.createScrollItemIcon}>
+                {scrollPieceIcon(
+                  { pieceType: recipeFlight.pieceType },
+                  34
+                )}
+                {recipeFlight.kind && (
+                  <span className={styles.createScrollKindBadge}>
+                    <BiologicalIdentityIcon kind={recipeFlight.kind} size={17} />
+                  </span>
+                )}
+              </span>
+              <strong>{recipeFlight.name}</strong>
+            </div>
+          )}
 
           {notice && (
             <p className={styles.forgeNotice} role="status">
