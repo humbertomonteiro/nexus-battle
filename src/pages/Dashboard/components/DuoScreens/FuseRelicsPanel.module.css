@@ -34,8 +34,7 @@ button.item:hover{border-color:rgba(217,185,104,.75)}
 .tryBox{display:flex;flex-direction:column;align-items:center;gap:7px;padding:12px;border:1px solid rgba(150,116,58,.35);border-radius:8px;background:rgba(0,0,0,.4)}
 .chance{display:inline-flex;align-items:center;gap:5px;font-family:'Cinzel',serif;font-weight:800;color:#ffe9a3}
 .warning{font-size:.76rem;color:rgba(255,190,160,.85);text-align:center}
-.confirmBox{display:flex;flex-direction:column;gap:10px;padding:12px 14px;background:rgba(60,12,16,.55);border:1px solid rgba(200,90,70,.55);border-radius:4px;font-size:.84rem;line-height:1.5;color:rgba(232,220,240,.92)}
-.confirmActions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.legacyChoice{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%}
 
 @media (max-height:500px) and (orientation:landscape){
   .wrap{gap:.5rem}

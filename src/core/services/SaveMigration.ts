@@ -381,6 +381,8 @@ export function migrateSavedPlayer(parsed: Record<string, unknown>) {
     devAllCards,
     // Skill swap warning preference (26/12): old saves warn.
     skillSwapWarningDisabled: parsed.skillSwapWarningDisabled === true,
+    // Risky fuse popup preference (27/12): old saves warn.
+    fuseWarningDisabled: parsed.fuseWarningDisabled === true,
     // Fase 5.6: relics; old saves start empty, prepared artifacts
     // (if any) convert so nothing is lost.
     relics: normalizeRelics(

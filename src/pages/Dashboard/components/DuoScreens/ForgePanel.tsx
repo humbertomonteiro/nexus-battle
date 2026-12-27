@@ -468,7 +468,8 @@ export default function ForgePanel({
           pela raridade, três sacrifícios da mesma família e
           raridade, chance escrita acima do botão — comum para
           rara garantido, rara para lendária 60%, lendária para
-          Legado garantido gastando joias. Equipada não sacrifica.
+          Legado você escolhe: tentar sem joia com 40% ou garantir
+          com 3 joias. Equipada não sacrifica.
         </HelpTip>
       </div>
       <p className={styles.centerNote}>

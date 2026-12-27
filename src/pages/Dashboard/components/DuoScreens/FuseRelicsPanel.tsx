@@ -13,6 +13,7 @@ import {
   type RelicRarity,
   type RelicType,
 } from "../../../../core/services/Relics";
+import DecisionPopup from "../../../../ui/DecisionPopup";
 import GameButton from "../../../../ui/GameButton";
 import {
   CrownIcon,
@@ -30,10 +31,13 @@ import styles from "./FuseRelicsPanel.module.css";
  * picking the main closes it. The three sacrifice slots open a
  * list already filtered to the same family and rarity, select
  * three and close. Main on top, sacrifices below, try button with
- * the success chance above it; Legado pays jewels. Equipped
- * relics never sacrifice. Rules: common->rare 100%, rare->
- * legendary 60% (main kept, sacrifices lost), legendary->Legado
- * 100% + jewels.
+ * the success chance above it. Equipped relics never sacrifice.
+ * Rules: common->rare 100%, rare->legendary 60% (main kept,
+ * sacrifices lost), legendary->Legado player's choice: try
+ * without jewels at 40% or guarantee with jewels. Guaranteed
+ * fuses never ask; only the risky try opens the decision popup
+ * (with "não mostrar novamente"), and the result shows in a
+ * popup, not lost at the bottom (27/12).
  */
 
 const TYPE_ICONS: Record<RelicType, React.ReactNode> = {
@@ -92,7 +96,12 @@ export default function FuseRelicsPanel({
   const [mainUid, setMainUid] = useState<string | null>(null);
   const [sacrificeUids, setSacrificeUids] = useState<string[]>([]);
   const [confirming, setConfirming] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
+  const [result, setResult] = useState<{ title: string; text: string } | null>(
+    null
+  );
+  // Legado choice: risky without jewels by default, so a
+  // guaranteed fuse never spends jewels unasked (27/12).
+  const [legacyWithJewels, setLegacyWithJewels] = useState(false);
 
   const state = player.relics;
   const usable = player.effectiveRelics;
@@ -106,7 +115,7 @@ export default function FuseRelicsPanel({
   );
   const main = mainUid ? byUid.get(mainUid) : undefined;
   const mainDef = main ? relicDefById(main.defId) : undefined;
-  const terms = main ? sacrificeTerms(main.rarity) : null;
+  const terms = main ? sacrificeTerms(main.rarity, legacyWithJewels) : null;
   const jewels = player.economy.jewels;
   const jewelMissing =
     terms !== null && terms.jewelCost > 0 && jewels < terms.jewelCost;
@@ -146,7 +155,8 @@ export default function FuseRelicsPanel({
     setMainListOpen(false);
     setSacrificeListOpen(false);
     setConfirming(false);
-    setMessage(null);
+    setResult(null);
+    setLegacyWithJewels(false);
   };
 
   const toggleSacrifice = (stack: RelicStack, delta: 1 | -1) => {
@@ -166,22 +176,43 @@ export default function FuseRelicsPanel({
     setConfirming(false);
   };
 
-  const tryFuse = () => {
+  const tryFuse = (dontShowAgain = false) => {
     if (!main || !mainDef || !terms) return;
-    const result = player.sacrificeRelic(main.uid, sacrificeUids);
+    if (dontShowAgain) player.setFuseWarningDisabled(true);
+    const outcome = player.sacrificeRelic(
+      main.uid,
+      sacrificeUids,
+      Math.random,
+      legacyWithJewels
+    );
     setConfirming(false);
-    if (!result.ok) {
-      setMessage(result.reason);
+    if (!outcome.ok) {
+      setResult({ title: "Não deu para fundir", text: outcome.reason });
+      createPlayer(player.toProps());
       return;
     }
-    setMessage(
-      result.success
-        ? `${mainDef.name} fundiu e subiu para ${RELIC_RARITY_LABELS[terms.next]}!`
-        : `A fusão falhou: ${mainDef.name} foi mantida e os sacrifícios se perderam.`
+    setResult(
+      outcome.success
+        ? {
+            title: "Fusão deu certo!",
+            text: `${mainDef.name} fundiu e subiu para ${RELIC_RARITY_LABELS[terms.next]}!`,
+          }
+        : {
+            title: "A fusão falhou",
+            text: `${mainDef.name} foi mantida e os sacrifícios se perderam.`,
+          }
     );
     setMainUid(null);
     setSacrificeUids([]);
     createPlayer(player.toProps());
+  };
+
+  // Guaranteed (100%) never asks; only the risky try opens the
+  // decision popup, unless the player turned it off (27/12).
+  const onTry = () => {
+    if (!terms) return;
+    if (terms.chance >= 100 || player.fuseWarningDisabled) tryFuse();
+    else setConfirming(true);
   };
 
   const canTry =
@@ -283,12 +314,6 @@ export default function FuseRelicsPanel({
             </ul>
           )}
         </section>
-      )}
-
-      {message && (
-        <p className={styles.message} role="status">
-          {message}
-        </p>
       )}
 
       {main && mainDef && terms && (
@@ -467,41 +492,56 @@ export default function FuseRelicsPanel({
                 Se falhar, a principal fica e os sacrifícios se perdem.
               </span>
             )}
-            {!confirming ? (
-              <GameButton
-                variant="primary"
-                disabled={!canTry}
-                onClick={() => setConfirming(true)}
-              >
-                Tentar fundir
-              </GameButton>
-            ) : (
+            {terms.next === "legacy" && (
               <div
-                className={styles.confirmBox}
-                role="alertdialog"
-                aria-label="Confirmar fusão"
+                className={styles.legacyChoice}
+                role="group"
+                aria-label="Como tentar o Legado"
               >
-                <span>
-                  Fundir {RELICS.sacrificeCount} relíquias para tentar subir{" "}
-                  {mainDef.name} para {RELIC_RARITY_LABELS[terms.next]}?
-                  Chance: {terms.chance}%
-                  {terms.jewelCost > 0
-                    ? `, gastando ${terms.jewelCost} joias`
-                    : ""}
-                  .
-                </span>
-                <div className={styles.confirmActions}>
-                  <GameButton variant="primary" small onClick={tryFuse}>
-                    Confirmar fusão
-                  </GameButton>
-                  <GameButton small onClick={() => setConfirming(false)}>
-                    Voltar
-                  </GameButton>
-                </div>
+                <button
+                  type="button"
+                  className={`${styles.rarityButton} ${!legacyWithJewels ? styles.rarityActive : ""}`}
+                  aria-pressed={!legacyWithJewels}
+                  onClick={() => setLegacyWithJewels(false)}
+                >
+                  Tentar sem joia · {RELICS.legacyChanceWithoutJewels}%
+                </button>
+                <button
+                  type="button"
+                  className={`${styles.rarityButton} ${legacyWithJewels ? styles.rarityActive : ""}`}
+                  aria-pressed={legacyWithJewels}
+                  onClick={() => setLegacyWithJewels(true)}
+                >
+                  <JewelIcon size={15} /> Garantir com {RELICS.legacyJewelCost}{" "}
+                  joias · 100%
+                </button>
               </div>
             )}
+            <GameButton variant="primary" disabled={!canTry} onClick={onTry}>
+              Tentar fundir
+            </GameButton>
           </div>
         </div>
+      )}
+
+      {confirming && main && mainDef && terms && (
+        <DecisionPopup
+          title="Tentar a fusão?"
+          text={`Fundir ${RELICS.sacrificeCount} relíquias para tentar subir ${mainDef.name} para ${RELIC_RARITY_LABELS[terms.next]}? Chance de acerto: ${terms.chance}%. Se falhar, a principal fica e os sacrifícios se perdem.`}
+          confirmLabel="Tentar fundir"
+          dontShowAgainLabel="Não mostrar novamente"
+          onCancel={() => setConfirming(false)}
+          onConfirm={(dontShowAgain) => tryFuse(dontShowAgain)}
+        />
+      )}
+
+      {result && (
+        <DecisionPopup
+          title={result.title}
+          text={result.text}
+          confirmLabel="Entendi"
+          onConfirm={() => setResult(null)}
+        />
       )}
     </div>
   );

@@ -66,7 +66,7 @@ describe("catálogo e termos do sacrifício", () => {
     expect(relicEffectText(speed, "common")).toContain("velocidade");
   });
 
-  test("chance escrita: garantido, 60%, Legado com joia", () => {
+  test("chance escrita: garantido, 60%, Legado com joia ou 40% sem", () => {
     expect(sacrificeTerms("common")).toEqual({
       next: "rare",
       chance: 100,
@@ -77,8 +77,16 @@ describe("catálogo e termos do sacrifício", () => {
       chance: 60,
       jewelCost: 0,
     });
-    expect(sacrificeTerms("legendary")?.next).toBe("legacy");
-    expect(sacrificeTerms("legendary")?.jewelCost).toBeGreaterThan(0);
+    expect(sacrificeTerms("legendary")).toEqual({
+      next: "legacy",
+      chance: 100,
+      jewelCost: 3,
+    });
+    expect(sacrificeTerms("legendary", false)).toEqual({
+      next: "legacy",
+      chance: 40,
+      jewelCost: 0,
+    });
     expect(sacrificeTerms("legacy")).toBeNull();
   });
 });

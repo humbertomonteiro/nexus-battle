@@ -168,6 +168,8 @@ export interface PlayerProps {
   relics?: RelicState;
   /** Player chose "não avisar de novo" when swapping a rare+ skill. */
   skillSwapWarningDisabled?: boolean;
+  /** Player chose "não mostrar novamente" on the risky fuse popup. */
+  fuseWarningDisabled?: boolean;
 }
 
 export interface PlayerDTO {
@@ -190,6 +192,7 @@ export interface PlayerDTO {
   devAllCards?: boolean;
   relics?: RelicState;
   skillSwapWarningDisabled?: boolean;
+  fuseWarningDisabled?: boolean;
 }
 
 export class Player {
@@ -258,6 +261,7 @@ export class Player {
         : DECK_SLOT_DEFS[0].id,
       devAllCards: props.devAllCards === true,
       skillSwapWarningDisabled: props.skillSwapWarningDisabled === true,
+      fuseWarningDisabled: props.fuseWarningDisabled === true,
       relics: normalizeRelics(
         props.relics,
         (props.economy ? normalizeEconomy(props.economy, undefined, props.battleWins ?? 0) : emptyEconomy()).artifacts
@@ -350,6 +354,14 @@ export class Player {
 
   setSkillSwapWarningDisabled(disabled: boolean): void {
     this.props.skillSwapWarningDisabled = disabled;
+  }
+
+  get fuseWarningDisabled(): boolean {
+    return this.props.fuseWarningDisabled === true;
+  }
+
+  setFuseWarningDisabled(disabled: boolean): void {
+    this.props.fuseWarningDisabled = disabled;
   }
 
   /** Spends materials from the real save, unless DEV overlay pays. */
@@ -755,14 +767,16 @@ export class Player {
    * Sacrifice (Fase 5.6): 3 relics of the same type and rarity
    * raise the main one step. Common -> rare guaranteed, rare ->
    * legendary 60% (main kept, sacrifices lost), legendary ->
-   * Legado guaranteed spending jewels. DEV copies sacrifice among
+   * Legado guaranteed spending jewels or risky without them
+   * (27/12). DEV copies sacrifice among
    * themselves and never touch the real collection; with the DEV
    * key on, jewels come from the overlay, never the real save.
    */
   sacrificeRelic(
     mainUid: string,
     sacrificeUids: string[],
-    random: () => number = Math.random
+    random: () => number = Math.random,
+    legacyWithJewels = true
   ):
     | { ok: true; success: boolean; chance: number; jewelCost: number }
     | { ok: false; reason: string } {
@@ -771,7 +785,7 @@ export class Player {
     if (!main) return { ok: false, reason: "Você não tem essa relíquia." };
     const mainDef = relicDefById(main.defId);
     if (!mainDef) return { ok: false, reason: "Relíquia desconhecida." };
-    const terms = sacrificeTerms(main.rarity);
+    const terms = sacrificeTerms(main.rarity, legacyWithJewels);
     if (!terms)
       return { ok: false, reason: "Relíquia de Legado já está no topo." };
     const unique = [...new Set(sacrificeUids)];
@@ -1090,6 +1104,7 @@ export class Player {
       devAllCards: this.devAllCards,
       relics: this.relics,
       skillSwapWarningDisabled: this.skillSwapWarningDisabled,
+      fuseWarningDisabled: this.fuseWarningDisabled,
     };
   }
 
@@ -1331,6 +1346,7 @@ export class Player {
       devAllCards: this.devAllCards,
       relics: this.relics,
       skillSwapWarningDisabled: this.skillSwapWarningDisabled,
+      fuseWarningDisabled: this.fuseWarningDisabled,
     };
   }
 }
