@@ -1,0 +1,308 @@
+/*
+  Nexus Battle — padrões de design do game inteiro (Humberto, 27/12).
+
+  ESTE é o root para mexer no visual recorrente:
+  - quer bordas mais arredondadas? altere --radius-* aqui;
+  - quer outro dourado/vermelho/fundo? altere as cores aqui;
+  - botão, box, popup, chip e card apontam para estes tokens.
+
+  Regra: tela/componente novo usa variável daqui. Cor, raio, fonte
+  ou sombra solta no CSS só quando for efeito único daquela cena
+  (partícula, brilho de impacto, forma orgânica), nunca padrão.
+*/
+:root {
+  /* ── Fontes ─────────────────────────────────────────────── */
+  --font-display: "Cinzel Decorative", "Cinzel", Georgia, serif;
+  --font-title: "Cinzel", Georgia, "Times New Roman", serif;
+  --font-body: "IM Fell English", Georgia, "Times New Roman", serif;
+  --font-ui: var(--font-title);
+
+  /* ── Raios: 4 pequeno · 8 card · 14 box grande · chip pílula ── */
+  --radius-none: 0;
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
+  --radius-pill: 999px;
+  --radius-round: 50%;
+  --radius-button: var(--radius-sm);
+  --radius-box: var(--radius-md);
+  --radius-box-large: var(--radius-lg);
+  --radius-card: var(--radius-md);
+  --radius-popup: var(--radius-lg);
+  --radius-chip: var(--radius-pill);
+  --radius-orb: var(--radius-round);
+
+  /* ── Base: preto, vermelho escuro e dourado velho ───────── */
+  --color-black: #000;
+  --color-white: #fff;
+  --color-bg: #050505;
+  --color-bg-soft: #0a0708;
+  --color-bg-red: #120607;
+  --color-surface-950: #060607;
+  --color-surface-900: #0a090b;
+  --color-surface-850: #100e11;
+  --color-surface-800: #141416;
+  --color-surface-750: #17171a;
+  --color-surface-700: #1c1a1d;
+  --color-surface-650: #232126;
+  --color-surface-600: #2a2528;
+  --color-neutral-500: #55555e;
+  --color-neutral-400: #8b8b96;
+  --color-neutral-300: #9a9aa2;
+
+  --color-text: #ece0c8;
+  --color-text-strong: #f3e9d2;
+  --color-text-soft: #e8dcc0;
+  --color-text-muted: #d8c9a3;
+  --color-text-dim: #b8ab90;
+  --color-text-faint: #8f846e;
+  --color-text-warm: #f2e7cd;
+  --color-text-rose: #ffe9e4;
+  --color-text-bright: #fff7e0;
+  --color-text-violet: #e8dcf0;
+
+  --color-gold-100: #ffe9a3;
+  --color-gold-200: #f0d890;
+  --color-gold-300: #d9b968;
+  --color-gold-400: #cdb06a;
+  --color-gold-500: #b8934a;
+  --color-gold-600: #b08d3e;
+  --color-gold-700: #8a6a2f;
+  --color-gold-800: #6e5324;
+  --color-gold-900: #4f3a16;
+  --color-gold-950: #2e210d;
+  --color-gold-150: #fff3da;
+  --color-gold-175: #ffd28a;
+  --color-gold-250: #e8d9ae;
+  --color-gold-350: #e8d5a8;
+  --color-gold-625: #96743a;
+  --color-gold-650: #8a6a20;
+  --color-amber: #d9a514;
+  --color-amber-light: #ffbe5a;
+
+  --color-red-200: #ffb59d;
+  --color-red-300: #e0645a;
+  --color-red-400: #d7263d;
+  --color-red-500: #a31621;
+  --color-red-600: #8c2a28;
+  --color-red-700: #6d1420;
+  --color-red-800: #57101a;
+  --color-red-900: #4d0a10;
+  --color-red-950: #2c070d;
+  --color-red-850: #6a1210;
+  --color-red-925: #3d0a10;
+
+  --color-success: #58b06a;
+  --color-success-edge: #3f9e5f;
+  --color-success-dark: #0e3319;
+  --color-warning: #c98f1b;
+  --color-info: #4a7dd6;
+
+  /* Aliases antigos: o resto do game já falava estes nomes. */
+  --gold: var(--color-gold-600);
+  --gold-light: var(--color-gold-300);
+  --gold-dark: var(--color-gold-800);
+  --crimson: var(--color-red-500);
+  --crimson-bright: var(--color-red-400);
+  --crimson-dark: var(--color-red-900);
+  --iron: #4a4a52;
+  --iron-light: var(--color-neutral-400);
+  --ink: var(--color-text);
+  --ink-dim: color-mix(in srgb, var(--color-text-soft) 72%, transparent);
+  --bone: var(--color-text-strong);
+  --parchment: color-mix(in srgb, #d6c8aa 78%, transparent);
+
+  /* ── Bordas, painéis e sombras ──────────────────────────── */
+  --border-neutral: #3a3a40;
+  --border-soft: #2c2c31;
+  --border-gold: color-mix(in srgb, var(--color-gold-600) 42%, transparent);
+  --border-gold-strong: color-mix(in srgb, var(--color-gold-300) 65%, transparent);
+  --border-red: color-mix(in srgb, var(--color-red-600) 55%, transparent);
+  --backdrop: color-mix(in srgb, #020103 78%, transparent);
+
+  --main-bg-gradient: linear-gradient(180deg, var(--color-bg) 0%, var(--color-bg-soft) 55%, var(--color-bg-red) 100%);
+  --radial-bg-gradient:
+    radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--color-red-500) 14%, transparent) 0%, transparent 55%),
+    radial-gradient(circle at 85% 90%, color-mix(in srgb, var(--color-gold-600) 6%, transparent) 0%, transparent 55%);
+  --panel: linear-gradient(165deg, #181518, #080709);
+  --panel-soft: linear-gradient(165deg, #221d20, #0c0a0c);
+  --wood: linear-gradient(180deg, #100d0f, #070608);
+  --stone: linear-gradient(180deg, #121013, #080709);
+  --stone-panel: var(--color-surface-900);
+
+  --shadow-sm: 0 2px 6px color-mix(in srgb, var(--color-black) 55%, transparent);
+  --shadow-md: 0 10px 26px color-mix(in srgb, var(--color-black) 82%, transparent);
+  --shadow-lg: 0 18px 50px color-mix(in srgb, var(--color-black) 85%, transparent);
+  --shadow-popup: var(--shadow-lg);
+  --shadow-card: 0 10px 26px color-mix(in srgb, var(--color-black) 88%, transparent);
+  --shadow-panel: inset 0 0 0 1px color-mix(in srgb, var(--color-black) 65%, transparent), 0 14px 34px color-mix(in srgb, var(--color-black) 55%, transparent);
+  --shadow-inset-light: inset 0 1px 0 color-mix(in srgb, var(--color-white) 8%, transparent);
+  --shadow-focus: 0 0 0 2px color-mix(in srgb, var(--color-gold-300) 90%, transparent);
+
+  /* ── Box / popup / chip ─────────────────────────────────── */
+  --box-bg: linear-gradient(180deg, var(--color-surface-800), var(--color-surface-950));
+  --box-bg-soft: linear-gradient(180deg, var(--color-surface-700), var(--color-surface-900));
+  --box-border: var(--border-neutral);
+  --box-radius: var(--radius-box);
+  --box-shadow: var(--shadow-md);
+  --popup-bg: var(--box-bg);
+  --popup-border: var(--border-neutral);
+  --popup-radius: var(--radius-popup);
+  --popup-shadow: var(--shadow-popup);
+  --chip-bg: var(--color-surface-750);
+  --chip-bg-active: linear-gradient(135deg, #5c430f, #8a6414);
+  --chip-border: color-mix(in srgb, var(--color-gold-300) 40%, transparent);
+  --chip-text: var(--color-text-strong);
+  --chip-radius: var(--radius-chip);
+
+  /* ── Botões ───────────────────────────────────────────────
+     Principal = mesmo dourado vivo do "Materializar card" da
+     batalha mobile. Desabilitado é cinza de verdade, sem só
+     baixar a opacidade e parecer apagado estando ativo. */
+  --button-radius: var(--radius-button);
+  --button-font: var(--font-ui);
+  --button-text: var(--color-text-strong);
+  --button-primary-bg: linear-gradient(165deg, var(--color-gold-700), var(--color-gold-900) 72%);
+  --button-primary-border: var(--color-gold-950);
+  --button-primary-text: var(--color-text-warm);
+  --button-primary-shadow:
+    0 10px 26px color-mix(in srgb, var(--color-black) 82%, transparent),
+    0 0 14px color-mix(in srgb, var(--color-gold-700) 30%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--color-gold-300) 35%, transparent);
+  --button-secondary-bg: linear-gradient(165deg, var(--color-surface-600), #090709 72%);
+  --button-secondary-border: color-mix(in srgb, var(--color-gold-300) 42%, transparent);
+  --button-secondary-text: var(--color-text-soft);
+  --button-secondary-shadow:
+    0 10px 24px color-mix(in srgb, var(--color-black) 78%, transparent),
+    var(--shadow-inset-light);
+  --button-danger-bg: linear-gradient(180deg, #7a1420, #3d0a10);
+  --button-danger-border: #2a060a;
+  --button-danger-text: #f3d9d2;
+  --button-danger-shadow:
+    var(--shadow-sm),
+    inset 0 1px 0 color-mix(in srgb, #f3d9d2 16%, transparent);
+  --button-ghost-bg: linear-gradient(180deg, var(--color-surface-750), #080809);
+  --button-ghost-border: var(--border-soft);
+  --button-ghost-text: #d8d2c2;
+  --button-disabled-bg: linear-gradient(180deg, #3a3a40, var(--color-surface-750));
+  --button-disabled-border: var(--color-neutral-500);
+  --button-disabled-text: var(--color-neutral-300);
+  --button-hover-brightness: 1.12;
+  --button-active-brightness: 0.92;
+
+  /* ── Raridade: fundo escuro + borda/gema legível ────────── */
+  --rarity-common: #3a3a40;
+  --rarity-common-dark: #17171b;
+  --rarity-common-edge: #9a9aa2;
+  --rarity-rare: #16294d;
+  --rarity-rare-dark: #0a1626;
+  --rarity-rare-edge: #4a7dd6;
+  --rarity-legendary: #2c1547;
+  --rarity-legendary-dark: #170b28;
+  --rarity-legendary-edge: #8a5fd0;
+  --rarity-legacy: #4d3a0d;
+  --rarity-legacy-dark: #241a05;
+  --rarity-legacy-edge: #d9b968;
+  --rarity-elite: var(--rarity-legacy);
+  --rarity-elite-dark: var(--rarity-legacy-dark);
+  --rarity-elite-edge: var(--rarity-legacy-edge);
+  --rarity-biological: #0e3319;
+  --rarity-biological-dark: #061c0e;
+  --rarity-biological-edge: #3f9e5f;
+
+  /* ── Recursos e estados de batalha ──────────────────────── */
+  --mana-blue: #2563eb;
+  --mana-blue-light: #7db8ff;
+  --mana-blue-pale: #a9cfff;
+  --mana-blue-mid: #3f7fe0;
+  --mana-blue-dark: #0a1f52;
+  --mana-blue-deep: #123a8f;
+  --mana-blue-fill: #1d4fa8;
+  --turn-amber: #c98f1b;
+  --turn-amber-dark: #2a1a00;
+  --cooldown-amber: var(--turn-amber);
+  --hp-red: var(--color-red-400);
+  --hp-red-dark: var(--color-red-900);
+  --synergy-violet: #8a5fd0;
+  --synergy-violet-dark: #2c1547;
+
+  /* ── Elementos: cor viva, fundo dark e borda ────────────── */
+  --element-fire: #c65a3a;
+  --element-fire-dark: #260b04;
+  --element-fire-edge: #8c3d16;
+  --element-water: #5b93b8;
+  --element-water-dark: #071726;
+  --element-water-edge: #2c5f80;
+  --element-earth: #b08d3e;
+  --element-earth-dark: #1a1207;
+  --element-earth-edge: #664a22;
+  --element-wind: #7fae9d;
+  --element-wind-dark: #071b19;
+  --element-wind-edge: #2c6e64;
+  --element-ice: #8fb4c4;
+  --element-ice-dark: #0a1e28;
+  --element-ice-edge: #3d748c;
+  --element-lightning: #c9b458;
+  --element-lightning-dark: #201a05;
+  --element-lightning-edge: #7a6a16;
+  --element-forest: #6d9a5f;
+  --element-forest-dark: #0a1f11;
+  --element-forest-edge: #326b3e;
+  --element-light: #cbb26a;
+  --element-light-dark: #221d08;
+  --element-light-edge: #8c7a3d;
+  --element-darkness: #8d7bb8;
+  --element-darkness-dark: #150a20;
+  --element-darkness-edge: #4c2f78;
+  --element-physical: #b8a888;
+
+  /* ── Povos/raças ────────────────────────────────────────── */
+  --people-drakony: #d7263d;
+  --people-drakony-dark: #26080c;
+  --people-drakony-edge: #8c1a26;
+  --people-nharuk: #8a5fd0;
+  --people-nharuk-dark: #150a20;
+  --people-nharuk-edge: #4c2f78;
+  --people-kheprid: #c9a227;
+  --people-kheprid-dark: #1d1705;
+  --people-kheprid-edge: #7a6216;
+  --people-thalassai: #4a9fd6;
+  --people-thalassai-dark: #071726;
+  --people-thalassai-edge: #2c5f80;
+  --people-ferani: #58b06a;
+  --people-ferani-dark: #0a1f11;
+  --people-ferani-edge: #326b3e;
+  --people-etheren: #9aa7e8;
+  --people-etheren-dark: #11111f;
+  --people-etheren-edge: #565e8c;
+
+  /* ── Equipamento e escolhas da forja ────────────────────── */
+  --equipment-weapon-dark: #26080c;
+  --equipment-weapon-edge: #8c1a26;
+  --equipment-shield-dark: #071726;
+  --equipment-shield-edge: #2c5f80;
+  --equipment-armor-dark: #16161a;
+  --equipment-armor-edge: #55555e;
+  --choice-physical-dark: #26080c;
+  --choice-physical-edge: #7a2a31;
+  --choice-elemental-dark: #120b26;
+  --choice-elemental-edge: #4c2f78;
+  --choice-hybrid-dark: #1c0a16;
+  --choice-hybrid-edge: #6e5324;
+  --choice-helmet-dark: #16161a;
+  --choice-helmet-edge: #55555e;
+  --choice-chestplate-dark: #201407;
+  --choice-chestplate-edge: #6e5324;
+  --choice-gauntlets-dark: #1c0e08;
+  --choice-gauntlets-edge: #7a4a2c;
+  --choice-greaves-dark: #0d1810;
+  --choice-greaves-edge: #40604a;
+
+  /* ── Cenários e toque ───────────────────────────────────── */
+  --arena-bg: url("/assets/arena-castle-dark.jpg");
+  --nexian-scene-bg: url("/assets/nexian-scene-dark.webp");
+  --menu-bg: url("/assets/menu-hall-dark.webp");
+  --touch: 44px;
+}

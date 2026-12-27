@@ -3,70 +3,70 @@
 .panel{padding:22px 26px;display:flex;flex-direction:column;gap:12px}
 .titleRow{display:flex;align-items:center;gap:8px}
 .title{
-  margin:0;font-family:'Cinzel Decorative',serif;font-size:1.1rem;
-  letter-spacing:2px;text-transform:uppercase;color:#b8934a;
+  margin:0;font-family: var(--font-display);font-size:1.1rem;
+  letter-spacing:2px;text-transform:uppercase;color:var(--color-gold-500);
 }
 .devBadge{
-  padding:2px 8px;border:1px solid rgba(217,185,104,.6);border-radius:10px;
-  font-size:.66rem;font-weight:800;letter-spacing:1px;color:#cdb06a;
+  padding:2px 8px;border:1px solid color-mix(in srgb, var(--color-gold-300) 60%, transparent);border-radius:var(--radius-md);
+  font-size:.66rem;font-weight:800;letter-spacing:1px;color:var(--color-gold-400);
 }
-.subtitle{margin:0;font-size:.84rem;color:rgba(232,220,240,.85)}
+.subtitle{margin:0;font-size:.84rem;color:color-mix(in srgb, var(--color-text-violet) 85%, transparent)}
 .slots{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
 .slot{
   display:flex;flex-direction:column;align-items:center;gap:5px;
   padding:18px 10px;text-align:center;
-  background:rgba(5,3,5,.72);border:1px dashed rgba(150,116,58,.45);
-  border-radius:6px;color:rgba(220,200,160,.85);
+  background:color-mix(in srgb, var(--color-bg) 72%, transparent);border:1px dashed color-mix(in srgb, var(--color-gold-625) 45%, transparent);
+  border-radius:var(--radius-sm);color:color-mix(in srgb, var(--color-text-muted) 85%, transparent);
 }
-.slotIcon{color:#93763a;display:grid;place-items:center}
+.slotIcon{color:var(--color-gold-700);display:grid;place-items:center}
 .slotType{
-  font-family:'Cinzel',serif;font-size:.82rem;font-weight:700;
-  letter-spacing:1px;text-transform:uppercase;color:#cdb06a;
+  font-family: var(--font-title);font-size:.82rem;font-weight:700;
+  letter-spacing:1px;text-transform:uppercase;color:var(--color-gold-400);
 }
-.slotSub{font-size:.7rem;color:rgba(220,200,160,.55)}
+.slotSub{font-size:.7rem;color:color-mix(in srgb, var(--color-text-muted) 55%, transparent)}
 .slotName{
   display:flex;align-items:center;gap:5px;
-  font-family:'Cinzel',serif;font-size:.86rem;color:#e8dcc0;
+  font-family: var(--font-title);font-size:.86rem;color:var(--color-text-soft);
 }
-.slotMeta{font-size:.68rem;letter-spacing:.8px;color:rgba(220,200,160,.65)}
-.slotEffect{font-size:.76rem;line-height:1.4;color:rgba(232,220,240,.85)}
-.slotEmpty{font-size:.74rem;color:rgba(220,200,160,.5)}
+.slotMeta{font-size:.68rem;letter-spacing:.8px;color:color-mix(in srgb, var(--color-text-muted) 65%, transparent)}
+.slotEffect{font-size:.76rem;line-height:1.4;color:color-mix(in srgb, var(--color-text-violet) 85%, transparent)}
+.slotEmpty{font-size:.74rem;color:color-mix(in srgb, var(--color-text-muted) 50%, transparent)}
 .message{
-  margin:0;padding:10px 14px;font-size:.84rem;color:#e8dcc0;
-  background:rgba(74,32,28,.45);border:1px solid rgba(180,144,80,.45);
-  border-radius:4px;
+  margin:0;padding:10px 14px;font-size:.84rem;color:var(--color-text-soft);
+  background:rgba(74,32,28,.45);border:1px solid color-mix(in srgb, var(--color-gold-500) 45%, transparent);
+  border-radius:var(--radius-sm);
 }
 .sacrificeBox{
   display:flex;flex-direction:column;gap:8px;padding:14px 16px;
-  background:rgba(5,3,5,.72);border:1px solid rgba(180,144,80,.5);
-  border-radius:6px;font-size:.84rem;line-height:1.5;color:rgba(232,220,240,.9);
+  background:color-mix(in srgb, var(--color-bg) 72%, transparent);border:1px solid color-mix(in srgb, var(--color-gold-500) 50%, transparent);
+  border-radius:var(--radius-sm);font-size:.84rem;line-height:1.5;color:color-mix(in srgb, var(--color-text-violet) 90%, transparent);
 }
-.sacrificeBox strong{font-family:'Cinzel',serif;color:#cdb06a}
+.sacrificeBox strong{font-family: var(--font-title);color:var(--color-gold-400)}
 .sacrificeActions{display:flex;gap:8px;flex-wrap:wrap}
 .confirmBox{
   display:flex;flex-direction:column;gap:10px;padding:12px 14px;
   background:rgba(60,12,16,.55);border:1px solid rgba(200,90,70,.55);
-  border-radius:4px;
+  border-radius:var(--radius-sm);
 }
-.empty{margin:0;font-size:.84rem;color:rgba(220,200,160,.7)}
+.empty{margin:0;font-size:.84rem;color:color-mix(in srgb, var(--color-text-muted) 70%, transparent)}
 .list{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}
 .row{
   display:flex;align-items:center;gap:12px;padding:10px 14px;
-  background:rgba(5,3,5,.72);border:1px solid rgba(150,116,58,.28);
-  border-radius:4px;
+  background:color-mix(in srgb, var(--color-bg) 72%, transparent);border:1px solid color-mix(in srgb, var(--color-gold-625) 28%, transparent);
+  border-radius:var(--radius-sm);
 }
-.rowMain{border-color:rgba(217,185,104,.85);box-shadow:0 0 12px rgba(180,144,80,.25)}
-.rowIcon{color:#93763a;display:grid;place-items:center;flex-shrink:0}
+.rowMain{border-color:color-mix(in srgb, var(--color-gold-300) 85%, transparent);box-shadow:0 0 12px color-mix(in srgb, var(--color-gold-500) 25%, transparent)}
+.rowIcon{color:var(--color-gold-700);display:grid;place-items:center;flex-shrink:0}
 .rowBody{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .rowName{
   display:flex;align-items:center;gap:5px;
-  font-family:'Cinzel',serif;font-size:.88rem;color:#e8dcc0;
+  font-family: var(--font-title);font-size:.88rem;color:var(--color-text-soft);
 }
-.rowCount{color:#cdb06a}
-.rowMeta{font-size:.7rem;letter-spacing:.6px;color:rgba(220,200,160,.6)}
-.rowEffect{font-size:.78rem;line-height:1.4;color:rgba(232,220,240,.85)}
+.rowCount{color:var(--color-gold-400)}
+.rowMeta{font-size:.7rem;letter-spacing:.6px;color:color-mix(in srgb, var(--color-text-muted) 60%, transparent)}
+.rowEffect{font-size:.78rem;line-height:1.4;color:color-mix(in srgb, var(--color-text-violet) 85%, transparent)}
 .rowActions{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
-.sacrificePicker{display:flex;align-items:center;gap:6px;color:#cdb06a;font-weight:700}
+.sacrificePicker{display:flex;align-items:center;gap:6px;color:var(--color-gold-400);font-weight:700}
 
 /* Rarity borders (27/12): common gray, rare dark blue, legendary
    dark purple, Legado old gold on top. */
@@ -75,7 +75,7 @@
 .rarity-legendary{border-style:solid;border-color:var(--rarity-legendary-edge)}
 .rarity-legacy{
   border-style:solid;border-color:rgba(240,210,130,.95);
-  box-shadow:0 0 16px rgba(217,185,104,.35);
+  box-shadow:0 0 16px color-mix(in srgb, var(--color-gold-300) 35%, transparent);
 }
 
 @media (max-height:500px) and (orientation:landscape){

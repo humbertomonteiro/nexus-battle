@@ -2,39 +2,39 @@
    top, three sacrifice slots below, chance above the try button. */
 .wrap{display:flex;flex-direction:column;gap:10px;min-height:0}
 .topBar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.chooseButton{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:9px 14px;cursor:pointer;background:rgba(90,24,22,.45);border:1px solid rgba(217,185,104,.65);border-radius:6px;color:#ffe9a3;font-family:'Cinzel',serif;font-weight:800}
-.chooseButton span{font-size:.72rem;font-weight:400;color:rgba(220,200,160,.7)}
-.summary{font-size:.8rem;color:rgba(220,200,160,.75)}
-.listPanel{display:flex;flex-direction:column;gap:8px;padding:10px;border:1px solid rgba(150,116,58,.35);border-radius:8px;background:rgba(0,0,0,.45)}
+.chooseButton{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:9px 14px;cursor:pointer;background:color-mix(in srgb, var(--color-red-800) 45%, transparent);border:1px solid color-mix(in srgb, var(--color-gold-300) 65%, transparent);border-radius:var(--radius-sm);color:var(--color-gold-100);font-family: var(--font-title);font-weight:800}
+.chooseButton span{font-size:.72rem;font-weight:400;color:color-mix(in srgb, var(--color-text-muted) 70%, transparent)}
+.summary{font-size:.8rem;color:color-mix(in srgb, var(--color-text-muted) 75%, transparent)}
+.listPanel{display:flex;flex-direction:column;gap:8px;padding:10px;border:1px solid color-mix(in srgb, var(--color-gold-625) 35%, transparent);border-radius:var(--radius-md);background:color-mix(in srgb, var(--color-black) 45%, transparent)}
 .rarityFilters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.rarityButton{display:flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:7px 10px;cursor:pointer;background:rgba(5,3,5,.72);border:1px solid rgba(150,116,58,.4);border-radius:6px;color:rgba(232,220,190,.9);font-family:'Cinzel',serif;font-weight:800;font-size:.74rem;letter-spacing:.6px}
-.rarityButton span{color:rgba(220,200,160,.65);font-weight:400}
-.rarityActive{border-color:rgba(217,185,104,.95);background:rgba(90,24,22,.5);color:#ffe9a3}
+.rarityButton{display:flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:7px 10px;cursor:pointer;background:color-mix(in srgb, var(--color-bg) 72%, transparent);border:1px solid color-mix(in srgb, var(--color-gold-625) 40%, transparent);border-radius:var(--radius-sm);color:rgba(232,220,190,.9);font-family: var(--font-title);font-weight:800;font-size:.74rem;letter-spacing:.6px}
+.rarityButton span{color:color-mix(in srgb, var(--color-text-muted) 65%, transparent);font-weight:400}
+.rarityActive{border-color:color-mix(in srgb, var(--color-gold-300) 95%, transparent);background:color-mix(in srgb, var(--color-red-800) 50%, transparent);color:var(--color-gold-100)}
 .list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;max-height:250px;overflow-y:auto}
-.item{width:100%;display:flex;align-items:center;gap:10px;padding:9px 11px;text-align:left;background:rgba(5,3,5,.72);border:1px solid rgba(150,116,58,.32);border-radius:6px;color:rgba(232,220,190,.94);font-family:inherit}
+.item{width:100%;display:flex;align-items:center;gap:10px;padding:9px 11px;text-align:left;background:color-mix(in srgb, var(--color-bg) 72%, transparent);border:1px solid color-mix(in srgb, var(--color-gold-625) 32%, transparent);border-radius:var(--radius-sm);color:rgba(232,220,190,.94);font-family:inherit}
 button.item{cursor:pointer}
-button.item:hover{border-color:rgba(217,185,104,.75)}
-.itemIcon{display:grid;place-items:center;flex:none;width:38px;height:38px;border:1px solid rgba(217,185,104,.4);border-radius:50%;color:#cdb06a}
+button.item:hover{border-color:color-mix(in srgb, var(--color-gold-300) 75%, transparent)}
+.itemIcon{display:grid;place-items:center;flex:none;width:38px;height:38px;border:1px solid color-mix(in srgb, var(--color-gold-300) 40%, transparent);border-radius:var(--radius-round);color:var(--color-gold-400)}
 .itemText{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.itemText strong{display:flex;align-items:center;gap:5px;font-family:'Cinzel',serif;font-size:.8rem;line-height:1.25;color:#e8dcc0}
-.itemText small{font-size:.68rem;line-height:1.35;color:rgba(220,200,160,.65)}
-.picker{display:flex;align-items:center;gap:6px;color:#cdb06a;font-weight:700;flex:none}
-.empty{margin:0;font-size:.82rem;line-height:1.5;color:rgba(220,200,160,.75)}
-.message{margin:0;padding:10px 14px;font-size:.84rem;color:#e8dcc0;background:rgba(74,32,28,.45);border:1px solid rgba(180,144,80,.45);border-radius:4px}
+.itemText strong{display:flex;align-items:center;gap:5px;font-family: var(--font-title);font-size:.8rem;line-height:1.25;color:var(--color-text-soft)}
+.itemText small{font-size:.68rem;line-height:1.35;color:color-mix(in srgb, var(--color-text-muted) 65%, transparent)}
+.picker{display:flex;align-items:center;gap:6px;color:var(--color-gold-400);font-weight:700;flex:none}
+.empty{margin:0;font-size:.82rem;line-height:1.5;color:color-mix(in srgb, var(--color-text-muted) 75%, transparent)}
+.message{margin:0;padding:10px 14px;font-size:.84rem;color:var(--color-text-soft);background:rgba(74,32,28,.45);border:1px solid color-mix(in srgb, var(--color-gold-500) 45%, transparent);border-radius:var(--radius-sm)}
 .stage{display:flex;flex-direction:column;gap:10px;min-height:0;overflow-y:auto;padding-right:2px}
-.mainCard{display:flex;align-items:center;gap:12px;padding:14px 16px;background:rgba(5,3,5,.72);border:1px solid rgba(217,185,104,.6);border-radius:6px}
+.mainCard{display:flex;align-items:center;gap:12px;padding:14px 16px;background:color-mix(in srgb, var(--color-bg) 72%, transparent);border:1px solid color-mix(in srgb, var(--color-gold-300) 60%, transparent);border-radius:var(--radius-sm)}
 .rarity-common{border-color:var(--rarity-common-edge)}
 .rarity-rare{border-color:var(--rarity-rare-edge)}
-.rarity-legendary{border-color:var(--rarity-legendary-edge);box-shadow:0 0 14px rgba(138,95,208,.3)}
-.rarity-legacy{border-color:var(--rarity-legacy-edge);box-shadow:0 0 16px rgba(217,185,104,.35)}
+.rarity-legendary{border-color:var(--rarity-legendary-edge);box-shadow:0 0 14px color-mix(in srgb, var(--rarity-legendary-edge) 30%, transparent)}
+.rarity-legacy{border-color:var(--rarity-legacy-edge);box-shadow:0 0 16px color-mix(in srgb, var(--color-gold-300) 35%, transparent)}
 .sacrificeSlots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.slot{display:flex;flex-direction:column;align-items:center;gap:5px;padding:14px 8px;text-align:center;background:rgba(5,3,5,.5);border:1px dashed rgba(150,116,58,.45);border-radius:6px;color:rgba(220,200,160,.85)}
-.slotFilled{border-style:solid;border-color:rgba(217,185,104,.65)}
-.slot strong{font-family:'Cinzel',serif;font-size:.78rem;color:#e8dcc0}
-.slot small{font-size:.66rem;color:rgba(220,200,160,.6)}
-.slotEmpty{font-size:.74rem;color:rgba(220,200,160,.5)}
-.tryBox{display:flex;flex-direction:column;align-items:center;gap:7px;padding:12px;border:1px solid rgba(150,116,58,.35);border-radius:8px;background:rgba(0,0,0,.4)}
-.chance{display:inline-flex;align-items:center;gap:5px;font-family:'Cinzel',serif;font-weight:800;color:#ffe9a3}
+.slot{display:flex;flex-direction:column;align-items:center;gap:5px;padding:14px 8px;text-align:center;background:color-mix(in srgb, var(--color-bg) 50%, transparent);border:1px dashed color-mix(in srgb, var(--color-gold-625) 45%, transparent);border-radius:var(--radius-sm);color:color-mix(in srgb, var(--color-text-muted) 85%, transparent)}
+.slotFilled{border-style:solid;border-color:color-mix(in srgb, var(--color-gold-300) 65%, transparent)}
+.slot strong{font-family: var(--font-title);font-size:.78rem;color:var(--color-text-soft)}
+.slot small{font-size:.66rem;color:color-mix(in srgb, var(--color-text-muted) 60%, transparent)}
+.slotEmpty{font-size:.74rem;color:color-mix(in srgb, var(--color-text-muted) 50%, transparent)}
+.tryBox{display:flex;flex-direction:column;align-items:center;gap:7px;padding:12px;border:1px solid color-mix(in srgb, var(--color-gold-625) 35%, transparent);border-radius:var(--radius-md);background:color-mix(in srgb, var(--color-black) 40%, transparent)}
+.chance{display:inline-flex;align-items:center;gap:5px;font-family: var(--font-title);font-weight:800;color:var(--color-gold-100)}
 .warning{font-size:.76rem;color:rgba(255,190,160,.85);text-align:center}
 .legacyChoice{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%}
 

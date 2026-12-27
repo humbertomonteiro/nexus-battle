@@ -16,32 +16,30 @@
   flex-direction: column;
   gap: 10px;
   background:
-    linear-gradient(180deg, rgba(6, 4, 6, 0.86), rgba(6, 4, 6, 0.93)),
+    linear-gradient(180deg, color-mix(in srgb, var(--color-surface-950) 86%, transparent), color-mix(in srgb, var(--color-surface-950) 93%, transparent)),
     var(--menu-bg) center / cover no-repeat,
     var(--arena-bg) center / cover no-repeat,
-    rgba(8, 7, 9, 0.92);
-  border: 1px solid rgba(217, 185, 104, 0.28);
-  border-radius: 8px;
-  box-shadow:
-    inset 0 0 0 1px rgba(0, 0, 0, 0.65),
-    0 14px 34px rgba(0, 0, 0, 0.55);
+    color-mix(in srgb, var(--color-surface-900) 92%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-gold-300) 28%, transparent);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-panel);
   backdrop-filter: blur(4px);
 }
 .menuTitle {
   margin: 0 0 4px;
-  font-family: "Cinzel Decorative", serif;
+  font-family: var(--font-display);
   font-size: 0.95rem;
   font-weight: 700;
   letter-spacing: 2px;
   text-transform: uppercase;
-  color: #b8934a;
+  color: var(--color-gold-500);
   text-align: center;
 }
 .menuNote {
   margin: auto 0 0;
   font-size: 0.76rem;
   line-height: 1.45;
-  color: rgba(220, 200, 160, 0.6);
+  color: color-mix(in srgb, var(--color-text-muted) 60%, transparent);
   text-align: center;
 }
 
@@ -54,11 +52,11 @@
   padding: 14px 15px;
   text-align: left;
   cursor: pointer;
-  background: rgba(8, 5, 7, 0.72);
-  border: 1px solid rgba(176, 141, 62, 0.18);
-  border-radius: 4px;
-  color: rgba(220, 200, 160, 0.75);
-  font-family: "Cinzel", serif;
+  background: color-mix(in srgb, var(--color-surface-900) 72%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-gold-600) 18%, transparent);
+  border-radius: var(--radius-sm);
+  color: color-mix(in srgb, var(--color-text-muted) 75%, transparent);
+  font-family: var(--font-title);
   transition:
     border-color 0.25s,
     background 0.25s,
@@ -67,26 +65,26 @@
 }
 .accessButton:hover,
 .menuButton:hover {
-  background: rgba(176, 141, 62, 0.07);
-  border-color: rgba(176, 141, 62, 0.3);
-  color: #cdb06a;
+  background: color-mix(in srgb, var(--color-gold-600) 7%, transparent);
+  border-color: color-mix(in srgb, var(--color-gold-600) 30%, transparent);
+  color: var(--color-gold-400);
 }
 .menuButtonActive {
-  background: linear-gradient(135deg, #5a1816 0%, #8c2a28 100%);
-  border-color: rgba(168, 50, 48, 0.5);
-  color: #cdb06a;
+  background: linear-gradient(135deg, var(--color-red-800) 0%, var(--color-red-600) 100%);
+  border-color: color-mix(in srgb, var(--color-red-600) 50%, transparent);
+  color: var(--color-gold-400);
   box-shadow:
-    0 0 16px rgba(168, 50, 48, 0.3),
-    inset 0 1px 0 rgba(255, 180, 180, 0.07);
+    0 0 16px color-mix(in srgb, var(--color-red-600) 30%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--color-red-200) 7%, transparent);
 }
 .accessIcon {
-  color: #93763a;
+  color: var(--color-gold-700);
   display: grid;
   place-items: center;
   flex-shrink: 0;
 }
 .menuButtonActive .accessIcon {
-  color: #cdb06a;
+  color: var(--color-gold-400);
 }
 .accessBody {
   flex: 1;
@@ -103,7 +101,7 @@
 }
 .accessDesc {
   font-size: 0.72rem;
-  color: rgba(220, 200, 160, 0.55);
+  color: color-mix(in srgb, var(--color-text-muted) 55%, transparent);
 }
 .badge {
   min-width: 22px;
@@ -111,10 +109,10 @@
   display: grid;
   place-items: center;
   padding: 0 6px;
-  border-radius: 11px;
-  background: #6d1420;
-  color: #cdb06a;
-  border: 1px solid rgba(217, 185, 104, 0.6);
+  border-radius: var(--radius-md);
+  background: var(--color-red-700);
+  color: var(--color-gold-400);
+  border: 1px solid color-mix(in srgb, var(--color-gold-300) 60%, transparent);
   font-size: 0.72rem;
   font-weight: 800;
 }
@@ -127,18 +125,18 @@
   align-self: flex-start;
   padding: 8px 14px;
   cursor: pointer;
-  background: rgba(8, 5, 7, 0.72);
-  color: #c2a05a;
-  border: 1px solid rgba(217, 185, 104, 0.45);
-  border-radius: 4px;
-  font-family: "Cinzel", serif;
+  background: color-mix(in srgb, var(--color-surface-900) 72%, transparent);
+  color: var(--color-gold-400);
+  border: 1px solid color-mix(in srgb, var(--color-gold-300) 45%, transparent);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-title);
   font-size: 0.78rem;
   font-weight: 700;
   letter-spacing: 1px;
 }
 .backButton:hover {
-  border-color: rgba(217, 185, 104, 0.85);
-  color: #cdb06a;
+  border-color: color-mix(in srgb, var(--color-gold-300) 85%, transparent);
+  color: var(--color-gold-400);
 }
 
 /* Character on the left, standing in the scene. */
@@ -154,24 +152,24 @@
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   overflow: hidden;
   background:
-    linear-gradient(180deg, rgba(0, 0, 0, 0.1) 55%, rgba(0, 0, 0, 0.55) 100%),
+    linear-gradient(180deg, color-mix(in srgb, var(--color-black) 10%, transparent) 55%, color-mix(in srgb, var(--color-black) 55%, transparent) 100%),
     var(--nexian-scene-bg) center 58% / cover no-repeat,
     var(--arena-bg) center 58% / cover no-repeat,
-    #0a0508;
-  box-shadow: inset 0 0 50px rgba(0, 0, 0, 0.55);
+    var(--color-surface-900);
+  box-shadow: inset 0 0 50px color-mix(in srgb, var(--color-black) 55%, transparent);
 }
 .characterFigure {
   height: 96%;
 }
 .characterName {
   margin: 4px 0 0;
-  font-family: "Cinzel Decorative", serif;
+  font-family: var(--font-display);
   font-size: 1.25rem;
   font-weight: 700;
-  background: linear-gradient(135deg, #b8934a 0%, #b08d3e 50%, #a8843c 100%);
+  background: linear-gradient(135deg, var(--color-gold-500) 0%, var(--color-gold-600) 50%, var(--color-gold-600) 100%);
   background-clip: text;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -179,7 +177,7 @@
 .characterMeta {
   margin: 0;
   font-size: 0.78rem;
-  color: rgba(220, 200, 160, 0.7);
+  color: color-mix(in srgb, var(--color-text-muted) 70%, transparent);
 }
 
 /* Center: the chosen action, standard border like the menus. */
@@ -187,13 +185,11 @@
   min-height: 0;
   min-width: 0;
   overflow-y: auto;
-  border: 1px solid rgba(217, 185, 104, 0.28);
-  border-radius: 8px;
-  box-shadow:
-    inset 0 0 0 1px rgba(0, 0, 0, 0.65),
-    0 14px 34px rgba(0, 0, 0, 0.55);
+  border: 1px solid color-mix(in srgb, var(--color-gold-300) 28%, transparent);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-panel);
   background:
-    linear-gradient(180deg, rgba(5, 3, 5, 0.78), rgba(5, 3, 5, 0.92)),
+    linear-gradient(180deg, color-mix(in srgb, var(--color-bg) 78%, transparent), color-mix(in srgb, var(--color-bg) 92%, transparent)),
     var(--menu-bg) center / cover no-repeat,
     var(--arena-bg) center / cover no-repeat,
     rgba(3, 1, 7, 0.92);
@@ -206,11 +202,11 @@
 }
 .centerTitle {
   margin: 0;
-  font-family: "Cinzel Decorative", serif;
+  font-family: var(--font-display);
   font-size: 1.1rem;
   letter-spacing: 2px;
   text-transform: uppercase;
-  color: #b8934a;
+  color: var(--color-gold-500);
 }
 .centerTitleRow {
   display: flex;
@@ -221,11 +217,11 @@
   margin: 0;
   font-size: 0.84rem;
   line-height: 1.5;
-  color: rgba(232, 220, 240, 0.85);
+  color: color-mix(in srgb, var(--color-text-violet) 85%, transparent);
 }
 .unspent {
   margin: 0;
-  color: #b8934a;
+  color: var(--color-gold-500);
   font-size: 0.8rem;
   font-weight: 700;
 }
@@ -243,13 +239,13 @@
   align-items: center;
   gap: 10px;
   padding: 10px 14px;
-  background: rgba(5, 3, 5, 0.72);
-  border: 1px solid rgba(150, 116, 58, 0.28);
-  border-radius: 4px;
+  background: color-mix(in srgb, var(--color-bg) 72%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-gold-625) 28%, transparent);
+  border-radius: var(--radius-sm);
 }
 .statLabel {
   flex: 1;
-  font-family: "Cinzel", serif;
+  font-family: var(--font-title);
   font-size: 0.76rem;
   font-weight: 700;
   letter-spacing: 0.6px;
@@ -257,20 +253,20 @@
   color: rgba(220, 200, 240, 0.8);
 }
 .statValue {
-  font-family: "Cinzel", serif;
+  font-family: var(--font-title);
   font-size: 1.05rem;
   font-weight: 800;
-  color: #cdb06a;
+  color: var(--color-gold-400);
 }
 .addButton {
   width: 44px;
   height: 44px;
   min-width: 44px;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   cursor: pointer;
-  border: 1px solid rgba(180, 144, 80, 0.55);
+  border: 1px solid color-mix(in srgb, var(--color-gold-500) 55%, transparent);
   background: rgba(74, 32, 28, 0.6);
-  color: #e8dcc0;
+  color: var(--color-text-soft);
   font-size: 1.2rem;
   font-weight: 700;
 }
@@ -284,30 +280,30 @@
   flex-direction: column;
   gap: 5px;
   padding-top: 12px;
-  border-top: 1px solid rgba(150, 116, 58, 0.3);
+  border-top: 1px solid color-mix(in srgb, var(--color-gold-625) 30%, transparent);
   font-size: 0.84rem;
-  color: rgba(232, 220, 240, 0.88);
+  color: color-mix(in srgb, var(--color-text-violet) 88%, transparent);
 }
 .infoTitle {
-  font-family: "Cinzel", serif;
+  font-family: var(--font-title);
   font-size: 0.7rem;
   font-weight: 700;
   letter-spacing: 1.2px;
   text-transform: uppercase;
-  color: #b8934a;
+  color: var(--color-gold-500);
 }
 .expBar {
   display: block;
   height: 6px;
-  border-radius: 3px;
+  border-radius: var(--radius-sm);
   overflow: hidden;
   background: rgba(10, 5, 15, 0.9);
-  border: 1px solid rgba(176, 141, 62, 0.15);
+  border: 1px solid color-mix(in srgb, var(--color-gold-600) 15%, transparent);
 }
 .expFill {
   display: block;
   height: 100%;
-  background: linear-gradient(90deg, #6a1210, #c0401c, #d88020);
+  background: linear-gradient(90deg, var(--color-red-850), #c0401c, #d88020);
 }
 
 .relicSlots {
@@ -322,22 +318,22 @@
   gap: 6px;
   padding: 26px 10px;
   text-align: center;
-  background: rgba(5, 3, 5, 0.72);
-  border: 1px dashed rgba(150, 116, 58, 0.45);
-  border-radius: 6px;
-  font-family: "Cinzel", serif;
+  background: color-mix(in srgb, var(--color-bg) 72%, transparent);
+  border: 1px dashed color-mix(in srgb, var(--color-gold-625) 45%, transparent);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-title);
   font-size: 0.8rem;
   font-weight: 700;
-  color: rgba(220, 200, 160, 0.75);
+  color: color-mix(in srgb, var(--color-text-muted) 75%, transparent);
 }
 .relicGlyph {
   font-size: 1.6rem;
-  color: rgba(180, 144, 80, 0.5);
+  color: color-mix(in srgb, var(--color-gold-500) 50%, transparent);
 }
 .relicEmpty {
   font-size: 0.7rem;
   font-weight: 400;
-  color: rgba(220, 200, 160, 0.5);
+  color: color-mix(in srgb, var(--color-text-muted) 50%, transparent);
 }
 
 .forgeSoon {
@@ -347,20 +343,20 @@
   gap: 8px;
   padding: 34px 16px;
   text-align: center;
-  color: #93763a;
-  background: rgba(5, 3, 5, 0.72);
-  border: 1px dashed rgba(150, 116, 58, 0.45);
-  border-radius: 6px;
+  color: var(--color-gold-700);
+  background: color-mix(in srgb, var(--color-bg) 72%, transparent);
+  border: 1px dashed color-mix(in srgb, var(--color-gold-625) 45%, transparent);
+  border-radius: var(--radius-sm);
 }
 .forgeSoon strong {
-  font-family: "Cinzel", serif;
+  font-family: var(--font-title);
   letter-spacing: 2px;
   text-transform: uppercase;
-  color: #b8934a;
+  color: var(--color-gold-500);
 }
 .forgeSoon span {
   font-size: 0.82rem;
-  color: rgba(220, 200, 160, 0.65);
+  color: color-mix(in srgb, var(--color-text-muted) 65%, transparent);
 }
 
 .skillList {
@@ -376,9 +372,9 @@
   flex-direction: column;
   gap: 4px;
   padding: 12px 16px;
-  background: rgba(5, 3, 5, 0.72);
-  border: 1px solid rgba(150, 116, 58, 0.28);
-  border-radius: 4px;
+  background: color-mix(in srgb, var(--color-bg) 72%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-gold-625) 28%, transparent);
+  border-radius: var(--radius-sm);
 }
 .skillHead {
   display: flex;
@@ -388,18 +384,18 @@
   flex-wrap: wrap;
 }
 .skillHead strong {
-  font-family: "Cinzel", serif;
+  font-family: var(--font-title);
   font-size: 0.92rem;
-  color: #cdb06a;
+  color: var(--color-gold-400);
 }
 .skillMeta {
   font-size: 0.76rem;
-  color: rgba(220, 200, 160, 0.65);
+  color: color-mix(in srgb, var(--color-text-muted) 65%, transparent);
 }
 .skillEffect {
   font-size: 0.82rem;
   line-height: 1.45;
-  color: rgba(232, 220, 240, 0.85);
+  color: color-mix(in srgb, var(--color-text-violet) 85%, transparent);
 }
 
 .statGrid {
@@ -414,9 +410,9 @@
   gap: 4px;
   padding: 16px 8px;
   text-align: center;
-  background: rgba(5, 3, 5, 0.72);
-  border: 1px solid rgba(150, 116, 58, 0.28);
-  border-radius: 4px;
+  background: color-mix(in srgb, var(--color-bg) 72%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-gold-625) 28%, transparent);
+  border-radius: var(--radius-sm);
 }
 .statSquare .statLabel {
   flex: none;
@@ -525,14 +521,14 @@
   padding: 0.6rem 0.7rem;
   gap: 0.55rem;
   overflow: hidden;
-  color: #cdb06a;
+  color: var(--color-gold-400);
   background:
     radial-gradient(
       ellipse 90% 130% at 18% 0%,
-      rgba(215, 38, 61, 0.5),
+      color-mix(in srgb, var(--color-red-400) 50%, transparent),
       transparent 60%
     ),
-    linear-gradient(180deg, #57101a 0%, #3d0a10 48%, #1c0407 100%);
+    linear-gradient(180deg, var(--color-red-800) 0%, var(--color-red-925) 48%, var(--color-red-950) 100%);
   border: none;
   clip-path: polygon(
     16px 0,
@@ -542,8 +538,8 @@
     16px 100%,
     0 50%
   );
-  filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.72))
-    drop-shadow(0 0 14px rgba(163, 22, 33, 0.35));
+  filter: drop-shadow(0 12px 24px color-mix(in srgb, var(--color-black) 72%, transparent))
+    drop-shadow(0 0 14px color-mix(in srgb, var(--color-red-500) 35%, transparent));
   transition:
     filter 0.25s,
     transform 0.25s;
@@ -552,14 +548,14 @@
   background:
     radial-gradient(
       ellipse 90% 130% at 18% 0%,
-      rgba(215, 38, 61, 0.55),
+      color-mix(in srgb, var(--color-red-400) 55%, transparent),
       transparent 60%
     ),
-    linear-gradient(180deg, #57101a 0%, #3d0a10 48%, #1c0407 100%);
-  color: #fff3cf;
+    linear-gradient(180deg, var(--color-red-800) 0%, var(--color-red-925) 48%, var(--color-red-950) 100%);
+  color: var(--color-gold-150);
   transform: translateY(-1px);
-  filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.78))
-    drop-shadow(0 0 22px rgba(215, 38, 61, 0.55));
+  filter: drop-shadow(0 14px 28px color-mix(in srgb, var(--color-black) 78%, transparent))
+    drop-shadow(0 0 22px color-mix(in srgb, var(--color-red-400) 55%, transparent));
 }
 .trainingIcon {
   width: 38px;
@@ -567,26 +563,26 @@
   flex: 0 0 auto;
   display: grid;
   place-items: center;
-  color: #cdb06a;
-  background: radial-gradient(circle at 50% 36%, #6d1420, #22050a 78%);
-  border: 1px solid rgba(217, 185, 104, 0.75);
+  color: var(--color-gold-400);
+  background: radial-gradient(circle at 50% 36%, var(--color-red-700), #22050a 78%);
+  border: 1px solid color-mix(in srgb, var(--color-gold-300) 75%, transparent);
   clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
 }
 .trainingTitle {
-  font-family: "Cinzel Decorative", serif;
+  font-family: var(--font-display);
   font-size: 0.92rem;
   font-weight: 800;
   letter-spacing: 1px;
   white-space: nowrap;
-  color: #cdb06a;
+  color: var(--color-gold-400);
   text-shadow:
-    0 2px 10px rgba(0, 0, 0, 0.85),
-    0 0 18px rgba(215, 38, 61, 0.45);
+    0 2px 10px color-mix(in srgb, var(--color-black) 85%, transparent),
+    0 0 18px color-mix(in srgb, var(--color-red-400) 45%, transparent);
 }
 .trainingDesc {
   font-size: 0.68rem;
   line-height: 1.3;
-  color: rgba(255, 233, 163, 0.82);
+  color: color-mix(in srgb, var(--color-gold-100) 82%, transparent);
   overflow-wrap: break-word;
 }
 @media (max-height: 500px) and (orientation: landscape) {
@@ -633,17 +629,17 @@
   min-width: 0;
   min-height: 42px;
   padding: 0.5rem 0.7rem;
-  border-radius: 6px;
-  border: 1px solid rgba(217, 185, 104, 0.4);
-  background: rgba(0, 0, 0, 0.6);
-  color: #fff7e0;
+  border-radius: var(--radius-sm);
+  border: 1px solid color-mix(in srgb, var(--color-gold-300) 40%, transparent);
+  background: color-mix(in srgb, var(--color-black) 60%, transparent);
+  color: var(--color-text-bright);
   font-family: inherit;
 }
 .forgeEmpty {
   margin: 0;
   font-size: 0.78rem;
   line-height: 1.45;
-  color: rgba(220, 200, 160, 0.7);
+  color: color-mix(in srgb, var(--color-text-muted) 70%, transparent);
 }
 .forgeList {
   list-style: none;
@@ -664,19 +660,19 @@
   padding: 9px 12px;
   text-align: left;
   cursor: pointer;
-  background: rgba(5, 3, 5, 0.72);
-  border: 1px solid rgba(150, 116, 58, 0.28);
-  border-radius: 4px;
-  color: rgba(220, 200, 160, 0.8);
-  font-family: "Cinzel", serif;
+  background: color-mix(in srgb, var(--color-bg) 72%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-gold-625) 28%, transparent);
+  border-radius: var(--radius-sm);
+  color: color-mix(in srgb, var(--color-text-muted) 80%, transparent);
+  font-family: var(--font-title);
 }
 .forgeRow:hover {
-  border-color: rgba(176, 141, 62, 0.55);
+  border-color: color-mix(in srgb, var(--color-gold-600) 55%, transparent);
 }
 .forgeRowActive {
-  border-color: rgba(217, 185, 104, 0.85);
-  background: rgba(90, 24, 22, 0.45);
-  color: #cdb06a;
+  border-color: color-mix(in srgb, var(--color-gold-300) 85%, transparent);
+  background: color-mix(in srgb, var(--color-red-800) 45%, transparent);
+  color: var(--color-gold-400);
 }
 .forgeRowName {
   font-weight: 700;
@@ -684,19 +680,19 @@
 }
 .forgeRowMeta {
   font-size: 0.7rem;
-  color: rgba(220, 200, 160, 0.55);
+  color: color-mix(in srgb, var(--color-text-muted) 55%, transparent);
 }
 .forgeMiniBar {
   display: block;
   height: 5px;
-  border-radius: 3px;
-  background: rgba(217, 185, 104, 0.15);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--color-gold-300) 15%, transparent);
   overflow: hidden;
 }
 .forgeMiniBar span {
   display: block;
   height: 100%;
-  background: linear-gradient(90deg, #8e1f30, #d9a514);
+  background: linear-gradient(90deg, #8e1f30, var(--color-amber));
 }
 .forgeDetail {
   display: flex;
@@ -734,7 +730,7 @@
   gap: 4px;
   font-size: 0.84rem;
   line-height: 1.45;
-  color: rgba(220, 200, 160, 0.75);
+  color: color-mix(in srgb, var(--color-text-muted) 75%, transparent);
 }
 .forgeDetails li {
   display: flex;
@@ -743,7 +739,7 @@
   flex-wrap: wrap;
 }
 .forgeDetails strong {
-  color: #e8d9ae;
+  color: var(--color-gold-250);
 }
 .forgeInfo {
   display: flex;
@@ -754,16 +750,16 @@
 .forgeBar {
   position: relative;
   height: 14px;
-  border-radius: 7px;
+  border-radius: var(--radius-md);
   background: rgba(10, 5, 15, 0.9);
-  border: 1px solid rgba(217, 185, 104, 0.4);
+  border: 1px solid color-mix(in srgb, var(--color-gold-300) 40%, transparent);
   overflow: visible;
 }
 .forgeBarFill {
   display: block;
   height: 100%;
-  border-radius: 7px;
-  background: linear-gradient(90deg, #6a1210, #c0401c, #d9a514);
+  border-radius: var(--radius-md);
+  background: linear-gradient(90deg, var(--color-red-850), #c0401c, var(--color-amber));
   transition: width 0.7s ease;
 }
 .forgeBarGate {
@@ -771,52 +767,52 @@
   top: -4px;
   bottom: -4px;
   width: 2px;
-  background: #cdb06a;
-  box-shadow: 0 0 8px rgba(217, 185, 104, 0.8);
+  background: var(--color-gold-400);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--color-gold-300) 80%, transparent);
 }
 .forgeLine {
   margin: 0;
   font-size: 0.75rem;
   line-height: 1.5;
-  color: rgba(232, 220, 240, 0.88);
+  color: color-mix(in srgb, var(--color-text-violet) 88%, transparent);
 }
 .forgeNotice {
   margin: 0;
   font-size: 0.86rem;
   font-weight: 700;
-  color: #cdb06a;
+  color: var(--color-gold-400);
 }
 .forgeAffixes {
-  border: 1px solid rgba(217, 185, 104, 0.55);
-  border-radius: 6px;
+  border: 1px solid color-mix(in srgb, var(--color-gold-300) 55%, transparent);
+  border-radius: var(--radius-sm);
   padding: 10px 14px;
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
 .forgeAffixes legend {
-  font-family: "Cinzel", serif;
+  font-family: var(--font-title);
   font-size: 0.78rem;
   font-weight: 700;
   letter-spacing: 1px;
   text-transform: uppercase;
-  color: #b8934a;
+  color: var(--color-gold-500);
   padding: 0 6px;
 }
 .forgeAffixButton {
   padding: 10px 12px;
   text-align: left;
   cursor: pointer;
-  background: rgba(90, 24, 22, 0.35);
-  border: 1px solid rgba(217, 185, 104, 0.45);
-  border-radius: 4px;
+  background: color-mix(in srgb, var(--color-red-800) 35%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-gold-300) 45%, transparent);
+  border-radius: var(--radius-sm);
   color: rgba(240, 230, 205, 0.95);
   font-family: inherit;
   font-size: 0.84rem;
 }
 .forgeAffixButton:hover {
-  border-color: #cdb06a;
-  background: rgba(90, 24, 22, 0.6);
+  border-color: var(--color-gold-400);
+  background: color-mix(in srgb, var(--color-red-800) 60%, transparent);
 }
 .forgeAction {
   position: sticky;
@@ -831,17 +827,20 @@
   align-self: stretch;
   padding: 12px 22px;
   cursor: pointer;
-  background: linear-gradient(135deg, #5a1816, #8c2a28);
-  border: 1px solid rgba(217, 185, 104, 0.7);
-  border-radius: 4px;
-  color: #fff;
-  font-family: "Cinzel", serif;
+  background: var(--button-primary-bg);
+  border:  1px solid var(--button-primary-border);
+  border-radius: var(--button-radius);
+  color: var(--button-primary-text);
+  font-family: var(--font-title);
   font-weight: 800;
   letter-spacing: 1px;
   text-transform: uppercase;
 }
 .forgeButton:disabled {
-  opacity: 0.45;
+  background: var(--button-disabled-bg);
+  border-color: var(--button-disabled-border);
+  color: var(--button-disabled-text);
+  box-shadow: none;
   cursor: not-allowed;
 }
 
@@ -854,12 +853,12 @@
   top: 38%;
   transform: translate(-50%, -50%);
   z-index: 3;
-  font-family: "Cinzel Decorative", serif;
+  font-family: var(--font-display);
   font-weight: 900;
-  color: #ffe9a3;
+  color: var(--color-gold-100);
   text-shadow:
-    0 2px 14px rgba(0, 0, 0, 0.9),
-    0 0 24px rgba(217, 164, 20, 0.75);
+    0 2px 14px color-mix(in srgb, var(--color-black) 90%, transparent),
+    0 0 24px color-mix(in srgb, var(--color-amber) 75%, transparent);
   pointer-events: none;
   animation: forgeGainRise 1.6s ease forwards;
 }
@@ -899,8 +898,8 @@
   top: 45%;
   width: 7px;
   height: 7px;
-  border-radius: 50%;
-  background: radial-gradient(circle, #ffe9a3, #d9a514 70%, transparent);
+  border-radius: var(--radius-round);
+  background: radial-gradient(circle, var(--color-gold-100), var(--color-amber) 70%, transparent);
   opacity: 0;
   animation: forgeSpark 1.3s ease-out forwards;
   transform: rotate(calc(var(--i) * 30deg)) translateY(0);
@@ -948,7 +947,7 @@
     filter: brightness(1);
   }
   35% {
-    filter: brightness(1.35) drop-shadow(0 0 14px rgba(217, 164, 20, 0.55));
+    filter: brightness(1.35) drop-shadow(0 0 14px color-mix(in srgb, var(--color-amber) 55%, transparent));
     transform: scale(1.02);
   }
   100% {
@@ -961,7 +960,7 @@
     filter: brightness(1);
   }
   35% {
-    filter: brightness(1.55) drop-shadow(0 0 24px rgba(217, 164, 20, 0.75));
+    filter: brightness(1.55) drop-shadow(0 0 24px color-mix(in srgb, var(--color-amber) 75%, transparent));
     transform: scale(1.04);
   }
   100% {
@@ -974,7 +973,7 @@
     filter: brightness(1);
   }
   30% {
-    filter: brightness(1.85) drop-shadow(0 0 38px rgba(217, 164, 20, 0.95));
+    filter: brightness(1.85) drop-shadow(0 0 38px color-mix(in srgb, var(--color-amber) 95%, transparent));
     transform: scale(1.07) rotate(-1deg);
   }
   55% {
@@ -990,14 +989,14 @@
     filter: brightness(1);
   }
   25% {
-    filter: brightness(2.3) drop-shadow(0 0 56px rgba(255, 233, 163, 1));
+    filter: brightness(2.3) drop-shadow(0 0 56px var(--color-gold-100));
     transform: scale(1.11) rotate(-1.6deg);
   }
   50% {
     transform: scale(1.06) rotate(1.6deg);
   }
   75% {
-    filter: brightness(1.5) drop-shadow(0 0 34px rgba(217, 164, 20, 0.9));
+    filter: brightness(1.5) drop-shadow(0 0 34px color-mix(in srgb, var(--color-amber) 90%, transparent));
     transform: scale(1.03);
   }
   100% {
@@ -1107,21 +1106,21 @@
   min-height: 48px;
   padding: 10px 8px;
   cursor: pointer;
-  background: rgba(5, 3, 5, 0.72);
-  border: 1px solid rgba(150, 116, 58, 0.4);
-  border-radius: 6px;
-  color: rgba(220, 200, 160, 0.85);
-  font-family: "Cinzel", serif;
+  background: color-mix(in srgb, var(--color-bg) 72%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-gold-625) 40%, transparent);
+  border-radius: var(--radius-sm);
+  color: color-mix(in srgb, var(--color-text-muted) 85%, transparent);
+  font-family: var(--font-title);
   font-weight: 700;
   font-size: 0.82rem;
 }
 .forgeActionButton:hover {
-  border-color: rgba(217, 185, 104, 0.7);
+  border-color: color-mix(in srgb, var(--color-gold-300) 70%, transparent);
 }
 .forgeActionActive {
-  border-color: rgba(217, 185, 104, 0.9);
-  background: rgba(90, 24, 22, 0.5);
-  color: #ffe9a3;
+  border-color: color-mix(in srgb, var(--color-gold-300) 90%, transparent);
+  background: color-mix(in srgb, var(--color-red-800) 50%, transparent);
+  color: var(--color-gold-100);
 }
 .forgeSources {
   display: flex;
@@ -1136,40 +1135,40 @@
   padding: 12px;
   text-align: left;
   cursor: pointer;
-  background: rgba(5, 3, 5, 0.72);
-  border: 1px solid rgba(150, 116, 58, 0.35);
-  border-radius: 6px;
+  background: color-mix(in srgb, var(--color-bg) 72%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-gold-625) 35%, transparent);
+  border-radius: var(--radius-sm);
   color: rgba(232, 220, 190, 0.92);
-  font-family: "Cinzel", serif;
+  font-family: var(--font-title);
   font-weight: 700;
   font-size: 0.85rem;
 }
 .forgeSourceButton:hover {
-  border-color: rgba(217, 185, 104, 0.75);
-  background: rgba(90, 24, 22, 0.4);
+  border-color: color-mix(in srgb, var(--color-gold-300) 75%, transparent);
+  background: color-mix(in srgb, var(--color-red-800) 40%, transparent);
 }
 .forgeSourceButton span {
   font-family: inherit;
   font-weight: 400;
   font-size: 0.72rem;
-  color: rgba(220, 200, 160, 0.6);
+  color: color-mix(in srgb, var(--color-text-muted) 60%, transparent);
 }
 .forgeListHead {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  color: #e8d9ae;
-  font-family: "Cinzel", serif;
+  color: var(--color-gold-250);
+  font-family: var(--font-title);
 }
 .forgeListClose {
   width: 36px;
   height: 36px;
   cursor: pointer;
-  background: rgba(5, 3, 5, 0.72);
-  border: 1px solid rgba(150, 116, 58, 0.45);
-  border-radius: 6px;
-  color: #e8d9ae;
+  background: color-mix(in srgb, var(--color-bg) 72%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-gold-625) 45%, transparent);
+  border-radius: var(--radius-sm);
+  color: var(--color-gold-250);
   font-size: 1rem;
 }
 .forgeRowIcon {
@@ -1179,10 +1178,10 @@
   justify-content: center;
   width: 38px;
   height: 38px;
-  border: 1px solid rgba(217, 185, 104, 0.4);
-  border-radius: 50%;
-  color: #cdb06a;
-  background: rgba(0, 0, 0, 0.45);
+  border: 1px solid color-mix(in srgb, var(--color-gold-300) 40%, transparent);
+  border-radius: var(--radius-round);
+  color: var(--color-gold-400);
+  background: color-mix(in srgb, var(--color-black) 45%, transparent);
 }
 .forgeRowMain {
   display: flex;
@@ -1276,23 +1275,23 @@
   gap: 5px;
   padding: 6px;
   border: 1px solid transparent;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
 }
 .forgeCardPick > *:first-child {
   width: 100%;
 }
 .forgeCardPick:hover {
-  border-color: rgba(217, 185, 104, 0.45);
+  border-color: color-mix(in srgb, var(--color-gold-300) 45%, transparent);
 }
 .forgeCardPickActive {
-  border-color: rgba(217, 185, 104, 0.9);
-  background: rgba(90, 24, 22, 0.35);
+  border-color: color-mix(in srgb, var(--color-gold-300) 90%, transparent);
+  background: color-mix(in srgb, var(--color-red-800) 35%, transparent);
 }
 .forgeCardPickMeta {
-  font-family: "Cinzel", serif;
+  font-family: var(--font-title);
   font-size: 0.7rem;
   font-weight: 700;
-  color: rgba(220, 200, 160, 0.75);
+  color: color-mix(in srgb, var(--color-text-muted) 75%, transparent);
 }
 @media (max-width: 900px) and (orientation: portrait) {
   .forgeLayout {
@@ -1381,9 +1380,9 @@
   white-space: nowrap;
 }
 .forgeSourceActive {
-  border-color: rgba(217, 185, 104, 0.9);
-  background: rgba(90, 24, 22, 0.5);
-  color: #ffe9a3;
+  border-color: color-mix(in srgb, var(--color-gold-300) 90%, transparent);
+  background: color-mix(in srgb, var(--color-red-800) 50%, transparent);
+  color: var(--color-gold-100);
 }
 .forgeLayout {
   grid-template-columns: minmax(0, 1fr) 240px;
@@ -1399,9 +1398,9 @@
   order: 1;
   gap: 12px;
   padding: 14px;
-  border: 1px solid rgba(150, 116, 58, 0.3);
-  border-radius: 8px;
-  background: rgba(5, 3, 5, 0.55);
+  border: 1px solid color-mix(in srgb, var(--color-gold-625) 30%, transparent);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--color-bg) 55%, transparent);
 }
 .forgeInfoHead {
   display: flex;
@@ -1413,30 +1412,30 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-family: "Cinzel", serif;
+  font-family: var(--font-title);
   font-weight: 800;
   font-size: 1.05rem;
-  color: #e8d9ae;
+  color: var(--color-gold-250);
 }
 .forgeInfoTitle span {
   font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 1px;
   text-transform: uppercase;
-  color: rgba(220, 200, 160, 0.6);
+  color: color-mix(in srgb, var(--color-text-muted) 60%, transparent);
 }
 .forgePercent {
-  font-family: "Cinzel Decorative", serif;
+  font-family: var(--font-display);
   font-size: 1.7rem;
-  color: #ffe9a3;
-  text-shadow: 0 0 18px rgba(217, 164, 20, 0.45);
+  color: var(--color-gold-100);
+  text-shadow: 0 0 18px color-mix(in srgb, var(--color-amber) 45%, transparent);
 }
 .forgeBar {
   height: 18px;
-  border-radius: 9px;
+  border-radius: var(--radius-md);
 }
 .forgeBarFill {
-  border-radius: 9px;
+  border-radius: var(--radius-md);
 }
 .forgeBarMeta {
   display: flex;
@@ -1445,11 +1444,11 @@
   flex-wrap: wrap;
   margin: 0;
   font-size: 0.74rem;
-  color: rgba(220, 200, 160, 0.7);
+  color: color-mix(in srgb, var(--color-text-muted) 70%, transparent);
 }
 .forgeBarMeta span:first-child {
   font-weight: 800;
-  color: #e8d9ae;
+  color: var(--color-gold-250);
 }
 .forgeDetailsHead,
 .forgeDetails li {
@@ -1461,18 +1460,18 @@
 .forgeDetailsHead {
   grid-template-columns: 28px minmax(0, 1fr) minmax(0, 1.2fr);
   padding: 0 10px;
-  font-family: "Cinzel", serif;
+  font-family: var(--font-title);
   font-size: 0.68rem;
   font-weight: 800;
   letter-spacing: 1px;
   text-transform: uppercase;
-  color: rgba(220, 200, 160, 0.55);
+  color: color-mix(in srgb, var(--color-text-muted) 55%, transparent);
 }
 .forgeDetailsHead span:first-child {
   display: flex;
   align-items: center;
   gap: 6px;
-  color: #cdb06a;
+  color: var(--color-gold-400);
 }
 .forgeDetails {
   gap: 6px;
@@ -1481,9 +1480,9 @@
 .forgeDetails li {
   grid-template-columns: 28px minmax(0, 1fr) minmax(0, 1.2fr);
   padding: 9px 10px;
-  border: 1px solid rgba(150, 116, 58, 0.25);
-  border-radius: 6px;
-  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid color-mix(in srgb, var(--color-gold-625) 25%, transparent);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--color-black) 35%, transparent);
 }
 .forgeDetailIcon {
   display: flex;
@@ -1491,16 +1490,16 @@
   justify-content: center;
   width: 28px;
   height: 28px;
-  border: 1px solid rgba(217, 185, 104, 0.4);
-  border-radius: 50%;
-  color: #cdb06a;
+  border: 1px solid color-mix(in srgb, var(--color-gold-300) 40%, transparent);
+  border-radius: var(--radius-round);
+  color: var(--color-gold-400);
 }
 .forgeDetails strong {
   font-size: 1rem;
-  color: #ffe9a3;
+  color: var(--color-gold-100);
 }
 .forgeDetailFull {
-  color: rgba(220, 200, 160, 0.65);
+  color: color-mix(in srgb, var(--color-text-muted) 65%, transparent);
 }
 .forgeAffixChips {
   display: flex;
@@ -1509,17 +1508,17 @@
   flex-wrap: wrap;
   margin: 0;
   font-size: 0.8rem;
-  color: rgba(220, 200, 160, 0.7);
+  color: color-mix(in srgb, var(--color-text-muted) 70%, transparent);
 }
 .forgeAffixChips strong {
   display: inline-flex;
   align-items: center;
   gap: 5px;
   padding: 5px 10px;
-  border: 1px solid rgba(217, 185, 104, 0.45);
-  border-radius: 999px;
-  color: #ffe9a3;
-  background: rgba(90, 24, 22, 0.35);
+  border: 1px solid color-mix(in srgb, var(--color-gold-300) 45%, transparent);
+  border-radius: var(--radius-pill);
+  color: var(--color-gold-100);
+  background: color-mix(in srgb, var(--color-red-800) 35%, transparent);
 }
 .forgeCost {
   display: flex;
@@ -1529,27 +1528,27 @@
 }
 .forgeCost > span {
   align-self: center;
-  font-family: "Cinzel", serif;
+  font-family: var(--font-title);
   font-size: 0.7rem;
   font-weight: 800;
   letter-spacing: 1px;
   text-transform: uppercase;
-  color: rgba(220, 200, 160, 0.6);
+  color: color-mix(in srgb, var(--color-text-muted) 60%, transparent);
 }
 .forgeCost strong {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   padding: 8px 12px;
-  border: 1px solid rgba(150, 116, 58, 0.4);
-  border-radius: 6px;
-  background: rgba(0, 0, 0, 0.45);
-  color: #e8d9ae;
+  border: 1px solid color-mix(in srgb, var(--color-gold-625) 40%, transparent);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--color-black) 45%, transparent);
+  color: var(--color-gold-250);
   font-size: 0.86rem;
 }
 .forgeCost small {
   font-weight: 400;
-  color: rgba(220, 200, 160, 0.6);
+  color: color-mix(in srgb, var(--color-text-muted) 60%, transparent);
 }
 @media (max-width: 900px) and (orientation: portrait) {
   .forgeLayout {
@@ -1691,35 +1690,35 @@
   min-height: 44px;
   padding: 9px 14px;
   cursor: pointer;
-  background: rgba(90, 24, 22, 0.45);
-  border: 1px solid rgba(217, 185, 104, 0.65);
-  border-radius: 6px;
-  color: #ffe9a3;
-  font-family: "Cinzel", serif;
+  background: color-mix(in srgb, var(--color-red-800) 45%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-gold-300) 65%, transparent);
+  border-radius: var(--radius-sm);
+  color: var(--color-gold-100);
+  font-family: var(--font-title);
   font-weight: 800;
 }
 .createScrollListButton span {
   font-family: inherit;
   font-size: 0.72rem;
   font-weight: 400;
-  color: rgba(220, 200, 160, 0.7);
+  color: color-mix(in srgb, var(--color-text-muted) 70%, transparent);
 }
 .createRecipeSummary {
-  font-family: "Cinzel", serif;
+  font-family: var(--font-title);
   font-size: 0.76rem;
   font-weight: 700;
   letter-spacing: 0.6px;
   text-transform: uppercase;
-  color: rgba(220, 200, 160, 0.75);
+  color: color-mix(in srgb, var(--color-text-muted) 75%, transparent);
 }
 .createScrollPanel {
   display: flex;
   flex-direction: column;
   gap: 8px;
   padding: 10px;
-  border: 1px solid rgba(150, 116, 58, 0.35);
-  border-radius: 8px;
-  background: rgba(0, 0, 0, 0.45);
+  border: 1px solid color-mix(in srgb, var(--color-gold-625) 35%, transparent);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--color-black) 45%, transparent);
 }
 .createScrollFilters {
   display: grid;
@@ -1730,22 +1729,22 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  font-family: "Cinzel", serif;
+  font-family: var(--font-title);
   font-size: 0.68rem;
   font-weight: 800;
   letter-spacing: 0.6px;
   text-transform: uppercase;
-  color: rgba(220, 200, 160, 0.7);
+  color: color-mix(in srgb, var(--color-text-muted) 70%, transparent);
 }
 .createScrollFilters select {
   flex: 1;
   min-width: 0;
   min-height: 38px;
   padding: 6px;
-  border: 1px solid rgba(217, 185, 104, 0.4);
-  border-radius: 6px;
+  border: 1px solid color-mix(in srgb, var(--color-gold-300) 40%, transparent);
+  border-radius: var(--radius-sm);
   background: #120a10;
-  color: #fff7e0;
+  color: var(--color-text-bright);
   font-family: inherit;
 }
 .createScrollList {
@@ -1766,18 +1765,18 @@
   padding: 9px 11px;
   text-align: left;
   cursor: pointer;
-  background: rgba(5, 3, 5, 0.72);
-  border: 1px solid rgba(150, 116, 58, 0.32);
-  border-radius: 6px;
+  background: color-mix(in srgb, var(--color-bg) 72%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-gold-625) 32%, transparent);
+  border-radius: var(--radius-sm);
   color: rgba(232, 220, 190, 0.94);
   font-family: inherit;
 }
 .createScrollItem:hover {
-  border-color: rgba(217, 185, 104, 0.75);
+  border-color: color-mix(in srgb, var(--color-gold-300) 75%, transparent);
 }
 .createScrollItemActive {
-  border-color: rgba(217, 185, 104, 0.95);
-  background: rgba(90, 24, 22, 0.5);
+  border-color: color-mix(in srgb, var(--color-gold-300) 95%, transparent);
+  background: color-mix(in srgb, var(--color-red-800) 50%, transparent);
 }
 .createScrollItemIcon {
   display: grid;
@@ -1785,9 +1784,9 @@
   flex: none;
   width: 38px;
   height: 38px;
-  border: 1px solid rgba(217, 185, 104, 0.4);
-  border-radius: 50%;
-  color: #cdb06a;
+  border: 1px solid color-mix(in srgb, var(--color-gold-300) 40%, transparent);
+  border-radius: var(--radius-round);
+  color: var(--color-gold-400);
 }
 .createScrollItemText {
   flex: 1;
@@ -1797,18 +1796,18 @@
   gap: 2px;
 }
 .createScrollItemText strong {
-  font-family: "Cinzel", serif;
+  font-family: var(--font-title);
   font-size: 0.78rem;
   line-height: 1.25;
 }
 .createScrollItemText small {
   font-size: 0.68rem;
-  color: rgba(220, 200, 160, 0.62);
+  color: color-mix(in srgb, var(--color-text-muted) 62%, transparent);
 }
 .createScrollCount {
-  font-family: "Cinzel", serif;
+  font-family: var(--font-title);
   font-weight: 800;
-  color: #ffe9a3;
+  color: var(--color-gold-100);
 }
 .createLayout {
   display: grid;
@@ -1823,9 +1822,9 @@
   gap: 10px;
   min-width: 0;
   padding: 12px;
-  border: 1px solid rgba(150, 116, 58, 0.3);
-  border-radius: 8px;
-  background: rgba(5, 3, 5, 0.55);
+  border: 1px solid color-mix(in srgb, var(--color-gold-625) 30%, transparent);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--color-bg) 55%, transparent);
 }
 .createRecipeHead {
   display: flex;
@@ -1838,10 +1837,10 @@
   flex: none;
   width: 64px;
   height: 64px;
-  border: 1px solid rgba(217, 185, 104, 0.55);
-  border-radius: 50%;
-  color: #cdb06a;
-  background: rgba(0, 0, 0, 0.4);
+  border: 1px solid color-mix(in srgb, var(--color-gold-300) 55%, transparent);
+  border-radius: var(--radius-round);
+  color: var(--color-gold-400);
+  background: color-mix(in srgb, var(--color-black) 40%, transparent);
 }
 .createRecipeTitle {
   display: flex;
@@ -1850,14 +1849,14 @@
   min-width: 0;
 }
 .createRecipeTitle strong {
-  font-family: "Cinzel", serif;
+  font-family: var(--font-title);
   font-size: 1.02rem;
   line-height: 1.3;
-  color: #ffe9a3;
+  color: var(--color-gold-100);
 }
 .createRecipeTitle small {
   font-size: 0.74rem;
-  color: rgba(220, 200, 160, 0.7);
+  color: color-mix(in srgb, var(--color-text-muted) 70%, transparent);
 }
 .createRecipeIdentity {
   display: inline-flex;
@@ -1878,9 +1877,9 @@
   align-items: center;
   gap: 9px;
   padding: 8px 10px;
-  border: 1px solid rgba(150, 116, 58, 0.28);
-  border-radius: 6px;
-  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid color-mix(in srgb, var(--color-gold-625) 28%, transparent);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--color-black) 35%, transparent);
 }
 .createIngredientSeal {
   display: grid;
@@ -1888,7 +1887,7 @@
   flex: none;
   width: 24px;
   height: 24px;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   font-size: 0.82rem;
   font-weight: 900;
 }
@@ -1898,8 +1897,8 @@
   border: 1px solid #a8d08d;
 }
 .createIngredientMissing .createIngredientSeal {
-  color: #fff;
-  background: #a31621;
+  color: var(--color-white);
+  background: var(--color-red-500);
   border: 1px solid #e05252;
 }
 .createIngredientMissing {
@@ -1911,9 +1910,9 @@
   flex: none;
   width: 34px;
   height: 34px;
-  border: 1px solid rgba(217, 185, 104, 0.4);
-  border-radius: 50%;
-  color: #cdb06a;
+  border: 1px solid color-mix(in srgb, var(--color-gold-300) 40%, transparent);
+  border-radius: var(--radius-round);
+  color: var(--color-gold-400);
 }
 .createIngredientText {
   flex: 1;
@@ -1924,15 +1923,15 @@
 }
 .createIngredientText strong {
   font-size: 0.84rem;
-  color: #e8d9ae;
+  color: var(--color-gold-250);
 }
 .createIngredientText small {
   font-size: 0.7rem;
-  color: rgba(220, 200, 160, 0.68);
+  color: color-mix(in srgb, var(--color-text-muted) 68%, transparent);
 }
 .createValue {
-  border-color: rgba(217, 185, 104, 0.55);
-  background: rgba(90, 24, 22, 0.28);
+  border-color: color-mix(in srgb, var(--color-gold-300) 55%, transparent);
+  background: color-mix(in srgb, var(--color-red-800) 28%, transparent);
 }
 .createChoiceGrid {
   display: grid;
@@ -1951,22 +1950,22 @@
   aspect-ratio: 1;
   padding: 10px 6px;
   cursor: pointer;
-  background: rgba(5, 3, 5, 0.72);
-  border: 1px solid rgba(150, 116, 58, 0.35);
-  border-radius: 8px;
+  background: color-mix(in srgb, var(--color-bg) 72%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-gold-625) 35%, transparent);
+  border-radius: var(--radius-md);
   color: rgba(232, 220, 190, 0.92);
-  font-family: "Cinzel", serif;
+  font-family: var(--font-title);
   font-weight: 700;
   font-size: 0.78rem;
   text-align: center;
 }
 .createChoiceButton:hover {
-  border-color: rgba(217, 185, 104, 0.75);
+  border-color: color-mix(in srgb, var(--color-gold-300) 75%, transparent);
 }
 .createChoiceActive {
-  border-color: rgba(217, 185, 104, 0.95);
-  background: rgba(90, 24, 22, 0.5);
-  color: #ffe9a3;
+  border-color: color-mix(in srgb, var(--color-gold-300) 95%, transparent);
+  background: color-mix(in srgb, var(--color-red-800) 50%, transparent);
+  color: var(--color-gold-100);
 }
 .createChoiceIcons {
   display: inline-flex;
@@ -2114,31 +2113,31 @@
    receita. Radius: 4px pequeno/botão, 8px card, 14px box grande,
    chip pílula, orbe círculo. */
 .createScrollListButton {
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   background: linear-gradient(
     180deg,
-    rgba(90, 24, 22, 0.72),
+    color-mix(in srgb, var(--color-red-800) 72%, transparent),
     rgba(24, 5, 8, 0.9)
   );
-  border-color: rgba(176, 141, 62, 0.72);
+  border-color: color-mix(in srgb, var(--color-gold-600) 72%, transparent);
   color: var(--bone);
 }
 .createScrollPanel {
-  border-radius: 14px;
+  border-radius: var(--radius-lg);
   background: linear-gradient(
     165deg,
     rgba(18, 8, 10, 0.96),
-    rgba(5, 3, 5, 0.97)
+    color-mix(in srgb, var(--color-bg) 97%, transparent)
   );
-  border-color: rgba(176, 141, 62, 0.42);
+  border-color: color-mix(in srgb, var(--color-gold-600) 42%, transparent);
   box-shadow:
-    inset 0 1px 0 rgba(243, 233, 210, 0.06),
-    0 14px 34px rgba(0, 0, 0, 0.42);
+    inset 0 1px 0 color-mix(in srgb, var(--color-text-strong) 6%, transparent),
+    0 14px 34px color-mix(in srgb, var(--color-black) 42%, transparent);
 }
 .createScrollFilters select {
-  border-radius: 4px;
-  background: #0a0708;
-  border-color: rgba(176, 141, 62, 0.48);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-soft);
+  border-color: color-mix(in srgb, var(--color-gold-600) 48%, transparent);
 }
 .createScrollList {
   display: flex;
@@ -2162,12 +2161,12 @@
   gap: 8px;
   padding: 16px 12px 12px;
   text-align: center;
-  border-radius: 8px;
-  background: linear-gradient(180deg, var(--recipe-bg, #242428), #070507 78%);
-  border-color: var(--recipe-edge, rgba(176, 141, 62, 0.45));
+  border-radius: var(--radius-md);
+  background: linear-gradient(180deg, var(--recipe-bg, var(--color-surface-650)), #070507 78%);
+  border-color: var(--recipe-edge, color-mix(in srgb, var(--color-gold-600) 45%, transparent));
   box-shadow:
-    inset 0 1px 0 rgba(243, 233, 210, 0.08),
-    0 10px 24px rgba(0, 0, 0, 0.34);
+    inset 0 1px 0 color-mix(in srgb, var(--color-text-strong) 8%, transparent),
+    0 10px 24px color-mix(in srgb, var(--color-black) 34%, transparent);
   transition:
     transform 0.18s ease,
     border-color 0.18s ease,
@@ -2175,41 +2174,41 @@
 }
 .createScrollItem:hover {
   transform: translateY(-3px);
-  border-color: var(--recipe-edge, #d9b968);
+  border-color: var(--recipe-edge, var(--color-gold-300));
   box-shadow:
-    inset 0 1px 0 rgba(243, 233, 210, 0.1),
-    0 14px 30px rgba(0, 0, 0, 0.46);
+    inset 0 1px 0 color-mix(in srgb, var(--color-text-strong) 10%, transparent),
+    0 14px 30px color-mix(in srgb, var(--color-black) 46%, transparent);
 }
 .createScrollItemActive {
-  border-color: var(--recipe-edge, #d9b968);
+  border-color: var(--recipe-edge, var(--color-gold-300));
   box-shadow:
-    0 0 0 1px var(--recipe-edge, #d9b968),
-    0 14px 30px rgba(0, 0, 0, 0.5);
+    0 0 0 1px var(--recipe-edge, var(--color-gold-300)),
+    0 14px 30px color-mix(in srgb, var(--color-black) 50%, transparent);
 }
 .createRarityCommon {
-  --recipe-bg: #2b2b31;
-  --recipe-edge: #9a9aa2;
+  --recipe-bg: var(--color-surface-650);
+  --recipe-edge: var(--color-neutral-300);
 }
 .createRarityRare {
-  --recipe-bg: #16294d;
-  --recipe-edge: #4a7dd6;
+  --recipe-bg: var(--rarity-rare);
+  --recipe-edge: var(--rarity-rare-edge);
 }
 .createRarityLegendary {
-  --recipe-bg: #2c1547;
-  --recipe-edge: #8a5fd0;
+  --recipe-bg: var(--rarity-legendary);
+  --recipe-edge: var(--rarity-legendary-edge);
 }
 .createRarityBiological {
-  --recipe-bg: #0e3319;
-  --recipe-edge: #3f9e5f;
+  --recipe-bg: var(--rarity-biological);
+  --recipe-edge: var(--rarity-biological-edge);
 }
 .createScrollCount {
   position: absolute;
   top: 8px;
   right: 8px;
   padding: 2px 8px;
-  border: 1px solid rgba(243, 233, 210, 0.28);
-  border-radius: 999px;
-  background: rgba(0, 0, 0, 0.58);
+  border: 1px solid color-mix(in srgb, var(--color-text-strong) 28%, transparent);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--color-black) 58%, transparent);
   font-size: 0.72rem;
   color: var(--bone);
 }
@@ -2217,18 +2216,18 @@
   position: relative;
   width: 66px;
   height: 66px;
-  border: 2px solid var(--recipe-edge, #d9b968);
+  border: 2px solid var(--recipe-edge, var(--color-gold-300));
   background:
     radial-gradient(
       circle at 35% 28%,
-      rgba(243, 233, 210, 0.2),
+      color-mix(in srgb, var(--color-text-strong) 20%, transparent),
       transparent 42%
     ),
-    var(--recipe-bg, #242428);
+    var(--recipe-bg, var(--color-surface-650));
   color: var(--bone);
   box-shadow:
-    inset 0 0 18px rgba(0, 0, 0, 0.55),
-    0 6px 16px rgba(0, 0, 0, 0.4);
+    inset 0 0 18px color-mix(in srgb, var(--color-black) 55%, transparent),
+    0 6px 16px color-mix(in srgb, var(--color-black) 40%, transparent);
 }
 .createScrollKindBadge {
   position: absolute;
@@ -2239,7 +2238,7 @@
   width: 27px;
   height: 27px;
   border: 1px solid var(--rarity-biological-edge);
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   background: #071a0d;
   color: #b9e4c6;
 }
@@ -2253,10 +2252,10 @@
 }
 .createScrollItemText small {
   padding: 2px 8px;
-  border: 1px solid rgba(243, 233, 210, 0.18);
-  border-radius: 999px;
-  background: rgba(0, 0, 0, 0.42);
-  color: rgba(243, 233, 210, 0.78);
+  border: 1px solid color-mix(in srgb, var(--color-text-strong) 18%, transparent);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--color-black) 42%, transparent);
+  color: color-mix(in srgb, var(--color-text-strong) 78%, transparent);
   text-transform: uppercase;
   letter-spacing: 0.45px;
   font-size: 0.6rem;
@@ -2268,7 +2267,7 @@
   width: 100%;
   margin-top: auto;
   padding-top: 9px;
-  border-top: 1px solid rgba(243, 233, 210, 0.14);
+  border-top: 1px solid color-mix(in srgb, var(--color-text-strong) 14%, transparent);
   text-align: left;
 }
 .createScrollNeeds > span {
@@ -2277,11 +2276,11 @@
   gap: 6px;
   min-height: 24px;
   padding: 3px 7px;
-  border-radius: 4px;
-  background: rgba(0, 0, 0, 0.42);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--color-black) 42%, transparent);
   font-size: 0.68rem;
   line-height: 1.15;
-  color: rgba(243, 233, 210, 0.88);
+  color: color-mix(in srgb, var(--color-text-strong) 88%, transparent);
 }
 .createScrollNeeds b {
   margin-left: auto;
@@ -2298,13 +2297,13 @@
 }
 .createRecipePanel,
 .createChoicesPanel {
-  border-radius: 14px;
+  border-radius: var(--radius-lg);
   background: linear-gradient(
     165deg,
     rgba(18, 8, 10, 0.94),
-    rgba(5, 3, 5, 0.97)
+    color-mix(in srgb, var(--color-bg) 97%, transparent)
   );
-  border-color: rgba(176, 141, 62, 0.38);
+  border-color: color-mix(in srgb, var(--color-gold-600) 38%, transparent);
 }
 .createRecipePanel {
   position: relative;
@@ -2312,9 +2311,9 @@
   background: linear-gradient(
     180deg,
     var(--recipe-bg, rgba(36, 36, 40, 0.72)),
-    rgba(5, 3, 5, 0.97) 58%
+    color-mix(in srgb, var(--color-bg) 97%, transparent) 58%
   );
-  border-color: var(--recipe-edge, rgba(176, 141, 62, 0.38));
+  border-color: var(--recipe-edge, color-mix(in srgb, var(--color-gold-600) 38%, transparent));
 }
 .createRecipeArriving {
   animation: createRecipeArrive 0.52s cubic-bezier(0.22, 0.8, 0.24, 1);
@@ -2322,10 +2321,10 @@
 @keyframes createRecipeArrive {
   0% {
     transform: translateX(18px) scale(0.985);
-    box-shadow: 0 0 0 rgba(217, 185, 104, 0);
+    box-shadow: 0 0 0 transparent;
   }
   55% {
-    box-shadow: 0 0 28px rgba(217, 185, 104, 0.28);
+    box-shadow: 0 0 28px color-mix(in srgb, var(--color-gold-300) 28%, transparent);
   }
   100% {
     transform: none;
@@ -2341,18 +2340,18 @@
 .createRecipeIcon {
   width: 72px;
   height: 72px;
-  border: 2px solid var(--recipe-edge, rgba(217, 185, 104, 0.65));
+  border: 2px solid var(--recipe-edge, color-mix(in srgb, var(--color-gold-300) 65%, transparent));
   background:
     radial-gradient(
       circle at 35% 28%,
-      rgba(243, 233, 210, 0.18),
+      color-mix(in srgb, var(--color-text-strong) 18%, transparent),
       transparent 42%
     ),
     var(--recipe-bg, #171216);
   color: var(--bone);
   box-shadow:
-    inset 0 0 20px rgba(0, 0, 0, 0.55),
-    0 8px 20px rgba(0, 0, 0, 0.42);
+    inset 0 0 20px color-mix(in srgb, var(--color-black) 55%, transparent),
+    0 8px 20px color-mix(in srgb, var(--color-black) 42%, transparent);
 }
 .createRecipeTitle {
   align-items: center;
@@ -2361,23 +2360,23 @@
   color: var(--bone);
 }
 .createRecipeTitle small {
-  color: rgba(243, 233, 210, 0.72);
+  color: color-mix(in srgb, var(--color-text-strong) 72%, transparent);
 }
 .createIngredients li,
 .createValue {
-  border-radius: 4px;
-  background: rgba(0, 0, 0, 0.5);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--color-black) 50%, transparent);
 }
 .createChoiceButton {
   display: flex;
   flex-direction: column;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   background: linear-gradient(
     180deg,
-    var(--choice-bg, rgba(20, 16, 20, 0.92)),
-    rgba(5, 3, 5, 0.96)
+    var(--choice-bg, color-mix(in srgb, var(--color-surface-800) 92%, transparent)),
+    color-mix(in srgb, var(--color-bg) 96%, transparent)
   );
-  border-color: var(--choice-edge, rgba(176, 141, 62, 0.38));
+  border-color: var(--choice-edge, color-mix(in srgb, var(--color-gold-600) 38%, transparent));
   color: var(--bone);
   transition:
     transform 0.16s ease,
@@ -2386,103 +2385,103 @@
 }
 .createChoiceButton:hover {
   transform: translateY(-2px);
-  border-color: var(--choice-edge, #d9b968);
+  border-color: var(--choice-edge, var(--color-gold-300));
 }
 .createChoiceActive {
-  border-color: var(--choice-edge, #d9b968);
+  border-color: var(--choice-edge, var(--color-gold-300));
   box-shadow:
-    0 0 0 1px var(--choice-edge, #d9b968),
-    0 8px 20px rgba(0, 0, 0, 0.38);
+    0 0 0 1px var(--choice-edge, var(--color-gold-300)),
+    0 8px 20px color-mix(in srgb, var(--color-black) 38%, transparent);
   color: var(--bone);
 }
 .createChoiceButton[data-tone="physical"] {
-  --choice-bg: #3d0d12;
-  --choice-edge: #c94b55;
+  --choice-bg: var(--choice-physical-dark);
+  --choice-edge: var(--choice-physical-edge);
 }
 .createChoiceButton[data-tone="elemental"] {
-  --choice-bg: #1d1440;
-  --choice-edge: #8a5fd0;
+  --choice-bg: var(--choice-elemental-dark);
+  --choice-edge: var(--choice-elemental-edge);
 }
 .createChoiceButton[data-tone="hybrid"] {
-  --choice-bg: #2b1024;
-  --choice-edge: #d9b968;
-  background: linear-gradient(135deg, #3d0d12, #1d1440);
+  --choice-bg: var(--choice-hybrid-dark);
+  --choice-edge: var(--choice-hybrid-edge);
+  background: linear-gradient(135deg, var(--choice-physical-dark), var(--choice-elemental-dark));
 }
 .createChoiceButton[data-tone="helmet"] {
-  --choice-bg: #25252b;
-  --choice-edge: #9a9aa2;
+  --choice-bg: var(--choice-helmet-dark);
+  --choice-edge: var(--choice-helmet-edge);
 }
 .createChoiceButton[data-tone="chestplate"] {
-  --choice-bg: #33200d;
-  --choice-edge: #b08d3e;
+  --choice-bg: var(--choice-chestplate-dark);
+  --choice-edge: var(--choice-chestplate-edge);
 }
 .createChoiceButton[data-tone="gauntlets"] {
-  --choice-bg: #2b160f;
-  --choice-edge: #c47a4a;
+  --choice-bg: var(--choice-gauntlets-dark);
+  --choice-edge: var(--choice-gauntlets-edge);
 }
 .createChoiceButton[data-tone="greaves"] {
-  --choice-bg: #17251b;
-  --choice-edge: #6f9e78;
+  --choice-bg: var(--choice-greaves-dark);
+  --choice-edge: var(--choice-greaves-edge);
 }
 .createChoiceButton[data-people="drakony"] {
-  --choice-bg: #3d0d12;
-  --choice-edge: #d7263d;
+  --choice-bg: var(--people-drakony-dark);
+  --choice-edge: var(--people-drakony-edge);
 }
 .createChoiceButton[data-people="nharuk"] {
-  --choice-bg: #211033;
-  --choice-edge: #8a5fd0;
+  --choice-bg: var(--people-nharuk-dark);
+  --choice-edge: var(--people-nharuk-edge);
 }
 .createChoiceButton[data-people="kheprid"] {
-  --choice-bg: #2d2408;
-  --choice-edge: #c9a227;
+  --choice-bg: var(--people-kheprid-dark);
+  --choice-edge: var(--people-kheprid-edge);
 }
 .createChoiceButton[data-people="thalassai"] {
-  --choice-bg: #0b2742;
-  --choice-edge: #4a9fd6;
+  --choice-bg: var(--people-thalassai-dark);
+  --choice-edge: var(--people-thalassai-edge);
 }
 .createChoiceButton[data-people="ferani"] {
-  --choice-bg: #12301c;
-  --choice-edge: #58b06a;
+  --choice-bg: var(--people-ferani-dark);
+  --choice-edge: var(--people-ferani-edge);
 }
 .createChoiceButton[data-people="etheren"] {
-  --choice-bg: #1d1d33;
-  --choice-edge: #9aa7e8;
+  --choice-bg: var(--people-etheren-dark);
+  --choice-edge: var(--people-etheren-edge);
 }
 .createChoiceButton[data-element="fire"] {
-  --choice-bg: #3d1208;
-  --choice-edge: #e06428;
+  --choice-bg: var(--element-fire-dark);
+  --choice-edge: var(--element-fire-edge);
 }
 .createChoiceButton[data-element="water"] {
-  --choice-bg: #0b2742;
-  --choice-edge: #4a9fd6;
+  --choice-bg: var(--element-water-dark);
+  --choice-edge: var(--element-water-edge);
 }
 .createChoiceButton[data-element="earth"] {
-  --choice-bg: #2b1d0d;
-  --choice-edge: #a8793a;
+  --choice-bg: var(--element-earth-dark);
+  --choice-edge: var(--element-earth-edge);
 }
 .createChoiceButton[data-element="wind"] {
-  --choice-bg: #0d2b29;
-  --choice-edge: #4ab8a8;
+  --choice-bg: var(--element-wind-dark);
+  --choice-edge: var(--element-wind-edge);
 }
 .createChoiceButton[data-element="ice"] {
-  --choice-bg: #12303d;
-  --choice-edge: #6fc6e8;
+  --choice-bg: var(--element-ice-dark);
+  --choice-edge: var(--element-ice-edge);
 }
 .createChoiceButton[data-element="lightning"] {
-  --choice-bg: #332a08;
-  --choice-edge: #d9b928;
+  --choice-bg: var(--element-lightning-dark);
+  --choice-edge: var(--element-lightning-edge);
 }
 .createChoiceButton[data-element="forest"] {
-  --choice-bg: #12301c;
-  --choice-edge: #58b06a;
+  --choice-bg: var(--element-forest-dark);
+  --choice-edge: var(--element-forest-edge);
 }
 .createChoiceButton[data-element="light"] {
-  --choice-bg: #38300f;
-  --choice-edge: #e8d478;
+  --choice-bg: var(--element-light-dark);
+  --choice-edge: var(--element-light-edge);
 }
 .createChoiceButton[data-element="darkness"] {
-  --choice-bg: #211033;
-  --choice-edge: #8a5fd0;
+  --choice-bg: var(--element-darkness-dark);
+  --choice-edge: var(--element-darkness-edge);
 }
 .createRecipeFlight {
   position: fixed;
@@ -2493,15 +2492,15 @@
   gap: 8px;
   padding: 16px 12px;
   pointer-events: none;
-  border: 1px solid var(--recipe-edge, #d9b968);
-  border-radius: 8px;
-  background: linear-gradient(180deg, var(--recipe-bg, #242428), #070507 78%);
+  border: 1px solid var(--recipe-edge, var(--color-gold-300));
+  border-radius: var(--radius-md);
+  background: linear-gradient(180deg, var(--recipe-bg, var(--color-surface-650)), #070507 78%);
   color: var(--bone);
-  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.62);
+  box-shadow: 0 18px 42px color-mix(in srgb, var(--color-black) 62%, transparent);
   transform-origin: center;
 }
 .createRecipeFlight strong {
-  font-family: "Cinzel", serif;
+  font-family: var(--font-title);
   font-size: 0.86rem;
   text-align: center;
 }
@@ -2512,20 +2511,20 @@
   display: grid;
   place-items: center;
   padding: 18px;
-  border-radius: 14px;
+  border-radius: var(--radius-lg);
   background:
     radial-gradient(
       circle at 50% 42%,
-      rgba(217, 185, 104, 0.2),
+      color-mix(in srgb, var(--color-gold-300) 20%, transparent),
       transparent 48%
     ),
-    rgba(0, 0, 0, 0.58);
+    color-mix(in srgb, var(--color-black) 58%, transparent);
   backdrop-filter: blur(1.5px);
 }
 .createCreatedFigure {
   width: 168px;
   animation: createCardRise 0.58s cubic-bezier(0.18, 0.9, 0.24, 1.18);
-  filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.62));
+  filter: drop-shadow(0 18px 30px color-mix(in srgb, var(--color-black) 62%, transparent));
 }
 @keyframes createCardRise {
   0% {
@@ -2547,9 +2546,9 @@
   right: 10px;
   width: 36px;
   height: 36px;
-  border: 1px solid rgba(217, 185, 104, 0.62);
-  border-radius: 4px;
-  background: rgba(5, 3, 5, 0.88);
+  border: 1px solid color-mix(in srgb, var(--color-gold-300) 62%, transparent);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--color-bg) 88%, transparent);
   color: var(--bone);
   cursor: pointer;
   font-weight: 900;
@@ -2618,9 +2617,9 @@
   width: 30px;
   height: 54px;
   transform: translateY(-50%);
-  border: 1px solid rgba(217, 185, 104, 0.58);
-  border-radius: 4px;
-  background: rgba(5, 3, 5, 0.9);
+  border: 1px solid color-mix(in srgb, var(--color-gold-300) 58%, transparent);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--color-bg) 90%, transparent);
   color: var(--bone);
   font-size: 1.45rem;
   font-weight: 900;
@@ -2689,54 +2688,53 @@
    padrão — principal dourado velho escuro, secundário preto/cinza,
    perigo vermelho escuro, radius 4px. */
 .forgeButton {
-  background: linear-gradient(180deg, #8a6a2f, #4f3a16);
-  border: 1px solid #2e210d;
-  border-radius: 4px;
-  color: #fff;
+  background: var(--button-primary-bg);
+  border:  1px solid var(--button-primary-border);
+  border-radius: var(--button-radius);
+  color: var(--button-primary-text);
   box-shadow:
-    inset 0 1px 0 rgba(243, 233, 210, 0.22),
-    0 2px 6px rgba(0, 0, 0, 0.55);
+    var(--button-primary-shadow);
 }
 .forgeButton:hover:not(:disabled) {
-  filter: brightness(1.14);
+  filter: brightness(var(--button-hover-brightness));
 }
 .forgeActionButton,
 .forgeSourceButton {
-  border-radius: 4px;
-  background: linear-gradient(180deg, #232327, #0c0c0e);
-  border: 1px solid #3a3a40;
-  color: #d8d2c2;
+  border-radius: var(--radius-sm);
+  background: var(--button-secondary-bg);
+  border: 1px solid var(--border-neutral);
+  color: var(--button-ghost-text);
 }
 .forgeActionButton:hover,
 .forgeSourceButton:hover {
-  border-color: rgba(176, 141, 62, 0.75);
-  background: linear-gradient(180deg, #2b2b31, #101013);
+  border-color: color-mix(in srgb, var(--color-gold-600) 75%, transparent);
+  background: linear-gradient(180deg, var(--color-surface-650), #101013);
 }
 .forgeActionActive {
-  border-color: #b08d3e;
+  border-color: var(--color-gold-600);
   background: linear-gradient(180deg, #3a2c12, #171006);
-  color: #f3e9d2;
-  box-shadow: inset 0 0 0 1px rgba(176, 141, 62, 0.45);
+  color: var(--color-text-strong);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-gold-600) 45%, transparent);
 }
 .forgeSourceActive {
-  border-color: #b08d3e;
+  border-color: var(--color-gold-600);
   background: linear-gradient(180deg, #3a2c12, #171006);
-  color: #f3e9d2;
+  color: var(--color-text-strong);
 }
 .forgeAffixButton {
-  border-radius: 4px;
-  background: linear-gradient(180deg, #232327, #0c0c0e);
-  border-color: #3a3a40;
+  border-radius: var(--radius-sm);
+  background: var(--button-secondary-bg);
+  border-color: var(--border-neutral);
 }
 .forgeAffixButton:hover {
-  border-color: #b08d3e;
-  background: linear-gradient(180deg, #2b2b31, #101013);
+  border-color: var(--color-gold-600);
+  background: linear-gradient(180deg, var(--color-surface-650), #101013);
 }
 .createScrollBackdrop {
   position: fixed;
   inset: 0;
   z-index: 60;
-  background: rgba(0, 0, 0, 0.52);
+  background: color-mix(in srgb, var(--color-black) 52%, transparent);
 }
 .createScrollPanel {
   position: fixed;
@@ -2747,14 +2745,14 @@
   max-height: 78dvh;
   padding: 10px 14px calc(12px + env(safe-area-inset-bottom));
   border: none;
-  border-top: 1px solid rgba(176, 141, 62, 0.6);
-  border-radius: 14px 14px 0 0;
+  border-top: 1px solid color-mix(in srgb, var(--color-gold-600) 60%, transparent);
+  border-radius: var(--radius-lg) var(--radius-lg) var(--radius-none) var(--radius-none);
   background: linear-gradient(
     180deg,
     rgba(18, 11, 14, 0.98),
-    rgba(5, 4, 6, 0.99)
+    color-mix(in srgb, var(--color-surface-950) 99%, transparent)
   );
-  box-shadow: 0 -18px 44px rgba(0, 0, 0, 0.82);
+  box-shadow: 0 -18px 44px color-mix(in srgb, var(--color-black) 82%, transparent);
   animation: createShowcaseRise 0.34s cubic-bezier(0.22, 0.8, 0.24, 1);
 }
 @keyframes createShowcaseRise {
@@ -2774,7 +2772,7 @@
   min-height: 40px;
 }
 .createScrollHead strong {
-  font-family: "Cinzel", serif;
+  font-family: var(--font-title);
   font-size: 0.92rem;
   letter-spacing: 0.8px;
   text-transform: uppercase;
@@ -2782,7 +2780,7 @@
 }
 .createScrollHead span {
   font-size: 0.72rem;
-  color: rgba(243, 233, 210, 0.62);
+  color: color-mix(in srgb, var(--color-text-strong) 62%, transparent);
 }
 .createScrollClose {
   margin-left: auto;
@@ -2791,14 +2789,14 @@
   display: grid;
   place-items: center;
   cursor: pointer;
-  border: 1px solid #3a3a40;
-  border-radius: 4px;
-  background: linear-gradient(180deg, #232327, #0c0c0e);
-  color: #d8d2c2;
+  border: 1px solid var(--border-neutral);
+  border-radius: var(--radius-sm);
+  background: var(--button-secondary-bg);
+  color: var(--button-ghost-text);
   font-weight: 900;
 }
 .createScrollClose:hover {
-  border-color: rgba(176, 141, 62, 0.75);
+  border-color: color-mix(in srgb, var(--color-gold-600) 75%, transparent);
 }
 .createRecipeHead {
   width: 100%;
@@ -2806,13 +2804,13 @@
   cursor: pointer;
   background: none;
   border: none;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   color: inherit;
   font-family: inherit;
 }
 .createRecipeHead:hover .createRecipeSwap {
-  border-color: #b08d3e;
-  color: #f3e9d2;
+  border-color: var(--color-gold-600);
+  color: var(--color-text-strong);
 }
 .createRecipeSwap {
   white-space: nowrap;
@@ -2821,11 +2819,11 @@
   gap: 6px;
   margin-top: 2px;
   padding: 5px 12px;
-  border: 1px solid #3a3a40;
-  border-radius: 999px;
-  background: linear-gradient(180deg, #232327, #0c0c0e);
-  color: #d8d2c2;
-  font-family: "Cinzel", serif;
+  border: 1px solid var(--border-neutral);
+  border-radius: var(--radius-pill);
+  background: var(--button-secondary-bg);
+  color: var(--button-ghost-text);
+  font-family: var(--font-title);
   font-size: 0.68rem;
   font-weight: 800;
   letter-spacing: 0.6px;
@@ -2840,7 +2838,7 @@
   font-weight: 400;
   letter-spacing: 0;
   text-transform: none;
-  color: rgba(243, 233, 210, 0.6);
+  color: color-mix(in srgb, var(--color-text-strong) 60%, transparent);
 }
 .createChoicesPanel {
   gap: 14px;
@@ -2850,7 +2848,7 @@
   flex-direction: column;
   gap: 7px;
   padding-top: 10px;
-  border-top: 1px solid rgba(243, 233, 210, 0.12);
+  border-top: 1px solid color-mix(in srgb, var(--color-text-strong) 12%, transparent);
 }
 .createChoiceGroup:first-child {
   padding-top: 0;
@@ -2858,12 +2856,12 @@
 }
 .createChoiceGroupTitle {
   margin: 0;
-  font-family: "Cinzel", serif;
+  font-family: var(--font-title);
   font-size: 0.66rem;
   font-weight: 800;
   letter-spacing: 1.4px;
   text-transform: uppercase;
-  color: rgba(243, 233, 210, 0.58);
+  color: color-mix(in srgb, var(--color-text-strong) 58%, transparent);
 }
 .createChoiceGrid {
   gap: 8px;
@@ -2876,7 +2874,7 @@
   min-height: 54px;
   padding: 8px 12px;
   text-align: center;
-  border-left: 3px solid var(--choice-edge, rgba(176, 141, 62, 0.5));
+  border-left: 3px solid var(--choice-edge, color-mix(in srgb, var(--color-gold-600) 50%, transparent));
 }
 .createChoiceButton svg {
   flex: none;
@@ -2932,66 +2930,66 @@
    botões padrão. Cor identifica, mas sempre puxando para o preto;
    borda é tom fechado da cor, não neon. */
 .createRarityCommon {
-  --recipe-bg: #17171b;
-  --recipe-edge: #55555e;
+  --recipe-bg: var(--rarity-common-dark);
+  --recipe-edge: var(--color-neutral-500);
 }
 .createRarityRare {
-  --recipe-bg: #0a1626;
-  --recipe-edge: #2c4a78;
+  --recipe-bg: var(--rarity-rare-dark);
+  --recipe-edge: var(--people-thalassai-edge);
 }
 .createRarityLegendary {
-  --recipe-bg: #170b28;
-  --recipe-edge: #4c2f78;
+  --recipe-bg: var(--rarity-legendary-dark);
+  --recipe-edge: var(--people-nharuk-edge);
 }
 .createRarityBiological {
-  --recipe-bg: #061c0e;
-  --recipe-edge: #1f5c33;
+  --recipe-bg: var(--rarity-biological-dark);
+  --recipe-edge: var(--people-ferani-edge);
 }
 .createScrollBackdrop {
-  background: rgba(0, 0, 0, 0.72);
+  background: color-mix(in srgb, var(--color-black) 72%, transparent);
 }
 .createScrollPanel {
   background: linear-gradient(180deg, #0d080a, #050304);
-  border-top-color: #4a3a1c;
+  border-top-color: var(--color-gold-900);
 }
 .createScrollItem {
-  background: linear-gradient(180deg, var(--recipe-bg, #17171b), #030303 82%);
+  background: linear-gradient(180deg, var(--recipe-bg, var(--rarity-common-dark)), #030303 82%);
   box-shadow:
-    inset 0 1px 0 rgba(243, 233, 210, 0.04),
-    0 10px 24px rgba(0, 0, 0, 0.5);
+    inset 0 1px 0 color-mix(in srgb, var(--color-text-strong) 4%, transparent),
+    0 10px 24px color-mix(in srgb, var(--color-black) 50%, transparent);
 }
 .createScrollItemIcon,
 .createRecipeIcon {
   background:
     radial-gradient(
       circle at 35% 28%,
-      rgba(243, 233, 210, 0.07),
+      color-mix(in srgb, var(--color-text-strong) 7%, transparent),
       transparent 42%
     ),
-    #050505;
+    var(--color-bg);
   box-shadow:
-    inset 0 0 18px rgba(0, 0, 0, 0.8),
-    0 6px 16px rgba(0, 0, 0, 0.55);
+    inset 0 0 18px color-mix(in srgb, var(--color-black) 80%, transparent),
+    0 6px 16px color-mix(in srgb, var(--color-black) 55%, transparent);
 }
 .createScrollKindBadge {
   background: #04120a;
   color: #7fae8c;
 }
 .createScrollCount {
-  background: #050505;
+  background: var(--color-bg);
   border-color: #33302a;
 }
 .createScrollItemText small {
-  background: #050505;
+  background: var(--color-bg);
   border-color: #2c2a26;
-  color: rgba(243, 233, 210, 0.66);
+  color: color-mix(in srgb, var(--color-text-strong) 66%, transparent);
 }
 .createScrollNeeds {
   border-top-color: #26221c;
 }
 .createScrollNeeds > span {
-  background: #050505;
-  color: rgba(243, 233, 210, 0.8);
+  background: var(--color-bg);
+  color: color-mix(in srgb, var(--color-text-strong) 80%, transparent);
 }
 .createRecipePanel,
 .createChoicesPanel {
@@ -2999,138 +2997,137 @@
   border-color: #33291a;
 }
 .createRecipePanel {
-  background: linear-gradient(180deg, var(--recipe-bg, #17171b), #040404 62%);
+  background: linear-gradient(180deg, var(--recipe-bg, var(--rarity-common-dark)), #040404 62%);
 }
 .createIngredients li,
 .createValue {
-  background: #050505;
+  background: var(--color-bg);
 }
 .createChoiceButton {
   background: linear-gradient(180deg, var(--choice-bg, #121013), #040404);
 }
 .createChoiceButton[data-tone="physical"] {
-  --choice-bg: #26080c;
-  --choice-edge: #7a2a31;
+  --choice-bg: var(--choice-physical-dark);
+  --choice-edge: var(--choice-physical-edge);
 }
 .createChoiceButton[data-tone="elemental"] {
-  --choice-bg: #120b26;
-  --choice-edge: #4c2f78;
+  --choice-bg: var(--choice-elemental-dark);
+  --choice-edge: var(--choice-elemental-edge);
 }
 .createChoiceButton[data-tone="hybrid"] {
-  --choice-bg: #1c0a16;
-  --choice-edge: #6e5324;
-  background: linear-gradient(135deg, #26080c, #120b26);
+  --choice-bg: var(--choice-hybrid-dark);
+  --choice-edge: var(--choice-hybrid-edge);
+  background: linear-gradient(135deg, var(--choice-physical-dark), var(--choice-elemental-dark));
 }
 .createChoiceButton[data-tone="helmet"] {
-  --choice-bg: #16161a;
-  --choice-edge: #55555e;
+  --choice-bg: var(--choice-helmet-dark);
+  --choice-edge: var(--choice-helmet-edge);
 }
 .createChoiceButton[data-tone="chestplate"] {
-  --choice-bg: #201407;
-  --choice-edge: #6e5324;
+  --choice-bg: var(--choice-chestplate-dark);
+  --choice-edge: var(--choice-chestplate-edge);
 }
 .createChoiceButton[data-tone="gauntlets"] {
-  --choice-bg: #1c0e08;
-  --choice-edge: #7a4a2c;
+  --choice-bg: var(--choice-gauntlets-dark);
+  --choice-edge: var(--choice-gauntlets-edge);
 }
 .createChoiceButton[data-tone="greaves"] {
-  --choice-bg: #0d1810;
-  --choice-edge: #40604a;
+  --choice-bg: var(--choice-greaves-dark);
+  --choice-edge: var(--choice-greaves-edge);
 }
 .createChoiceButton[data-people="drakony"] {
-  --choice-bg: #26080c;
-  --choice-edge: #8c1a26;
+  --choice-bg: var(--people-drakony-dark);
+  --choice-edge: var(--people-drakony-edge);
 }
 .createChoiceButton[data-people="nharuk"] {
-  --choice-bg: #150a20;
-  --choice-edge: #4c2f78;
+  --choice-bg: var(--people-nharuk-dark);
+  --choice-edge: var(--people-nharuk-edge);
 }
 .createChoiceButton[data-people="kheprid"] {
-  --choice-bg: #1d1705;
-  --choice-edge: #7a6216;
+  --choice-bg: var(--people-kheprid-dark);
+  --choice-edge: var(--people-kheprid-edge);
 }
 .createChoiceButton[data-people="thalassai"] {
-  --choice-bg: #071726;
-  --choice-edge: #2c5f80;
+  --choice-bg: var(--people-thalassai-dark);
+  --choice-edge: var(--people-thalassai-edge);
 }
 .createChoiceButton[data-people="ferani"] {
-  --choice-bg: #0a1f11;
-  --choice-edge: #326b3e;
+  --choice-bg: var(--people-ferani-dark);
+  --choice-edge: var(--people-ferani-edge);
 }
 .createChoiceButton[data-people="etheren"] {
-  --choice-bg: #11111f;
-  --choice-edge: #565e8c;
+  --choice-bg: var(--people-etheren-dark);
+  --choice-edge: var(--people-etheren-edge);
 }
 .createChoiceButton[data-element="fire"] {
-  --choice-bg: #260b04;
-  --choice-edge: #8c3d16;
+  --choice-bg: var(--element-fire-dark);
+  --choice-edge: var(--element-fire-edge);
 }
 .createChoiceButton[data-element="water"] {
-  --choice-bg: #071726;
-  --choice-edge: #2c5f80;
+  --choice-bg: var(--element-water-dark);
+  --choice-edge: var(--element-water-edge);
 }
 .createChoiceButton[data-element="earth"] {
-  --choice-bg: #1a1207;
-  --choice-edge: #664a22;
+  --choice-bg: var(--element-earth-dark);
+  --choice-edge: var(--element-earth-edge);
 }
 .createChoiceButton[data-element="wind"] {
-  --choice-bg: #071b19;
-  --choice-edge: #2c6e64;
+  --choice-bg: var(--element-wind-dark);
+  --choice-edge: var(--element-wind-edge);
 }
 .createChoiceButton[data-element="ice"] {
-  --choice-bg: #0a1e28;
-  --choice-edge: #3d748c;
+  --choice-bg: var(--element-ice-dark);
+  --choice-edge: var(--element-ice-edge);
 }
 .createChoiceButton[data-element="lightning"] {
-  --choice-bg: #201a05;
-  --choice-edge: #7a6a16;
+  --choice-bg: var(--element-lightning-dark);
+  --choice-edge: var(--element-lightning-edge);
 }
 .createChoiceButton[data-element="forest"] {
-  --choice-bg: #0a1f11;
-  --choice-edge: #326b3e;
+  --choice-bg: var(--element-forest-dark);
+  --choice-edge: var(--element-forest-edge);
 }
 .createChoiceButton[data-element="light"] {
-  --choice-bg: #221d08;
-  --choice-edge: #8c7a3d;
+  --choice-bg: var(--element-light-dark);
+  --choice-edge: var(--element-light-edge);
 }
 .createChoiceButton[data-element="darkness"] {
-  --choice-bg: #150a20;
-  --choice-edge: #4c2f78;
+  --choice-bg: var(--element-darkness-dark);
+  --choice-edge: var(--element-darkness-edge);
 }
 .createRecipeFlight {
-  background: linear-gradient(180deg, var(--recipe-bg, #17171b), #030303 82%);
+  background: linear-gradient(180deg, var(--recipe-bg, var(--rarity-common-dark)), #030303 82%);
 }
 .createCreatedOverlay {
   background:
     radial-gradient(
       circle at 50% 42%,
-      rgba(110, 83, 36, 0.16),
+      color-mix(in srgb, var(--color-gold-800) 16%, transparent),
       transparent 48%
     ),
-    rgba(0, 0, 0, 0.8);
+    color-mix(in srgb, var(--color-black) 80%, transparent);
   backdrop-filter: none;
 }
 .createCreatedClose {
   background: #080808;
-  border-color: #4a3a1c;
+  border-color: var(--color-gold-900);
 }
 .createScrollNav {
   background: #080808;
-  border-color: #4a3a1c;
+  border-color: var(--color-gold-900);
 }
 .forgeButton {
-  background: linear-gradient(180deg, #6e5324, #3d2c11);
+  background: var(--button-primary-bg);
   box-shadow:
-    inset 0 1px 0 rgba(243, 233, 210, 0.14),
-    0 2px 6px rgba(0, 0, 0, 0.6);
+    var(--button-primary-shadow);
 }
 .forgeActionButton,
 .forgeSourceButton,
 .forgeAffixButton,
 .createScrollClose,
 .createRecipeSwap {
-  background: linear-gradient(180deg, #17171a, #080809);
-  border-color: #2c2c31;
+  background: var(--button-secondary-bg);
+  border-color: var(--button-secondary-border);
 }
 .forgeActionButton:hover,
 .forgeSourceButton:hover,
@@ -3140,7 +3137,7 @@
 .forgeActionActive,
 .forgeSourceActive {
   background: linear-gradient(180deg, #2c210d, #120c04);
-  border-color: #6e5324;
+  border-color: var(--color-gold-800);
 }
 
 /* Fonte das subclasses (Humberto, 27/12): menor, sem negrito e

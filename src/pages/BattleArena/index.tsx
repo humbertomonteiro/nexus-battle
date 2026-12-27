@@ -98,15 +98,15 @@ const ELEMENT_META: Record<
   NexianElement,
   { color: string; label: string }
 > = {
-  fire: { color: "#c65a3a", label: "Fogo" },
-  water: { color: "#5b93b8", label: "Água" },
-  earth: { color: "#b08d3e", label: "Terra" },
-  wind: { color: "#7fae9d", label: "Vento" },
-  light: { color: "#cbb26a", label: "Luz" },
-  darkness: { color: "#8d7bb8", label: "Trevas" },
-  lightning: { color: "#c9b458", label: "Raio" },
-  forest: { color: "#6d9a5f", label: "Floresta" },
-  ice: { color: "#8fb4c4", label: "Gelo" },
+  fire: { color: "var(--element-fire)", label: "Fogo" },
+  water: { color: "var(--element-water)", label: "Água" },
+  earth: { color: "var(--element-earth)", label: "Terra" },
+  wind: { color: "var(--element-wind)", label: "Vento" },
+  light: { color: "var(--element-light)", label: "Luz" },
+  darkness: { color: "var(--element-darkness)", label: "Trevas" },
+  lightning: { color: "var(--element-lightning)", label: "Raio" },
+  forest: { color: "var(--element-forest)", label: "Floresta" },
+  ice: { color: "var(--element-ice)", label: "Gelo" },
 };
 
 /**
@@ -1128,7 +1128,7 @@ function BattleArenaInner({
   const animColor =
     anim?.element && anim.element !== "physical"
       ? ELEMENT_META[anim.element].color
-      : "#ffb59d";
+      : "var(--color-red-200)";
   const feedMessages = (() => {
     if (!lastLog || feedLogId !== lastLog.id) return [];
     const interesting = lastLog.messages.filter((m) =>
@@ -1314,7 +1314,7 @@ function BattleArenaInner({
             style={{
               color: ELEMENT_META[nexian.element]?.color,
               borderColor: ELEMENT_META[nexian.element]?.color,
-              boxShadow: `0 0 16px ${ELEMENT_META[nexian.element]?.color}66, inset 0 0 12px ${ELEMENT_META[nexian.element]?.color}44`,
+              boxShadow: `0 0 16px color-mix(in srgb, ${ELEMENT_META[nexian.element]?.color} 40%, transparent), inset 0 0 12px color-mix(in srgb, ${ELEMENT_META[nexian.element]?.color} 27%, transparent)`,
             }}
           >
             <PeopleIcon people={nexian.people} size={26} />
@@ -1481,7 +1481,7 @@ function BattleArenaInner({
                   style={{
                     color: meta.color,
                     borderColor: meta.color,
-                    boxShadow: `0 0 12px ${meta.color}55, inset 0 0 10px ${meta.color}40`,
+                    boxShadow: `0 0 12px color-mix(in srgb, ${meta.color} 33%, transparent), inset 0 0 10px color-mix(in srgb, ${meta.color} 25%, transparent)`,
                   }}
                 >
                   {skill.grade === 0 ? (
@@ -1589,15 +1589,15 @@ function BattleArenaInner({
                 x2="1"
                 y2="1"
               >
-                <stop offset="0%" stopColor="#a9cfff" />
-                <stop offset="45%" stopColor="#3f7fe0" />
-                <stop offset="100%" stopColor="#123a8f" />
+                <stop offset="0%" stopColor="var(--mana-blue-pale)" />
+                <stop offset="45%" stopColor="var(--mana-blue-mid)" />
+                <stop offset="100%" stopColor="var(--mana-blue-deep)" />
               </linearGradient>
             </defs>
             <path
               d="M12 1.2 21.5 8.2 17.8 22.8 6.2 22.8 2.5 8.2Z"
               fill={`url(#mana-crystal-${idSuffix})`}
-              stroke="rgba(190,230,255,.85)"
+              stroke="var(--mana-blue-pale)"
               strokeWidth="1.1"
               strokeLinejoin="round"
             />
@@ -1764,7 +1764,7 @@ function BattleArenaInner({
                   style={{
                     color: meta.color,
                     borderColor: meta.color,
-                    boxShadow: `0 0 14px ${meta.color}66, inset 0 0 12px ${meta.color}44`,
+                    boxShadow: `0 0 14px color-mix(in srgb, ${meta.color} 40%, transparent), inset 0 0 12px color-mix(in srgb, ${meta.color} 27%, transparent)`,
                   }}
                 >
                   {isPhysical ? <SwordsIcon size={30} /> : <ElementIcon element={skill.element as NexianElement} size={30} />}
@@ -1846,13 +1846,13 @@ function BattleArenaInner({
                       ? {
                           color: meta.color,
                           borderColor: meta.color,
-                          boxShadow: `0 0 14px ${meta.color}66, inset 0 0 12px ${meta.color}44`,
+                          boxShadow: `0 0 14px color-mix(in srgb, ${meta.color} 40%, transparent), inset 0 0 12px color-mix(in srgb, ${meta.color} 27%, transparent)`,
                         }
                       : {
-                          color: "#3f9e5f",
-                          borderColor: "#3f9e5f",
+                          color: "var(--rarity-biological-edge)",
+                          borderColor: "var(--rarity-biological-edge)",
                           boxShadow:
-                            "0 0 14px #3f9e5f66, inset 0 0 12px #3f9e5f44",
+                            "0 0 14px color-mix(in srgb, var(--rarity-biological-edge) 40%, transparent), inset 0 0 12px color-mix(in srgb, var(--rarity-biological-edge) 27%, transparent)",
                         }
                   }
                 >

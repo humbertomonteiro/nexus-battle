@@ -8,18 +8,18 @@
   align-items: flex-end;
   justify-content: center;
   isolation: isolate;
-  --aura: rgba(176, 141, 62, 0.32);
+  --aura: color-mix(in srgb, var(--color-gold-600) 32%, transparent);
 }
 
-.stage[data-element="fire"] { --aura: rgba(214, 64, 28, 0.42); }
-.stage[data-element="water"] { --aura: rgba(36, 104, 196, 0.4); }
-.stage[data-element="earth"] { --aura: rgba(122, 92, 44, 0.42); }
-.stage[data-element="wind"] { --aura: rgba(64, 178, 168, 0.36); }
-.stage[data-element="ice"] { --aura: rgba(96, 196, 236, 0.38); }
-.stage[data-element="lightning"] { --aura: rgba(232, 196, 48, 0.38); }
-.stage[data-element="forest"] { --aura: rgba(52, 160, 72, 0.38); }
-.stage[data-element="light"] { --aura: rgba(240, 214, 120, 0.42); }
-.stage[data-element="darkness"] { --aura: rgba(124, 64, 196, 0.44); }
+.stage[data-element="fire"] { --aura: color-mix(in srgb, var(--color-gold-600) 32%, transparent); }
+.stage[data-element="water"] { --aura: color-mix(in srgb, var(--element-water) 42%, transparent); }
+.stage[data-element="earth"] { --aura: color-mix(in srgb, var(--element-earth) 42%, transparent); }
+.stage[data-element="wind"] { --aura: color-mix(in srgb, var(--element-wind) 42%, transparent); }
+.stage[data-element="ice"] { --aura: color-mix(in srgb, var(--element-ice) 42%, transparent); }
+.stage[data-element="lightning"] { --aura: color-mix(in srgb, var(--element-lightning) 42%, transparent); }
+.stage[data-element="forest"] { --aura: color-mix(in srgb, var(--element-forest) 42%, transparent); }
+.stage[data-element="light"] { --aura: color-mix(in srgb, var(--element-light) 42%, transparent); }
+.stage[data-element="darkness"] { --aura: color-mix(in srgb, var(--element-darkness) 42%, transparent); }
 
 .aura {
   position: absolute;
@@ -42,8 +42,8 @@
   transform: translateX(-50%);
   background: radial-gradient(
     ellipse at center,
-    rgba(0, 0, 0, 0.78) 0%,
-    rgba(0, 0, 0, 0.42) 52%,
+    color-mix(in srgb, var(--color-black) 78%, transparent) 0%,
+    color-mix(in srgb, var(--color-black) 42%, transparent) 52%,
     transparent 76%
   );
   filter: blur(3px);
@@ -66,7 +66,7 @@
   height: 100%;
   object-fit: contain;
   object-position: center bottom;
-  filter: drop-shadow(0 14px 18px rgba(0, 0, 0, 0.62));
+  filter: drop-shadow(0 14px 18px color-mix(in srgb, var(--color-black) 62%, transparent));
 }
 
 .painted {
@@ -76,12 +76,12 @@
   object-position: center 14%;
   filter: brightness(0.92) contrast(1.05);
   -webkit-mask-image:
-    radial-gradient(ellipse 66% 76% at 50% 42%, #000 44%, transparent 88%),
-    linear-gradient(to bottom, #000 78%, transparent 99%);
+    radial-gradient(ellipse 66% 76% at 50% 42%, var(--color-black) 44%, transparent 88%),
+    linear-gradient(to bottom, var(--color-black) 78%, transparent 99%);
   -webkit-mask-composite: source-in;
   mask-image:
-    radial-gradient(ellipse 66% 76% at 50% 42%, #000 44%, transparent 88%),
-    linear-gradient(to bottom, #000 78%, transparent 99%);
+    radial-gradient(ellipse 66% 76% at 50% 42%, var(--color-black) 44%, transparent 88%),
+    linear-gradient(to bottom, var(--color-black) 78%, transparent 99%);
   mask-composite: intersect;
 }
 

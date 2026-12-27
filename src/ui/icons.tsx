@@ -504,20 +504,20 @@ export function ManaCrystalIcon({ size, className }: IconProps) {
     >
       <path
         d="M12 1.8 18.6 7.2 20.4 14 12 22.2 3.6 14 5.4 7.2 12 1.8Z"
-        fill="#1d4fa8"
-        stroke="#7db8ff"
+        fill="var(--mana-blue-fill)"
+        stroke="var(--mana-blue-light)"
         strokeWidth="1.2"
         strokeLinejoin="round"
       />
       <path
         d="M12 1.8 9.4 8.6 12 22.2 14.6 8.6 12 1.8Z"
-        fill="#3f7fe0"
+        fill="var(--mana-blue-mid)"
         opacity=".85"
       />
       <path
         d="M5.4 7.2h13.2M9.4 8.6 3.6 14M14.6 8.6l5.8 5.4"
         fill="none"
-        stroke="#a9cfff"
+        stroke="var(--mana-blue-pale)"
         strokeWidth=".9"
         opacity=".8"
       />
@@ -991,13 +991,13 @@ export function FuseIcon({ size, className }: IconProps) {
    dark purple, legacy/elite old gold on top, biological dark
    green. Gem fill is the readable edge tone of the dark band. */
 const RARITY_COLORS: Record<string, string> = {
-  common: "#9a9aa2",
-  rare: "#4a7dd6",
-  legendary: "#8a5fd0",
-  legacy: "#d9b968",
-  elite: "#d9b968",
-  corrupted: "#3f9e5f",
-  biological: "#3f9e5f",
+  common: "var(--rarity-common-edge)",
+  rare: "var(--rarity-rare-edge)",
+  legendary: "var(--rarity-legendary-edge)",
+  legacy: "var(--rarity-legacy-edge)",
+  elite: "var(--rarity-elite-edge)",
+  corrupted: "var(--rarity-biological-edge)",
+  biological: "var(--rarity-biological-edge)",
 };
 
 /** Rarity gem in the rarity color (same bands as the card frame). */
@@ -1011,8 +1011,8 @@ export function RarityIcon({
       width={size}
       height={size}
       viewBox="0 0 24 24"
-      fill={RARITY_COLORS[rarity] ?? "#b8ab90"}
-      stroke="rgba(0,0,0,.55)"
+      fill={RARITY_COLORS[rarity] ?? "var(--color-text-dim)"}
+      stroke="color-mix(in srgb, var(--color-black) 55%, transparent)"
       strokeWidth="1.2"
       strokeLinejoin="round"
       className={className}
@@ -1020,7 +1020,7 @@ export function RarityIcon({
       focusable="false"
     >
       <path d="M12 2.8 19 9l-7 12.2L5 9l7-6.2Z" />
-      <path d="M5 9h14M12 2.8 8.8 9 12 21.2 15.2 9 12 2.8" fill="none" stroke="rgba(0,0,0,.35)" />
+      <path d="M5 9h14M12 2.8 8.8 9 12 21.2 15.2 9 12 2.8" fill="none" stroke="color-mix(in srgb, var(--color-black) 35%, transparent)" />
     </svg>
   );
 }

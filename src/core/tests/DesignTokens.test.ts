@@ -1,0 +1,103 @@
+import { readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+
+const root = process.cwd();
+const read = (path: string) => readFileSync(join(root, path), "utf8");
+
+function cssFiles(dir: string): string[] {
+  return readdirSync(join(root, dir), { withFileTypes: true }).flatMap((entry) => {
+    const path = join(dir, entry.name);
+    if (entry.isDirectory()) return cssFiles(path);
+    return entry.name.endsWith(".css") ? [path] : [];
+  });
+}
+
+describe("padrões de design no root", () => {
+  const tokens = read("src/styles/design-tokens.css");
+  const index = read("src/index.css");
+
+  test("um root só guarda cor, raio, fonte, botão, box, chip e identidade", () => {
+    for (const name of [
+      "--radius-sm",
+      "--radius-md",
+      "--radius-lg",
+      "--radius-pill",
+      "--button-primary-bg",
+      "--button-secondary-bg",
+      "--button-danger-bg",
+      "--button-disabled-bg",
+      "--box-bg",
+      "--popup-bg",
+      "--chip-bg",
+      "--font-display",
+      "--font-title",
+      "--font-body",
+      "--shadow-panel",
+      "--rarity-common",
+      "--rarity-rare",
+      "--rarity-legendary",
+      "--rarity-legacy",
+      "--rarity-biological",
+      "--element-fire",
+      "--element-darkness",
+      "--people-drakony",
+      "--people-etheren",
+    ]) {
+      expect(tokens).toContain(`${name}:`);
+    }
+    expect(index).toContain('@import "./styles/design-tokens.css";');
+    expect(index).not.toContain(":root {");
+  });
+
+  test("raio e fonte recorrentes não voltam soltos pelas telas", () => {
+    const organicRadius = new Set([
+      "50% 50% 46% 46%",
+      "48% 48% 52% 52% / 42% 42% 58% 58%",
+      "45% 55% 60% 40%",
+      "80% 4px 80% 4px",
+      "50% 50% 50% 50% / 68% 68% 34% 34%",
+      "46% 54% 52% 48%",
+      "50px 10px 10px 50px",
+    ]);
+
+    for (const file of cssFiles("src")) {
+      if (file.endsWith("design-tokens.css")) continue;
+      const css = read(file);
+      for (const match of css.matchAll(/border-radius\s*:\s*([^;{}]+)/g)) {
+        const value = match[1].trim();
+        expect(
+          value.includes("var(--") || organicRadius.has(value),
+        ).toBe(true);
+      }
+      for (const match of css.matchAll(/font-family\s*:\s*([^;{}]+)/g)) {
+        const value = match[1].trim();
+        expect(
+          value.startsWith("var(--font-") ||
+            value === "var(--button-font)" ||
+            value === "inherit",
+        ).toBe(true);
+      }
+    }
+  });
+
+  test("principal vivo e desabilitado cinza são o mesmo padrão", () => {
+    const gameButton = read("src/ui/GameButton.module.css");
+    const battle = read("src/pages/BattleArena/BattleArena.module.css");
+    const forge = read(
+      "src/pages/Dashboard/components/DuoScreens/DuoScreens.module.css",
+    );
+
+    expect(tokens).toContain(
+      "--button-primary-bg: linear-gradient(165deg, var(--color-gold-700), var(--color-gold-900) 72%);",
+    );
+    expect(tokens).toContain("--button-disabled-bg:");
+    expect(gameButton).toContain("background: var(--button-primary-bg);");
+    expect(gameButton).toContain("background: var(--button-disabled-bg);");
+    expect(battle).toContain("background: var(--button-primary-bg);");
+    expect(battle).toContain("background: var(--button-disabled-bg);");
+    expect(forge).toContain("background: var(--button-primary-bg);");
+    expect(forge).toContain("background: var(--button-disabled-bg);");
+    expect(gameButton).not.toContain("opacity: .35");
+    expect(gameButton).not.toContain("opacity:0.35");
+  });
+});

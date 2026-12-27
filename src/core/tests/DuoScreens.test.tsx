@@ -166,8 +166,8 @@ describe("telas da dupla", () => {
     expect(host.textContent).toContain("Escolher receita");
     expect(host.textContent).toContain("Sem pergaminho");
     expect(host.textContent).toContain("As subclasses aparecem aqui");
-    const createButton = [...host.querySelectorAll("button")].find((b) =>
-      b.textContent?.includes("Construir na forja")
+    const createButton = [...host.querySelectorAll("button")].find(
+      (b) => b.classList.contains("forgeButton") && b.textContent?.trim() === "Construir" && b.disabled
     ) as HTMLButtonElement;
     expect(createButton.disabled).toBe(true);
     await click(host, "Escolher receita");
@@ -312,7 +312,10 @@ describe("telas da dupla", () => {
         b.textContent?.includes("Ataque físico")
       )?.getAttribute("data-tone")
     ).toBe("physical");
-    await click(host, "Construir na forja");
+    const buildButton = [...host.querySelectorAll("button")].find(
+      (b) => b.classList.contains("forgeButton") && b.textContent?.trim() === "Construir" && !b.disabled
+    ) as HTMLButtonElement;
+    await act(async () => { buildButton.click(); });
     expect(host.textContent).toContain("nasceu na forja");
     expect(
       host

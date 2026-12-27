@@ -4,46 +4,46 @@
    mana sphere, shared GameButton types, icon-only dismantle. */
 .wrap{padding:14px 20px;display:flex;flex-direction:column;gap:8px;min-height:0}
 .headRow{display:flex;align-items:center;gap:.5rem}
-.title{margin:0;font-family:'Cinzel Decorative',serif;font-size:1.05rem;letter-spacing:2px;text-transform:uppercase;color:#b8934a}
-.note{margin:0;font-size:.76rem;color:rgba(232,220,240,.75)}
-.notice{margin:0;font-size:.82rem;font-weight:700;color:#cdb06a}
+.title{margin:0;font-family: var(--font-display);font-size:1.05rem;letter-spacing:2px;text-transform:uppercase;color:var(--color-gold-500)}
+.note{margin:0;font-size:.76rem;color:color-mix(in srgb, var(--color-text-violet) 75%, transparent)}
+.notice{margin:0;font-size:.82rem;font-weight:700;color:var(--color-gold-400)}
 
 /* Seletor de decks compacto, colado no topo: sem descrição,
    Usar só no selecionado — mais espaço para os cards. */
 .deckTabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.deckTab{display:flex;align-items:center;gap:6px;padding:4px 8px;background:rgba(5,3,5,.72);border:1px solid rgba(150,116,58,.3);border-radius:6px;min-height:44px}
-.deckTabActive{border-color:rgba(217,185,104,.85);background:rgba(90,24,22,.4)}
-.deckTabMain{flex:1;min-width:0;display:flex;flex-direction:column;gap:0;align-items:flex-start;background:none;border:none;color:rgba(220,200,160,.85);cursor:pointer;font-family:'Cinzel',serif;text-align:left;padding:2px}
-.deckTabName{font-weight:800;font-size:.74rem;color:#cdb06a;line-height:1.15}
-.deckTabMeta{font-size:.66rem;color:rgba(220,200,160,.65)}
-.activeBadge{flex:none;font-family:'Cinzel',serif;font-size:.62rem;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:#ffe9a3;border:1px solid rgba(217,185,104,.55);border-radius:999px;padding:.2rem .5rem;background:rgba(90,24,22,.55)}
+.deckTab{display:flex;align-items:center;gap:6px;padding:4px 8px;background:color-mix(in srgb, var(--color-bg) 72%, transparent);border:1px solid color-mix(in srgb, var(--color-gold-625) 30%, transparent);border-radius:var(--radius-sm);min-height:44px}
+.deckTabActive{border-color:color-mix(in srgb, var(--color-gold-300) 85%, transparent);background:color-mix(in srgb, var(--color-red-800) 40%, transparent)}
+.deckTabMain{flex:1;min-width:0;display:flex;flex-direction:column;gap:0;align-items:flex-start;background:none;border:none;color:color-mix(in srgb, var(--color-text-muted) 85%, transparent);cursor:pointer;font-family: var(--font-title);text-align:left;padding:2px}
+.deckTabName{font-weight:800;font-size:.74rem;color:var(--color-gold-400);line-height:1.15}
+.deckTabMeta{font-size:.66rem;color:color-mix(in srgb, var(--color-text-muted) 65%, transparent)}
+.activeBadge{flex:none;font-family: var(--font-title);font-size:.62rem;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:var(--color-gold-100);border:1px solid color-mix(in srgb, var(--color-gold-300) 55%, transparent);border-radius:var(--radius-pill);padding:.2rem .5rem;background:color-mix(in srgb, var(--color-red-800) 55%, transparent)}
 
 .body{display:grid;grid-template-columns:1fr 248px;gap:16px;min-height:0}
 .available{display:flex;flex-direction:column;gap:8px;min-height:0;min-width:0}
 .searchRow{display:flex;gap:8px;align-items:stretch}
-.search{flex:1;min-width:0;min-height:38px;padding:.45rem .7rem;border-radius:6px;border:1px solid rgba(217,185,104,.4);background:rgba(0,0,0,.6);color:#fff7e0;font-family:inherit}
-.emptyMsg{margin:0;padding:1rem .2rem;font-size:.85rem;color:rgba(240,220,175,.75)}
+.search{flex:1;min-width:0;min-height:38px;padding:.45rem .7rem;border-radius:var(--radius-sm);border:1px solid color-mix(in srgb, var(--color-gold-300) 40%, transparent);background:color-mix(in srgb, var(--color-black) 60%, transparent);color:var(--color-text-bright);font-family:inherit}
+.emptyMsg{margin:0;padding:1rem .2rem;font-size:.85rem;color:color-mix(in srgb, var(--color-text-soft) 75%, transparent)}
 .gridScroll{overflow-y:auto;min-height:0;max-height:560px;padding-right:2px}
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.9rem .7rem;align-content:start}
 .item{display:flex;flex-direction:column;align-items:center;gap:.35rem;min-width:0}
 .cardSlot{width:100%}
 .cardSlot>*{width:100%}
-.badge{font-size:.66rem;font-weight:900;color:#cdb06a;background:rgba(0,0,0,.72);border:1px solid rgba(217,185,104,.55);border-radius:999px;padding:.12rem .5rem;text-align:center}
+.badge{font-size:.66rem;font-weight:900;color:var(--color-gold-400);background:color-mix(in srgb, var(--color-black) 72%, transparent);border:1px solid color-mix(in srgb, var(--color-gold-300) 55%, transparent);border-radius:var(--radius-pill);padding:.12rem .5rem;text-align:center}
 /* Três botões pequenos lado a lado: tirar, pôr, desmontar (ícone) */
 .itemActions{display:flex;gap:.35rem;justify-content:center;width:100%}
 .itemActions>*{flex:1;max-width:52px}
 
-.deckListWrap{display:flex;flex-direction:column;gap:7px;min-height:0;border-left:1px solid rgba(217,185,104,.22);padding-left:14px}
-.deckListTitle{margin:0;font-family:'Cinzel',serif;font-size:.8rem;letter-spacing:1px;text-transform:uppercase;color:#b8934a}
-.meter{height:8px;border-radius:999px;background:rgba(217,185,104,.14);border:1px solid rgba(217,185,104,.35);overflow:hidden}
-.meter span{display:block;height:100%;background:linear-gradient(90deg,#8e1f30,#d9a514)}
-.deckMsg{margin:0;font-size:.74rem;color:rgba(232,220,240,.8)}
+.deckListWrap{display:flex;flex-direction:column;gap:7px;min-height:0;border-left:1px solid color-mix(in srgb, var(--color-gold-300) 22%, transparent);padding-left:14px}
+.deckListTitle{margin:0;font-family: var(--font-title);font-size:.8rem;letter-spacing:1px;text-transform:uppercase;color:var(--color-gold-500)}
+.meter{height:8px;border-radius:var(--radius-pill);background:color-mix(in srgb, var(--color-gold-300) 14%, transparent);border:1px solid color-mix(in srgb, var(--color-gold-300) 35%, transparent);overflow:hidden}
+.meter span{display:block;height:100%;background:linear-gradient(90deg,#8e1f30,var(--color-amber))}
+.deckMsg{margin:0;font-size:.74rem;color:color-mix(in srgb, var(--color-text-violet) 80%, transparent)}
 .deckList{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:.32rem;max-height:420px;padding-right:2px}
 /* Placa do deck: ícone, nome menor, esfera de mana, +/− ao lado */
 .deckItem{display:flex;align-items:center;gap:.3rem}
-.deckItemMain{flex:1;min-width:0;display:flex;align-items:center;gap:.5rem;min-height:40px;padding:.28rem .45rem .28rem .55rem;background:linear-gradient(180deg,rgba(46,32,14,.85),rgba(14,9,5,.92));border:1px solid rgba(217,185,104,.4);border-radius:6px;color:#f0e6d6;cursor:pointer;text-align:left;font-family:inherit;box-shadow:inset 0 1px 0 rgba(255,233,163,.14)}
-.deckItemMain:hover{border-color:rgba(217,185,104,.75)}
-.deckItemIcon{flex:none;display:flex;align-items:center;gap:.15rem;color:#cdb06a}
+.deckItemMain{flex:1;min-width:0;display:flex;align-items:center;gap:.5rem;min-height:40px;padding:.28rem .45rem .28rem .55rem;background:linear-gradient(180deg,rgba(46,32,14,.85),rgba(14,9,5,.92));border:1px solid color-mix(in srgb, var(--color-gold-300) 40%, transparent);border-radius:var(--radius-sm);color:var(--color-text-strong);cursor:pointer;text-align:left;font-family:inherit;box-shadow:inset 0 1px 0 color-mix(in srgb, var(--color-gold-100) 14%, transparent)}
+.deckItemMain:hover{border-color:color-mix(in srgb, var(--color-gold-300) 75%, transparent)}
+.deckItemIcon{flex:none;display:flex;align-items:center;gap:.15rem;color:var(--color-gold-400)}
 .deckItemName{flex:1;min-width:0;font-size:.74rem;font-weight:700;line-height:1.15}
 .saveButton{width:100%}
 
@@ -54,7 +54,7 @@
   .deckTabs{gap:.45rem}
   .deckTab{min-height:38px;padding:2px 6px}
   .body{grid-template-columns:1fr 205px;gap:.7rem}
-  .emptyMsg{margin:0;padding:1rem .2rem;font-size:.85rem;color:rgba(240,220,175,.75)}
+  .emptyMsg{margin:0;padding:1rem .2rem;font-size:.85rem;color:color-mix(in srgb, var(--color-text-soft) 75%, transparent)}
 .gridScroll{max-height:250px}
   .grid{gap:.6rem .5rem}
   .search{min-height:34px}

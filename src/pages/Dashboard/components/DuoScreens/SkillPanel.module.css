@@ -15,11 +15,11 @@
 }
 .title {
   margin: 0;
-  font-family: "Cinzel Decorative", serif;
+  font-family: var(--font-display);
   font-size: 1.1rem;
   letter-spacing: 2px;
   text-transform: uppercase;
-  color: #b8934a;
+  color: var(--color-gold-500);
 }
 .elementTips {
   display: inline-flex;
@@ -30,16 +30,16 @@
   width: 32px;
   height: 32px;
   min-width: 32px;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   display: grid;
   place-items: center;
-  border: 1px solid rgba(217, 185, 104, 0.4);
-  background: rgba(8, 5, 7, 0.55);
+  border: 1px solid color-mix(in srgb, var(--color-gold-300) 40%, transparent);
+  background: color-mix(in srgb, var(--color-surface-900) 55%, transparent);
 }
 .headRow .elementButton:hover,
 .headRow .elementButton:focus-visible {
-  border-color: rgba(217, 185, 104, 0.85);
-  background: rgba(8, 5, 7, 0.85);
+  border-color: color-mix(in srgb, var(--color-gold-300) 85%, transparent);
+  background: color-mix(in srgb, var(--color-surface-900) 85%, transparent);
 }
 .balances {
   display: flex;
@@ -52,15 +52,15 @@
   gap: 0.4rem;
   padding: 0.38rem 0.55rem;
   background: rgba(13, 9, 11, 0.82);
-  border: 1px solid rgba(217, 185, 104, 0.32);
-  border-radius: 4px;
+  border: 1px solid color-mix(in srgb, var(--color-gold-300) 32%, transparent);
+  border-radius: var(--radius-sm);
   color: rgba(245, 232, 220, 0.9);
   font-size: 0.78rem;
   line-height: 1;
 }
 .balanceItem strong {
-  color: #cdb06a;
-  font-family: "Cinzel", serif;
+  color: var(--color-gold-400);
+  font-family: var(--font-title);
 }
 .balanceIcon {
   display: grid;
@@ -70,13 +70,13 @@
   margin: 0;
   font-size: 0.8rem;
   line-height: 1.45;
-  color: rgba(232, 220, 240, 0.8);
+  color: color-mix(in srgb, var(--color-text-violet) 80%, transparent);
 }
 .notice {
   margin: 0;
   font-size: 0.82rem;
   font-weight: 700;
-  color: #cdb06a;
+  color: var(--color-gold-400);
 }
 
 .list {
@@ -92,9 +92,9 @@
   flex-direction: column;
   gap: 4px;
   padding: 12px 16px;
-  background: rgba(5, 3, 5, 0.72);
-  border: 1px solid rgba(150, 116, 58, 0.28);
-  border-radius: 4px;
+  background: color-mix(in srgb, var(--color-bg) 72%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-gold-625) 28%, transparent);
+  border-radius: var(--radius-sm);
 }
 .rowLocked {
   opacity: 0.72;
@@ -108,22 +108,22 @@
   flex-wrap: wrap;
 }
 .head strong {
-  font-family: "Cinzel", serif;
+  font-family: var(--font-title);
   font-size: 0.92rem;
-  color: #cdb06a;
+  color: var(--color-gold-400);
 }
 .meta {
   font-size: 0.76rem;
-  color: rgba(220, 200, 160, 0.65);
+  color: color-mix(in srgb, var(--color-text-muted) 65%, transparent);
 }
 .effect {
   font-size: 0.82rem;
   line-height: 1.45;
-  color: rgba(232, 220, 240, 0.85);
+  color: color-mix(in srgb, var(--color-text-violet) 85%, transparent);
 }
 .lockedNote {
   font-size: 0.76rem;
-  color: rgba(220, 200, 160, 0.6);
+  color: color-mix(in srgb, var(--color-text-muted) 60%, transparent);
 }
 
 .actions {
@@ -135,18 +135,18 @@
 .actionButton {
   padding: 8px 14px;
   cursor: pointer;
-  background: rgba(8, 5, 7, 0.72);
-  color: #c2a05a;
-  border: 1px solid rgba(217, 185, 104, 0.45);
-  border-radius: 4px;
-  font-family: "Cinzel", serif;
+  background: color-mix(in srgb, var(--color-surface-900) 72%, transparent);
+  color: var(--color-gold-400);
+  border: 1px solid color-mix(in srgb, var(--color-gold-300) 45%, transparent);
+  border-radius: var(--chip-radius);
+  font-family: var(--font-title);
   font-size: 0.76rem;
   font-weight: 700;
   letter-spacing: 0.6px;
 }
 .actionButton:hover:not(:disabled) {
-  border-color: rgba(217, 185, 104, 0.85);
-  color: #cdb06a;
+  border-color: color-mix(in srgb, var(--color-gold-300) 85%, transparent);
+  color: var(--color-gold-400);
 }
 .actionButton:disabled {
   opacity: 0.4;
@@ -161,7 +161,7 @@
   margin-top: 4px;
 }
 .devLabel {
-  font-family: "Cinzel", serif;
+  font-family: var(--font-title);
   font-size: 0.68rem;
   font-weight: 800;
   letter-spacing: 1px;
@@ -175,17 +175,17 @@
   gap: 7px;
   margin-top: 8px;
   padding: 12px 14px;
-  border: 1px solid rgba(150, 116, 58, 0.35);
-  border-radius: 6px;
+  border: 1px solid color-mix(in srgb, var(--color-gold-625) 35%, transparent);
+  border-radius: var(--radius-sm);
   background: #060405;
 }
 .swapLabel {
-  font-family: "Cinzel", serif;
+  font-family: var(--font-title);
   font-size: 0.7rem;
   font-weight: 700;
   letter-spacing: 1.2px;
   text-transform: uppercase;
-  color: #b8934a;
+  color: var(--color-gold-500);
 }
 .chips {
   display: flex;
@@ -199,34 +199,36 @@
   padding: 6px 11px;
   cursor: pointer;
   background: #14090c;
-  color: rgba(220, 200, 160, 0.75);
-  border: 1px solid rgba(176, 141, 62, 0.3);
-  border-radius: 4px;
-  font-family: "Cinzel", serif;
+  color: color-mix(in srgb, var(--color-text-muted) 75%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-gold-600) 30%, transparent);
+  border-radius: var(--chip-radius);
+  font-family: var(--font-title);
   font-size: 0.74rem;
   font-weight: 700;
 }
 .chip:hover:not(:disabled) {
-  border-color: rgba(217, 185, 104, 0.7);
-  color: #cdb06a;
+  border-color: color-mix(in srgb, var(--color-gold-300) 70%, transparent);
+  color: var(--color-gold-400);
 }
 .chip:disabled {
-  opacity: 0.35;
+  background: var(--button-disabled-bg);
+  border-color: var(--button-disabled-border);
+  color: var(--button-disabled-text);
   cursor: not-allowed;
 }
 .chipActive {
-  background: linear-gradient(135deg, #5a1816, #8c2a28);
-  border-color: rgba(217, 185, 104, 0.8);
-  color: #ffe9a3;
+  background: linear-gradient(135deg, var(--color-red-800), var(--color-red-600));
+  border-color: color-mix(in srgb, var(--color-gold-300) 80%, transparent);
+  color: var(--color-gold-100);
 }
 .swapSummary {
   font-size: 0.78rem;
-  color: rgba(232, 220, 240, 0.8);
+  color: color-mix(in srgb, var(--color-text-violet) 80%, transparent);
 }
 .swapWarning {
   font-size: 0.76rem;
   line-height: 1.4;
-  color: rgba(220, 200, 160, 0.65);
+  color: color-mix(in srgb, var(--color-text-muted) 65%, transparent);
 }
 .insufficient {
   font-size: 0.8rem;
@@ -238,11 +240,11 @@
   align-self: stretch;
   padding: 11px 18px;
   cursor: pointer;
-  background: linear-gradient(135deg, #5a1816, #8c2a28);
-  border: 1px solid rgba(217, 185, 104, 0.7);
-  border-radius: 4px;
-  color: #ffe9a3;
-  font-family: "Cinzel", serif;
+  background: linear-gradient(135deg, var(--color-red-800), var(--color-red-600));
+  border: 1px solid color-mix(in srgb, var(--color-gold-300) 70%, transparent);
+  border-radius: var(--radius-sm);
+  color: var(--color-gold-100);
+  font-family: var(--font-title);
   font-weight: 800;
   letter-spacing: 1px;
   text-transform: uppercase;
@@ -259,7 +261,7 @@
   padding: 0.7rem;
   background: rgba(20, 10, 8, 0.92);
   border: 1px solid rgba(224, 138, 122, 0.65);
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   color: rgba(245, 232, 220, 0.92);
   font-size: 0.8rem;
   line-height: 1.4;
@@ -273,10 +275,10 @@
   padding: 11px 18px;
   cursor: pointer;
   background: rgba(38, 28, 24, 0.95);
-  border: 1px solid rgba(217, 185, 104, 0.45);
-  border-radius: 4px;
+  border: 1px solid color-mix(in srgb, var(--color-gold-300) 45%, transparent);
+  border-radius: var(--radius-sm);
   color: rgba(245, 232, 220, 0.92);
-  font-family: "Cinzel", serif;
+  font-family: var(--font-title);
   font-weight: 800;
   letter-spacing: 1px;
   text-transform: uppercase;
@@ -348,7 +350,7 @@
   flex-wrap: wrap;
   padding: 14px 18px 26px;
   border: 1px solid;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
 }
 .plaqueLocked {
   opacity: 0.78;
@@ -361,11 +363,11 @@
   display: grid;
   place-items: center;
   border: 2px solid;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   background: radial-gradient(
     circle at 35% 32%,
-    rgba(255, 255, 255, 0.16),
-    rgba(0, 0, 0, 0.9) 68%
+    color-mix(in srgb, var(--color-white) 16%, transparent),
+    color-mix(in srgb, var(--color-black) 90%, transparent) 68%
   );
 }
 .plaqueBody {
@@ -377,11 +379,11 @@
 }
 .plaqueName {
   min-width: 0;
-  font-family: "Cinzel", serif;
+  font-family: var(--font-title);
   font-size: 1.08rem;
   font-weight: 700;
   line-height: 1.1;
-  color: #e8dcc0;
+  color: var(--color-text-soft);
 }
 .nameRow {
   display: flex;
@@ -394,16 +396,16 @@
   width: 32px;
   height: 32px;
   min-width: 32px;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   display: grid;
   place-items: center;
-  border: 1px solid rgba(217, 185, 104, 0.4);
-  background: rgba(8, 5, 7, 0.55);
+  border: 1px solid color-mix(in srgb, var(--color-gold-300) 40%, transparent);
+  background: color-mix(in srgb, var(--color-surface-900) 55%, transparent);
 }
 .nameRow .categoryButton:hover,
 .nameRow .categoryButton:focus-visible {
-  border-color: rgba(217, 185, 104, 0.85);
-  background: rgba(8, 5, 7, 0.85);
+  border-color: color-mix(in srgb, var(--color-gold-300) 85%, transparent);
+  background: color-mix(in srgb, var(--color-surface-900) 85%, transparent);
 }
 .seals {
   display: flex;
@@ -422,7 +424,7 @@
   align-items: center;
   gap: 3px;
   font-size: 0.58rem;
-  color: rgba(220, 200, 160, 0.7);
+  color: color-mix(in srgb, var(--color-text-muted) 70%, transparent);
 }
 .seal {
   min-width: 26px;
@@ -430,11 +432,11 @@
   padding: 0 5px;
   display: grid;
   place-items: center;
-  border: 1px solid rgba(217, 185, 104, 0.5);
-  border-radius: 4px;
-  background: rgba(8, 5, 7, 0.85);
-  color: #fff;
-  font-family: "Cinzel", serif;
+  border: 1px solid color-mix(in srgb, var(--color-gold-300) 50%, transparent);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--color-surface-900) 85%, transparent);
+  color: var(--color-white);
+  font-family: var(--font-title);
   font-size: 0.8rem;
   font-weight: 800;
 }
@@ -449,22 +451,22 @@
   align-items: center;
   gap: 1px;
   padding: 8px 16px;
-  border: 1px solid rgba(217, 185, 104, 0.55);
-  border-radius: 4px;
-  background: rgba(8, 5, 7, 0.72);
+  border: 1px solid color-mix(in srgb, var(--color-gold-300) 55%, transparent);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--color-surface-900) 72%, transparent);
 }
 .damageLabel {
   display: inline-flex;
   align-items: center;
   gap: 4px;
   font-size: 0.68rem;
-  color: rgba(220, 200, 160, 0.75);
+  color: color-mix(in srgb, var(--color-text-muted) 75%, transparent);
 }
 .damageValue {
-  font-family: "Cinzel", serif;
+  font-family: var(--font-title);
   font-size: 1.7rem;
   line-height: 1;
-  color: #e8dcc0;
+  color: var(--color-text-soft);
 }
 .plaqueActions {
   position: absolute;
@@ -480,7 +482,7 @@
   align-items: center;
   gap: 7px;
   background: #160a0d;
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--color-black) 55%, transparent);
 }
 .devRow {
   flex-basis: 100%;
@@ -511,12 +513,12 @@
   cursor: pointer;
   background: none;
   border: none;
-  color: rgba(220, 200, 160, 0.85);
+  color: color-mix(in srgb, var(--color-text-muted) 85%, transparent);
   font-size: 0.95rem;
   line-height: 1;
 }
 .boxClose:hover {
-  color: #ffe9a3;
+  color: var(--color-gold-100);
 }
 .trainForm {
   flex-basis: 100%;
@@ -526,12 +528,12 @@
   flex-direction: column;
   gap: 5px;
   padding-top: 12px;
-  border-top: 1px solid rgba(217, 185, 104, 0.3);
+  border-top: 1px solid color-mix(in srgb, var(--color-gold-300) 30%, transparent);
   font-size: 0.88rem;
-  color: rgba(232, 220, 240, 0.88);
+  color: color-mix(in srgb, var(--color-text-violet) 88%, transparent);
 }
 .trainCompare strong {
-  color: #cdb06a;
+  color: var(--color-gold-400);
 }
 .trainCost {
   display: inline-flex;
@@ -540,7 +542,7 @@
   gap: 0.35rem;
   margin: 0;
   font-size: 0.84rem;
-  color: rgba(220, 200, 160, 0.8);
+  color: color-mix(in srgb, var(--color-text-muted) 80%, transparent);
 }
 
 @media (max-height: 500px) and (orientation: landscape) {
@@ -611,9 +613,9 @@
   align-items: center;
   vertical-align: -2px;
   margin-right: 4px;
-  color: #cdb06a;
-  border: 1px solid #cdb06a;
-  border-radius: 50%;
+  color: var(--color-gold-400);
+  border: 1px solid var(--color-gold-400);
+  border-radius: var(--radius-round);
   padding: 4px;
 }
 .chip .inlineIcon {
@@ -624,11 +626,11 @@
   align-items: center;
   gap: 0.45rem;
   cursor: pointer;
-  color: rgba(232, 220, 240, 0.88);
+  color: color-mix(in srgb, var(--color-text-violet) 88%, transparent);
 }
 .dontWarnAgain input {
   width: 16px;
   height: 16px;
-  accent-color: #b8934a;
+  accent-color: var(--color-gold-500);
   cursor: pointer;
 }
