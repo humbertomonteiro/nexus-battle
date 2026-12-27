@@ -194,14 +194,14 @@ describe("seleção de cartas no deck (27/12)", () => {
     const card = await renderArena();
     await act(async () => card.click());
     // Materialized: the equipment slot now names the card, filled,
-    // with the type glyph in the corner badge.
+    // with the type glyph in the bottom-center badge.
     const slot = container.querySelector(
       '[aria-label^="Espada Curta em"]'
     );
     expect(slot).not.toBeNull();
     expect(slot!.getAttribute("data-filled")).toBe("true");
     expect(
-      slot!.querySelector('[data-glyph-position="corner"]')
+      slot!.querySelector('[data-glyph-position="bottom-center"]')
     ).not.toBeNull();
   });
 });

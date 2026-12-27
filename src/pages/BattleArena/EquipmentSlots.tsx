@@ -12,13 +12,14 @@ import styles from "./EquipmentSlots.module.css";
  * chestplate, gauntlets, greaves, left hand, right hand — on both
  * sides of the arena. Each slot carries a worked monochrome
  * medieval SVG: large in the center while the slot is empty, and
- * still large in the top-left corner once filled (Humberto, 27/12:
- * read what is already set at a glance), so the subclass/type stays
+ * still large at the bottom center once filled (Humberto, 27/12:
+ * read what is already set at a glance without covering the card
+ * image or its central orb), so the subclass/type stays
  * identifiable either way. The glyph is essential information: it
  * never disappears under prefers-reduced-motion (only the shrink
  * transition calms down). A filled slot shows a miniature of the
  * materialized card itself (rarity frame, illustration, type orb —
- * Humberto, 23/12), with the glyph in the corner, the rounds
+ * Humberto, 23/12), with the glyph below, the rounds
  * counter, shield resistance/wear and the corrupted purple all
  * still visible. Hovering previews the whole card; tapping opens
  * the detail with the whole card.
@@ -127,7 +128,7 @@ export default function EquipmentSlots({
             >
               <span
                 className={styles.equipmentSlotGlyph}
-                data-glyph-position={item ? "corner" : "center"}
+                data-glyph-position={item ? "bottom-center" : "center"}
                 aria-hidden="true"
               >
                 <SlotGlyph slot={slot} size={40} />

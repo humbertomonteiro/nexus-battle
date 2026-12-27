@@ -250,7 +250,7 @@ describe("Fase 1 — slots SVG e carta biológica", () => {
       expect(glyph!.querySelector("svg")).not.toBeNull();
       const filled = slot.getAttribute("data-filled") === "true";
       expect(glyph!.getAttribute("data-glyph-position")).toBe(
-        filled ? "corner" : "center"
+        filled ? "bottom-center" : "center"
       );
     }
     expect(
