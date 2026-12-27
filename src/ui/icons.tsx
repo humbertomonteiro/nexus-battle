@@ -545,6 +545,84 @@ export function GradeIcon({ size, className }: IconProps) {
   );
 }
 
+/** Deck: stacked cards, never the scroll (Humberto, 27/12). */
+export function DeckIcon({ size, className }: IconProps) {
+  return (
+    <Base size={size} className={className}>
+      <path d="M8.5 5.5 17 3.8a1.6 1.6 0 0 1 1.9 1.2l1.6 8.2a1.6 1.6 0 0 1-1.2 1.9l-2.3.4" />
+      <rect x="4" y="7" width="11.5" height="14" rx="1.8" transform="rotate(-7 9.75 14)" />
+      <path d="m9.8 10.6 1.9 3-1.9 3-1.9-3 1.9-3Z" />
+    </Base>
+  );
+}
+
+/** Hamburger menu: exit and sounds live inside it (27/12). */
+export function MenuIcon({ size, className }: IconProps) {
+  return (
+    <Base size={size} className={className}>
+      <path d="M4 6.5h16M4 12h16M4 17.5h16" />
+    </Base>
+  );
+}
+
+/** Generic nexian head: raça identity before a people is chosen. */
+export function NexianIcon({ size, className }: IconProps) {
+  return (
+    <Base size={size} className={className}>
+      <path d="M6.5 3.5 9 7.5M17.5 3.5 15 7.5" />
+      <path d="M9 7.5c-2 .7-3.1 2.5-2.8 4.7L4.8 16.5l3.5-.5c.8 1.8 2.1 2.8 3.7 2.8s2.9-1 3.7-2.8l3.5.5-1.4-4.3C17.9 10 16.8 8.2 14.8 7.5" />
+      <circle cx="9.7" cy="12.3" r=".9" fill="currentColor" stroke="none" />
+      <circle cx="14.3" cy="12.3" r=".9" fill="currentColor" stroke="none" />
+      <path d="M10.2 16.2h3.6" />
+    </Base>
+  );
+}
+
+/** Generic element orb: elemento identity before an element is chosen. */
+export function ElementGlyphIcon({ size, className }: IconProps) {
+  return (
+    <Base size={size} className={className}>
+      <circle cx="12" cy="12" r="8.2" />
+      <path d="m12 7 3.2 5L12 17l-3.2-5L12 7Z" />
+    </Base>
+  );
+}
+
+/**
+ * Biological identity glyph, everywhere (Humberto, 27/12): people
+ * icon for raça, element icon for elemento, both side by side when
+ * híbrida — never a skull. Without a chosen people/element (recipe
+ * scroll, fragment) the generic nexian/element glyph stands in.
+ */
+export function BiologicalIdentityIcon({
+  people,
+  element,
+  kind,
+  size = 20,
+  className,
+}: {
+  people?: People | null;
+  element?: NexianElement | null;
+  kind?: "people" | "element" | "hybrid" | null;
+} & IconProps) {
+  const showPeople = Boolean(people) || kind === "people" || kind === "hybrid";
+  const showElement = Boolean(element) || kind === "element" || kind === "hybrid";
+  if (!showPeople && !showElement) return <BiologicalIcon size={size} className={className} />;
+  const each = showPeople && showElement ? Math.round(size * 0.82) : size;
+  return (
+    <span
+      className={className}
+      style={{ display: "inline-flex", alignItems: "center", gap: 1 }}
+      aria-hidden="true"
+    >
+      {showPeople &&
+        (people ? <PeopleIcon people={people} size={each} /> : <NexianIcon size={each} />)}
+      {showElement &&
+        (element ? <ElementIcon element={element} size={each} /> : <ElementGlyphIcon size={each} />)}
+    </span>
+  );
+}
+
 export function ScrollIcon({ size, className }: IconProps) {
   return (
     <Base size={size} className={className}>

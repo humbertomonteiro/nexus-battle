@@ -29,7 +29,9 @@ import {
   MusicMutedIcon,
   CardTypeIcon,
   PeopleIcon,
-  BiologicalIcon,
+  BiologicalIdentityIcon,
+  DeckIcon,
+  MenuIcon,
 } from "../../ui/icons";
 import { stripEmoji } from "../../ui/logText";
 import {
@@ -332,6 +334,8 @@ function BattleArenaInner({
     reason: string | null;
   } | null>(null);
   const [leaveConfirmOpen, setLeaveConfirmOpen] = useState(false);
+  /** Hamburger (Humberto, 27/12): exit and sounds live inside it. */
+  const [battleMenuOpen, setBattleMenuOpen] = useState(false);
   const [dropZoom, setDropZoom] = useState(false);
   /** Deck button (Humberto, 27/12): no fixed hand anymore, on any
    *  platform — the deck button bottom-left raises a slide of big
@@ -1744,11 +1748,12 @@ function BattleArenaInner({
                         }
                   }
                 >
-                  {option.element ? (
-                    <ElementIcon element={option.element} size={20} />
-                  ) : (
-                    <BiologicalIcon size={20} />
-                  )}
+                  <BiologicalIdentityIcon
+                    people={option.people}
+                    element={option.element}
+                    kind={option.kind}
+                    size={20}
+                  />
                 </span>
                 <span className={styles.skillPlaqueBody}>
                   <span className={styles.skillPlaqueName}>
@@ -2659,7 +2664,7 @@ function BattleArenaInner({
                 : openCardSlide(null)
             }
           >
-            <ScrollIcon size={22} />
+            <DeckIcon size={22} />
             <span>Deck</span>
             <span className={styles.cardsDrawerCount}>{allCards.length}</span>
           </button>
@@ -2684,42 +2689,68 @@ function BattleArenaInner({
 
         <div className={styles.handStripControls}>
           <button
+            type="button"
             className={styles.soundButton}
-            onClick={() => {
-              const next = !soundMuted;
-              setSoundMuted(next);
-              setSoundMutedState(next);
-              if (!next) playBattleSound("click");
-            }}
-            aria-label={soundMuted ? "Ligar o som" : "Desligar o som"}
-            aria-pressed={soundMuted}
-            title={soundMuted ? "Som desligado" : "Som ligado"}
+            onClick={() => setBattleMenuOpen((open) => !open)}
+            aria-label="Menu da batalha"
+            aria-expanded={battleMenuOpen}
+            aria-haspopup="menu"
+            title="Menu: sons e sair"
           >
-            {soundMuted ? <SoundMutedIcon size={16} /> : <SoundIcon size={16} />}
+            <MenuIcon size={18} />
           </button>
-          <button
-            className={styles.soundButton}
-            onClick={() => {
-              const next = !musicMuted;
-              unlockAudio();
-              setMusicMuted(next);
-              setMusicMutedState(next);
-            }}
-            aria-label={musicMuted ? "Ligar a música" : "Desligar a música"}
-            aria-pressed={musicMuted}
-            title={musicMuted ? "Música desligada" : "Música ligada"}
-          >
-            {musicMuted ? <MusicMutedIcon size={16} /> : <MusicIcon size={16} />}
-          </button>
-          {!battleOver && (
-            <button
-              className={styles.leaveButton}
-              onClick={() => setLeaveConfirmOpen(true)}
-              aria-label="Sair da partida"
-            >
-              <ExitIcon size={13} />
-              <span>Sair</span>
-            </button>
+          {battleMenuOpen && (
+            <div className={styles.battleMenu} role="menu" aria-label="Sons e sair">
+              <button
+                type="button"
+                role="menuitem"
+                className={styles.battleMenuItem}
+                onClick={() => {
+                  const next = !soundMuted;
+                  setSoundMuted(next);
+                  setSoundMutedState(next);
+                  if (!next) playBattleSound("click");
+                }}
+                aria-label={soundMuted ? "Ligar o som" : "Desligar o som"}
+                aria-pressed={soundMuted}
+              >
+                {soundMuted ? <SoundMutedIcon size={16} /> : <SoundIcon size={16} />}
+                <span>Som</span>
+                <span className={styles.battleMenuState}>{soundMuted ? "desligado" : "ligado"}</span>
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                className={styles.battleMenuItem}
+                onClick={() => {
+                  const next = !musicMuted;
+                  unlockAudio();
+                  setMusicMuted(next);
+                  setMusicMutedState(next);
+                }}
+                aria-label={musicMuted ? "Ligar a música" : "Desligar a música"}
+                aria-pressed={musicMuted}
+              >
+                {musicMuted ? <MusicMutedIcon size={16} /> : <MusicIcon size={16} />}
+                <span>Música</span>
+                <span className={styles.battleMenuState}>{musicMuted ? "desligada" : "ligada"}</span>
+              </button>
+              {!battleOver && (
+                <button
+                  type="button"
+                  role="menuitem"
+                  className={`${styles.battleMenuItem} ${styles.battleMenuLeave}`}
+                  onClick={() => {
+                    setBattleMenuOpen(false);
+                    setLeaveConfirmOpen(true);
+                  }}
+                  aria-label="Sair da partida"
+                >
+                  <ExitIcon size={16} />
+                  <span>Sair</span>
+                </button>
+              )}
+            </div>
           )}
         </div>
       </section>

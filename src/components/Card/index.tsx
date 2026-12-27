@@ -1,10 +1,8 @@
 import styles from "./card.module.css";
 import {
-  BiologicalIcon,
+  BiologicalIdentityIcon,
   CardTypeIcon,
-  ElementIcon,
   HourglassIcon,
-  PeopleIcon,
   ReactionIcon,
 } from "../../ui/icons";
 import {
@@ -143,9 +141,12 @@ export default function Card({ card, disabled, variant, inDeck, silhouette, aria
         >
           {/* Identity, not a skull (Humberto, 27/12): people glyph
               for raça, element glyph for elemento, both when hybrid. */}
-          {bioIdentity.people && <PeopleIcon people={bioIdentity.people} size={20} />}
-          {bioIdentity.element && <ElementIcon element={bioIdentity.element} size={20} />}
-          {!bioIdentity.people && !bioIdentity.element && <BiologicalIcon size={20} />}
+          <BiologicalIdentityIcon
+            people={bioIdentity.people}
+            element={bioIdentity.element}
+            kind={bioIdentity.kind}
+            size={20}
+          />
         </div>
       )}
       {card.reactive && (

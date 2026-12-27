@@ -2666,12 +2666,47 @@
   box-shadow: 0 0 0 1.5px rgba(240,214,140,.9), 0 0 18px rgba(217,185,104,.55);
 }
 .handStripControls {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
   gap: .35rem;
   padding-bottom: .15rem;
 }
+/* Hamburger panel (27/12): black, dark gray parts, gold on hover. */
+.battleMenu {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + .45rem);
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  min-width: 178px;
+  padding: .35rem;
+  background: linear-gradient(165deg, rgba(18,16,18,.97), rgba(5,4,6,.98));
+  border: 1px solid rgba(217,185,104,.45);
+  border-radius: 10px;
+  box-shadow: 0 14px 34px rgba(0,0,0,.65);
+}
+.battleMenuItem {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  min-height: 44px;
+  padding: .45rem .6rem;
+  cursor: pointer;
+  color: #e8dcc0;
+  background: rgba(255,255,255,.03);
+  border: 1px solid transparent;
+  border-radius: 7px;
+  font: inherit;
+  font-size: .86rem;
+  text-align: left;
+}
+.battleMenuItem:hover { border-color: rgba(217,185,104,.55); color: var(--gold-light); }
+.battleMenuState { margin-left: auto; color: #9a8f78; font-size: .74rem; }
+.battleMenuLeave { color: #f0b8ae; }
+.battleMenuLeave:hover { border-color: rgba(215,38,61,.65); color: #ffe9e4; }
 .soundButton {
   width: 44px;
   height: 44px;

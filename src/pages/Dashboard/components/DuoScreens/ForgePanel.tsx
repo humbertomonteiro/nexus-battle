@@ -18,6 +18,7 @@ import {
 import { cardByName } from "../../../../data/NexianCards";
 import Card from "../../../../components/Card";
 import {
+  BiologicalIdentityIcon,
   CardTypeIcon,
   CoinIcon,
   CreateCardIcon,
@@ -30,7 +31,6 @@ import {
   PeopleIcon,
   RarityIcon,
   ScrollIcon,
-  SkullIcon,
   SlotIcon,
   SparkIcon,
   StatIcon,
@@ -43,7 +43,8 @@ import CardFilterPopup, {
   matchesCardFilters,
   type CardFilters,
 } from "../../../../ui/CardFilterPopup";
-import { RARITY_LABELS, SLOT_LABELS, cardTypeLabel } from "../../../../ui/labels";
+import { RARITY_LABELS, SLOT_LABELS, biologicalIdentityOf, cardTypeLabel } from "../../../../ui/labels";
+import { isCorruptedCard } from "../../../../core/types/CardsTypes";
 import type {
   ArmorSubclass,
   BiologicalKind,
@@ -390,7 +391,7 @@ export default function ForgePanel({
                 : `você tem ${ownedQty} · faltam ${material.quantity - ownedQty}`,
             icon:
               material.role === "biologicalFragment" ? (
-                <SkullIcon size={19} />
+                <BiologicalIdentityIcon kind="people" size={19} />
               ) : material.role === "elementalCore" ? (
                 <SparkIcon size={19} />
               ) : (
@@ -643,7 +644,7 @@ export default function ForgePanel({
                       >
                         <span className={styles.createScrollItemIcon}>
                           {entry.kind ? (
-                            <SkullIcon size={22} />
+                            <BiologicalIdentityIcon kind={entry.kind} size={22} />
                           ) : (
                             <RarityIcon rarity={entry.rarity} size={20} />
                           )}
@@ -1090,6 +1091,14 @@ export default function ForgePanel({
               <div className={styles.forgeInfoHead}>
                 <span className={styles.forgeInfoTitle}>
                   <RarityIcon rarity={selected.rarity} size={18} />
+                  {isCorruptedCard(selected) && (
+                    <BiologicalIdentityIcon
+                      people={biologicalIdentityOf(selected).people}
+                      element={biologicalIdentityOf(selected).element}
+                      kind={biologicalIdentityOf(selected).kind}
+                      size={18}
+                    />
+                  )}
                   {selected.name}
                   <span>{RARITY_LABELS[selected.rarity]}</span>
                 </span>

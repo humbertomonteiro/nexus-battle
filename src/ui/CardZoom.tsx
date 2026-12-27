@@ -1,7 +1,9 @@
 import { useEffect, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import Card from "../components/Card";
-import type { NexianCard } from "../core/types/CardsTypes";
+import { isCorruptedCard, type NexianCard } from "../core/types/CardsTypes";
+import { BiologicalIdentityIcon } from "./icons";
+import { biologicalIdentityOf } from "./labels";
 import styles from "./CardZoom.module.css";
 
 /**
@@ -57,7 +59,17 @@ export default function CardZoom({
           <Card card={card} variant="detail" />
         </div>
         <div className={styles.info}>
-          <h3 className={styles.name}>{heading}</h3>
+          <h3 className={styles.name}>
+            {isCorruptedCard(card) && (
+              <BiologicalIdentityIcon
+                people={biologicalIdentityOf(card).people}
+                element={biologicalIdentityOf(card).element}
+                kind={biologicalIdentityOf(card).kind}
+                size={20}
+              />
+            )}{" "}
+            {heading}
+          </h3>
           {meta && <p className={styles.meta}>{meta}</p>}
           {effects && effects.length > 0 && (
             <ul className={styles.effects} aria-label={`Efeito de ${card.name}`}>

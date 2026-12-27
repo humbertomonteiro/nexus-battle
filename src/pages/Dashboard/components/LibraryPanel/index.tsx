@@ -24,7 +24,7 @@ import {
   RARITY_LABELS,
   SLOT_LABELS,
 } from "../../../../ui/labels";
-import { DismantleIcon, ScrollIcon } from "../../../../ui/icons";
+import { DeckIcon, DismantleIcon, FilterIcon } from "../../../../ui/icons";
 import styles from "./LibraryPanel.module.css";
 
 /**
@@ -150,7 +150,7 @@ export default function LibraryPanel({ player, createPlayer, filterHost, embedde
   const filterMenu = (
     <nav className={embeddedFilters ? styles.filterMenuEmbedded : styles.filterMenu} aria-label="Filtros da biblioteca">
       <h2 className={styles.menuTitle}>
-        <ScrollIcon size={18} /> {embeddedFilters ? "FILTROS" : "BIBLIOTECA"}
+        {embeddedFilters ? <FilterIcon size={18} /> : <DeckIcon size={18} />} {embeddedFilters ? "FILTROS" : "BIBLIOTECA"}
       </h2>
       <p className={styles.menuSummary}>
         {ownedKinds}/{entries.length} obtidos
@@ -188,7 +188,7 @@ export default function LibraryPanel({ player, createPlayer, filterHost, embedde
       {filterHost ? createPortal(filterMenu, filterHost) : filterMenu}
       <div className={styles.content}>
         <h3 className={styles.sectionTitle}>
-          <ScrollIcon size={16} /> TODOS OS CARDS ({visible.length})
+          <DeckIcon size={16} /> TODOS OS CARDS ({visible.length})
           <HelpTip label="Como funciona a biblioteca">
             Toque num card para ver grande e ler o efeito. Aqui é só
             consulta — montar deck e forjar é na tela do Alquimista.

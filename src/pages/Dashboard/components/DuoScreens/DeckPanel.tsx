@@ -22,8 +22,9 @@ import DismantleConfirm from "../../../../ui/DismantleConfirm";
 import GameButton from "../../../../ui/GameButton";
 import HelpTip from "../../../../ui/HelpTip";
 import ManaOrb from "../../../../ui/ManaOrb";
-import { cardTypeLabel, RARITY_LABELS } from "../../../../ui/labels";
+import { biologicalIdentityOf, cardTypeLabel, RARITY_LABELS } from "../../../../ui/labels";
 import {
+  BiologicalIdentityIcon,
   CardTypeIcon,
   DismantleIcon,
   MinusIcon,
@@ -354,6 +355,14 @@ export default function DeckPanel({
                 >
                   <span className={styles.deckItemIcon}>
                     <CardTypeIcon card={card} size={17} />
+                    {isCorruptedCard(card) && (
+                      <BiologicalIdentityIcon
+                        people={biologicalIdentityOf(card).people}
+                        element={biologicalIdentityOf(card).element}
+                        kind={biologicalIdentityOf(card).kind}
+                        size={15}
+                      />
+                    )}
                   </span>
                   <span className={styles.deckItemName}>
                     {card.name}

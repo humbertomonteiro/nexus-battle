@@ -144,7 +144,15 @@ describe("campo de batalha (captura anotada 23/12)", () => {
     // Mana crystals on the plate, growing round by round.
     expect(container.querySelector('[aria-label^="Mana "]')).not.toBeNull();
 
-    // Tiny leave bottom-right + sound toggle remembered.
+    // Hamburger (27/12): exit and sounds live inside the menu.
+    expect(
+      container.querySelector('button[aria-label="Sair da partida"]')
+    ).toBeNull();
+    const menu = container.querySelector<HTMLButtonElement>(
+      'button[aria-label="Menu da batalha"]'
+    );
+    expect(menu).not.toBeNull();
+    await act(async () => menu!.click());
     expect(
       container.querySelector('button[aria-label="Sair da partida"]')
     ).not.toBeNull();
