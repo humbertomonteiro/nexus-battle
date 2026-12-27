@@ -169,7 +169,6 @@ export default function ForgePanel({
   const recipePanelRef = useRef<HTMLElement | null>(null);
   const recipeFlightRef = useRef<HTMLDivElement | null>(null);
   const scrollShowcaseRef = useRef<HTMLUListElement | null>(null);
-  const scrollPanelRef = useRef<HTMLElement | null>(null);
   const [zoom, setZoom] = useState(false);
   const [createdZoom, setCreatedZoom] = useState(false);
   const [lastRoll, setLastRoll] = useState<LastRoll | null>(null);
@@ -218,20 +217,6 @@ export default function ForgePanel({
       animation.cancel();
     };
   }, [recipeFlight]);
-
-  // Opening the showcase brings the recipe cards into the
-  // visible centre area, especially on mobile landscape where
-  // the forge actions would otherwise push the items below.
-  useEffect(() => {
-    if (!scrollListOpen) return;
-    const reduced = window.matchMedia?.(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
-    scrollPanelRef.current?.scrollIntoView?.({
-      block: "start",
-      behavior: reduced ? "auto" : "smooth",
-    });
-  }, [scrollListOpen]);
 
   const selected = owned.find((c) => c.name === selectedName) ?? owned[0];
   if (!selected) {
@@ -601,7 +586,7 @@ export default function ForgePanel({
             ? `; no nível ${nextCapacityLevel(humanLevel)} o teto sobe`
             : ""}
           . Aos 50% e 100% o card ganha um afixo à sua escolha.
-          Lendária e biológica pedem joias perto do teto. Criar
+          Lendária e biológica pedem joias perto do teto. Construir
           usa o pergaminho da receita: os ingredientes ficam à
           esquerda com selo de verificado ou X vermelho, e o valor
           por último. Biológica: pergaminho só do tipo e da
@@ -616,7 +601,7 @@ export default function ForgePanel({
         </HelpTip>
       </div>
       <p className={styles.centerNote}>
-        Aprimore, crie e funda · teto do alquimista {cap}%
+        Aprimore, construa e funda · teto do alquimista {cap}%
       </p>
 
       <div className={styles.forgeActions} role="group" aria-label="Ações da forja">
@@ -627,7 +612,7 @@ export default function ForgePanel({
           onClick={() => setAction("improve")}
         >
           <HammerIcon size={20} />
-          Melhorar card
+          Aprimorar
         </button>
         <button
           type="button"
@@ -636,7 +621,7 @@ export default function ForgePanel({
           onClick={() => setAction("create")}
         >
           <CreateCardIcon size={20} />
-          Criar card
+          Construir
         </button>
         <button
           type="button"
@@ -645,7 +630,7 @@ export default function ForgePanel({
           onClick={() => setAction("fuse")}
         >
           <FuseIcon size={20} />
-          Fundir relíquias
+          Fundir
         </button>
       </div>
 
@@ -679,37 +664,36 @@ export default function ForgePanel({
         <FuseRelicsPanel player={player} createPlayer={createPlayer} />
       ) : action === "create" ? (
         <div className={styles.createWrap}>
-          <div className={styles.createTopBar}>
-            <button
-              type="button"
-              className={styles.createScrollListButton}
-              aria-expanded={scrollListOpen}
-              onClick={() => setScrollListOpen(!scrollListOpen)}
-            >
-              <ScrollIcon size={19} />
-              Selecione o pergaminho de forja
-              <span>
-                {ownedScrolls.reduce(
-                  (sum, entry) =>
-                    sum + (economy.materials[entry.material.id] ?? 0),
-                  0
-                )}{" "}
-                na bolsa
-              </span>
-            </button>
-            <span className={styles.createRecipeSummary}>
-              {recipe
-                ? `${CREATION_PIECE_TYPE_LABELS[recipe.pieceType]} · ${recipeKindLabel}${createGate > 1 ? ` · Nv. ${createGate}` : ""}`
-                : "Escolha a receita"}
-            </span>
-          </div>
-
           {scrollListOpen && (
+            <>
+            <div
+              className={styles.createScrollBackdrop}
+              aria-hidden="true"
+              onClick={() => setScrollListOpen(false)}
+            />
             <section
-              ref={scrollPanelRef}
               className={styles.createScrollPanel}
               aria-label="Lista de pergaminhos"
             >
+              <div className={styles.createScrollHead}>
+                <strong>Receitas</strong>
+                <span>
+                  {ownedScrolls.reduce(
+                    (sum, entry) =>
+                      sum + (economy.materials[entry.material.id] ?? 0),
+                    0
+                  )}{" "}
+                  pergaminhos na bolsa
+                </span>
+                <button
+                  type="button"
+                  className={styles.createScrollClose}
+                  aria-label="Fechar mostrador de receitas"
+                  onClick={() => setScrollListOpen(false)}
+                >
+                  ✕
+                </button>
+              </div>
               <div className={styles.createScrollFilters}>
                 <label>
                   <FilterIcon size={15} /> Tipo
@@ -888,6 +872,7 @@ export default function ForgePanel({
                 </div>
               )}
             </section>
+            </>
           )}
 
           <div className={styles.createLayout}>
@@ -897,7 +882,15 @@ export default function ForgePanel({
               className={`${styles.createRecipePanel} ${recipe ? rarityClass(recipe.rarity) : ""} ${recipe ? styles.createRecipeArriving : ""}`}
               aria-label="Receita de criação"
             >
-              <div className={styles.createRecipeHead}>
+              <button
+                type="button"
+                className={styles.createRecipeHead}
+                aria-expanded={scrollListOpen}
+                aria-label={
+                  recipe ? "Trocar receita" : "Selecionar receita"
+                }
+                onClick={() => setScrollListOpen(!scrollListOpen)}
+              >
                 <span className={styles.createRecipeIcon}>
                   {!recipe ? (
                     <ScrollIcon size={34} />
@@ -929,7 +922,7 @@ export default function ForgePanel({
                   <small>
                     {recipe
                       ? `Tipo: ${CREATION_PIECE_TYPE_LABELS[recipe.pieceType]} · ${recipeKindLabel}`
-                      : "Tipo: — · selecione o pergaminho"}
+                      : "Tipo: — · toque para escolher"}
                   </small>
                   {recipe?.kind && (
                     <small className={styles.createRecipeIdentity}>
@@ -945,7 +938,19 @@ export default function ForgePanel({
                     </small>
                   )}
                 </span>
-              </div>
+                <span className={styles.createRecipeSwap}>
+                  <ScrollIcon size={15} />
+                  {recipe ? "Trocar receita" : "Escolher receita"}
+                  <small>
+                    {ownedScrolls.reduce(
+                      (sum, entry) =>
+                        sum + (economy.materials[entry.material.id] ?? 0),
+                      0
+                    )}{" "}
+                    na bolsa
+                  </small>
+                </span>
+              </button>
 
               {recipe ? (
                 <>
@@ -1031,7 +1036,7 @@ export default function ForgePanel({
                 </>
               ) : (
                 <p className={styles.forgeLine}>
-                  Selecione o pergaminho de forja: tipo e raridade vêm
+                  Toque na receita para abrir o mostrador: tipo e raridade vêm
                   setados; na biológica você escolhe raça, elemento
                   ou os dois conforme a receita. Os ingredientes
                   aparecem aqui.
@@ -1075,6 +1080,8 @@ export default function ForgePanel({
                 <>
                   {(recipe.pieceType === "weapon" ||
                     recipe.pieceType === "two-handed-weapon") && (
+                    <div className={styles.createChoiceGroup}>
+                      <h4 className={styles.createChoiceGroupTitle}>Ataque da arma</h4>
                     <div
                       className={`${styles.createChoiceGrid} ${styles.createChoiceGrid3}`}
                       role="group"
@@ -1118,9 +1125,12 @@ export default function ForgePanel({
                         </button>
                       ))}
                     </div>
+                    </div>
                   )}
                   {recipe.pieceType === "armor" && (
                     <>
+                      <div className={styles.createChoiceGroup}>
+                        <h4 className={styles.createChoiceGroupTitle}>Peça de armadura</h4>
                       <div
                         className={styles.createChoiceGrid}
                         role="group"
@@ -1151,7 +1161,10 @@ export default function ForgePanel({
                           </button>
                         ))}
                       </div>
+                      </div>
                       {createSubclass === "gauntlets" && (
+                        <div className={styles.createChoiceGroup}>
+                          <h4 className={styles.createChoiceGroupTitle}>Ataque das manoplas</h4>
                         <div
                           className={styles.createChoiceGrid}
                           role="group"
@@ -1180,6 +1193,7 @@ export default function ForgePanel({
                             </button>
                           ))}
                         </div>
+                        </div>
                       )}
                     </>
                   )}
@@ -1190,6 +1204,8 @@ export default function ForgePanel({
                     </p>
                   )}
                   {(recipe.kind === "people" || recipe.kind === "hybrid") && (
+                    <div className={styles.createChoiceGroup}>
+                      <h4 className={styles.createChoiceGroupTitle}>Raça</h4>
                     <div
                       className={`${styles.createChoiceGrid} ${styles.createChoiceGrid3} ${styles.createIdentityGrid}`}
                       role="group"
@@ -1213,8 +1229,11 @@ export default function ForgePanel({
                         </button>
                       ))}
                     </div>
+                    </div>
                   )}
                   {(recipe.kind === "element" || recipe.kind === "hybrid") && (
+                    <div className={styles.createChoiceGroup}>
+                      <h4 className={styles.createChoiceGroupTitle}>Elemento</h4>
                     <div
                       className={`${styles.createChoiceGrid} ${styles.createChoiceGrid3} ${styles.createIdentityGrid}`}
                       role="group"
@@ -1238,6 +1257,7 @@ export default function ForgePanel({
                         </button>
                       ))}
                     </div>
+                    </div>
                   )}
                   <input
                     className={styles.forgeSearch}
@@ -1255,7 +1275,7 @@ export default function ForgePanel({
                 disabled={!canCreate}
                 onClick={create}
               >
-                Criar na forja
+                Construir na forja
               </button>
             </section>
           </div>

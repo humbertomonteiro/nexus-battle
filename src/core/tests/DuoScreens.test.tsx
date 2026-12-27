@@ -129,7 +129,7 @@ describe("telas da dupla", () => {
     expect(host.textContent).toContain("Nenhuma relíquia ainda");
 
     await click(host, "Forja");
-    expect(host.textContent).toContain("Aprimore, crie e funda");
+    expect(host.textContent).toContain("Aprimore, construa e funda");
     expect(host.textContent).toContain("Aprimorar");
     expect(host.textContent).not.toContain("Melhore um card");
     // Explicação longa fora da tela: só abre no "?" (25/12).
@@ -154,23 +154,23 @@ describe("telas da dupla", () => {
     // Forja redesenhada (Humberto, 26/12): tres acoes sob o
     // subtitulo, sem busca nem filtros; deck/todos abre a lista
     // e escolher fecha a lista melhorando o card escolhido.
-    expect(host.textContent).toContain("Melhorar card");
-    expect(host.textContent).toContain("Criar card");
-    expect(host.textContent).toContain("Fundir relíquias");
+    expect(host.textContent).toContain("Aprimorar");
+    expect(host.textContent).toContain("Construir");
+    expect(host.textContent).toContain("Fundir");
     expect(host.querySelector('input[type="search"]')).toBeNull();
     expect(host.querySelector('[aria-label="Abrir filtros"]')).toBeNull();
-    await click(host, "Criar card");
+    await click(host, "Construir");
     // Criar (26/12 noite, redesenho): duas colunas, receita a
     // esquerda e escolhas a direita; sem escolher, receita vazia
     // e botão inativo.
-    expect(host.textContent).toContain("Selecione o pergaminho de forja");
+    expect(host.textContent).toContain("Escolher receita");
     expect(host.textContent).toContain("Sem pergaminho");
     expect(host.textContent).toContain("As subclasses aparecem aqui");
     const createButton = [...host.querySelectorAll("button")].find((b) =>
-      b.textContent?.includes("Criar na forja")
+      b.textContent?.includes("Construir na forja")
     ) as HTMLButtonElement;
     expect(createButton.disabled).toBe(true);
-    await click(host, "Selecione o pergaminho de forja");
+    await click(host, "Escolher receita");
     expect(host.querySelector('[aria-label="Lista de pergaminhos"]')).toBeTruthy();
     expect(host.querySelector('[aria-label="Filtro de tipo do pergaminho"]')).toBeTruthy();
     expect(host.querySelector('[aria-label="Filtro de raridade do pergaminho"]')).toBeTruthy();
@@ -214,7 +214,7 @@ describe("telas da dupla", () => {
     expect(createButton.disabled).toBe(true);
 
     // Armadura lendária: subclasse com ícone, sem ataque de arma.
-    await click(host, "Selecione o pergaminho de forja");
+    await click(host, "Trocar receita");
     const typeFilter2 = host.querySelector(
       '[aria-label="Filtro de tipo do pergaminho"]'
     ) as HTMLSelectElement;
@@ -238,7 +238,7 @@ describe("telas da dupla", () => {
 
     // Biológica de elemento: material normal + Núcleo Elementar,
     // sem Fragmento Biológico; identidade e habilidade no card.
-    await click(host, "Selecione o pergaminho de forja");
+    await click(host, "Trocar receita");
     const kindFilter = host.querySelector(
       '[aria-label="Filtro de categoria do pergaminho"]'
     ) as HTMLSelectElement;
@@ -265,7 +265,7 @@ describe("telas da dupla", () => {
     expect(host.textContent).toContain("Valor para criar:");
 
     // Escudo biológico híbrido: só pool, fragmento + núcleo.
-    await click(host, "Selecione o pergaminho de forja");
+    await click(host, "Trocar receita");
     const kindFilter2 = host.querySelector(
       '[aria-label="Filtro de categoria do pergaminho"]'
     ) as HTMLSelectElement;
@@ -282,7 +282,7 @@ describe("telas da dupla", () => {
     });
     await click(host, "Pergaminho Biológico de Escudo · Híbrida");
     expect(host.textContent).toContain("só pool de resistência");
-    // Híbrida escolhe raça e elemento nos quadrados.
+    // Híbrida escolhe raça e elemento nos retângulos.
     await click(host, "Thalassai");
     await click(host, "Água");
     expect(host.textContent).toContain("Cura de Água");
@@ -291,7 +291,7 @@ describe("telas da dupla", () => {
     expect(host.textContent).toContain("Metal de Escama Antiga");
     // Criar de verdade: o card surge na frente da área da receita.
     player.activeNexian.gainExp(100);
-    await click(host, "Selecione o pergaminho de forja");
+    await click(host, "Trocar receita");
     const kindFilter3 = host.querySelector(
       '[aria-label="Filtro de categoria do pergaminho"]'
     ) as HTMLSelectElement;
@@ -308,22 +308,22 @@ describe("telas da dupla", () => {
     });
     await click(host, "Pergaminho de Arma Comum");
     expect(
-      [...host.querySelectorAll("button")].find((b) =>
+      [...host.querySelectorAll("button[data-tone]")].find((b) =>
         b.textContent?.includes("Ataque físico")
       )?.getAttribute("data-tone")
     ).toBe("physical");
-    await click(host, "Criar na forja");
+    await click(host, "Construir na forja");
     expect(host.textContent).toContain("nasceu na forja");
     expect(
       host
         .querySelector('[aria-label="Receita de criação"]')
         ?.querySelector('[aria-label^="Card criado "]')
     ).toBeTruthy();
-    await click(host, "Fundir relíquias");
+    await click(host, "Fundir");
     // Fundir existe de verdade (27/12): nada de "Em breve".
     expect(host.textContent).toContain("Selecione a relíquia principal");
     expect(host.textContent).not.toContain("Em breve");
-    await click(host, "Melhorar card");
+    await click(host, "Aprimorar");
     await click(host, "Cards");
     // Busca e botão de filtro dentro da lista (26/12).
     expect(host.querySelector('input[type="search"]')).toBeTruthy();

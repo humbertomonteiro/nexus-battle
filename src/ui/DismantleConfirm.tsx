@@ -50,7 +50,7 @@ export default function DismantleConfirm({
           <GameButton variant="ghost" onClick={onCancel}>
             Cancelar
           </GameButton>
-          <GameButton variant="primary" onClick={onConfirm}>
+          <GameButton variant="danger" onClick={onConfirm}>
             Desmontar
           </GameButton>
         </div>
