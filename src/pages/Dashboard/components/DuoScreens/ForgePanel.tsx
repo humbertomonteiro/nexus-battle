@@ -43,7 +43,7 @@ import CardFilterPopup, {
   matchesCardFilters,
   type CardFilters,
 } from "../../../../ui/CardFilterPopup";
-import { RARITY_LABELS } from "../../../../ui/labels";
+import { RARITY_LABELS, SLOT_LABELS, cardTypeLabel } from "../../../../ui/labels";
 import type {
   ArmorSubclass,
   BiologicalKind,
@@ -153,6 +153,7 @@ export default function ForgePanel({
   const [createName, setCreateName] = useState("");
   const [createdCard, setCreatedCard] = useState<NexianCard | null>(null);
   const [zoom, setZoom] = useState(false);
+  const [createdZoom, setCreatedZoom] = useState(false);
   const [lastRoll, setLastRoll] = useState<LastRoll | null>(null);
   const selected = owned.find((c) => c.name === selectedName) ?? owned[0];
   if (!selected) {
@@ -999,7 +1000,12 @@ export default function ForgePanel({
               </button>
               {createdCard && (
                 <figure className={styles.createCreatedFigure}>
-                  <Card card={createdCard} variant="detail" />
+                  <Card
+                    card={createdCard}
+                    variant="detail"
+                    ariaLabel={`Ampliar ${createdCard.name}`}
+                    onClick={() => setCreatedZoom(true)}
+                  />
                 </figure>
               )}
             </section>
@@ -1217,6 +1223,16 @@ export default function ForgePanel({
         </figure>
 
       </div>
+      )}
+
+      {createdZoom && createdCard && (
+        <CardZoom
+          card={createdCard}
+          heading={createdCard.name}
+          meta={`${cardTypeLabel(createdCard)} · ${RARITY_LABELS[createdCard.rarity]} · ${SLOT_LABELS[createdCard.slot]}${createdCard.twoHanded ? " · duas mãos" : ""}`}
+          effects={forgeEffectLines(createdCard)}
+          onClose={() => setCreatedZoom(false)}
+        />
       )}
 
       {zoom && (

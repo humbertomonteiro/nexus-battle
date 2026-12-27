@@ -7,7 +7,7 @@ import {
   isCorruptedCard,
   type NexianCard,
 } from "../../core/types/CardsTypes";
-import { PEOPLE_LABELS, PASSIVE_LABELS } from "../../ui/labels";
+import { PEOPLE_LABELS, PASSIVE_LABELS, RARITY_LABELS, SLOT_LABELS, cardTypeLabel } from "../../ui/labels";
 import { nexianArt, handleNexianArtError, shouldFlipArt, hasCutoutArt } from "../../ui/nexianArt";
 import {
   ElementIcon,
@@ -71,6 +71,8 @@ import {
   elementalEffectShortText,
 } from "../../core/services/ElementalEffects";
 import HelpTip from "../../ui/HelpTip";
+import CardZoom from "../../ui/CardZoom";
+import { forgeEffectLines } from "../../core/services/Forge";
 
 /**
  * BattleArena — medieval dark layout from Humberto's reference:
@@ -326,6 +328,7 @@ function BattleArenaInner({
     reason: string | null;
   } | null>(null);
   const [leaveConfirmOpen, setLeaveConfirmOpen] = useState(false);
+  const [dropZoom, setDropZoom] = useState(false);
   /** Mobile landscape card drawer (Humberto, 24/12): the hand rests
    *  as tiny cards so the duelists own the field; this button opens
    *  a slide of big readable cards to drag through and choose. */
@@ -1835,7 +1838,12 @@ function BattleArenaInner({
                         DROP RARO — {cardDrop.name} entrou para sua coleção!
                       </h3>
                       <div className={styles.cardRewardChoices}>
-                        <Card card={cardDrop} variant="collection" />
+                        <Card
+                          card={cardDrop}
+                          variant="collection"
+                          ariaLabel={`Ampliar ${cardDrop.name}`}
+                          onClick={() => setDropZoom(true)}
+                        />
                       </div>
                       <p className={styles.chosenCardText}>
                         Monte o deck no painel de cartas (máx. 14).
@@ -3052,6 +3060,16 @@ function BattleArenaInner({
           </motion.div>
         )}
       </AnimatePresence>
+
+      {dropZoom && cardDrop && (
+        <CardZoom
+          card={cardDrop}
+          heading={cardDrop.name}
+          meta={`${cardTypeLabel(cardDrop)} · ${RARITY_LABELS[cardDrop.rarity]} · ${SLOT_LABELS[cardDrop.slot]}${cardDrop.twoHanded ? " · duas mãos" : ""}`}
+          effects={forgeEffectLines(cardDrop)}
+          onClose={() => setDropZoom(false)}
+        />
+      )}
 
       {/* ── Hover preview: whole card, fixed + clamped, never eaten ── */}
       {hoverCard && (
