@@ -160,16 +160,17 @@ describe("telas da dupla", () => {
     expect(host.querySelector('input[type="search"]')).toBeNull();
     expect(host.querySelector('[aria-label="Abrir filtros"]')).toBeNull();
     await click(host, "Criar card");
-    // Criar (26/12 noite): botão abre a lista de pergaminhos com
-    // filtro; sem escolher, centro e slots vazios, botão inativo.
-    expect(host.textContent).toContain("Pergaminhos");
+    // Criar (26/12 noite, redesenho): duas colunas, receita a
+    // esquerda e escolhas a direita; sem escolher, receita vazia
+    // e botão inativo.
+    expect(host.textContent).toContain("Selecione o pergaminho de forja");
     expect(host.textContent).toContain("Sem pergaminho");
-    expect(host.textContent).toContain("Vazio");
+    expect(host.textContent).toContain("As subclasses aparecem aqui");
     const createButton = [...host.querySelectorAll("button")].find((b) =>
       b.textContent?.includes("Criar na forja")
     ) as HTMLButtonElement;
     expect(createButton.disabled).toBe(true);
-    await click(host, "Pergaminhos");
+    await click(host, "Selecione o pergaminho de forja");
     expect(host.querySelector('[aria-label="Lista de pergaminhos"]')).toBeTruthy();
     expect(host.querySelector('[aria-label="Filtro de tipo do pergaminho"]')).toBeTruthy();
     expect(host.querySelector('[aria-label="Filtro de raridade do pergaminho"]')).toBeTruthy();
@@ -186,22 +187,26 @@ describe("telas da dupla", () => {
     expect(host.textContent).toContain("Pergaminho de Arma de Duas Mãos Rara");
     expect(host.textContent).not.toContain("Pergaminho de Armadura Lendária");
     await click(host, "Pergaminho de Arma de Duas Mãos Rara");
-    // Lista fechou, pergaminho no centro, materiais ao redor.
+    // Lista fechou, receita a esquerda com ingredientes.
     expect(host.querySelector('[aria-label="Lista de pergaminhos"]')).toBeNull();
-    expect(host.querySelector('[aria-label="Pergaminho escolhido"]')?.textContent)
+    expect(host.querySelector('[aria-label="Receita de criação"]')?.textContent)
+      .toContain("Arma de duas mãos Ataque físico");
+    expect(host.querySelector('[aria-label="Receita de criação"]')?.textContent)
+      .toContain("Tipo: Arma de duas mãos");
+    expect(host.querySelector('[aria-label="Materiais necessários"]')?.textContent)
       .toContain("Pergaminho de Arma de Duas Mãos Rara");
     expect(host.textContent).toContain("Ataque físico");
     expect(host.textContent).toContain("Ataque elemental");
     expect(host.textContent).toContain("Híbrida");
     expect(host.textContent).toContain("duas mãos");
     expect(host.textContent).toContain("Faixa:");
-    // Sem metal raro: slot vazio nomeado e botão inativo.
+    // Sem metal raro: ingrediente com X vermelho e botão inativo.
     expect(host.textContent).toContain("Aço de Drakhar");
     expect(host.textContent).toContain("faltam 3");
     expect(createButton.disabled).toBe(true);
 
     // Armadura lendária: subclasse com ícone, sem ataque de arma.
-    await click(host, "Pergaminhos");
+    await click(host, "Selecione o pergaminho de forja");
     const typeFilter2 = host.querySelector(
       '[aria-label="Filtro de tipo do pergaminho"]'
     ) as HTMLSelectElement;
@@ -215,13 +220,17 @@ describe("telas da dupla", () => {
     expect(host.textContent).toContain("Manoplas");
     expect(host.textContent).toContain("Perneiras");
     expect(host.textContent).not.toContain("Ataque físico");
+    // Nome da receita muda com a subclasse (26/12 redesenho).
+    await click(host, "Elmo");
+    expect(host.querySelector('[aria-label="Receita de criação"]')?.textContent)
+      .toContain("Armadura Elmo");
     // Manoplas escolhem físico ou elemental, nunca os dois.
     await click(host, "Manoplas");
     expect(host.textContent).toContain("Ataque elemental");
 
     // Biológica de elemento: material normal + Núcleo Elementar,
     // sem Fragmento Biológico; identidade e habilidade no card.
-    await click(host, "Pergaminhos");
+    await click(host, "Selecione o pergaminho de forja");
     const kindFilter = host.querySelector(
       '[aria-label="Filtro de categoria do pergaminho"]'
     ) as HTMLSelectElement;
@@ -238,12 +247,15 @@ describe("telas da dupla", () => {
     expect(host.textContent).toContain("habilidade nova em batalha");
     expect(host.textContent).toContain("Núcleo Elementar");
     expect(
-      host.querySelector('[aria-label="Pergaminho e materiais de criação"]')
-        ?.textContent
+      host.querySelector('[aria-label="Materiais necessários"]')?.textContent
     ).not.toContain("Fragmento Biológico");
+    // Receita biológica nomeia a subclasse escolhida.
+    expect(host.querySelector('[aria-label="Receita de criação"]')?.textContent)
+      .toContain("Armadura Biológica Manoplas");
+    expect(host.textContent).toContain("Valor para criar:");
 
     // Escudo biológico híbrido: só pool, fragmento + núcleo.
-    await click(host, "Pergaminhos");
+    await click(host, "Selecione o pergaminho de forja");
     const kindFilter2 = host.querySelector(
       '[aria-label="Filtro de categoria do pergaminho"]'
     ) as HTMLSelectElement;

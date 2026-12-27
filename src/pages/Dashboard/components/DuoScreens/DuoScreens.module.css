@@ -440,9 +440,10 @@
 .createScrolls .forgeSourceButton{min-width:200px}
 .createChoices .forgeSourceButton{flex-direction:column;align-items:flex-start}
 
-/* Create card ritual (Humberto, 26/12 night): filtered scroll
-   list, chosen scroll in the center, build materials around it,
-   empty slots for what is missing, coin value + button below. */
+/* Create card two columns (Humberto, 26/12 night redesign):
+   recipe on the left as an ingredient list with verified/red-X
+   seals and the coin value last; subclass squares, name input
+   and create button on the right. */
 .createWrap{overflow:visible;padding-right:0}
 .createTopBar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .createScrollListButton{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:9px 14px;cursor:pointer;background:rgba(90,24,22,.45);border:1px solid rgba(217,185,104,.65);border-radius:6px;color:#ffe9a3;font-family:'Cinzel',serif;font-weight:800}
@@ -461,37 +462,38 @@
 .createScrollItemText strong{font-family:'Cinzel',serif;font-size:.78rem;line-height:1.25}
 .createScrollItemText small{font-size:.68rem;color:rgba(220,200,160,.62)}
 .createScrollCount{font-family:'Cinzel',serif;font-weight:800;color:#ffe9a3}
-.createLayout{display:grid;grid-template-columns:minmax(210px,.85fr) minmax(330px,1.15fr);gap:14px;align-items:start}
-.createChoicesPanel{display:flex;flex-direction:column;gap:10px;min-width:0;padding:12px;border:1px solid rgba(150,116,58,.3);border-radius:8px;background:rgba(5,3,5,.55)}
-.createChoiceGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
-.createChoiceButton{display:flex;align-items:center;justify-content:center;gap:7px;min-height:46px;padding:8px;cursor:pointer;background:rgba(5,3,5,.72);border:1px solid rgba(150,116,58,.35);border-radius:6px;color:rgba(232,220,190,.92);font-family:'Cinzel',serif;font-weight:700;font-size:.76rem}
+.createLayout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+.createRecipePanel,.createChoicesPanel{display:flex;flex-direction:column;gap:10px;min-width:0;padding:12px;border:1px solid rgba(150,116,58,.3);border-radius:8px;background:rgba(5,3,5,.55)}
+.createRecipeHead{display:flex;align-items:center;gap:12px}
+.createRecipeIcon{display:grid;place-items:center;flex:none;width:64px;height:64px;border:1px solid rgba(217,185,104,.55);border-radius:50%;color:#cdb06a;background:rgba(0,0,0,.4)}
+.createRecipeTitle{display:flex;flex-direction:column;gap:3px;min-width:0}
+.createRecipeTitle strong{font-family:'Cinzel',serif;font-size:1.02rem;line-height:1.3;color:#ffe9a3}
+.createRecipeTitle small{font-size:.74rem;color:rgba(220,200,160,.7)}
+.createRecipeIdentity{display:inline-flex;align-items:center;gap:5px}
+.createIngredients{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.createIngredients li,.createValue{display:flex;align-items:center;gap:9px;padding:8px 10px;border:1px solid rgba(150,116,58,.28);border-radius:6px;background:rgba(0,0,0,.35)}
+.createIngredientSeal{display:grid;place-items:center;flex:none;width:24px;height:24px;border-radius:50%;font-size:.82rem;font-weight:900}
+.createIngredientOk .createIngredientSeal{color:#0d1a0d;background:#7fb069;border:1px solid #a8d08d}
+.createIngredientMissing .createIngredientSeal{color:#fff;background:#a31621;border:1px solid #e05252}
+.createIngredientMissing{border-color:rgba(224,82,82,.45)}
+.createIngredientIcon{display:grid;place-items:center;flex:none;width:34px;height:34px;border:1px solid rgba(217,185,104,.4);border-radius:50%;color:#cdb06a}
+.createIngredientText{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.createIngredientText strong{font-size:.84rem;color:#e8d9ae}
+.createIngredientText small{font-size:.7rem;color:rgba(220,200,160,.68)}
+.createValue{border-color:rgba(217,185,104,.55);background:rgba(90,24,22,.28)}
+.createChoiceGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.createChoiceGrid3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.createChoiceButton{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;aspect-ratio:1;padding:10px 6px;cursor:pointer;background:rgba(5,3,5,.72);border:1px solid rgba(150,116,58,.35);border-radius:8px;color:rgba(232,220,190,.92);font-family:'Cinzel',serif;font-weight:700;font-size:.78rem;text-align:center}
 .createChoiceButton:hover{border-color:rgba(217,185,104,.75)}
 .createChoiceActive{border-color:rgba(217,185,104,.95);background:rgba(90,24,22,.5);color:#ffe9a3}
 .createChoiceIcons{display:inline-flex;gap:2px}
+.createChoicesPanel .forgeButton{min-height:48px}
 .createCreatedFigure{margin:0;width:150px;max-width:100%;align-self:center}
 .createCreatedFigure>*{width:100%}
-.createRitual{position:relative;min-height:348px;border:1px solid rgba(150,116,58,.3);border-radius:8px;background:radial-gradient(circle at 50% 50%,rgba(140,42,40,.28),rgba(5,3,5,.62) 58%,rgba(0,0,0,.45));overflow:hidden}
-.createRitual::before{content:"";position:absolute;inset:54px 42px;border:1px dashed rgba(217,185,104,.28);border-radius:50%}
-.createScrollCenter{position:absolute;left:50%;top:54%;transform:translate(-50%,-50%);z-index:2;width:164px;min-height:176px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:16px 13px;text-align:center;border:1px solid rgba(217,185,104,.8);border-radius:10px;background:linear-gradient(160deg,rgba(90,24,22,.88),rgba(18,8,14,.96));color:#ffe9a3;box-shadow:0 16px 36px rgba(0,0,0,.55),0 0 28px rgba(217,164,20,.18)}
-.createScrollCenter strong{font-family:'Cinzel',serif;font-size:.86rem;line-height:1.35}
-.createScrollCenter small{display:flex;align-items:center;gap:5px;font-size:.7rem;color:rgba(240,230,205,.72)}
-.createScrollCenterIcon{display:grid;place-items:center;width:64px;height:64px;border:1px solid rgba(217,185,104,.55);border-radius:50%;color:#cdb06a;background:rgba(0,0,0,.4)}
-.createMaterialSlot{position:absolute;z-index:3;width:142px;min-height:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:9px;text-align:center;border:1px solid rgba(217,185,104,.55);border-radius:8px;background:rgba(5,3,5,.88);color:#e8d9ae}
-.createMaterialSlot strong{font-size:.74rem;line-height:1.3}
-.createMaterialSlot small{font-size:.66rem;color:rgba(220,200,160,.68)}
-.createMaterialIcon{display:grid;place-items:center;width:38px;height:38px;border:1px solid rgba(217,185,104,.45);border-radius:50%;color:#cdb06a}
-.createMaterialSlot0{left:50%;top:6px;transform:translateX(-50%)}
-.createMaterialSlot1{left:10px;bottom:8px}
-.createMaterialSlot2{right:10px;bottom:8px}
-.createSlotEmpty{border-style:dashed;border-color:rgba(220,200,160,.32);background:rgba(0,0,0,.42);color:rgba(220,200,160,.58);box-shadow:none}
-.createSlotEmpty .createMaterialIcon,.createSlotEmpty .createScrollCenterIcon{opacity:.45}
-.createBottom{position:sticky;bottom:0;z-index:5;padding:8px 0 2px;background:linear-gradient(180deg,transparent,rgba(5,3,5,.96) 28%);display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,.55fr);gap:10px;align-items:stretch}
-.createBottom .forgeButton{min-height:48px}
 @media (max-width:900px) and (orientation:portrait){
   .createLayout{grid-template-columns:minmax(0,1fr)}
   .createScrollList{grid-template-columns:minmax(0,1fr)}
   .createScrollFilters{grid-template-columns:minmax(0,1fr)}
-  .createBottom{grid-template-columns:minmax(0,1fr)}
 }
 @media (max-height:500px) and (orientation:landscape){
   .createWrap{gap:.5rem}
@@ -506,24 +508,19 @@
   .createScrollItemIcon{width:30px;height:30px}
   .createScrollItemText strong{font-size:.64rem}
   .createScrollItemText small{font-size:.56rem}
-  .createLayout{grid-template-columns:minmax(170px,.8fr) minmax(270px,1.2fr);gap:.6rem}
-  .createChoicesPanel{gap:.45rem;padding:8px}
+  .createLayout{gap:.6rem}
+  .createRecipePanel,.createChoicesPanel{gap:.45rem;padding:8px}
+  .createRecipeIcon{width:44px;height:44px}
+  .createRecipeTitle strong{font-size:.82rem}
+  .createRecipeTitle small{font-size:.62rem}
+  .createIngredients{gap:4px}
+  .createIngredients li,.createValue{padding:5px 7px;gap:6px}
+  .createIngredientSeal{width:19px;height:19px;font-size:.68rem}
+  .createIngredientIcon{width:27px;height:27px}
+  .createIngredientText strong{font-size:.7rem}
+  .createIngredientText small{font-size:.6rem}
   .createChoiceGrid{gap:5px}
-  .createChoiceButton{min-height:36px;padding:5px;font-size:.62rem;gap:4px}
+  .createChoiceButton{padding:6px 4px;font-size:.62rem;gap:4px}
+  .createChoicesPanel .forgeButton{min-height:38px;padding:.5rem}
   .createCreatedFigure{width:104px}
-  .createRitual{min-height:252px}
-  .createRitual::before{inset:38px 30px}
-  .createScrollCenter{width:122px;min-height:136px;padding:10px 8px;gap:5px}
-  .createScrollCenter strong{font-size:.66rem}
-  .createScrollCenter small{font-size:.56rem}
-  .createScrollCenterIcon{width:46px;height:46px}
-  .createMaterialSlot{width:108px;min-height:56px;padding:6px;gap:2px}
-  .createMaterialSlot strong{font-size:.6rem}
-  .createMaterialSlot small{font-size:.54rem}
-  .createMaterialIcon{width:30px;height:30px}
-  .createMaterialSlot0{top:8px}
-  .createMaterialSlot1{left:8px;bottom:10px}
-  .createMaterialSlot2{right:8px;bottom:10px}
-  .createBottom{grid-template-columns:minmax(0,1fr) 150px;gap:.5rem}
-  .createBottom .forgeButton{min-height:38px;padding:.5rem}
 }

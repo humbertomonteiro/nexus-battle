@@ -75,9 +75,10 @@ import styles from "./DuoScreens.module.css";
  * "em breve" until its phase). Improving picks a deck (or every
  * card), which opens the list showing the real cards; choosing
  * one closes the list and improves that card. Creating opens a
- * filtered scroll list; the chosen scroll stands in the center
- * with the build materials around it, empty slots for what is
- * missing, coin cost and create button below (26/12 night).
+ * filtered scroll list; two columns (26/12 night redesign):
+ * recipe on the left as an ingredient list with verified/red-X
+ * seals and the coin value last, subclass squares, name input
+ * and create button on the right.
  */
 
 interface LastRoll {
@@ -234,9 +235,9 @@ export default function ForgePanel({
 
   // The scroll is the set recipe (26/12): a button opens the
   // owned-scroll list with type/rarity/category filters; choosing
-  // one closes the list and puts that scroll in the center, with
-  // the build materials around it and empty slots for what is
-  // missing. Then only what the recipe leaves open is chosen.
+  // one closes the list and shows the recipe on the left as an
+  // ingredient list. Then only what the recipe leaves open is
+  // chosen, in the subclass squares on the right.
   const ownedScrolls = MATERIALS.filter(
     (m) => m.family === "scroll" && (economy.materials[m.id] ?? 0) > 0
   )
@@ -316,6 +317,77 @@ export default function ForgePanel({
     economy.coins >= createCost.coins &&
     missingMaterials.length === 0 &&
     (economy.materials[createCost.scrollId] ?? 0) >= 1;
+  const armorSubclassLabel =
+    createSubclass === "helmet"
+      ? "Elmo"
+      : createSubclass === "chestplate"
+        ? "Peitoral"
+        : createSubclass === "gauntlets"
+          ? "Manoplas"
+          : "Perneiras";
+  // Recipe name follows the subclass choice (26/12): choosing
+  // Elmo renames the recipe to "Armadura Elmo" on the left.
+  const recipeName = !recipe
+    ? "Sem pergaminho"
+    : recipe.pieceType === "armor"
+      ? `Armadura${recipe.kind ? " Biológica" : ""} ${armorSubclassLabel}`
+      : recipe.pieceType === "shield"
+        ? `Escudo${recipe.kind ? " Biológico" : ""}`
+        : `${CREATION_PIECE_TYPE_LABELS[recipe.pieceType]}${recipe.kind ? " Biológica" : ""} ${CREATION_PATH_LABELS[effectivePath]}`;
+  const recipeKindLabel = recipe?.kind
+    ? recipe.kind === "people"
+      ? "biológica de raça"
+      : recipe.kind === "element"
+        ? "biológica de elemento"
+        : "biológica híbrida"
+    : recipe
+      ? RARITY_LABELS[recipe.rarity].toLowerCase()
+      : "";
+  const ingredients = recipe
+    ? [
+        {
+          key: "scroll",
+          ok: (economy.materials[createCost.scrollId] ?? 0) >= 1,
+          label: `1× ${chosenScroll?.name ?? "Pergaminho de Forja"}`,
+          detail: `você tem ${economy.materials[createCost.scrollId] ?? 0}`,
+          icon: <ScrollIcon size={19} />,
+        },
+        ...createCost.materials.map((material) => {
+          const ownedQty = economy.materials[material.materialId] ?? 0;
+          const materialName =
+            materialById(material.materialId)?.name ?? material.materialId;
+          return {
+            key: material.materialId,
+            ok: ownedQty >= material.quantity,
+            label: `${material.quantity}× ${materialName}`,
+            detail:
+              ownedQty >= material.quantity
+                ? `você tem ${ownedQty}`
+                : `você tem ${ownedQty} · faltam ${material.quantity - ownedQty}`,
+            icon:
+              material.role === "biologicalFragment" ? (
+                <SkullIcon size={19} />
+              ) : material.role === "elementalCore" ? (
+                <SparkIcon size={19} />
+              ) : (
+                <MaterialIcon size={19} />
+              ),
+          };
+        }),
+        ...(createGate > 1
+          ? [
+              {
+                key: "level",
+                ok: humanLevel >= createGate,
+                label: `Alquimista Nv. ${createGate}`,
+                detail: `você está no Nv. ${humanLevel}`,
+                icon: <HammerIcon size={19} />,
+              },
+            ]
+          : []),
+      ]
+    : [];
+
   const chooseScroll = (scrollId: string) => {
     const nextRecipe = parseScrollId(scrollId);
     setCreateScrollId(scrollId);
@@ -363,10 +435,11 @@ export default function ForgePanel({
             : ""}
           . Aos 50% e 100% o card ganha um afixo à sua escolha.
           Lendária e biológica pedem joias perto do teto. Criar
-          usa o pergaminho da receita no centro e os materiais ao
-          redor: biológica de raça pede Fragmento Biológico, de
-          elemento Núcleo Elementar, híbrida os dois, sempre junto
-          do material normal.
+          usa o pergaminho da receita: os ingredientes ficam à
+          esquerda com selo de verificado ou X vermelho, e o valor
+          por último. Biológica de raça pede Fragmento Biológico,
+          de elemento Núcleo Elementar, híbrida os dois, sempre
+          junto do material normal.
         </HelpTip>
       </div>
       <p className={styles.centerNote}>
@@ -444,7 +517,7 @@ export default function ForgePanel({
               onClick={() => setScrollListOpen(!scrollListOpen)}
             >
               <ScrollIcon size={19} />
-              Pergaminhos
+              Selecione o pergaminho de forja
               <span>
                 {ownedScrolls.reduce(
                   (sum, entry) =>
@@ -456,15 +529,7 @@ export default function ForgePanel({
             </button>
             <span className={styles.createRecipeSummary}>
               {recipe
-                ? `${CREATION_PIECE_TYPE_LABELS[recipe.pieceType]} · ${
-                    recipe.kind
-                      ? recipe.kind === "people"
-                        ? "biológica de raça"
-                        : recipe.kind === "element"
-                          ? "biológica de elemento"
-                          : "biológica híbrida"
-                      : RARITY_LABELS[recipe.rarity].toLowerCase()
-                  }${createGate > 1 ? ` · Nv. ${createGate}` : ""}`
+                ? `${CREATION_PIECE_TYPE_LABELS[recipe.pieceType]} · ${recipeKindLabel}${createGate > 1 ? ` · Nv. ${createGate}` : ""}`
                 : "Escolha a receita"}
             </span>
           </div>
@@ -581,19 +646,163 @@ export default function ForgePanel({
           )}
 
           <div className={styles.createLayout}>
-            <div className={styles.createChoicesPanel}>
+            <section
+              className={styles.createRecipePanel}
+              aria-label="Receita de criação"
+            >
+              <div className={styles.createRecipeHead}>
+                <span className={styles.createRecipeIcon}>
+                  {!recipe ? (
+                    <ScrollIcon size={34} />
+                  ) : recipe.pieceType === "armor" ? (
+                    <SlotIcon
+                      slot={
+                        createSubclass === "helmet"
+                          ? "head"
+                          : createSubclass === "chestplate"
+                            ? "chest"
+                            : createSubclass === "gauntlets"
+                              ? "arms"
+                              : "legs"
+                      }
+                      size={38}
+                    />
+                  ) : recipe.pieceType === "shield" ? (
+                    <SlotIcon slot="leftHand" size={38} />
+                  ) : (
+                    <CardTypeIcon
+                      cardType="weapon"
+                      twoHanded={recipe.pieceType === "two-handed-weapon"}
+                      size={40}
+                    />
+                  )}
+                </span>
+                <span className={styles.createRecipeTitle}>
+                  <strong>{recipeName}</strong>
+                  <small>
+                    {recipe
+                      ? `Tipo: ${CREATION_PIECE_TYPE_LABELS[recipe.pieceType]} · ${recipeKindLabel}`
+                      : "Tipo: — · selecione o pergaminho"}
+                  </small>
+                  {recipe && (recipe.people || recipe.element) && (
+                    <small className={styles.createRecipeIdentity}>
+                      {recipe.people && (
+                        <PeopleIcon people={recipe.people} size={15} />
+                      )}
+                      {recipe.element && (
+                        <ElementIcon element={recipe.element} size={15} />
+                      )}
+                      {chosenScroll?.name}
+                    </small>
+                  )}
+                </span>
+              </div>
+
+              {recipe ? (
+                <>
+                  <p className={styles.forgeLine} aria-label="Faixa do efeito">
+                    Faixa: <strong>{band.label}</strong>
+                  </p>
+                  {recipe.kind && (
+                    <p
+                      className={styles.forgeLine}
+                      aria-label="Habilidade biológica"
+                    >
+                      {biologicalIdentityText(
+                        recipe.kind,
+                        recipe.people,
+                        recipe.element
+                      )}
+                    </p>
+                  )}
+                  <ul
+                    className={styles.createIngredients}
+                    aria-label="Materiais necessários"
+                  >
+                    {ingredients.map((ingredient) => (
+                      <li
+                        key={ingredient.key}
+                        className={
+                          ingredient.ok
+                            ? styles.createIngredientOk
+                            : styles.createIngredientMissing
+                        }
+                      >
+                        <span
+                          className={styles.createIngredientSeal}
+                          aria-label={
+                            ingredient.ok ? "verificado" : "faltando"
+                          }
+                        >
+                          {ingredient.ok ? "✓" : "✕"}
+                        </span>
+                        <span className={styles.createIngredientIcon}>
+                          {ingredient.icon}
+                        </span>
+                        <span className={styles.createIngredientText}>
+                          <strong>{ingredient.label}</strong>
+                          <small>{ingredient.detail}</small>
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                  <div
+                    className={`${styles.createValue} ${
+                      economy.coins >= createCost.coins
+                        ? styles.createIngredientOk
+                        : styles.createIngredientMissing
+                    }`}
+                    aria-label="Valor para criar"
+                  >
+                    <span
+                      className={styles.createIngredientSeal}
+                      aria-label={
+                        economy.coins >= createCost.coins
+                          ? "verificado"
+                          : "faltando"
+                      }
+                    >
+                      {economy.coins >= createCost.coins ? "✓" : "✕"}
+                    </span>
+                    <span className={styles.createIngredientIcon}>
+                      <CoinIcon size={19} />
+                    </span>
+                    <span className={styles.createIngredientText}>
+                      <strong>
+                        Valor para criar: {createCost.coins} moedas
+                      </strong>
+                      <small>
+                        você tem {economy.coins}
+                        {economy.coins < createCost.coins
+                          ? ` · faltam ${createCost.coins - economy.coins}`
+                          : ""}
+                      </small>
+                    </span>
+                  </div>
+                </>
+              ) : (
+                <p className={styles.forgeLine}>
+                  Selecione o pergaminho de forja: tipo e raridade vêm
+                  setados; biológica vem com raça, elemento ou os dois.
+                  Os ingredientes aparecem aqui.
+                </p>
+              )}
+            </section>
+
+            <section
+              className={styles.createChoicesPanel}
+              aria-label="Escolhas da peça"
+            >
               {!recipe ? (
                 <p className={styles.forgeLine}>
-                  Abra <strong>Pergaminhos</strong> e escolha a receita.
-                  Tipo e raridade vêm setados; biológica vem com raça,
-                  elemento ou os dois.
+                  As subclasses aparecem aqui depois da receita.
                 </p>
               ) : (
                 <>
                   {(recipe.pieceType === "weapon" ||
                     recipe.pieceType === "two-handed-weapon") && (
                     <div
-                      className={styles.createChoiceGrid}
+                      className={`${styles.createChoiceGrid} ${styles.createChoiceGrid3}`}
                       role="group"
                       aria-label="Ataque da arma"
                     >
@@ -611,8 +820,8 @@ export default function ForgePanel({
                         >
                           {path === "weaponHybrid" ? (
                             <span className={styles.createChoiceIcons}>
-                              <StatIcon stat="physicalAtk" size={18} />
-                              <StatIcon stat="elementalAtk" size={18} />
+                              <StatIcon stat="physicalAtk" size={20} />
+                              <StatIcon stat="elementalAtk" size={20} />
                             </span>
                           ) : (
                             <StatIcon
@@ -621,7 +830,7 @@ export default function ForgePanel({
                                   ? "elementalAtk"
                                   : "physicalAtk"
                               }
-                              size={20}
+                              size={24}
                             />
                           )}
                           {CREATION_PATH_LABELS[path]}
@@ -655,7 +864,7 @@ export default function ForgePanel({
                             aria-pressed={createSubclass === sub}
                             onClick={() => setCreateSubclass(sub)}
                           >
-                            <SlotIcon slot={slot} size={24} />
+                            <SlotIcon slot={slot} size={30} />
                             {label}
                           </button>
                         ))}
@@ -683,7 +892,7 @@ export default function ForgePanel({
                               aria-pressed={gauntletAttackKind === kind}
                               onClick={() => setGauntletAttackKind(kind)}
                             >
-                              <StatIcon stat={stat} size={19} />
+                              <StatIcon stat={stat} size={22} />
                               {label}
                             </button>
                           ))}
@@ -697,21 +906,6 @@ export default function ForgePanel({
                       pool de resistência
                     </p>
                   )}
-                  <p className={styles.forgeLine} aria-label="Faixa do efeito">
-                    Faixa: <strong>{band.label}</strong>
-                  </p>
-                  {recipe.kind && (
-                    <p
-                      className={styles.forgeLine}
-                      aria-label="Habilidade biológica"
-                    >
-                      {biologicalIdentityText(
-                        recipe.kind,
-                        recipe.people,
-                        recipe.element
-                      )}
-                    </p>
-                  )}
                   <input
                     className={styles.forgeSearch}
                     value={createName}
@@ -722,158 +916,22 @@ export default function ForgePanel({
                   />
                 </>
               )}
+              <button
+                type="button"
+                className={styles.forgeButton}
+                disabled={!canCreate}
+                onClick={create}
+              >
+                Criar na forja
+              </button>
               {createdCard && (
                 <figure className={styles.createCreatedFigure}>
                   <Card card={createdCard} variant="detail" />
                 </figure>
               )}
-            </div>
-
-            <div
-              className={styles.createRitual}
-              aria-label="Pergaminho e materiais de criação"
-            >
-              <div
-                className={`${styles.createScrollCenter} ${
-                  recipe ? "" : styles.createSlotEmpty
-                }`}
-                aria-label="Pergaminho escolhido"
-              >
-                {recipe && chosenScroll ? (
-                  <>
-                    <span className={styles.createScrollCenterIcon}>
-                      {recipe.kind ? (
-                        <SkullIcon size={34} />
-                      ) : recipe.pieceType === "armor" ? (
-                        <SlotIcon slot="chest" size={38} />
-                      ) : recipe.pieceType === "shield" ? (
-                        <SlotIcon slot="leftHand" size={38} />
-                      ) : (
-                        <CardTypeIcon
-                          cardType="weapon"
-                          twoHanded={
-                            recipe.pieceType === "two-handed-weapon"
-                          }
-                          size={40}
-                        />
-                      )}
-                    </span>
-                    <strong>{chosenScroll.name}</strong>
-                    <small>
-                      {recipe.people && (
-                        <PeopleIcon people={recipe.people} size={15} />
-                      )}
-                      {recipe.element && (
-                        <ElementIcon element={recipe.element} size={15} />
-                      )}
-                      receita · você tem{" "}
-                      {economy.materials[chosenScroll.id] ?? 0}
-                    </small>
-                  </>
-                ) : (
-                  <>
-                    <ScrollIcon size={38} />
-                    <strong>Sem pergaminho</strong>
-                    <small>escolha a receita</small>
-                  </>
-                )}
-              </div>
-
-              {(recipe
-                ? createCost.materials
-                : [
-                    { materialId: "", quantity: 0, role: "normal" as const },
-                    {
-                      materialId: "",
-                      quantity: 0,
-                      role: "biologicalFragment" as const,
-                    },
-                    {
-                      materialId: "",
-                      quantity: 0,
-                      role: "elementalCore" as const,
-                    },
-                  ]
-              ).map((material, index) => {
-                const ownedQty = material.materialId
-                  ? economy.materials[material.materialId] ?? 0
-                  : 0;
-                const missing = !recipe || ownedQty < material.quantity;
-                const materialName = material.materialId
-                  ? materialById(material.materialId)?.name ??
-                    material.materialId
-                  : "Material";
-                return (
-                  <div
-                    key={`${material.materialId}-${index}`}
-                    className={`${styles.createMaterialSlot} ${
-                      styles[`createMaterialSlot${index}`]
-                    } ${missing ? styles.createSlotEmpty : ""}`}
-                    aria-label={
-                      recipe
-                        ? `${materialName}: precisa ${material.quantity}, você tem ${ownedQty}`
-                        : "Slot de material vazio"
-                    }
-                  >
-                    <span className={styles.createMaterialIcon}>
-                      {material.role === "biologicalFragment" ? (
-                        <SkullIcon size={24} />
-                      ) : material.role === "elementalCore" ? (
-                        <SparkIcon size={24} />
-                      ) : (
-                        <MaterialIcon size={24} />
-                      )}
-                    </span>
-                    <strong>
-                      {recipe ? `${material.quantity}× ${materialName}` : "Vazio"}
-                    </strong>
-                    <small>
-                      {!recipe
-                        ? "aguardando receita"
-                        : missing
-                          ? `você tem ${ownedQty} · faltam ${
-                              material.quantity - ownedQty
-                            }`
-                          : `você tem ${ownedQty} · pronto`}
-                    </small>
-                  </div>
-                );
-              })}
-            </div>
+            </section>
           </div>
 
-          <div className={styles.createBottom}>
-            <div className={styles.forgeCost} aria-label="Custo de criação">
-              <span>Valor</span>
-              <strong>
-                <CoinIcon size={17} /> {recipe ? createCost.coins : 0} moedas
-                <small>você tem {economy.coins}</small>
-              </strong>
-              {recipe && humanLevel < createGate && (
-                <strong>Abre no Nv. {createGate}</strong>
-              )}
-              {recipe && missingMaterials.length > 0 && (
-                <strong>
-                  Faltam{" "}
-                  {missingMaterials
-                    .map(
-                      (material) =>
-                        materialById(material.materialId)?.name ??
-                        material.materialId
-                    )
-                    .join(" · ")}
-                </strong>
-              )}
-            </div>
-            <button
-              type="button"
-              className={styles.forgeButton}
-              disabled={!canCreate}
-              onClick={create}
-            >
-              Criar na forja
-            </button>
-          </div>
           {notice && (
             <p className={styles.forgeNotice} role="status">
               {notice}
