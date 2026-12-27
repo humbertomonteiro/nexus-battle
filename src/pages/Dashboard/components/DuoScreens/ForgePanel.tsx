@@ -169,6 +169,7 @@ export default function ForgePanel({
   const recipePanelRef = useRef<HTMLElement | null>(null);
   const recipeFlightRef = useRef<HTMLDivElement | null>(null);
   const scrollShowcaseRef = useRef<HTMLUListElement | null>(null);
+  const scrollPanelRef = useRef<HTMLElement | null>(null);
   const [zoom, setZoom] = useState(false);
   const [createdZoom, setCreatedZoom] = useState(false);
   const [lastRoll, setLastRoll] = useState<LastRoll | null>(null);
@@ -217,6 +218,20 @@ export default function ForgePanel({
       animation.cancel();
     };
   }, [recipeFlight]);
+
+  // Opening the showcase brings the recipe cards into the
+  // visible centre area, especially on mobile landscape where
+  // the forge actions would otherwise push the items below.
+  useEffect(() => {
+    if (!scrollListOpen) return;
+    const reduced = window.matchMedia?.(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+    scrollPanelRef.current?.scrollIntoView?.({
+      block: "start",
+      behavior: reduced ? "auto" : "smooth",
+    });
+  }, [scrollListOpen]);
 
   const selected = owned.find((c) => c.name === selectedName) ?? owned[0];
   if (!selected) {
@@ -691,6 +706,7 @@ export default function ForgePanel({
 
           {scrollListOpen && (
             <section
+              ref={scrollPanelRef}
               className={styles.createScrollPanel}
               aria-label="Lista de pergaminhos"
             >
