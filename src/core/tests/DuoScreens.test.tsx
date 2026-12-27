@@ -409,8 +409,11 @@ describe("telas da dupla", () => {
       '[data-card-icon-filter="all"]',
     ) as HTMLButtonElement;
     expect(allFilter.getAttribute("aria-pressed")).toBe("true");
-    expect(showcase!.querySelector("[data-card-cost]")).toBeNull();
-    expect(showcase!.textContent).not.toContain("mana");
+    // Indicador de mana também no selecionador (foto 27/12).
+    expect(
+      showcase!.querySelector('[aria-label="Melhorar Espada Curta"] [data-card-cost]')
+        ?.textContent?.trim(),
+    ).toBe("1");
     expect(
       host.querySelector('button[aria-label="Cartas anteriores"]')
     ).toBeTruthy();
@@ -427,8 +430,7 @@ describe("telas da dupla", () => {
     expect(host.querySelector("[data-card-showcase]")).toBeNull();
     expect(host.textContent).toContain("Aprimorar");
     expect(host.textContent).toContain("Deck 1");
-    // Selecionado é detalhe: indicador de mana presente (foto
-    // 27/12), mesmo com o mostrador da build sem mana.
+    // Selecionado também mostra o indicador de mana (foto 27/12).
     const selectedCost = host.querySelector(
       '[aria-label="Ampliar Espada Curta"] [data-card-cost]'
     );
@@ -453,7 +455,7 @@ describe("telas da dupla", () => {
     expect(host.textContent).toContain("Deck 3");
   });
 
-  test("forja mobile: toque no mostrador abre detalhe ao lado, sem mana", async () => {
+  test("forja mobile: toque no mostrador abre detalhe ao lado, com mana", async () => {
     const originalMatchMedia = window.matchMedia;
     window.matchMedia = ((query: string) => ({
       matches: query === "(hover: none) and (pointer: coarse)",
@@ -486,21 +488,23 @@ describe("telas da dupla", () => {
       );
       expect(explanation).toBeTruthy();
       expect(explanation!.className).toContain("tapInfo");
-      expect(explanation!.textContent).not.toContain("mana");
-      // Sem mana no mostrador/toque da build; o detalhe do
-      // selecionado atrás dele já mostra o indicador.
+      // Mana no detalhe do toque, no card tocado e no mostrador.
+      expect(explanation!.textContent).toContain("1 mana");
+      expect(explanation!.textContent).toContain("atk físico");
       expect(
-        host.querySelector("[data-card-showcase] [data-card-cost]")
-      ).toBeNull();
+        host.querySelector(
+          '[data-card-showcase] [aria-label="Melhorar Espada Curta"] [data-card-cost]'
+        )?.textContent?.trim()
+      ).toBe("1");
       expect(
         host.querySelector(
           '[role="dialog"][aria-label="Detalhes de Espada Curta"] [data-card-cost]'
-        )
-      ).toBeNull();
+        )?.textContent?.trim()
+      ).toBe("1");
       await click(host, "Aprimorar este card");
       expect(host.querySelector("[data-card-showcase]")).toBeNull();
       expect(host.textContent).toContain("Espada Curta");
-      // Depois de selecionar, o detalhe mostra a mana de novo.
+      // Depois de selecionar, o detalhe segue mostrando a mana.
       expect(
         host.querySelector('[aria-label="Ampliar Espada Curta"] [data-card-cost]')
           ?.textContent?.trim()

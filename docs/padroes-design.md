@@ -100,9 +100,12 @@ Antes de escrever CSS novo, procure o componente que já resolve:
 - `CardZoom` — zoom/detalhe padrão de card;
 - `CardShowcase` — mostrador que sobe com os cards (batalha sem
   filtros, pois os slots filtram; build/aprimorar e montagem de
-  deck com busca/filtros e sem mana; receitas da forja no mesmo
-  slide), com navegação curta na vertical, explicação no hover
-  desktop acima do card e no toque mobile ao lado da carta;
+  deck com busca/filtros; receitas da forja no mesmo
+  slide), com navegação curta na vertical, indicador de custo
+  (mana/HP) sempre no card e explicação mais larga que o card,
+  em linhas curtas com ícone + número (custo, duração, atributo
+  por linha, reação, habilidade biológica), no hover desktop
+  acima do card e no toque mobile ao lado da carta;
   sem cards, mostra slot de card vazio (`EmptyCardSlot`) com
   ícone e rótulo curto, nunca parágrafo explicando; vazio por
   filtro/busca avisa “Filtro aplicado” no slot com botão

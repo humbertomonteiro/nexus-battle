@@ -1124,7 +1124,6 @@ export default function ForgePanel({
                     <Card
                       card={createdCard}
                       variant="detail"
-                      hideCost
                       ariaLabel={`Ampliar ${createdCard.name}`}
                       onClick={() => setCreatedZoom(true)}
                     />
@@ -1554,9 +1553,8 @@ export default function ForgePanel({
               }`}
               key={rolling?.key ?? "still"}
             >
-              {/* Selecionado é detalhe, não mostrador: o indicador
-                  de mana volta aqui e no zoom (bug da foto, 27/12).
-                  O mostrador da build continua sem mana. */}
+              {/* Indicador de mana sempre no card: selecionado,
+                  mostrador, hover e toque (Humberto, 27/12). */}
               <Card
                 card={selected}
                 variant="detail"
@@ -1655,7 +1653,7 @@ export default function ForgePanel({
                         }
                       }}
                     >
-                      <Card card={card} variant="plain" hideCost />
+                      <Card card={card} variant="plain" />
                       <span className={styles.forgeCardPickMeta}>
                         {percent}% aprimorado{card.devOnly ? " · DEV" : ""}
                       </span>
@@ -1670,13 +1668,11 @@ export default function ForgePanel({
               card={improveHover.card}
               left={improveHover.left}
               width={improveHover.width}
-              hideCost
             />
           )}
           {improveTap && (
             <CardTapPreview
               card={improveTap}
-              hideCost
               reason={`${record[improveTap.name]?.percent ?? 0}% aprimorado`}
               onClose={() => setImproveTap(null)}
               actions={
