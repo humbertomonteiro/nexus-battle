@@ -160,6 +160,36 @@ describe("seleção de cartas no deck (27/12)", () => {
     ).not.toBeNull();
   });
 
+  test("toque mobile abre carta no centro com explicação ao lado e botões novos", async () => {
+    window.matchMedia = ((query: string) => ({
+      matches: query === "(hover: none)",
+      media: query,
+      onchange: null,
+      addListener: jest.fn(),
+      removeListener: jest.fn(),
+      addEventListener: jest.fn(),
+      removeEventListener: jest.fn(),
+      dispatchEvent: jest.fn(),
+    })) as typeof window.matchMedia;
+    const card = await renderArena();
+    await act(async () => card.click());
+
+    const explanation = container.querySelector(
+      '[data-card-explanation="Espada Curta"]'
+    );
+    expect(explanation).not.toBeNull();
+    expect(explanation!.textContent).toContain("Espada Curta");
+    expect(explanation!.className).toContain("cardPreviewInfo");
+    const back = Array.from(container.querySelectorAll("button")).find(
+      (button) => button.textContent?.trim() === "Voltar"
+    );
+    const play = Array.from(container.querySelectorAll("button")).find(
+      (button) => button.textContent?.includes("Jogar esta carta")
+    );
+    expect(back?.className).toContain("cardPreviewBack");
+    expect(play?.className).toContain("cardPreviewPlay");
+  });
+
   test("clique no card do deck materializa no slot", async () => {
     const card = await renderArena();
     await act(async () => card.click());

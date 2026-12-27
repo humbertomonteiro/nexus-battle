@@ -10432,3 +10432,155 @@
     left: calc(50vw - 1.2rem);
   }
 }
+
+/* ── Mobile card tap (Humberto, 27/12): the card stays in the
+   center and the same explanation shown on desktop hover rides
+   on its RIGHT side. Buttons join the new design: black, dark
+   red and old gold only on the main action. ── */
+.cardPreviewBox {
+  width: min(780px, 96vw);
+  gap: 0.55rem;
+  padding: 0.45rem;
+  overflow: visible;
+}
+.cardPreviewStage {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+}
+.cardPreviewCard {
+  grid-column: 2;
+  transform: scale(1.02);
+  margin: 0.7rem 0;
+}
+.cardPreviewInfo {
+  grid-column: 3;
+  justify-self: start;
+  width: min(260px, calc(50vw - 92px));
+  margin-left: 0.85rem;
+  border-color: rgba(176, 141, 62, 0.72);
+  background:
+    linear-gradient(165deg, rgba(58, 10, 14, 0.94), rgba(5, 4, 6, 0.97) 58%),
+    #050406;
+  box-shadow:
+    0 16px 38px rgba(0, 0, 0, 0.92),
+    inset 0 1px 0 rgba(217, 185, 104, 0.34);
+}
+.cardPreviewActions {
+  display: flex;
+  justify-content: center;
+  gap: 0.55rem;
+}
+.cardPreviewBack,
+.cardPreviewPlay {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.42rem;
+  padding: 0.58rem 1rem;
+  border-radius: 10px;
+  font-family: var(--font-title);
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.35px;
+  cursor: pointer;
+  transition:
+    transform 0.16s ease,
+    filter 0.16s ease,
+    box-shadow 0.16s ease;
+}
+.cardPreviewBack {
+  color: #e8dcc2;
+  background: linear-gradient(165deg, #2a2528, #090709 72%);
+  border: 1px solid rgba(217, 185, 104, 0.42);
+  box-shadow:
+    0 10px 24px rgba(0, 0, 0, 0.78),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+.cardPreviewPlay {
+  color: #1c1206;
+  background: linear-gradient(165deg, #d9b968, #8a6a2f 72%);
+  border: 1px solid #e5c97d;
+  box-shadow:
+    0 10px 26px rgba(0, 0, 0, 0.82),
+    0 0 18px rgba(176, 141, 62, 0.34),
+    inset 0 1px 0 rgba(255, 244, 196, 0.72);
+}
+.cardPreviewBack:hover,
+.cardPreviewPlay:hover:not(:disabled) {
+  filter: brightness(1.12);
+  transform: translateY(-1px);
+}
+.cardPreviewBack:active,
+.cardPreviewPlay:active:not(:disabled) {
+  transform: translateY(0) scale(0.98);
+}
+.cardPreviewPlay:disabled {
+  cursor: not-allowed;
+  filter: grayscale(0.65) brightness(0.62);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.78);
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .cardPreviewBox {
+    gap: 0.35rem;
+    padding: 0.25rem;
+  }
+  .cardPreviewCard {
+    transform: scale(0.82);
+    margin: -0.65rem 0;
+  }
+  .cardPreviewInfo {
+    width: min(252px, calc(50vw - 82px));
+    margin-left: 0.7rem;
+    padding: 0.5rem 0.6rem 0.55rem;
+  }
+  .cardPreviewInfo strong {
+    font-size: 0.86rem;
+  }
+  .cardPreviewInfo p {
+    font-size: 0.72rem;
+    line-height: 1.28;
+  }
+  .cardPreviewActions {
+    gap: 0.45rem;
+  }
+  .cardPreviewBack,
+  .cardPreviewPlay {
+    min-height: 40px;
+    padding: 0.45rem 0.85rem;
+    font-size: 0.76rem;
+  }
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  .cardPreviewBox {
+    width: 98vw;
+  }
+  .cardPreviewCard {
+    transform: scale(0.78);
+    margin: -0.8rem -0.9rem;
+  }
+  .cardPreviewInfo {
+    width: calc(50vw - 64px);
+    margin-left: 0.45rem;
+    padding: 0.45rem 0.5rem;
+  }
+  .cardPreviewInfo strong {
+    font-size: 0.78rem;
+  }
+  .cardPreviewInfo p {
+    font-size: 0.68rem;
+    line-height: 1.25;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cardPreviewBack,
+  .cardPreviewPlay {
+    transition: none;
+  }
+  .cardPreviewBack:hover,
+  .cardPreviewPlay:hover:not(:disabled) {
+    transform: none;
+  }
+}

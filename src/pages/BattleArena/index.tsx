@@ -253,6 +253,50 @@ function EffectFx({
 
 const MAX_MANA_DISPLAY = 10;
 
+/**
+ * One explanation for both readings of a card (Humberto, 27/12):
+ * desktop hover puts it ABOVE the enlarged card; the mobile tap
+ * preview puts the same panel on the RIGHT of the centered card.
+ */
+function CardExplanation({
+  card,
+  className = "",
+}: {
+  card: NexianCard;
+  className?: string;
+}) {
+  const identity = biologicalIdentityText(card);
+  return (
+    <div
+      className={`${styles.hoverCardInfo} ${className}`}
+      data-card-explanation={card.name}
+    >
+      <strong>{card.name}</strong>
+      <span className={styles.hoverCardMeta}>
+        {cardTypeLabel(card)}
+        {isCorruptedCard(card) ? "" : ` · ${RARITY_LABELS[card.rarity]}`} ·{" "}
+        {SLOT_LABELS[card.slot]}
+        {card.twoHanded ? " · duas mãos" : ""}
+      </span>
+      <p>{card.description.replace(/,? por \d+ rounds\.?$/i, ".")}</p>
+      {identity && !card.description.includes(identity.slice(0, 24)) && (
+        <p className={styles.hoverCardBio}>{identity}</p>
+      )}
+      <span className={styles.hoverCardChips}>
+        <span>
+          {isCorruptedCard(card)
+            ? `${card.hpCostPercent}% HP`
+            : `${card.manaCost} mana`}
+        </span>
+        <span>
+          <HourglassIcon size={11} /> {card.durationTurns} rounds
+        </span>
+        {card.reactive && <span>reação</span>}
+      </span>
+    </div>
+  );
+}
+
 interface BattleArenaProps {
   opponent: PlayerProps;
   onRematch?: () => void;
@@ -3145,37 +3189,7 @@ function BattleArenaInner({
               ABOVE the enlarged card (Humberto, 27/12: information
               on top of the card in the zoom, never below) — what it is, what it does,
               cost and duration, without opening anything. */}
-          <div className={styles.hoverCardInfo}>
-            <strong>{hoverCard.card.name}</strong>
-            <span className={styles.hoverCardMeta}>
-              {cardTypeLabel(hoverCard.card)}
-              {isCorruptedCard(hoverCard.card) ? "" : ` · ${RARITY_LABELS[hoverCard.card.rarity]}`} ·{" "}
-              {SLOT_LABELS[hoverCard.card.slot]}
-              {hoverCard.card.twoHanded ? " · duas mãos" : ""}
-            </span>
-            <p>
-              {hoverCard.card.description.replace(/,? por \d+ rounds\.?$/i, ".")}
-            </p>
-            {biologicalIdentityText(hoverCard.card) &&
-              !hoverCard.card.description.includes(
-                biologicalIdentityText(hoverCard.card)!.slice(0, 24)
-              ) && (
-              <p className={styles.hoverCardBio}>
-                {biologicalIdentityText(hoverCard.card)}
-              </p>
-            )}
-            <span className={styles.hoverCardChips}>
-              <span>
-                {isCorruptedCard(hoverCard.card)
-                  ? `${hoverCard.card.hpCostPercent}% HP`
-                  : `${hoverCard.card.manaCost} mana`}
-              </span>
-              <span>
-                <HourglassIcon size={11} /> {hoverCard.card.durationTurns} rounds
-              </span>
-              {hoverCard.card.reactive && <span>reação</span>}
-            </span>
-          </div>
+          <CardExplanation card={hoverCard.card} />
           <div
             className={styles.hoverCardArt}
             style={{ height: hoverCard.width * (1600 / 1011) }}
@@ -3205,23 +3219,34 @@ function BattleArenaInner({
               transition={{ type: "spring", stiffness: 300, damping: 24 }}
               onClick={(e) => e.stopPropagation()}
             >
-              <div className={styles.cardPreviewCard}>
-                <Card card={cardPreview.card} disabled={cardPreview.disabled} />
+              {/* Mobile tap (Humberto, 27/12): card stays centered
+                  and the hover explanation rides on its RIGHT side,
+                  never above it like the desktop zoom. */}
+              <div className={styles.cardPreviewStage}>
+                <div className={styles.cardPreviewCard}>
+                  <Card card={cardPreview.card} disabled={cardPreview.disabled} />
+                </div>
+                <CardExplanation
+                  card={cardPreview.card}
+                  className={styles.cardPreviewInfo}
+                />
               </div>
               {cardPreview.reason && (
                 <p className={styles.cardPreviewReason}>
                   {cardPreview.reason}
                 </p>
               )}
-              <div className={styles.battleEndActions}>
+              <div className={styles.cardPreviewActions}>
                 <button
-                  className={styles.ghostButton}
+                  type="button"
+                  className={styles.cardPreviewBack}
                   onClick={() => setCardPreview(null)}
                 >
                   Voltar
                 </button>
                 <button
-                  className={styles.rematchButton}
+                  type="button"
+                  className={styles.cardPreviewPlay}
                   disabled={cardPreview.disabled}
                   onClick={() => handleCardClick(cardPreview.card)}
                 >
