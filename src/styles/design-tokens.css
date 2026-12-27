@@ -189,6 +189,24 @@
   --chip-text: var(--color-text-strong);
   --chip-radius: var(--radius-chip);
 
+  /* ── Toast de aviso (batalha): box discreto e perceptível ── */
+  --toast-bg: linear-gradient(
+    180deg,
+    var(--color-surface-750),
+    var(--color-surface-950)
+  );
+  --toast-border: var(--border-gold);
+  --toast-radius: var(--radius-box);
+  --toast-shadow: var(--shadow-md);
+  --toast-text: var(--color-text-strong);
+  --toast-detail: var(--color-text-dim);
+  --toast-speed-edge: var(--turn-amber);
+  --toast-speed-dark: var(--turn-amber-dark);
+  --toast-effect-edge: var(--color-gold-300);
+  --toast-effect-dark: var(--color-gold-950);
+  --toast-mana-edge: var(--mana-blue-light);
+  --toast-mana-dark: var(--mana-blue-dark);
+
   /* ── Botões ───────────────────────────────────────────────
      Principal = mesmo dourado vivo do "Materializar card" da
      batalha mobile. Desabilitado é cinza de verdade, sem só

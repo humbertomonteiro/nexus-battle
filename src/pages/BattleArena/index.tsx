@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, useRef, type CSSProperties } from "react";
+import { useCallback, useEffect, useMemo, useState, useRef, type CSSProperties, type ReactNode } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import styles from "./BattleArena.module.css";
 import { useBattle } from "../../hooks/useBattle";
@@ -36,7 +36,15 @@ import {
   ManaCrystalIcon,
   ReactionIcon,
 } from "../../ui/icons";
-import { stripEmoji } from "../../ui/logText";
+import {
+  parseBattleLogMessage,
+  stripEmoji,
+  type BattleLogLine,
+} from "../../ui/logText";
+import BattleToasts, {
+  type BattleToastData,
+  type BattleToastKind,
+} from "../../ui/BattleToast";
 import {
   playBattleSound,
   playCardHoverSound,
@@ -160,6 +168,41 @@ function EffectGlyph({
   if (element) return <ElementIcon element={element} size={size} />;
   if (people) return <PeopleIcon people={people} size={size} />;
   return <SparkIcon size={size} />;
+}
+
+/** History line icon by kind (Humberto, 27/12): the shape says what
+ *  happened, the name and number say the rest. */
+function LogLineIcon({ line }: { line: BattleLogLine }) {
+  switch (line.kind) {
+    case "damage":
+      return <SwordsIcon size={16} />;
+    case "crit":
+      return <StatIcon stat="critical" size={16} />;
+    case "heal":
+      return <StatIcon stat="hpMax" size={16} />;
+    case "dodge":
+      return <StatIcon stat="vel" size={16} />;
+    case "effect":
+      return line.element ? (
+        <ElementIcon element={line.element as NexianElement} size={16} />
+      ) : (
+        <SparkIcon size={16} />
+      );
+    case "materialize":
+      return <DeckIcon size={16} />;
+    case "evolution":
+      return <SparkIcon size={16} />;
+    case "synergy":
+      return <SparkIcon size={16} />;
+    case "shield":
+      return <StatIcon stat="resistance" size={16} />;
+    case "fall":
+      return <SkullIcon size={16} />;
+    case "round":
+      return <HourglassIcon size={16} />;
+    default:
+      return <ScrollIcon size={16} />;
+  }
 }
 
 function getEffectStyle(effect: ActiveEffect): string {
@@ -451,6 +494,28 @@ function BattleArenaInner({
   const [showReaction, setShowReaction] = useState(false);
   const [reactionAnchor, setReactionAnchor] = useState<{ left: number; bottom: number } | null>(null);
   const [feedLogId, setFeedLogId] = useState<string | null>(null);
+  // Battle notice toasts (Humberto, 27/12): discreet box, icon +
+  // short text, enters, stays a few seconds, leaves on its own.
+  const [toasts, setToasts] = useState<BattleToastData[]>([]);
+  const toastIdRef = useRef(0);
+  const pushToast = useCallback(
+    (
+      kind: BattleToastKind,
+      title: string,
+      detail: string | undefined,
+      icon: ReactNode
+    ) => {
+      const id = ++toastIdRef.current;
+      setToasts((prev) =>
+        [...prev.filter((t) => t.title !== title), { id, kind, title, detail, icon }].slice(-3)
+      );
+      setTimeout(
+        () => setToasts((prev) => prev.filter((t) => t.id !== id)),
+        3200
+      );
+    },
+    []
+  );
   const floaterIdRef = useRef(0);
   // Reduced motion only softens aggressive effects (screen shake).
   // Essential game motion (strike, projectile, flying card, heal)
@@ -886,6 +951,52 @@ function BattleArenaInner({
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lastLog?.id]);
+
+  // Toast: an effect just landed (elemental or people passive).
+  const toastLogRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (!lastLog || toastLogRef.current === lastLog.id) return;
+    toastLogRef.current = lastLog.id;
+    for (const msg of lastLog.messages) {
+      const line = parseBattleLogMessage(msg);
+      if (line.kind !== "effect") continue;
+      pushToast(
+        "effect",
+        line.title,
+        line.detail,
+        line.element ? (
+          <ElementIcon element={line.element as NexianElement} size={20} />
+        ) : (
+          <SparkIcon size={20} />
+        )
+      );
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lastLog?.id]);
+
+  // Toast: attacking again by doubled speed. Edge-triggered so it
+  // announces once when the extra turn starts, then leaves; the
+  // turn queue keeps the ×2 marker for whoever looks later.
+  const extraTurnRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (!battleState || battleOver) return;
+    const key = battleState.isExtraActionTurn
+      ? `${battleState.round}-${battleState.currentTurn}`
+      : null;
+    if (key && extraTurnRef.current !== key) {
+      const nexian =
+        battleState.currentTurn === "player1"
+          ? battleState.player1.activeNexian
+          : battleState.player2.activeNexian;
+      pushToast(
+        "speed",
+        `${nexian.name} ataca de novo`,
+        "Velocidade dobrada · sinergia pela metade",
+        <StatIcon stat="vel" size={20} />
+      );
+    }
+    extraTurnRef.current = key;
+  }, [battleState, battleOver, pushToast]);
 
   // Automatic evolution banner, whichever side hit synergy 100.
   useEffect(() => {
@@ -2424,15 +2535,8 @@ function BattleArenaInner({
           </button>
         </div>
 
-        {battleState.isExtraActionTurn && !battleOver && (
-          <div className={styles.extraActionBanner}>
-            <SparkIcon size={14} /> Ação extra de{" "}
-            {battleState.currentTurn === "player1"
-              ? p1.activeNexian.name
-              : p2.activeNexian.name}{" "}
-            (velocidade dobrada — sinergia gerada pela metade)
-          </div>
-        )}
+        {/* Notice toasts: extra attack, effect landed, no mana. */}
+        <BattleToasts toasts={toasts} />
 
         {/* Duelists face to face: art flipped only when its native
             facing points away from the rival (Storm/Jeneryn/Sylphira
@@ -2943,6 +3047,14 @@ function BattleArenaInner({
                     };
                     setHoverCard(null);
                     hoverSuppressUntilRef.current = Date.now() + 900;
+                    if (noMana && isPlayerTurn) {
+                      pushToast(
+                        "mana",
+                        "Mana insuficiente",
+                        `${card.name} precisa ${card.manaCost} · você tem ${p1.mana}`,
+                        <ManaCrystalIcon size={20} />
+                      );
+                    }
                     if (window.matchMedia?.("(hover: none) and (pointer: coarse)")?.matches) {
                       setCardPreview({
                         card,
@@ -3213,7 +3325,9 @@ function BattleArenaInner({
                 ) : (
                   groupedLogs.map(({ round, logs }) => (
                     <div key={round}>
-                      <div className={styles.roundDivider}>ROUND {round}</div>
+                      <div className={styles.roundDivider}>
+                        <HourglassIcon size={12} /> Round {round}
+                      </div>
                       {logs.map((log) => (
                         <div key={log.id} className={styles.logEntry}>
                           <span
@@ -3226,11 +3340,34 @@ function BattleArenaInner({
                             {log.turn === "player1" ? "VOCÊ" : "IA"}
                           </span>
                           <div className={styles.logMessages}>
-                            {log.messages.map((msg, i) => (
-                              <p key={i} className={styles.logMessage}>
-                                {stripEmoji(msg)}
-                              </p>
-                            ))}
+                            {log.messages.map((msg, i) => {
+                              const line = parseBattleLogMessage(msg);
+                              return (
+                                <div
+                                  key={i}
+                                  className={`${styles.logLine} ${styles[`logKind_${line.kind}`] ?? ""}`}
+                                >
+                                  <span className={styles.logLineIcon}>
+                                    <LogLineIcon line={line} />
+                                  </span>
+                                  <span className={styles.logLineBody}>
+                                    <span className={styles.logLineTitle}>
+                                      {line.title}
+                                    </span>
+                                    {line.detail && (
+                                      <small className={styles.logLineDetail}>
+                                        {line.detail}
+                                      </small>
+                                    )}
+                                  </span>
+                                  {line.value && (
+                                    <span className={styles.logLineValue}>
+                                      {line.value}
+                                    </span>
+                                  )}
+                                </div>
+                              );
+                            })}
                           </div>
                         </div>
                       ))}
