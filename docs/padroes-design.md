@@ -104,6 +104,11 @@ Antes de escrever CSS novo, procure o componente que já resolve:
   slide), com navegação curta na vertical, explicação no hover
   desktop acima do card e no toque mobile ao lado da carta;
 - `CardFilterPopup` — filtro padrão com chips;
+- `CardIconFilters` — filtros do mostrador só com ícones, igual
+  aos slots sem a caixa do slot: equipamento pela forma,
+  raridade pela gema e biológica com todas/raça/elemento/
+  híbrida pelos ícones de identidade; nome no `aria-label`/
+  `title`, não escrito na tela;
 - `HelpTip` — `?` de explicação curta e setorizada;
 - `ManaOrb` — cristal/orbe de mana;
 - `src/ui/icons.tsx` — ícones SVG do game (elemento, povo, raridade,

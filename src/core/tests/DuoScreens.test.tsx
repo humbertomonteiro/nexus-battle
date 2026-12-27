@@ -347,7 +347,53 @@ describe("telas da dupla", () => {
     const showcase = host.querySelector("[data-card-showcase]");
     expect(showcase).toBeTruthy();
     expect(host.querySelector('input[type="search"]')).toBeTruthy();
-    expect(host.querySelector('[aria-label="Abrir filtros"]')).toBeTruthy();
+    // Filtros só de ícones (27/12): slots sem caixa, gema de
+    // raridade e biológica com raça/elemento/híbrida.
+    expect(host.querySelector('[aria-label="Abrir filtros"]')).toBeNull();
+    for (const id of [
+      "all",
+      "helmet",
+      "chestplate",
+      "gauntlets",
+      "greaves",
+      "weapon",
+      "shield",
+      "common",
+      "rare",
+      "legendary",
+      "biological-all",
+      "biological-people",
+      "biological-element",
+      "biological-hybrid",
+    ]) {
+      const iconFilter = showcase!.querySelector(
+        `[data-card-icon-filter="${id}"]`,
+      ) as HTMLButtonElement;
+      expect(iconFilter).toBeTruthy();
+      expect(iconFilter.textContent?.trim()).toBe("");
+      expect(iconFilter.getAttribute("aria-label")).toContain("Filtrar:");
+    }
+    const helmetFilter = showcase!.querySelector(
+      '[data-card-icon-filter="helmet"]',
+    ) as HTMLButtonElement;
+    await act(async () => { helmetFilter.click(); });
+    expect(helmetFilter.getAttribute("aria-pressed")).toBe("true");
+    expect(
+      [...host.querySelectorAll('[aria-label^="Melhorar "]')].map((pick) =>
+        pick.getAttribute("aria-label"),
+      ),
+    ).toEqual(["Melhorar Elmo de Ferro", "Melhorar Lente de Mira"]);
+    const hybridFilter = showcase!.querySelector(
+      '[data-card-icon-filter="biological-hybrid"]',
+    ) as HTMLButtonElement;
+    await act(async () => { hybridFilter.click(); });
+    expect(hybridFilter.getAttribute("aria-pressed")).toBe("true");
+    expect(host.textContent).toContain("Nenhum card encontrado");
+    const allFilter = showcase!.querySelector(
+      '[data-card-icon-filter="all"]',
+    ) as HTMLButtonElement;
+    await act(async () => { allFilter.click(); });
+    expect(allFilter.getAttribute("aria-pressed")).toBe("true");
     expect(showcase!.querySelector("[data-card-cost]")).toBeNull();
     expect(showcase!.textContent).not.toContain("mana");
     expect(

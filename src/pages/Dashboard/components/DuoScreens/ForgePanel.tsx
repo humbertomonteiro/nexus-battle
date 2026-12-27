@@ -42,7 +42,8 @@ import CardShowcase, {
 } from "../../../../ui/CardShowcase";
 import GameButton from "../../../../ui/GameButton";
 import CardZoom from "../../../../ui/CardZoom";
-import CardFilterPopup, {
+import {
+  CardIconFilters,
   compareCardsBySort,
   defaultCardFilters,
   matchesCardFilters,
@@ -1573,18 +1574,20 @@ export default function ForgePanel({
                     placeholder="Buscar card…"
                     aria-label="Buscar card para melhorar"
                   />
-                  <CardFilterPopup
+                  <CardIconFilters
                     filters={filters}
                     onChange={setFilters}
-                    defaultSort="type"
-                    showCost={false}
                   />
                 </>
               }
               empty={
                 listCards.length === 0 ? (
                   <p className={styles.forgeEmpty}>
-                    {search.trim()
+                    {search.trim() ||
+                    filters.type !== "all" ||
+                    filters.subclass !== "all" ||
+                    filters.rarity !== "all" ||
+                    filters.biologicalKind !== "all"
                       ? "Nenhum card encontrado. Limpe a busca ou troque o filtro."
                       : "Nenhum card aqui ainda. Monte o deck no alquimista ou escolha Cards."}
                   </p>

@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import type {
   ArmorSubclass,
+  BiologicalKind,
   CardRarity,
   CardType,
   NexianCard,
@@ -11,8 +12,21 @@ import {
   CARD_TYPE_ORDER,
 } from "../data/NexianCards";
 import GameButton from "./GameButton";
-import { CardTypeIcon, FilterIcon } from "./icons";
-import { ARMOR_SUBCLASS_LABELS, TYPE_LABELS } from "./labels";
+import {
+  BiologicalIcon,
+  BiologicalIdentityIcon,
+  CardTypeIcon,
+  DeckIcon,
+  FilterIcon,
+  RarityIcon,
+  SlotIcon,
+} from "./icons";
+import {
+  ARMOR_SUBCLASS_LABELS,
+  SLOT_LABELS,
+  TYPE_LABELS,
+  biologicalIdentityOf,
+} from "./labels";
 import styles from "./CardFilterPopup.module.css";
 
 /**
@@ -35,6 +49,8 @@ export interface CardFilters {
   type: CardType | "all";
   subclass: ArmorSubclass | "all";
   rarity: CardRarity | "all";
+  /** Biological variation: people / element / hybrid. */
+  biologicalKind: BiologicalKind | "all";
   possession: CardPossession;
   cost: CardCostFilter;
   sort: CardSortMode;
@@ -44,6 +60,7 @@ export const defaultCardFilters = (sort: CardSortMode): CardFilters => ({
   type: "all",
   subclass: "all",
   rarity: "all",
+  biologicalKind: "all",
   possession: "all",
   cost: "all",
   sort,
@@ -74,6 +91,8 @@ export function matchesCardFilters(
     (filters.subclass === "all" ||
       card.armorSubclass === filters.subclass) &&
     (filters.rarity === "all" || card.rarity === filters.rarity) &&
+    (filters.biologicalKind === "all" ||
+      biologicalIdentityOf(card).kind === filters.biologicalKind) &&
     (filters.cost === "all" ||
       (filters.cost === "4+"
         ? card.manaCost >= 4
@@ -114,6 +133,7 @@ function activeCount(
     Number(filters.type !== "all") +
     Number(filters.subclass !== "all") +
     Number(filters.rarity !== "all") +
+    Number(filters.biologicalKind !== "all") +
     Number(filters.possession !== "all") +
     Number(showCost && filters.cost !== "all") +
     Number(filters.sort !== defaultSort)
@@ -148,6 +168,165 @@ function ChipGroup<T extends string | number>({
         ))}
       </div>
     </section>
+  );
+}
+
+
+/**
+ * Filtros só de ícones do mostrador (Humberto, 27/12): igual
+ * aos slots da batalha, mas sem a caixa do slot — só o ícone.
+ * Equipamento pela forma (elmo/peitoral/manoplas/perneiras/
+ * arma/escudo), raridade pela gema na cor, e biológica com
+ * suas variações: todas, raça, elemento e híbrida pelos
+ * ícones de identidade. Reutilizável na build e na montagem
+ * de deck; nome vai no aria-label/title, não na tela.
+ */
+export function CardIconFilters({
+  filters,
+  onChange,
+}: {
+  filters: CardFilters;
+  onChange: (filters: CardFilters) => void;
+}) {
+  const patch = (partial: Partial<CardFilters>) =>
+    onChange({ ...filters, ...partial });
+  const equipment: {
+    id: string;
+    label: string;
+    active: boolean;
+    icon: ReactNode;
+    pick: () => void;
+  }[] = [
+    {
+      id: "all",
+      label: "Todos os cards",
+      active:
+        filters.type === "all" &&
+        filters.subclass === "all" &&
+        filters.rarity === "all" &&
+        filters.biologicalKind === "all",
+      icon: <DeckIcon size={20} />,
+      pick: () =>
+        patch({
+          type: "all",
+          subclass: "all",
+          rarity: "all",
+          biologicalKind: "all",
+        }),
+    },
+    ...(
+      [
+        ["helmet", "head"],
+        ["chestplate", "chest"],
+        ["gauntlets", "arms"],
+        ["greaves", "legs"],
+      ] as const
+    ).map(([subclass, slot]) => ({
+      id: subclass,
+      label: SLOT_LABELS[slot],
+      active: filters.type === "armor" && filters.subclass === subclass,
+      icon: <SlotIcon slot={slot} size={21} />,
+      pick: () => patch({ type: "armor", subclass }),
+    })),
+    {
+      id: "weapon",
+      label: TYPE_LABELS.weapon,
+      active: filters.type === "weapon",
+      icon: <SlotIcon slot="rightHand" size={21} />,
+      pick: () => patch({ type: "weapon", subclass: "all" }),
+    },
+    {
+      id: "shield",
+      label: TYPE_LABELS.shield,
+      active: filters.type === "shield",
+      icon: <SlotIcon slot="leftHand" size={21} />,
+      pick: () => patch({ type: "shield", subclass: "all" }),
+    },
+  ];
+  const rarities = (["common", "rare", "legendary"] as const).map(
+    (rarity) => ({
+      id: rarity,
+      label: RARITY_CHIP_LABELS[rarity],
+      active: filters.rarity === rarity,
+      icon: <RarityIcon rarity={rarity} size={19} />,
+      pick: () => patch({ rarity, biologicalKind: "all" }),
+    }),
+  );
+  const biological: {
+    id: string;
+    label: string;
+    active: boolean;
+    icon: ReactNode;
+    pick: () => void;
+  }[] = [
+    {
+      id: "biological-all",
+      label: "Biológicas",
+      active:
+        filters.rarity === "corrupted" && filters.biologicalKind === "all",
+      icon: <BiologicalIcon size={20} />,
+      pick: () => patch({ rarity: "corrupted", biologicalKind: "all" }),
+    },
+    {
+      id: "biological-people",
+      label: "Biológica de raça",
+      active: filters.biologicalKind === "people",
+      icon: <BiologicalIdentityIcon kind="people" size={20} />,
+      pick: () => patch({ rarity: "corrupted", biologicalKind: "people" }),
+    },
+    {
+      id: "biological-element",
+      label: "Biológica de elemento",
+      active: filters.biologicalKind === "element",
+      icon: <BiologicalIdentityIcon kind="element" size={20} />,
+      pick: () => patch({ rarity: "corrupted", biologicalKind: "element" }),
+    },
+    {
+      id: "biological-hybrid",
+      label: "Biológica híbrida",
+      active: filters.biologicalKind === "hybrid",
+      icon: <BiologicalIdentityIcon kind="hybrid" size={22} />,
+      pick: () => patch({ rarity: "corrupted", biologicalKind: "hybrid" }),
+    },
+  ];
+  const group = (
+    label: string,
+    options: typeof equipment,
+    tone = "",
+  ) => (
+    <div
+      className={`${styles.iconGroup} ${tone}`}
+      role="group"
+      aria-label={label}
+    >
+      {options.map((option) => (
+        <button
+          key={option.id}
+          type="button"
+          className={
+            option.active ? styles.iconFilterActive : styles.iconFilter
+          }
+          aria-label={`Filtrar: ${option.label}`}
+          aria-pressed={option.active}
+          title={option.label}
+          data-card-icon-filter={option.id}
+          onClick={option.pick}
+        >
+          {option.icon}
+        </button>
+      ))}
+    </div>
+  );
+  return (
+    <div className={styles.iconFilters} aria-label="Filtros de cards">
+      {group("Filtrar por equipamento", equipment)}
+      {group("Filtrar por raridade", rarities)}
+      {group(
+        "Filtrar por biológica",
+        biological,
+        styles.iconGroupBiological,
+      )}
+    </div>
   );
 }
 
@@ -280,7 +459,15 @@ export default function CardFilterPopup({
               <ChipGroup<CardRarity | "all">
                 label="Raridade"
                 value={filters.rarity}
-                onPick={(rarity) => patch({ rarity })}
+                onPick={(rarity) =>
+                  patch({
+                    rarity,
+                    biologicalKind:
+                      rarity === "corrupted"
+                        ? filters.biologicalKind
+                        : "all",
+                  })
+                }
                 options={[
                   { id: "all", label: "Todas" },
                   ...RARITY_ORDER.map((rarity) => ({
