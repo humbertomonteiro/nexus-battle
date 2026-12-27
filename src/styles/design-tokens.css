@@ -189,33 +189,6 @@
   --chip-text: var(--color-text-strong);
   --chip-radius: var(--radius-chip);
 
-  /* ── Toast de aviso (batalha): box discreto e perceptível ── */
-  --toast-bg: linear-gradient(
-    180deg,
-    var(--color-surface-750),
-    var(--color-surface-950)
-  );
-  --toast-border: var(--border-gold);
-  --toast-radius: var(--radius-box);
-  --toast-shadow: var(--shadow-md);
-  --toast-text: var(--color-text-strong);
-  --toast-detail: var(--color-text-dim);
-  --toast-speed-edge: var(--turn-amber);
-  --toast-speed-dark: var(--turn-amber-dark);
-  --toast-effect-edge: var(--color-gold-300);
-  --toast-effect-dark: var(--color-gold-950);
-  --toast-mana-edge: var(--mana-blue-light);
-  --toast-mana-dark: var(--mana-blue-dark);
-  --toast-heal-edge: var(--element-forest);
-  --toast-heal-dark: var(--element-forest-dark);
-  --toast-danger-edge: var(--color-red-300);
-  --toast-danger-dark: var(--color-red-950);
-  --toast-reaction-edge: var(--turn-amber);
-  --toast-reaction-dark: var(--turn-amber-dark);
-  --toast-synergy-edge: var(--synergy-violet);
-  --toast-synergy-dark: var(--synergy-violet-dark);
-  --toast-evolution-edge: var(--color-gold-300);
-  --toast-evolution-dark: var(--color-gold-950);
 
   /* ── Botões ───────────────────────────────────────────────
      Principal = mesmo dourado vivo do "Materializar card" da

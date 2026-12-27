@@ -87,7 +87,7 @@ export function parseBattleLogMessage(raw: string): BattleLogLine {
   let m: RegExpMatchArray | null;
 
   // Eletrocutado bloqueando o ataque (o aviso que o Humberto não
-  // via, 27/12): toast próprio, cards continuam liberados.
+  // via, 27/12): linha própria no histórico, cards liberados.
   if (
     (m = text.match(
       /^(.+?) está eletrocutado e não consegue atacar neste turno/

@@ -27,7 +27,6 @@ Tudo que é importante e recorrente mora no `:root` desse arquivo:
 | Radius | `--radius-sm/md/lg/pill/round` e aliases `--radius-button/box/card/popup/chip/orb` | deixar bordas mais arredondadas só aqui |
 | Base | `--color-bg*`, `--color-surface-*`, `--color-text-*`, dourado e vermelho | repintar a base sem caçar tela |
 | Box/popup/chip | `--box-*`, `--popup-*`, `--chip-*`, `--shadow-*` | mudar caixa, popup e chip de uma vez |
-| Toast de aviso | `--toast-*` | mudar o aviso de batalha de uma vez |
 | Botão | `--button-primary/secondary/danger/ghost/disabled-*` | mudar estado de botão em todo lugar |
 | Raridade | `--rarity-common/rare/legendary/legacy/elite/biological` (+ `-dark`/`-edge`) | cor de raridade sempre igual |
 | Elemento | `--element-*` (+ `-dark`/`-edge`) | cor de elemento sempre igual |
@@ -126,23 +125,12 @@ Antes de escrever CSS novo, procure o componente que já resolve:
   raridade pela gema e biológica com todas/raça/elemento/
   híbrida pelos ícones de identidade; nome no `aria-label`/
   `title`, não escrito na tela;
-- `BattleToasts` — aviso de batalha em toast: box discreto e
-  perceptível no topo da cena, ícone em orbe + texto curto,
-  animação de entrada, fica alguns segundos e sai sozinho, sem
-  bloquear o jogo (reduced-motion só com fade). Avisos:
-  atacar de novo por velocidade, mana insuficiente ao tocar
-  num card sem mana e **todos os efeitos difíceis de ver**
-  (27/12) — efeito aplicado/removido/expirado, eletrocutado
-  que não atacou, efeito que não pegou, cura e purificação,
-  passiva, reação, desvio, contra-ataque, absorção do
-  escudo, crítico, quebra, sinergia, evolução e sobrecarga.
-  Dano comum, materializar, round e troca de turno ficam na
-  cena/histórico, sem toast. Com muitos avisos numa ação, a
-  pilha de três mantém os mais importantes (bloqueado,
-  evolução e sobrecarga primeiro).
-  Histórico de batalha lê em linhas ícone + nome/detalhe +
+- Histórico de batalha lê em linhas ícone + nome/detalhe +
   valor à direita (`parseBattleLogMessage` em `src/ui/logText.ts`),
-  nunca parágrafo corrido;
+  nunca parágrafo corrido. Aviso de batalha **sem toast**
+  (Humberto não gostou e mandou remover em 27/12): ação extra
+  por velocidade é o banner antigo na cena, e efeito/mana
+  insuficiente aparecem na cena e no histórico;
 - `HelpTip` — `?` de explicação curta e setorizada;
 - `ManaOrb` — cristal/orbe de mana;
 - `src/ui/icons.tsx` — ícones SVG do game (elemento, povo, raridade,

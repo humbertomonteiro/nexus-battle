@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, useRef, type CSSProperties, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useState, useRef, type CSSProperties } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import styles from "./BattleArena.module.css";
 import { useBattle } from "../../hooks/useBattle";
@@ -41,10 +41,6 @@ import {
   stripEmoji,
   type BattleLogLine,
 } from "../../ui/logText";
-import BattleToasts, {
-  type BattleToastData,
-  type BattleToastKind,
-} from "../../ui/BattleToast";
 import {
   playBattleSound,
   playCardHoverSound,
@@ -217,47 +213,6 @@ function LogLineIcon({
       return <ScrollIcon size={size} />;
   }
 }
-
-/** Log kind → toast kind (Humberto, 27/12): every hard-to-see
- *  notice announces in toast; plain damage, materializing, round
- *  and turn chatter stay in the scene/history only. */
-const TOAST_KIND_BY_LOG: Partial<Record<BattleLogLine["kind"], BattleToastKind>> = {
-  effect: "effect",
-  removed: "effect",
-  expired: "effect",
-  heal: "heal",
-  blocked: "danger",
-  failed: "danger",
-  break: "danger",
-  overload: "danger",
-  reaction: "reaction",
-  counter: "reaction",
-  dodge: "reaction",
-  shield: "reaction",
-  crit: "reaction",
-  synergy: "synergy",
-  evolution: "evolution",
-};
-
-/** When one action logs many notices, the stack keeps the three
- *  that matter most: blocked/evolution/overload first. */
-const TOAST_PRIORITY: Partial<Record<BattleLogLine["kind"], number>> = {
-  blocked: 90,
-  evolution: 85,
-  overload: 85,
-  crit: 80,
-  break: 75,
-  reaction: 70,
-  counter: 65,
-  dodge: 60,
-  shield: 55,
-  effect: 50,
-  heal: 45,
-  removed: 40,
-  expired: 35,
-  failed: 30,
-  synergy: 20,
-};
 
 function getEffectStyle(effect: ActiveEffect): string {
   if (effect.statsChanges.length === 0) return styles.effectStatus;
@@ -548,28 +503,6 @@ function BattleArenaInner({
   const [showReaction, setShowReaction] = useState(false);
   const [reactionAnchor, setReactionAnchor] = useState<{ left: number; bottom: number } | null>(null);
   const [feedLogId, setFeedLogId] = useState<string | null>(null);
-  // Battle notice toasts (Humberto, 27/12): discreet box, icon +
-  // short text, enters, stays a few seconds, leaves on its own.
-  const [toasts, setToasts] = useState<BattleToastData[]>([]);
-  const toastIdRef = useRef(0);
-  const pushToast = useCallback(
-    (
-      kind: BattleToastKind,
-      title: string,
-      detail: string | undefined,
-      icon: ReactNode
-    ) => {
-      const id = ++toastIdRef.current;
-      setToasts((prev) =>
-        [...prev.filter((t) => t.title !== title), { id, kind, title, detail, icon }].slice(-3)
-      );
-      setTimeout(
-        () => setToasts((prev) => prev.filter((t) => t.id !== id)),
-        3200
-      );
-    },
-    []
-  );
   const floaterIdRef = useRef(0);
   // Reduced motion only softens aggressive effects (screen shake).
   // Essential game motion (strike, projectile, flying card, heal)
@@ -1005,59 +938,6 @@ function BattleArenaInner({
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lastLog?.id]);
-
-  // Toast: every hard-to-see notice in the newest log entry —
-  // effect applied/removed/expired/blocked/failed, heal and
-  // purification, passive, reaction, dodge, counter, shield
-  // absorption, critical, break, synergy, evolution, overload
-  // (Humberto, 27/12). Pushed lowest-priority first so the stack
-  // of three keeps the notices that matter most.
-  const toastLogRef = useRef<string | null>(null);
-  useEffect(() => {
-    if (!lastLog || toastLogRef.current === lastLog.id) return;
-    toastLogRef.current = lastLog.id;
-    const lines = lastLog.messages
-      .map((msg) => parseBattleLogMessage(msg))
-      .filter((line) => TOAST_KIND_BY_LOG[line.kind])
-      .sort(
-        (a, b) =>
-          (TOAST_PRIORITY[a.kind] ?? 0) - (TOAST_PRIORITY[b.kind] ?? 0)
-      );
-    for (const line of lines) {
-      const detail = [line.detail, line.value].filter(Boolean).join(" · ");
-      pushToast(
-        TOAST_KIND_BY_LOG[line.kind]!,
-        line.title,
-        detail || undefined,
-        <LogLineIcon line={line} size={20} />
-      );
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [lastLog?.id]);
-
-  // Toast: attacking again by doubled speed. Edge-triggered so it
-  // announces once when the extra turn starts, then leaves; the
-  // turn queue keeps the ×2 marker for whoever looks later.
-  const extraTurnRef = useRef<string | null>(null);
-  useEffect(() => {
-    if (!battleState || battleOver) return;
-    const key = battleState.isExtraActionTurn
-      ? `${battleState.round}-${battleState.currentTurn}`
-      : null;
-    if (key && extraTurnRef.current !== key) {
-      const nexian =
-        battleState.currentTurn === "player1"
-          ? battleState.player1.activeNexian
-          : battleState.player2.activeNexian;
-      pushToast(
-        "speed",
-        `${nexian.name} ataca de novo`,
-        "Velocidade dobrada · sinergia pela metade",
-        <StatIcon stat="vel" size={20} />
-      );
-    }
-    extraTurnRef.current = key;
-  }, [battleState, battleOver, pushToast]);
 
   // Automatic evolution banner, whichever side hit synergy 100.
   useEffect(() => {
@@ -2596,8 +2476,15 @@ function BattleArenaInner({
           </button>
         </div>
 
-        {/* Notice toasts: every hard-to-see battle notice. */}
-        <BattleToasts toasts={toasts} />
+        {battleState.isExtraActionTurn && !battleOver && (
+          <div className={styles.extraActionBanner}>
+            <SparkIcon size={14} /> Ação extra de{" "}
+            {battleState.currentTurn === "player1"
+              ? p1.activeNexian.name
+              : p2.activeNexian.name}{" "}
+            (velocidade dobrada — sinergia gerada pela metade)
+          </div>
+        )}
 
         {/* Duelists face to face: art flipped only when its native
             facing points away from the rival (Storm/Jeneryn/Sylphira
@@ -3108,14 +2995,6 @@ function BattleArenaInner({
                     };
                     setHoverCard(null);
                     hoverSuppressUntilRef.current = Date.now() + 900;
-                    if (noMana && isPlayerTurn) {
-                      pushToast(
-                        "mana",
-                        "Mana insuficiente",
-                        `${card.name} precisa ${card.manaCost} · você tem ${p1.mana}`,
-                        <ManaCrystalIcon size={20} />
-                      );
-                    }
                     if (window.matchMedia?.("(hover: none) and (pointer: coarse)")?.matches) {
                       setCardPreview({
                         card,

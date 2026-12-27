@@ -1731,18 +1731,18 @@
 .logKind_break .logLineValue,
 .logKind_overload .logLineIcon,
 .logKind_failed .logLineIcon {
-  color: var(--toast-danger-edge);
+  color: var(--color-red-300);
 }
 .logKind_reaction .logLineIcon,
 .logKind_counter .logLineIcon,
 .logKind_counter .logLineValue,
 .logKind_dodge .logLineIcon {
-  color: var(--toast-reaction-edge);
+  color: var(--turn-amber);
 }
 .logKind_removed .logLineIcon,
 .logKind_expired .logLineIcon,
 .logKind_effect .logLineIcon {
-  color: var(--toast-effect-edge);
+  color: var(--color-gold-300);
 }
 .clearLogBtn {
   min-height: var(--touch);
