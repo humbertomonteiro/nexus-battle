@@ -731,3 +731,27 @@
 .forgeActionButton,.forgeSourceButton,.forgeAffixButton,.createScrollClose,.createRecipeSwap{background:linear-gradient(180deg,#17171a,#080809);border-color:#2c2c31}
 .forgeActionButton:hover,.forgeSourceButton:hover,.forgeAffixButton:hover{background:linear-gradient(180deg,#1d1d21,#0b0b0d)}
 .forgeActionActive,.forgeSourceActive{background:linear-gradient(180deg,#2c210d,#120c04);border-color:#6e5324}
+
+/* Fonte das subclasses (Humberto, 27/12): menor, sem negrito e
+   ícone menor para caber dentro do retângulo; selecionador da
+   receita contido na própria área, também no mobile. */
+.createChoiceButton{font-size:.68rem;font-weight:400;line-height:1.15;min-width:0;overflow:hidden}
+.createChoiceButton svg{width:18px;height:18px}
+.createChoiceIcons svg{width:15px;height:15px}
+.createIdentityGrid .createChoiceButton{font-size:.64rem}
+.createIdentityGrid .createChoiceButton svg{width:16px;height:16px}
+.createRecipeHead{box-sizing:border-box;max-width:100%;min-width:0;overflow:hidden}
+.createRecipeTitle{max-width:100%;min-width:0}
+.createRecipeTitle strong,.createRecipeTitle small{max-width:100%;overflow-wrap:anywhere;text-align:center}
+.createRecipeSwap{box-sizing:border-box;max-width:100%;white-space:normal;justify-content:center;text-align:center}
+@media (max-height:500px) and (orientation:landscape){
+  .createChoiceButton{min-height:38px;padding:4px 7px;gap:5px;font-size:.58rem}
+  .createChoiceButton svg{width:15px;height:15px}
+  .createChoiceIcons svg{width:13px;height:13px}
+  .createIdentityGrid .createChoiceButton{min-height:32px;padding:3px;gap:3px;font-size:.5rem;letter-spacing:0}
+  .createIdentityGrid .createChoiceButton svg{width:12px;height:12px}
+  .createRecipeHead{padding:4px 2px 0;gap:5px}
+  .createRecipeSwap{padding:4px 8px;font-size:.58rem;gap:4px}
+  .createRecipeSwap small{font-size:.54rem}
+  .createRecipeSwap svg{width:12px;height:12px}
+}
