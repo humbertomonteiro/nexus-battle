@@ -1,12 +1,11 @@
 /* Card = one blank frame asset per rarity, filled by code (Humberto, 23/12).
-   card-frame-<rarity>.webp (640×1013) already carries the spiky dark
-   border, the illustration window (50.6% of the height), the type orb
-   integrated into the nameplate ALREADY PAINTED in the rarity color
-   (stone/red/gold/purple -- four assets, only the orb changes), the
-   nameplate, the effects panel and the corner orbs painted in the asset
-   (blue mana left, brown rounds right; code only puts the number on
-   top). The interior is neutral semi-transparent texture, so the muted
-   family tint (.innerTint) colors the card from INSIDE via CSS.
+   card-frame-<rarity>.webp (640×1013) carries the spiky dark border,
+   the illustration window (50.6% of the height), the nameplate and
+   the effects panel. Redesign 27/12: rarity owns the color — central
+   orb disc in the dark rarity band with the bone equipment glyph,
+   blue mana crystal disc, burnt-yellow duration sphere with dark
+   number, black/gray interior tinted by rarity (type colors gone:
+   unreadable in battle, shape identifies the type).
    Font sizes in cqw scale with the card width at any size. */
 .container {
   width: 148px;
@@ -51,27 +50,26 @@
   }
 }
 
-/* Muted type tint INSIDE the card (behind the frame's interior
-   texture, never outside the border). Fase 1: one color per type —
-   weapon red, shield steel blue, armor bronze — and the corrupted
-   version's specific purple overrides its type color. */
+/* Interior tint INSIDE the card (behind the frame's interior
+   texture, never outside the border): black/gray washed with the
+   dark rarity band (27/12). */
 .innerTint {
   position: absolute;
   inset: 3.2% 4.5%;
   z-index: 0;
   border-radius: 6px;
 }
-.type_weapon {
-  background: linear-gradient(170deg, #64161c, #1a040a 72%);
+.tint_common {
+  background: linear-gradient(170deg, #2e2e33, #0a0a0c 72%);
 }
-.type_shield {
-  background: linear-gradient(170deg, #24395a, #070c16 72%);
+.tint_rare {
+  background: linear-gradient(170deg, #16294d, #050a18 72%);
 }
-.type_armor {
-  background: linear-gradient(170deg, #4d381c, #180e05 72%);
+.tint_legendary {
+  background: linear-gradient(170deg, #2c1547, #0d0518 72%);
 }
-.type_corrupted {
-  background: linear-gradient(170deg, #471663, #10031d 72%);
+.tint_corrupted {
+  background: linear-gradient(170deg, #0e3319, #04120a 72%);
 }
 
 /* Illustration window: 50.6% of the card height, behind the frame */
@@ -119,33 +117,48 @@
   pointer-events: none;
 }
 
-/* Type symbol over the painted rarity orb (symbol identifies the type;
-   no family line -- Humberto, 23/12) */
+/* Central rarity orb (27/12): CSS disc in the dark rarity band
+   covering the orb painted in the frame asset, equipment glyph in
+   bone white and larger — shape identifies weapon/shield/armor at
+   a glance, color identifies rarity. */
 .orbSymbol {
   position: absolute;
   left: 50%;
   top: 57.8%;
   z-index: 4;
   transform: translate(-50%, -50%);
+  width: 16.5cqw;
+  height: 16.5cqw;
   display: grid;
   place-items: center;
+  border-radius: 50%;
+  color: var(--bone);
+  border: 1.5px solid;
+  box-shadow:
+    0 2px 8px rgba(0, 0, 0, 0.9),
+    inset 0 0 0 2px rgba(0, 0, 0, 0.55),
+    inset 0 2px 5px rgba(255, 255, 255, 0.22);
   filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.85));
 }
 .orbSymbol svg {
-  width: 9cqw;
-  height: 9cqw;
+  width: 11.5cqw;
+  height: 11.5cqw;
 }
-.rarityText_common {
-  color: #f3e9d2;
+.orb_common {
+  background: radial-gradient(circle at 38% 30%, #55555e, var(--rarity-common) 62%, #17171a);
+  border-color: var(--rarity-common-edge);
 }
-.rarityText_rare {
-  color: #ffe9ec;
+.orb_rare {
+  background: radial-gradient(circle at 38% 30%, #2a4a85, var(--rarity-rare) 62%, #081226);
+  border-color: var(--rarity-rare-edge);
 }
-.rarityText_legendary {
-  color: #2a1a00;
+.orb_legendary {
+  background: radial-gradient(circle at 38% 30%, #4a2780, var(--rarity-legendary) 62%, #150826);
+  border-color: var(--rarity-legendary-edge);
 }
-.rarityText_corrupted {
-  color: #f3e8ff;
+.orb_corrupted {
+  background: radial-gradient(circle at 38% 30%, #1d5c33, var(--rarity-biological) 62%, #061a0e);
+  border-color: var(--rarity-biological-edge);
 }
 
 /* Name over the asset nameplate (texture only; tint shows through) */
@@ -188,35 +201,59 @@
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
 }
 
-/* Cost / rounds numbers over the orbs painted in the asset */
+/* Corner orbs as CSS discs over the painted ones (27/12): mana is
+   a blue crystal with a light number; duration is a burnt-yellow
+   sphere with a DARK number and hourglass — readable at hand size,
+   never yellow writing on a yellow sphere. */
 .cost,
 .rounds {
   position: absolute;
   top: 87.8%;
   z-index: 4;
   transform: translate(-50%, -50%);
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4cqw;
-  font-size: 8.6cqw;
+  width: 16.5cqw;
+  height: 16.5cqw;
+  display: grid;
+  place-items: center;
+  font-size: 9.5cqw;
   font-weight: 900;
   line-height: 1;
-  color: #fff;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
 }
 .cost {
   left: 11%;
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+  clip-path: polygon(50% 0, 88% 22%, 100% 58%, 50% 100%, 0 58%, 12% 22%);
+  background:
+    linear-gradient(115deg, rgba(255, 255, 255, 0.5) 0 18%, transparent 42%),
+    radial-gradient(circle at 38% 28%, #7db8ff 0, var(--mana-blue) 45%, #123a8f 78%, var(--mana-blue-dark) 100%);
+  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.85));
 }
 .hpCost {
-  font-size: 5.4cqw;
+  font-size: 6.2cqw;
+  clip-path: none;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 157, 138, 0.85);
+  background: radial-gradient(circle at 38% 30%, #8f1220, #4d0a10 68%, #24040a);
 }
 .rounds {
   left: 89.1%;
-  color: #f2c14e;
+  border-radius: 50%;
+  border: 1.5px solid #8a5f10;
+  background: radial-gradient(circle at 38% 30%, #e8b34a, var(--turn-amber) 58%, #7a520c);
+  color: var(--turn-amber-dark);
+  box-shadow:
+    0 2px 8px rgba(0, 0, 0, 0.9),
+    inset 0 0 0 2px rgba(0, 0, 0, 0.35),
+    inset 0 2px 5px rgba(255, 255, 255, 0.35);
 }
 .rounds svg {
-  width: 5.4cqw;
-  height: 5.4cqw;
+  position: absolute;
+  top: 6%;
+  width: 5.6cqw;
+  height: 5.6cqw;
+  color: var(--turn-amber-dark);
+  opacity: 0.85;
 }
 
 /* Reaction seal: worked SVG shield, no written text (Humberto, 23/12) */
@@ -250,9 +287,9 @@
   height: 17.5cqw;
   display: grid;
   place-items: center;
-  color: #e9d5ff;
-  background: radial-gradient(circle at 38% 30%, rgba(88, 28, 135, 0.95), rgba(24, 4, 40, 0.95) 72%);
-  border: 1px solid rgba(196, 141, 255, 0.85);
+  color: #c9f2d6;
+  background: radial-gradient(circle at 38% 30%, rgba(29, 92, 51, 0.95), rgba(6, 26, 14, 0.95) 72%);
+  border: 1px solid var(--rarity-biological-edge);
   border-radius: 50%;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.85), inset 0 0 0 2px rgba(0, 0, 0, 0.55);
   filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.9));
@@ -354,6 +391,10 @@
   top: 63.5%;
   height: 9%;
 }
+.mini .orbSymbol {
+  width: 21cqw;
+  height: 21cqw;
+}
 .mini .orbSymbol svg {
   width: 15cqw;
   height: 15cqw;
@@ -387,7 +428,19 @@
     height: 10%;
     white-space: normal;
   }
-  .hand .cost, .hand .rounds { font-size: 13cqw; }
+  .hand .cost, .hand .rounds {
+    width: 21cqw;
+    height: 21cqw;
+    font-size: 12.5cqw;
+  }
+  .hand .orbSymbol {
+    width: 20cqw;
+    height: 20cqw;
+  }
+  .hand .orbSymbol svg {
+    width: 14.5cqw;
+    height: 14.5cqw;
+  }
 }
 
 /* Forge level badge (Fase 5): bottom center over the frame. */

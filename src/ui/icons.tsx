@@ -467,11 +467,70 @@ export function SwapIcon({ size, className }: IconProps) {
   );
 }
 
+/** Turn/duration hourglass (27/12): sand filled in, tinted burnt
+ *  yellow by the caller via currentColor. */
 export function HourglassIcon({ size, className }: IconProps) {
   return (
     <Base size={size} className={className}>
       <path d="M6 3h12M6 21h12" />
       <path d="M7.5 3c0 5 4.5 6 4.5 9s-4.5 4-4.5 9M16.5 3c0 5-4.5 6-4.5 9s4.5 4 4.5 9" />
+      <path
+        d="M9.2 5.6h5.6c-.5 2.4-1.7 3.6-2.8 4.4-1.1-.8-2.3-2-2.8-4.4Z"
+        fill="currentColor"
+        stroke="none"
+        opacity=".85"
+      />
+      <path
+        d="M8.6 19.4c.7-2.6 1.9-4 3.4-4.9 1.5.9 2.7 2.3 3.4 4.9H8.6Z"
+        fill="currentColor"
+        stroke="none"
+        opacity=".85"
+      />
+    </Base>
+  );
+}
+
+/** Mana crystal (27/12): faceted blue crystal, the mana symbol
+ *  everywhere — card cost, battle rail, costs in boxes. */
+export function ManaCrystalIcon({ size, className }: IconProps) {
+  return (
+    <svg
+      width={size ?? 20}
+      height={size ?? 20}
+      viewBox="0 0 24 24"
+      className={className}
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path
+        d="M12 1.8 18.6 7.2 20.4 14 12 22.2 3.6 14 5.4 7.2 12 1.8Z"
+        fill="#1d4fa8"
+        stroke="#7db8ff"
+        strokeWidth="1.2"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M12 1.8 9.4 8.6 12 22.2 14.6 8.6 12 1.8Z"
+        fill="#3f7fe0"
+        opacity=".85"
+      />
+      <path
+        d="M5.4 7.2h13.2M9.4 8.6 3.6 14M14.6 8.6l5.8 5.4"
+        fill="none"
+        stroke="#a9cfff"
+        strokeWidth=".9"
+        opacity=".8"
+      />
+    </svg>
+  );
+}
+
+/** Biological mark (27/12): double helix, replaces the DNA emoji. */
+export function BiologicalIcon({ size, className }: IconProps) {
+  return (
+    <Base size={size} className={className}>
+      <path d="M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9" />
+      <path d="M8.8 6.2h6.4M8.8 17.8h6.4M10 12h4" />
     </Base>
   );
 }
@@ -850,11 +909,17 @@ export function FuseIcon({ size, className }: IconProps) {
   );
 }
 
+/* Rarity bands (27/12): common gray, rare dark blue, legendary
+   dark purple, legacy/elite old gold on top, biological dark
+   green. Gem fill is the readable edge tone of the dark band. */
 const RARITY_COLORS: Record<string, string> = {
-  common: "#b8ab90",
-  rare: "#b24a3c",
-  legendary: "#d9a514",
-  corrupted: "#9a5fd0",
+  common: "#9a9aa2",
+  rare: "#4a7dd6",
+  legendary: "#8a5fd0",
+  legacy: "#d9b968",
+  elite: "#d9b968",
+  corrupted: "#3f9e5f",
+  biological: "#3f9e5f",
 };
 
 /** Rarity gem in the rarity color (same bands as the card frame). */

@@ -69,7 +69,7 @@ export default function DecisionPopup({
             </GameButton>
           )}
           <GameButton
-            variant="primary"
+            variant="gold"
             onClick={() => onConfirm(dontShowAgain)}
           >
             {confirmLabel}

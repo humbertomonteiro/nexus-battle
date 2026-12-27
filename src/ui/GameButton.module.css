@@ -25,18 +25,18 @@
   border:1px solid rgba(232,200,120,.8);color:#e8c878;
   box-shadow:inset 0 1px 0 rgba(255,233,163,.3),0 2px 6px rgba(0,0,0,.55);
 }
-/* Placa escura discreta */
+/* Placa cinza escura discreta (27/12: dourado só em destaque) */
 .ghost{
   min-height:38px;padding:.45rem .9rem;font-size:.74rem;text-transform:uppercase;
-  background:linear-gradient(180deg,rgba(46,32,14,.92),rgba(14,9,5,.96));
-  border:1px solid rgba(217,185,104,.45);color:#cdb06a;
+  background:linear-gradient(180deg,#232327,#0c0c0e);
+  border:1px solid #3a3a40;color:#d8d2c2;
 }
 /* Quadradinho só de ícone: +, −, desmontar */
 .icon{
   width:34px;height:34px;min-height:34px;padding:0;flex:none;
-  background:linear-gradient(180deg,rgba(52,36,16,.95),rgba(16,10,5,.97));
-  border:1px solid rgba(217,185,104,.55);color:#cdb06a;
-  box-shadow:inset 0 1px 0 rgba(255,233,163,.18),0 1px 4px rgba(0,0,0,.5);
+  background:linear-gradient(180deg,#232327,#0c0c0e);
+  border:1px solid #3a3a40;color:#d8d2c2;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 1px 4px rgba(0,0,0,.5);
 }
 .small{min-height:30px;padding:.3rem .65rem;font-size:.68rem}
 .icon.small{width:28px;height:28px;min-height:28px;padding:0}

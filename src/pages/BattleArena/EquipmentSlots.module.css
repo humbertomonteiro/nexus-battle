@@ -70,11 +70,11 @@
   border: 1.5px dashed rgba(217, 185, 104, 0.26);
   color: rgba(222, 208, 182, 0.62);
 }
-/* Corrupted version equipped: its specific purple marks the slot. */
+/* Biological version equipped: dark green marks the slot (27/12). */
 .equipmentSlotCorrupted {
-  border-color: rgba(196, 141, 255, 0.9);
-  background: linear-gradient(170deg, #2c1544, #0d0418 72%);
-  color: #ecd9ff;
+  border-color: var(--rarity-biological-edge);
+  background: linear-gradient(170deg, #0e3319, #04120a 72%);
+  color: #c9f2d6;
 }
 
 /* The slot glyph: centered and large while empty… */
@@ -120,7 +120,7 @@
   padding: 2.5px;
 }
 .equipmentSlotCorrupted .equipmentSlotGlyph {
-  border-color: rgba(196, 141, 255, 0.9);
+  border-color: var(--rarity-biological-edge);
 }
 
 /* Card miniature in the filled slot (Humberto, 23/12): the whole
@@ -161,8 +161,8 @@
   padding: 0 4px;
   display: grid;
   place-items: center;
-  background: radial-gradient(circle at 34% 28%, #f0d48a, var(--gold) 60%, #6e551f);
-  color: #1c1405;
+  background: radial-gradient(circle at 34% 28%, #e8b34a, var(--turn-amber) 60%, #7a520c);
+  color: var(--turn-amber-dark);
   font-family: var(--font-title);
   font-weight: 900;
   font-size: 0.8rem;

@@ -341,14 +341,15 @@
   color: #b8934a;
 }
 
-.rarity-rare { border-color: rgba(178, 74, 60, .5); }
+.rarity-common { border-color: var(--rarity-common-edge); }
+.rarity-rare { border-color: var(--rarity-rare-edge); }
 .rarity-legendary {
-  border-color: rgba(184, 147, 74, .78);
-  box-shadow: 0 0 10px rgba(184, 147, 74, .1);
+  border-color: var(--rarity-legendary-edge);
+  box-shadow: 0 0 10px rgba(138, 95, 208, .16);
 }
 .rarity-corrupted {
-  border-color: rgba(138, 79, 191, .7);
-  box-shadow: 0 0 10px rgba(138, 79, 191, .13);
+  border-color: var(--rarity-biological-edge);
+  box-shadow: 0 0 10px rgba(63, 158, 95, .18);
 }
 
 .empty {

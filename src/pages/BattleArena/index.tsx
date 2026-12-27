@@ -28,6 +28,7 @@ import {
   MusicMutedIcon,
   CardTypeIcon,
   PeopleIcon,
+  BiologicalIcon,
 } from "../../ui/icons";
 import { stripEmoji } from "../../ui/logText";
 import {
@@ -1511,9 +1512,9 @@ function BattleArenaInner({
                 x2="1"
                 y2="1"
               >
-                <stop offset="0%" stopColor="#dff2ff" />
-                <stop offset="45%" stopColor="#57b6ff" />
-                <stop offset="100%" stopColor="#1450c8" />
+                <stop offset="0%" stopColor="#a9cfff" />
+                <stop offset="45%" stopColor="#3f7fe0" />
+                <stop offset="100%" stopColor="#123a8f" />
               </linearGradient>
             </defs>
             <path
@@ -1621,10 +1622,13 @@ function BattleArenaInner({
         <div className={styles.skillBarTitle}>
           {pendingForPlayer ? (
             <>
-              <HourglassIcon size={13} /> Reaja!
+              <span className={styles.turnAmber}>
+                <HourglassIcon size={13} />
+              </span>{" "}
+              Reaja!
             </>
           ) : (
-            "Habilidades"
+            <SparkIcon size={15} />
           )}
         </div>
         {/* Two rows, as many columns as the skills need (23/12):
@@ -1734,22 +1738,22 @@ function BattleArenaInner({
                           boxShadow: `0 0 14px ${meta.color}66, inset 0 0 12px ${meta.color}44`,
                         }
                       : {
-                          color: "#c084fc",
-                          borderColor: "#c084fc",
+                          color: "#3f9e5f",
+                          borderColor: "#3f9e5f",
                           boxShadow:
-                            "0 0 14px #c084fc66, inset 0 0 12px #c084fc44",
+                            "0 0 14px #3f9e5f66, inset 0 0 12px #3f9e5f44",
                         }
                   }
                 >
                   {option.element ? (
                     <ElementIcon element={option.element} size={20} />
                   ) : (
-                    <span aria-hidden="true">🧬</span>
+                    <BiologicalIcon size={20} />
                   )}
                 </span>
                 <span className={styles.skillPlaqueBody}>
                   <span className={styles.skillPlaqueName}>
-                    🧬 {option.skillName} · {option.cardName}
+                    {option.skillName} · {option.cardName}
                   </span>
                   <span className={styles.skillPlaqueDetail}>
                     {option.cooldownLeft > 0
@@ -1766,7 +1770,10 @@ function BattleArenaInner({
             disabled={!isPlayerTurn}
             aria-label="Finalizar seu turno"
           >
-            <HourglassIcon size={14} /> Finalizar turno
+            <span className={styles.turnAmber}>
+              <HourglassIcon size={15} />
+            </span>{" "}
+            Passar turno
           </button>
         </div>
       </nav>
@@ -2169,8 +2176,15 @@ function BattleArenaInner({
         </div>
 
         <div className={styles.topCenter}>
-          <span className={styles.roundBadge}>
-            ROUND {battleState.round}
+          <span
+            className={styles.roundBadge}
+            title={`Round ${battleState.round}`}
+            aria-label={`Round ${battleState.round}`}
+          >
+            <span className={styles.turnAmber}>
+              <HourglassIcon size={14} />
+            </span>
+            {battleState.round}
           </span>
           <div className={styles.turnQueue} aria-label="Ordem do round">
             {battleState.turnQueue.map((entry, index) => {

@@ -26,17 +26,18 @@ interface CardProps {
 
 /**
  * One blank frame asset per rarity, filled by code (Humberto, 23/12):
- * card-frame-<rarity>.webp already carries the spiky dark border, the
- * illustration window (≥50% of the card), the type orb integrated into
- * the nameplate ALREADY PAINTED in the rarity color (four assets, only
- * the orb changes), the nameplate, the effects panel and the corner
- * orbs painted in the asset (blue mana left, brown rounds right --
- * code only puts the number on top; corrupted pays HP% over the blue
- * orb). The interior is neutral texture, so the muted type tint
- * colors the card from inside via CSS (weapon red, shield steel
- * blue, armor bronze; a corrupted version gets its own purple and a
- * skull badge). The orb symbol identifies type/subclass (no type
- * line). Degrades gracefully without the asset.
+ * card-frame-<rarity>.webp carries the spiky dark border, the
+ * illustration window (≥50% of the card), the nameplate and the
+ * effects panel. Redesign 27/12: rarity owns the color — the central
+ * orb is a CSS disc in the dark rarity band (common gray, rare dark
+ * blue, legendary dark purple, biological dark green) with the
+ * equipment glyph in bone white, larger, identified by SHAPE (the old
+ * type colors were unreadable in battle). Corner orbs are CSS too:
+ * blue mana crystal with a light number (biological pays HP% on a
+ * dark red disc) and a burnt-yellow duration sphere with a DARK
+ * number — never yellow on yellow. The interior tint is black/gray
+ * with the rarity hue, not the type. Degrades gracefully without
+ * the frame asset.
  */
 export default function Card({ card, disabled, variant, inDeck, silhouette, ariaLabel, onClick }: CardProps) {
   const corrupted = isCorruptedCard(card);
@@ -69,12 +70,10 @@ export default function Card({ card, disabled, variant, inDeck, silhouette, aria
       }
       aria-label={ariaLabel ?? (silhouette ? `Card não obtido — ${cardTypeLabel(card)}, ${RARITY_LABELS[card.rarity]}` : `${card.name} — ${cardTypeLabel(card)}, ${RARITY_LABELS[card.rarity]}, ${SLOT_LABELS[card.slot]}${card.reactive ? ", carta de reação" : ""}${biologicalIdentityText(card) ? `. ${biologicalIdentityText(card)}` : ""}`)}
     >
-      {/* muted type tint inside the card, behind the frame texture;
-          corrupted version overrides with its specific purple */}
+      {/* black/gray interior tinted by the rarity band (27/12),
+          behind the frame texture */}
       <div
-        className={`${styles.innerTint} ${
-          corrupted ? styles.type_corrupted : styles[`type_${card.cardType}`]
-        }`}
+        className={`${styles.innerTint} ${styles[`tint_${card.rarity}`]}`}
       />
 
       {/* illustration behind the frame window (≥50% of the card) */}
@@ -100,8 +99,8 @@ export default function Card({ card, disabled, variant, inDeck, silhouette, aria
         onError={hideOnError}
       />
 
-      {/* type symbol over the rarity orb */}
-      <div className={`${styles.orbSymbol} ${styles[`rarityText_${card.rarity}`]}`}>
+      {/* central rarity orb: dark band disc, bone equipment glyph */}
+      <div className={`${styles.orbSymbol} ${styles[`orb_${card.rarity}`]}`}>
         <CardTypeIcon card={card} size={20} />
       </div>
 
