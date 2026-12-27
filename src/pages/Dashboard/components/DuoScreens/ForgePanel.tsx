@@ -52,6 +52,8 @@ import type {
 import {
   CREATION,
   CREATION_PATHS_BY_TYPE,
+  CREATION_PEOPLES,
+  PEOPLE_LABELS_PT,
   CREATION_PATH_LABELS,
   CREATION_PIECE_TYPE_LABELS,
   biologicalIdentityText,
@@ -62,7 +64,13 @@ import {
   type CreationPath,
   type CreationPieceType,
 } from "../../../../core/services/CardCreation";
-import { MATERIALS, materialById } from "../../../../core/services/Economy";
+import {
+  CRYSTAL_ELEMENTS,
+  CRYSTAL_LABELS,
+  MATERIALS,
+  materialById,
+} from "../../../../core/services/Economy";
+import type { NexianElement, People } from "../../../../core/types/Types";
 import styles from "./DuoScreens.module.css";
 
 /**
@@ -137,6 +145,11 @@ export default function ForgePanel({
   const [gauntletAttackKind, setGauntletAttackKind] = useState<
     "physical" | "elemental"
   >("physical");
+  // Biological identity is the player's choice (26/12 night):
+  // fragment recipe picks the people, core recipe the element,
+  // hybrid recipe both. The scroll only sets type + category.
+  const [createPeople, setCreatePeople] = useState<People>("drakony");
+  const [createElement, setCreateElement] = useState<NexianElement>("fire");
   const [createName, setCreateName] = useState("");
   const [createdCard, setCreatedCard] = useState<NexianCard | null>(null);
   const [zoom, setZoom] = useState(false);
@@ -263,6 +276,14 @@ export default function ForgePanel({
     (entry) => entry.material.id === createScrollId
   )?.material;
   const recipe = chosenScroll ? parseScrollId(chosenScroll.id) : null;
+  const chosenPeople =
+    recipe?.kind === "people" || recipe?.kind === "hybrid"
+      ? createPeople
+      : undefined;
+  const chosenElement =
+    recipe?.kind === "element" || recipe?.kind === "hybrid"
+      ? createElement
+      : undefined;
   const createRarity: CardRarity = recipe?.rarity ?? "common";
   const allowedPaths = recipe
     ? CREATION_PATHS_BY_TYPE[recipe.pieceType]
@@ -293,8 +314,8 @@ export default function ForgePanel({
     effectivePath,
     createRarity,
     createSubclass,
-    recipe?.people,
-    recipe?.element,
+    chosenPeople,
+    chosenElement,
     creationOptions
   );
   const suggestedName = (() => {
@@ -405,8 +426,8 @@ export default function ForgePanel({
         armorSubclass: createSubclass,
         scrollId: chosenScroll?.id,
         kind: recipe?.kind,
-        people: recipe?.people,
-        element: recipe?.element,
+        people: chosenPeople,
+        element: chosenElement,
         twoHanded: creationOptions.twoHanded,
         gauntletAttackKind,
         name: createName.trim() || suggestedName,
@@ -437,9 +458,10 @@ export default function ForgePanel({
           Lendária e biológica pedem joias perto do teto. Criar
           usa o pergaminho da receita: os ingredientes ficam à
           esquerda com selo de verificado ou X vermelho, e o valor
-          por último. Biológica de raça pede Fragmento Biológico,
-          de elemento Núcleo Elementar, híbrida os dois, sempre
-          junto do material normal.
+          por último. Biológica: pergaminho só do tipo e da
+          receita — Fragmento Biológico escolhe a raça, Núcleo
+          Elementar o elemento, os dois a híbrida, sempre junto
+          do material normal.
         </HelpTip>
       </div>
       <p className={styles.centerNote}>
@@ -684,15 +706,17 @@ export default function ForgePanel({
                       ? `Tipo: ${CREATION_PIECE_TYPE_LABELS[recipe.pieceType]} · ${recipeKindLabel}`
                       : "Tipo: — · selecione o pergaminho"}
                   </small>
-                  {recipe && (recipe.people || recipe.element) && (
+                  {recipe?.kind && (
                     <small className={styles.createRecipeIdentity}>
-                      {recipe.people && (
-                        <PeopleIcon people={recipe.people} size={15} />
+                      {chosenPeople && (
+                        <PeopleIcon people={chosenPeople} size={15} />
                       )}
-                      {recipe.element && (
-                        <ElementIcon element={recipe.element} size={15} />
+                      {chosenElement && (
+                        <ElementIcon element={chosenElement} size={15} />
                       )}
-                      {chosenScroll?.name}
+                      {chosenPeople ? PEOPLE_LABELS_PT[chosenPeople] : ""}
+                      {chosenPeople && chosenElement ? " de " : ""}
+                      {chosenElement ? CRYSTAL_LABELS[chosenElement] : ""}
                     </small>
                   )}
                 </span>
@@ -710,8 +734,8 @@ export default function ForgePanel({
                     >
                       {biologicalIdentityText(
                         recipe.kind,
-                        recipe.people,
-                        recipe.element
+                        chosenPeople,
+                        chosenElement
                       )}
                     </p>
                   )}
@@ -783,8 +807,9 @@ export default function ForgePanel({
               ) : (
                 <p className={styles.forgeLine}>
                   Selecione o pergaminho de forja: tipo e raridade vêm
-                  setados; biológica vem com raça, elemento ou os dois.
-                  Os ingredientes aparecem aqui.
+                  setados; na biológica você escolhe raça, elemento
+                  ou os dois conforme a receita. Os ingredientes
+                  aparecem aqui.
                 </p>
               )}
             </section>
@@ -905,6 +930,54 @@ export default function ForgePanel({
                       <SlotIcon slot="leftHand" size={20} /> Escudo · só
                       pool de resistência
                     </p>
+                  )}
+                  {(recipe.kind === "people" || recipe.kind === "hybrid") && (
+                    <div
+                      className={`${styles.createChoiceGrid} ${styles.createChoiceGrid3} ${styles.createIdentityGrid}`}
+                      role="group"
+                      aria-label="Raça da peça biológica"
+                    >
+                      {CREATION_PEOPLES.map((people) => (
+                        <button
+                          key={people}
+                          type="button"
+                          className={`${styles.createChoiceButton} ${
+                            createPeople === people
+                              ? styles.createChoiceActive
+                              : ""
+                          }`}
+                          aria-pressed={createPeople === people}
+                          onClick={() => setCreatePeople(people)}
+                        >
+                          <PeopleIcon people={people} size={22} />
+                          {PEOPLE_LABELS_PT[people]}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                  {(recipe.kind === "element" || recipe.kind === "hybrid") && (
+                    <div
+                      className={`${styles.createChoiceGrid} ${styles.createChoiceGrid3} ${styles.createIdentityGrid}`}
+                      role="group"
+                      aria-label="Elemento da peça biológica"
+                    >
+                      {CRYSTAL_ELEMENTS.map((element) => (
+                        <button
+                          key={element}
+                          type="button"
+                          className={`${styles.createChoiceButton} ${
+                            createElement === element
+                              ? styles.createChoiceActive
+                              : ""
+                          }`}
+                          aria-pressed={createElement === element}
+                          onClick={() => setCreateElement(element)}
+                        >
+                          <ElementIcon element={element} size={22} />
+                          {CRYSTAL_LABELS[element]}
+                        </button>
+                      ))}
+                    </div>
                   )}
                   <input
                     className={styles.forgeSearch}

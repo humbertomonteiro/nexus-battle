@@ -231,16 +231,15 @@ export function creationPieceType(
 
 /**
  * The recipe set on a scroll: piece type + rarity, or, for a
- * biological scroll, piece type + category (people / element /
- * hybrid, no rarity).
+ * biological scroll, piece type + category recipe (people /
+ * element / hybrid, no rarity). People/element are chosen by
+ * the player in the forge, never set on the scroll item.
  */
 export interface ScrollRecipe {
   scrollId: string;
   pieceType: CreationPieceType;
   rarity: CardRarity;
   kind?: BiologicalKind;
-  people?: People;
-  element?: NexianElement;
 }
 
 /** Biological category from identity parts (hybrid = both). */
@@ -254,60 +253,43 @@ export function biologicalKindOf(
   return undefined;
 }
 
-/** Scroll material id for a set recipe. */
+/** Scroll material id for a set recipe (biological: type + category). */
 export function scrollMaterialId(
   pieceType: CreationPieceType,
   rarity: CardRarity,
-  people?: People,
-  element?: NexianElement
+  kind: BiologicalKind = "element"
 ): string {
-  if (rarity === "corrupted") {
-    if (people && element)
-      return `scroll-biological-${pieceType}-hybrid-${people}-${element}`;
-    return people
-      ? `scroll-biological-${pieceType}-people-${people}`
-      : `scroll-biological-${pieceType}-element-${element}`;
-  }
+  if (rarity === "corrupted")
+    return `scroll-biological-${pieceType}-${kind}`;
   return `scroll-${pieceType}-${rarity}`;
 }
 
-/** Reads the set recipe back from a scroll id (null: not a scroll). */
+/**
+ * Reads the set recipe back from a scroll id (null: not a
+ * scroll). Legacy biological ids that carried people/element
+ * (scroll-biological-armor-element-fire) read as the simplified
+ * category recipe of the same type, scrollId normalized.
+ */
 export function parseScrollId(id: string): ScrollRecipe | null {
-  const ordinary = /^scroll-(weapon|two-handed-weapon|shield|armor)-(common|rare|legendary)$/.exec(id);
+  const ordinary =
+    /^scroll-(weapon|two-handed-weapon|shield|armor)-(common|rare|legendary)$/.exec(id);
   if (ordinary)
     return {
       scrollId: id,
       pieceType: ordinary[1] as CreationPieceType,
       rarity: ordinary[2] as CardRarity,
     };
-  const hybrid =
-    /^scroll-biological-(weapon|two-handed-weapon|shield|armor)-hybrid-([a-z]+)-([a-z]+)$/.exec(id);
-  if (hybrid) {
-    const people = hybrid[2] as People;
-    const element = hybrid[3] as NexianElement;
-    if (!CREATION_PEOPLES.includes(people) || !(element in CRYSTAL_LABELS))
-      return null;
-    return {
-      scrollId: id,
-      pieceType: hybrid[1] as CreationPieceType,
-      rarity: "corrupted",
-      kind: "hybrid",
-      people,
-      element,
-    };
-  }
   const biological =
-    /^scroll-biological-(weapon|two-handed-weapon|shield|armor)-(people|element)-([a-z]+)$/.exec(id);
+    /^scroll-biological-(weapon|two-handed-weapon|shield|armor)-(people|element|hybrid)(?:-[a-z]+(?:-[a-z]+)?)?$/.exec(id);
   if (!biological) return null;
   const pieceType = biological[1] as CreationPieceType;
-  if (biological[2] === "people") {
-    const people = biological[3] as People;
-    if (!CREATION_PEOPLES.includes(people)) return null;
-    return { scrollId: id, pieceType, rarity: "corrupted", kind: "people", people };
-  }
-  const element = biological[3] as NexianElement;
-  if (!(element in CRYSTAL_LABELS)) return null;
-  return { scrollId: id, pieceType, rarity: "corrupted", kind: "element", element };
+  const kind = biological[2] as BiologicalKind;
+  return {
+    scrollId: scrollMaterialId(pieceType, "corrupted", kind),
+    pieceType,
+    rarity: "corrupted",
+    kind,
+  };
 }
 
 export interface CreationBand {
@@ -732,7 +714,7 @@ export interface CreationRequest {
   armorSubclass?: ArmorSubclass;
   /** The scroll whose set recipe this creation follows. */
   scrollId?: string;
-  /** Biological only: category from the scroll (people/element/hybrid). */
+  /** Biological only: category recipe of the scroll; people/element are the player choice. */
   kind?: BiologicalKind;
   people?: People;
   element?: NexianElement;

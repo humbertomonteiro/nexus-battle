@@ -44,22 +44,28 @@ describe("Fase 6 criar card (26/12)", () => {
     expect(creationCost("weaponPhysical", "rare").coins).toBe(180);
     expect(creationCost("weaponPhysical", "legendary").coins).toBe(600);
     expect(creationCost("weaponPhysical", "corrupted").coins).toBe(700);
-    // Tipo + raridade setados; biológico tipo + elemento OU povo.
+    // Tipo + raridade setados; biológico só tipo + receita
+    // (fragmento escolhe raça, núcleo elemento, os dois híbrida).
     expect(parseScrollId("scroll-armor-legendary")).toEqual({
       scrollId: "scroll-armor-legendary", pieceType: "armor", rarity: "legendary",
     });
-    expect(parseScrollId("scroll-biological-armor-element-fire")).toEqual({
-      scrollId: "scroll-biological-armor-element-fire",
-      pieceType: "armor", rarity: "corrupted", kind: "element", element: "fire",
+    expect(parseScrollId("scroll-biological-armor-element")).toEqual({
+      scrollId: "scroll-biological-armor-element",
+      pieceType: "armor", rarity: "corrupted", kind: "element",
     });
-    expect(parseScrollId("scroll-biological-armor-people-kheprid")).toEqual({
-      scrollId: "scroll-biological-armor-people-kheprid",
-      pieceType: "armor", rarity: "corrupted", kind: "people", people: "kheprid",
+    expect(parseScrollId("scroll-biological-armor-people")).toEqual({
+      scrollId: "scroll-biological-armor-people",
+      pieceType: "armor", rarity: "corrupted", kind: "people",
+    });
+    // Id antigo com identidade gravada lê como receita simplificada.
+    expect(parseScrollId("scroll-biological-armor-element-fire")).toEqual({
+      scrollId: "scroll-biological-armor-element",
+      pieceType: "armor", rarity: "corrupted", kind: "element",
     });
     expect(materialById("scroll-armor-legendary")?.name)
       .toBe("Pergaminho de Armadura Lendária");
-    expect(materialById("scroll-biological-armor-element-fire")?.name)
-      .toBe("Pergaminho Biológico de Armadura de Fogo");
+    expect(materialById("scroll-biological-armor-element")?.name)
+      .toBe("Pergaminho Biológico de Armadura · Elemento");
     // Duas mãos é tipo próprio da receita, comum a lendária e
     // biológica de arma/escudo/armadura nas três categorias.
     expect(parseScrollId("scroll-two-handed-weapon-rare")).toEqual({
@@ -67,13 +73,10 @@ describe("Fase 6 criar card (26/12)", () => {
       pieceType: "two-handed-weapon", rarity: "rare",
     });
     expect(
-      parseScrollId("scroll-biological-two-handed-weapon-hybrid-kheprid-ice")
-    ).toMatchObject({
-      pieceType: "two-handed-weapon", kind: "hybrid",
-      people: "kheprid", element: "ice",
-    });
+      parseScrollId("scroll-biological-two-handed-weapon-hybrid")
+    ).toMatchObject({ pieceType: "two-handed-weapon", kind: "hybrid" });
     expect(
-      parseScrollId("scroll-biological-shield-people-thalassai")
+      parseScrollId("scroll-biological-shield-people")
     ).toMatchObject({ pieceType: "shield", kind: "people" });
     expect(materialById("scroll-two-handed-weapon-rare")?.name)
       .toBe("Pergaminho de Arma de Duas Mãos Rara");
@@ -144,9 +147,9 @@ describe("Fase 6 criar card (26/12)", () => {
   });
 
   it("biológica: pergaminho raça, elemento ou híbrido, paga HP por categoria", () => {
-    const peopleScroll = scrollMaterialId("weapon", "corrupted", "kheprid");
-    expect(peopleScroll).toBe("scroll-biological-weapon-people-kheprid");
-    expect(materialById(peopleScroll)?.name).toContain("Kheprid");
+    const peopleScroll = scrollMaterialId("weapon", "corrupted", "people");
+    expect(peopleScroll).toBe("scroll-biological-weapon-people");
+    expect(materialById(peopleScroll)?.name).toContain("Raça");
     const player = makePlayer(30, {
       "metal-legendary": 3, "corrupted-fragment": 6, [peopleScroll]: 1,
     });
@@ -171,7 +174,7 @@ describe("Fase 6 criar card (26/12)", () => {
     );
     expect(result.card.description).not.toContain("mais forte");
 
-    const elementScroll = scrollMaterialId("armor", "corrupted", undefined, "fire");
+    const elementScroll = scrollMaterialId("armor", "corrupted", "element");
     const player2 = makePlayer(30, {
       "fiber-legendary": 3, "elemental-core": 3, [elementScroll]: 1,
     });
@@ -283,6 +286,9 @@ describe("Fase 6 criar card (26/12)", () => {
           "scroll-common": 2,
           "scroll-legendary": 1,
           "scroll-biological-kheprid-forest": 1,
+          "scroll-biological-armor-element-fire": 2,
+          "scroll-biological-armor-element-ice": 3,
+          "scroll-biological-shield-hybrid-thalassai-water": 1,
         },
         seenMaterialIds: ["scroll-rare"],
         artifacts: [],
@@ -291,7 +297,10 @@ describe("Fase 6 criar card (26/12)", () => {
     );
     expect(economy.materials["scroll-weapon-common"]).toBe(2);
     expect(economy.materials["scroll-weapon-legendary"]).toBe(1);
-    expect(economy.materials["scroll-biological-weapon-people-kheprid"]).toBe(1);
+    expect(economy.materials["scroll-biological-weapon-people"]).toBe(1);
+    // Identidade gravada some, quantidade soma no item simplificado.
+    expect(economy.materials["scroll-biological-armor-element"]).toBe(5);
+    expect(economy.materials["scroll-biological-shield-hybrid"]).toBe(1);
     expect(economy.materials["scroll-common"]).toBeUndefined();
     expect(economy.seenMaterialIds).toContain("scroll-weapon-rare");
   });
@@ -326,21 +335,18 @@ describe("Fase 6 criar card (26/12)", () => {
     const easy = rollVictoryEconomy("easy", ["fire"], seq([0.5, 0.99, 0.99, 0.99, 0.99, 0.99, 0.01, 0]));
     expect(easy.materials["scroll-weapon-common"]).toBe(1);
     const elite = rollVictoryEconomy(
-      "elite", ["fire"], seq([0.5, 0.99, 0.99, 0.99, 0.99, 0.99, 0.01, 0, 0.01, 0.5, 0.01]),
-      "drakony"
+      "elite", ["fire"], seq([0.5, 0.99, 0.99, 0.99, 0.99, 0.99, 0.01, 0, 0.01, 0.5, 0.01])
     );
-    expect(elite.materials["scroll-biological-weapon-people-drakony"]).toBe(1);
+    expect(elite.materials["scroll-biological-weapon-people"]).toBe(1);
     // Híbrido raríssimo: 10% do pergaminho biológico do Elite.
     const eliteHybrid = rollVictoryEconomy(
-      "elite", ["fire"], seq([0.5, 0.99, 0.99, 0.99, 0.99, 0.99, 0.01, 0, 0.01, 0.01]),
-      "drakony"
+      "elite", ["fire"], seq([0.5, 0.99, 0.99, 0.99, 0.99, 0.99, 0.01, 0, 0.01, 0.01])
     );
-    expect(eliteHybrid.materials["scroll-biological-weapon-hybrid-drakony-fire"]).toBe(1);
+    expect(eliteHybrid.materials["scroll-biological-weapon-hybrid"]).toBe(1);
     const eliteElement = rollVictoryEconomy(
-      "elite", ["fire"], seq([0.5, 0.99, 0.99, 0.99, 0.99, 0.99, 0.01, 0.99, 0.01, 0.5, 0.99, 0]),
-      "drakony"
+      "elite", ["fire"], seq([0.5, 0.99, 0.99, 0.99, 0.99, 0.99, 0.01, 0.99, 0.01, 0.5, 0.99, 0])
     );
-    expect(eliteElement.materials["scroll-biological-armor-element-fire"]).toBe(1);
+    expect(eliteElement.materials["scroll-biological-armor-element"]).toBe(1);
   });
 
   it("save: criada sobrevive migração, deck e forja de melhoria", () => {

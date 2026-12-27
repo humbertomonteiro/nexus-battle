@@ -94,15 +94,15 @@ describe("catálogo biológico 9/6/4", () => {
 
 describe("pergaminhos e criação por categoria", () => {
   test("pergaminho raça/elemento/híbrido com tipo da peça", () => {
-    expect(scrollMaterialId("armor", "corrupted", "kheprid", "ice")).toBe(
-      "scroll-biological-armor-hybrid-kheprid-ice"
+    expect(scrollMaterialId("armor", "corrupted", "hybrid")).toBe(
+      "scroll-biological-armor-hybrid"
     );
-    expect(
-      parseScrollId("scroll-biological-armor-hybrid-kheprid-ice")
-    ).toMatchObject({ kind: "hybrid", people: "kheprid", element: "ice" });
-    expect(
-      materialById("scroll-biological-armor-hybrid-kheprid-ice")?.name
-    ).toContain("Híbrido");
+    expect(parseScrollId("scroll-biological-armor-hybrid")).toMatchObject({
+      kind: "hybrid",
+    });
+    expect(materialById("scroll-biological-armor-hybrid")?.name).toContain(
+      "Híbrida"
+    );
     expect(creationCost("weaponPhysical", "corrupted", "chestplate", "", "people").coins).toBe(600);
     expect(creationCost("weaponPhysical", "corrupted", "chestplate", "", "element").coins).toBe(700);
     const hybrid = creationCost("weaponPhysical", "corrupted", "chestplate", "", "hybrid");
@@ -123,7 +123,7 @@ describe("pergaminhos e criação por categoria", () => {
   test("cria híbrida com os dois; pergaminho de outra categoria recusa", () => {
     const template = JSON.parse(JSON.stringify(Nexians[0]));
     template.level = 30;
-    const scroll = scrollMaterialId("weapon", "corrupted", "thalassai", "water");
+    const scroll = scrollMaterialId("weapon", "corrupted", "hybrid");
     const player = new Player({
       id: "p1", name: "Teste",
       nexianSquad: [new Nexian(template)],
@@ -181,10 +181,10 @@ describe("pergaminhos e criação por categoria", () => {
     let hybrid = 0;
     let biologicalScrolls = 0;
     for (let i = 0; i < 20000; i++) {
-      const reward = rollVictoryEconomy("elite", ["fire"], rng, "drakony");
+      const reward = rollVictoryEconomy("elite", ["fire"], rng);
       for (const id of Object.keys(reward.materials)) {
         if (id.startsWith("scroll-biological-")) biologicalScrolls++;
-        if (id.includes("-hybrid-")) hybrid++;
+        if (id.endsWith("-hybrid")) hybrid++;
       }
     }
     expect(biologicalScrolls).toBeGreaterThan(0);

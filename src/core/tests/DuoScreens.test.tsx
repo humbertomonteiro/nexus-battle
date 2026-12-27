@@ -91,9 +91,9 @@ describe("telas da dupla", () => {
           "metal-common": 9,
           "scroll-weapon-common": 1,
           "scroll-armor-legendary": 1,
-          "scroll-biological-armor-element-fire": 1,
+          "scroll-biological-armor-element": 1,
           "scroll-two-handed-weapon-rare": 1,
-          "scroll-biological-shield-hybrid-thalassai-water": 1,
+          "scroll-biological-shield-hybrid": 1,
         },
       },
     });
@@ -238,11 +238,13 @@ describe("telas da dupla", () => {
       kindFilter.value = "element";
       kindFilter.dispatchEvent(new Event("change", { bubbles: true }));
     });
-    expect(host.textContent).toContain("Pergaminho Biológico de Armadura de Fogo");
-    expect(host.textContent).not.toContain("Pergaminho Biológico Híbrido de Escudo");
-    await click(host, "Pergaminho Biológico de Armadura de Fogo");
+    expect(host.textContent).toContain("Pergaminho Biológico de Armadura · Elemento");
+    expect(host.textContent).not.toContain("Pergaminho Biológico de Escudo · Híbrida");
+    await click(host, "Pergaminho Biológico de Armadura · Elemento");
     expect(host.textContent).toContain("paga 28% do HP");
-    expect(host.textContent).toContain("25 de dano, cooldown 2, 30% de chance de ativar o efeito de Fogo");
+    // Elemento é escolha do player: trocar muda a habilidade.
+    await click(host, "Gelo");
+    expect(host.textContent).toContain("25 de dano, cooldown 2, 30% de chance de ativar o efeito de Gelo");
     expect(host.textContent).not.toContain("mais forte");
     expect(host.textContent).toContain("habilidade nova em batalha");
     expect(host.textContent).toContain("Núcleo Elementar");
@@ -270,8 +272,12 @@ describe("telas da dupla", () => {
       typeFilter3.value = "shield";
       typeFilter3.dispatchEvent(new Event("change", { bubbles: true }));
     });
-    await click(host, "Pergaminho Biológico Híbrido de Escudo Thalassai de Água");
+    await click(host, "Pergaminho Biológico de Escudo · Híbrida");
     expect(host.textContent).toContain("só pool de resistência");
+    // Híbrida escolhe raça e elemento nos quadrados.
+    await click(host, "Thalassai");
+    await click(host, "Água");
+    expect(host.textContent).toContain("Cura de Água");
     expect(host.textContent).toContain("Fragmento Biológico");
     expect(host.textContent).toContain("Núcleo Elementar");
     expect(host.textContent).toContain("Metal de Escama Antiga");

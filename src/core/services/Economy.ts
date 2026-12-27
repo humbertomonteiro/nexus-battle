@@ -131,10 +131,11 @@ for (const element of CRYSTAL_ELEMENTS) {
 // it, never chosen below. Inside the recipe the player only
 // picks what the type leaves open (weapon physical/elemental/
 // hybrid, two-handed weapon the same, armor subclass, shield
-// nothing). The biological scroll has no rarity: piece type +
-// category -- people (effect of the people), element (own
-// elemental skill) or hybrid (both, story-rare), for weapon,
-// two-handed weapon, shield and armor alike.
+// nothing). The biological scroll has no rarity and carries no
+// people/element (26/12 night simplification): only piece type +
+// category recipe -- fragment recipe (player chooses the
+// people), core recipe (player chooses the element) or hybrid
+// (both materials, chooses both, story-rare).
 const SCROLL_TYPES = [
   ["weapon", "Arma", "físico, elemental ou híbrida"],
   ["two-handed-weapon", "Arma de Duas Mãos", "físico, elemental ou híbrida"],
@@ -157,43 +158,20 @@ for (const rarity of ["common", "rare", "legendary"] as const) {
     });
   });
 }
-const SCROLL_PEOPLES = [
-  ["drakony", "Drakony"], ["nharuk", "Nharuk"], ["kheprid", "Kheprid"],
-  ["thalassai", "Thalassai"], ["ferani", "Ferani"], ["etheren", "Etheren"],
+const SCROLL_BIOLOGICAL_KINDS = [
+  ["people", "Raça", "escolha a raça na forja — habilidade do povo sem elemento, material normal + Fragmento Biológico"],
+  ["element", "Elemento", "escolha o elemento na forja — habilidade do elemento, material normal + Núcleo Elementar"],
+  ["hybrid", "Híbrida", "escolha raça e elemento na forja — uma habilidade com os dois efeitos, material normal + Fragmento Biológico + Núcleo Elementar"],
 ] as const;
 for (const [type, label] of SCROLL_TYPES) {
-  for (const [people, peopleLabel] of SCROLL_PEOPLES) {
+  for (const [kind, kindLabel, choice] of SCROLL_BIOLOGICAL_KINDS) {
     MATERIALS.push({
-      id: `scroll-biological-${type}-people-${people}`,
-      name: `Pergaminho Biológico de ${label} ${peopleLabel}`,
+      id: `scroll-biological-${type}-${kind}`,
+      name: `Pergaminho Biológico de ${label} · ${kindLabel}`,
       family: "scroll",
       rarity: "corrupted",
-      purpose: `Forja: cria ${label.toLowerCase()} biológica de raça ${peopleLabel} — habilidade do povo sem elemento, material normal + Fragmento Biológico, paga HP ao equipar e ao usar`,
-      people,
+      purpose: `Forja: cria ${label.toLowerCase()} biológica — ${choice}, paga HP ao equipar e ao usar`,
     });
-  }
-  for (const element of CRYSTAL_ELEMENTS) {
-    MATERIALS.push({
-      id: `scroll-biological-${type}-element-${element}`,
-      name: `Pergaminho Biológico de ${label} de ${CRYSTAL_LABELS[element]}`,
-      family: "scroll",
-      rarity: "corrupted",
-      purpose: `Forja: cria ${label.toLowerCase()} biológica de elemento ${CRYSTAL_LABELS[element]} — habilidade do elemento, material normal + Núcleo Elementar, paga HP ao equipar e ao usar`,
-      element,
-    });
-  }
-  for (const [people, peopleLabel] of SCROLL_PEOPLES) {
-    for (const element of CRYSTAL_ELEMENTS) {
-      MATERIALS.push({
-        id: `scroll-biological-${type}-hybrid-${people}-${element}`,
-        name: `Pergaminho Biológico Híbrido de ${label} ${peopleLabel} de ${CRYSTAL_LABELS[element]}`,
-        family: "scroll",
-        rarity: "corrupted",
-        purpose: `Forja: cria ${label.toLowerCase()} biológica híbrida ${peopleLabel} de ${CRYSTAL_LABELS[element]} — uma habilidade com efeito do povo + elemento, material normal + Fragmento Biológico + Núcleo Elementar, paga HP ao equipar e ao usar`,
-        people,
-        element,
-      });
-    }
   }
 }
 
@@ -360,6 +338,24 @@ const LEGACY_ITEM_MAP: Record<string, string> = {
  * save has no economy: the old generic bag migrates into named
  * materials and past wins pay retroactive coins.
  */
+
+/**
+ * Old scroll ids convert to the current recipe item, quantity
+ * preserved: generic rarity scroll -> weapon recipe; biological
+ * scrolls that carried people/element -> simplified type +
+ * category recipe (26/12 night).
+ */
+function convertScrollId(id: string): string {
+  const legacyRarity = /^scroll-(common|rare|legendary)$/.exec(id);
+  if (legacyRarity) return `scroll-weapon-${legacyRarity[1]}`;
+  const specific =
+    /^scroll-biological-(weapon|two-handed-weapon|shield|armor)-(people|element|hybrid)(?:-[a-z]+(?:-[a-z]+)?)?$/.exec(id);
+  if (specific) return `scroll-biological-${specific[1]}-${specific[2]}`;
+  const legacyBio = /^scroll-biological-([a-z]+)-[a-z]+$/.exec(id);
+  if (legacyBio) return `scroll-biological-weapon-people`;
+  return id;
+}
+
 export function normalizeEconomy(
   raw: unknown,
   legacyBag: unknown,
@@ -375,17 +371,9 @@ export function normalizeEconomy(
     )) {
       const quantity = nonNegInt(qty);
       if (quantity <= 0) continue;
-      // Old scrolls (before the set recipe, 26/12) convert to the
-      // weapon recipe of the same rarity; the old biological
-      // people+element scroll keeps the people identity. Quantity
-      // is preserved -- nothing the player owns disappears.
-      const legacyRarity = /^scroll-(common|rare|legendary)$/.exec(id);
-      const legacyBio = /^scroll-biological-([a-z]+)-[a-z]+$/.exec(id);
-      const converted = legacyRarity
-        ? `scroll-weapon-${legacyRarity[1]}`
-        : legacyBio
-          ? `scroll-biological-weapon-people-${legacyBio[1]}`
-          : id;
+      // Old scroll ids convert to the current recipe item;
+      // quantity preserved -- nothing owned disappears.
+      const converted = convertScrollId(id);
       if (materialById(converted))
         materials[converted] = (materials[converted] ?? 0) + quantity;
     }
@@ -402,13 +390,7 @@ export function normalizeEconomy(
   if (Array.isArray(data.seenMaterialIds)) {
     for (const id of data.seenMaterialIds) {
       if (typeof id !== "string") continue;
-      const legacyRarity = /^scroll-(common|rare|legendary)$/.exec(id);
-      const legacyBio = /^scroll-biological-([a-z]+)-[a-z]+$/.exec(id);
-      const converted = legacyRarity
-        ? `scroll-weapon-${legacyRarity[1]}`
-        : legacyBio
-          ? `scroll-biological-weapon-people-${legacyBio[1]}`
-          : id;
+      const converted = convertScrollId(id);
       if (materialById(converted)) seen.add(converted);
     }
   }
@@ -473,8 +455,7 @@ function rollRarity(
 export function rollVictoryEconomy(
   difficulty: TrainingDifficultyId,
   opponentElements: NexianElement[] = [],
-  rng: () => number = Math.random,
-  opponentPeople?: import("../types/Types").People
+  rng: () => number = Math.random
 ): EconomyReward {
   const materials: Record<string, number> = {};
   const add = (id: string, qty: number) => {
@@ -508,8 +489,9 @@ export function rollVictoryEconomy(
   if (rollPercent(ECONOMY.scrollChance[difficulty], rng)) {
     // The recipe is set on the scroll: piece type rolls, rarity
     // follows the difficulty ladder; biological only on Elite,
-    // with the opponent's people OR element (provisional source
-    // until the story phases define the real drops). Two-handed
+    // category recipe only -- people/element are chosen in the
+    // forge (provisional source until story phases define the
+    // real drops). Two-handed
     // recipes are the scarce type (120% of two weapons).
     const typeRoll = rng() * 100;
     const type =
@@ -530,21 +512,12 @@ export function rollVictoryEconomy(
         1
       );
     else if (roll < 15) {
-      const pool = opponentElements.length > 0 ? opponentElements : CRYSTAL_ELEMENTS;
-      // Hybrid scroll is story-rare: 10% of the already rare
-      // biological Elite scroll, opponent's people + element.
-      if (opponentPeople && rng() < 0.1)
-        add(
-          `scroll-biological-${type}-hybrid-${opponentPeople}-${pool[Math.floor(rng() * pool.length)]}`,
-          1
-        );
-      else if (opponentPeople && rng() < 0.5)
-        add(`scroll-biological-${type}-people-${opponentPeople}`, 1);
-      else
-        add(
-          `scroll-biological-${type}-element-${pool[Math.floor(rng() * pool.length)]}`,
-          1
-        );
+      // Hybrid recipe is story-rare: 10% of the already rare
+      // biological Elite scroll; otherwise fragment (people) or
+      // core (element) recipe, identity chosen in the forge.
+      if (rng() < 0.1) add(`scroll-biological-${type}-hybrid`, 1);
+      else if (rng() < 0.5) add(`scroll-biological-${type}-people`, 1);
+      else add(`scroll-biological-${type}-element`, 1);
     } else add(`scroll-${type}-${roll < 55 ? "rare" : "legendary"}`, 1);
   }
   return { coins, materials };

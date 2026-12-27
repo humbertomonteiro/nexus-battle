@@ -857,8 +857,9 @@ export class Player {
 
   /**
    * Forge II -- create card (Fase 6, 26/12): the scroll is the
-   * set recipe (piece type + rarity, or type + category for
-   * biological), cost in coins + normal materials (+ fragment
+   * set recipe (piece type + rarity, or type + category recipe
+   * for biological, people/element chosen by the player), cost
+   * in coins + normal materials (+ fragment
    * and/or elemental core for biological) + that scroll,
    * level gate on the forge ruler, luck only inside the shown
    * band. The new piece joins the collection and can be
@@ -878,39 +879,48 @@ export class Player {
         ok: false,
         reason: `Essa raridade abre no nível ${gate} do alquimista.`,
       };
-    if (request.rarity === "corrupted" && !request.people && !request.element)
-      return {
-        ok: false,
-        reason: "O pergaminho biológico define a raça, o elemento ou os dois.",
-      };
+    // Biological identity is the player's choice in the forge
+    // (26/12 night): fragment recipe chooses the people, core
+    // recipe the element, both materials hybrid chooses both.
+    const requestKind =
+      request.kind ??
+      (request.rarity === "corrupted"
+        ? biologicalKindOf(request.people, request.element)
+        : undefined);
+    if (request.rarity === "corrupted") {
+      const identityOk =
+        (requestKind === "people" && !!request.people && !request.element) ||
+        (requestKind === "element" && !!request.element && !request.people) ||
+        (requestKind === "hybrid" && !!request.people && !!request.element);
+      if (!identityOk)
+        return {
+          ok: false,
+          reason:
+            "Escolha a raça, o elemento ou os dois conforme a receita do pergaminho.",
+        };
+    }
     // The scroll is the set recipe: it must match the piece type,
-    // the rarity and the biological identity being forged.
-    const scrollId =
+    // the rarity and the biological category being forged.
+    const recipe = parseScrollId(
       request.scrollId ??
-      scrollMaterialId(
-        creationPieceType(request.path, request.twoHanded),
-        request.rarity,
-        request.people,
-        request.element
-      );
-    const recipe = parseScrollId(scrollId);
+        scrollMaterialId(
+          creationPieceType(request.path, request.twoHanded),
+          request.rarity,
+          requestKind ?? "element"
+        )
+    );
     if (
       !recipe ||
       recipe.pieceType !==
         creationPieceType(request.path, request.twoHanded) ||
       recipe.rarity !== request.rarity ||
-      recipe.people !== request.people ||
-      recipe.element !== request.element ||
-      (recipe.kind ?? undefined) !==
-        (request.kind ??
-          (request.rarity === "corrupted"
-            ? biologicalKindOf(request.people, request.element)
-            : undefined))
+      (recipe.kind ?? undefined) !== requestKind
     )
       return {
         ok: false,
         reason: "Esse pergaminho não é a receita dessa peça.",
       };
+    const scrollId = recipe.scrollId;
     const name = request.name.trim();
     if (!name) return { ok: false, reason: "Dê um nome para a peça." };
     if (this.props.cardsAcquired.some((c) => c.name === name) || cardByName(name))

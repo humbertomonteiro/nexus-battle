@@ -487,6 +487,7 @@
 .createChoiceButton:hover{border-color:rgba(217,185,104,.75)}
 .createChoiceActive{border-color:rgba(217,185,104,.95);background:rgba(90,24,22,.5);color:#ffe9a3}
 .createChoiceIcons{display:inline-flex;gap:2px}
+.createIdentityGrid .createChoiceButton{aspect-ratio:auto;min-height:44px;padding:5px 4px;gap:3px}
 .createChoicesPanel .forgeButton{min-height:48px}
 .createCreatedFigure{margin:0;width:150px;max-width:100%;align-self:center}
 .createCreatedFigure>*{width:100%}
@@ -521,6 +522,7 @@
   .createIngredientText small{font-size:.6rem}
   .createChoiceGrid{gap:5px}
   .createChoiceButton{padding:6px 4px;font-size:.62rem;gap:4px}
+  .createIdentityGrid .createChoiceButton{min-height:36px;padding:3px}
   .createChoicesPanel .forgeButton{min-height:38px;padding:.5rem}
   .createCreatedFigure{width:104px}
 }
