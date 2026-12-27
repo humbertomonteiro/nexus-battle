@@ -54,13 +54,13 @@ describe("seleção de cartas no deck (27/12)", () => {
     container.remove();
   });
 
-  async function renderArena() {
+  async function renderArena(
+    deck: string[] = ["Espada Curta", "Elmo de Ferro"]
+  ) {
     const { default: BattleArena } = await import(
       "../../pages/BattleArena/index"
     );
-    const player = new Player(
-      props("Humberto", "Ignis", ["Espada Curta", "Elmo de Ferro"])
-    );
+    const player = new Player(props("Humberto", "Ignis", deck));
     await act(async () => {
       root.render(
         <PlayerContext.Provider
@@ -77,15 +77,15 @@ describe("seleção de cartas no deck (27/12)", () => {
     });
     // Cards rest inside the deck: nothing to click until it opens.
     expect(
-      container.querySelector('button[data-card-name="Espada Curta"]')
+      container.querySelector(`button[data-card-name="${deck[0]}"]`)
     ).toBeNull();
-    const deck = container.querySelector<HTMLButtonElement>(
+    const deckButton = container.querySelector<HTMLButtonElement>(
       'button[aria-label^="Abrir deck"]'
     );
-    expect(deck).not.toBeNull();
-    await act(async () => deck!.click());
+    expect(deckButton).not.toBeNull();
+    await act(async () => deckButton!.click());
     const card = container.querySelector<HTMLButtonElement>(
-      'button[data-card-name="Espada Curta"]'
+      `button[data-card-name="${deck[0]}"]`
     );
     expect(card).not.toBeNull();
     return card!;
@@ -223,6 +223,59 @@ describe("seleção de cartas no deck (27/12)", () => {
     );
     expect(back?.className).toContain("ghost");
     expect(play?.className).toContain("primary");
+  });
+
+  test("gastar a última mana fecha o mostrador sozinho", async () => {
+    const card = await renderArena();
+    expect(container.querySelector("[data-card-showcase]")).not.toBeNull();
+    // Round 1: 1 de mana, Espada Curta custa 1 — sobra 0 e o outro
+    // card (Elmo de Ferro, custo 1) não cabe mais (Humberto, 27/12).
+    await act(async () => card.click());
+    expect(container.querySelector("[data-card-showcase]")).toBeNull();
+  });
+
+  test("biológica sem HP não segura o mostrador aberto sem mana", async () => {
+    // Biológica custa 0 de mana (paga HP): dois pactos híbridos
+    // deixam o HP abaixo do terceiro pacto; gastar a última mana
+    // na Espada fecha o mostrador (Humberto, 27/12).
+    await renderArena([
+      "Espada Curta",
+      "Alma Biológica",
+      "Pacto das Sombras",
+      "Sacrifício Eterno",
+    ]);
+    const clickCard = async (name: string) => {
+      const button = container.querySelector<HTMLButtonElement>(
+        `button[data-card-name="${name}"]`
+      );
+      expect(button).not.toBeNull();
+      await act(async () => button!.click());
+      // Materialize animation holds input ~1s on the field.
+      await act(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 1150));
+      });
+    };
+    await clickCard("Alma Biológica");
+    await clickCard("Pacto das Sombras");
+    expect(container.querySelector("[data-card-showcase]")).not.toBeNull();
+    await clickCard("Espada Curta");
+    expect(container.querySelector("[data-card-showcase]")).toBeNull();
+  });
+
+  test("filtro de slot sem card jogável mostrado fecha ao materializar", async () => {
+    await renderArena(["Elmo de Ferro", "Alma Biológica"]);
+    const headSlot = container.querySelector<HTMLButtonElement>(
+      '[data-slot-side="player1"][data-slot="head"]'
+    );
+    await act(async () => headSlot!.click());
+    const helmet = container.querySelector<HTMLButtonElement>(
+      'button[data-card-name="Elmo de Ferro"]'
+    );
+    expect(helmet).not.toBeNull();
+    // Materializa o elmo (mana 1 -> 0): nenhum card do filtro de
+    // elmo continua jogável, o mostrador fecha (Humberto, 27/12).
+    await act(async () => helmet!.click());
+    expect(container.querySelector("[data-card-showcase]")).toBeNull();
   });
 
   test("clique no card do deck materializa no slot", async () => {

@@ -790,10 +790,16 @@ function BattleArenaInner({
   }, [battleOver, reducedMotion]);
 
   // Evolution owns the scene (Humberto, 27/12): the card slide
-  // closes by itself so the evolution is visible.
+  // closes by itself so the evolution is visible. Two signals —
+  // the epic display and the action that evolved a side — so the
+  // slide never stays over the evolution (Humberto, 27/12).
   useEffect(() => {
     if (nexEvoDisplay) setHandDrawerOpen(false);
   }, [nexEvoDisplay]);
+  useEffect(() => {
+    if (lastAction?.kind === "evolution" || lastAction?.evolvedSide)
+      setHandDrawerOpen(false);
+  }, [lastAction]);
 
   // Reaction prompt waits for the declared strike to travel.
   const pendingKey = battleState?.pendingReaction
@@ -815,20 +821,26 @@ function BattleArenaInner({
     if (pendingReactionKey) setHandDrawerOpen(false);
   }, [pendingReactionKey]);
 
-  // Drawer closes by itself when no available card fits the mana
-  // left (Humberto, 24/12): chaining cards keeps it open while one
-  // is affordable; spending the last mana closes it. Opening with
-  // no mana does not bounce shut — he can still read the hand and
-  // closes it himself.
+  // Drawer closes by itself when no available card can still be
+  // used (Humberto, 24/12 + 27/12): chaining cards keeps it open
+  // while one is playable; spending the last mana closes it.
+  // Playable is mana AND HP — a biological card costs 0 mana but
+  // pays HP, so without HP for the pact it does not hold the
+  // drawer open. Opening with no mana does not bounce shut — he
+  // can still read the hand and closes it himself.
   const drawerMana = battleState?.player1.mana ?? null;
   useEffect(() => {
-    if (!handDrawerOpen || drawerMana === null) {
+    if (!handDrawerOpen || drawerMana === null || !battleState) {
       drawerHadAffordableRef.current = false;
       return;
     }
-    const anyAffordable = getAvailableCards("player1").some(
-      (card) => card.manaCost <= drawerMana
-    );
+    const nexian = battleState.player1.activeNexian;
+    const anyAffordable = getAvailableCards("player1").some((card) => {
+      const hpCost = card.hpCostPercent
+        ? Math.ceil((nexian.stats.hpMax * card.hpCostPercent) / 100)
+        : 0;
+      return card.manaCost <= drawerMana && nexian.stats.hp > hpCost;
+    });
     if (drawerHadAffordableRef.current && !anyAffordable) {
       setHandDrawerOpen(false);
       drawerHadAffordableRef.current = false;
@@ -1002,10 +1014,41 @@ function BattleArenaInner({
   const handleCardClick = (card: NexianCard) => {
     if (battleState.currentTurn !== "player1" || isAITThinking || battleOver)
       return;
+    // Drawer stays open only while another SHOWN card can still be
+    // used after paying this one (Humberto, 27/12): mana left for
+    // a mana card, HP left for a biological pact. With the slot
+    // filter on, a playable card of another slot does not hold
+    // the slide open showing only unusable cards. The effect
+    // above is the backstop for mana spent outside this click.
+    const manaAfter = p1.mana - card.manaCost;
+    const hpCostOf = (c: NexianCard) =>
+      c.hpCostPercent
+        ? Math.ceil((p1.activeNexian.stats.hpMax * c.hpCostPercent) / 100)
+        : 0;
+    const hpAfter = p1.activeNexian.stats.hp - hpCostOf(card);
+    let playedRemoved = false;
+    const remaining = getAvailableCards("player1").filter((c) => {
+      if (!playedRemoved && c.name === card.name) {
+        playedRemoved = true;
+        return false;
+      }
+      return true;
+    });
+    const shown =
+      drawerSlotFilter === null
+        ? remaining
+        : remaining.filter((c) =>
+            drawerSlotFilter === "rightHand" ||
+            drawerSlotFilter === "leftHand"
+              ? c.slot === "rightHand" || c.slot === "leftHand"
+              : c.slot === drawerSlotFilter
+          );
+    const anotherPlayable = shown.some(
+      (c) => c.manaCost <= manaAfter && hpAfter > hpCostOf(c)
+    );
     executeAction({ type: "card", player: "player1", card });
     setCardPreview(null);
-    // Drawer stays open while another card fits the mana; the
-    // effect above closes it when none does (Humberto, 24/12).
+    if (!anotherPlayable) setHandDrawerOpen(false);
   };
 
   const handleBiologicalClick = (cardName: string) => {

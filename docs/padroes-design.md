@@ -112,7 +112,11 @@ Antes de escrever CSS novo, procure o componente que já resolve:
   “Limpar filtros” que limpa e traz os cards de volta; na
   batalha, sem backdrop para os slots seguirem clicáveis,
   tocar fora fecha o mostrador — menos em card, slot,
-  detalhe e botão, que têm ação própria;
+  detalhe e botão, que têm ação própria; fecha sozinho
+  também quando acontece uma evolução e quando, depois de
+  materializar, nenhum card mostrado continua jogável
+  (mana para card de mana, HP para o pacto biológico —
+  card de outro slot fora do filtro não segura aberto);
 - `CardFilterPopup` — filtro padrão com chips;
 - `CardIconFilters` — filtros do mostrador só com ícones, igual
   aos slots sem a caixa do slot: equipamento pela forma,
