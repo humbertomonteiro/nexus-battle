@@ -9329,7 +9329,9 @@
     rgba(6, 4, 6, 0.97)
   );
   border: 1px solid rgba(217, 185, 104, 0.6);
-  border-radius: 8px;
+  /* Radius padrao (Humberto, 27/12): 4px em botoes e caixas de
+     aviso; chips (mana, rounds) mantem o arredondamento maior. */
+  border-radius: 4px;
   box-shadow:
     0 14px 34px rgba(0, 0, 0, 0.9),
     inset 0 1px 0 rgba(217, 185, 104, 0.3);
@@ -10480,7 +10482,7 @@
   justify-content: center;
   gap: 0.42rem;
   padding: 0.58rem 1rem;
-  border-radius: 10px;
+  border-radius: 4px;
   font-family: var(--font-title);
   font-size: 0.82rem;
   font-weight: 800;
@@ -10500,13 +10502,16 @@
     inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 .cardPreviewPlay {
-  color: #1c1206;
-  background: linear-gradient(165deg, #d9b968, #8a6a2f 72%);
-  border: 1px solid #e5c97d;
+  /* Dourado velho escuro (Humberto, 27/12): nada de botao amarelo
+     claro com borda amarela — fundo bronze escuro, borda marrom
+     quase preta e texto claro. */
+  color: #f2e7cd;
+  background: linear-gradient(165deg, #8a6a2f, #4f3a16 72%);
+  border: 1px solid #2e210d;
   box-shadow:
     0 10px 26px rgba(0, 0, 0, 0.82),
-    0 0 18px rgba(176, 141, 62, 0.34),
-    inset 0 1px 0 rgba(255, 244, 196, 0.72);
+    0 0 14px rgba(138, 106, 47, 0.3),
+    inset 0 1px 0 rgba(217, 185, 104, 0.35);
 }
 .cardPreviewBack:hover,
 .cardPreviewPlay:hover:not(:disabled) {

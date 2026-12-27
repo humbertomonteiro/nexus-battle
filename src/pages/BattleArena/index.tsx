@@ -3201,7 +3201,7 @@ function BattleArenaInner({
         </div>
       )}
 
-      {/* ── Card preview (touch): enlarged, Jogar confirms ── */}
+      {/* ── Card preview (touch): enlarged, Materializar confirms ── */}
       <AnimatePresence>
         {cardPreview && (
           <motion.div
@@ -3250,7 +3250,7 @@ function BattleArenaInner({
                   disabled={cardPreview.disabled}
                   onClick={() => handleCardClick(cardPreview.card)}
                 >
-                  <SparkIcon size={16} /> Jogar esta carta
+                  <SparkIcon size={16} /> Materializar card
                 </button>
               </div>
             </motion.div>

@@ -184,7 +184,7 @@ describe("seleção de cartas no deck (27/12)", () => {
       (button) => button.textContent?.trim() === "Voltar"
     );
     const play = Array.from(container.querySelectorAll("button")).find(
-      (button) => button.textContent?.includes("Jogar esta carta")
+      (button) => button.textContent?.includes("Materializar card")
     );
     expect(back?.className).toContain("cardPreviewBack");
     expect(play?.className).toContain("cardPreviewPlay");
