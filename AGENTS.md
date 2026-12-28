@@ -9,7 +9,8 @@ borda, botão, box, popup, chip ou animação visual, leia **nesta ordem**:
 2. `src/styles/design-tokens.css` — o root único de variáveis do game.
 3. Os componentes recorrentes que já resolvem o caso em `src/ui/`
    (por exemplo `GameButton`, `DecisionPopup`, `CardZoom`, `HelpTip`,
-   `CardShowcase`, `CardFilterPopup`, `RelicDisc`/`RelicPick`, `GradeBadge` e os ícones
+   `CardShowcase`, `CardFilterPopup`, `RelicDisc`/`RelicPick`, `GradeBadge`,
+   `GameNav`/`GameHeader` e os ícones
    de `src/ui/icons.tsx`).
 
 Não faça design “de qualquer jeito” nem recrie um padrão local para uma tela.
@@ -49,6 +50,9 @@ Não faça design “de qualquer jeito” nem recrie um padrão local para uma t
   ele mora no `GradeBadge` circular meio dentro / meio fora do canto
   superior direito (relíquia e habilidade, batalha incluída); reserve
   respiro para o selo nunca ser cortado nem escondido.
+- **Navegação fixa:** rail à esquerda sempre igual (Início, Batalha,
+  Alquimista, Nexian, Inventário), centro troca, direita é o contexto,
+  breadcrumb no header, atalhos 1-5 e última aba lembrada.
 - **Painel central sem eixo x:** o centro nunca rola para o lado; só o
   eixo y rola e o conteúdo encolhe/quebra dentro do painel.
 - **Pouca escrita:** ícone representa a ação; texto curto só quando ajuda a

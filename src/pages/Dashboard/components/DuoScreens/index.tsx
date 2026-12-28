@@ -124,6 +124,8 @@ export function AlchemistScreen({
   onBack,
   onSwitch,
   initialSection = "relics",
+  section: controlledSection,
+  onSectionChange,
 }: {
   player: Player;
   createPlayer: (props: PlayerProps) => void;
@@ -131,8 +133,16 @@ export function AlchemistScreen({
   onSwitch: () => void;
   /** Entrada direta vinda do inventário (forja/relíquias). */
   initialSection?: AlchemistSection;
+  /** Seção controlada pelo Dashboard (breadcrumb/última aba). */
+  section?: AlchemistSection;
+  onSectionChange?: (section: AlchemistSection) => void;
 }) {
-  const [section, setSection] = useState<AlchemistSection>(initialSection);
+  const [ownSection, setOwnSection] = useState<AlchemistSection>(initialSection);
+  const section = controlledSection ?? ownSection;
+  const setSection = (next: AlchemistSection) => {
+    setOwnSection(next);
+    onSectionChange?.(next);
+  };
   const level = player.activeNexian.level;
 
   return (
@@ -189,6 +199,8 @@ export function NexianScreen({
   onBack,
   onSwitch,
   initialSection = "skills",
+  section: controlledSection,
+  onSectionChange,
 }: {
   player: Player;
   createPlayer: (props: PlayerProps) => void;
@@ -196,8 +208,16 @@ export function NexianScreen({
   onSwitch: () => void;
   /** Entrada direta vinda do inventário (habilidades). */
   initialSection?: NexianSection;
+  /** Seção controlada pelo Dashboard (breadcrumb/última aba). */
+  section?: NexianSection;
+  onSectionChange?: (section: NexianSection) => void;
 }) {
-  const [section, setSection] = useState<NexianSection>(initialSection);
+  const [ownSection, setOwnSection] = useState<NexianSection>(initialSection);
+  const section = controlledSection ?? ownSection;
+  const setSection = (next: NexianSection) => {
+    setOwnSection(next);
+    onSectionChange?.(next);
+  };
   const nexian = player.activeNexian;
   const elements = `${ELEMENT_LABELS[nexian.element]}${nexian.secondaryElement ? ` + ${ELEMENT_LABELS[nexian.secondaryElement]}` : ""}`;
 

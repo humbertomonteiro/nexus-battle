@@ -38,6 +38,8 @@ describe("telas principais", () => {
   let root: Root;
 
   beforeEach(() => {
+    // Última aba lembrada (28/12) não vaza entre testes.
+    window.localStorage.removeItem("nexus-last-tab");
     container = document.createElement("div");
     document.body.appendChild(container);
     root = createRoot(container);
@@ -129,10 +131,11 @@ describe("telas principais", () => {
   test("início/inventário: biblioteca com filtros e deck no alquimista", async () => {
     const { default: Dashboard } = await import("../../pages/Dashboard");
     await renderWithPlayer(<Dashboard />, makePlayer());
-    // Left menu: only Início and Inventário (Humberto, 25/12).
+    // Rail fixo (Humberto, 28/12): as cinco áreas, sempre iguais.
     const nav = container.querySelector('nav[aria-label="Áreas do jogo"]')!;
-    expect(nav.textContent).toContain("INÍCIO");
-    expect(nav.textContent).toContain("INVENTÁRIO");
+    for (const label of ["INÍCIO", "BATALHA", "ALQUIMISTA", "NEXIAN", "INVENTÁRIO"]) {
+      expect(nav.textContent).toContain(label);
+    }
     expect(nav.textContent).not.toContain("BIBLIOTECA");
     expect(nav.textContent).not.toContain("CARTAS");
 
@@ -226,5 +229,50 @@ describe("telas principais", () => {
       opponentDetails[0].dispatchEvent(new MouseEvent("click", { bubbles: true }));
     });
     expect(container.textContent).toContain("DIFICULDADE:");
+  });
+
+  test("navegação fixa: rail, breadcrumb, atalho e última aba lembrada", async () => {
+    const { default: Dashboard } = await import("../../pages/Dashboard");
+    await renderWithPlayer(<Dashboard />, makePlayer());
+
+    const nav = container.querySelector('nav[aria-label="Áreas do jogo"]')!;
+    const pressed = () =>
+      [...nav.querySelectorAll("button")].find(
+        (b) => b.getAttribute("aria-pressed") === "true"
+      )?.textContent;
+    expect(pressed()).toContain("INÍCIO");
+    const crumbs = () =>
+      container.querySelector('nav[aria-label="Onde você está"]')?.textContent;
+    expect(crumbs()).toContain("Início");
+
+    // Rail leva ao alquimista e o breadcrumb acompanha a seção.
+    await clickByText("ALQUIMISTA");
+    expect(pressed()).toContain("ALQUIMISTA");
+    expect(crumbs()).toContain("Alquimista");
+    expect(crumbs()).toContain("Relíquias");
+    await clickByText("Forja");
+    expect(crumbs()).toContain("Forja");
+
+    // Atalho 4 abre o nexian, 5 o inventário, 1 volta ao início.
+    await act(async () => {
+      window.dispatchEvent(new KeyboardEvent("keydown", { key: "4" }));
+    });
+    expect(pressed()).toContain("NEXIAN");
+    expect(crumbs()).toContain("Habilidades");
+    await act(async () => {
+      window.dispatchEvent(new KeyboardEvent("keydown", { key: "5" }));
+    });
+    expect(pressed()).toContain("INVENTÁRIO");
+    expect(crumbs()).toContain("Inventário");
+
+    // Última aba lembrada: remontar abre onde o jogador saiu.
+    await act(async () => root.unmount());
+    root = createRoot(container);
+    await renderWithPlayer(<Dashboard />, makePlayer());
+    const navAgain = container.querySelector('nav[aria-label="Áreas do jogo"]')!;
+    const pressedAgain = [...navAgain.querySelectorAll("button")].find(
+      (b) => b.getAttribute("aria-pressed") === "true"
+    )?.textContent;
+    expect(pressedAgain).toContain("INVENTÁRIO");
   });
 });

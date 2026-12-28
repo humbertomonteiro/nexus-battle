@@ -393,6 +393,60 @@
   --grade-badge-4-border: var(--color-gold-100);
   --grade-badge-4-text: var(--color-gold-950);
 
+  /* ── Navegação fixa e header (Humberto, 28/12) ────────────
+     Rail à esquerda sempre igual (Início, Batalha,
+     Alquimista, Nexian, Inventário), centro troca, direita
+     é o contexto; breadcrumb mora no header. */
+  --nav-rail-width: 96px;
+  --nav-rail-width-compact: 64px;
+  --nav-bg: linear-gradient(
+    180deg,
+    var(--color-surface-900),
+    var(--color-surface-950) 72%
+  );
+  --nav-border: color-mix(in srgb, var(--color-gold-300) 28%, transparent);
+  --nav-radius: var(--radius-box);
+  --nav-item-bg: var(--color-surface-900);
+  --nav-item-border: var(--border-soft);
+  --nav-item-text: var(--color-text-dim);
+  --nav-item-icon: var(--color-gold-700);
+  --nav-item-hover-bg: var(--color-surface-800);
+  --nav-item-hover-text: var(--color-gold-300);
+  --nav-item-active-bg: linear-gradient(
+    165deg,
+    var(--color-red-800),
+    var(--color-red-950) 78%
+  );
+  --nav-item-active-border: color-mix(
+    in srgb,
+    var(--color-gold-300) 55%,
+    transparent
+  );
+  --nav-item-active-text: var(--color-gold-200);
+  --nav-item-active-icon: var(--color-gold-300);
+  --nav-item-active-shadow:
+    0 0 16px color-mix(in srgb, var(--color-red-600) 32%, transparent),
+    var(--shadow-inset-light);
+  --nav-key-bg: var(--color-surface-750);
+  --nav-key-border: var(--border-neutral);
+  --nav-key-text: var(--color-text-faint);
+  --header-bg: linear-gradient(
+    180deg,
+    var(--color-surface-850),
+    var(--color-surface-950) 78%
+  );
+  --header-border: color-mix(in srgb, var(--color-gold-300) 32%, transparent);
+  --header-radius: var(--radius-box);
+  --header-balance-bg: var(--color-surface-900);
+  --header-balance-border: color-mix(
+    in srgb,
+    var(--color-gold-300) 30%,
+    transparent
+  );
+  --breadcrumb-text: var(--color-text-dim);
+  --breadcrumb-active-text: var(--color-gold-200);
+  --breadcrumb-separator: var(--color-gold-700);
+
   /* ── Cenários e toque ───────────────────────────────────── */
   --arena-bg: url("/assets/arena-castle-dark.jpg");
   --nexian-scene-bg: url("/assets/nexian-scene-dark.webp");

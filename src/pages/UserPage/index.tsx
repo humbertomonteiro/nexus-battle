@@ -124,6 +124,7 @@ export default function UserPage() {
       >
         <GameHeader
           player={player}
+          breadcrumb={[{ label: "Início", to: "/" }, { label: "Usuário" }]}
           leftAction={(
             <Link
               to="/"

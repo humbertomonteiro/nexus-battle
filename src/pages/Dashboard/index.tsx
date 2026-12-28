@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { usePlayer } from "../../contexts/PlayerContext";
 import { motion, AnimatePresence } from "framer-motion";
@@ -7,8 +7,9 @@ import NexianPanel from "./components/NexianPanel";
 import { DuoAccess, AlchemistScreen, NexianScreen, type AlchemistSection, type NexianSection } from "./components/DuoScreens";
 import type { InventoryUseTarget } from "./components/InventoryPanel";
 import InventoryPanel from "./components/InventoryPanel";
-import { SwordsIcon, BagIcon } from "../../ui/icons";
-import GameHeader from "../../ui/GameHeader";
+import GameHeader, { type BreadcrumbItem } from "../../ui/GameHeader";
+import GameNav from "../../ui/GameNav";
+import { GAME_AREAS, type GameArea } from "../../ui/gameAreas";
 import HumanGenderChoice from "../../ui/HumanGenderChoice";
 import type { HumanGender } from "../../core/entities/Human";
 
@@ -16,13 +17,62 @@ type ActivePanel = "home" | "inventory";
 /** Twin screens of the duo (Humberto, 25/12). */
 type DuoScreen = "home" | "alchemist" | "nexian";
 
-// Left menu of the main page: only Início and Inventário for
-// now (Humberto, 25/12). Cards live inside the inventory,
-// decks/forge in the alchemist, training on the right.
-const NAV: { id: ActivePanel; icon: React.ReactNode; label: string }[] = [
-  { id: "home",      icon: <SwordsIcon size={18} />, label: "INÍCIO" },
-  { id: "inventory", icon: <BagIcon size={18} />,    label: "INVENTÁRIO" },
-];
+// Navegação fixa (Humberto, 28/12): rail à esquerda sempre
+// igual -- Início, Batalha, Alquimista, Nexian, Inventário.
+// O centro troca o conteúdo, a direita é o contexto, o
+// breadcrumb mora no header, atalhos 1-5 e a última aba
+// fica lembrada ao reabrir (batalha não: reabrir é no jogo).
+const LAST_TAB_KEY = "nexus-last-tab";
+
+interface LastTab {
+  panel: ActivePanel;
+  duo: DuoScreen;
+  alchemist: AlchemistSection;
+  nexian: NexianSection;
+}
+
+function readLastTab(): LastTab {
+  const fallback: LastTab = {
+    panel: "home",
+    duo: "home",
+    alchemist: "relics",
+    nexian: "skills",
+  };
+  try {
+    const raw = window.localStorage.getItem(LAST_TAB_KEY);
+    if (!raw) return fallback;
+    const parsed = JSON.parse(raw) as Partial<LastTab>;
+    return {
+      panel: parsed.panel === "inventory" ? "inventory" : "home",
+      duo:
+        parsed.duo === "alchemist" || parsed.duo === "nexian"
+          ? parsed.duo
+          : "home",
+      alchemist:
+        parsed.alchemist === "forge" || parsed.alchemist === "decks"
+          ? parsed.alchemist
+          : "relics",
+      nexian:
+        parsed.nexian === "stats" || parsed.nexian === "progress"
+          ? parsed.nexian
+          : "skills",
+    };
+  } catch {
+    return fallback;
+  }
+}
+
+const ALCHEMIST_LABELS: Record<AlchemistSection, string> = {
+  relics: "Relíquias",
+  forge: "Forja",
+  decks: "Decks",
+};
+
+const NEXIAN_LABELS: Record<NexianSection, string> = {
+  skills: "Habilidades",
+  stats: "Treinamento",
+  progress: "Progresso",
+};
 
 /**
  * Honest home screen (Humberto, 23/12): only what exists today --
@@ -32,16 +82,76 @@ const NAV: { id: ActivePanel; icon: React.ReactNode; label: string }[] = [
 export default function Dashboard() {
   const { player, createPlayer } = usePlayer();
   const navigate = useNavigate();
-  const [activePanel, setActivePanel] = useState<ActivePanel>("home");
-  const [duoScreen, setDuoScreen] = useState<DuoScreen>("home");
-  const [alchemistSection, setAlchemistSection] = useState<AlchemistSection>("relics");
-  const [nexianSection, setNexianSection] = useState<NexianSection>("skills");
+  const [lastTab] = useState<LastTab>(readLastTab);
+  const [activePanel, setActivePanel] = useState<ActivePanel>(lastTab.panel);
+  const [duoScreen, setDuoScreen] = useState<DuoScreen>(lastTab.duo);
+  const [alchemistSection, setAlchemistSection] = useState<AlchemistSection>(lastTab.alchemist);
+  const [nexianSection, setNexianSection] = useState<NexianSection>(lastTab.nexian);
+
+  // Última aba lembrada: área e seção de onde o jogador saiu.
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(
+        LAST_TAB_KEY,
+        JSON.stringify({
+          panel: activePanel,
+          duo: duoScreen,
+          alchemist: alchemistSection,
+          nexian: nexianSection,
+        } satisfies LastTab)
+      );
+    } catch {
+      // Sem storage, o jogo abre no início -- nada quebra.
+    }
+  }, [activePanel, duoScreen, alchemistSection, nexianSection]);
 
   const openDuo = (screen: "alchemist" | "nexian") => {
-    setAlchemistSection("relics");
-    setNexianSection("skills");
     setDuoScreen(screen);
   };
+
+  const area: GameArea =
+    duoScreen === "alchemist"
+      ? "alchemist"
+      : duoScreen === "nexian"
+        ? "nexian"
+        : activePanel === "inventory"
+          ? "inventory"
+          : "home";
+
+  const goArea = (next: GameArea) => {
+    if (next === "battle") {
+      navigate("/training-battle");
+      return;
+    }
+    if (next === "alchemist" || next === "nexian") {
+      setDuoScreen(next);
+      return;
+    }
+    setDuoScreen("home");
+    setActivePanel(next);
+  };
+
+  // Atalhos 1-5 (desktop): mesma ordem do rail, sem roubar
+  // tecla de quem está digitando numa busca/campo.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      const target = event.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      const item = GAME_AREAS.find((entry) => entry.shortcut === event.key);
+      if (item) goArea(item.id);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
 
   // Botão de uso do inventário: leva direto ao lugar de usar
   // (forja, habilidades ou relíquias) -- Humberto, 25/12.
@@ -71,6 +181,26 @@ export default function Dashboard() {
     createPlayer(player.toProps());
   };
 
+  const breadcrumb: BreadcrumbItem[] =
+    duoScreen === "alchemist"
+      ? [
+          { label: "Início", onClick: () => goArea("home") },
+          { label: "Alquimista" },
+          { label: ALCHEMIST_LABELS[alchemistSection] },
+        ]
+      : duoScreen === "nexian"
+        ? [
+            { label: "Início", onClick: () => goArea("home") },
+            { label: player.activeNexian.name },
+            { label: NEXIAN_LABELS[nexianSection] },
+          ]
+        : activePanel === "inventory"
+          ? [
+              { label: "Início", onClick: () => goArea("home") },
+              { label: "Inventário" },
+            ]
+          : [{ label: "Início" }];
+
   return (
     <div className={styles.container}>
       <div className={styles.backgroundEffects}>
@@ -82,7 +212,7 @@ export default function Dashboard() {
         animate={{ opacity: 1 }}
         transition={{ duration: 0.6 }}
       >
-        <GameHeader player={player} />
+        <GameHeader player={player} breadcrumb={breadcrumb} />
       </motion.div>
 
       {/* Three parts (Humberto, 24/12): left menu as it is,
@@ -91,7 +221,9 @@ export default function Dashboard() {
           the two entrances on the right; each character screen
           puts the character on the left, actions in the center
           and the construction menu on the right. */}
-      <div className={`${styles.layout} ${activePanel === "inventory" && duoScreen === "home" ? styles.layoutInventory : ""}`}>
+      <div className={styles.shell}>
+        <GameNav active={area} onSelect={goArea} />
+      <div className={`${styles.layout} ${duoScreen !== "home" ? styles.layoutDuo : styles.layoutHome} ${activePanel === "inventory" && duoScreen === "home" ? styles.layoutInventory : ""}`}>
         {duoScreen === "alchemist" ? (
           <AlchemistScreen
             player={player}
@@ -99,6 +231,8 @@ export default function Dashboard() {
             onBack={() => setDuoScreen("home")}
             onSwitch={() => setDuoScreen("nexian")}
             initialSection={alchemistSection}
+            section={alchemistSection}
+            onSectionChange={setAlchemistSection}
           />
         ) : duoScreen === "nexian" ? (
           <NexianScreen
@@ -107,31 +241,11 @@ export default function Dashboard() {
             onBack={() => setDuoScreen("home")}
             onSwitch={() => setDuoScreen("alchemist")}
             initialSection={nexianSection}
+            section={nexianSection}
+            onSectionChange={setNexianSection}
           />
         ) : (
         <>
-        {/* Coluna Esquerda */}
-        <motion.div
-          className={styles.leftPanel}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.2, duration: 0.5 }}
-        >
-          <nav className={styles.navigation} aria-label="Áreas do jogo">
-            {NAV.map(({ id, icon, label }) => (
-              <button
-                key={id}
-                className={`${styles.navButton} ${activePanel === id ? styles.navButtonActive : ""}`}
-                onClick={() => setActivePanel(id)}
-                aria-pressed={activePanel === id}
-              >
-                <span className={styles.navIcon}>{icon}</span>
-                {label}
-              </button>
-            ))}
-          </nav>
-        </motion.div>
-
         {/* Centro */}
         <motion.div
           className={styles.centerPanel}
@@ -176,6 +290,7 @@ export default function Dashboard() {
         )}
         </>
         )}
+      </div>
       </div>
 
       {!player.humanGender && (

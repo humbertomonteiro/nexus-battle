@@ -45,6 +45,10 @@ describe("padrões de design no root", () => {
       "--grade-badge-size-md",
       "--grade-badge-bg",
       "--grade-badge-4-bg",
+      "--nav-rail-width",
+      "--nav-item-active-bg",
+      "--header-bg",
+      "--breadcrumb-active-text",
     ]) {
       expect(tokens).toContain(`${name}:`);
     }

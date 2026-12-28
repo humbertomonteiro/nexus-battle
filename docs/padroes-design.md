@@ -34,6 +34,7 @@ Tudo que é importante e recorrente mora no `:root` desse arquivo:
 | Equipamento/escolha | `--equipment-*`, `--choice-*` | arma, escudo, armadura e subclasses |
 | Recurso | `--mana-*`, `--turn-amber`, `--cooldown-amber`, `--hp-*`, `--synergy-*` | mana, turno, cooldown, HP e sinergia |
 | Grau | `--grade-badge-*` | selo circular de grau no canto superior direito |
+| Navegação/header | `--nav-*`, `--header-*`, `--breadcrumb-*` | rail fixo, header e breadcrumb |
 
 Regra prática: se o valor aparece em mais de um lugar ou representa um
 padrão, ele é token. Cor, radius, fonte ou sombra literal fora do root só
@@ -242,6 +243,19 @@ Antes de escrever CSS novo, procure o componente que já resolve:
   Painel central nunca rola no eixo x: só o y rola, conteúdo largo
   encolhe/quebra dentro dele. No Aprimorar, o deck ativo em batalha
   leva um ícone pequeno de deck no canto do botão da fonte;
+- Navegação fixa (28/12): rail à esquerda sempre igual
+  (`GameNav`: Início, Batalha, Alquimista, Nexian,
+  Inventário, ícone + nome curto + número do atalho 1-5),
+  item ativo no vermelho escuro com dourado; o centro troca
+  o conteúdo e a direita é o contexto (dupla, seções ou
+  categorias). Voltar mora sempre no rail. Breadcrumb curto
+  no meio do header (`GameHeader`: área > seção, último em
+  dourado, anteriores clicáveis) diz onde o jogador está --
+  inclusive Batalha e Usuário. Header no dark sólido do
+  root: usuário à esquerda, breadcrumb no meio, saldos em
+  chips pílula à direita. A última aba (área + seção) fica
+  lembrada ao reabrir; batalha não se lembra. Atalho de
+  teclado nunca rouba tecla de campo de busca/texto;
 - `HelpTip` — `?` de explicação curta e setorizada;
 - `ManaOrb` — cristal/orbe de mana;
 - `src/ui/icons.tsx` — ícones SVG do game (elemento, povo, raridade,
