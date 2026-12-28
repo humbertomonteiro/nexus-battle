@@ -57,6 +57,7 @@ export default function CardShowcase({
   backdrop = true,
   closeOnOutsidePointer = false,
   placement = "bottom",
+  wideGap = false,
   dataAttrs,
   children,
 }: {
@@ -80,6 +81,9 @@ export default function CardShowcase({
   closeOnOutsidePointer?: boolean;
   /** bottom: largura total; aboveStrip: sobre a faixa da batalha. */
   placement?: "bottom" | "aboveStrip";
+  /** Peça com selo meio fora dos dois lados (relíquia):
+   * gap largo para grau/raridade nunca se sobreporem. */
+  wideGap?: boolean;
   dataAttrs?: Record<string, string>;
   children: ReactNode;
 }) {
@@ -173,7 +177,10 @@ export default function CardShowcase({
               ‹
             </button>
             <div className={styles.scroll} ref={scrollRef}>
-              <ul className={styles.track} aria-label={listLabel}>
+              <ul
+                className={`${styles.track} ${wideGap ? styles.trackWide : ""}`}
+                aria-label={listLabel}
+              >
                 {children}
               </ul>
             </div>

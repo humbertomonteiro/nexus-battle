@@ -488,6 +488,7 @@ export default function FuseRelicsPanel({
 
       {selector === "main" && (
         <CardShowcase
+          wideGap
           title="Relíquia principal"
           subtitle={`${usable.filter((r) => r.rarity !== "legacy").length} relíquias`}
           ariaLabel="Selecionador de relíquia principal"
@@ -564,6 +565,7 @@ export default function FuseRelicsPanel({
 
       {selector === "sacrifices" && main && mainDef && (
         <CardShowcase
+          wideGap
           title="Sacrifícios"
           subtitle={`${sacrificeUids.length}/${RELICS.sacrificeCount} · qualquer relíquia ${RELIC_RARITY_LABELS[main.rarity].toLowerCase()} · equipada não entra`}
           ariaLabel="Selecionador de sacrifícios"

@@ -358,6 +358,12 @@
   /* ── Selo de grau: círculo no canto superior direito ──────
      Meio dentro / meio fora da placa, do card de relíquia ou
      do círculo; o dourado cresce com o grau (28/12). */
+  /* Gap da trilha do mostrador: o largo é para peça com selo
+     meio fora dos dois lados (relíquia: raridade esquerda +
+     grau direita) -- maior que os dois meios selos somados,
+     para selo de uma nunca tocar o da vizinha (28/12). */
+  --showcase-track-gap: 0.7rem;
+  --showcase-track-gap-wide: calc(var(--grade-badge-size-md) + 0.75rem);
   --grade-badge-size-sm: 24px;
   --grade-badge-size-md: 30px;
   --grade-badge-size-lg: 36px;

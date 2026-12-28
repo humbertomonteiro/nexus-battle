@@ -382,6 +382,7 @@ export default function RelicPanel({
 
       {selector && (
         <CardShowcase
+          wideGap
           title={
             selector.kind === "main"
               ? RELIC_TYPE_LABELS[selector.type]

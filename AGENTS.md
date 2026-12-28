@@ -72,7 +72,9 @@ Não faça design “de qualquer jeito” nem recrie um padrão local para uma t
   Batalha no topo do menu do início e a dupla maior e
   centralizada no centro; área central do player no mesmo
   padrão das outras áreas centrais (borda/radius/sombra/
-  fundo, sem eixo x).
+  fundo, sem eixo x). Seletor de relíquias com gap largo
+  na trilha (`--showcase-track-gap-wide`): grau/raridade
+  meio fora nunca se sobrepõem entre vizinhas.
 - **Painel central sem eixo x:** o centro nunca rola para o lado; só o
   eixo y rola e o conteúdo encolhe/quebra dentro do painel.
 - **Pouca escrita:** ícone representa a ação; texto curto só quando ajuda a

@@ -180,7 +180,12 @@ Antes de escrever CSS novo, procure o componente que já resolve:
   os três, chance curta acima dele (85/50/30%, joia garante o
   Legado) e sem caixa de explicação ao redor do botão -- o
   sistema de chance mora no `?` do canto direito, seletores
-  grandes com respiro no desktop e no mobile (28/12);
+  grandes com respiro no desktop e no mobile (28/12) e o
+  selecionador de relíquias (principal, sacrifícios e
+  alquimista) com gap largo na trilha
+  (`--showcase-track-gap-wide`, maior que os dois meios
+  selos somados) para o grau de uma relíquia nunca
+  sobrepor a raridade da vizinha;
   desabilitado cinza, diferença clara. Fundir anima o objeto brilhando:
   sucesso aumenta o brilho na nova raridade, falha apaga
   tremendo, com sons de forja; reduced-motion suaviza, não
