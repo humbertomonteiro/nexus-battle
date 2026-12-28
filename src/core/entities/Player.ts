@@ -356,6 +356,17 @@ export class Player {
     this.syncActiveDeck();
   }
 
+  /**
+   * DEV only: test level preset (1/15/35/60/80) on the partner
+   * overlay. Evolution gates, opponent scaling and EXP display
+   * read it; the real level/EXP/stats stay untouched and
+   * turning the key off returns to them.
+   */
+  setDevLevel(level: number): boolean {
+    if (!this.devAllCards) return false;
+    return this.activeNexian.setDevLevel(level);
+  }
+
   get skillSwapWarningDisabled(): boolean {
     return this.props.skillSwapWarningDisabled === true;
   }

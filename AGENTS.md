@@ -86,7 +86,10 @@ Não faça design “de qualquer jeito” nem recrie um padrão local para uma t
   e ícone de stat maior (`--stat-icon-orb`) no Progresso e
   no Treinar. Aba Evolução do nexian (Fase 8): arte atual ->
   próxima, stats antes/depois, custo com "você tem", confirmação
-  irreversível e revelação com aura/som. Reação do elmo sempre
+  irreversível e revelação com aura/som; com a chave DEV, o
+  controle de nível de teste (presets 1/15/35/60/80 máx, overlay
+  sem tocar no save real) aparece na Evolução e no player.
+  Reação do elmo sempre
   "Anular desvio das perneiras" (só perneiras, não
   Instinto/Ilusão/escudo). Menu lateral direito do player sem scroll no
   eixo x: só o y rola e os títulos cabem na lateral compacta

@@ -279,6 +279,15 @@ export function migrateNexian(raw: unknown): NexianProps {
               (data.devStats as NexianProps["stats"]).accuracy ?? 100,
           }
         : undefined,
+    // DEV level overlay migrates separately, never over the real.
+    devLevel:
+      typeof data.devLevel === "number"
+        ? Math.max(0, Math.min(80, Math.floor(data.devLevel)))
+        : undefined,
+    devExp:
+      typeof data.devExp === "number"
+        ? Math.max(0, Math.floor(data.devExp))
+        : undefined,
     synergy: typeof data.synergy === "number" ? data.synergy : 0,
     activeEffects: [],
     // Attribute training (25/12): old saves start untrained,

@@ -253,7 +253,12 @@ Antes de escrever CSS novo, procure o componente que já resolve:
   é aba do nexian: arte atual -> próxima, stats antes/depois,
   custo em chips com “você tem”, falta acima do botão principal
   vivo, confirmação por ser irreversível e revelação com aura/
-  som; estágio máximo mostra a Sobrecarga Nex. Pontos saíram do alquimista:
+  som; estágio máximo mostra a Sobrecarga Nex. Com a chave DEV
+  ligada, a Evolução e a tela do player mostram o controle de
+  nível de teste (`DevLevelControl`, presets 1/15/35/60/80 máx
+  nos gates da evolução e no teto real), sempre no overlay:
+  nível/EXP/stats reais intactos, desligar a chave volta.
+  Pontos saíram do alquimista:
   botão "Pontos: N" no canto superior direito do painel
   central do início abre o menu de distribuição em todos os
   8 stats, com teto por stat (HP paga 2 por ponto). Início

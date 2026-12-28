@@ -8,6 +8,7 @@ import {
 } from "../../../../core/services/NexianEvolution";
 import { unlockedSkillSlots } from "../../../../core/services/Skills";
 import DecisionPopup from "../../../../ui/DecisionPopup";
+import DevLevelControl from "../../../../ui/DevLevelControl";
 import GameButton from "../../../../ui/GameButton";
 import HelpTip from "../../../../ui/HelpTip";
 import NexianFigure from "../../../../ui/NexianFigure";
@@ -70,6 +71,7 @@ export default function EvolutionPanel({
         <div className={styles.headRow}>
           <h3 className={styles.title}>Evolução</h3>
         </div>
+        <DevLevelControl player={player} createPlayer={createPlayer} />
         <div className={styles.maxBox}>
           <SparkIcon size={34} />
           <p>
@@ -144,6 +146,8 @@ export default function EvolutionPanel({
           fornece para testar, sem tocar no save real.
         </HelpTip>
       </div>
+
+      <DevLevelControl player={player} createPlayer={createPlayer} />
 
       <div
         className={`${styles.artRow} ${

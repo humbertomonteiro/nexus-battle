@@ -64,6 +64,8 @@ export function scaleNexianToLevel(
     temporaryStats: undefined,
     devStage: undefined,
     devStats: undefined,
+    devLevel: undefined,
+    devExp: undefined,
     activeEffects: [],
     stats: {
       ...stageBase,

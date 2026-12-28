@@ -137,6 +137,14 @@ export interface NexianProps {
    */
   devStage?: number;
   devStats?: Stats;
+  /**
+   * DEV level overlay (Humberto, 28/12): presets 1/15/35/60/80
+   * for testing evolution/opponent scaling. Level, EXP and the
+   * level-growth stats live here while the DEV key is on; the
+   * real level/EXP/stats are never touched.
+   */
+  devLevel?: number;
+  devExp?: number;
   activeEffects: ActiveEffect[];
   /** Attribute training build (25/12); absent in old saves. */
   training?: AttributeTrainingState;

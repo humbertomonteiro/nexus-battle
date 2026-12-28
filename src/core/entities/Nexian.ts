@@ -127,6 +127,14 @@ export class Nexian {
             accuracy: this.props.devStats.accuracy ?? 100,
           }
         : undefined,
+      devLevel:
+        typeof this.props.devLevel === "number"
+          ? Math.max(0, Math.min(80, Math.floor(this.props.devLevel)))
+          : undefined,
+      devExp:
+        typeof this.props.devExp === "number"
+          ? Math.max(0, Math.floor(this.props.devExp))
+          : undefined,
       training: this.props.training
         ? normalizeAttributeTraining(this.props.training)
         : undefined,
@@ -165,11 +173,63 @@ export class Nexian {
   get element() {
     return this.props.element;
   }
+  /** Level in force now (DEV overlay when the key is on). */
   get level() {
+    return this.devSkillsEnabled && this.props.devLevel !== undefined
+      ? this.props.devLevel
+      : this.props.level;
+  }
+  /** Real level, ignoring the DEV overlay. */
+  get realLevel() {
     return this.props.level;
   }
+  /** EXP in force now (DEV overlay when the key is on). */
   get exp() {
+    return this.devSkillsEnabled && this.props.devExp !== undefined
+      ? this.props.devExp
+      : this.props.exp;
+  }
+  /** Real EXP, ignoring the DEV overlay. */
+  get realExp() {
     return this.props.exp;
+  }
+  /** DEV level overlay exactly as saved. */
+  get devLevel(): number | undefined {
+    return this.props.devLevel;
+  }
+  /** DEV EXP overlay exactly as saved. */
+  get devExp(): number | undefined {
+    return this.props.devExp;
+  }
+
+  /**
+   * DEV only: sets the test level (presets 1/15/35/60/80, cap
+   * 80) on the overlay. Stats follow the same growth curve as
+   * gainExp (+2 HP, +1 atk físico/elemental/def/vel per level)
+   * by adjusting the DEV stats from the level in force now, so
+   * evolution stage and build already in the overlay survive.
+   * Real level/EXP/stats are never touched; turning the key
+   * off returns to them.
+   */
+  setDevLevel(level: number): boolean {
+    if (!this.devSkillsEnabled) return false;
+    const next = Math.max(0, Math.min(80, Math.floor(level)));
+    const delta = next - this.level;
+    const base = this.props.devStats ?? { ...this.props.stats };
+    const hpMax = Math.max(1, base.hpMax + delta * 2);
+    const hpRatio = base.hpMax > 0 ? base.hp / base.hpMax : 1;
+    this.props.devStats = {
+      ...base,
+      hp: Math.max(0, Math.round(hpMax * hpRatio)),
+      hpMax,
+      physicalAtk: Math.max(1, base.physicalAtk + delta),
+      elementalAtk: Math.max(1, base.elementalAtk + delta),
+      def: Math.max(1, base.def + delta),
+      vel: Math.max(1, base.vel + delta),
+    };
+    this.props.devLevel = next;
+    this.props.devExp = 0;
+    return true;
   }
   /** Real permanent stage, ignoring DEV and battle overlays. */
   get realStage() {
@@ -532,9 +592,9 @@ export class Nexian {
 
     const { level, drop } = requirement;
 
-    if (this.props.level < level) {
+    if (this.level < level) {
       console.log(
-        `${this.props.name} needs level ${level} to evolve (current: ${this.props.level}).`
+        `${this.props.name} needs level ${level} to evolve (current: ${this.level}).`
       );
       return false;
     }
@@ -698,7 +758,10 @@ export class Nexian {
       this.props.stats.def += 1;
       this.props.stats.hpMax += 2;
       this.props.stats.vel += 1;
-      if (this.props.devStats) {
+      // Rewards land on the real save even with DEV on. The DEV
+      // stats only follow when no DEV level preset is in force;
+      // with a preset, the overlay stays at the chosen level.
+      if (this.props.devStats && this.props.devLevel === undefined) {
         this.props.devStats.physicalAtk += 1;
         this.props.devStats.elementalAtk += 1;
         this.props.devStats.def += 1;

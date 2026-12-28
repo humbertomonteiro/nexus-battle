@@ -11,7 +11,10 @@ import {
   ignisOpponentStage,
   ignisStageStats,
 } from "../services/NexianEvolution";
-import { scaleNexianToLevel } from "../services/OpponentScaling";
+import {
+  calcOpponentLevel,
+  scaleNexianToLevel,
+} from "../services/OpponentScaling";
 import { migrateSavedPlayer } from "../services/SaveMigration";
 import { armorReactionForCard } from "../services/ArmorReaction";
 import { unlockedSkillSlots } from "../services/Skills";
@@ -568,6 +571,92 @@ describe("Fase 8 — tela Evolução e inventário", () => {
     expect(host.textContent).toContain("Escama de Drakony");
     expect(host.textContent).toContain("Essência de Drakony");
     expect(host.textContent).toContain("Coração de Drakony");
+  });
+});
+
+
+describe("ajuste 28/12 — DEV nível de teste sem contaminar", () => {
+  test("presets 15/60/80 valem p/ evoluir/oponente/EXP; desligar volta ao real", () => {
+    const player = makePlayer({
+      nexianSquad: [ignisProps(1, 3)],
+      devAllCards: true,
+      economy: { ...emptyEconomy(0), coins: 40, materials: {} },
+    });
+    const nexian = player.activeNexian;
+    expect(nexian.level).toBe(3);
+    expect(nexian.exp).toBe(37);
+
+    // Gate da primeira evolução sem farmar.
+    expect(player.setDevLevel(15)).toBe(true);
+    expect(nexian.level).toBe(15);
+    expect(nexian.exp).toBe(0);
+    expect(nexian.realLevel).toBe(3);
+    expect(nexian.realExp).toBe(37);
+    // Stats seguem a curva do gainExp: +12 níveis sobre o real.
+    expect(nexian.stats.hpMax).toBe(130 + 24);
+    expect(nexian.stats.physicalAtk).toBe(24 + 12);
+    expect(player.evolveActiveNexian()).toMatchObject({ ok: true, stage: 2 });
+    expect(nexian.stats.hpMax).toBe(155 + 24);
+
+    // Teto real do jogo e oponente acompanhando o nível DEV.
+    expect(player.setDevLevel(80)).toBe(true);
+    expect(nexian.level).toBe(80);
+    expect(nexian.stats.hpMax).toBe(155 + 77 * 2);
+    expect(calcOpponentLevel(nexian.level, 0)).toBe(80);
+    expect(scaleNexianToLevel(ignisTemplate, nexian.level).stage).toBe(4);
+    expect(player.evolveActiveNexian()).toMatchObject({ ok: true, stage: 3 });
+    expect(player.evolveActiveNexian()).toMatchObject({ ok: true, stage: 4 });
+
+    // Recompensa de EXP cai no real, preset DEV não se mexe.
+    const gained = nexian.gainExp(1000);
+    expect(gained.levelsGained).toBeGreaterThan(0);
+    expect(nexian.realLevel).toBeGreaterThan(3);
+    expect(nexian.level).toBe(80);
+    expect(nexian.exp).toBe(0);
+
+    // Save/restore mantém overlay; desligar volta nível/EXP/stats reais.
+    const restored = new Player(player.toProps());
+    expect(restored.activeNexian.level).toBe(80);
+    expect(restored.activeNexian.permanentStage).toBe(4);
+    restored.setDevAllCards(false);
+    expect(restored.activeNexian.level).toBe(restored.activeNexian.realLevel);
+    expect(restored.activeNexian.exp).toBe(restored.activeNexian.realExp);
+    expect(restored.activeNexian.permanentStage).toBe(1);
+    expect(restored.setDevLevel(60)).toBe(false);
+  });
+
+  test("controle na tela Evolução só com DEV, preset clica e reflete", async () => {
+    const player = makePlayer({
+      nexianSquad: [ignisProps(1, 3)],
+      devAllCards: true,
+      economy: { ...emptyEconomy(0), coins: 0, materials: {} },
+    });
+    let saved: PlayerProps | null = null;
+    const host = await render(
+      <EvolutionPanel
+        player={player}
+        createPlayer={(props) => {
+          saved = props;
+        }}
+      />
+    );
+    expect(host.textContent).toContain("DEV nível 3");
+    expect(host.textContent).toContain("real 3");
+    const preset = [...host.querySelectorAll("button")].find(
+      (b) => b.getAttribute("aria-label") === "DEV nível 80 máximo"
+    ) as HTMLButtonElement;
+    expect(preset).toBeTruthy();
+    await act(async () => preset.click());
+    expect(player.activeNexian.level).toBe(80);
+    expect(saved).not.toBeNull();
+
+    const off = await render(
+      <EvolutionPanel
+        player={makePlayer({ nexianSquad: [ignisProps(1, 3)] })}
+        createPlayer={() => undefined}
+      />
+    );
+    expect(off.textContent).not.toContain("DEV nível");
   });
 });
 
