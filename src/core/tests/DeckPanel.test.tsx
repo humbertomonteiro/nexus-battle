@@ -8,11 +8,12 @@ import { starterCards } from "../../data/NexianCards";
 import { Nexians } from "../../data/NexiansData";
 
 /**
- * Montagem de deck refinada (Humberto, 25/12): seletor compacto
- * com Usar só no selecionado, placas com esfera de mana (sem
- * "1 mana" escrito), três botões sob o card e desmontar atrás
- * de aviso com "?" explicando. Filtros atrás de botão ao lado
- * da busca, popup fora da tela até abrir (25/12).
+ * Aba Decks redesenhada (Humberto, 27/12 noite): três boxes do
+ * mesmo tamanho com total, tipos e mana; clicar abre o
+ * selecionador de baixo (aberto escolhendo) e o simplificado
+ * de cima (remover + salvar fechando os dois). Filtros só com
+ * ícones e slot vazio com limpar filtros; desmontar atrás do
+ * aviso de sempre.
  */
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT =
@@ -47,107 +48,159 @@ async function render(node: React.ReactNode): Promise<HTMLElement> {
 
 const byLabel = (host: HTMLElement, label: string) =>
   host.querySelector(`[aria-label="${label}"]`) as HTMLButtonElement | null;
+const byText = (host: HTMLElement, text: string) =>
+  [...host.querySelectorAll("button")].find(
+    (b) => b.textContent?.trim() === text
+  ) as HTMLButtonElement | undefined;
 
-describe("montagem de deck refinada", () => {
-  test("Usar só no selecionado, esfera de mana, desmontar com aviso", async () => {
-    const player = makePlayer();
-    let saved = 0;
-    const host = await render(
-      <DeckPanel player={player} createPlayer={() => { saved += 1; }} />
-    );
-
-    // Explicação longa fora da tela, atrás do "?".
-    expect(host.textContent).not.toContain("Edite um sem desfazer o outro. Toque");
-    expect(byLabel(host, "Como funciona a montagem de deck")).toBeTruthy();
-
-    // Deck iniciante selecionado e em batalha: nenhum Usar.
-    expect(host.textContent).not.toContain("Usar");
-    expect(host.textContent).toContain("Em batalha");
-
-    // Placas sem "1 mana" escrito: esfera com número.
-    expect(host.textContent).not.toContain("1 mana");
-    expect(host.querySelector('[aria-label="1 de mana"]')).toBeTruthy();
-
-    // Selecionar o Deck 2 faz o Usar aparecer só nele.
-    const deck2 = [...host.querySelectorAll("button")].find((b) =>
-      b.textContent?.includes("Deck 2")
-    ) as HTMLButtonElement;
-    await act(async () => { deck2.click(); });
-    const usar = [...host.querySelectorAll("button")].filter((b) =>
-      b.textContent?.trim() === "Usar"
-    );
-    expect(usar).toHaveLength(1);
-
-    // Desmontar: ícone abre aviso com "?" explicando.
-    const dismantle = byLabel(
-      host,
-      "Desmontar uma cópia sobrando de Elmo de Ferro"
-    );
-    expect(dismantle).toBeTruthy();
-    expect(dismantle!.disabled).toBe(false);
-    await act(async () => { dismantle!.click(); });
-    expect(host.textContent).toContain("Deseja realmente desmontar esse card?");
-    const help = byLabel(host, "O que é desmontar");
-    expect(help).toBeTruthy();
-    await act(async () => { help!.click(); });
-    expect(host.textContent).toContain("material de forja");
-
-    const before = player.cardsAcquired.filter(
-      (c) => c.name === "Elmo de Ferro"
-    ).length;
-    const confirm = [...host.querySelectorAll("button")].find(
-      (b) => b.textContent?.trim() === "Desmontar"
-    ) as HTMLButtonElement;
-    await act(async () => { confirm.click(); });
-    expect(
-      player.cardsAcquired.filter((c) => c.name === "Elmo de Ferro").length
-    ).toBe(before - 1);
-    expect(host.textContent).toContain("Elmo de Ferro desmontada");
-    expect(saved).toBeGreaterThan(0);
-  });
-
-  test("filtros no popup ao lado da busca, fora da tela até abrir", async () => {
+describe("aba decks redesenhada", () => {
+  test("três boxes com total, tipos e mana; Usar fora do de batalha", async () => {
     const player = makePlayer();
     const host = await render(
       <DeckPanel player={player} createPlayer={() => {}} />
     );
 
-    // Filtros fora da tela: só o botão ao lado da busca.
-    expect(host.textContent).not.toContain("Custo de mana");
-    const open = byLabel(host, "Abrir filtros");
-    expect(open).toBeTruthy();
-    expect(open!.textContent).toContain("Filtros");
+    expect(host.textContent).not.toContain("Toque num deck para\n          montar:");
+    expect(byLabel(host, "Como funciona a montagem de deck")).toBeTruthy();
 
-    await act(async () => { open!.click(); });
-    // Popup vai para o body (portal), fora de qualquer menu lateral.
-    expect(document.body.querySelector('[role="dialog"]')).toBeTruthy();
-    expect(document.body.textContent).toContain("Custo de mana");
+    // Três boxes, iniciante cheio e em batalha, outros vazios.
+    const boxes = [...host.querySelectorAll('[aria-label^="Montar "]')];
+    expect(boxes).toHaveLength(3);
+    expect(host.textContent).toContain("Em batalha");
+    expect(host.textContent).toContain("Sem cards aqui");
+    // Tipos e mana com ícone + número no box do iniciante.
+    expect(host.querySelector('[title^="Elmo:"]')).toBeTruthy();
+    expect(host.querySelector('[title*="de mana"]')).toBeTruthy();
 
-    // Lendária: nenhum card inicial é lendário, grade esvazia.
-    const legendary = [...document.body.querySelectorAll("button")].find(
-      (b) => b.textContent?.trim() === "Lendária"
-    ) as HTMLButtonElement;
-    await act(async () => { legendary.click(); });
-    const done = [...document.body.querySelectorAll("button")].find(
-      (b) => b.textContent?.trim() === "Pronto"
-    ) as HTMLButtonElement;
-    await act(async () => { done.click(); });
-    expect(document.body.querySelector('[role="dialog"]')).toBeNull();
-    expect(host.textContent).toContain("Nenhum card encontrado");
-    // Botão mostra quantos filtros estão ativos.
-    expect(byLabel(host, "Abrir filtros, 1 ativo")).toBeTruthy();
+    // Usar só nos decks que não estão em batalha.
+    const usar = [...host.querySelectorAll("button")].filter(
+      (b) => b.textContent?.trim() === "Usar"
+    );
+    expect(usar).toHaveLength(2);
+    await act(async () => {
+      byLabel(host, "Usar Deck 2 em batalha")!.click();
+    });
+    expect(player.activeDeckId).toBe("deck-2");
+    expect(host.textContent).toContain("Deck 2 agora é o deck de batalha.");
+  });
 
-    // Limpar volta tudo.
-    await act(async () => { byLabel(host, "Abrir filtros, 1 ativo")!.click(); });
-    const clear = [...document.body.querySelectorAll("button")].find(
-      (b) => b.textContent?.trim() === "Limpar filtros"
-    ) as HTMLButtonElement;
-    await act(async () => { clear.click(); });
-    const doneAgain = [...document.body.querySelectorAll("button")].find(
-      (b) => b.textContent?.trim() === "Pronto"
-    ) as HTMLButtonElement;
-    await act(async () => { doneAgain.click(); });
-    expect(host.textContent).not.toContain("Nenhum card encontrado");
-    expect(byLabel(host, "Abrir filtros")).toBeTruthy();
+  test("clicar abre os dois mostradores; escolher sobe, remover tira, salvar fecha", async () => {
+    const player = makePlayer();
+    let saved = 0;
+    const host = await render(
+      <DeckPanel
+        player={player}
+        createPlayer={() => {
+          saved += 1;
+        }}
+      />
+    );
+
+    await act(async () => {
+      byLabel(host, "Montar Deck 2, 0 de 14 cards")!.click();
+    });
+    // Cima simplificado vazio + baixo aberto com os cards.
+    expect(host.querySelector("[data-deck-top-strip]")).toBeTruthy();
+    expect(host.textContent).toContain("Sem cards aqui — escolha embaixo");
+    expect(host.querySelector("[data-card-showcase]")).toBeTruthy();
+    expect(byLabel(host, "Pôr Espada Curta no deck")).toBeTruthy();
+
+    // Escolher sobe para o de cima e o de baixo continua aberto.
+    await act(async () => {
+      byLabel(host, "Pôr Espada Curta no deck")!.click();
+    });
+    expect(host.querySelector("[data-card-showcase]")).toBeTruthy();
+    expect(byLabel(host, "Ver Espada Curta ampliada")).toBeTruthy();
+    expect(host.textContent).toContain("1/1 no deck");
+
+    await act(async () => {
+      byLabel(host, "Pôr Elmo de Ferro no deck")!.click();
+    });
+    expect(byLabel(host, "Ver Elmo de Ferro ampliada")).toBeTruthy();
+
+    // Remover no de cima.
+    await act(async () => {
+      byLabel(host, "Remover uma cópia de Espada Curta do deck")!.click();
+    });
+    expect(byLabel(host, "Ver Espada Curta ampliada")).toBeNull();
+
+    // Salvar fecha os dois e grava o deck.
+    await act(async () => {
+      byText(host, "Salvar deck")!.click();
+    });
+    expect(host.querySelector("[data-deck-top-strip]")).toBeNull();
+    expect(host.querySelector("[data-card-showcase]")).toBeNull();
+    expect(player.decks.find((d) => d.id === "deck-2")!.cards).toEqual([
+      "Elmo de Ferro",
+    ]);
+    expect(host.textContent).toContain("Deck 2 salvo com 1 carta(s).");
+    expect(saved).toBeGreaterThan(0);
+  });
+
+  test("fechar com mudança pede decisão; filtro vazio limpa", async () => {
+    const player = makePlayer();
+    const host = await render(
+      <DeckPanel player={player} createPlayer={() => {}} />
+    );
+    await act(async () => {
+      byLabel(host, "Montar Deck 3, 0 de 14 cards")!.click();
+    });
+    await act(async () => {
+      byLabel(host, "Pôr Espada Curta no deck")!.click();
+    });
+    await act(async () => {
+      byLabel(host, "Fechar montagem sem salvar")!.click();
+    });
+    expect(host.textContent).toContain("Sair sem salvar?");
+    await act(async () => {
+      byText(host, "Continuar montando")!.click();
+    });
+    expect(host.querySelector("[data-card-showcase]")).toBeTruthy();
+
+    // Filtro lendária: nenhum inicial é lendário, slot avisa.
+    await act(async () => {
+      byLabel(host, "Filtrar: Lendária")!.click();
+    });
+    expect(host.querySelector("[data-empty-card-slot]")).toBeTruthy();
+    expect(host.textContent).toContain("Filtro aplicado");
+    await act(async () => {
+      byText(host, "Limpar filtros")!.click();
+    });
+    expect(byLabel(host, "Pôr Espada Curta no deck")).toBeTruthy();
+  });
+
+  test("desmontar cópia sobrando atrás do aviso", async () => {
+    const player = makePlayer();
+    const host = await render(
+      <DeckPanel player={player} createPlayer={() => {}} />
+    );
+    await act(async () => {
+      byLabel(host, "Montar Deck 2, 0 de 14 cards")!.click();
+    });
+    const dismantle = byLabel(
+      host,
+      "Desmontar uma cópia sobrando de Elmo de Ferro"
+    );
+    expect(dismantle).toBeTruthy();
+    await act(async () => {
+      dismantle!.click();
+    });
+    expect(host.textContent).toContain("Deseja realmente desmontar esse card?");
+    const help = byLabel(host, "O que é desmontar");
+    expect(help).toBeTruthy();
+    await act(async () => {
+      help!.click();
+    });
+    expect(host.textContent).toContain("material de forja");
+    const before = player.cardsAcquired.filter(
+      (c) => c.name === "Elmo de Ferro"
+    ).length;
+    await act(async () => {
+      byText(host, "Desmontar")!.click();
+    });
+    expect(
+      player.cardsAcquired.filter((c) => c.name === "Elmo de Ferro").length
+    ).toBe(before - 1);
+    expect(host.textContent).toContain("Elmo de Ferro desmontada");
   });
 });

@@ -6,52 +6,98 @@ import {
 } from "../../../../core/entities/Player";
 import {
   isCorruptedCard,
+  type EquipmentSlot,
   type NexianCard,
 } from "../../../../core/types/CardsTypes";
 import { forgeEffectLines } from "../../../../core/services/Forge";
 import { materialById } from "../../../../core/services/Economy";
 import Card from "../../../../components/Card";
-import CardFilterPopup, {
+import {
+  CardIconFilters,
   compareCardsBySort,
   defaultCardFilters,
   matchesCardFilters,
   type CardFilters,
 } from "../../../../ui/CardFilterPopup";
+import CardShowcase, {
+  CardHoverPreview,
+  CardTapPreview,
+  EmptyCardSlot,
+} from "../../../../ui/CardShowcase";
 import CardZoom from "../../../../ui/CardZoom";
+import DecisionPopup from "../../../../ui/DecisionPopup";
 import DismantleConfirm from "../../../../ui/DismantleConfirm";
 import GameButton from "../../../../ui/GameButton";
 import HelpTip from "../../../../ui/HelpTip";
 import ManaOrb from "../../../../ui/ManaOrb";
-import { biologicalIdentityOf, cardTypeLabel, RARITY_LABELS } from "../../../../ui/labels";
+import {
+  biologicalIdentityOf,
+  cardTypeLabel,
+  RARITY_LABELS,
+  SLOT_LABELS,
+} from "../../../../ui/labels";
 import {
   BiologicalIdentityIcon,
   CardTypeIcon,
+  DeckIcon,
   DismantleIcon,
+  ManaCrystalIcon,
   MinusIcon,
   PlusIcon,
+  SlotIcon,
+  StatIcon,
 } from "../../../../ui/icons";
 import styles from "./DeckPanel.module.css";
 
 /**
- * Deck building in the alchemist screen (Humberto, 25/12):
- * three decks -- starter plus two of the player's -- edited
- * here without undoing the others, active deck switched here
- * or on the player page. With the development key every card
- * can be tested in a deck.
- *
- * Refinement (25/12, annotated screenshot): compact deck
- * selector up top (Usar only on the selected deck), deck list
- * as small plates with the mana sphere from the card, shared
- * GameButton types everywhere, and dismantle as an icon-only
- * third button under each grid card, behind a confirm notice
- * with a "?" explaining what dismantling is. Long explanation
- * lives behind the title HelpTip; only a brief subtitle shows.
- *
- * Filters (25/12): finding cards was hard with search alone,
- * so a filter button beside the search opens the shared
- * CardFilterPopup (type, armor subclass, rarity, mana cost,
- * sort); filters stay off screen until it opens.
+ * Aba Decks redesenhada (Humberto, 27/12 noite): saem a grade e
+ * a lista lateral. Ficam três boxes do mesmo tamanho, um por
+ * deck, com quantos cards tem, quantos de cada tipo (ícones
+ * dos slots) e quantos de cada custo de mana. Clicar num box
+ * abre dois mostradores: embaixo o selecionador de cards
+ * (CardShowcase compartilhado, busca + filtros só com ícones),
+ * que fica aberto para ir escolhendo; em cima um selecionador
+ * simplificado com o deck sendo montado -- a carta escolhida
+ * sobe para ele, lá dá para remover, e o botão Salvar deck
+ * fecha os dois. Detalhe do card no hover desktop e no toque
+ * mobile, como no Aprimorar. Desmontar cópia sobrando continua
+ * no ícone sob o card, atrás do aviso de sempre.
  */
+
+const TYPE_SLOTS: EquipmentSlot[] = [
+  "head",
+  "chest",
+  "arms",
+  "legs",
+  "rightHand",
+  "leftHand",
+];
+
+function typeCounts(cards: NexianCard[]): Map<EquipmentSlot, number> {
+  const counts = new Map<EquipmentSlot, number>();
+  for (const card of cards) {
+    const slot: EquipmentSlot =
+      card.cardType === "weapon"
+        ? "rightHand"
+        : card.cardType === "shield"
+          ? "leftHand"
+          : card.slot;
+    counts.set(slot, (counts.get(slot) ?? 0) + 1);
+  }
+  return counts;
+}
+
+function manaCounts(cards: NexianCard[]): { cost: number; count: number }[] {
+  const counts = new Map<number, number>();
+  for (const card of cards) {
+    if (isCorruptedCard(card)) continue;
+    counts.set(card.manaCost, (counts.get(card.manaCost) ?? 0) + 1);
+  }
+  return [...counts.entries()]
+    .sort((a, b) => a[0] - b[0])
+    .map(([cost, count]) => ({ cost, count }));
+}
+
 export default function DeckPanel({
   player,
   createPlayer,
@@ -60,19 +106,23 @@ export default function DeckPanel({
   createPlayer: (props: PlayerProps) => void;
 }) {
   const decks = player.decks;
-  const [editingId, setEditingId] = useState(player.activeDeckId);
-  const editing = decks.find((d) => d.id === editingId) ?? decks[0];
-  const [pending, setPending] = useState<NexianCard[]>(() =>
-    editing ? [...editing.resolved] : []
-  );
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const editing = decks.find((d) => d.id === editingId) ?? null;
+  const [pending, setPending] = useState<NexianCard[]>([]);
   const [search, setSearch] = useState("");
   const [filters, setFilters] = useState<CardFilters>(() =>
     defaultCardFilters("cost")
   );
   const [notice, setNotice] = useState("");
-  const [saved, setSaved] = useState(false);
   const [preview, setPreview] = useState<NexianCard | null>(null);
   const [dismantling, setDismantling] = useState<NexianCard | null>(null);
+  const [hover, setHover] = useState<{
+    card: NexianCard;
+    left: number;
+    width: number;
+  } | null>(null);
+  const [tap, setTap] = useState<NexianCard | null>(null);
+  const [confirmDiscard, setConfirmDiscard] = useState(false);
 
   const available = useMemo(() => {
     const byName = new Map<string, NexianCard>();
@@ -97,24 +147,32 @@ export default function DeckPanel({
       else byName.set(card.name, { card, count: 1 });
     }
     return [...byName.values()].sort(
-      (a, b) => a.card.manaCost - b.card.manaCost || a.card.name.localeCompare(b.card.name)
+      (a, b) =>
+        a.card.manaCost - b.card.manaCost ||
+        a.card.name.localeCompare(b.card.name)
     );
   }, [pending]);
-
-
-  if (!editing) return null;
 
   const inPending = (name: string) =>
     pending.filter((c) => c.name === name).length;
   const dirty =
+    editing != null &&
     pending.map((c) => c.name).sort().join("|") !==
-    [...editing.cards].sort().join("|");
+      [...editing.cards].sort().join("|");
+  const filterApplied =
+    search.trim() !== "" ||
+    filters.type !== "all" ||
+    filters.subclass !== "all" ||
+    filters.rarity !== "all" ||
+    filters.biologicalKind !== "all";
 
   /** Spare copies that may dismantle: beyond the last copy, any
    * saved deck and the deck being edited right now. */
   const spareCount = (card: NexianCard) => {
     if (card.devOnly) return 0;
-    const owned = player.cardsAcquired.filter((c) => c.name === card.name).length;
+    const owned = player.cardsAcquired.filter(
+      (c) => c.name === card.name
+    ).length;
     const inSavedDecks = Math.max(
       0,
       ...player.decks.map(
@@ -124,31 +182,47 @@ export default function DeckPanel({
     return owned - Math.max(1, inSavedDecks, inPending(card.name));
   };
 
-  const selectDeck = (deckId: string) => {
+  const openDeck = (deckId: string) => {
     const deck = decks.find((d) => d.id === deckId);
     if (!deck) return;
     setEditingId(deckId);
     setPending([...deck.resolved]);
-    setSaved(false);
     setNotice("");
+    setHover(null);
+    setTap(null);
+  };
+
+  const closeEditor = () => {
+    setEditingId(null);
+    setPending([]);
+    setHover(null);
+    setTap(null);
+    setConfirmDiscard(false);
+  };
+
+  const requestClose = () => {
+    if (dirty) setConfirmDiscard(true);
+    else closeEditor();
   };
 
   const addOne = (card: NexianCard) => {
     if (inPending(card.name) >= player.usableCopies(card.name)) {
-      setNotice(`Você só tem ${player.usableCopies(card.name)} cópia(s) de ${card.name}.`);
+      setNotice(
+        `Você só tem ${player.usableCopies(card.name)} cópia(s) de ${card.name}.`
+      );
       return;
     }
     if (pending.length >= MAX_DECK_CARDS) {
-      setNotice(`Deck cheio (${MAX_DECK_CARDS}/${MAX_DECK_CARDS}). Remova uma carta para adicionar outra.`);
+      setNotice(
+        `Deck cheio (${MAX_DECK_CARDS}/${MAX_DECK_CARDS}). Remova uma carta para adicionar outra.`
+      );
       return;
     }
-    setSaved(false);
     setNotice("");
     setPending((prev) => [...prev, card]);
   };
 
   const removeOne = (card: NexianCard) => {
-    setSaved(false);
     setNotice("");
     setPending((prev) => {
       const index = prev.map((c) => c.name).lastIndexOf(card.name);
@@ -168,20 +242,21 @@ export default function DeckPanel({
     createPlayer(player.toProps());
     setNotice(
       `${card.name} desmontada: ${gained.materials
-          .map(
-            (material) =>
-              `+${material.quantity} ${materialById(material.materialId)?.name ?? material.materialId}`
-          )
-          .join(" · ")}.`
+        .map(
+          (material) =>
+            `+${material.quantity} ${materialById(material.materialId)?.name ?? material.materialId}`
+        )
+        .join(" · ")}.`
     );
   };
 
   const save = () => {
+    if (!editing) return;
     try {
       player.updateDeck(editing.id, pending);
       createPlayer(player.toProps());
-      setSaved(true);
       setNotice(`${editing.name} salvo com ${pending.length} carta(s).`);
+      closeEditor();
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Deck inválido.");
     }
@@ -199,43 +274,99 @@ export default function DeckPanel({
       <div className={styles.headRow}>
         <h3 className={styles.title}>Montagem de Deck</h3>
         <HelpTip label="Como funciona a montagem de deck">
-          Três decks: o iniciante e dois seus. Edite um sem desfazer o
-          outro. Toque num deck para editar; o botão Usar aparece só no
-          deck selecionado e faz dele o deck de batalha. Ponha e tire
-          cards com + e −, e salve para valer.
+          Três decks: o iniciante e dois seus. Toque num deck para
+          montar: embaixo ficam os cards para escolher, em cima o deck
+          sendo montado, onde dá para remover. Salvar fecha os dois
+          mostradores. O botão Usar faz do deck o de batalha.
           {player.devAllCards
             ? " A chave DEV está ligada: todos os cards liberados para teste."
             : ""}
         </HelpTip>
       </div>
       <p className={styles.note}>
-        Três decks · edite sem desfazer o outro
+        Toque num deck para montar
         {player.devAllCards ? " · DEV ligado" : ""}
       </p>
 
-      <div className={styles.deckTabs} role="group" aria-label="Seus decks">
+      <div className={styles.deckBoxes} role="group" aria-label="Seus decks">
         {decks.map((deck) => {
-          const selected = deck.id === editing.id;
           const isActive = deck.id === player.activeDeckId;
+          const cards = deck.resolved;
+          const types = typeCounts(cards);
+          const manas = manaCounts(cards);
+          const biological = cards.filter((c) => isCorruptedCard(c)).length;
           return (
             <div
               key={deck.id}
-              className={`${styles.deckTab} ${selected ? styles.deckTabActive : ""}`}
+              className={`${styles.deckBox} ${isActive ? styles.deckBoxActive : ""}`}
             >
               <button
                 type="button"
-                className={styles.deckTabMain}
-                onClick={() => selectDeck(deck.id)}
-                aria-pressed={selected}
+                className={styles.deckBoxMain}
+                onClick={() => openDeck(deck.id)}
+                aria-label={`Montar ${deck.name}, ${cards.length} de ${MAX_DECK_CARDS} cards`}
               >
-                <span className={styles.deckTabName}>{deck.name}</span>
-                <span className={styles.deckTabMeta}>
-                  {selected ? pending.length : deck.cards.length}/{MAX_DECK_CARDS}
-                  {isActive && !selected ? " · em batalha" : ""}
+                <span className={styles.deckBoxHead}>
+                  <DeckIcon size={20} />
+                  <span className={styles.deckBoxName}>{deck.name}</span>
+                  <span className={styles.deckBoxTotal}>
+                    {cards.length}
+                    <small>/{MAX_DECK_CARDS}</small>
+                  </span>
+                </span>
+                <span
+                  className={styles.deckBoxTypes}
+                  aria-label="Cards por tipo"
+                >
+                  {TYPE_SLOTS.map((slot) => {
+                    const count = types.get(slot) ?? 0;
+                    return (
+                      <span
+                        key={slot}
+                        className={`${styles.typeCount} ${count === 0 ? styles.typeCountZero : ""}`}
+                        title={`${SLOT_LABELS[slot]}: ${count}`}
+                      >
+                        <SlotIcon slot={slot} size={17} />
+                        <b>{count}</b>
+                      </span>
+                    );
+                  })}
+                </span>
+                <span
+                  className={styles.deckBoxMana}
+                  aria-label="Cards por custo de mana"
+                >
+                  {manas.length === 0 && biological === 0 ? (
+                    <span className={styles.manaEmpty}>Sem cards aqui</span>
+                  ) : (
+                    <>
+                      {manas.map(({ cost, count }) => (
+                        <span
+                          key={cost}
+                          className={styles.manaCount}
+                          title={`${count} card(s) de ${cost} de mana`}
+                        >
+                          <ManaCrystalIcon size={13} />
+                          {cost}
+                          <b>×{count}</b>
+                        </span>
+                      ))}
+                      {biological > 0 && (
+                        <span
+                          className={styles.manaCount}
+                          title={`${biological} card(s) biológico(s), pagam HP`}
+                        >
+                          <StatIcon stat="hpMax" size={13} />
+                          HP
+                          <b>×{biological}</b>
+                        </span>
+                      )}
+                    </>
+                  )}
                 </span>
               </button>
-              {selected &&
-                (isActive ? (
+              <span className={styles.deckBoxFoot}>
+                {isActive ? (
                   <span className={styles.activeBadge}>Em batalha</span>
                 ) : (
                   <GameButton
@@ -246,171 +377,259 @@ export default function DeckPanel({
                   >
                     Usar
                   </GameButton>
-                ))}
+                )}
+              </span>
             </div>
           );
         })}
       </div>
 
-      <div className={styles.body}>
-        <div className={styles.available}>
-          <div className={styles.searchRow}>
-            <input
-              className={styles.search}
-              type="search"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Buscar card…"
-              aria-label="Buscar card para o deck"
-            />
-            <CardFilterPopup
-              filters={filters}
-              onChange={setFilters}
-              defaultSort="cost"
-            />
-          </div>
-          <div className={styles.gridScroll}>
-            <div className={styles.grid}>
-              {available.map((card) => {
-                const count = inPending(card.name);
-                const usable = player.usableCopies(card.name);
-                const spare = spareCount(card);
-                return (
-                  <div key={card.name} className={styles.item}>
-                    <div className={styles.cardSlot}>
-                      <Card card={card} variant="plain" inDeck={count > 0} onClick={() => setPreview(card)} />
-                    </div>
-                    <span className={styles.badge}>
-                      {count}/{usable} no deck{card.devOnly ? " · DEV" : ""}
-                    </span>
-                    <div className={styles.itemActions}>
-                      <GameButton
-                        variant="icon"
-                        onClick={() => removeOne(card)}
-                        disabled={count === 0}
-                        aria-label={`Tirar ${card.name} do deck`}
-                      >
-                        <MinusIcon size={16} />
-                      </GameButton>
-                      <GameButton
-                        variant="icon"
-                        onClick={() => addOne(card)}
-                        disabled={count >= usable || pending.length >= MAX_DECK_CARDS}
-                        aria-label={`Pôr ${card.name} no deck`}
-                      >
-                        <PlusIcon size={16} />
-                      </GameButton>
-                      <GameButton
-                        variant="icon"
-                        onClick={() => setDismantling(card)}
-                        disabled={spare <= 0}
-                        aria-label={`Desmontar uma cópia sobrando de ${card.name}`}
-                        title="Desmontar cópia sobrando"
-                      >
-                        <DismantleIcon size={16} />
-                      </GameButton>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-            {available.length === 0 && (
-              <p className={styles.emptyMsg}>
-                Nenhum card encontrado. Limpe a busca ou troque o filtro.
-              </p>
-            )}
-          </div>
-        </div>
-
-        <aside className={styles.deckListWrap} aria-label={editing.name}>
-          <h4 className={styles.deckListTitle}>
-            {editing.name} ({pending.length}/{MAX_DECK_CARDS})
-          </h4>
-          <div
-            className={styles.meter}
-            role="progressbar"
-            aria-valuenow={pending.length}
-            aria-valuemin={0}
-            aria-valuemax={MAX_DECK_CARDS}
-            aria-label={`Deck com ${pending.length} de ${MAX_DECK_CARDS} cartas`}
-          >
-            <span style={{ width: `${(pending.length / MAX_DECK_CARDS) * 100}%` }} />
-          </div>
-          <p className={styles.deckMsg}>
-            {pending.length === 0
-              ? "Vazio — ponha com o +."
-              : pending.length === MAX_DECK_CARDS
-                ? "Completo."
-                : `Faltam ${MAX_DECK_CARDS - pending.length}.`}
-            {dirty && !saved ? " Salve para valer." : ""}
-          </p>
-          <div className={styles.deckList}>
-            {grouped.map(({ card, count }) => (
-              <div key={card.name} className={styles.deckItem}>
-                <button
-                  type="button"
-                  className={styles.deckItemMain}
-                  onClick={() => setPreview(card)}
-                  aria-label={`Ver ${card.name} ampliada`}
-                >
-                  <span className={styles.deckItemIcon}>
-                    <CardTypeIcon card={card} size={17} />
-                    {isCorruptedCard(card) && (
-                      <BiologicalIdentityIcon
-                        people={biologicalIdentityOf(card).people}
-                        element={biologicalIdentityOf(card).element}
-                        kind={biologicalIdentityOf(card).kind}
-                        size={15}
-                      />
-                    )}
-                  </span>
-                  <span className={styles.deckItemName}>
-                    {card.name}
-                    {count > 1 ? ` ×${count}` : ""}
-                  </span>
-                  <ManaOrb
-                    manaCost={card.manaCost}
-                    hpCostPercent={isCorruptedCard(card) ? card.hpCostPercent : undefined}
-                  />
-                </button>
-                <GameButton
-                  variant="icon"
-                  small
-                  onClick={() => addOne(card)}
-                  disabled={
-                    count >= player.usableCopies(card.name) ||
-                    pending.length >= MAX_DECK_CARDS
-                  }
-                  aria-label={`Pôr outra cópia de ${card.name} no deck`}
-                >
-                  <PlusIcon size={14} />
-                </GameButton>
-                <GameButton
-                  variant="icon"
-                  small
-                  onClick={() => removeOne(card)}
-                  aria-label={`Remover uma cópia de ${card.name} do deck`}
-                >
-                  <MinusIcon size={14} />
-                </GameButton>
-              </div>
-            ))}
-          </div>
-          <GameButton
-            variant="gold"
-            className={styles.saveButton}
-            onClick={save}
-            disabled={saved || !dirty}
-          >
-            {saved ? "✓ DECK SALVO!" : dirty ? "SALVAR DECK" : "DECK SALVO"}
-          </GameButton>
-        </aside>
-      </div>
-
-      {notice && (
+      {notice && !editing && (
         <p className={styles.notice} role="status">
           {notice}
         </p>
+      )}
+
+      {editing && (
+        <>
+          {/* Selecionador simplificado de cima: o deck sendo
+              montado, remover e salvar fechando os dois. */}
+          <section
+            className={styles.topStrip}
+            role="dialog"
+            aria-label={`Deck sendo montado: ${editing.name}`}
+            data-deck-top-strip=""
+          >
+            <div className={styles.topHead}>
+              <strong>{editing.name}</strong>
+              <span className={styles.topCount}>
+                {pending.length}/{MAX_DECK_CARDS}
+                {pending.length === MAX_DECK_CARDS
+                  ? " · completo"
+                  : pending.length === 0
+                    ? " · vazio"
+                    : ` · faltam ${MAX_DECK_CARDS - pending.length}`}
+              </span>
+              <span className={styles.topActions}>
+                <GameButton
+                  variant="primary"
+                  small
+                  className={styles.saveButton}
+                  onClick={save}
+                >
+                  Salvar deck
+                </GameButton>
+                <button
+                  type="button"
+                  className={styles.topClose}
+                  aria-label="Fechar montagem sem salvar"
+                  onClick={requestClose}
+                >
+                  ✕
+                </button>
+              </span>
+            </div>
+            <div className={styles.topScroll}>
+              {grouped.length === 0 ? (
+                <span className={styles.topEmpty}>
+                  <DeckIcon size={18} /> Sem cards aqui — escolha embaixo
+                </span>
+              ) : (
+                <ul className={styles.topTrack} aria-label="Cards do deck">
+                  {grouped.map(({ card, count }) => (
+                    <li key={card.name} className={styles.topItem}>
+                      <button
+                        type="button"
+                        className={styles.topPlate}
+                        onClick={() => setPreview(card)}
+                        aria-label={`Ver ${card.name} ampliada`}
+                      >
+                        <span className={styles.topPlateIcon}>
+                          <CardTypeIcon card={card} size={16} />
+                          {isCorruptedCard(card) && (
+                            <BiologicalIdentityIcon
+                              people={biologicalIdentityOf(card).people}
+                              element={biologicalIdentityOf(card).element}
+                              kind={biologicalIdentityOf(card).kind}
+                              size={14}
+                            />
+                          )}
+                        </span>
+                        <span className={styles.topPlateName}>
+                          {card.name}
+                          {count > 1 ? ` ×${count}` : ""}
+                        </span>
+                        <ManaOrb
+                          manaCost={card.manaCost}
+                          hpCostPercent={
+                            isCorruptedCard(card)
+                              ? card.hpCostPercent
+                              : undefined
+                          }
+                        />
+                      </button>
+                      <GameButton
+                        variant="icon"
+                        small
+                        onClick={() => removeOne(card)}
+                        aria-label={`Remover uma cópia de ${card.name} do deck`}
+                      >
+                        <MinusIcon size={14} />
+                      </GameButton>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+            {notice && (
+              <p className={styles.topNotice} role="status">
+                {notice}
+              </p>
+            )}
+          </section>
+
+          {/* Selecionador de baixo: fica aberto escolhendo, a
+              carta escolhida sobe para o de cima. */}
+          <CardShowcase
+            title="Cards"
+            subtitle={`${available.length} cards · clique para pôr no deck`}
+            ariaLabel={`Cards para montar ${editing.name}`}
+            closeLabel="Fechar montagem sem salvar"
+            onClose={requestClose}
+            listLabel="Cards disponíveis para o deck"
+            filters={
+              <>
+                <input
+                  className={styles.search}
+                  type="search"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="Buscar card…"
+                  aria-label="Buscar card para o deck"
+                />
+                <CardIconFilters filters={filters} onChange={setFilters} />
+              </>
+            }
+            empty={
+              available.length === 0 ? (
+                <EmptyCardSlot
+                  label={filterApplied ? "Nenhum card" : "Sem cards aqui"}
+                  onClearFilters={
+                    filterApplied
+                      ? () => {
+                          setSearch("");
+                          setFilters(defaultCardFilters("cost"));
+                        }
+                      : undefined
+                  }
+                />
+              ) : undefined
+            }
+          >
+            {available.map((card) => {
+              const count = inPending(card.name);
+              const usable = player.usableCopies(card.name);
+              const spare = spareCount(card);
+              const full =
+                count >= usable || pending.length >= MAX_DECK_CARDS;
+              return (
+                <li key={card.name} className={styles.pickItem}>
+                  <button
+                    type="button"
+                    data-card-name={card.name}
+                    className={`${styles.pickCard} ${count > 0 ? styles.pickCardIn : ""}`}
+                    aria-label={`Pôr ${card.name} no deck`}
+                    onMouseEnter={(event) =>
+                      setHover({
+                        card,
+                        left: event.currentTarget.getBoundingClientRect().left,
+                        width:
+                          event.currentTarget.getBoundingClientRect().width,
+                      })
+                    }
+                    onMouseLeave={() => setHover(null)}
+                    onClick={() => {
+                      setHover(null);
+                      if (
+                        window.matchMedia?.(
+                          "(hover: none) and (pointer: coarse)"
+                        )?.matches
+                      ) {
+                        setTap(card);
+                      } else {
+                        addOne(card);
+                      }
+                    }}
+                  >
+                    <Card
+                      card={card}
+                      variant="plain"
+                      inDeck={count > 0}
+                      disabled={full}
+                    />
+                    <span className={styles.pickMeta}>
+                      {count}/{usable} no deck{card.devOnly ? " · DEV" : ""}
+                    </span>
+                  </button>
+                  {spare > 0 && (
+                    <GameButton
+                      variant="icon"
+                      small
+                      className={styles.dismantleButton}
+                      onClick={() => setDismantling(card)}
+                      aria-label={`Desmontar uma cópia sobrando de ${card.name}`}
+                      title="Desmontar cópia sobrando"
+                    >
+                      <DismantleIcon size={15} />
+                    </GameButton>
+                  )}
+                </li>
+              );
+            })}
+          </CardShowcase>
+
+          {hover && (
+            <CardHoverPreview
+              card={hover.card}
+              left={hover.left}
+              width={hover.width}
+            />
+          )}
+          {tap && (
+            <CardTapPreview
+              card={tap}
+              reason={`${inPending(tap.name)}/${player.usableCopies(tap.name)} no deck`}
+              onClose={() => setTap(null)}
+              actions={
+                <>
+                  <GameButton variant="ghost" onClick={() => setTap(null)}>
+                    Voltar
+                  </GameButton>
+                  <GameButton
+                    variant="primary"
+                    onClick={() => {
+                      addOne(tap);
+                      setTap(null);
+                    }}
+                  >
+                    <PlusIcon size={16} /> Pôr no deck
+                  </GameButton>
+                </>
+              }
+            />
+          )}
+        </>
+      )}
+
+      {confirmDiscard && (
+        <DecisionPopup
+          title="Sair sem salvar?"
+          text="As mudanças deste deck ainda não foram salvas."
+          confirmLabel="Sair sem salvar"
+          cancelLabel="Continuar montando"
+          onCancel={() => setConfirmDiscard(false)}
+          onConfirm={closeEditor}
+        />
       )}
 
       {dismantling && (

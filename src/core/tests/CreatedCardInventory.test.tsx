@@ -180,6 +180,11 @@ describe("peça criada no inventário, deck e forja", () => {
     const deckHost = await render(
       <DeckPanel player={player} createPlayer={() => undefined} />
     );
+    // Aba Decks: clicar num box abre os mostradores.
+    await click(
+      deckHost.querySelector('[aria-label^="Montar Deck Iniciante"]') ??
+        deckHost.querySelector('[aria-label^="Montar "]')
+    );
     const deckSearch = deckHost.querySelector(
       'input[aria-label="Buscar card para o deck"]'
     ) as HTMLInputElement;

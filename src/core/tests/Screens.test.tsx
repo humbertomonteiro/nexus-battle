@@ -178,7 +178,10 @@ describe("telas principais", () => {
     await clickByText("Alquimista");
     await clickByText("Decks");
     expect(container.textContent).toContain("Montagem de Deck");
-    expect(container.textContent).toContain("Deck Iniciante (5/14)");
+    expect(container.textContent).toContain("Deck Iniciante");
+    expect(
+      container.querySelector('[aria-label="Montar Deck Iniciante, 5 de 14 cards"]')
+    ).toBeTruthy();
     expect(container.textContent).toContain("Deck 2");
     expect(container.textContent).toContain("Deck 3");
   });
