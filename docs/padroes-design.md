@@ -175,8 +175,11 @@ Antes de escrever CSS novo, procure o componente que já resolve:
   principal, abrem o selecionador com qualquer relíquia da
   mesma raridade da principal — escolhe os três e fecha.
   Botão Fundir é o principal vivo do root, só habilita com
-  os três, chance acima dele (85/50/30%, joia garante o
-  Legado); desabilitado cinza, diferença clara. Fundir anima o objeto brilhando:
+  os três, chance curta acima dele (85/50/30%, joia garante o
+  Legado) e sem caixa de explicação ao redor do botão -- o
+  sistema de chance mora no `?` do canto direito, seletores
+  grandes com respiro no desktop e no mobile (28/12);
+  desabilitado cinza, diferença clara. Fundir anima o objeto brilhando:
   sucesso aumenta o brilho na nova raridade, falha apaga
   tremendo, com sons de forja; reduced-motion suaviza, não
   some. Cada cópia rola os próprios atributos (inteiro na

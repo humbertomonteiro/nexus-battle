@@ -131,7 +131,7 @@ describe("fundir relíquias na forja", () => {
     expect(
       sacrificeCircles.every((b) => (b as HTMLButtonElement).disabled)
     ).toBe(true);
-    expect(host.textContent).toContain("85%");
+    expect(host.querySelector('[aria-label="Como funciona a chance de fundir"]')).toBeTruthy();
     await clickLabel(host, "Escolher a relíquia principal");
     // Filtros só com ícones: raridade e tipo, sem texto escrito.
     expect(
@@ -206,12 +206,17 @@ describe("fundir relíquias na forja", () => {
     expect(
       sacrificeCircles.every((b) => (b as HTMLButtonElement).disabled)
     ).toBe(true);
-    expect(host.textContent).toContain("85%");
+    expect(host.querySelector('[aria-label="Como funciona a chance de fundir"]')).toBeTruthy();
     await clickLabel(host, "Escolher a relíquia principal");
     await clickLabel(host, "Filtrar RARA");
     await clickLabel(host, "Escolher Martelo de Guerra");
     expect(host.textContent).toContain("Chance de acerto: 50%");
-    expect(host.textContent).toContain("principal fica");
+    // Sem caixa de explicação: o risco mora no "?" do canto.
+    expect(host.textContent).not.toContain("principal fica");
+    await clickLabel(host, "Como funciona a chance de fundir");
+    expect(host.textContent).toContain("85%");
+    expect(host.textContent).toContain("principal");
+    await clickLabel(host, "Fechar explicação");
 
     await clickLabel(host, "Trocar principal");
     await clickLabel(host, "Filtrar LENDÁRIA");
@@ -241,7 +246,7 @@ describe("fundir relíquias na forja", () => {
     expect(
       sacrificeCircles.every((b) => (b as HTMLButtonElement).disabled)
     ).toBe(true);
-    expect(host.textContent).toContain("85%");
+    expect(host.querySelector('[aria-label="Como funciona a chance de fundir"]')).toBeTruthy();
     await clickLabel(host, "Escolher a relíquia principal");
     await clickLabel(host, "Filtrar RARA");
     await clickLabel(host, "Escolher Martelo de Guerra");
@@ -297,7 +302,7 @@ describe("fundir relíquias na forja", () => {
     expect(
       sacrificeCircles.every((b) => (b as HTMLButtonElement).disabled)
     ).toBe(true);
-    expect(host.textContent).toContain("85%");
+    expect(host.querySelector('[aria-label="Como funciona a chance de fundir"]')).toBeTruthy();
     await clickLabel(host, "Escolher a relíquia principal");
     await clickLabel(host, "Escolher Manopla da Sinergia");
     await clickLabel(host, "Escolher sacrifício 1");

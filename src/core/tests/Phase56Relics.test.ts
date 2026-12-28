@@ -33,7 +33,7 @@ import { migrateSavedPlayer } from "../services/SaveMigration";
  * Drop só na história; DEV sem contaminar a coleção real.
  * 28/12: slots redondos no alquimista, melhorar grau com
  * Fragmento de Relíquia + moedas, Legado Grau II/III abre
- * anexo só para Legado da mesma família a 50% / 25%.
+ * anexo só para Legado da mesma categoria a 50% / 25%.
  */
 
 const relic = (
@@ -396,20 +396,21 @@ describe("melhorar grau e anexar Legado (28/12)", () => {
     expect(player.realEconomy.coins).toBe(3500);
   });
 
-  test("anexo só Legado mesma família, Grau II abre um e III abre dois", () => {
+  test("anexo Legado mesma categoria (outra família pode), Grau II abre um e III abre dois", () => {
     const player = makePlayer({
       relics: stateWith([
         relic("main", "hammer-duration", "legacy", { primary: 14, percent: 11 }),
         relic("annex", "hammer-duration", "legacy", { primary: 12, percent: 11 }),
         relic("other-family", "hammer-weapon", "legacy", { primary: 30, percent: 18 }),
         relic("legendary", "hammer-duration", "legendary", { primary: 11, percent: 10 }),
+        relic("other-category", "orb-element", "legacy", { primary: 14, percent: 10 }),
       ]),
     });
     player.equipRelic("hammer", "main");
     // Grau II: primeiro anexo abre a 50%, segundo continua fechado.
     expect(relicGrade(player.relics.owned[0])).toBe(2);
     expect(player.annexRelic("hammer", 1, "annex")).toBe(false);
-    expect(player.annexRelic("hammer", 0, "other-family")).toBe(false);
+    expect(player.annexRelic("hammer", 0, "other-category")).toBe(false);
     expect(player.annexRelic("hammer", 0, "legendary")).toBe(false);
     expect(player.annexRelic("hammer", 0, "annex")).toBe(true);
     const bonuses = player.relicBonuses();
@@ -443,7 +444,7 @@ describe("melhorar grau e anexar Legado (28/12)", () => {
       owned: [
         relic("main", "orb-element", "legacy", { primary: 12, percent: 8 }),
         relic("ok", "orb-element", "legacy", { primary: 10, percent: 6 }),
-        relic("wrong", "orb-strength", "legacy", { primary: 14, percent: 10 }),
+        relic("wrong", "hammer-weapon", "legacy", { primary: 28, percent: 16 }),
       ],
       equipped: { gauntlet: null, hammer: null, orb: "main" },
       annexed: {

@@ -340,7 +340,7 @@ describe("telas da dupla", () => {
     // Fundir existe de verdade (27/12): nada de "Em breve".
     expect(host.textContent).toContain("Selecionar relíquia");
     expect(host.textContent).toContain("Fundir para alcançar outro nível");
-    expect(host.textContent).toContain("Comum → rara 85%");
+    expect(host.querySelector('[aria-label="Como funciona a chance de fundir"]')).toBeTruthy();
     expect(host.textContent).not.toContain("Em breve");
     await click(host, "Aprimorar");
     await click(host, "Cards");

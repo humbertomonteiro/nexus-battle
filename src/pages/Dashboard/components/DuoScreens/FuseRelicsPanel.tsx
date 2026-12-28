@@ -20,6 +20,7 @@ import CardShowcase, { EmptyCardSlot } from "../../../../ui/CardShowcase";
 import DecisionPopup from "../../../../ui/DecisionPopup";
 import { RelicCornerBadges, RelicDisc, RelicPick } from "../../../../ui/RelicDisc";
 import GameButton from "../../../../ui/GameButton";
+import HelpTip from "../../../../ui/HelpTip";
 import { playBattleSound } from "../../../../ui/battleSounds";
 import {
   CrownIcon,
@@ -52,7 +53,10 @@ import styles from "./FuseRelicsPanel.module.css";
  * animação pelo grau, botão para equipar na aba de relíquias e
  * fechar (botão ou clique fora) -- Humberto, 27/12 noite.
  * Layout da relíquia: ícone de raridade no canto superior
- * esquerdo e grau no canto superior direito.
+ * esquerdo e grau no canto superior direito. Sem caixa de
+ * explicação ao redor do botão (28/12): o sistema de chance
+ * mora no "?" do canto direito; seletores maiores e espaços
+ * melhores no desktop e no mobile.
  */
 
 const TYPE_ICONS: Record<RelicType, (size: number) => React.ReactNode> = {
@@ -306,6 +310,16 @@ export default function FuseRelicsPanel({
   return (
     <div className={styles.wrap}>
       <div className={styles.stage} aria-label="Fundir relíquias">
+        <span className={styles.chanceHelp}>
+          <HelpTip label="Como funciona a chance de fundir" align="right">
+            Fundir consome 3 relíquias da mesma raridade da principal
+            para tentar subir um nível: comum → rara 85%, rara →
+            lendária 50%, lendária → Legado 30% — ou 100% garantindo
+            com {RELICS.legacyJewelCost} joias. Se falhar, a principal
+            fica e os sacrifícios se perdem. Se der certo, ela mantém
+            a família e rerola os atributos na nova faixa.
+          </HelpTip>
+        </span>
         <button
           type="button"
           className={`${styles.mainCircle} ${mainRarityClass} ${
@@ -406,7 +420,7 @@ export default function FuseRelicsPanel({
           })}
         </div>
 
-        <div className={styles.tryBox}>
+        <div className={styles.tryArea}>
           {terms ? (
             <>
               <span className={styles.chance}>
@@ -422,11 +436,6 @@ export default function FuseRelicsPanel({
               {jewelMissing && (
                 <span className={styles.warning}>
                   Joias insuficientes para garantir o Legado.
-                </span>
-              )}
-              {terms.chance < 100 && (
-                <span className={styles.warning}>
-                  Se falhar, a principal fica e os sacrifícios se perdem.
                 </span>
               )}
               {terms.next === "legacy" && (
@@ -457,12 +466,7 @@ export default function FuseRelicsPanel({
                 </div>
               )}
             </>
-          ) : (
-            <span className={styles.chanceHint}>
-              Comum → rara 85% · rara → lendária 50% · lendária → legado
-              30%
-            </span>
-          )}
+          ) : null}
           <GameButton
             variant="primary"
             className={styles.fuseButton}

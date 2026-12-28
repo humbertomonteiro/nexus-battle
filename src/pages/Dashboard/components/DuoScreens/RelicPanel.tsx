@@ -38,7 +38,8 @@ import styles from "./RelicPanel.module.css";
  * a coleção mora no inventário. Melhorar grau usa Fragmento
  * de Relíquia + moedas no botão Melhorar. Legado equipada
  * abre slots de anexo pelo grau (II um, III dois): só outra
- * Legado da mesma família anexa, a 50% / 25% do efeito.
+ * Legado da mesma categoria anexa (outra família
+ * pode, 28/12), a 50% / 25% do efeito.
  */
 
 const TYPE_SUBTITLES: Record<RelicType, string> = {
@@ -164,7 +165,7 @@ export default function RelicPanel({
       usable.filter(
         (relic) =>
           relic.rarity === "legacy" &&
-          relic.defId === main.defId &&
+          relicDefById(relic.defId)?.type === type &&
           Boolean(relic.devOnly) === Boolean(main.devOnly) &&
           !equippedUids.has(relic.uid) &&
           (!annexedUids.has(relic.uid) ||
@@ -195,7 +196,8 @@ export default function RelicPanel({
           Melhorar grau custa Fragmento de Relíquia + moedas e sobe os
           valores dentro da faixa, sem rerolar. Legado equipada abre anexo
           pelo grau: Grau II um espaço, Grau III dois -- só outra Legado da
-          mesma família anexa, valendo 50% no primeiro espaço e 25% no
+          mesma categoria anexa (outra família pode), valendo 50% no primeiro
+          espaço e 25% no
           segundo. Para evoluir a raridade, use Fundir na forja. Relíquias
           e fragmentos caem na história, em fases específicas.
           {player.devAllCards
@@ -294,7 +296,7 @@ export default function RelicPanel({
                             ? `Anexo ${slot + 1} abre no Grau ${slot === 0 ? "II" : "III"}`
                             : annex && annexDef
                               ? `Anexo ${slot + 1}: ${annexDef.name} a ${share}. Trocar anexo`
-                              : `Escolher anexo ${slot + 1} Legado da mesma família a ${share}`
+                              : `Escolher anexo ${slot + 1} Legado da mesma categoria a ${share}`
                         }
                         onClick={() =>
                           openSelector({ kind: "annex", type, slot })
@@ -322,7 +324,7 @@ export default function RelicPanel({
                               {unlocked ? `Anexar ${share}` : `Grau ${slot === 0 ? "II" : "III"}`}
                             </strong>
                             <small>
-                              {unlocked ? "Legado · mesma família" : "abre o anexo"}
+                              {unlocked ? "Legado · mesma categoria" : "abre o anexo"}
                             </small>
                           </>
                         )}
@@ -384,7 +386,7 @@ export default function RelicPanel({
           subtitle={
             selector.kind === "main"
               ? `${selectorChoices.length} relíquias · toque para equipar`
-              : `Legado · mesma família${selectorMain ? ` de ${relicDefById(selectorMain.defId)!.name}` : ""}`
+              : `Legado · mesma categoria${selectorMain ? ` de ${relicDefById(selectorMain.defId)!.name}` : ""}`
           }
           ariaLabel={
             selector.kind === "main"

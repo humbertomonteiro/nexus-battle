@@ -780,7 +780,8 @@ export class Player {
   /**
    * Annexes a Legado to the equipped Legado main (28/12):
    * slot 0 opens at Grau II (50% effect), slot 1 at Grau III
-   * (25%); only a Legado of the same family annexes, never a
+   * (25%); only a Legado of the same category (another family
+   * is fine, 28/12) annexes, never a
    * main or a copy already annexed. Null clears the slot.
    */
   annexRelic(type: RelicType, slot: number, uid: string | null): boolean {
@@ -797,7 +798,8 @@ export class Player {
     const annex = usable.find((r) => r.uid === uid);
     if (!main || !annex) return false;
     if (relicAnnexSlots(main) <= slot) return false;
-    if (annex.rarity !== "legacy" || annex.defId !== main.defId) return false;
+    if (annex.rarity !== "legacy" || relicDefById(annex.defId)?.type !== type)
+      return false;
     if (Boolean(annex.devOnly) !== Boolean(main.devOnly)) return false;
     if (Object.values(state.equipped).includes(uid)) return false;
     const already = (Object.keys(state.annexed) as RelicType[]).some((t) =>

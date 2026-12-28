@@ -25,7 +25,8 @@
  * Grade improves in the relic tab with Fragmento de
  * Relíquia + coins (28/12). An equipped Legado opens annex
  * slots by grade -- II: one annex, III: two -- and only a
- * Legado of the same family annexes, at 50% / 25% effect.
+ * Legado of the same category annexes (another family
+ * is fine, 28/12), at 50% / 25% effect.
  *
  * Relics drop ONLY in the story, in specific phases of each
  * area (his decision) -- nothing in training drops them.
@@ -337,7 +338,8 @@ export interface RelicState {
   /**
    * Annexed Legado uids per type (28/12): two slots, opened
    * by the equipped Legado grade (II one, III two). Only a
-   * Legado of the same family annexes.
+   * Legado of the same category annexes (another
+   * family is fine, 28/12).
    */
   annexed: Record<RelicType, (string | null)[]>;
   /** Results of sacrifices made among DEV copies (test only). */
@@ -604,7 +606,7 @@ export function normalizeRelics(
   };
   // Annexes sanitize against the real rules (28/12): main is
   // Legado, grade opens the slot, annex is Legado of the same
-  // family, nothing repeats or doubles as an equipped main.
+  // category (another family is fine), nothing repeats.
   const usable = new Map(
     [...owned, ...devOwned, ...devRelicCopies()].map((r) => [r.uid, r])
   );
@@ -621,7 +623,11 @@ export function normalizeRelics(
         return null;
       if (relicGrade(main) < slot + 2 || taken.has(uid)) return null;
       const annex = usable.get(uid);
-      if (!annex || annex.rarity !== "legacy" || annex.defId !== main.defId)
+      if (
+        !annex ||
+        annex.rarity !== "legacy" ||
+        relicDefById(annex.defId)?.type !== type
+      )
         return null;
       if (Boolean(annex.devOnly) !== Boolean(main.devOnly)) return null;
       taken.add(uid);
@@ -799,12 +805,16 @@ export function equippedRelicBonuses(
     const def = relicDefById(relic.defId);
     if (!def || def.type !== type) continue;
     addBonus(relicBonusOf(relic));
-    // Annexed Legado of the same family (28/12): slot opened
+    // Annexed Legado of the same category (28/12): slot opened
     // by the main grade, effect at 50% / 25%.
     const slots = relicAnnexSlots(relic);
     (state.annexed?.[type] ?? []).slice(0, slots).forEach((annexUid, slot) => {
       const annex = annexUid ? usable.get(annexUid) : undefined;
-      if (!annex || annex.rarity !== "legacy" || annex.defId !== relic.defId)
+      if (
+        !annex ||
+        annex.rarity !== "legacy" ||
+        relicDefById(annex.defId)?.type !== type
+      )
         return;
       addBonus(relicBonusOf(annex), RELICS.annexShares[slot]);
     });

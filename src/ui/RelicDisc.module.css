@@ -23,12 +23,12 @@
   height: 68px;
 }
 .disc-main {
-  width: 82px;
-  height: 82px;
+  width: 84px;
+  height: 84px;
 }
 .disc-small {
-  width: 54px;
-  height: 54px;
+  width: 48px;
+  height: 48px;
 }
 .disc-created {
   width: 118px;
@@ -209,5 +209,13 @@ button.pick:hover {
   .disc-created {
     width: 62px;
     height: 62px;
+  }
+  .disc-main {
+    width: 36px;
+    height: 36px;
+  }
+  .disc-small {
+    width: 28px;
+    height: 28px;
   }
 }

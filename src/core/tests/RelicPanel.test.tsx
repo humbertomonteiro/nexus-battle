@@ -13,7 +13,7 @@ import { Nexians } from "../../data/NexiansData";
  * redondos iguais ao principal do Fundir, cada um o próprio
  * selecionador já filtrado pelo slot; sem lista embaixo.
  * Melhorar grau com Fragmento de Relíquia + moedas. Legado
- * Grau II/III abre anexo só para Legado da mesma família.
+ * Grau II/III abre anexo para Legado da mesma categoria.
  */
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT =
@@ -34,6 +34,7 @@ function makePlayer(extra: Partial<PlayerProps> = {}): Player {
       relic("other", "hammer-weapon", "legacy", { primary: 30, percent: 18 }),
       relic("gauntlet", "gauntlet-synergy", "rare", { primary: 9 }),
       relic("orb", "orb-element", "common", { primary: 2 }),
+      relic("orb-legacy", "orb-element", "legacy", { primary: 12, percent: 8 }),
     ],
     equipped: { gauntlet: null, hammer: "main", orb: null },
     annexed: { gauntlet: [null, null], hammer: [null, null], orb: [null, null] },
@@ -99,7 +100,7 @@ describe("relíquias do alquimista", () => {
     expect(player.relics.equipped.gauntlet).toBe("gauntlet");
   });
 
-  test("Legado Grau II abre um anexo; seletor só Legado da mesma família", async () => {
+  test("Legado Grau II abre um anexo; seletor Legado da mesma categoria, outra família entra", async () => {
     const player = makePlayer();
     const host = await render(player);
     // Segundo anexo fechado até o Grau III.
@@ -109,11 +110,17 @@ describe("relíquias do alquimista", () => {
     expect(locked.disabled).toBe(true);
 
     await clickLabel(host, "Escolher anexo 1");
-    expect(host.textContent).toContain("mesma família");
-    // Martelo de Guerra (outra família) não entra no anexo.
+    expect(host.textContent).toContain("mesma categoria");
+    // Martelo de Guerra (outra família, mesma categoria) entra
+    // no anexo (28/12); outra categoria não aparece.
     expect(
       [...host.querySelectorAll("button")].some((b) =>
         b.getAttribute("aria-label")?.startsWith("Anexar Martelo de Guerra")
+      )
+    ).toBe(true);
+    expect(
+      [...host.querySelectorAll("button")].some((b) =>
+        b.getAttribute("aria-label")?.startsWith("Anexar Orbe")
       )
     ).toBe(false);
     await clickLabel(host, "Anexar Martelo Duradouro");
