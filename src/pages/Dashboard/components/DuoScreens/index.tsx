@@ -221,7 +221,7 @@ export function AlchemistScreen({
         )}
 
         {section === "forge" && (
-          <ForgePanel player={player} createPlayer={createPlayer} />
+          <ForgePanel player={player} createPlayer={createPlayer} onGoRelics={() => setSection("relics")} />
         )}
 
         {section === "decks" && (

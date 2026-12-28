@@ -47,6 +47,11 @@ import styles from "./FuseRelicsPanel.module.css";
  * o brilho na nova raridade, falha apaga com tremor — com sons
  * de forja. Equipada nunca sacrifica. Risco abre o popup de
  * decisão (com "não mostrar novamente"); garantido não pergunta.
+ * Sucesso não é aviso de texto: mostra a relíquia criada com
+ * animação pelo grau, botão para equipar na aba de relíquias e
+ * fechar (botão ou clique fora) -- Humberto, 27/12 noite.
+ * Layout da relíquia: ícone de raridade no canto superior
+ * esquerdo e grau no canto superior direito.
  */
 
 const TYPE_ICONS: Record<RelicType, (size: number) => React.ReactNode> = {
@@ -77,13 +82,17 @@ type FusePhase = "charging" | "success" | "fail";
 export default function FuseRelicsPanel({
   player,
   createPlayer,
+  onGoRelics,
 }: {
   player: Player;
   createPlayer: (props: PlayerProps) => void;
+  /** Leva para a aba de relíquias do alquimista (equipar). */
+  onGoRelics?: () => void;
 }) {
   const [rarityFilter, setRarityFilter] = useState<
     Exclude<RelicRarity, "legacy">
   >("common");
+  const [typeFilter, setTypeFilter] = useState<RelicType | "all">("all");
   const [selector, setSelector] = useState<"main" | "sacrifices" | null>(
     null
   );
@@ -93,6 +102,9 @@ export default function FuseRelicsPanel({
   const [result, setResult] = useState<{ title: string; text: string } | null>(
     null
   );
+  // Relíquia criada na fusão que deu certo: aparece em cena com
+  // animação pelo grau, no lugar do aviso de texto (27/12).
+  const [created, setCreated] = useState<OwnedRelic | null>(null);
   const [phase, setPhase] = useState<FusePhase | null>(null);
   // Snapshot do que está fundindo: o sacrifício consome as peças
   // na hora (e a principal DEV troca de uid), mas a animação
@@ -132,8 +144,16 @@ export default function FuseRelicsPanel({
   const fusing = phase !== null;
 
   const mainChoices = useMemo(
-    () => sortRelics(usable.filter((r) => r.rarity === rarityFilter)),
-    [usable, rarityFilter]
+    () =>
+      sortRelics(
+        usable.filter(
+          (r) =>
+            r.rarity === rarityFilter &&
+            (typeFilter === "all" ||
+              relicDefById(r.defId)?.type === typeFilter)
+        )
+      ),
+    [usable, rarityFilter, typeFilter]
   );
 
   const eligibleSacrifices = useMemo(() => {
@@ -169,6 +189,7 @@ export default function FuseRelicsPanel({
     setSelector(null);
     setConfirming(false);
     setResult(null);
+    setCreated(null);
     setLegacyWithJewels(false);
   };
 
@@ -219,17 +240,15 @@ export default function FuseRelicsPanel({
       window.setTimeout(() => {
         setPhase(null);
         setAnimSnapshot(null);
-        setResult(
-          outcome.success
-            ? {
-                title: "Fusão deu certo!",
-                text: `${mainDef.name} fundiu e subiu para ${RELIC_RARITY_LABELS[terms.next]}!`,
-              }
-            : {
-                title: "A fusão falhou",
-                text: `${mainDef.name} foi mantida e os sacrifícios se perderam.`,
-              }
-        );
+        if (outcome.success) {
+          // Sem aviso de "deu certo": a relíquia criada aparece.
+          setCreated(outcome.relic);
+        } else {
+          setResult({
+            title: "A fusão falhou",
+            text: `${mainDef.name} foi mantida e os sacrifícios se perderam.`,
+          });
+        }
         setMainUid(null);
         setSacrificeUids([]);
         createPlayer(player.toProps());
@@ -259,6 +278,22 @@ export default function FuseRelicsPanel({
         ? styles[`rarity-${displayMain.rarity}`]
         : "";
 
+  // Layout da relíquia (27/12): raridade no canto superior
+  // esquerdo, grau no canto superior direito.
+  const cornerBadges = (relic: OwnedRelic, raritySize = 18) => (
+    <>
+      <span
+        className={styles.cornerRarity}
+        aria-label={`Raridade ${RELIC_RARITY_LABELS[relic.rarity]}`}
+      >
+        <RarityIcon rarity={relic.rarity} size={raritySize} />
+      </span>
+      <span className={styles.cornerGrade}>
+        {RELIC_GRADE_LABELS[relicGrade(relic)]}
+      </span>
+    </>
+  );
+
   const relicPick = (
     relic: OwnedRelic,
     onPick: () => void,
@@ -278,11 +313,10 @@ export default function FuseRelicsPanel({
           aria-pressed={selected}
           onClick={onPick}
         >
+          {cornerBadges(relic)}
           <span className={styles.pickDisc}>{TYPE_ICONS[def.type](34)}</span>
           <span className={styles.pickText}>
-            <strong>
-              {def.name} · {RELIC_GRADE_LABELS[relicGrade(relic)]}
-            </strong>
+            <strong>{def.name}</strong>
             <small>
               {RELIC_TYPE_LABELS[def.type]} · {def.variant} ·{" "}
               {RELIC_RARITY_LABELS[relic.rarity]}
@@ -317,12 +351,12 @@ export default function FuseRelicsPanel({
         >
           {displayMain && displayMainDef ? (
             <>
+              {cornerBadges(displayMain, 20)}
               <span className={styles.mainDisc}>
                 {TYPE_ICONS[displayMainDef.type](58)}
               </span>
               <strong>
-                {displayMainDef.name} ·{" "}
-                {RELIC_GRADE_LABELS[relicGrade(displayMain)]}
+                {displayMainDef.name}
                 {terms?.next === "legacy" && <CrownIcon size={14} />}
               </strong>
               <small className={styles.mainMeta}>
@@ -345,8 +379,8 @@ export default function FuseRelicsPanel({
               <span className={`${styles.mainDisc} ${styles.discEmpty}`}>
                 <FuseIcon size={52} />
               </span>
-              <strong>Relíquia principal</strong>
-              <small>Toque para escolher quem vai evoluir</small>
+              <strong>Selecionar relíquia</strong>
+              <small>Fundir para alcançar outro nível</small>
             </>
           )}
         </button>
@@ -379,13 +413,13 @@ export default function FuseRelicsPanel({
               >
                 {sacrifice && def ? (
                   <>
+                    {cornerBadges(sacrifice, 14)}
                     <span className={styles.sacrificeDisc}>
                       {TYPE_ICONS[def.type](34)}
                     </span>
                     <strong>{def.name}</strong>
                     <small>
-                      {RELIC_RARITY_LABELS[sacrifice.rarity]} ·{" "}
-                      {RELIC_GRADE_LABELS[relicGrade(sacrifice)]}
+                      {RELIC_RARITY_LABELS[sacrifice.rarity]}
                       {sacrifice.devOnly ? " · DEV" : ""}
                     </small>
                   </>
@@ -480,22 +514,48 @@ export default function FuseRelicsPanel({
           listLabel="Relíquias para evoluir"
           filters={
             <div
-              className={styles.rarityFilters}
+              className={styles.iconFilters}
               role="group"
-              aria-label="Raridade para evoluir"
+              aria-label="Filtrar relíquias"
             >
               {(["common", "rare", "legendary"] as const).map((rarity) => (
                 <button
                   key={rarity}
                   type="button"
-                  className={`${styles.rarityButton} ${rarityFilter === rarity ? styles.rarityActive : ""}`}
+                  className={`${styles.iconFilter} ${rarityFilter === rarity ? styles.iconFilterActive : ""}`}
                   aria-pressed={rarityFilter === rarity}
                   aria-label={`Filtrar ${RELIC_RARITY_LABELS[rarity]}`}
+                  title={RELIC_RARITY_LABELS[rarity]}
                   onClick={() => setRarityFilter(rarity)}
                 >
-                  <RarityIcon rarity={rarity} size={14} />
-                  {RELIC_RARITY_LABELS[rarity]}
-                  <span>{usable.filter((r) => r.rarity === rarity).length}</span>
+                  <RarityIcon rarity={rarity} size={22} />
+                  <span>
+                    {usable.filter((r) => r.rarity === rarity).length}
+                  </span>
+                </button>
+              ))}
+              <span className={styles.iconFilterDivider} aria-hidden="true" />
+              <button
+                type="button"
+                className={`${styles.iconFilter} ${typeFilter === "all" ? styles.iconFilterActive : ""}`}
+                aria-pressed={typeFilter === "all"}
+                aria-label="Filtrar todos os tipos"
+                title="Todos os tipos"
+                onClick={() => setTypeFilter("all")}
+              >
+                <FuseIcon size={20} />
+              </button>
+              {RELIC_TYPES.map((type) => (
+                <button
+                  key={type}
+                  type="button"
+                  className={`${styles.iconFilter} ${typeFilter === type ? styles.iconFilterActive : ""}`}
+                  aria-pressed={typeFilter === type}
+                  aria-label={`Filtrar ${RELIC_TYPE_LABELS[type]}`}
+                  title={RELIC_TYPE_LABELS[type]}
+                  onClick={() => setTypeFilter(type)}
+                >
+                  {TYPE_ICONS[type](22)}
                 </button>
               ))}
             </div>
@@ -563,6 +623,51 @@ export default function FuseRelicsPanel({
           onCancel={() => setConfirming(false)}
           onConfirm={(dontShowAgain) => tryFuse(dontShowAgain)}
         />
+      )}
+
+      {created && relicDefById(created.defId) && (
+        <div
+          className={styles.createdBackdrop}
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Relíquia criada: ${relicDefById(created.defId)!.name}`}
+          onClick={() => setCreated(null)}
+        >
+          <div
+            className={`${styles.createdBox} ${styles[`rarity-${created.rarity}`]} ${styles[`createdGrade${relicGrade(created)}`]}`}
+            onClick={(event) => event.stopPropagation()}
+          >
+            {cornerBadges(created, 24)}
+            <span className={styles.createdDisc}>
+              {TYPE_ICONS[relicDefById(created.defId)!.type](72)}
+            </span>
+            <strong className={styles.createdName}>
+              {relicDefById(created.defId)!.name}
+              {created.rarity === "legacy" && <CrownIcon size={16} />}
+            </strong>
+            <small className={styles.createdMeta}>
+              {RELIC_TYPE_LABELS[relicDefById(created.defId)!.type]} ·{" "}
+              {relicDefById(created.defId)!.variant} ·{" "}
+              {RELIC_RARITY_LABELS[created.rarity]}
+              {created.devOnly ? " · DEV" : ""}
+            </small>
+            <p className={styles.createdEffect}>{relicEffectText(created)}</p>
+            <div className={styles.createdActions}>
+              <GameButton
+                variant="primary"
+                onClick={() => {
+                  setCreated(null);
+                  onGoRelics?.();
+                }}
+              >
+                Equipar
+              </GameButton>
+              <GameButton variant="ghost" onClick={() => setCreated(null)}>
+                Fechar
+              </GameButton>
+            </div>
+          </div>
+        </div>
       )}
 
       {result && (

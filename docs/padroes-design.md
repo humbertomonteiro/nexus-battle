@@ -140,7 +140,10 @@ Antes de escrever CSS novo, procure o componente que já resolve:
 - Fundir relíquias: relíquia é objeto com ícone (imagem sem
   fundo quando houver arte), nunca card. Círculo grande no
   centro é a principal e o próprio selecionador (mostrador
-  das receitas com as relíquias, filtro de raridade); três
+  das receitas com as relíquias, filtros só com ícones --
+  gema da raridade e forma do tipo; botão vazio diz
+  "Selecionar relíquia / Fundir para alcançar outro nível");
+  três
   círculos menores embaixo já em tela, desativados sem
   principal, abrem o selecionador com qualquer relíquia da
   mesma raridade da principal — escolhe os três e fecha.
@@ -157,7 +160,13 @@ Antes de escrever CSS novo, procure o componente que já resolve:
   três Martelos, Orbe do Elemento e Orbe da Força. Ao
   fundir, a principal mantém a família e rerola na nova
   faixa; afixo não vem com a relíquia, entra depois na aba
-  de relíquias do humano;
+  de relíquias do humano. Layout da relíquia: ícone de
+  raridade no canto superior esquerdo e grau no canto
+  superior direito (selecionador, círculos e criada).
+  Sucesso não é aviso de "deu certo": mostra a relíquia
+  criada com animação pelo grau (I sobe, II pulsa, III
+  estoura o brilho), botão Equipar levando à aba de
+  relíquias e Fechar -- clique fora também fecha;
 - `HelpTip` — `?` de explicação curta e setorizada;
 - `ManaOrb` — cristal/orbe de mana;
 - `src/ui/icons.tsx` — ícones SVG do game (elemento, povo, raridade,

@@ -18,7 +18,11 @@ import { Nexians } from "../../data/NexiansData";
  * botão só com os três e chance acima: 85/50/30%, Legado
  * garantido com 3 joias. Risco abre popup de decisão com
  * "não mostrar novamente"; animação de brilho/falha antes do
- * resultado em popup. Equipada não sacrifica.
+ * resultado: sucesso mostra a relíquia criada com animação
+ * pelo grau (equipar na aba de relíquias, fechar no botão ou
+ * clicando fora), falha em popup. Equipada não sacrifica.
+ * Filtros do primeiro selecionador só com ícones; raridade no
+ * canto superior esquerdo e grau no superior direito.
  */
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT =
@@ -56,13 +60,20 @@ function makePlayer(
   });
 }
 
-async function render(player: Player): Promise<HTMLElement> {
+async function render(
+  player: Player,
+  onGoRelics?: () => void
+): Promise<HTMLElement> {
   const host = document.createElement("div");
   document.body.appendChild(host);
   const root = createRoot(host);
   await act(async () => {
     root.render(
-      <FuseRelicsPanel player={player} createPlayer={() => undefined} />
+      <FuseRelicsPanel
+        player={player}
+        createPlayer={() => undefined}
+        onGoRelics={onGoRelics}
+      />
     );
   });
   return host;
@@ -105,7 +116,12 @@ describe("fundir relíquias na forja", () => {
       relic("s3", "gauntlet-synergy", "common"),
       relic("rare-one", "orb-strength", "rare"),
     ]);
-    const host = await render(player);
+    const goRelics = jest.fn();
+    const host = await render(player, goRelics);
+    // Botão do principal vazio com o texto novo (27/12 noite).
+    expect(host.textContent).toContain("Selecionar relíquia");
+    expect(host.textContent).toContain("Fundir para alcançar outro nível");
+    expect(host.textContent).not.toContain("Toque para escolher");
     // Três círculos menores já em tela, desativados sem principal.
     const sacrificeCircles = [...host.querySelectorAll("button")].filter(
       (b) => b.getAttribute("aria-label")?.startsWith("Escolher sacrifício")
@@ -116,9 +132,19 @@ describe("fundir relíquias na forja", () => {
     ).toBe(true);
     expect(host.textContent).toContain("85%");
     await clickLabel(host, "Escolher a relíquia principal");
+    // Filtros só com ícones: raridade e tipo, sem texto escrito.
+    expect(
+      host.querySelector('[aria-label="Filtrar COMUM"]')?.textContent
+    ).not.toContain("COMUM");
+    await clickLabel(host, "Filtrar Orbe");
+    expect(host.textContent).not.toContain("Manopla da Sinergia");
+    await clickLabel(host, "Filtrar todos os tipos");
     // Lista filtrada na raridade escolhida (comum): rara não entra.
     expect(host.textContent).toContain("Manopla da Sinergia");
     expect(host.textContent).not.toContain("Orbe da Força");
+    // Layout: raridade canto superior esquerdo, grau direito.
+    expect(host.querySelector('[aria-label^="Raridade COMUM"]')).toBeTruthy();
+    expect(host.textContent).toContain("Grau");
     await clickLabel(host, "Escolher Manopla da Sinergia");
     expect(host.textContent).toContain("COMUM → RARA");
     expect(host.textContent).toContain("Chance de acerto: 85%");
@@ -142,18 +168,27 @@ describe("fundir relíquias na forja", () => {
     const confirm = [...host.querySelectorAll("button")].filter((b) =>
       b.textContent?.includes("Tentar fundir")
     );
+    const random = jest.spyOn(Math, "random").mockReturnValue(0);
     await act(async () => {
       (confirm[confirm.length - 1] as HTMLButtonElement).click();
     });
     await waitFuseAnimation();
-    expect(host.textContent).toMatch(/Fusão deu certo!|A fusão falhou/);
-    if (host.textContent?.includes("Fusão deu certo!")) {
-      expect(host.textContent).toContain("subiu para RARA");
-    }
-    await clickText(host, "Entendi");
-    // Sacrifícios consumidos nos dois desfechos; principal fica.
+    random.mockRestore();
+    // Sem aviso de "deu certo": a relíquia criada aparece.
+    expect(host.textContent).not.toContain("Fusão deu certo!");
+    const created = host.querySelector('[aria-label^="Relíquia criada:"]');
+    expect(created).toBeTruthy();
+    expect(created?.textContent).toContain("Manopla da Sinergia");
+    expect(created?.textContent).toContain("RARA");
+    // Equipar leva à aba de relíquias e fecha a revelação.
+    await clickText(host, "Equipar");
+    expect(goRelics).toHaveBeenCalledTimes(1);
+    expect(host.querySelector('[aria-label^="Relíquia criada:"]')).toBeNull();
+    // Sacrifícios consumidos; principal sobe e fica.
     expect(player.relics.owned).toHaveLength(2);
-    expect(player.relics.owned.find((r) => r.uid === "main")).toBeTruthy();
+    expect(
+      player.relics.owned.find((r) => r.uid === "main")?.rarity
+    ).toBe("rare");
   });
 
   test("rara mostra 50% e lendária escolhe sem joia 30% ou garantido com 3", async () => {
@@ -230,15 +265,19 @@ describe("fundir relíquias na forja", () => {
     const confirm = [...host.querySelectorAll("button")].filter(
       (b) => b.textContent?.includes("Tentar fundir")
     );
+    const random = jest.spyOn(Math, "random").mockReturnValue(0.99);
     await act(async () => {
       (confirm[confirm.length - 1] as HTMLButtonElement).click();
     });
     expect(player.fuseWarningDisabled).toBe(true);
+    // (random forçado abaixo na confirmação)
     expect(player.toDTO().fuseWarningDisabled).toBe(true);
     expect(player.toProps().fuseWarningDisabled).toBe(true);
     // Animação de brilho/falha, depois resultado em popup.
     await waitFuseAnimation();
-    expect(host.textContent).toMatch(/Fusão deu certo!|A fusão falhou/);
+    random.mockRestore();
+    expect(host.textContent).toContain("A fusão falhou");
+    expect(host.querySelector('[aria-label^="Relíquia criada:"]')).toBeNull();
   });
 
   test("equipada não entra na lista de sacrifícios", async () => {
@@ -264,4 +303,50 @@ describe("fundir relíquias na forja", () => {
     expect(host.textContent).not.toContain("Martelo de Guerra");
     expect(host.textContent).toContain("Orbe do Elemento");
   });
+});
+
+describe("relíquia criada fecha no botão e clicando fora", () => {
+  test("fechar e clique fora dispensam a revelação", async () => {
+    for (const mode of ["button", "outside"] as const) {
+      const player = makePlayer(
+        [
+          relic("main", "gauntlet-synergy", "common"),
+          relic("s1", "hammer-weapon", "common"),
+          relic("s2", "orb-element", "common"),
+          relic("s3", "gauntlet-synergy", "common"),
+        ],
+        { fuseWarningDisabled: true }
+      );
+      const host = await render(player);
+      await clickLabel(host, "Escolher a relíquia principal");
+      await clickLabel(host, "Escolher Manopla da Sinergia");
+      await clickLabel(host, "Escolher sacrifício 1");
+      const adds = [...host.querySelectorAll("button")].filter((b) =>
+        b.getAttribute("aria-label")?.startsWith("Adicionar")
+      );
+      for (const add of adds)
+        await act(async () => {
+          (add as HTMLButtonElement).click();
+        });
+      const random = jest.spyOn(Math, "random").mockReturnValue(0.8);
+      await clickText(host, "Fundir (3/3)");
+      await waitFuseAnimation();
+      random.mockRestore();
+      const created = host.querySelector(
+        '[aria-label^="Relíquia criada:"]'
+      ) as HTMLElement;
+      expect(created).toBeTruthy();
+      if (mode === "button") {
+        await clickText(host, "Fechar");
+      } else {
+        await act(async () => {
+          created.click();
+        });
+      }
+      expect(
+        host.querySelector('[aria-label^="Relíquia criada:"]')
+      ).toBeNull();
+      host.remove();
+    }
+  }, 15000);
 });

@@ -776,7 +776,14 @@ export class Player {
     random: () => number = Math.random,
     legacyWithJewels = true
   ):
-    | { ok: true; success: boolean; chance: number; jewelCost: number }
+    | {
+        ok: true;
+        success: boolean;
+        chance: number;
+        jewelCost: number;
+        /** A relíquia criada na subida (ou a principal mantida). */
+        relic: OwnedRelic;
+      }
     | { ok: false; reason: string } {
     const usable = this.effectiveRelics;
     const main = usable.find((r) => r.uid === mainUid);
@@ -827,6 +834,7 @@ export class Player {
         reason: `Joias insuficientes: o Legado custa ${terms.jewelCost}.`,
       };
     const success = random() * 100 < terms.chance;
+    let resultRelic: OwnedRelic = main;
     // Consume the sacrifices either way (failure loses them).
     if (main.devOnly) {
       const devOwnedUids = new Set(state.devOwned.map((r) => r.uid));
@@ -837,13 +845,14 @@ export class Player {
       if (success) {
         state.devOwned = state.devOwned.filter((r) => r.uid !== mainUid);
         if (!devOwnedUids.has(mainUid)) state.consumedDevUids.push(mainUid);
-        state.devOwned.push({
+        resultRelic = {
           uid: `dev-result-${main.defId}-${terms.next}-${state.devOwned.length + state.consumedDevUids.length}`,
           defId: main.defId,
           rarity: terms.next,
           rolls: rollRelic(mainDef, terms.next, random),
           devOnly: true,
-        });
+        };
+        state.devOwned.push(resultRelic);
         // Keep the slot pointing at the raised relic.
         for (const type of Object.keys(state.equipped) as RelicType[]) {
           if (state.equipped[type] === mainUid)
@@ -854,14 +863,13 @@ export class Player {
     } else {
       state.owned = state.owned.filter((r) => !unique.includes(r.uid));
       if (success) {
+        resultRelic = {
+          ...main,
+          rarity: terms.next,
+          rolls: rollRelic(mainDef, terms.next, random),
+        };
         state.owned = state.owned.map((r) =>
-          r.uid === mainUid
-            ? {
-                ...r,
-                rarity: terms.next,
-                rolls: rollRelic(mainDef, terms.next, random),
-              }
-            : r
+          r.uid === mainUid ? resultRelic : r
         );
       }
     }
@@ -871,7 +879,13 @@ export class Player {
       economy.jewels -= terms.jewelCost;
       this.props.economy = economy;
     }
-    return { ok: true, success, chance: terms.chance, jewelCost: terms.jewelCost };
+    return {
+      ok: true,
+      success,
+      chance: terms.chance,
+      jewelCost: terms.jewelCost,
+      relic: resultRelic,
+    };
   }
 
   /**

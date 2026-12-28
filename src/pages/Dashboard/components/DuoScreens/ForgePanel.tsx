@@ -120,9 +120,12 @@ interface LastRoll {
 export default function ForgePanel({
   player,
   createPlayer,
+  onGoRelics,
 }: {
   player: Player;
   createPlayer: (props: PlayerProps) => void;
+  /** Equipar a relíquia criada: leva à aba de relíquias. */
+  onGoRelics?: () => void;
 }) {
   const humanLevel = player.activeNexian.level;
   const economy = player.economy;
@@ -748,7 +751,7 @@ export default function ForgePanel({
       )}
 
       {action === "fuse" ? (
-        <FuseRelicsPanel player={player} createPlayer={createPlayer} />
+        <FuseRelicsPanel player={player} createPlayer={createPlayer} onGoRelics={onGoRelics} />
       ) : action === "create" ? (
         <div className={styles.createWrap}>
           {scrollListOpen && (
