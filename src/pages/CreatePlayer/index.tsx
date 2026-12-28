@@ -45,6 +45,12 @@ export default function CreatePlayer({
       exp: selectedNexian.exp || 0,
       stage: selectedNexian.stage || 1,
       synergy: selectedNexian.synergy || 0,
+      // Fase 8: jogo novo começa no estágio 1 de verdade -- o
+      // marcador impede a migração de save antigo de subir p/ o 2.
+      skillKit: selectedNexian.skillKit
+        ? { slots: selectedNexian.skillKit.slots.map((slot) => ({ ...slot })) }
+        : undefined,
+      evolutionVersion: selectedNexian.evolutionVersion,
     };
 
 

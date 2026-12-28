@@ -3076,7 +3076,7 @@ function BattleArenaInner({
             <p className={styles.reactionPopoverText}>
               {pendingForPlayer.stage === "annulDodge" ? (
                 <>
-                  {p2.activeNexian.name} desviou. Anular com o elmo?
+                  {p2.activeNexian.name} desviou com as perneiras. Anular com o elmo?
                 </>
               ) : (
                 <>
@@ -3142,7 +3142,7 @@ function BattleArenaInner({
                       ? "Contra-atacar"
                       : reaction.kind === "breakCritical"
                         ? "Quebrar peitoral"
-                        : "Anular desvio";
+                        : "Anular desvio das perneiras";
                 return (
                   <button
                     key={reaction.cardName}

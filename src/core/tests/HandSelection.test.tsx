@@ -4,6 +4,7 @@ import { Player, type PlayerProps } from "../entities/Player";
 import { Nexian } from "../entities/Nexian";
 import { PlayerContext } from "../../contexts/PlayerContext";
 import { Nexians } from "../../data/NexiansData";
+import { ignisStageStats } from "../services/NexianEvolution";
 import { cardByName } from "../../data/NexianCards";
 
 // Deck slide selection (Humberto, 27/12): no fixed hand — the deck
@@ -14,7 +15,13 @@ import { cardByName } from "../../data/NexianCards";
   true;
 
 function props(name: string, nexianName: string, deck: string[] = []): PlayerProps {
-  const data = Nexians.find((nexian) => nexian.name === nexianName)!;
+  const template = Nexians.find((nexian) => nexian.name === nexianName)!;
+  // Cenários antigos assumem o Ignis de antes da Fase 8, que hoje
+  // é o estágio 2 (save migrado) -- velocidade decide quem abre.
+  const data =
+    nexianName === "Ignis"
+      ? { ...template, stage: 2, stats: ignisStageStats(2) }
+      : template;
   const cards = deck.map((cardName) => cardByName(cardName)!);
   return {
     id: name,

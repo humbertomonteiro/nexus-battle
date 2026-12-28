@@ -54,7 +54,9 @@ function readLastTab(): LastTab {
           ? parsed.alchemist
           : "relics",
       nexian:
-        parsed.nexian === "stats" || parsed.nexian === "progress"
+        parsed.nexian === "stats" ||
+        parsed.nexian === "progress" ||
+        parsed.nexian === "evolution"
           ? parsed.nexian
           : "skills",
     };

@@ -155,7 +155,9 @@ export default function ProgressPanel({ player }: { player: Player }) {
         </span>
         <span className={styles.identityChip} title="Sinergia da dupla em batalha">
           <SparkIcon size={15} />
-          Sinergia 100 evolui
+          {nexian.name === "Ignis" && nexian.permanentStage >= 4
+            ? "Sinergia 100: Sobrecarga Nex"
+            : "Sinergia 100 evolui"}
         </span>
         <span className={styles.identityChip} title="Deck ativo">
           <DeckIcon size={15} />

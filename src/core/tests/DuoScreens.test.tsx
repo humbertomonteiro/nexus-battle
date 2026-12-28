@@ -49,6 +49,18 @@ async function render(node: React.ReactNode): Promise<HTMLElement> {
   return host;
 }
 
+async function clickMenu(host: HTMLElement, label: string) {
+  // Menu lateral sem descrição (Humberto, 28/12): o botão é só o
+  // nome -- "Treinar" também existe dentro das habilidades.
+  const button = [...host.querySelectorAll("nav button")].find(
+    (candidate) => candidate.textContent?.trim() === label
+  );
+  expect(button).toBeTruthy();
+  await act(async () => {
+    (button as HTMLButtonElement).click();
+  });
+}
+
 async function click(host: HTMLElement, label: string) {
   const button = [...host.querySelectorAll("button")].find((candidate) =>
     candidate.textContent?.includes(label)
@@ -607,7 +619,7 @@ describe("telas da dupla", () => {
 
     expect(host.textContent).toContain("Treinar");
     expect(host.textContent).not.toContain("Treinamento");
-    await click(host, "Break de 30%");
+    await clickMenu(host, "Treinar");
     expect(host.textContent).toContain("ATK Elemental");
     expect(host.querySelectorAll("[data-stat-icon]")).toHaveLength(8);
     expect(host.querySelectorAll("[data-celebration]")).toHaveLength(0);
@@ -649,7 +661,7 @@ describe("telas da dupla", () => {
         createPlayer={() => undefined}
       />
     );
-    await click(host, "Break de 30%");
+    await clickMenu(host, "Treinar");
     const celebrating = host.querySelectorAll("[data-celebration]");
     expect(celebrating).toHaveLength(1);
     expect(celebrating[0].getAttribute("data-celebration")).toBe("vel");

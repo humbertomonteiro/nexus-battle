@@ -31,6 +31,11 @@ import {
  * - Fragmento de Relíquia improves a relic grade in the
  *   relic tab, beside coins (Humberto, 28/12); it comes with
  *   the relics themselves, in the story phases.
+ * - Drakony evolution items (Fase 8, 28/12): Escama, Essência
+ *   and Coração de Drakony pay Ignis's permanent evolution with
+ *   coins and elemental essence/crystals. Their real source is
+ *   the story/raid Drakony areas; until then only DEV supplies
+ *   them, so no provisional training farm is invented.
  * - Elemental essence is GENERIC (raises a skill's grade);
  *   elemental crystals are SPECIFIC per element (swap a skill for
  *   another of that crystal's element — complicates the build).
@@ -54,7 +59,8 @@ export interface MaterialDef {
     | "crystal"
     | "vigor"
     | "scroll"
-    | "relic";
+    | "relic"
+    | "evolution";
   people?: import("../types/Types").People;
   rarity: MaterialRarity | "corrupted";
   /** What it is for, shown in the inventory. */
@@ -105,6 +111,30 @@ export const MATERIALS: MaterialDef[] = [
     family: "relic",
     rarity: "rare",
     purpose: "Melhora o grau de uma relíquia, junto de moedas",
+  },
+  {
+    id: "drakony-scale",
+    name: "Escama de Drakony",
+    family: "evolution",
+    people: "drakony",
+    rarity: "common",
+    purpose: "Evolução permanente do Ignis: estágio 1 para 2",
+  },
+  {
+    id: "drakony-essence",
+    name: "Essência de Drakony",
+    family: "evolution",
+    people: "drakony",
+    rarity: "rare",
+    purpose: "Evolução permanente do Ignis: estágio 2 para 3",
+  },
+  {
+    id: "drakony-heart",
+    name: "Coração de Drakony",
+    family: "evolution",
+    people: "drakony",
+    rarity: "legendary",
+    purpose: "Evolução permanente do Ignis: estágio 3 para 4",
   },
   {
     id: "vigor-crystal",
@@ -330,8 +360,9 @@ export function regenEnergy(state: EconomyState, now = Date.now()): EconomyState
 /** Legacy generic bag items -> named materials (nothing is lost). */
 const LEGACY_ITEM_MAP: Record<string, string> = {
   material: "metal-common",
-  "Escama de Drakony": "metal-rare",
-  "Essência de Drakony": "elemental-essence",
+  "Escama de Drakony": "drakony-scale",
+  "Essência de Drakony": "drakony-essence",
+  "Coração de Drakony": "drakony-heart",
   "Raiz Selvagem": "fiber-common",
   "Essência Silvestre": "elemental-essence",
   "Pó de Etheren": "elemental-essence",

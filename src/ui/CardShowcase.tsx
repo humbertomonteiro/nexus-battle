@@ -369,6 +369,9 @@ export function CardExplanation({
       {reaction && (
         <p className={styles.explanationLine}>{reaction.label}</p>
       )}
+      {reaction?.help && (
+        <p className={styles.explanationLine}>{reaction.help}</p>
+      )}
       {corrupted && (
         <div className={styles.explanationBio}>
           <span className={styles.explanationBioHead}>

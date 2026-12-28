@@ -164,7 +164,10 @@ Antes de escrever CSS novo, procure o componente que já resolve:
   e dourado velho na vitória, ícone em orbe, recompensa/custo
   em chips com ícone, opção de reação como box 8px com ação
   principal viva 4px, “Não reagir” secundário e revanche no
-  `GameButton` principal — pouca escrita, sem recorte antigo;
+  `GameButton` principal — pouca escrita, sem recorte antigo.
+  Reação do elmo diz sempre **“Anular desvio das perneiras”**
+  (card, janela e histórico; ajuda curta: só perneiras, não
+  Instinto/Ilusão/escudo) — nunca só “anular desvio”;
 - Histórico de batalha lê em linhas ícone + nome/detalhe +
   valor à direita (`parseBattleLogMessage` em `src/ui/logText.ts`),
   nunca parágrafo corrido. Aviso de batalha **sem toast**
@@ -246,7 +249,11 @@ Antes de escrever CSS novo, procure o componente que já resolve:
   pequeno de onde vem o buff; ícone de stat um pouco maior no
   Progresso e no Treinar (`--stat-icon-orb`),
   com poder, nível/EXP, identidade/passiva, evolução,
-  sinergia e deck ativo em chips. Pontos saíram do alquimista:
+  sinergia e deck ativo em chips. **Evolução** (Fase 8, 28/12)
+  é aba do nexian: arte atual -> próxima, stats antes/depois,
+  custo em chips com “você tem”, falta acima do botão principal
+  vivo, confirmação por ser irreversível e revelação com aura/
+  som; estágio máximo mostra a Sobrecarga Nex. Pontos saíram do alquimista:
   botão "Pontos: N" no canto superior direito do painel
   central do início abre o menu de distribuição em todos os
   8 stats, com teto por stat (HP paga 2 por ponto). Início

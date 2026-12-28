@@ -254,7 +254,9 @@ export default function TrainingBattle() {
   const difficulty = difficultyFor(opponentLevel, playerLevel);
   const scaledOpponent = selectedOpponent
     ? applyStatMultiplier(
-        scaleNexianToLevel(selectedOpponent, opponentLevel),
+        scaleNexianToLevel(selectedOpponent, opponentLevel, {
+          elite: trainingDifficulty.id === "elite",
+        }),
         trainingDifficulty.statMultiplier
       )
     : null;
@@ -289,7 +291,9 @@ export default function TrainingBattle() {
   const opponentData: PlayerProps | null = useMemo(() => {
     if (!selectedOpponent) return null;
     const scaled = applyStatMultiplier(
-      scaleNexianToLevel(selectedOpponent, opponentLevel),
+      scaleNexianToLevel(selectedOpponent, opponentLevel, {
+        elite: trainingDifficulty.id === "elite",
+      }),
       trainingDifficulty.statMultiplier
     );
     const deck = opponentDeckForLevel(opponentLevel);

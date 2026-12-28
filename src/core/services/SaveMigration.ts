@@ -18,6 +18,7 @@ import {
   type CreationPath,
 } from "./CardCreation";
 import type { NexianProps } from "../types/NexianTypes";
+import { IGNIS_EVOLUTION_VERSION } from "./NexianEvolution";
 
 /**
  * Graceful migration of pre-canon saves (Etapa 2.1): old races/elements,
@@ -238,6 +239,14 @@ export function migrateNexian(raw: unknown): NexianProps {
   const { agility: _agility, resistanceElemental: _resistanceElemental, ...cleanStats } =
     stats as unknown as Record<string, unknown>;
   void _agility; void _resistanceElemental;
+  // Fase 8 (28/12): a pre-evolution Ignis save has no marker and
+  // its stage 1 was the art/stats that are stage 2 now, so it
+  // migrates up keeping stats/progression exactly. A save with
+  // the marker truly starts at the new stage 1.
+  const savedStage = typeof data.stage === "number" ? data.stage : 1;
+  const isIgnis = template.name === "Ignis";
+  const preEvolutionSave =
+    isIgnis && data.evolutionVersion !== IGNIS_EVOLUTION_VERSION;
   return {
     ...template,
     stats: {
@@ -255,7 +264,21 @@ export function migrateNexian(raw: unknown): NexianProps {
     },
     level: typeof data.level === "number" ? data.level : 0,
     exp: typeof data.exp === "number" ? data.exp : 0,
-    stage: typeof data.stage === "number" ? data.stage : 1,
+    stage: preEvolutionSave ? Math.max(2, savedStage) : savedStage,
+    evolutionVersion: isIgnis ? IGNIS_EVOLUTION_VERSION : undefined,
+    devStage:
+      typeof data.devStage === "number"
+        ? Math.max(1, Math.min(4, Math.floor(data.devStage)))
+        : undefined,
+    devStats:
+      data.devStats && typeof data.devStats === "object"
+        ? {
+            ...template.stats,
+            ...(data.devStats as NexianProps["stats"]),
+            accuracy:
+              (data.devStats as NexianProps["stats"]).accuracy ?? 100,
+          }
+        : undefined,
     synergy: typeof data.synergy === "number" ? data.synergy : 0,
     activeEffects: [],
     // Attribute training (25/12): old saves start untrained,

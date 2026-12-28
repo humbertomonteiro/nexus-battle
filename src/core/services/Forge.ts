@@ -548,6 +548,7 @@ export function forgeEffectLines(card: NexianCard): string[] {
   if (m?.onHit) lines.push(`Ao acertar, ${m.onHit.chance}%: ${m.onHit.description}`);
   const reaction = armorReactionForCard(card);
   if (reaction) lines.push(reaction.label);
+  if (reaction?.help) lines.push(reaction.help);
   lines.push(
     isCorruptedCard(card)
       ? `Paga ${card.hpCostPercent}% do HP do parceiro · dura ${card.durationTurns} rounds`

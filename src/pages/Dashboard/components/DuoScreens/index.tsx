@@ -15,6 +15,7 @@ import RelicPanel from "./RelicPanel";
 import AttributePanel from "./AttributePanel";
 import SkillPanel from "./SkillPanel";
 import ProgressPanel from "./ProgressPanel";
+import EvolutionPanel from "./EvolutionPanel";
 import styles from "./DuoScreens.module.css";
 
 /**
@@ -26,7 +27,7 @@ import styles from "./DuoScreens.module.css";
  * the right (no back/switch: the left rail does that), actions
  * in the center. The human builds (relics, forge, decks);
  * points live on the home center panel; the nexian fights and
- * evolves (skills, stats, progress).
+ * evolves (skills, stats, progress, permanent evolution).
  */
 
 /** Right menu of the home screen: only the Battle button. */
@@ -176,7 +177,7 @@ export function AlchemistScreen({
   );
 }
 
-export type NexianSection = "skills" | "stats" | "progress";
+export type NexianSection = "skills" | "stats" | "progress" | "evolution";
 
 export function NexianScreen({
   player,
@@ -235,6 +236,10 @@ export function NexianScreen({
         )}
 
         {section === "progress" && <ProgressPanel player={player} />}
+
+        {section === "evolution" && (
+          <EvolutionPanel player={player} createPlayer={createPlayer} />
+        )}
       </section>
 
       <SideMenu
@@ -256,6 +261,11 @@ export function NexianScreen({
             id: "progress",
             label: "Progresso",
             icon: <SwordsIcon size={22} />,
+          },
+          {
+            id: "evolution",
+            label: "Evolução",
+            icon: <SparkIcon size={22} />,
           },
         ]}
       />

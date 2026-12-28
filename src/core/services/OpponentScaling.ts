@@ -1,6 +1,10 @@
 import type { NexianProps } from "../types/NexianTypes";
 import type { NexianCard } from "../types/CardsTypes";
 import { cardByName } from "../../data/NexianCards";
+import {
+  ignisOpponentStage,
+  ignisStageStats,
+} from "./NexianEvolution";
 
 /**
  * Oponente que escala (Etapa 1): o nível do oponente de treino acompanha
@@ -38,25 +42,37 @@ export function difficultyFor(opponentLevel: number, playerLevel: number): Diffi
  * Aplica o nível aos stats na mesma curva do gainExp do jogador
  * (+2 hpMax, +1 atk físico/elemental/def/vel por nível), sem mutar o dado original.
  */
-export function scaleNexianToLevel(base: NexianProps, level: number): NexianProps {
+export function scaleNexianToLevel(
+  base: NexianProps,
+  level: number,
+  options: { elite?: boolean } = {}
+): NexianProps {
   const levels = Math.max(0, level);
-  const hpMax = base.stats.hpMax + levels * 2;
+  // Fase 8: an Ignis opponent carries the permanent stage of its
+  // level band (15/35/60), Elite one stage up, cap 4. Other
+  // nexians keep stage 1 until their four-stage lines exist.
+  const stage =
+    base.name === "Ignis" ? ignisOpponentStage(level, options.elite) : 1;
+  const stageBase = base.name === "Ignis" ? ignisStageStats(stage) : base.stats;
+  const hpMax = stageBase.hpMax + levels * 2;
   return {
     ...base,
     level,
     exp: 0,
-    stage: 1,
+    stage,
     temporaryStage: undefined,
     temporaryStats: undefined,
+    devStage: undefined,
+    devStats: undefined,
     activeEffects: [],
     stats: {
-      ...base.stats,
+      ...stageBase,
       hp: hpMax,
       hpMax,
-      physicalAtk: base.stats.physicalAtk + levels,
-      elementalAtk: base.stats.elementalAtk + levels,
-      def: base.stats.def + levels,
-      vel: base.stats.vel + levels,
+      physicalAtk: stageBase.physicalAtk + levels,
+      elementalAtk: stageBase.elementalAtk + levels,
+      def: stageBase.def + levels,
+      vel: stageBase.vel + levels,
     },
   };
 }

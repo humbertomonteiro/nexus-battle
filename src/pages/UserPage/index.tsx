@@ -126,6 +126,12 @@ export default function UserPage() {
       exp: base.exp || 0,
       stage: base.stage || 1,
       synergy: base.synergy || 0,
+      // Fase 8: reset volta ao estágio 1 de verdade -- o marcador
+      // impede a migração de save antigo de subir para o 2.
+      skillKit: base.skillKit
+        ? { slots: base.skillKit.slots.map((slot) => ({ ...slot })) }
+        : undefined,
+      evolutionVersion: base.evolutionVersion,
     };
     createPlayer({
       id: player.id,

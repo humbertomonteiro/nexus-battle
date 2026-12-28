@@ -34,7 +34,7 @@ describe("migração do save antigo", () => {
       7,
       1000
     );
-    expect(economy.materials["metal-rare"]).toBe(2);
+    expect(economy.materials["drakony-scale"]).toBe(2); // Fase 8: item de evolução
     expect(economy.materials["elemental-essence"]).toBe(3);
     expect(economy.materials["metal-common"]).toBe(5);
     expect(economy.coins).toBe(70);
