@@ -1,5 +1,4 @@
 import { useMemo, useState } from "react";
-import { createPortal } from "react-dom";
 import type { Player, PlayerProps } from "../../../../core/entities/Player";
 import {
   isCorruptedCard,
@@ -10,6 +9,7 @@ import { forgeEffectLines } from "../../../../core/services/Forge";
 import { materialById } from "../../../../core/services/Economy";
 import Card from "../../../../components/Card";
 import CardFilterPopup, {
+  CardIconFilters,
   compareCardsBySort,
   defaultCardFilters,
   matchesCardFilters,
@@ -28,8 +28,9 @@ import { DeckIcon, DismantleIcon, FilterIcon } from "../../../../ui/icons";
 import styles from "./LibraryPanel.module.css";
 
 /**
- * Library (Humberto, 25/12): every card to look at, filters in
- * the right menu, silhouette for a card not obtained yet. Deck
+ * Library (Humberto, 25/12; 28/12): every card to look at,
+ * icon filters on top of the center panel, silhouette for a
+ * card not obtained yet. Deck
  * building moved to the alchemist; here is consultation (plus
  * dismantling a spare duplicate beside the card itself, icon-only
  * with the same confirm notice as deck building). The
@@ -39,20 +40,17 @@ import styles from "./LibraryPanel.module.css";
  * live in the fixed catalog, so the grid unions the catalog
  * with every obtained non-catalog card, once per name.
  *
- * Filters (25/12): same popup as deck building -- filter
- * button beside the search, filters off screen until it
- * opens, instead of overflowing the right menu.
+ * Filters (28/12): icon filters (same CardIconFilters as the
+ * showcases) on top of the center, search beside them and the
+ * popup button for possession/cost/sort.
  */
 
 interface Props {
   player: Player;
   createPlayer: (props: PlayerProps) => void;
-  filterHost?: HTMLElement | null;
-  /** Filters embedded in the inventory right menu: no own box. */
-  embeddedFilters?: boolean;
 }
 
-export default function LibraryPanel({ player, createPlayer, filterHost, embeddedFilters }: Props) {
+export default function LibraryPanel({ player, createPlayer }: Props) {
   const [search, setSearch] = useState("");
   const [filters, setFilters] = useState<CardFilters>(() =>
     defaultCardFilters("type")
@@ -147,45 +145,46 @@ export default function LibraryPanel({ player, createPlayer, filterHost, embedde
 
   const ownedKinds = entries.filter((e) => e.owned).length;
 
-  const filterMenu = (
-    <nav className={embeddedFilters ? styles.filterMenuEmbedded : styles.filterMenu} aria-label="Filtros da biblioteca">
-      <h2 className={styles.menuTitle}>
-        {embeddedFilters ? <FilterIcon size={18} /> : <DeckIcon size={18} />} {embeddedFilters ? "FILTROS" : "BIBLIOTECA"}
-      </h2>
-      <p className={styles.menuSummary}>
-        {ownedKinds}/{entries.length} obtidos
+  const filterBar = (
+    <div className={styles.filterBar} aria-label="Filtros da biblioteca">
+      <span className={styles.filterBarIcon} aria-hidden="true">
+        <FilterIcon size={18} />
+      </span>
+      <input
+        className={styles.searchInput}
+        type="search"
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
+        placeholder="Buscar carta pelo nome…"
+        aria-label="Buscar carta pelo nome"
+      />
+      <CardIconFilters filters={filters} onChange={setFilters} />
+      <CardFilterPopup
+        filters={filters}
+        onChange={setFilters}
+        defaultSort="type"
+        showPossession
+      />
+      <span className={styles.menuSummary}>
+        {ownedKinds}/{entries.length}
         {player.devAllCards ? " · DEV" : ""}
-      </p>
-      <div className={styles.searchRow}>
-        <input
-          className={styles.searchInput}
-          type="search"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="Buscar carta pelo nome…"
-          aria-label="Buscar carta pelo nome"
-        />
-        <CardFilterPopup
-          filters={filters}
-          onChange={setFilters}
-          defaultSort="type"
-          showPossession
-        />
-      </div>
+      </span>
       <button
         type="button"
         className={`${styles.devToggle} ${player.devAllCards ? styles.devToggleOn : ""}`}
         onClick={toggleDev}
         aria-pressed={player.devAllCards}
+        aria-label={`Desenvolvimento: cards e saldos ${player.devAllCards ? "ligado" : "desligado"}`}
+        title="Desenvolvimento: cards e saldos"
       >
-        Desenvolvimento: cards e saldos {player.devAllCards ? "ligado" : "desligado"}
+        DEV
       </button>
-    </nav>
+    </div>
   );
 
   return (
     <div className={styles.panel}>
-      {filterHost ? createPortal(filterMenu, filterHost) : filterMenu}
+      {filterBar}
       <div className={styles.content}>
         <h3 className={styles.sectionTitle}>
           <DeckIcon size={16} /> TODOS OS CARDS ({visible.length})

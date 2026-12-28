@@ -3370,3 +3370,38 @@
     height: 20px;
   }
 }
+
+/* Menus da direita no design novo (Humberto, 28/12): mesmo
+   dark sólido do rail (tokens --nav-*), sem voltar/trocar --
+   o rail da esquerda já leva a qualquer área. No início o
+   menu direito tem só o botão de Batalha, centrado. */
+.sideMenu {
+  background: var(--nav-bg);
+  border: 1px solid var(--nav-border);
+  border-radius: var(--nav-radius);
+  backdrop-filter: none;
+}
+.menuButton {
+  background: var(--nav-item-bg);
+  border: 1px solid var(--nav-item-border);
+  border-radius: var(--button-radius);
+  color: var(--nav-item-text);
+}
+.menuButton:hover {
+  background: var(--nav-item-hover-bg);
+  border-color: var(--nav-item-active-border);
+  color: var(--nav-item-hover-text);
+}
+.menuButtonActive {
+  background: var(--nav-item-active-bg);
+  border-color: var(--nav-item-active-border);
+  color: var(--nav-item-active-text);
+  box-shadow: var(--nav-item-active-shadow);
+}
+.menuButton .accessIcon { color: var(--nav-item-icon); }
+.menuButtonActive .accessIcon { color: var(--nav-item-active-icon); }
+.homeMenu { justify-content: center; }
+.homeMenu .trainingLink { min-height: 104px; }
+@media (max-height: 500px) and (orientation: landscape) {
+  .homeMenu .trainingLink { min-height: 72px; }
+}

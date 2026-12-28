@@ -470,3 +470,72 @@
   gap: 0.95rem;
   padding: 16px 16px 4px 0;
 }
+
+/* Inventário 28/12: menu direito todo em linhas no design
+   novo (tokens --nav-*); filtros no topo do painel central. */
+.categoryMenu {
+  background: var(--nav-bg);
+  border: 1px solid var(--nav-border);
+  border-radius: var(--nav-radius);
+  backdrop-filter: none;
+}
+.categoryButtons {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.categoryButton {
+  height: auto;
+  min-height: 52px;
+  flex-direction: row;
+  justify-content: flex-start;
+  gap: 12px;
+  padding: 10px 14px;
+  text-align: left;
+  background: var(--nav-item-bg);
+  border: 1px solid var(--nav-item-border);
+  border-radius: var(--button-radius);
+  color: var(--nav-item-text);
+}
+.categoryButton:hover {
+  background: var(--nav-item-hover-bg);
+  border-color: var(--nav-item-active-border);
+  color: var(--nav-item-hover-text);
+}
+.categoryButtonActive {
+  background: var(--nav-item-active-bg);
+  border-color: var(--nav-item-active-border);
+  color: var(--nav-item-active-text);
+  box-shadow: var(--nav-item-active-shadow);
+}
+.categoryIcon { color: var(--nav-item-icon); }
+.categoryButtonActive .categoryIcon { color: var(--nav-item-active-icon); }
+.useButton { margin-top: auto; }
+.filterBar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+  padding: 10px 12px;
+  background: var(--box-bg);
+  border: 1px solid var(--box-border);
+  border-radius: var(--box-radius);
+}
+.filterBarIcon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--chip-border);
+  border-radius: var(--radius-orb);
+  background: var(--color-surface-900);
+  color: var(--color-gold-400);
+}
+.filterBar .searchInput { flex: 1; min-width: 0; }
+@media (max-height: 500px) and (orientation: landscape) {
+  .categoryButtons { gap: .4rem; }
+  .categoryButton { min-height: 40px; padding: .4rem .6rem; gap: .55rem; }
+  .filterBar { margin-bottom: .55rem; padding: .4rem .55rem; gap: .5rem; }
+  .filterBarIcon { width: 28px; height: 28px; }
+}

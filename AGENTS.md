@@ -9,7 +9,7 @@ borda, botão, box, popup, chip ou animação visual, leia **nesta ordem**:
 2. `src/styles/design-tokens.css` — o root único de variáveis do game.
 3. Os componentes recorrentes que já resolvem o caso em `src/ui/`
    (por exemplo `GameButton`, `DecisionPopup`, `CardZoom`, `HelpTip`,
-   `CardShowcase`, `CardFilterPopup`, `RelicDisc`/`RelicPick`, `GradeBadge`,
+   `CardShowcase`, `CardFilterPopup`, `RelicDisc`/`RelicPick`, `GradeBadge`, `RarityBadge`,
    `GameNav`/`GameHeader` e os ícones
    de `src/ui/icons.tsx`).
 
@@ -46,13 +46,20 @@ Não faça design “de qualquer jeito” nem recrie um padrão local para uma t
   ícone e cor dark próprios, no fundo do que está sendo representado ou no
   fundo do ícone. Card biológico mostra raça, elemento ou os dois quando
   híbrido — nunca caveira como identidade do card.
-- **Grau sempre no selo:** onde grau aparece em placa, box ou círculo,
-  ele mora no `GradeBadge` circular meio dentro / meio fora do canto
-  superior direito (relíquia e habilidade, batalha incluída); reserve
-  respiro para o selo nunca ser cortado nem escondido.
-- **Navegação fixa:** rail à esquerda sempre igual (Início, Batalha,
-  Alquimista, Nexian, Inventário), centro troca, direita é o contexto,
-  breadcrumb no header, atalhos 1-5 e última aba lembrada.
+- **Grau e raridade sempre no selo:** onde grau aparece em placa, box
+  ou círculo, ele mora no `GradeBadge` circular meio dentro / meio
+  fora do canto superior direito (relíquia e habilidade, batalha
+  incluída); raridade de relíquia mora no `RarityBadge`, mesmo
+  desenho, no canto superior esquerdo. Reserve respiro para os selos
+  nunca serem cortados nem escondidos. Círculo de relíquia/anexo é
+  circular de verdade, nunca oval, com pouca informação dentro.
+- **Navegação fixa:** rail à esquerda sempre igual (Início,
+  Alquimista, Nexian, Inventário; Batalha mora no menu da direita do
+  início, que só tem esse botão), centro troca, direita é o contexto
+  sem voltar/trocar, breadcrumb no header, atalhos 1-4 e última aba
+  lembrada. Início sem nome/stats no centro: personagens maiores e
+  só o botão de pontos. Inventário com menu direito em linhas e
+  filtros por ícone no topo do centro.
 - **Painel central sem eixo x:** o centro nunca rola para o lado; só o
   eixo y rola e o conteúdo encolhe/quebra dentro do painel.
 - **Pouca escrita:** ícone representa a ação; texto curto só quando ajuda a

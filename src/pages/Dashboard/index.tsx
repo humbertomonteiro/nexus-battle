@@ -18,10 +18,11 @@ type ActivePanel = "home" | "inventory";
 type DuoScreen = "home" | "alchemist" | "nexian";
 
 // Navegação fixa (Humberto, 28/12): rail à esquerda sempre
-// igual -- Início, Batalha, Alquimista, Nexian, Inventário.
-// O centro troca o conteúdo, a direita é o contexto, o
-// breadcrumb mora no header, atalhos 1-5 e a última aba
-// fica lembrada ao reabrir (batalha não: reabrir é no jogo).
+// igual -- Início, Alquimista, Nexian, Inventário; Batalha
+// mora no menu da direita do início. O centro troca o
+// conteúdo, a direita é o contexto sem voltar/trocar, o
+// breadcrumb mora no header, atalhos 1-4 e a última aba
+// fica lembrada ao reabrir.
 const LAST_TAB_KEY = "nexus-last-tab";
 
 interface LastTab {
@@ -105,10 +106,6 @@ export default function Dashboard() {
     }
   }, [activePanel, duoScreen, alchemistSection, nexianSection]);
 
-  const openDuo = (screen: "alchemist" | "nexian") => {
-    setDuoScreen(screen);
-  };
-
   const area: GameArea =
     duoScreen === "alchemist"
       ? "alchemist"
@@ -119,10 +116,6 @@ export default function Dashboard() {
           : "home";
 
   const goArea = (next: GameArea) => {
-    if (next === "battle") {
-      navigate("/training-battle");
-      return;
-    }
     if (next === "alchemist" || next === "nexian") {
       setDuoScreen(next);
       return;
@@ -131,7 +124,7 @@ export default function Dashboard() {
     setActivePanel(next);
   };
 
-  // Atalhos 1-5 (desktop): mesma ordem do rail, sem roubar
+  // Atalhos 1-4 (desktop): mesma ordem do rail, sem roubar
   // tecla de quem está digitando numa busca/campo.
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -228,8 +221,6 @@ export default function Dashboard() {
           <AlchemistScreen
             player={player}
             createPlayer={createPlayer}
-            onBack={() => setDuoScreen("home")}
-            onSwitch={() => setDuoScreen("nexian")}
             initialSection={alchemistSection}
             section={alchemistSection}
             onSectionChange={setAlchemistSection}
@@ -238,8 +229,6 @@ export default function Dashboard() {
           <NexianScreen
             player={player}
             createPlayer={createPlayer}
-            onBack={() => setDuoScreen("home")}
-            onSwitch={() => setDuoScreen("alchemist")}
             initialSection={nexianSection}
             section={nexianSection}
             onSectionChange={setNexianSection}
@@ -272,9 +261,9 @@ export default function Dashboard() {
           </AnimatePresence>
         </motion.div>
 
-        {/* Direita: menu separado igual ao esquerdo -- entradas
-            da dupla e Treino no Início, categorias e filtros
-            no Inventário. */}
+        {/* Direita: contexto sem voltar/trocar -- no Início só
+            o botão de Batalha; no Inventário, as categorias
+            em linhas (filtros moram no topo do centro). */}
         {activePanel === "home" && (
           <motion.div
             className={styles.rightColumn}
@@ -282,7 +271,7 @@ export default function Dashboard() {
             animate={{ opacity: 1 }}
             transition={{ delay: 0.45, duration: 0.5 }}
           >
-            <DuoAccess player={player} onOpen={openDuo} onTraining={() => navigate("/training-battle")} />
+            <DuoAccess player={player} onTraining={() => navigate("/training-battle")} />
           </motion.div>
         )}
         {activePanel === "inventory" && (

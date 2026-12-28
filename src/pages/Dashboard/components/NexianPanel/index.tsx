@@ -11,7 +11,7 @@ import {
 import HumanFigure from "../../../../ui/HumanFigure";
 import styles from "./NexianPanel.module.css";
 import NexianFigure from "../../../../ui/NexianFigure";
-import { PEOPLE_LABELS, ELEMENT_LABELS, STAT_LABELS } from "../../../../ui/labels";
+import { STAT_LABELS } from "../../../../ui/labels";
 import { StatIcon, TargetIcon } from "../../../../ui/icons";
 import GameButton from "../../../../ui/GameButton";
 
@@ -19,17 +19,6 @@ interface Props {
   player: Player;
   createPlayer: (props: PlayerProps) => void;
 }
-
-const STATS = [
-  { label: "HP",  key: "hpMax" as const },
-  { label: "ATK F", key: "physicalAtk" as const },
-  { label: "ATK E", key: "elementalAtk" as const },
-  { label: "DEF", key: "def"  as const },
-  { label: "VEL", key: "vel"  as const },
-  { label: "RES", key: "resistance" as const },
-  { label: "CRI", key: "critical" as const },
-  { label: "PRE", key: "accuracy" as const },
-];
 
 export default function NexianPanel({ player, createPlayer }: Props) {
   const squad = player.nexianSquad;
@@ -46,22 +35,11 @@ export default function NexianPanel({ player, createPlayer }: Props) {
   const prev = () => setIndex((i) => (i - 1 + squad.length) % squad.length);
   const next = () => setIndex((i) => (i + 1) % squad.length);
 
-  const expNeeded = nexian.level * 50 + 100;
-  const expPercent = Math.min(100, (nexian.exp / expNeeded) * 100);
-
   return (
     <div className={styles.wrapper}>
-      {/* Name + people/elements/stage ABOVE the nexian (Humberto,
-          24/12); EXP and stat squares stay below. */}
-      <header className={styles.head}>
-        <h2 className={styles.name}>{nexian.name}</h2>
-        <div className={styles.tags}>
-          <span className={styles.tag} data-type="race">{PEOPLE_LABELS[nexian.people]}</span>
-          <span className={styles.tag} data-type="element">{ELEMENT_LABELS[nexian.element]}{nexian.secondaryElement ? ` + ${ELEMENT_LABELS[nexian.secondaryElement]}` : ""}</span>
-          <span className={styles.tag} data-type="stage">ESTÁGIO {nexian.stage}</span>
-        </div>
-      </header>
-
+      {/* Início (Humberto, 28/12): sem nome nem stats no
+          painel central -- personagens maiores e só o botão
+          de pontos. Nome/stats moram no Nexian/Progresso. */}
       {/* Pontos (Humberto, 28/12): saiu do alquimista; botão no
           canto superior direito do painel central do início,
           menu para distribuir em todos os stats com teto. */}
@@ -125,9 +103,8 @@ export default function NexianPanel({ player, createPlayer }: Props) {
         </section>
       )}
 
-      {/* Center (Humberto, 24/12): nexian + human together in
-          the scene, same background; EXP and stats below. The
-          alchemist menu is its own right-hand panel. */}
+      {/* Center: nexian + human together in the scene, same
+          background, filling the panel. */}
       <div className={styles.stage}>
         {squad.length > 1 ? (
           <button className={styles.arrow} onClick={prev} aria-label="Nexian anterior">‹</button>
@@ -176,32 +153,6 @@ export default function NexianPanel({ player, createPlayer }: Props) {
         </div>
       )}
 
-      {/* EXP + stat squares below, well distributed. */}
-      <div className={styles.info}>
-        <div className={styles.expSection}>
-          <div className={styles.expHeader}>
-            <span>EXP</span>
-            <span className={styles.expValue}>{nexian.exp} / {expNeeded}</span>
-          </div>
-          <div className={styles.expBar}>
-            <motion.div
-              className={styles.expFill}
-              initial={{ width: 0 }}
-              animate={{ width: `${expPercent}%` }}
-              transition={{ duration: 0.8 }}
-            />
-          </div>
-        </div>
-
-        <div className={styles.stats}>
-          {STATS.map(({ label, key }) => (
-            <div key={label} className={styles.stat}>
-              <span className={styles.statLabel}>{label}</span>
-              <span className={styles.statValue}>{nexian.stats?.[key] ?? "—"}</span>
-            </div>
-          ))}
-        </div>
-      </div>
     </div>
   );
 }

@@ -8,10 +8,11 @@ import { starterCards } from "../../data/NexianCards";
 import { Nexians } from "../../data/NexiansData";
 
 /**
- * Inventário por categorias (Humberto, 24-25/12): quadradinhos
- * simples (Cards / Equipamentos / Nexian / Relíquias), botão
- * de uso encaminhando para forja/habilidades/relíquias, filtros
- * abaixo; item nunca visto não aparece, conhecido zerado fica.
+ * Inventário por categorias (Humberto, 24-25/12; 28/12): menu
+ * direito em linhas (Cards / Equipamentos / Nexian /
+ * Relíquias), botão de uso encaminhando para
+ * forja/habilidades/relíquias e filtros por ícone no topo do
+ * centro; item nunca visto não aparece, conhecido zerado fica.
  */
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT =
@@ -63,8 +64,13 @@ async function clickCategory(host: HTMLElement, label: string) {
 describe("inventário por categorias", () => {
   test("forja em duas colunas, sem revelar item nunca visto", async () => {
     const host = await render(<InventoryPanel player={makePlayer()} />);
-    // Abre nos Cards (biblioteca); materiais na porta da forja.
+    // Abre nos Cards (biblioteca), filtros por ícone no topo
+    // do centro (28/12); materiais na porta da forja.
     expect(host.textContent).toContain("TODOS OS CARDS");
+    expect(
+      host.querySelector('[aria-label="Filtros da biblioteca"]')
+    ).toBeTruthy();
+    expect(host.querySelector("[data-card-icon-filter]")).toBeTruthy();
     await clickCategory(host, "Equipamentos");
 
     expect(host.textContent).toContain("Cards");

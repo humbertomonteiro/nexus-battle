@@ -89,7 +89,10 @@ describe("telas principais", () => {
     expect(text).not.toContain("MODO HISTÓRIA");
     expect(text).not.toContain("BATALHA PVP");
     expect(text).not.toContain("65%");
-    expect(text).toContain("TREINO");
+    // Menu do início só com Batalha (28/12); centro sem nome/stats.
+    expect(text).toContain("BATALHA");
+    expect(text).toContain("Pontos: 0");
+    expect(text).not.toContain("ATK F");
     expect(text).not.toContain("MONTAR DECK");
     // Slim game header (24/12): only the user and the balances.
     // Progress and audio settings moved to the user page.
@@ -131,20 +134,21 @@ describe("telas principais", () => {
   test("início/inventário: biblioteca com filtros e deck no alquimista", async () => {
     const { default: Dashboard } = await import("../../pages/Dashboard");
     await renderWithPlayer(<Dashboard />, makePlayer());
-    // Rail fixo (Humberto, 28/12): as cinco áreas, sempre iguais.
+    // Rail fixo (Humberto, 28/12): quatro áreas, sempre iguais;
+    // Batalha saiu do rail e mora no menu do início.
     const nav = container.querySelector('nav[aria-label="Áreas do jogo"]')!;
-    for (const label of ["INÍCIO", "BATALHA", "ALQUIMISTA", "NEXIAN", "INVENTÁRIO"]) {
+    for (const label of ["INÍCIO", "ALQUIMISTA", "NEXIAN", "INVENTÁRIO"]) {
       expect(nav.textContent).toContain(label);
     }
+    expect(nav.textContent).not.toContain("BATALHA");
     expect(nav.textContent).not.toContain("BIBLIOTECA");
     expect(nav.textContent).not.toContain("CARTAS");
 
     await clickByText("INVENTÁRIO");
     expect(container.textContent).toContain("TODOS OS CARDS");
     expect(container.textContent).toContain("Não obtido");
-    // Filters live in a popup behind the button beside the
-    // search (25/12), off screen until it opens -- same
-    // component as deck building.
+    // Filtros por ícone no topo do centro (28/12) + popup de
+    // posse/custo/ordem atrás do botão ao lado da busca.
     expect(container.textContent).not.toContain("Posse");
     const filterButton = container.querySelector(
       'button[aria-label="Abrir filtros"]'
@@ -176,9 +180,8 @@ describe("telas principais", () => {
     expect(container.textContent).toContain(target.name);
     expect(container.textContent).toContain("TODOS OS CARDS (1)");
 
-    // Deck building lives in the alchemist screen.
-    await clickByText("INÍCIO");
-    await clickByText("Alquimista");
+    // Deck building lives in the alchemist screen (rail).
+    await clickByText("ALQUIMISTA");
     await clickByText("Decks");
     expect(container.textContent).toContain("Montagem de Deck");
     expect(container.textContent).toContain("Deck Iniciante");
@@ -253,14 +256,16 @@ describe("telas principais", () => {
     await clickByText("Forja");
     expect(crumbs()).toContain("Forja");
 
-    // Atalho 4 abre o nexian, 5 o inventário, 1 volta ao início.
+    // Atalho 3 abre o nexian, 4 o inventário (Batalha fora do rail).
     await act(async () => {
-      window.dispatchEvent(new KeyboardEvent("keydown", { key: "4" }));
+      window.dispatchEvent(new KeyboardEvent("keydown", { key: "3" }));
     });
     expect(pressed()).toContain("NEXIAN");
     expect(crumbs()).toContain("Habilidades");
+    // Menu direito sem voltar/trocar (28/12).
+    expect(container.textContent).not.toContain("‹ Voltar");
     await act(async () => {
-      window.dispatchEvent(new KeyboardEvent("keydown", { key: "5" }));
+      window.dispatchEvent(new KeyboardEvent("keydown", { key: "4" }));
     });
     expect(pressed()).toContain("INVENTÁRIO");
     expect(crumbs()).toContain("Inventário");

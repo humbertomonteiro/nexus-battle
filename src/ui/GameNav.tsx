@@ -3,10 +3,11 @@ import styles from "./GameNav.module.css";
 
 /**
  * Navegação fixa do jogo (Humberto, 28/12): o mesmo rail à
- * esquerda em toda tela do dashboard -- Início, Batalha,
- * Alquimista, Nexian e Inventário, sempre no mesmo lugar.
- * O centro troca o conteúdo e a direita mostra o contexto.
- * Atalhos 1-5 no desktop (número no canto do item).
+ * esquerda em toda tela do dashboard -- Início, Alquimista,
+ * Nexian e Inventário, sempre no mesmo lugar. Batalha saiu
+ * do rail e mora no menu da direita do início. O centro
+ * troca o conteúdo e a direita mostra o contexto.
+ * Atalhos 1-4 no desktop (número no canto do item).
  */
 
 export default function GameNav({

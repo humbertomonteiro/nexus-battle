@@ -497,3 +497,24 @@
 @media (max-height: 500px) and (orientation: landscape) {
   .pointsMenu { width: min(430px, calc(100% - 16px)); }
 }
+
+/* Início sem nome/stats (Humberto, 28/12): a dupla maior,
+   ocupando o painel central; só o botão de pontos por cima. */
+.wrapper { gap: 6px; padding: 10px 14px 8px; }
+.stage { flex: 1; min-height: 0; }
+.duo .stage1 { height: 97%; }
+.duo .stage2 { height: 106%; }
+.duo .stage3 { height: 116%; }
+.humanFigure { height: 86%; }
+@media (max-height: 500px) and (orientation: landscape) {
+  .wrapper { padding: 4px 8px; }
+  .humanFigure { height: 88%; }
+}
+
+/* Mobile paisagem: maior sem cortar cabeça/asa. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .duo .stage1 { height: 92%; }
+  .duo .stage2 { height: 99%; }
+  .duo .stage3 { height: 106%; }
+  .humanFigure { height: 84%; }
+}

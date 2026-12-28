@@ -74,28 +74,22 @@ describe("telas da dupla", () => {
     })) as typeof window.matchMedia;
   });
 
-  test("principal oferece as duas entradas, sem distribuir pontos", async () => {
-    const opened: string[] = [];
+  test("menu do início só com Batalha, sem entradas da dupla", async () => {
     let training = 0;
     const host = await render(
       <DuoAccess
         player={makePlayer()}
-        onOpen={(s) => opened.push(s)}
         onTraining={() => { training += 1; }}
       />
     );
-    // Treino por ultimo no menu direito (Humberto, 25/12).
+    // Só o botão de Batalha no menu direito do início (28/12).
     const buttons = [...host.querySelectorAll("button")];
-    expect(buttons[buttons.length - 1].textContent).toContain("TREINO");
-    await click(host, "TREINO");
+    expect(buttons).toHaveLength(1);
+    expect(buttons[0].textContent).toContain("BATALHA");
+    await click(host, "BATALHA");
     expect(training).toBe(1);
-    expect(host.textContent).toContain("Alquimista");
-    expect(host.textContent).toContain("Relíquias · Forja · Decks");
-    expect(host.textContent).not.toContain("Decks · Pontos");
-    expect(host.textContent).toContain(Nexians[0].name);
+    expect(host.textContent).not.toContain("Relíquias · Forja · Decks");
     expect(host.textContent).not.toContain("Distribua os pontos");
-    await click(host, "Alquimista");
-    expect(opened).toEqual(["alchemist"]);
   });
 
   test("alquimista sem pontos: relíquias e forja honestas", async () => {
@@ -114,18 +108,14 @@ describe("telas da dupla", () => {
       },
     });
     let saved = 0;
-    let switched = 0;
     const host = await render(
       <AlchemistScreen
         player={player}
         createPlayer={() => { saved += 1; }}
-        onBack={() => undefined}
-        onSwitch={() => { switched += 1; }}
       />
     );
-    // Botao ao lado do Voltar troca direto para o nexian (Humberto, 25/12).
-    await click(host, `${Nexians[0].name} ›`);
-    expect(switched).toBe(1);
+    // Menu direito sem voltar/trocar (Humberto, 28/12).
+    expect(host.textContent).not.toContain("‹ Voltar");
     // Pontos saíram do alquimista (28/12): menu é Relíquias/Forja/Decks.
     expect(host.textContent).not.toContain("Pontos do Alquimista");
     expect(host.textContent).toContain("Selecionar Manopla");
@@ -477,8 +467,6 @@ describe("telas da dupla", () => {
         <AlchemistScreen
           player={makePlayer()}
           createPlayer={() => undefined}
-          onBack={() => undefined}
-          onSwitch={() => undefined}
         />
       );
       await click(host, "Forja");
@@ -551,8 +539,6 @@ describe("telas da dupla", () => {
           },
         })}
         createPlayer={() => undefined}
-        onBack={() => undefined}
-        onSwitch={() => undefined}
       />
     );
     await click(host, "Forja");
@@ -594,8 +580,6 @@ describe("telas da dupla", () => {
       <AlchemistScreen
         player={player}
         createPlayer={() => undefined}
-        onBack={() => undefined}
-        onSwitch={() => undefined}
       />
     );
     await click(host, "Forja");
@@ -609,17 +593,15 @@ describe("telas da dupla", () => {
   });
 
   test("nexian: habilidades, treinamento e progresso", async () => {
-    let switched = 0;
     const host = await render(
       <NexianScreen
         player={makePlayer()}
         createPlayer={() => undefined}
-        onBack={() => undefined}
-        onSwitch={() => { switched += 1; }}
       />
     );
-    await click(host, "Alquimista ›");
-    expect(switched).toBe(1);
+    // Menu direito sem voltar/trocar (Humberto, 28/12).
+    expect(host.textContent).not.toContain("‹ Voltar");
+    expect(host.textContent).not.toContain("Alquimista ›");
     expect(host.textContent).toContain("Habilidades");
     expect(host.textContent).toContain(Nexians[0].skills[0].name);
 
@@ -652,8 +634,6 @@ describe("telas da dupla", () => {
       <NexianScreen
         player={player}
         createPlayer={() => undefined}
-        onBack={() => undefined}
-        onSwitch={() => undefined}
       />
     );
     await click(host, "Treinamento");

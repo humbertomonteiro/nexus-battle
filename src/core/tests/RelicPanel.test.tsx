@@ -91,6 +91,8 @@ describe("relíquias do alquimista", () => {
     expect(host.textContent).toContain("Martelo Duradouro");
     // Grau no selo circular meio fora do círculo (28/12).
     expect(host.querySelector('[data-grade-badge="2"]')).toBeTruthy();
+    // Raridade no selo circular à esquerda, igual ao grau (28/12).
+    expect(host.querySelector("[data-rarity-badge]")).toBeTruthy();
     // Sem lista de coleção embaixo dos slots (28/12).
     expect(host.querySelector('[aria-label="Coleção de relíquias"]')).toBeNull();
     expect(host.textContent).not.toContain("Manopla da Sinergia");

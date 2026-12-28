@@ -244,7 +244,7 @@ export default function RelicPanel({
               >
                 {relic && def ? (
                   <>
-                    <RelicCornerBadges relic={relic} raritySize={20} shape="circle" />
+                    <RelicCornerBadges relic={relic} shape="circle" />
                     <span className={styles.discWrap}>
                       <RelicDisc relic={relic} size="main" />
                     </span>
@@ -307,15 +307,13 @@ export default function RelicPanel({
                           <>
                             <RelicCornerBadges
                               relic={annex}
-                              raritySize={13}
                               small
                               shape="circle"
                             />
                             <span className={styles.annexDiscWrap}>
                               <RelicDisc relic={annex} size="small" />
                             </span>
-                            <strong>{annexDef.variant}</strong>
-                            <small>anexo · {share}</small>
+                            <strong>{share}</strong>
                           </>
                         ) : (
                           <>
@@ -332,9 +330,6 @@ export default function RelicPanel({
                             <strong>
                               {unlocked ? `Anexar ${share}` : "Anexo"}
                             </strong>
-                            <small>
-                              {unlocked ? "categoria" : "abre aqui"}
-                            </small>
                           </>
                         )}
                       </button>

@@ -7,39 +7,39 @@ import {
   type OwnedRelic,
 } from "../core/services/Relics";
 import GradeBadge from "./GradeBadge";
-import { CrownIcon, RarityIcon, RelicTypeIcon } from "./icons";
+import RarityBadge from "./RarityBadge";
+import { CrownIcon, RelicTypeIcon } from "./icons";
 import styles from "./RelicDisc.module.css";
 
 /**
  * Relíquia redonda compartilhada (Humberto, 28/12): a mesma
  * aparência do selecionador do Fundir vale no alquimista e
  * no inventário -- ícone do objeto em disco redondo na cor
- * dark da raridade, raridade no canto superior esquerdo e
- * grau no selo circular meio dentro / meio fora do canto
- * superior direito. Relíquia é objeto, nunca
- * card; imagem sem fundo quando houver arte.
+ * dark da raridade, raridade no selo circular meio dentro /
+ * meio fora do canto superior esquerdo (mesmo desenho do
+ * grau, 28/12) e grau no selo do canto superior direito.
+ * Relíquia é objeto, nunca card; imagem sem fundo quando
+ * houver arte.
  */
 
 export function RelicCornerBadges({
   relic,
-  raritySize = 18,
   small = false,
   shape = "rect",
 }: {
   relic: OwnedRelic;
-  raritySize?: number;
   small?: boolean;
   /** Círculo principal/anexo/sacrifício ou box do selecionador. */
   shape?: "rect" | "circle";
 }) {
   return (
     <>
-      <span
-        className={`${styles.cornerRarity} ${small ? styles.cornerSmall : ""}`}
-        aria-label={`Raridade ${RELIC_RARITY_LABELS[relic.rarity]}`}
-      >
-        <RarityIcon rarity={relic.rarity} size={raritySize} />
-      </span>
+      <RarityBadge
+        rarity={relic.rarity}
+        label={RELIC_RARITY_LABELS[relic.rarity]}
+        size={small ? "sm" : "md"}
+        shape={shape}
+      />
       <GradeBadge
         grade={relicGrade(relic)}
         size={small ? "sm" : "md"}

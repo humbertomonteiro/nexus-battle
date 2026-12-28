@@ -125,7 +125,7 @@ describe("peça criada no inventário, deck e forja", () => {
 
     expect(host.textContent).toContain(CREATED_NAME);
     expect(host.textContent).toContain("TODOS OS CARDS (57)");
-    expect(host.textContent).toContain("11/57 obtidos");
+    expect(host.textContent).toContain("11/57");
     expect(host.textContent).toContain("2 cópia(s) · 1 sobrando");
     expect(
       host.querySelectorAll(`[aria-label^="${CREATED_NAME} —"]`)

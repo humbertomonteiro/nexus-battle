@@ -33,7 +33,7 @@ Tudo que é importante e recorrente mora no `:root` desse arquivo:
 | Raça/povo | `--people-*` (+ `-dark`/`-edge`) | cor de povo sempre igual |
 | Equipamento/escolha | `--equipment-*`, `--choice-*` | arma, escudo, armadura e subclasses |
 | Recurso | `--mana-*`, `--turn-amber`, `--cooldown-amber`, `--hp-*`, `--synergy-*` | mana, turno, cooldown, HP e sinergia |
-| Grau | `--grade-badge-*` | selo circular de grau no canto superior direito |
+| Grau/raridade | `--grade-badge-*` | selos circulares: grau à direita, raridade à esquerda |
 | Navegação/header | `--nav-*`, `--header-*`, `--breadcrumb-*` | rail fixo, header e breadcrumb |
 
 Regra prática: se o valor aparece em mais de um lugar ou representa um
@@ -216,7 +216,10 @@ Antes de escrever CSS novo, procure o componente que já resolve:
   círculo menor, III dois -- e só outra Legado da mesma
   categoria anexa (outra família pode), a 50% no primeiro
   e 25% no segundo;
-  anexo fechado mostra o grau que abre, cinza explícito;
+  anexo fechado mostra o grau que abre, cinza explícito; anexo é
+  círculo de verdade (nunca oval), com pouca informação dentro --
+  disco + porcentagem -- e espaço para a imagem futura identificar
+  a relíquia (28/12);
 - Nexian (28/12): habilidades do mesmo jeito, só cores e
   boxes de treino/troca no dark sólido do root (principal
   vivo, desabilitado cinza, box 8px, botão 4px). Botões
@@ -231,7 +234,10 @@ Antes de escrever CSS novo, procure o componente que já resolve:
   sinergia e deck ativo em chips. Pontos saíram do alquimista:
   botão "Pontos: N" no canto superior direito do painel
   central do início abre o menu de distribuição em todos os
-  8 stats, com teto por stat (HP paga 2 por ponto);
+  8 stats, com teto por stat (HP paga 2 por ponto). Início
+  (28/12): centro sem nome nem stats, personagens maiores e
+  só o botão de pontos; menu da direita do início só com o
+  botão de Batalha;
 - `GradeBadge` — grau sempre num círculo meio dentro / meio fora do
   canto superior direito da placa, do box ou do círculo (relíquias no
   Fundir/alquimista/inventário/criada e habilidades no kit e na
@@ -244,18 +250,23 @@ Antes de escrever CSS novo, procure o componente que já resolve:
   encolhe/quebra dentro dele. No Aprimorar, o deck ativo em batalha
   leva um ícone pequeno de deck no canto do botão da fonte;
 - Navegação fixa (28/12): rail à esquerda sempre igual
-  (`GameNav`: Início, Batalha, Alquimista, Nexian,
-  Inventário, ícone + nome curto + número do atalho 1-5),
-  item ativo no vermelho escuro com dourado; o centro troca
-  o conteúdo e a direita é o contexto (dupla, seções ou
-  categorias). Voltar mora sempre no rail. Breadcrumb curto
-  no meio do header (`GameHeader`: área > seção, último em
-  dourado, anteriores clicáveis) diz onde o jogador está --
-  inclusive Batalha e Usuário. Header no dark sólido do
-  root: usuário à esquerda, breadcrumb no meio, saldos em
-  chips pílula à direita. A última aba (área + seção) fica
-  lembrada ao reabrir; batalha não se lembra. Atalho de
-  teclado nunca rouba tecla de campo de busca/texto;
+  (`GameNav`: Início, Alquimista, Nexian, Inventário, ícone +
+  nome curto + número do atalho 1-4), item ativo no vermelho
+  escuro com dourado; Batalha saiu do rail e mora no menu da
+  direita do início, que só tem esse botão. O centro troca o
+  conteúdo e a direita é o contexto (seções do alquimista/
+  nexian, categorias do inventário em linhas), no mesmo dark
+  sólido do rail (tokens `--nav-*`) e **sem voltar/trocar** --
+  o rail já leva a qualquer área. Breadcrumb curto no meio do
+  header (`GameHeader`: área > seção, último em dourado,
+  anteriores clicáveis) diz onde o jogador está. Header no
+  dark sólido do root: usuário à esquerda, breadcrumb no
+  meio, saldos em chips pílula à direita. A última aba (área
+  + seção) fica lembrada ao reabrir. Atalho de teclado nunca
+  rouba tecla de campo de busca/texto. Inventário: menu
+  direito todo em linhas (ícone + nome) e filtros no topo do
+  painel central, por ícone (`CardIconFilters` nos cards,
+  busca nas outras categorias);
 - `HelpTip` — `?` de explicação curta e setorizada;
 - `ManaOrb` — cristal/orbe de mana;
 - `src/ui/icons.tsx` — ícones SVG do game (elemento, povo, raridade,

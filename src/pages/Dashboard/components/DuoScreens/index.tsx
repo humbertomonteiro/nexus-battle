@@ -3,7 +3,7 @@ import type { Player, PlayerProps } from "../../../../core/entities/Player";
 import HumanFigure from "../../../../ui/HumanFigure";
 import NexianFigure from "../../../../ui/NexianFigure";
 import { ELEMENT_LABELS, PEOPLE_LABELS } from "../../../../ui/labels";
-import { GearIcon, HumanIcon, SparkIcon, SwordsIcon, GradeIcon } from "../../../../ui/icons";
+import { GearIcon, SparkIcon, SwordsIcon, GradeIcon } from "../../../../ui/icons";
 import ForgePanel from "./ForgePanel";
 import DeckPanel from "./DeckPanel";
 import RelicPanel from "./RelicPanel";
@@ -14,51 +14,31 @@ import styles from "./DuoScreens.module.css";
 
 /**
  * Twin screens of the duo (Humberto, 25/12): the home screen
- * keeps the duo together in the center and only offers the two
- * entrances. Each character has its own screen -- character on
- * the left, construction menu on the right, actions in the
- * center. The human builds (relics, forge, decks); points live
- * on the home center panel (28/12); the nexian
- * fights and evolves (skills, stats, progress).
+ * keeps the duo together in the center, bigger and without
+ * name/stats, and its right menu holds only the Battle button
+ * (28/12 -- Battle left the left rail). Each character has its
+ * own screen -- character on the left, construction menu on
+ * the right (no back/switch: the left rail does that), actions
+ * in the center. The human builds (relics, forge, decks);
+ * points live on the home center panel; the nexian fights and
+ * evolves (skills, stats, progress).
  */
 
-/** Right menu of the home screen: the two entrances of the duo. */
+/** Right menu of the home screen: only the Battle button. */
 export function DuoAccess({
   player,
-  onOpen,
   onTraining,
 }: {
   player: Player;
-  onOpen: (screen: "alchemist" | "nexian") => void;
   onTraining: () => void;
 }) {
   const partner = player.activeNexian;
   return (
-    <section className={styles.sideMenu} aria-label="A dupla">
-      <h2 className={styles.menuTitle}>A Dupla</h2>
-      <button type="button" className={styles.accessButton} onClick={() => onOpen("alchemist")}>
-        <span className={styles.accessIcon}><HumanIcon size={26} /></span>
-        <span className={styles.accessBody}>
-          <span className={styles.accessName}>Alquimista</span>
-          <span className={styles.accessDesc}>Relíquias · Forja · Decks</span>
-        </span>
-      </button>
-      <button type="button" className={styles.accessButton} onClick={() => onOpen("nexian")}>
-        <span className={styles.accessIcon}><SwordsIcon size={26} /></span>
-        <span className={styles.accessBody}>
-          <span className={styles.accessName}>{partner.name}</span>
-          <span className={styles.accessDesc}>Habilidades · Treinamento · Progresso</span>
-        </span>
-      </button>
-      <p className={styles.menuNote}>
-        O humano constrói e equipa; o Nexian luta e evolui.
-      </p>
-      {/* Botao vermelho de Treino por ultimo no menu direito
-          (Humberto, 25/12), mantendo o destaque de placa. */}
+    <section className={`${styles.sideMenu} ${styles.homeMenu}`} aria-label="Menu do início">
       <button type="button" onClick={onTraining} className={`${styles.accessButton} ${styles.trainingLink}`}>
         <span className={styles.trainingIcon}><SwordsIcon size={26} /></span>
         <span className={styles.accessBody}>
-          <span className={styles.trainingTitle}>TREINO</span>
+          <span className={styles.trainingTitle}>BATALHA</span>
           <span className={styles.trainingDesc}>
             Iniciar combate de treino com {partner.name}
           </span>
@@ -73,29 +53,16 @@ function SideMenu({
   options,
   active,
   onSelect,
-  onBack,
-  switchLabel,
-  onSwitch,
 }: {
   title: string;
   options: { id: string; label: string; desc: string; icon: React.ReactNode }[];
   active: string;
   onSelect: (id: string) => void;
-  onBack: () => void;
-  switchLabel: string;
-  onSwitch: () => void;
 }) {
   return (
     <nav className={styles.sideMenu} aria-label={title}>
-      {/* Voltar + trocar direto para o outro personagem (Humberto, 25/12). */}
-      <div className={styles.backRow}>
-        <button type="button" className={styles.backButton} onClick={onBack}>
-          ‹ Voltar
-        </button>
-        <button type="button" className={styles.backButton} onClick={onSwitch}>
-          {switchLabel} ›
-        </button>
-      </div>
+      {/* Sem voltar/trocar (Humberto, 28/12): o rail da
+          esquerda já leva a qualquer área. */}
       <h2 className={styles.menuTitle}>{title}</h2>
       {options.map(({ id, label, desc, icon }) => (
         <button
@@ -121,16 +88,12 @@ export type AlchemistSection = "relics" | "forge" | "decks";
 export function AlchemistScreen({
   player,
   createPlayer,
-  onBack,
-  onSwitch,
   initialSection = "relics",
   section: controlledSection,
   onSectionChange,
 }: {
   player: Player;
   createPlayer: (props: PlayerProps) => void;
-  onBack: () => void;
-  onSwitch: () => void;
   /** Entrada direta vinda do inventário (forja/relíquias). */
   initialSection?: AlchemistSection;
   /** Seção controlada pelo Dashboard (breadcrumb/última aba). */
@@ -178,9 +141,6 @@ export function AlchemistScreen({
         title="Alquimista"
         active={section}
         onSelect={(id) => setSection(id as AlchemistSection)}
-        onBack={onBack}
-        switchLabel={player.activeNexian.name}
-        onSwitch={onSwitch}
         options={[
           { id: "relics", label: "Relíquias", desc: "Build do humano", icon: <SparkIcon size={22} /> },
           { id: "forge", label: "Forja", desc: "Aprimorar, construir, fundir", icon: <GearIcon size={22} /> },
@@ -196,16 +156,12 @@ export type NexianSection = "skills" | "stats" | "progress";
 export function NexianScreen({
   player,
   createPlayer,
-  onBack,
-  onSwitch,
   initialSection = "skills",
   section: controlledSection,
   onSectionChange,
 }: {
   player: Player;
   createPlayer: (props: PlayerProps) => void;
-  onBack: () => void;
-  onSwitch: () => void;
   /** Entrada direta vinda do inventário (habilidades). */
   initialSection?: NexianSection;
   /** Seção controlada pelo Dashboard (breadcrumb/última aba). */
@@ -257,9 +213,6 @@ export function NexianScreen({
         title={nexian.name}
         active={section}
         onSelect={(id) => setSection(id as NexianSection)}
-        onBack={onBack}
-        switchLabel="Alquimista"
-        onSwitch={onSwitch}
         options={[
           { id: "skills", label: "Habilidades", desc: "Técnicas em batalha", icon: <SparkIcon size={22} /> },
           { id: "stats", label: "Treinamento", desc: "Break de 30% · Cadeados", icon: <GradeIcon size={22} /> },

@@ -475,3 +475,62 @@
   .annexCircle strong { font-size: 0.62rem; line-height: 1.1; }
   .annexCircle small { font-size: 0.54rem; line-height: 1.1; }
 }
+
+/* Anexos circulares de verdade (Humberto, 28/12): largura e
+   altura iguais travadas, pouca informação dentro (disco +
+   porcentagem) e espaço para a imagem futura identificar.
+   Conteúdo nunca estica o círculo para oval. */
+.annexRow { align-items: start; }
+.annexCircle {
+  width: min(104px, 100%);
+  aspect-ratio: 1;
+  justify-self: center;
+  overflow: visible;
+  padding: 10px 6px 6px;
+}
+.annexDiscWrap { display: grid; place-items: center; }
+.annexDiscWrap > span { width: 44px; height: 44px; }
+.annexEmptyDisc { width: 44px; height: 44px; }
+.annexSpacer { height: 104px; }
+@media (max-height: 500px) and (orientation: landscape) {
+  .annexCircle { width: min(52px, 100%); padding: 5px 3px 3px; }
+  .annexDiscWrap > span { width: 26px; height: 26px; }
+  .annexEmptyDisc { width: 24px; height: 24px; }
+  .annexSpacer { height: 52px; }
+}
+
+/* Círculo principal também circular de verdade: conteúdo
+   encolhe, nunca estica para oval. */
+.mainCircle {
+  width: min(216px, 100%);
+  aspect-ratio: 1;
+  justify-self: center;
+  padding: 14px 18px 10px;
+  gap: 3px;
+}
+.discWrap { display: grid; place-items: center; }
+.discWrap > span { width: 62px; height: 62px; }
+.emptyDisc { width: 62px; height: 62px; }
+.mainCircle strong { font-size: 0.84rem; max-width: 150px; }
+.mainEffect { max-width: 148px; }
+@media (max-height: 500px) and (orientation: landscape) {
+  .mainCircle { width: min(112px, 100%); padding: 6px 8px 5px; }
+  .discWrap { height: auto; }
+  .discWrap > span { width: 34px; height: 34px; }
+  .emptyDisc { width: 34px; height: 34px; }
+  .mainCircle strong { max-width: 92px; }
+  .mainEffect { max-width: 88px; }
+}
+
+/* Altura travada na largura da coluna: círculo, nunca oval. */
+.slotColumn { container-type: inline-size; }
+.mainCircle {
+  width: min(216px, 100cqw);
+  height: min(216px, 100cqw);
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .mainCircle {
+    width: min(112px, 100cqw);
+    height: min(112px, 100cqw);
+  }
+}

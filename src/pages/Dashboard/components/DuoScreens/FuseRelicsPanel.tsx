@@ -288,10 +288,9 @@ export default function FuseRelicsPanel({
   // compartilhado com alquimista e inventário (28/12).
   const cornerBadges = (
     relic: OwnedRelic,
-    raritySize = 18,
     shape: "rect" | "circle" = "circle"
   ) => (
-    <RelicCornerBadges relic={relic} raritySize={raritySize} shape={shape} />
+    <RelicCornerBadges relic={relic} shape={shape} />
   );
 
   const relicPick = (
@@ -341,7 +340,7 @@ export default function FuseRelicsPanel({
         >
           {displayMain && displayMainDef ? (
             <>
-              {cornerBadges(displayMain, 20)}
+              {cornerBadges(displayMain)}
               <RelicDisc relic={displayMain} size="main" />
               <strong>
                 {displayMainDef.name}
@@ -403,7 +402,6 @@ export default function FuseRelicsPanel({
                   <>
                     <RelicCornerBadges
                       relic={sacrifice}
-                      raritySize={14}
                       small
                       shape="circle"
                     />
@@ -623,7 +621,7 @@ export default function FuseRelicsPanel({
             className={`${styles.createdBox} ${styles[`rarity-${created.rarity}`]} ${styles[`createdGrade${relicGrade(created)}`]}`}
             onClick={(event) => event.stopPropagation()}
           >
-            {cornerBadges(created, 24, "rect")}
+            {cornerBadges(created, "rect")}
             <RelicDisc relic={created} size="created" />
             <strong className={styles.createdName}>
               {relicDefById(created.defId)!.name}

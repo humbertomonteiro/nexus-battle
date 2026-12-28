@@ -10,6 +10,7 @@ import {
   BiologicalIdentityIcon,
   DeckIcon,
   ElementIcon,
+  FilterIcon,
   MaterialIcon,
   ScrollIcon,
   SparkIcon,
@@ -29,15 +30,16 @@ import {
 } from "../../../../core/services/Relics";
 
 /**
- * Inventory (Humberto, 24-25/12): simple equal squares --
- * icon on top, only the name (Cards / Equipamentos / Nexian /
- * Relíquias). Right below, always a button that forwards to
- * where the thing is used (forge, skills, relics); below it,
- * filters to find things. The center shows only the chosen
- * category. A novice never sees a material they have not
- * discovered; a known item at zero stays visible, dimmed.
- * Long explanations live behind the "?" -- brief subtitles
- * only on screen.
+ * Inventory (Humberto, 24-25/12; 28/12): right menu all in
+ * rows -- icon + name (Cards / Equipamentos / Nexian /
+ * Relíquias) and the button that forwards to where the thing
+ * is used (forge, skills, relics). Filters left the right
+ * menu: they live on top of the center panel, icon-first
+ * (card icon filters in the library, search in the rest).
+ * The center shows only the chosen category. A novice never
+ * sees a material they have not discovered; a known item at
+ * zero stays visible, dimmed. Long explanations live behind
+ * the "?" -- brief subtitles only on screen.
  */
 
 type InventoryCategory = "cards" | "equipment" | "nexian" | "relics";
@@ -115,7 +117,6 @@ interface Props {
 export default function InventoryPanel({ player, createPlayer, inventoryHost, onUse }: Props) {
   const economy = player.economy;
   const [category, setCategory] = useState<InventoryCategory>("cards");
-  const [filterHost, setFilterHost] = useState<HTMLDivElement | null>(null);
   const [search, setSearch] = useState("");
 
   const seen = new Set(economy.seenMaterialIds);
@@ -256,23 +257,6 @@ export default function InventoryPanel({ player, createPlayer, inventoryHost, on
       >
         {activeCategory.useLabel} ›
       </button>
-      {/* Abaixo do botão, os filtros para achar: completos nos
-          Cards (biblioteca), busca simples nas outras categorias. */}
-      {category === "cards" ? (
-        <div ref={setFilterHost} />
-      ) : (
-        <div className={styles.itemFilters}>
-          <p className={styles.filterLabel}>Filtros</p>
-          <input
-            className={styles.searchInput}
-            type="search"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Buscar pelo nome…"
-            aria-label="Buscar item pelo nome"
-          />
-        </div>
-      )}
     </nav>
   );
 
@@ -281,12 +265,25 @@ export default function InventoryPanel({ player, createPlayer, inventoryHost, on
       {inventoryHost ? createPortal(menu, inventoryHost) : menu}
 
       <div className={styles.content}>
+        {category !== "cards" && (
+          <div className={styles.filterBar} role="search" aria-label="Filtros do inventário">
+            <span className={styles.filterBarIcon} aria-hidden="true">
+              <FilterIcon size={18} />
+            </span>
+            <input
+              className={styles.searchInput}
+              type="search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Buscar pelo nome…"
+              aria-label="Buscar item pelo nome"
+            />
+          </div>
+        )}
         {category === "cards" && (
           <LibraryPanel
             player={player}
             createPlayer={createPlayer ?? (() => undefined)}
-            filterHost={filterHost}
-            embeddedFilters
           />
         )}
         {category === "equipment" && (
