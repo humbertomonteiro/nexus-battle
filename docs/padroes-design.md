@@ -298,7 +298,10 @@ Antes de escrever CSS novo, procure o componente que já resolve:
   menu da direita do início, e a dupla fica maior e
   centralizada no painel central. A área central do player
   segue o padrão das outras áreas centrais: mesma borda,
-  radius, sombra e fundo dark, sem rolagem no eixo x;
+  radius, sombra e fundo dark, sem rolagem no eixo x; o
+  menu lateral direito do player também nunca rola no eixo
+  x -- só o y rola e os títulos cabem na lateral compacta
+  sem corte;
 - `HelpTip` — `?` de explicação curta e setorizada;
 - `ManaOrb` — cristal/orbe de mana;
 - `src/ui/icons.tsx` — ícones SVG do game (elemento, povo, raridade,

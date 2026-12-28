@@ -70,7 +70,11 @@
 
 .card {
   min-height: 0;
-  overflow: auto;
+  min-width: 0;
+  max-width: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior-x: none;
   padding: 22px;
   color: var(--color-gold-250);
   background: color-mix(in srgb, var(--color-surface-900) 90%, transparent);
@@ -141,19 +145,23 @@
 }
 
 .cardTitle {
+  max-width: 100%;
   margin: 0 0 16px;
   color: var(--color-gold-200);
   font-size: 1.05rem;
   letter-spacing: 1.6px;
   text-transform: uppercase;
+  overflow-wrap: anywhere;
 }
 
 .cardSubtitle {
+  max-width: 100%;
   margin: 22px 0 6px;
   color: #c9a8e8;
   font-size: .85rem;
   letter-spacing: 1.3px;
   text-transform: uppercase;
+  overflow-wrap: anywhere;
 }
 
 .cardHint {
@@ -200,7 +208,12 @@
 
 @media (max-width: 900px) and (orientation: portrait) {
   .container { padding: 12px; }
-  .layout { grid-template-columns: 1fr; overflow: auto; }
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior-x: none;
+  }
   .card { overflow: visible; }
 }
 
@@ -217,8 +230,12 @@
 }
 .saveActions { display: flex; flex-direction: column; gap: .55rem; }
 .saveButton {
+  width: 100%;
+  max-width: 100%;
   min-height: 44px;
+  box-sizing: border-box;
   padding: .5rem .8rem;
+  overflow-wrap: anywhere;
   border: 1px solid color-mix(in srgb, var(--color-gold-600) 55%, transparent);
   border-radius: var(--radius-sm);
   background: rgba(60,44,18,.65);
@@ -269,4 +286,8 @@
   .container { padding: .4rem .5rem calc(.4rem + env(safe-area-inset-bottom)); }
   .layout { grid-template-columns: 178px minmax(0, 1fr) 178px; gap: 8px; }
   .card { padding: .55rem .65rem; }
+  /* Títulos do menu direito cabem sem criar eixo x: o
+     letter-spacing largo estourava a lateral compacta. */
+  .cardTitle { font-size: .82rem; letter-spacing: .7px; }
+  .cardSubtitle { font-size: .72rem; letter-spacing: .6px; }
 }

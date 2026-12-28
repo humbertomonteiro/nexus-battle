@@ -84,7 +84,9 @@ Não faça design “de qualquer jeito” nem recrie um padrão local para uma t
   4 linhas com boxes mais altos. Progresso com linhas um
   pouco mais altas, chip de buff clicável mostrando a origem
   e ícone de stat maior (`--stat-icon-orb`) no Progresso e
-  no Treinar.
+  no Treinar. Menu lateral direito do player sem scroll no
+  eixo x: só o y rola e os títulos cabem na lateral compacta
+  sem corte.
 - **Painel central sem eixo x:** o centro nunca rola para o lado; só o
   eixo y rola e o conteúdo encolhe/quebra dentro do painel.
 - **Pouca escrita:** ícone representa a ação; texto curto só quando ajuda a

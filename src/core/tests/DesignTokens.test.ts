@@ -158,14 +158,20 @@ describe("padrões de design no root", () => {
       "src/pages/Dashboard/components/DuoScreens/DuoScreens.module.css",
     );
     const dashboard = read("src/pages/Dashboard/Dashboard.module.css");
+    const userPage = read("src/pages/UserPage/UserPage.module.css");
     const standards = read("docs/padroes-design.md");
     expect(badge).toContain("border-radius: var(--radius-orb);");
     expect(badge).toContain("transform: translate(50%, -50%);");
     expect(badgeTsx).toContain("data-grade-badge");
     expect(duo).toContain("overflow-x: hidden;");
     expect(dashboard).toContain("overflow-x: hidden;");
+    // Menu lateral direito do player (28/12): só o y rola.
+    expect(userPage).toMatch(
+      /\.card \{[^}]*overflow-y: auto;[^}]*overflow-x: hidden;[^}]*overscroll-behavior-x: none;/,
+    );
     expect(standards).toContain("meio dentro / meio fora");
     expect(standards).toContain("nunca rola no eixo x");
+    expect(standards).toContain("menu lateral direito do player");
   });
 
   test("AGENTS.md manda ler os padrões antes de qualquer design", () => {
