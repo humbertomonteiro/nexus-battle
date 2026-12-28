@@ -133,10 +133,14 @@ Antes de escrever CSS novo, procure o componente que já resolve:
   custo × quantidade; biológica em chip HP). Clicar num box
   abre dois mostradores: embaixo o `CardShowcase` com busca
   e filtros só com ícones, aberto para ir escolhendo; em
-  cima um selecionador simplificado (placas com ícone, nome,
-  esfera de mana e remover) com o deck sendo montado -- a
+  cima o deck sendo montado em cards de verdade (sem opção
+  de tirar em cima; tirar a seleção é no de baixo, no botão
+  de menos do card escolhido e no detalhe do toque), com a
+  quantidade de cada tipo com ícones apenas no de cima -- a
   carta escolhida sobe para ele e Salvar deck (principal
-  vivo) fecha os dois. Fechar com mudança não salva pede
+  vivo) fecha os dois. No mobile, detalhe do toque fecha
+  tocando fora e segurar o card mostra o zoom de detalhes,
+  soltou fechou. Fechar com mudança não salva pede
   decisão; desmontar cópia sobrando segue no ícone sob o
   card, atrás do aviso;
 - `CardFilterPopup` — filtro padrão com chips;

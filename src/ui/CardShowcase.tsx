@@ -483,7 +483,8 @@ export function CardHoverPreview({
 
 /** Toque mobile: carta no centro, explicação à direita e as
  * ações de quem chamou (Materializar na batalha, escolher na
- * build) embaixo. */
+ * build) embaixo. Tocar fora da caixa fecha (Humberto,
+ * 27/12) -- pointerdown no fundo, sem esperar o clique. */
 export function CardTapPreview({
   card,
   disabled = false,
@@ -501,7 +502,12 @@ export function CardTapPreview({
     <div
       className={styles.tapOverlay}
       data-card-tap-preview=""
-      onClick={onClose}
+      onPointerDown={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
     >
       <div
         className={styles.tapBox}

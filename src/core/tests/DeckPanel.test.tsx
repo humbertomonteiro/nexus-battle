@@ -10,8 +10,9 @@ import { Nexians } from "../../data/NexiansData";
 /**
  * Aba Decks redesenhada (Humberto, 27/12 noite): três boxes do
  * mesmo tamanho com total, tipos e mana; clicar abre o
- * selecionador de baixo (aberto escolhendo) e o simplificado
- * de cima (remover + salvar fechando os dois). Filtros só com
+ * selecionador de baixo (aberto escolhendo e tirando a
+ * seleção) e o de cima em cards, tipos com ícones e salvar
+ * fechando os dois. Filtros só com
  * ícones e slot vazio com limpar filtros; desmontar atrás do
  * aviso de sempre.
  */
@@ -84,7 +85,7 @@ describe("aba decks redesenhada", () => {
     expect(host.textContent).toContain("Deck 2 agora é o deck de batalha.");
   });
 
-  test("clicar abre os dois mostradores; escolher sobe, remover tira, salvar fecha", async () => {
+  test("clicar abre os dois mostradores; escolher sobe em card, tirar é embaixo, salvar fecha", async () => {
     const player = makePlayer();
     let saved = 0;
     const host = await render(
@@ -99,11 +100,12 @@ describe("aba decks redesenhada", () => {
     await act(async () => {
       byLabel(host, "Montar Deck 2, 0 de 14 cards")!.click();
     });
-    // Cima simplificado vazio + baixo aberto com os cards.
+    // Cima vazio (tipos com ícones) + baixo aberto com cards.
     expect(host.querySelector("[data-deck-top-strip]")).toBeTruthy();
     expect(host.textContent).toContain("Sem cards aqui — escolha embaixo");
     expect(host.querySelector("[data-card-showcase]")).toBeTruthy();
     expect(byLabel(host, "Pôr Espada Curta no deck")).toBeTruthy();
+    expect(host.querySelector("[data-deck-top-types]")).toBeTruthy();
 
     // Escolher sobe para o de cima e o de baixo continua aberto.
     await act(async () => {
@@ -118,9 +120,12 @@ describe("aba decks redesenhada", () => {
     });
     expect(byLabel(host, "Ver Elmo de Ferro ampliada")).toBeTruthy();
 
-    // Remover no de cima.
+    // Em cima não tem remover: tirar a seleção é no de baixo.
+    expect(
+      byLabel(host, "Remover uma cópia de Espada Curta do deck")
+    ).toBeNull();
     await act(async () => {
-      byLabel(host, "Remover uma cópia de Espada Curta do deck")!.click();
+      byLabel(host, "Tirar uma cópia de Espada Curta do deck")!.click();
     });
     expect(byLabel(host, "Ver Espada Curta ampliada")).toBeNull();
 
@@ -202,5 +207,65 @@ describe("aba decks redesenhada", () => {
       player.cardsAcquired.filter((c) => c.name === "Elmo de Ferro").length
     ).toBe(before - 1);
     expect(host.textContent).toContain("Elmo de Ferro desmontada");
+  });
+
+  test("mobile: toque abre detalhe, fora fecha; segurar mostra zoom e soltar fecha", async () => {
+    const player = makePlayer();
+    const original = window.matchMedia;
+    window.matchMedia = ((query: string) => ({
+      matches: query.includes("pointer: coarse"),
+      media: query,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    })) as unknown as typeof window.matchMedia;
+    try {
+      const host = await render(
+        <DeckPanel player={player} createPlayer={() => {}} />
+      );
+      await act(async () => {
+        byLabel(host, "Montar Deck 2, 0 de 14 cards")!.click();
+      });
+      const pick = byLabel(host, "Pôr Espada Curta no deck")!;
+      // Toque abre o detalhe com pôr/tirar; tocar fora fecha.
+      await act(async () => {
+        pick.click();
+      });
+      const overlay = host.querySelector(
+        "[data-card-tap-preview]"
+      ) as HTMLElement;
+      expect(overlay).toBeTruthy();
+      expect(byText(host, "Pôr no deck")).toBeTruthy();
+      await act(async () => {
+        overlay.dispatchEvent(
+          new Event("pointerdown", { bubbles: true })
+        );
+      });
+      expect(host.querySelector("[data-card-tap-preview]")).toBeNull();
+
+      // Segurar: zoom aparece; soltar fecha e não põe no deck.
+      await act(async () => {
+        pick.dispatchEvent(
+          new Event("pointerdown", { bubbles: true })
+        );
+        await new Promise((resolve) => setTimeout(resolve, 420));
+      });
+      expect(host.querySelector("[data-card-hold-preview]")).toBeTruthy();
+      await act(async () => {
+        window.dispatchEvent(new Event("pointerup"));
+      });
+      expect(host.querySelector("[data-card-hold-preview]")).toBeNull();
+      await act(async () => {
+        pick.click();
+      });
+      // O clique do soltar é engolido: não seleciona nem abre.
+      expect(host.querySelector("[data-card-tap-preview]")).toBeNull();
+      expect(host.textContent).toContain("0/1 no deck");
+      await act(async () => {
+        pick.click();
+      });
+      expect(host.querySelector("[data-card-tap-preview]")).toBeTruthy();
+    } finally {
+      window.matchMedia = original;
+    }
   });
 });

@@ -44,7 +44,12 @@ export default function CardZoom({
       role="dialog"
       aria-modal="true"
       aria-label={`Carta ${card.name}`}
-      onClick={onClose}
+      onPointerDown={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
     >
       <div className={styles.box} onClick={(e) => e.stopPropagation()}>
         <button

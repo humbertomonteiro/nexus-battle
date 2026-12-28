@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   MAX_DECK_CARDS,
   type Player,
@@ -20,6 +20,7 @@ import {
   type CardFilters,
 } from "../../../../ui/CardFilterPopup";
 import CardShowcase, {
+  CardExplanation,
   CardHoverPreview,
   CardTapPreview,
   EmptyCardSlot,
@@ -29,16 +30,12 @@ import DecisionPopup from "../../../../ui/DecisionPopup";
 import DismantleConfirm from "../../../../ui/DismantleConfirm";
 import GameButton from "../../../../ui/GameButton";
 import HelpTip from "../../../../ui/HelpTip";
-import ManaOrb from "../../../../ui/ManaOrb";
 import {
-  biologicalIdentityOf,
   cardTypeLabel,
   RARITY_LABELS,
   SLOT_LABELS,
 } from "../../../../ui/labels";
 import {
-  BiologicalIdentityIcon,
-  CardTypeIcon,
   DeckIcon,
   DismantleIcon,
   ManaCrystalIcon,
@@ -57,10 +54,13 @@ import styles from "./DeckPanel.module.css";
  * abre dois mostradores: embaixo o selecionador de cards
  * (CardShowcase compartilhado, busca + filtros só com ícones),
  * que fica aberto para ir escolhendo; em cima um selecionador
- * simplificado com o deck sendo montado -- a carta escolhida
- * sobe para ele, lá dá para remover, e o botão Salvar deck
- * fecha os dois. Detalhe do card no hover desktop e no toque
- * mobile, como no Aprimorar. Desmontar cópia sobrando continua
+ * com o deck sendo montado em cards de verdade (sem remover
+ * em cima; tirar a seleção é no de baixo) e a quantidade de
+ * cada tipo com ícones só no de cima. A carta escolhida sobe
+ * para ele e o botão Salvar deck fecha os dois. Detalhe do
+ * card no hover desktop e no toque mobile (tocar fora fecha;
+ * segurar mostra o zoom e soltar fecha), como no Aprimorar.
+ * Desmontar cópia sobrando continua
  * no ícone sob o card, atrás do aviso de sempre.
  */
 
@@ -122,6 +122,37 @@ export default function DeckPanel({
     width: number;
   } | null>(null);
   const [tap, setTap] = useState<NexianCard | null>(null);
+  const [hold, setHold] = useState<NexianCard | null>(null);
+  const holdTimer = useRef<number | null>(null);
+  const holdStart = useRef<{ x: number; y: number } | null>(null);
+  const holdFired = useRef(false);
+
+  // Segurar no mobile (Humberto, 27/12): zoom de detalhes
+  // enquanto segura; soltou (em qualquer lugar), fechou.
+  useEffect(() => {
+    if (!hold) return;
+    const close = () => setHold(null);
+    window.addEventListener("pointerup", close);
+    window.addEventListener("pointercancel", close);
+    return () => {
+      window.removeEventListener("pointerup", close);
+      window.removeEventListener("pointercancel", close);
+    };
+  }, [hold]);
+
+  const cancelHoldTimerKeepStart = () => {
+    if (holdTimer.current != null) {
+      window.clearTimeout(holdTimer.current);
+      holdTimer.current = null;
+    }
+  };
+  const cancelHoldTimer = () => {
+    if (holdTimer.current != null) {
+      window.clearTimeout(holdTimer.current);
+      holdTimer.current = null;
+    }
+    holdStart.current = null;
+  };
   const [confirmDiscard, setConfirmDiscard] = useState(false);
 
   const available = useMemo(() => {
@@ -275,8 +306,8 @@ export default function DeckPanel({
         <h3 className={styles.title}>Montagem de Deck</h3>
         <HelpTip label="Como funciona a montagem de deck">
           Três decks: o iniciante e dois seus. Toque num deck para
-          montar: embaixo ficam os cards para escolher, em cima o deck
-          sendo montado, onde dá para remover. Salvar fecha os dois
+          montar: embaixo ficam os cards para escolher e tirar a
+          seleção, em cima o deck sendo montado em cards. Salvar fecha os dois
           mostradores. O botão Usar faz do deck o de batalha.
           {player.devAllCards
             ? " A chave DEV está ligada: todos os cards liberados para teste."
@@ -429,6 +460,25 @@ export default function DeckPanel({
                 </button>
               </span>
             </div>
+            <div
+              className={styles.topTypes}
+              aria-label="Quantidade de cada tipo no deck"
+              data-deck-top-types=""
+            >
+              {TYPE_SLOTS.map((slot) => {
+                const count = typeCounts(pending).get(slot) ?? 0;
+                return (
+                  <span
+                    key={slot}
+                    className={`${styles.topTypeCount} ${count === 0 ? styles.typeCountZero : ""}`}
+                    title={`${SLOT_LABELS[slot]}: ${count}`}
+                  >
+                    <SlotIcon slot={slot} size={15} />
+                    <b>{count}</b>
+                  </span>
+                );
+              })}
+            </div>
             <div className={styles.topScroll}>
               {grouped.length === 0 ? (
                 <span className={styles.topEmpty}>
@@ -440,42 +490,17 @@ export default function DeckPanel({
                     <li key={card.name} className={styles.topItem}>
                       <button
                         type="button"
-                        className={styles.topPlate}
+                        className={styles.topCard}
                         onClick={() => setPreview(card)}
                         aria-label={`Ver ${card.name} ampliada`}
                       >
-                        <span className={styles.topPlateIcon}>
-                          <CardTypeIcon card={card} size={16} />
-                          {isCorruptedCard(card) && (
-                            <BiologicalIdentityIcon
-                              people={biologicalIdentityOf(card).people}
-                              element={biologicalIdentityOf(card).element}
-                              kind={biologicalIdentityOf(card).kind}
-                              size={14}
-                            />
-                          )}
-                        </span>
-                        <span className={styles.topPlateName}>
-                          {card.name}
-                          {count > 1 ? ` ×${count}` : ""}
-                        </span>
-                        <ManaOrb
-                          manaCost={card.manaCost}
-                          hpCostPercent={
-                            isCorruptedCard(card)
-                              ? card.hpCostPercent
-                              : undefined
-                          }
-                        />
+                        <Card card={card} variant="plain" inDeck />
+                        {count > 1 && (
+                          <span className={styles.topCardCount}>
+                            ×{count}
+                          </span>
+                        )}
                       </button>
-                      <GameButton
-                        variant="icon"
-                        small
-                        onClick={() => removeOne(card)}
-                        aria-label={`Remover uma cópia de ${card.name} do deck`}
-                      >
-                        <MinusIcon size={14} />
-                      </GameButton>
                     </li>
                   ))}
                 </ul>
@@ -548,7 +573,44 @@ export default function DeckPanel({
                       })
                     }
                     onMouseLeave={() => setHover(null)}
+                    onContextMenu={(event) => event.preventDefault()}
+                    onPointerDown={(event) => {
+                      if (
+                        !window.matchMedia?.(
+                          "(hover: none) and (pointer: coarse)"
+                        )?.matches
+                      )
+                        return;
+                      holdFired.current = false;
+                      holdStart.current = {
+                        x: event.clientX,
+                        y: event.clientY,
+                      };
+                      cancelHoldTimerKeepStart();
+                      holdTimer.current = window.setTimeout(() => {
+                        holdFired.current = true;
+                        setTap(null);
+                        setHold(card);
+                      }, 350);
+                    }}
+                    onPointerMove={(event) => {
+                      const start = holdStart.current;
+                      if (!start) return;
+                      if (
+                        Math.hypot(
+                          event.clientX - start.x,
+                          event.clientY - start.y
+                        ) > 12
+                      )
+                        cancelHoldTimer();
+                    }}
+                    onPointerUp={cancelHoldTimer}
+                    onPointerCancel={cancelHoldTimer}
                     onClick={() => {
+                      if (holdFired.current) {
+                        holdFired.current = false;
+                        return;
+                      }
                       setHover(null);
                       if (
                         window.matchMedia?.(
@@ -571,6 +633,18 @@ export default function DeckPanel({
                       {count}/{usable} no deck{card.devOnly ? " · DEV" : ""}
                     </span>
                   </button>
+                  {count > 0 && (
+                    <GameButton
+                      variant="icon"
+                      small
+                      className={styles.removeButton}
+                      onClick={() => removeOne(card)}
+                      aria-label={`Tirar uma cópia de ${card.name} do deck`}
+                      title="Tirar do deck"
+                    >
+                      <MinusIcon size={14} />
+                    </GameButton>
+                  )}
                   {spare > 0 && (
                     <GameButton
                       variant="icon"
@@ -605,6 +679,17 @@ export default function DeckPanel({
                   <GameButton variant="ghost" onClick={() => setTap(null)}>
                     Voltar
                   </GameButton>
+                  {inPending(tap.name) > 0 && (
+                    <GameButton
+                      variant="ghost"
+                      onClick={() => {
+                        removeOne(tap);
+                        setTap(null);
+                      }}
+                    >
+                      <MinusIcon size={16} /> Tirar do deck
+                    </GameButton>
+                  )}
                   <GameButton
                     variant="primary"
                     onClick={() => {
@@ -617,6 +702,20 @@ export default function DeckPanel({
                 </>
               }
             />
+          )}
+          {hold && (
+            <div
+              className={styles.holdOverlay}
+              data-card-hold-preview=""
+              aria-hidden="true"
+            >
+              <div className={styles.holdStage}>
+                <div className={styles.holdCard}>
+                  <Card card={hold} />
+                </div>
+                <CardExplanation card={hold} className={styles.holdInfo} />
+              </div>
+            </div>
           )}
         </>
       )}

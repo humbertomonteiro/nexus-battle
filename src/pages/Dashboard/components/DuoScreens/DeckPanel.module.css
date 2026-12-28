@@ -1,6 +1,7 @@
 /* Aba Decks (Humberto, 27/12 noite): três boxes iguais com
    total, tipos e mana; clicar abre o selecionador de baixo
-   (CardShowcase) e o simplificado de cima com remover/salvar.
+   (CardShowcase, onde também tira a seleção) e o de cima com
+   o deck em cards de verdade, tipos com ícones e salvar.
    Dark sólido, só tokens do root. */
 .wrap{padding:14px 20px;display:flex;flex-direction:column;gap:10px;min-height:0}
 .headRow{display:flex;align-items:center;gap:.5rem}
@@ -35,22 +36,29 @@
 .topClose{width:38px;height:38px;flex-shrink:0;display:grid;place-items:center;cursor:pointer;border:1px solid var(--button-secondary-border);border-radius:var(--radius-button);background:var(--button-secondary-bg);color:var(--button-ghost-text);font-weight:900}
 .topClose:hover{border-color:var(--color-gold-600)}
 .topScroll{overflow-x:auto;overflow-y:hidden;touch-action:pan-x;scrollbar-width:thin;scrollbar-color:var(--color-gold-600) var(--color-surface-900)}
-.topTrack{display:flex;gap:8px;width:max-content;min-width:100%;margin:0;padding:2px;list-style:none}
-.topItem{display:flex;align-items:center;gap:4px;flex-shrink:0}
-.topPlate{display:flex;align-items:center;gap:7px;min-height:42px;max-width:230px;padding:.3rem .55rem;background:var(--box-bg-soft);border:1px solid var(--border-gold);border-radius:var(--radius-box);color:var(--color-text-strong);cursor:pointer;font-family:inherit;text-align:left;box-shadow:var(--shadow-inset-light)}
-.topPlate:hover{border-color:var(--border-gold-strong)}
-.topPlateIcon{flex:none;display:flex;align-items:center;gap:2px;color:var(--color-gold-400)}
-.topPlateName{min-width:0;font-size:.74rem;font-weight:700;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topTypes{display:flex;gap:6px;flex-wrap:wrap}
+.topTypeCount{display:inline-flex;align-items:center;gap:4px;padding:.18rem .5rem;border-radius:var(--radius-chip);background:var(--chip-bg);border:1px solid var(--chip-border);color:var(--color-gold-300);font-size:.74rem}
+.topTrack{display:flex;gap:8px;width:max-content;min-width:100%;margin:0;padding:2px;list-style:none;align-items:flex-start}
+.topItem{flex-shrink:0}
+.topCard{position:relative;display:block;padding:3px;background:none;border:1px solid var(--border-gold);border-radius:var(--radius-card);cursor:pointer}
+.topCard:hover{border-color:var(--border-gold-strong)}
+.topCard>div:first-child{width:min(76px,17dvh)}
+.topCardCount{position:absolute;right:5px;bottom:5px;padding:.08rem .42rem;border-radius:var(--radius-chip);background:var(--color-surface-950);border:1px solid var(--border-gold-strong);color:var(--color-gold-200);font-family:var(--font-title);font-size:.68rem;font-weight:800}
 .topEmpty{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:.3rem .8rem;border:1px dashed var(--border-neutral);border-radius:var(--radius-box);color:var(--color-text-faint);font-size:.78rem}
 .topNotice{margin:0;font-size:.78rem;font-weight:700;color:var(--color-gold-400)}
 .search{flex:0 1 220px;min-width:130px;min-height:38px;padding:.45rem .7rem;border-radius:var(--radius-button);border:1px solid var(--border-gold);background:var(--color-surface-950);color:var(--color-text-bright);font-family:inherit}
 .pickItem{position:relative;display:flex;flex-direction:column;align-items:center}
-.pickCard{display:flex;flex-direction:column;align-items:center;gap:5px;padding:4px;background:none;border:1px solid transparent;border-radius:var(--radius-card);cursor:pointer;touch-action:pan-x;transition:transform .14s ease,border-color .14s ease}
+.pickCard{display:flex;flex-direction:column;align-items:center;gap:5px;padding:4px;background:none;border:1px solid transparent;border-radius:var(--radius-card);cursor:pointer;touch-action:pan-x;transition:transform .14s ease,border-color .14s ease;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
 .pickCard>div:first-child{width:min(128px,30dvh)}
 .pickCard:hover{transform:translateY(-6px);border-color:var(--border-gold)}
 .pickCardIn{border-color:var(--color-gold-600);background:var(--box-bg);box-shadow:var(--shadow-md)}
 .pickMeta{font-family:var(--font-title);font-size:.68rem;font-weight:700;color:var(--color-text-dim);white-space:nowrap}
 .dismantleButton{margin-top:2px}
+.removeButton{position:absolute;top:0;right:0;z-index:2;box-shadow:var(--shadow-sm)}
+.holdOverlay{position:fixed;inset:0;z-index:95;display:grid;place-items:center;padding:1rem;pointer-events:none;background:color-mix(in srgb,var(--color-black) 78%,transparent)}
+.holdStage{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;width:min(780px,96vw)}
+.holdCard{grid-column:2;transform:scale(1.02)}
+.holdInfo{grid-column:3;justify-self:start;width:min(320px,calc(50vw - 92px));margin-left:.85rem}
 @media (max-height:500px) and (orientation:landscape){
 .wrap{padding:.55rem .8rem;gap:.45rem}
 .title{font-size:.85rem}
@@ -68,10 +76,15 @@
 .topStrip{top:6px;gap:4px;padding:6px 10px}
 .topHead{min-height:32px}
 .topClose{width:32px;height:32px}
-.topPlate,.topEmpty{min-height:34px}
-.topPlateName{font-size:.66rem}
+.topEmpty{min-height:34px}
+.topTypes{gap:4px}
+.topTypeCount{padding:.1rem .38rem;font-size:.66rem}
+.topCard{padding:2px}
+.topCard>div:first-child{width:min(40px,11dvh)}
 .search{min-height:32px;flex-basis:150px}
-.pickCard>div:first-child{width:min(88px,23dvh)}
+.pickCard>div:first-child{width:min(72px,19dvh)}
+.holdCard{transform:scale(.82)}
+.holdInfo{width:min(300px,calc(50vw - 82px));margin-left:.7rem}
 .pickCard{gap:2px;padding:2px}
 .pickMeta{font-size:.58rem}
 }
