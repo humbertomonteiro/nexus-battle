@@ -119,8 +119,11 @@ describe("telas principais", () => {
     expect(text).toContain("Vitórias");
     expect(text).toContain("7");
     expect(text).toContain("Deck Iniciante · 5/14 cartas");
-    expect(text).toContain("Seus decks");
-    expect(text).toContain("Pontos do humano");
+    // Player sem decks e sem pontos do humano (28/12); no
+    // lugar, Começar do zero atrás de decisão.
+    expect(text).not.toContain("Seus decks");
+    expect(text).not.toContain("Pontos do humano");
+    expect(text).toContain("Começar do zero");
     expect(text).toContain("Configurações");
     expect(container.querySelector('button[aria-label="Desligar o som"]')).toBeTruthy();
     expect(container.querySelector('button[aria-label="Desligar a música"]')).toBeTruthy();
@@ -147,22 +150,12 @@ describe("telas principais", () => {
     await clickByText("INVENTÁRIO");
     expect(container.textContent).toContain("TODOS OS CARDS");
     expect(container.textContent).toContain("Não obtido");
-    // Filtros por ícone no topo do centro (28/12) + popup de
-    // posse/custo/ordem atrás do botão ao lado da busca.
+    // Só filtros por ícone + busca no topo do centro (28/12):
+    // sem botão abrindo popup de filtros.
+    expect(
+      container.querySelector('button[aria-label="Abrir filtros"]')
+    ).toBeFalsy();
     expect(container.textContent).not.toContain("Posse");
-    const filterButton = container.querySelector(
-      'button[aria-label="Abrir filtros"]'
-    ) as HTMLButtonElement;
-    expect(filterButton).toBeTruthy();
-    await act(async () => { filterButton.click(); });
-    // Popup vai para o body (portal), fora do menu lateral.
-    expect(document.body.textContent).toContain("Posse");
-    expect(document.body.textContent).toContain("Raridade");
-    const closeFilters = document.body.querySelector(
-      'button[aria-label="Fechar filtros"]'
-    ) as HTMLButtonElement;
-    await act(async () => { closeFilters.click(); });
-    expect(document.body.textContent).not.toContain("Posse");
 
     // Search narrows the grid to the target card.
     const search = container.querySelector<HTMLInputElement>(
@@ -234,7 +227,7 @@ describe("telas principais", () => {
     expect(container.textContent).toContain("DIFICULDADE:");
   });
 
-  test("navegação fixa: rail, breadcrumb, atalho e última aba lembrada", async () => {
+  test("navegação fixa: rail sem caminho no header, atalho e última aba", async () => {
     const { default: Dashboard } = await import("../../pages/Dashboard");
     await renderWithPlayer(<Dashboard />, makePlayer());
 
@@ -244,31 +237,27 @@ describe("telas principais", () => {
         (b) => b.getAttribute("aria-pressed") === "true"
       )?.textContent;
     expect(pressed()).toContain("INÍCIO");
-    const crumbs = () =>
-      container.querySelector('nav[aria-label="Onde você está"]')?.textContent;
-    expect(crumbs()).toContain("Início");
+    // Header sem indicador de caminho (28/12).
+    expect(
+      container.querySelector('nav[aria-label="Onde você está"]')
+    ).toBeFalsy();
 
-    // Rail leva ao alquimista e o breadcrumb acompanha a seção.
+    // Rail leva ao alquimista.
     await clickByText("ALQUIMISTA");
     expect(pressed()).toContain("ALQUIMISTA");
-    expect(crumbs()).toContain("Alquimista");
-    expect(crumbs()).toContain("Relíquias");
     await clickByText("Forja");
-    expect(crumbs()).toContain("Forja");
 
     // Atalho 3 abre o nexian, 4 o inventário (Batalha fora do rail).
     await act(async () => {
       window.dispatchEvent(new KeyboardEvent("keydown", { key: "3" }));
     });
     expect(pressed()).toContain("NEXIAN");
-    expect(crumbs()).toContain("Habilidades");
     // Menu direito sem voltar/trocar (28/12).
     expect(container.textContent).not.toContain("‹ Voltar");
     await act(async () => {
       window.dispatchEvent(new KeyboardEvent("keydown", { key: "4" }));
     });
     expect(pressed()).toContain("INVENTÁRIO");
-    expect(crumbs()).toContain("Inventário");
 
     // Última aba lembrada: remontar abre onde o jogador saiu.
     await act(async () => root.unmount());

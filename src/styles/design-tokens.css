@@ -396,7 +396,7 @@
   /* ── Navegação fixa e header (Humberto, 28/12) ────────────
      Rail à esquerda sempre igual (Início, Batalha,
      Alquimista, Nexian, Inventário), centro troca, direita
-     é o contexto; breadcrumb mora no header. */
+     é o contexto; header sem indicador de caminho. */
   --nav-rail-width: 96px;
   --nav-rail-width-compact: 64px;
   --nav-bg: linear-gradient(
@@ -443,9 +443,6 @@
     var(--color-gold-300) 30%,
     transparent
   );
-  --breadcrumb-text: var(--color-text-dim);
-  --breadcrumb-active-text: var(--color-gold-200);
-  --breadcrumb-separator: var(--color-gold-700);
 
   /* ── Cenários e toque ───────────────────────────────────── */
   --arena-bg: url("/assets/arena-castle-dark.jpg");

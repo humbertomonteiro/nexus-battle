@@ -7,7 +7,7 @@ import NexianPanel from "./components/NexianPanel";
 import { DuoAccess, AlchemistScreen, NexianScreen, type AlchemistSection, type NexianSection } from "./components/DuoScreens";
 import type { InventoryUseTarget } from "./components/InventoryPanel";
 import InventoryPanel from "./components/InventoryPanel";
-import GameHeader, { type BreadcrumbItem } from "../../ui/GameHeader";
+import GameHeader from "../../ui/GameHeader";
 import GameNav from "../../ui/GameNav";
 import { GAME_AREAS, type GameArea } from "../../ui/gameAreas";
 import HumanGenderChoice from "../../ui/HumanGenderChoice";
@@ -21,7 +21,7 @@ type DuoScreen = "home" | "alchemist" | "nexian";
 // igual -- Início, Alquimista, Nexian, Inventário; Batalha
 // mora no menu da direita do início. O centro troca o
 // conteúdo, a direita é o contexto sem voltar/trocar, o
-// breadcrumb mora no header, atalhos 1-4 e a última aba
+// atalhos 1-4 e a última aba
 // fica lembrada ao reabrir.
 const LAST_TAB_KEY = "nexus-last-tab";
 
@@ -62,18 +62,6 @@ function readLastTab(): LastTab {
     return fallback;
   }
 }
-
-const ALCHEMIST_LABELS: Record<AlchemistSection, string> = {
-  relics: "Relíquias",
-  forge: "Forja",
-  decks: "Decks",
-};
-
-const NEXIAN_LABELS: Record<NexianSection, string> = {
-  skills: "Habilidades",
-  stats: "Treinamento",
-  progress: "Progresso",
-};
 
 /**
  * Honest home screen (Humberto, 23/12): only what exists today --
@@ -174,26 +162,6 @@ export default function Dashboard() {
     createPlayer(player.toProps());
   };
 
-  const breadcrumb: BreadcrumbItem[] =
-    duoScreen === "alchemist"
-      ? [
-          { label: "Início", onClick: () => goArea("home") },
-          { label: "Alquimista" },
-          { label: ALCHEMIST_LABELS[alchemistSection] },
-        ]
-      : duoScreen === "nexian"
-        ? [
-            { label: "Início", onClick: () => goArea("home") },
-            { label: player.activeNexian.name },
-            { label: NEXIAN_LABELS[nexianSection] },
-          ]
-        : activePanel === "inventory"
-          ? [
-              { label: "Início", onClick: () => goArea("home") },
-              { label: "Inventário" },
-            ]
-          : [{ label: "Início" }];
-
   return (
     <div className={styles.container}>
       <div className={styles.backgroundEffects}>
@@ -205,7 +173,7 @@ export default function Dashboard() {
         animate={{ opacity: 1 }}
         transition={{ duration: 0.6 }}
       >
-        <GameHeader player={player} breadcrumb={breadcrumb} />
+        <GameHeader player={player} />
       </motion.div>
 
       {/* Three parts (Humberto, 24/12): left menu as it is,

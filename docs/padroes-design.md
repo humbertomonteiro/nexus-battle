@@ -34,7 +34,7 @@ Tudo que é importante e recorrente mora no `:root` desse arquivo:
 | Equipamento/escolha | `--equipment-*`, `--choice-*` | arma, escudo, armadura e subclasses |
 | Recurso | `--mana-*`, `--turn-amber`, `--cooldown-amber`, `--hp-*`, `--synergy-*` | mana, turno, cooldown, HP e sinergia |
 | Grau/raridade | `--grade-badge-*` | selos circulares: grau à direita, raridade à esquerda |
-| Navegação/header | `--nav-*`, `--header-*`, `--breadcrumb-*` | rail fixo, header e breadcrumb |
+| Navegação/header | `--nav-*`, `--header-*` | rail fixo e header |
 
 Regra prática: se o valor aparece em mais de um lugar ou representa um
 padrão, ele é token. Cor, radius, fonte ou sombra literal fora do root só
@@ -257,16 +257,21 @@ Antes de escrever CSS novo, procure o componente que já resolve:
   conteúdo e a direita é o contexto (seções do alquimista/
   nexian, categorias do inventário em linhas), no mesmo dark
   sólido do rail (tokens `--nav-*`) e **sem voltar/trocar** --
-  o rail já leva a qualquer área. Breadcrumb curto no meio do
-  header (`GameHeader`: área > seção, último em dourado,
-  anteriores clicáveis) diz onde o jogador está. Header no
-  dark sólido do root: usuário à esquerda, breadcrumb no
-  meio, saldos em chips pílula à direita. A última aba (área
-  + seção) fica lembrada ao reabrir. Atalho de teclado nunca
-  rouba tecla de campo de busca/texto. Inventário: menu
-  direito todo em linhas (ícone + nome) e filtros no topo do
-  painel central, por ícone (`CardIconFilters` nos cards,
-  busca nas outras categorias);
+  o rail já leva a qualquer área; itens do rail começam em
+  cima, sem esticar nem centralizar (Início no topo). Header
+  no dark sólido do root, **sem indicador de caminho**:
+  imagem pequena do guerreiro à esquerda do nome e saldos em
+  chips pílula à direita. A última aba (área + seção) fica
+  lembrada ao reabrir. Atalho de teclado nunca rouba tecla de
+  campo de busca/texto. Inventário: menu direito todo em
+  linhas (ícone + nome) e, no topo do painel central, só
+  filtros por ícone (`CardIconFilters` nos cards) + input de
+  busca -- sem botão abrindo popup de filtros; todo item com
+  fundo dark da própria raridade e espaço entre uma relíquia
+  e outra. Tela do player: sem pontos do humano no centro e
+  sem decks; nome ao lado da imagem e Começar do zero atrás
+  de `DecisionPopup` (mesmo guerreiro/parceiro, progresso
+  zerado);
 - `HelpTip` — `?` de explicação curta e setorizada;
 - `ManaOrb` — cristal/orbe de mana;
 - `src/ui/icons.tsx` — ícones SVG do game (elemento, povo, raridade,

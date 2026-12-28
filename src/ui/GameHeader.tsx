@@ -1,23 +1,15 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import type { Player } from "../core/entities/Player";
 import { ECONOMY } from "../core/services/Economy";
 import { CoinIcon, EnergyIcon, JewelIcon } from "./icons";
+import { humanArt } from "./HumanFigure";
 import styles from "./GameHeader.module.css";
-
-export interface BreadcrumbItem {
-  label: string;
-  /** Volta para esta área; o último item é onde o jogador está. */
-  onClick?: () => void;
-  to?: string;
-}
 
 interface GameHeaderProps {
   player: Player;
   /** Optional screen action, e.g. the training back button. */
   leftAction?: ReactNode;
-  /** Onde o jogador está (Humberto, 28/12): Alquimista > Forja. */
-  breadcrumb?: BreadcrumbItem[];
 }
 
 /**
@@ -26,7 +18,8 @@ interface GameHeaderProps {
  * sound/music settings live on the user page, opened by clicking
  * the user.
  */
-export default function GameHeader({ player, leftAction, breadcrumb }: GameHeaderProps) {
+export default function GameHeader({ player, leftAction }: GameHeaderProps) {
+  const [artMissing, setArtMissing] = useState(false);
   const partner = player.activeNexian;
   const economy = player.economy;
 
@@ -40,6 +33,16 @@ export default function GameHeader({ player, leftAction, breadcrumb }: GameHeade
           aria-label={`Abrir página do usuário ${player.name}`}
           title="Sua página: progresso e configurações"
         >
+          {!artMissing && (
+            <img
+              src={humanArt(player.humanGender ?? "male")}
+              alt=""
+              aria-hidden="true"
+              draggable={false}
+              className={styles.warriorArt}
+              onError={() => setArtMissing(true)}
+            />
+          )}
           <span className={styles.identityText}>
             <span className={styles.userLabel}>Guerreiro</span>
             <strong className={styles.userName}>{player.name}</strong>
@@ -48,34 +51,6 @@ export default function GameHeader({ player, leftAction, breadcrumb }: GameHeade
         </Link>
       </div>
 
-      {breadcrumb && breadcrumb.length > 0 && (
-        <nav className={styles.breadcrumb} aria-label="Onde você está">
-          {breadcrumb.map((item, index) => {
-            const last = index === breadcrumb.length - 1;
-            return (
-              <span key={`${item.label}-${index}`} className={styles.crumbWrap}>
-                {index > 0 && (
-                  <span className={styles.crumbSep} aria-hidden="true">›</span>
-                )}
-                {last || (!item.onClick && !item.to) ? (
-                  <span
-                    className={`${styles.crumb} ${last ? styles.crumbActive : ""}`}
-                    aria-current={last ? "page" : undefined}
-                  >
-                    {item.label}
-                  </span>
-                ) : item.to ? (
-                  <Link to={item.to} className={styles.crumb}>{item.label}</Link>
-                ) : (
-                  <button type="button" className={styles.crumb} onClick={item.onClick}>
-                    {item.label}
-                  </button>
-                )}
-              </span>
-            );
-          })}
-        </nav>
-      )}
 
       <div className={styles.balances} aria-label={player.devAllCards ? "Saldos DEV" : "Saldos"}>
         {player.devAllCards && (

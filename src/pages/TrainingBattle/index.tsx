@@ -351,7 +351,6 @@ export default function TrainingBattle() {
       >
         <GameHeader
           player={player}
-          breadcrumb={[{ label: "Início", to: "/" }, { label: "Batalha" }]}
           leftAction={(
             <Link
               to="/"

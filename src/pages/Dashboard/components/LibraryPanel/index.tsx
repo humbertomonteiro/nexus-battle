@@ -8,7 +8,7 @@ import { ALL_CARDS } from "../../../../data/NexianCards";
 import { forgeEffectLines } from "../../../../core/services/Forge";
 import { materialById } from "../../../../core/services/Economy";
 import Card from "../../../../components/Card";
-import CardFilterPopup, {
+import {
   CardIconFilters,
   compareCardsBySort,
   defaultCardFilters,
@@ -40,9 +40,9 @@ import styles from "./LibraryPanel.module.css";
  * live in the fixed catalog, so the grid unions the catalog
  * with every obtained non-catalog card, once per name.
  *
- * Filters (28/12): icon filters (same CardIconFilters as the
- * showcases) on top of the center, search beside them and the
- * popup button for possession/cost/sort.
+ * Filters (28/12): only icon filters (same CardIconFilters as
+ * the showcases) on top of the center and the search input --
+ * no button opening a filter popup.
  */
 
 interface Props {
@@ -159,12 +159,6 @@ export default function LibraryPanel({ player, createPlayer }: Props) {
         aria-label="Buscar carta pelo nome"
       />
       <CardIconFilters filters={filters} onChange={setFilters} />
-      <CardFilterPopup
-        filters={filters}
-        onChange={setFilters}
-        defaultSort="type"
-        showPossession
-      />
       <span className={styles.menuSummary}>
         {ownedKinds}/{entries.length}
         {player.devAllCards ? " · DEV" : ""}

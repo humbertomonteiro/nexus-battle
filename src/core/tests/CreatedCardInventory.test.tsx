@@ -131,13 +131,11 @@ describe("peça criada no inventário, deck e forja", () => {
       host.querySelectorAll(`[aria-label^="${CREATED_NAME} —"]`)
     ).toHaveLength(1);
 
-    // Filtros de posse e raridade mantêm a criada obtida.
-    await click(host.querySelector('[aria-label="Abrir filtros"]'));
-    await click(buttonByText(document.body, "Obtidos"));
-    await click(buttonByText(document.body, "Comum"));
-    await click(buttonByText(document.body, "Pronto"));
+    // Só ícones + busca (28/12): sem botão abrindo popup de
+    // filtros; o filtro de raridade por ícone mantém a criada.
+    expect(host.querySelector('[aria-label="Abrir filtros"]')).toBeFalsy();
+    await click(host.querySelector('[aria-label="Filtrar: Comum"]'));
     expect(host.textContent).toContain(CREATED_NAME);
-    expect(host.textContent).not.toContain("Não obtido");
 
     // Busca pelo nome próprio encontra só ela.
     const search = host.querySelector(

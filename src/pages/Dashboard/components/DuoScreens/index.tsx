@@ -96,7 +96,7 @@ export function AlchemistScreen({
   createPlayer: (props: PlayerProps) => void;
   /** Entrada direta vinda do inventário (forja/relíquias). */
   initialSection?: AlchemistSection;
-  /** Seção controlada pelo Dashboard (breadcrumb/última aba). */
+  /** Seção controlada pelo Dashboard (última aba lembrada). */
   section?: AlchemistSection;
   onSectionChange?: (section: AlchemistSection) => void;
 }) {
@@ -164,7 +164,7 @@ export function NexianScreen({
   createPlayer: (props: PlayerProps) => void;
   /** Entrada direta vinda do inventário (habilidades). */
   initialSection?: NexianSection;
-  /** Seção controlada pelo Dashboard (breadcrumb/última aba). */
+  /** Seção controlada pelo Dashboard (última aba lembrada). */
   section?: NexianSection;
   onSectionChange?: (section: NexianSection) => void;
 }) {

@@ -345,8 +345,17 @@ export default function DeckPanel({
                           className={styles.manaCount}
                           title={`${count} card(s) de ${cost} de mana`}
                         >
-                          <ManaCrystalIcon size={13} />
-                          {cost}
+                          <span
+                            className={styles.manaBar}
+                            style={{
+                              width: `${Math.round((count / Math.max(1, cards.length)) * 100)}%`,
+                            }}
+                            aria-hidden="true"
+                          />
+                          <span className={styles.manaCost}>
+                            <ManaCrystalIcon size={13} />
+                            {cost} de mana
+                          </span>
                           <b>×{count}</b>
                         </span>
                       ))}
@@ -355,8 +364,17 @@ export default function DeckPanel({
                           className={styles.manaCount}
                           title={`${biological} card(s) biológico(s), pagam HP`}
                         >
-                          <StatIcon stat="hpMax" size={13} />
-                          HP
+                          <span
+                            className={`${styles.manaBar} ${styles.manaBarHp}`}
+                            style={{
+                              width: `${Math.round((biological / Math.max(1, cards.length)) * 100)}%`,
+                            }}
+                            aria-hidden="true"
+                          />
+                          <span className={styles.manaCost}>
+                            <StatIcon stat="hpMax" size={13} />
+                            HP
+                          </span>
                           <b>×{biological}</b>
                         </span>
                       )}

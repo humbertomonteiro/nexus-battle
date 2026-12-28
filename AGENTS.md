@@ -53,13 +53,18 @@ Não faça design “de qualquer jeito” nem recrie um padrão local para uma t
   desenho, no canto superior esquerdo. Reserve respiro para os selos
   nunca serem cortados nem escondidos. Círculo de relíquia/anexo é
   circular de verdade, nunca oval, com pouca informação dentro.
-- **Navegação fixa:** rail à esquerda sempre igual (Início,
-  Alquimista, Nexian, Inventário; Batalha mora no menu da direita do
-  início, que só tem esse botão), centro troca, direita é o contexto
-  sem voltar/trocar, breadcrumb no header, atalhos 1-4 e última aba
-  lembrada. Início sem nome/stats no centro: personagens maiores e
-  só o botão de pontos. Inventário com menu direito em linhas e
-  filtros por ícone no topo do centro.
+- **Navegação fixa:** rail à esquerda sempre igual (Início em cima,
+  itens sem esticar/centralizar; Alquimista, Nexian, Inventário;
+  Batalha mora no menu da direita do início, que só tem esse botão),
+  centro troca, direita é o contexto sem voltar/trocar, atalhos 1-4
+  e última aba lembrada. Header sem indicador de caminho, com imagem
+  pequena do guerreiro à esquerda do nome. Início sem nome/stats no
+  centro: personagens maiores e só o botão de pontos. Inventário com
+  menu direito em linhas, só filtros por ícone + busca no topo do
+  centro (sem botão abrindo popup de filtros), itens com fundo dark
+  da raridade e espaço entre relíquias. Tela do player sem pontos do
+  humano no centro e sem decks: nome ao lado da imagem e botão
+  Começar do zero atrás de decisão.
 - **Painel central sem eixo x:** o centro nunca rola para o lado; só o
   eixo y rola e o conteúdo encolhe/quebra dentro do painel.
 - **Pouca escrita:** ícone representa a ação; texto curto só quando ajuda a

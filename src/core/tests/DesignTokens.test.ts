@@ -48,7 +48,6 @@ describe("padrões de design no root", () => {
       "--nav-rail-width",
       "--nav-item-active-bg",
       "--header-bg",
-      "--breadcrumb-active-text",
     ]) {
       expect(tokens).toContain(`${name}:`);
     }

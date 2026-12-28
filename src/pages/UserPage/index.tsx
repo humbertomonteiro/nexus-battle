@@ -1,11 +1,13 @@
 import { useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { usePlayer } from "../../contexts/PlayerContext";
 import {
   MAX_DECK_CARDS,
   type PlayerProps,
 } from "../../core/entities/Player";
+import { Nexians } from "../../data/NexiansData";
+import { starterCards } from "../../data/NexianCards";
 import { Nexian } from "../../core/entities/Nexian";
 import { migrateSavedPlayer } from "../../core/services/SaveMigration";
 import {
@@ -16,23 +18,25 @@ import {
 import { totalMaterials } from "../../core/services/Economy";
 import GameHeader from "../../ui/GameHeader";
 import AudioSettings from "../../ui/AudioSettings";
-import { ExitIcon, HumanIcon } from "../../ui/icons";
-import { ELEMENT_LABELS, PEOPLE_LABELS, STAT_LABELS } from "../../ui/labels";
-import {
-  HUMAN_STAT_KEYS,
-  HUMAN_STAT_POINT_VALUES,
-} from "../../core/entities/Human";
+import { ExitIcon } from "../../ui/icons";
+import { humanArt } from "../../ui/HumanFigure";
+import DecisionPopup from "../../ui/DecisionPopup";
+import GameButton from "../../ui/GameButton";
+import { ELEMENT_LABELS, PEOPLE_LABELS } from "../../ui/labels";
 import styles from "./UserPage.module.css";
 
 /**
  * User page (Humberto, 24/12): clicking the user in the slim header
  * opens everything that used to crowd it — full progress, the
- * human's points and the sound/music settings — spread over the
+ * the sound/music settings — spread over the
  * central space, with a clear way back.
  */
 export default function UserPage() {
   const { player, createPlayer } = usePlayer();
   const [saveNotice, setSaveNotice] = useState("");
+  const [confirmReset, setConfirmReset] = useState(false);
+  const [artMissing, setArtMissing] = useState(false);
+  const navigate = useNavigate();
   const fileRef = useRef<HTMLInputElement>(null);
 
   if (!player) {
@@ -47,7 +51,6 @@ export default function UserPage() {
   }
 
   const partner = player.activeNexian;
-  const human = player.humanStats;
   const elements = partner.secondaryElement
     ? `${ELEMENT_LABELS[partner.element]} + ${ELEMENT_LABELS[partner.secondaryElement]}`
     : ELEMENT_LABELS[partner.element];
@@ -67,13 +70,6 @@ export default function UserPage() {
     { label: "Nexians", value: String(player.nexiansAcquired.length) },
   ];
 
-  const humanPoints = [
-    ...HUMAN_STAT_KEYS.map((key) => ({
-      label: STAT_LABELS[key],
-      value: `+${human[key] * HUMAN_STAT_POINT_VALUES[key]}`,
-    })),
-    { label: "Pontos livres", value: String(human.unspent) },
-  ];
 
   // Save export/import (Humberto, 24/12): saiu do inventário e
   // veio para o menu esquerdo daqui, abaixo da frase do parceiro.
@@ -111,6 +107,48 @@ export default function UserPage() {
     }
   };
 
+  // Começar do zero (Humberto, 28/12): mesmo guerreiro e mesmo
+  // parceiro, progresso zerado -- cards, vitórias, saldos e
+  // pontos voltam ao início, atrás de decisão com risco.
+  const startOver = () => {
+    const base =
+      Nexians.find((nexian) => nexian.name === partner.name) ?? Nexians[0];
+    const nexianProps = {
+      name: base.name,
+      people: base.people,
+      element: base.element,
+      secondaryElement: base.secondaryElement,
+      stats: { ...base.stats },
+      skills: [...base.skills],
+      evolutionRequirements: [...base.evolutionRequirements],
+      activeEffects: base.activeEffects || [],
+      level: base.level || 0,
+      exp: base.exp || 0,
+      stage: base.stage || 1,
+      synergy: base.synergy || 0,
+    };
+    createPlayer({
+      id: player.id,
+      name: player.name,
+      nexiansAcquired: [nexianProps],
+      nexianSquad: [new Nexian(nexianProps)],
+      mana: 1,
+      bag: [],
+      cardsAcquired: starterCards,
+      deckBattle: starterCards,
+      devAllCards: player.devAllCards,
+      battleWins: 0,
+      humanGender: player.humanGender,
+    });
+    try {
+      window.localStorage.removeItem("nexus-last-tab");
+    } catch {
+      // Sem storage, só a última aba continua lembrada.
+    }
+    setConfirmReset(false);
+    navigate("/");
+  };
+
   return (
     <div className={styles.container}>
       <div className={styles.backgroundEffects}>
@@ -124,7 +162,6 @@ export default function UserPage() {
       >
         <GameHeader
           player={player}
-          breadcrumb={[{ label: "Início", to: "/" }, { label: "Usuário" }]}
           leftAction={(
             <Link
               to="/"
@@ -144,12 +181,23 @@ export default function UserPage() {
         transition={{ delay: 0.15, duration: 0.5 }}
       >
         <section className={styles.card} aria-label="Identidade">
-          <div className={styles.identityIcon}>
-            <HumanIcon size={44} />
+          <div className={styles.identityHead}>
+            {!artMissing && (
+              <img
+                src={humanArt(player.humanGender ?? "male")}
+                alt=""
+                aria-hidden="true"
+                draggable={false}
+                className={styles.identityArt}
+                onError={() => setArtMissing(true)}
+              />
+            )}
+            <div className={styles.identityName}>
+              <span className={styles.userLabel}>Guerreiro</span>
+              <h1 className={styles.userName}>{player.name}</h1>
+              <span className={styles.level}>NÍVEL {partner.level}</span>
+            </div>
           </div>
-          <span className={styles.userLabel}>Guerreiro</span>
-          <h1 className={styles.userName}>{player.name}</h1>
-          <span className={styles.level}>NÍVEL {partner.level}</span>
           <p className={styles.identityText}>
             Alquimista parceiro de {partner.name}, {PEOPLE_LABELS[partner.people]}{" "}
             de {elements}, estágio {partner.stage}.
@@ -202,18 +250,6 @@ export default function UserPage() {
             ))}
           </dl>
 
-          <h3 className={styles.cardSubtitle}>Pontos do humano</h3>
-          <p className={styles.cardHint}>
-            É o humano quem aumenta os stats do parceiro.
-          </p>
-          <dl className={styles.humanGrid}>
-            {humanPoints.map((item) => (
-              <div key={item.label} className={styles.humanItem}>
-                <dt>{item.label}</dt>
-                <dd>{item.value}</dd>
-              </div>
-            ))}
-          </dl>
         </section>
 
         <section className={styles.card} aria-label="Configurações">
@@ -224,34 +260,15 @@ export default function UserPage() {
             neste aparelho.
           </p>
 
-          <h3 className={styles.cardSubtitle}>Seus decks</h3>
+          <h3 className={styles.cardSubtitle}>Começar do zero</h3>
           <p className={styles.cardHint}>
-            Troque o deck de batalha aqui; montar é na tela do
-            Alquimista.
+            Zera o progresso e volta ao início com o mesmo
+            guerreiro e parceiro. Exporte o save antes se quiser
+            guardar o atual.
           </p>
-          <div className={styles.deckSwitch}>
-            {player.decks.map((deck) => (
-              <button
-                key={deck.id}
-                type="button"
-                className={`${styles.deckSwitchButton} ${
-                  deck.id === player.activeDeckId ? styles.deckSwitchActive : ""
-                }`}
-                aria-pressed={deck.id === player.activeDeckId}
-                onClick={() => {
-                  if (player.setActiveDeck(deck.id)) {
-                    createPlayer(player.toProps());
-                  }
-                }}
-              >
-                <span>{deck.name}</span>
-                <span>
-                  {deck.cards.length}/{MAX_DECK_CARDS}
-                  {deck.id === player.activeDeckId ? " · em batalha" : ""}
-                </span>
-              </button>
-            ))}
-          </div>
+          <GameButton variant="danger" onClick={() => setConfirmReset(true)}>
+            Começar do zero
+          </GameButton>
 
           <h3 className={styles.cardSubtitle}>Desenvolvimento</h3>
           <button
@@ -272,6 +289,17 @@ export default function UserPage() {
           </p>
         </section>
       </motion.main>
+
+      {confirmReset && (
+        <DecisionPopup
+          title="Começar do zero?"
+          text="Todo o progresso atual — nível, cards, decks, relíquias, saldos e pontos — será apagado e o jogo volta ao início. Isso não tem volta."
+          confirmLabel="Começar do zero"
+          cancelLabel="Voltar"
+          onCancel={() => setConfirmReset(false)}
+          onConfirm={startOver}
+        />
+      )}
     </div>
   );
 }

@@ -347,20 +347,34 @@
   color: var(--color-gold-500);
 }
 
-.rarity-common { border-color: var(--rarity-common-edge); }
-.rarity-rare { border-color: var(--rarity-rare-edge); }
+.rarity-common {
+  border-color: var(--rarity-common-edge);
+  background: linear-gradient(165deg, var(--rarity-common), var(--rarity-common-dark) 78%);
+}
+.rarity-common .itemIcon { color: var(--rarity-common-edge); }
+.rarity-rare {
+  border-color: var(--rarity-rare-edge);
+  background: linear-gradient(165deg, var(--rarity-rare), var(--rarity-rare-dark) 78%);
+}
+.rarity-rare .itemIcon { color: var(--rarity-rare-edge); }
 .rarity-legendary {
   border-color: var(--rarity-legendary-edge);
+  background: linear-gradient(165deg, var(--rarity-legendary), var(--rarity-legendary-dark) 78%);
   box-shadow: 0 0 10px color-mix(in srgb, var(--rarity-legendary-edge) 16%, transparent);
 }
 .rarity-legacy {
   border-color: var(--rarity-legacy-edge);
+  background: linear-gradient(165deg, var(--rarity-legacy), var(--rarity-legacy-dark) 78%);
   box-shadow: 0 0 10px color-mix(in srgb, var(--color-gold-300) 22%, transparent);
 }
 .rarity-corrupted {
   border-color: var(--rarity-biological-edge);
+  background: linear-gradient(165deg, var(--rarity-biological), var(--rarity-biological-dark) 78%);
   box-shadow: 0 0 10px color-mix(in srgb, var(--rarity-biological-edge) 18%, transparent);
 }
+.rarity-legendary .itemIcon { color: var(--rarity-legendary-edge); }
+.rarity-legacy .itemIcon { color: var(--rarity-legacy-edge); }
+.rarity-corrupted .itemIcon { color: var(--rarity-biological-edge); }
 
 .empty {
   min-height: 260px;
@@ -465,10 +479,10 @@
 }
 
 
-/* Selo de grau meio fora (28/12): respiro para não cortar. */
+/* Selo meio fora + espaço entre uma relíquia e outra (28/12). */
 .relicGrid {
-  gap: 0.95rem;
-  padding: 16px 16px 4px 0;
+  gap: 1.5rem 1.35rem;
+  padding: 18px 18px 6px 2px;
 }
 
 /* Inventário 28/12: menu direito todo em linhas no design
