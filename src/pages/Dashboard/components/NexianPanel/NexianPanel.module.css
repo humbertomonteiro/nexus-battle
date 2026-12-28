@@ -518,3 +518,25 @@
   .duo .stage3 { height: 106%; }
   .humanFigure { height: 84%; }
 }
+
+/* Dupla maior e centralizada (Humberto, 28/12, foto do
+   início): os dois juntos no meio do painel, sem espalhar
+   para as bordas; Batalha no topo do menu libera a cena. */
+.stage { justify-content: center; }
+.scene { justify-content: center; width: 100%; }
+.duo {
+  width: min(700px, 100%);
+  margin-inline: auto;
+  justify-content: center;
+  gap: 0;
+}
+.duo .stage1 { height: 108%; }
+.duo .stage2 { height: 116%; }
+.duo .stage3 { height: 126%; }
+.humanFigure { height: 96%; margin-left: -7%; }
+@media (max-height: 500px) and (orientation: landscape) {
+  .duo .stage1 { height: 103%; }
+  .duo .stage2 { height: 110%; }
+  .duo .stage3 { height: 118%; }
+  .humanFigure { height: 93%; margin-left: -6%; }
+}

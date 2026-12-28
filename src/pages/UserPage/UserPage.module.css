@@ -242,3 +242,31 @@
   .identityText { margin-top: 8px; }
 }
 
+
+/* Área central do player no padrão das outras áreas centrais
+   (Humberto, 28/12): mesma borda, radius, sombra e fundo
+   dark do painel central do dashboard; nunca rola no eixo x.
+   Laterais e gap acompanham o shell (280px / 14px desktop,
+   compacto na paisagem). */
+.layout { gap: 14px; }
+.centerCard {
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior-x: none;
+  min-width: 0;
+  max-width: 100%;
+  border: 1px solid color-mix(in srgb, var(--color-gold-300) 28%, transparent);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-panel);
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--color-bg) 78%, transparent), color-mix(in srgb, var(--color-bg) 92%, transparent)),
+    var(--menu-bg) center / cover no-repeat,
+    var(--arena-bg) center / cover no-repeat,
+    var(--color-surface-900);
+  backdrop-filter: none;
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .container { padding: .4rem .5rem calc(.4rem + env(safe-area-inset-bottom)); }
+  .layout { grid-template-columns: 178px minmax(0, 1fr) 178px; gap: 8px; }
+  .card { padding: .55rem .65rem; }
+}

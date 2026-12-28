@@ -271,7 +271,16 @@ Antes de escrever CSS novo, procure o componente que já resolve:
   e outra. Tela do player: sem pontos do humano no centro e
   sem decks; nome ao lado da imagem e Começar do zero atrás
   de `DecisionPopup` (mesmo guerreiro/parceiro, progresso
-  zerado);
+  zerado). Filtros de ícone um do lado do outro, numa linha
+  só (equipamento, raridade e biológica), para abrir espaço
+  no painel; relíquias do inventário com gap generoso entre
+  uma e outra e todo item mais dark, em gradiente da cor da
+  raridade para o preto (`--rarity-*-item-bg` no root, vale
+  para o box/disco da relíquia). Batalha mora no topo do
+  menu da direita do início, e a dupla fica maior e
+  centralizada no painel central. A área central do player
+  segue o padrão das outras áreas centrais: mesma borda,
+  radius, sombra e fundo dark, sem rolagem no eixo x;
 - `HelpTip` — `?` de explicação curta e setorizada;
 - `ManaOrb` — cristal/orbe de mana;
 - `src/ui/icons.tsx` — ícones SVG do game (elemento, povo, raridade,

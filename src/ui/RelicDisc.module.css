@@ -203,3 +203,14 @@ button.pick:hover {
   .disc-pick { width: 54px; height: 54px; }
   .pick { padding-top: 18px; }
 }
+
+/* Mais dark (Humberto, 28/12): box e disco da relíquia em
+   gradiente da raridade para o preto, token do root. */
+.pick-common { background: var(--rarity-common-item-bg); }
+.pick-rare { background: var(--rarity-rare-item-bg); }
+.pick-legendary { background: var(--rarity-legendary-item-bg); }
+.pick-legacy { background: var(--rarity-legacy-item-bg); }
+.disc.rarity-common { background: radial-gradient(circle at 50% 38%, var(--rarity-common-dark), var(--color-black) 78%); }
+.disc.rarity-rare { background: radial-gradient(circle at 50% 38%, var(--rarity-rare-dark), var(--color-black) 78%); }
+.disc.rarity-legendary { background: radial-gradient(circle at 50% 38%, var(--rarity-legendary-dark), var(--color-black) 78%); }
+.disc.rarity-legacy { background: radial-gradient(circle at 50% 38%, var(--rarity-legacy-dark), var(--color-black) 78%); }

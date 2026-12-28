@@ -553,3 +553,17 @@
   .filterBar { margin-bottom: .55rem; padding: .4rem .55rem; gap: .5rem; }
   .filterBarIcon { width: 28px; height: 28px; }
 }
+
+/* Relíquias com mais respiro + item mais dark (Humberto,
+   28/12): gap maior entre uma relíquia e outra (selo meio
+   fora nunca encosta na vizinha) e fundo em gradiente da
+   cor da raridade para o preto, token do root. */
+.relicGrid { gap: 2.3rem 2.1rem; padding: 24px 22px 10px 4px; }
+.rarity-common { background: var(--rarity-common-item-bg); }
+.rarity-rare { background: var(--rarity-rare-item-bg); }
+.rarity-legendary { background: var(--rarity-legendary-item-bg); }
+.rarity-legacy { background: var(--rarity-legacy-item-bg); }
+.rarity-corrupted { background: var(--rarity-biological-item-bg); }
+@media (max-height: 500px) and (orientation: landscape) {
+  .relicGrid { gap: 1.9rem 1.85rem; padding: 18px 16px 6px 2px; }
+}

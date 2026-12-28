@@ -64,7 +64,14 @@ Não faça design “de qualquer jeito” nem recrie um padrão local para uma t
   centro (sem botão abrindo popup de filtros), itens com fundo dark
   da raridade e espaço entre relíquias. Tela do player sem pontos do
   humano no centro e sem decks: nome ao lado da imagem e botão
-  Começar do zero atrás de decisão.
+  Começar do zero atrás de decisão. Filtros de ícone um do
+  lado do outro numa linha só; item/relíquia do inventário
+  mais dark, gradiente da raridade para o preto
+  (`--rarity-*-item-bg`), com gap generoso entre relíquias;
+  Batalha no topo do menu do início e a dupla maior e
+  centralizada no centro; área central do player no mesmo
+  padrão das outras áreas centrais (borda/radius/sombra/
+  fundo, sem eixo x).
 - **Painel central sem eixo x:** o centro nunca rola para o lado; só o
   eixo y rola e o conteúdo encolhe/quebra dentro do painel.
 - **Pouca escrita:** ícone representa a ação; texto curto só quando ajuda a

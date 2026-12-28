@@ -239,7 +239,7 @@ export default function UserPage() {
           </div>
         </section>
 
-        <section className={styles.card} aria-label="Seu progresso">
+        <section className={`${styles.card} ${styles.centerCard}`} aria-label="Seu progresso">
           <h2 className={styles.cardTitle}>Seu progresso</h2>
           <dl className={styles.progressGrid}>
             {progress.map((item) => (

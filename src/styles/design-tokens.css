@@ -259,6 +259,13 @@
   --rarity-biological: #0e3319;
   --rarity-biological-dark: #061c0e;
   --rarity-biological-edge: #3f9e5f;
+  /* Item do inventário/relíquia: gradiente da raridade para o
+     preto, mais dark que o fundo de card (Humberto, 28/12). */
+  --rarity-common-item-bg: linear-gradient(165deg, color-mix(in srgb, var(--rarity-common) 55%, var(--color-black)), var(--color-black) 84%);
+  --rarity-rare-item-bg: linear-gradient(165deg, color-mix(in srgb, var(--rarity-rare) 72%, var(--color-black)), var(--color-black) 84%);
+  --rarity-legendary-item-bg: linear-gradient(165deg, color-mix(in srgb, var(--rarity-legendary) 72%, var(--color-black)), var(--color-black) 84%);
+  --rarity-legacy-item-bg: linear-gradient(165deg, color-mix(in srgb, var(--rarity-legacy) 72%, var(--color-black)), var(--color-black) 84%);
+  --rarity-biological-item-bg: linear-gradient(165deg, color-mix(in srgb, var(--rarity-biological) 72%, var(--color-black)), var(--color-black) 84%);
 
   /* ── Recursos e estados de batalha ──────────────────────── */
   --mana-blue: #2563eb;

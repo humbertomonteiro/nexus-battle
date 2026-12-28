@@ -3400,7 +3400,7 @@
 }
 .menuButton .accessIcon { color: var(--nav-item-icon); }
 .menuButtonActive .accessIcon { color: var(--nav-item-active-icon); }
-.homeMenu { justify-content: center; }
+.homeMenu { justify-content: flex-start; } /* Batalha no topo do menu (28/12) */
 .homeMenu .trainingLink { min-height: 104px; }
 @media (max-height: 500px) and (orientation: landscape) {
   .homeMenu .trainingLink { min-height: 72px; }

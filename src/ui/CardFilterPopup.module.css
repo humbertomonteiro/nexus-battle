@@ -117,3 +117,18 @@
     height: 34px;
   }
 }
+
+/* Filtros um do lado do outro (Humberto, 28/12): uma linha
+   só -- equipamento, raridade e biológica lado a lado para
+   abrir espaço no painel; ícone um pouco menor para caber. */
+.iconFilters { flex-wrap: nowrap; gap: 0.4rem; }
+.iconGroup { gap: 0.2rem; padding-left: 0.4rem; flex: none; }
+.iconFilter, .iconFilterActive { width: 34px; height: 34px; }
+@media (max-height: 500px) and (orientation: landscape) {
+  .iconFilters { gap: 0.28rem; }
+  .iconGroup { gap: 0.14rem; padding-left: 0.28rem; }
+  .iconFilter, .iconFilterActive { width: 29px; height: 29px; }
+}
+@media (max-width: 600px) and (orientation: portrait) {
+  .iconFilters { flex-wrap: wrap; }
+}
