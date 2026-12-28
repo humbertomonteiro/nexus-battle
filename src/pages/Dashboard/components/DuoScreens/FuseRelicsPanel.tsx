@@ -18,7 +18,9 @@ import {
 } from "../../../../core/services/Relics";
 import CardShowcase, { EmptyCardSlot } from "../../../../ui/CardShowcase";
 import DecisionPopup from "../../../../ui/DecisionPopup";
+import { RelicCornerBadges, RelicDisc, RelicPick } from "../../../../ui/RelicDisc";
 import GameButton from "../../../../ui/GameButton";
+import HelpTip from "../../../../ui/HelpTip";
 import { playBattleSound } from "../../../../ui/battleSounds";
 import {
   CrownIcon,
@@ -51,7 +53,10 @@ import styles from "./FuseRelicsPanel.module.css";
  * animação pelo grau, botão para equipar na aba de relíquias e
  * fechar (botão ou clique fora) -- Humberto, 27/12 noite.
  * Layout da relíquia: ícone de raridade no canto superior
- * esquerdo e grau no canto superior direito.
+ * esquerdo e grau no canto superior direito. Sem caixa de
+ * explicação ao redor do botão (28/12): o sistema de chance
+ * mora no "?" do canto direito; seletores maiores e espaços
+ * melhores no desktop e no mobile.
  */
 
 const TYPE_ICONS: Record<RelicType, (size: number) => React.ReactNode> = {
@@ -279,19 +284,13 @@ export default function FuseRelicsPanel({
         : "";
 
   // Layout da relíquia (27/12): raridade no canto superior
-  // esquerdo, grau no canto superior direito.
-  const cornerBadges = (relic: OwnedRelic, raritySize = 18) => (
-    <>
-      <span
-        className={styles.cornerRarity}
-        aria-label={`Raridade ${RELIC_RARITY_LABELS[relic.rarity]}`}
-      >
-        <RarityIcon rarity={relic.rarity} size={raritySize} />
-      </span>
-      <span className={styles.cornerGrade}>
-        {RELIC_GRADE_LABELS[relicGrade(relic)]}
-      </span>
-    </>
+  // esquerdo, grau no canto superior direito -- componente
+  // compartilhado com alquimista e inventário (28/12).
+  const cornerBadges = (
+    relic: OwnedRelic,
+    shape: "rect" | "circle" = "circle"
+  ) => (
+    <RelicCornerBadges relic={relic} shape={shape} />
   );
 
   const relicPick = (
@@ -299,41 +298,31 @@ export default function FuseRelicsPanel({
     onPick: () => void,
     label: string,
     selected = false
-  ) => {
-    const def = relicDefById(relic.defId)!;
-    const equippedHere = equippedUids.has(relic.uid);
-    return (
-      <li key={relic.uid} className={styles.pickWrap}>
-        <button
-          type="button"
-          className={`${styles.pick} ${styles[`rarity-${relic.rarity}`]} ${
-            selected ? styles.pickActive : ""
-          }`}
-          aria-label={label}
-          aria-pressed={selected}
-          onClick={onPick}
-        >
-          {cornerBadges(relic)}
-          <span className={styles.pickDisc}>{TYPE_ICONS[def.type](34)}</span>
-          <span className={styles.pickText}>
-            <strong>{def.name}</strong>
-            <small>
-              {RELIC_TYPE_LABELS[def.type]} · {def.variant} ·{" "}
-              {RELIC_RARITY_LABELS[relic.rarity]}
-              {relic.devOnly ? " · DEV" : ""}
-              {equippedHere ? " · equipada" : ""}
-            </small>
-            <small>{relicEffectText(relic)}</small>
-          </span>
-          {selected && <span className={styles.pickBadge}>✓</span>}
-        </button>
-      </li>
-    );
-  };
+  ) => (
+    <li key={relic.uid} className={styles.pickWrap}>
+      <RelicPick
+        relic={relic}
+        label={label}
+        selected={selected}
+        meta={equippedUids.has(relic.uid) ? "equipada" : undefined}
+        onClick={onPick}
+      />
+    </li>
+  );
 
   return (
     <div className={styles.wrap}>
       <div className={styles.stage} aria-label="Fundir relíquias">
+        <span className={styles.chanceHelp}>
+          <HelpTip label="Como funciona a chance de fundir" align="right">
+            Fundir consome 3 relíquias da mesma raridade da principal
+            para tentar subir um nível: comum → rara 85%, rara →
+            lendária 50%, lendária → Legado 30% — ou 100% garantindo
+            com {RELICS.legacyJewelCost} joias. Se falhar, a principal
+            fica e os sacrifícios se perdem. Se der certo, ela mantém
+            a família e rerola os atributos na nova faixa.
+          </HelpTip>
+        </span>
         <button
           type="button"
           className={`${styles.mainCircle} ${mainRarityClass} ${
@@ -351,10 +340,8 @@ export default function FuseRelicsPanel({
         >
           {displayMain && displayMainDef ? (
             <>
-              {cornerBadges(displayMain, 20)}
-              <span className={styles.mainDisc}>
-                {TYPE_ICONS[displayMainDef.type](58)}
-              </span>
+              {cornerBadges(displayMain)}
+              <RelicDisc relic={displayMain} size="main" />
               <strong>
                 {displayMainDef.name}
                 {terms?.next === "legacy" && <CrownIcon size={14} />}
@@ -413,10 +400,12 @@ export default function FuseRelicsPanel({
               >
                 {sacrifice && def ? (
                   <>
-                    {cornerBadges(sacrifice, 14)}
-                    <span className={styles.sacrificeDisc}>
-                      {TYPE_ICONS[def.type](34)}
-                    </span>
+                    <RelicCornerBadges
+                      relic={sacrifice}
+                      small
+                      shape="circle"
+                    />
+                    <RelicDisc relic={sacrifice} size="small" />
                     <strong>{def.name}</strong>
                     <small>
                       {RELIC_RARITY_LABELS[sacrifice.rarity]}
@@ -438,7 +427,7 @@ export default function FuseRelicsPanel({
           })}
         </div>
 
-        <div className={styles.tryBox}>
+        <div className={styles.tryArea}>
           {terms ? (
             <>
               <span className={styles.chance}>
@@ -454,11 +443,6 @@ export default function FuseRelicsPanel({
               {jewelMissing && (
                 <span className={styles.warning}>
                   Joias insuficientes para garantir o Legado.
-                </span>
-              )}
-              {terms.chance < 100 && (
-                <span className={styles.warning}>
-                  Se falhar, a principal fica e os sacrifícios se perdem.
                 </span>
               )}
               {terms.next === "legacy" && (
@@ -489,12 +473,7 @@ export default function FuseRelicsPanel({
                 </div>
               )}
             </>
-          ) : (
-            <span className={styles.chanceHint}>
-              Comum → rara 85% · rara → lendária 50% · lendária → legado
-              30%
-            </span>
-          )}
+          ) : null}
           <GameButton
             variant="primary"
             className={styles.fuseButton}
@@ -509,6 +488,7 @@ export default function FuseRelicsPanel({
 
       {selector === "main" && (
         <CardShowcase
+          wideGap
           title="Relíquia principal"
           subtitle={`${usable.filter((r) => r.rarity !== "legacy").length} relíquias`}
           ariaLabel="Selecionador de relíquia principal"
@@ -585,6 +565,7 @@ export default function FuseRelicsPanel({
 
       {selector === "sacrifices" && main && mainDef && (
         <CardShowcase
+          wideGap
           title="Sacrifícios"
           subtitle={`${sacrificeUids.length}/${RELICS.sacrificeCount} · qualquer relíquia ${RELIC_RARITY_LABELS[main.rarity].toLowerCase()} · equipada não entra`}
           ariaLabel="Selecionador de sacrifícios"
@@ -642,10 +623,8 @@ export default function FuseRelicsPanel({
             className={`${styles.createdBox} ${styles[`rarity-${created.rarity}`]} ${styles[`createdGrade${relicGrade(created)}`]}`}
             onClick={(event) => event.stopPropagation()}
           >
-            {cornerBadges(created, 24)}
-            <span className={styles.createdDisc}>
-              {TYPE_ICONS[relicDefById(created.defId)!.type](72)}
-            </span>
+            {cornerBadges(created, "rect")}
+            <RelicDisc relic={created} size="created" />
             <strong className={styles.createdName}>
               {relicDefById(created.defId)!.name}
               {created.rarity === "legacy" && <CrownIcon size={16} />}

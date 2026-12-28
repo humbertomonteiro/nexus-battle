@@ -1,80 +1,44 @@
 import { useState } from "react";
 import type { Player, PlayerProps } from "../../../../core/entities/Player";
-import {
-  HUMAN_AMPLIFICATION,
-  type HumanStatKey,
-} from "../../../../core/entities/Human";
 import HumanFigure from "../../../../ui/HumanFigure";
 import NexianFigure from "../../../../ui/NexianFigure";
-import { ELEMENT_LABELS, PASSIVE_LABELS, PEOPLE_LABELS } from "../../../../ui/labels";
-import { GearIcon, HumanIcon, SparkIcon, SwordsIcon, GradeIcon, TargetIcon } from "../../../../ui/icons";
+import { ELEMENT_LABELS, PEOPLE_LABELS } from "../../../../ui/labels";
+import { GearIcon, SparkIcon, SwordsIcon, GradeIcon } from "../../../../ui/icons";
 import ForgePanel from "./ForgePanel";
-import { peoplePassives } from "../../../../data/PeoplePassives";
-import HelpTip from "../../../../ui/HelpTip";
 import DeckPanel from "./DeckPanel";
 import RelicPanel from "./RelicPanel";
 import AttributePanel from "./AttributePanel";
 import SkillPanel from "./SkillPanel";
+import ProgressPanel from "./ProgressPanel";
 import styles from "./DuoScreens.module.css";
 
 /**
  * Twin screens of the duo (Humberto, 25/12): the home screen
- * keeps the duo together in the center and only offers the two
- * entrances. Each character has its own screen -- character on
- * the left, construction menu on the right, actions in the
- * center. The human builds (relics, forge, points); the nexian
- * fights and evolves (skills, stats, progress).
+ * keeps the duo together in the center, bigger and without
+ * name/stats, and its right menu holds only the Battle button
+ * (28/12 -- Battle left the left rail). Each character has its
+ * own screen -- character on the left, construction menu on
+ * the right (no back/switch: the left rail does that), actions
+ * in the center. The human builds (relics, forge, decks);
+ * points live on the home center panel; the nexian fights and
+ * evolves (skills, stats, progress).
  */
 
-const HUMAN_STATS: { label: string; key: HumanStatKey }[] = [
-  { label: "Precisão", key: "accuracy" },
-  { label: "Resistência", key: "resistance" },
-  { label: "Crítico", key: "critical" },
-];
-
-/** Right menu of the home screen: the two entrances of the duo. */
+/** Right menu of the home screen: only the Battle button. */
 export function DuoAccess({
   player,
-  onOpen,
   onTraining,
 }: {
   player: Player;
-  onOpen: (screen: "alchemist" | "nexian") => void;
   onTraining: () => void;
 }) {
   const partner = player.activeNexian;
-  const unspent = player.humanStats.unspent;
   return (
-    <section className={styles.sideMenu} aria-label="A dupla">
-      <h2 className={styles.menuTitle}>A Dupla</h2>
-      <button type="button" className={styles.accessButton} onClick={() => onOpen("alchemist")}>
-        <span className={styles.accessIcon}><HumanIcon size={26} /></span>
-        <span className={styles.accessBody}>
-          <span className={styles.accessName}>Alquimista</span>
-          <span className={styles.accessDesc}>Relíquias · Forja · Decks · Pontos</span>
-        </span>
-        {unspent > 0 && (
-          <span className={styles.badge} aria-label={`${unspent} ponto(s) para distribuir`}>
-            {unspent}
-          </span>
-        )}
-      </button>
-      <button type="button" className={styles.accessButton} onClick={() => onOpen("nexian")}>
-        <span className={styles.accessIcon}><SwordsIcon size={26} /></span>
-        <span className={styles.accessBody}>
-          <span className={styles.accessName}>{partner.name}</span>
-          <span className={styles.accessDesc}>Habilidades · Treinamento · Progresso</span>
-        </span>
-      </button>
-      <p className={styles.menuNote}>
-        O humano constrói e equipa; o Nexian luta e evolui.
-      </p>
-      {/* Botao vermelho de Treino por ultimo no menu direito
-          (Humberto, 25/12), mantendo o destaque de placa. */}
+    <section className={`${styles.sideMenu} ${styles.homeMenu}`} aria-label="Menu do início">
       <button type="button" onClick={onTraining} className={`${styles.accessButton} ${styles.trainingLink}`}>
         <span className={styles.trainingIcon}><SwordsIcon size={26} /></span>
         <span className={styles.accessBody}>
-          <span className={styles.trainingTitle}>TREINO</span>
+          <span className={styles.trainingTitle}>BATALHA</span>
           <span className={styles.trainingDesc}>
             Iniciar combate de treino com {partner.name}
           </span>
@@ -89,29 +53,16 @@ function SideMenu({
   options,
   active,
   onSelect,
-  onBack,
-  switchLabel,
-  onSwitch,
 }: {
   title: string;
   options: { id: string; label: string; desc: string; icon: React.ReactNode }[];
   active: string;
   onSelect: (id: string) => void;
-  onBack: () => void;
-  switchLabel: string;
-  onSwitch: () => void;
 }) {
   return (
     <nav className={styles.sideMenu} aria-label={title}>
-      {/* Voltar + trocar direto para o outro personagem (Humberto, 25/12). */}
-      <div className={styles.backRow}>
-        <button type="button" className={styles.backButton} onClick={onBack}>
-          ‹ Voltar
-        </button>
-        <button type="button" className={styles.backButton} onClick={onSwitch}>
-          {switchLabel} ›
-        </button>
-      </div>
+      {/* Sem voltar/trocar (Humberto, 28/12): o rail da
+          esquerda já leva a qualquer área. */}
       <h2 className={styles.menuTitle}>{title}</h2>
       {options.map(({ id, label, desc, icon }) => (
         <button
@@ -132,30 +83,30 @@ function SideMenu({
   );
 }
 
-export type AlchemistSection = "relics" | "forge" | "decks" | "points";
+export type AlchemistSection = "relics" | "forge" | "decks";
 
 export function AlchemistScreen({
   player,
   createPlayer,
-  onBack,
-  onSwitch,
-  initialSection = "points",
+  initialSection = "relics",
+  section: controlledSection,
+  onSectionChange,
 }: {
   player: Player;
   createPlayer: (props: PlayerProps) => void;
-  onBack: () => void;
-  onSwitch: () => void;
   /** Entrada direta vinda do inventário (forja/relíquias). */
   initialSection?: AlchemistSection;
+  /** Seção controlada pelo Dashboard (última aba lembrada). */
+  section?: AlchemistSection;
+  onSectionChange?: (section: AlchemistSection) => void;
 }) {
-  const [section, setSection] = useState<AlchemistSection>(initialSection);
-  const humanStats = player.humanStats;
-  const level = player.activeNexian.level;
-
-  const distribute = (key: HumanStatKey) => {
-    if (!player.distributeHumanStatPoint(key)) return;
-    createPlayer(player.toProps());
+  const [ownSection, setOwnSection] = useState<AlchemistSection>(initialSection);
+  const section = controlledSection ?? ownSection;
+  const setSection = (next: AlchemistSection) => {
+    setOwnSection(next);
+    onSectionChange?.(next);
   };
+  const level = player.activeNexian.level;
 
   return (
     <>
@@ -173,49 +124,6 @@ export function AlchemistScreen({
       </section>
 
       <section className={styles.centerContent} aria-label="Responsabilidades do alquimista">
-        {section === "points" && (
-          <div className={styles.centerInner}>
-            <h3 className={styles.centerTitle}>Pontos do Alquimista</h3>
-            <p className={styles.centerNote}>
-              Distribua os pontos de experiência do alquimista para
-              upar seu Nexian em batalha.
-            </p>
-            <p className={styles.unspent}>
-              {humanStats.unspent > 0
-                ? `${humanStats.unspent} ponto(s) para distribuir`
-                : "Sem pontos no momento"}
-            </p>
-            <ul className={styles.statList}>
-              {HUMAN_STATS.map(({ label, key }) => (
-                <li key={key} className={styles.statRow}>
-                  <span className={styles.statLabel}>{label}</span>
-                  <span className={styles.statValue}>+{humanStats[key]}</span>
-                  <button
-                    type="button"
-                    className={styles.addButton}
-                    disabled={humanStats.unspent <= 0}
-                    aria-label={`Distribuir 1 ponto do humano em ${label}`}
-                    onClick={() => distribute(key)}
-                  >
-                    +
-                  </button>
-                </li>
-              ))}
-            </ul>
-            <div className={styles.infoBlock}>
-              <span className={styles.infoTitle}>Amplificação</span>
-              <span>
-                Elemental +{HUMAN_AMPLIFICATION.elementalPerCrystal}% por cristal
-                (até +{HUMAN_AMPLIFICATION.elementalCap}%)
-              </span>
-              <span>
-                Física +{HUMAN_AMPLIFICATION.physicalPerCrystal}% por cristal
-                (até +{HUMAN_AMPLIFICATION.physicalCap}%)
-              </span>
-            </div>
-          </div>
-        )}
-
         {section === "relics" && (
           <RelicPanel player={player} createPlayer={createPlayer} />
         )}
@@ -233,14 +141,10 @@ export function AlchemistScreen({
         title="Alquimista"
         active={section}
         onSelect={(id) => setSection(id as AlchemistSection)}
-        onBack={onBack}
-        switchLabel={player.activeNexian.name}
-        onSwitch={onSwitch}
         options={[
           { id: "relics", label: "Relíquias", desc: "Build do humano", icon: <SparkIcon size={22} /> },
           { id: "forge", label: "Forja", desc: "Aprimorar, construir, fundir", icon: <GearIcon size={22} /> },
           { id: "decks", label: "Decks", desc: "Montagem de deck", icon: <SwordsIcon size={22} /> },
-          { id: "points", label: "Pontos", desc: "Precisão · Resistência · Crítico", icon: <TargetIcon size={22} /> },
         ]}
       />
     </>
@@ -252,23 +156,26 @@ export type NexianSection = "skills" | "stats" | "progress";
 export function NexianScreen({
   player,
   createPlayer,
-  onBack,
-  onSwitch,
   initialSection = "skills",
+  section: controlledSection,
+  onSectionChange,
 }: {
   player: Player;
   createPlayer: (props: PlayerProps) => void;
-  onBack: () => void;
-  onSwitch: () => void;
   /** Entrada direta vinda do inventário (habilidades). */
   initialSection?: NexianSection;
+  /** Seção controlada pelo Dashboard (última aba lembrada). */
+  section?: NexianSection;
+  onSectionChange?: (section: NexianSection) => void;
 }) {
-  const [section, setSection] = useState<NexianSection>(initialSection);
+  const [ownSection, setOwnSection] = useState<NexianSection>(initialSection);
+  const section = controlledSection ?? ownSection;
+  const setSection = (next: NexianSection) => {
+    setOwnSection(next);
+    onSectionChange?.(next);
+  };
   const nexian = player.activeNexian;
-  const expNeeded = nexian.level * 50 + 100;
-  const expPercent = Math.min(100, (nexian.exp / expNeeded) * 100);
   const elements = `${ELEMENT_LABELS[nexian.element]}${nexian.secondaryElement ? ` + ${ELEMENT_LABELS[nexian.secondaryElement]}` : ""}`;
-  const nextEvolution = nexian.evolutionRequirements.find((r) => r.stage > nexian.stage);
 
   return (
     <>
@@ -299,60 +206,17 @@ export function NexianScreen({
           <AttributePanel player={player} createPlayer={createPlayer} />
         )}
 
-        {section === "progress" && (
-          <div className={styles.centerInner}>
-            <h3 className={styles.centerTitle}>Progresso</h3>
-            <div className={styles.infoBlock}>
-              <span className={styles.infoTitle}>Experiência</span>
-              <span>Nível {nexian.level} · {nexian.exp} / {expNeeded} EXP</span>
-              <span className={styles.expBar}>
-                <span className={styles.expFill} style={{ width: `${expPercent}%` }} />
-              </span>
-            </div>
-            <div className={styles.infoBlock}>
-              <span className={styles.infoTitle}>Identidade</span>
-              <span>
-                {PEOPLE_LABELS[nexian.people]} — passiva {PASSIVE_LABELS[nexian.people]}{" "}
-                <HelpTip label={`Como funciona a passiva ${PASSIVE_LABELS[nexian.people]}`}>
-                  <strong>
-                    {PEOPLE_LABELS[nexian.people]} — {PASSIVE_LABELS[nexian.people]}
-                  </strong>{" "}
-                  {peoplePassives[nexian.people].description}
-                </HelpTip>
-              </span>
-              <span>{peoplePassives[nexian.people].description}</span>
-              <span>Elementos: {elements}</span>
-              <span>Estágio atual: {nexian.stage}</span>
-            </div>
-            {nextEvolution ? (
-              <div className={styles.infoBlock}>
-                <span className={styles.infoTitle}>Próxima evolução</span>
-                <span>
-                  Estágio {nextEvolution.stage} no nível {nextEvolution.level}
-                  {nextEvolution.drop ? ` · pede ${nextEvolution.drop}` : ""}
-                </span>
-              </div>
-            ) : (
-              <div className={styles.infoBlock}>
-                <span className={styles.infoTitle}>Evolução</span>
-                <span>Estágio máximo alcançado.</span>
-              </div>
-            )}
-          </div>
-        )}
+        {section === "progress" && <ProgressPanel player={player} />}
       </section>
 
       <SideMenu
         title={nexian.name}
         active={section}
         onSelect={(id) => setSection(id as NexianSection)}
-        onBack={onBack}
-        switchLabel="Alquimista"
-        onSwitch={onSwitch}
         options={[
           { id: "skills", label: "Habilidades", desc: "Técnicas em batalha", icon: <SparkIcon size={22} /> },
-          { id: "stats", label: "Treinamento", desc: "Break de 30% · Cadeados", icon: <GradeIcon size={22} /> },
-          { id: "progress", label: "Progresso", desc: "EXP · Estágio · Evolução", icon: <SwordsIcon size={22} /> },
+          { id: "stats", label: "Treinar", desc: "Break de 30% · Cadeados", icon: <GradeIcon size={22} /> },
+          { id: "progress", label: "Progresso", desc: "Base · Build · Final", icon: <SwordsIcon size={22} /> },
         ]}
       />
     </>

@@ -3280,3 +3280,128 @@
     transform: none;
   }
 }
+
+/* Pressionar receita (Humberto, 27/12 noite): a mesma receita
+   ampliada no centro enquanto segura; soltar fecha. */
+.createScrollPress {
+  width: min(340px, 92vw);
+  transform: scale(1.04);
+  pointer-events: none;
+}
+
+/* Painel central sem rolagem no eixo x (Humberto, 28/12,
+   foto do Aprimorar deslocado): só o eixo y rola; conteúdo
+   largo encolhe/quebra dentro do painel, nunca empurra a
+   tela para o lado. */
+.centerContent {
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-x: none;
+  max-width: 100%;
+}
+.centerInner {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+.centerInner > *,
+.forgeActions,
+.forgeSources,
+.forgeLayout,
+.forgeInfo,
+.forgeFigure {
+  min-width: 0;
+  max-width: 100%;
+}
+.forgeActionButton,
+.forgeSourceButton {
+  min-width: 0;
+}
+.forgeSourceButton {
+  position: relative;
+}
+/* Deck ativo no Aprimorar (28/12): ícone pequeno de deck no
+   canto do botão, sem texto a mais na tela. */
+.activeDeckIcon {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-orb);
+  border: 1px solid var(--border-gold-strong);
+  background: var(--chip-bg-active);
+  color: var(--chip-text);
+  box-shadow: var(--shadow-sm);
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .centerInner {
+    padding: 0.7rem 0.9rem;
+  }
+  .activeDeckIcon {
+    top: 3px;
+    right: 3px;
+    width: 20px;
+    height: 20px;
+  }
+}
+
+.forgeSourceDeckActive {
+  padding-right: 38px;
+}
+.forgeSourceButton .activeDeckIcon {
+  top: 50%;
+  right: 6px;
+  transform: translateY(-50%);
+  display: grid;
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .forgeSourceDeckActive {
+    padding-right: 30px;
+  }
+  .forgeSourceButton .activeDeckIcon {
+    display: grid;
+    top: 50%;
+    right: 4px;
+    width: 20px;
+    height: 20px;
+  }
+}
+
+/* Menus da direita no design novo (Humberto, 28/12): mesmo
+   dark sólido do rail (tokens --nav-*), sem voltar/trocar --
+   o rail da esquerda já leva a qualquer área. No início o
+   menu direito tem só o botão de Batalha, centrado. */
+.sideMenu {
+  background: var(--nav-bg);
+  border: 1px solid var(--nav-border);
+  border-radius: var(--nav-radius);
+  backdrop-filter: none;
+}
+.menuButton {
+  background: var(--nav-item-bg);
+  border: 1px solid var(--nav-item-border);
+  border-radius: var(--button-radius);
+  color: var(--nav-item-text);
+}
+.menuButton:hover {
+  background: var(--nav-item-hover-bg);
+  border-color: var(--nav-item-active-border);
+  color: var(--nav-item-hover-text);
+}
+.menuButtonActive {
+  background: var(--nav-item-active-bg);
+  border-color: var(--nav-item-active-border);
+  color: var(--nav-item-active-text);
+  box-shadow: var(--nav-item-active-shadow);
+}
+.menuButton .accessIcon { color: var(--nav-item-icon); }
+.menuButtonActive .accessIcon { color: var(--nav-item-active-icon); }
+.homeMenu { justify-content: flex-start; } /* Batalha no topo do menu (28/12) */
+.homeMenu .trainingLink { min-height: 104px; }
+@media (max-height: 500px) and (orientation: landscape) {
+  .homeMenu .trainingLink { min-height: 72px; }
+}

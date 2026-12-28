@@ -3,13 +3,13 @@ import { createPortal } from "react-dom";
 import type { Player, PlayerProps } from "../../../../core/entities/Player";
 import LibraryPanel from "../LibraryPanel";
 import HelpTip from "../../../../ui/HelpTip";
+import { RelicPick } from "../../../../ui/RelicDisc";
 import styles from "./InventoryPanel.module.css";
 import {
   BagIcon,
   BiologicalIdentityIcon,
   DeckIcon,
   ElementIcon,
-  HumanIcon,
   MaterialIcon,
   ScrollIcon,
   SparkIcon,
@@ -22,28 +22,26 @@ import {
 } from "../../../../core/services/Economy";
 import { RARITY_LABELS } from "../../../../ui/labels";
 import {
-  RELIC_GRADE_LABELS,
-  RELIC_RARITY_LABELS,
-  RELIC_TYPE_LABELS,
+  RELIC_RARITIES,
+  RELIC_TYPES,
   relicDefById,
-  relicEffectText,
   relicGrade,
-  type OwnedRelic,
 } from "../../../../core/services/Relics";
 
 /**
- * Inventory (Humberto, 24-25/12): simple equal squares --
- * icon on top, only the name (Cards / Equipamentos / Nexian /
- * Alquimista). Right below, always a button that forwards to
- * where the thing is used (forge, skills, relics); below it,
- * filters to find things. The center shows only the chosen
- * category. A novice never sees a material they have not
- * discovered; a known item at zero stays visible, dimmed.
- * Long explanations live behind the "?" -- brief subtitles
- * only on screen.
+ * Inventory (Humberto, 24-25/12; 28/12): right menu all in
+ * rows -- icon + name (Cards / Equipamentos / Nexian /
+ * Relíquias) and the button that forwards to where the thing
+ * is used (forge, skills, relics). Filters left the right
+ * menu: they live on top of the center panel, icon-first
+ * (card icon filters in the library, search in the rest).
+ * The center shows only the chosen category. A novice never
+ * sees a material they have not discovered; a known item at
+ * zero stays visible, dimmed. Long explanations live behind
+ * the "?" -- brief subtitles only on screen.
  */
 
-type InventoryCategory = "cards" | "equipment" | "nexian" | "alchemist";
+type InventoryCategory = "cards" | "equipment" | "nexian" | "relics";
 
 /** Where the use button of each category forwards to. */
 export type InventoryUseTarget = "forge" | "nexian-skills" | "relics";
@@ -77,9 +75,9 @@ const CATEGORIES: {
     useTarget: "nexian-skills",
   },
   {
-    id: "alchemist",
-    label: "Alquimista",
-    icon: <HumanIcon size={24} />,
+    id: "relics",
+    label: "Relíquias",
+    icon: <SparkIcon size={24} />,
     useLabel: "Ver Relíquias",
     useTarget: "relics",
   },
@@ -98,6 +96,7 @@ function MaterialGlyph({ material }: { material: MaterialDef }) {
   if (material.family === "scroll") return <ScrollIcon size={28} />;
   if (material.family === "essence") return <SparkIcon size={28} />;
   if (material.family === "vigor") return <VigorIcon size={28} />;
+  if (material.family === "relic") return <SparkIcon size={28} />;
   return <MaterialIcon size={28} />;
 }
 
@@ -117,7 +116,6 @@ interface Props {
 export default function InventoryPanel({ player, createPlayer, inventoryHost, onUse }: Props) {
   const economy = player.economy;
   const [category, setCategory] = useState<InventoryCategory>("cards");
-  const [filterHost, setFilterHost] = useState<HTMLDivElement | null>(null);
   const [search, setSearch] = useState("");
 
   const seen = new Set(economy.seenMaterialIds);
@@ -138,34 +136,35 @@ export default function InventoryPanel({ player, createPlayer, inventoryHost, on
   const essence = found.filter((m) => m.family === "essence");
   const vigor = found.filter((m) => m.family === "vigor");
   const crystals = found.filter((m) => m.family === "crystal");
-  // Relics (Fase 5.6): inventory only shows what you have;
-  // mounting/sacrificing is on the alchemist screen.
-  const relicStacks = (() => {
-    const grouped = new Map<string, { defId: string; rarity: string; devOnly: boolean; count: number; equipped: boolean; best: OwnedRelic }>();
-    const equippedUids = new Set(
-      Object.values(player.relics.equipped).filter(Boolean) as string[]
-    );
-    for (const relic of player.effectiveRelics) {
+  // Relics (28/12): inventory only shows what you have, each
+  // copy in the same round appearance as the selector --
+  // mounting, improving grade and annexing is on the
+  // alchemist screen. Fragmento de Relíquia lives here too.
+  const relicFragments = found.filter((m) => m.family === "relic");
+  const equippedRelicUids = new Set(
+    Object.values(player.relics.equipped).filter(Boolean) as string[]
+  );
+  const annexedRelicUids = new Set(
+    Object.values(player.relics.annexed).flat().filter(Boolean) as string[]
+  );
+  const relicCopies = player.effectiveRelics
+    .filter((relic) => {
       const def = relicDefById(relic.defId);
-      if (!def || !matches(def.name)) continue;
-      const key = `${relic.defId}-${relic.rarity}-${relic.devOnly ? "dev" : "real"}`;
-      const stack = grouped.get(key) ?? {
-        defId: relic.defId,
-        rarity: relic.rarity,
-        devOnly: Boolean(relic.devOnly),
-        count: 0,
-        equipped: false,
-        best: relic,
-      };
-      stack.count += 1;
-      // Copies rolled different values (27/12): the stack
-      // shows the best grade copy as its face.
-      if (relicGrade(relic) > relicGrade(stack.best)) stack.best = relic;
-      if (equippedUids.has(relic.uid)) stack.equipped = true;
-      grouped.set(key, stack);
-    }
-    return [...grouped.values()];
-  })();
+      return def && matches(def.name);
+    })
+    .sort((a, b) => {
+      const defA = relicDefById(a.defId)!;
+      const defB = relicDefById(b.defId)!;
+      const typeOrder =
+        RELIC_TYPES.indexOf(defA.type) - RELIC_TYPES.indexOf(defB.type);
+      if (typeOrder !== 0) return typeOrder;
+      const rarityOrder =
+        RELIC_RARITIES.indexOf(b.rarity) - RELIC_RARITIES.indexOf(a.rarity);
+      if (rarityOrder !== 0) return rarityOrder;
+      const nameOrder = defA.name.localeCompare(defB.name, "pt-BR");
+      if (nameOrder !== 0) return nameOrder;
+      return relicGrade(b) - relicGrade(a);
+    });
   const activeCategory = CATEGORIES.find((item) => item.id === category) ?? CATEGORIES[0];
 
   const renderItem = (material: MaterialDef, featured = false) => {
@@ -225,7 +224,7 @@ export default function InventoryPanel({ player, createPlayer, inventoryHost, on
           Aqui é só consulta: veja o que você já tem. O botão abaixo
           das categorias leva ao lugar de usar — Cards e Equipamentos
           vão para a Forja do alquimista, Nexian para as Habilidades e
-          Alquimista para as Relíquias. Material que você ainda não
+          Relíquias para a aba de relíquias do alquimista. Material que você ainda não
           descobriu não aparece; o que já conheceu continua visível
           mesmo zerado, como objetivo.
         </HelpTip>
@@ -257,23 +256,6 @@ export default function InventoryPanel({ player, createPlayer, inventoryHost, on
       >
         {activeCategory.useLabel} ›
       </button>
-      {/* Abaixo do botão, os filtros para achar: completos nos
-          Cards (biblioteca), busca simples nas outras categorias. */}
-      {category === "cards" ? (
-        <div ref={setFilterHost} />
-      ) : (
-        <div className={styles.itemFilters}>
-          <p className={styles.filterLabel}>Filtros</p>
-          <input
-            className={styles.searchInput}
-            type="search"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Buscar pelo nome…"
-            aria-label="Buscar item pelo nome"
-          />
-        </div>
-      )}
     </nav>
   );
 
@@ -282,12 +264,22 @@ export default function InventoryPanel({ player, createPlayer, inventoryHost, on
       {inventoryHost ? createPortal(menu, inventoryHost) : menu}
 
       <div className={styles.content}>
+        {category !== "cards" && (
+          <div className={styles.filterBar} role="search" aria-label="Filtros do inventário">
+            <input
+              className={styles.searchInput}
+              type="search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Buscar pelo nome…"
+              aria-label="Buscar item pelo nome"
+            />
+          </div>
+        )}
         {category === "cards" && (
           <LibraryPanel
             player={player}
             createPlayer={createPlayer ?? (() => undefined)}
-            filterHost={filterHost}
-            embeddedFilters
           />
         )}
         {category === "equipment" && (
@@ -356,44 +348,39 @@ export default function InventoryPanel({ player, createPlayer, inventoryHost, on
           </div>
         )}
 
-        {category === "alchemist" && (
+        {category === "relics" && (
           <div className={styles.alchemistBoard}>
+            {relicFragments.length > 0 && (
+              <section className={styles.section}>
+                <h3 className={styles.sectionTitle}>Fragmento de Relíquia</h3>
+                <p className={styles.sectionDescription}>
+                  Melhora o grau, junto de moedas
+                </p>
+                <div className={styles.featuredGrid}>
+                  {relicFragments.map((item) => renderItem(item, true))}
+                </div>
+              </section>
+            )}
             <section className={styles.section}>
               <h3 className={styles.sectionTitle}>Relíquias</h3>
               <p className={styles.sectionDescription}>
-                Consulta — montar é no Alquimista
+                Consulta — montar, melhorar e anexar é no Alquimista
               </p>
-              {relicStacks.length > 0 ? (
-                <div className={styles.itemGrid}>
-                  {relicStacks.map((stack) => {
-                    const def = relicDefById(stack.defId)!;
-                    const rarity = stack.rarity as keyof typeof RELIC_RARITY_LABELS;
-                    return (
-                      <div
-                        key={`${stack.defId}-${stack.rarity}-${stack.devOnly}`}
-                        className={`${styles.item} ${styles[`rarity-${stack.rarity}`] ?? ""}`}
-                        title={relicEffectText(stack.best)}
-                      >
-                        <span className={styles.itemIcon}>
-                          <HumanIcon size={28} />
-                        </span>
-                        <span className={styles.itemText}>
-                          <span className={styles.itemName}>
-                            {def.name}
-                            {stack.count > 1 ? ` ×${stack.count}` : ""}
-                          </span>
-                          <span className={styles.itemMeta}>
-                            {RELIC_TYPE_LABELS[def.type]} ·{" "}
-                            {RELIC_RARITY_LABELS[rarity]}
-                            {stack.devOnly ? " · DEV" : ""}
-                            {stack.equipped ? " · equipada" : ""} · melhor{" "}
-                            {RELIC_GRADE_LABELS[relicGrade(stack.best)]}:{" "}
-                            {relicEffectText(stack.best)}
-                          </span>
-                        </span>
-                      </div>
-                    );
-                  })}
+              {relicCopies.length > 0 ? (
+                <div className={styles.relicGrid}>
+                  {relicCopies.map((relic) => (
+                    <RelicPick
+                      key={relic.uid}
+                      relic={relic}
+                      meta={
+                        equippedRelicUids.has(relic.uid)
+                          ? "equipada"
+                          : annexedRelicUids.has(relic.uid)
+                            ? "anexada"
+                            : undefined
+                      }
+                    />
+                  ))}
                 </div>
               ) : (
                 <p className={styles.sectionEmpty}>

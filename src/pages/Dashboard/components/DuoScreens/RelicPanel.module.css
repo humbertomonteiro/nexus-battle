@@ -1,97 +1,536 @@
-/* Relics (Fase 5.6): same medieval standard as the duo screens --
-   dark panels, aged gold, brief subtitle, long text behind "?". */
-.panel{padding:22px 26px;display:flex;flex-direction:column;gap:12px}
-.titleRow{display:flex;align-items:center;gap:8px}
-.title{
-  margin:0;font-family: var(--font-display);font-size:1.1rem;
-  letter-spacing:2px;text-transform:uppercase;color:var(--color-gold-500);
+/* Relíquias do alquimista (28/12): três slots redondos iguais
+   ao principal do Fundir, cada um o próprio selecionador;
+   anexos Legado em círculos menores embaixo. Só tokens. */
+.panel {
+  padding: 22px 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
-.devBadge{
-  padding:2px 8px;border:1px solid color-mix(in srgb, var(--color-gold-300) 60%, transparent);border-radius:var(--radius-md);
-  font-size:.66rem;font-weight:800;letter-spacing:1px;color:var(--color-gold-400);
+.titleRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
-.subtitle{margin:0;font-size:.84rem;color:color-mix(in srgb, var(--color-text-violet) 85%, transparent)}
-.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-.slot{
-  display:flex;flex-direction:column;align-items:center;gap:5px;
-  padding:18px 10px;text-align:center;
-  background:color-mix(in srgb, var(--color-bg) 72%, transparent);border:1px dashed color-mix(in srgb, var(--color-gold-625) 45%, transparent);
-  border-radius:var(--radius-sm);color:color-mix(in srgb, var(--color-text-muted) 85%, transparent);
+.title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--color-gold-500);
 }
-.slotIcon{color:var(--color-gold-700);display:grid;place-items:center}
-.slotType{
-  font-family: var(--font-title);font-size:.82rem;font-weight:700;
-  letter-spacing:1px;text-transform:uppercase;color:var(--color-gold-400);
+.devBadge {
+  padding: 2px 8px;
+  border: 1px solid
+    color-mix(in srgb, var(--color-gold-300) 60%, transparent);
+  border-radius: var(--radius-md);
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 1px;
+  color: var(--color-gold-400);
 }
-.slotSub{font-size:.7rem;color:color-mix(in srgb, var(--color-text-muted) 55%, transparent)}
-.slotName{
-  display:flex;align-items:center;gap:5px;
-  font-family: var(--font-title);font-size:.86rem;color:var(--color-text-soft);
+.balances {
+  margin-left: auto;
+  display: inline-flex;
+  gap: 10px;
+  font-family: var(--font-title);
+  font-weight: 800;
+  font-size: 0.78rem;
+  color: var(--color-gold-200);
 }
-.slotMeta{font-size:.68rem;letter-spacing:.8px;color:color-mix(in srgb, var(--color-text-muted) 65%, transparent)}
-.slotEffect{font-size:.76rem;line-height:1.4;color:color-mix(in srgb, var(--color-text-violet) 85%, transparent)}
-.slotEmpty{font-size:.74rem;color:color-mix(in srgb, var(--color-text-muted) 50%, transparent)}
-.message{
-  margin:0;padding:10px 14px;font-size:.84rem;color:var(--color-text-soft);
-  background:rgba(74,32,28,.45);border:1px solid color-mix(in srgb, var(--color-gold-500) 45%, transparent);
-  border-radius:var(--radius-sm);
+.balances span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
 }
-.sacrificeBox{
-  display:flex;flex-direction:column;gap:8px;padding:14px 16px;
-  background:color-mix(in srgb, var(--color-bg) 72%, transparent);border:1px solid color-mix(in srgb, var(--color-gold-500) 50%, transparent);
-  border-radius:var(--radius-sm);font-size:.84rem;line-height:1.5;color:color-mix(in srgb, var(--color-text-violet) 90%, transparent);
-}
-.sacrificeBox strong{font-family: var(--font-title);color:var(--color-gold-400)}
-.sacrificeActions{display:flex;gap:8px;flex-wrap:wrap}
-.confirmBox{
-  display:flex;flex-direction:column;gap:10px;padding:12px 14px;
-  background:rgba(60,12,16,.55);border:1px solid rgba(200,90,70,.55);
-  border-radius:var(--radius-sm);
-}
-.empty{margin:0;font-size:.84rem;color:color-mix(in srgb, var(--color-text-muted) 70%, transparent)}
-.list{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}
-.row{
-  display:flex;align-items:center;gap:12px;padding:10px 14px;
-  background:color-mix(in srgb, var(--color-bg) 72%, transparent);border:1px solid color-mix(in srgb, var(--color-gold-625) 28%, transparent);
-  border-radius:var(--radius-sm);
-}
-.rowMain{border-color:color-mix(in srgb, var(--color-gold-300) 85%, transparent);box-shadow:0 0 12px color-mix(in srgb, var(--color-gold-500) 25%, transparent)}
-.rowIcon{color:var(--color-gold-700);display:grid;place-items:center;flex-shrink:0}
-.rowBody{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.rowName{
-  display:flex;align-items:center;gap:5px;
-  font-family: var(--font-title);font-size:.88rem;color:var(--color-text-soft);
-}
-.rowCount{color:var(--color-gold-400)}
-.rowMeta{font-size:.7rem;letter-spacing:.6px;color:color-mix(in srgb, var(--color-text-muted) 60%, transparent)}
-.rowEffect{font-size:.78rem;line-height:1.4;color:color-mix(in srgb, var(--color-text-violet) 85%, transparent)}
-.rowActions{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
-.sacrificePicker{display:flex;align-items:center;gap:6px;color:var(--color-gold-400);font-weight:700}
-
-/* Rarity borders (27/12): common gray, rare dark blue, legendary
-   dark purple, Legado old gold on top. */
-.rarity-common{border-style:solid;border-color:var(--rarity-common-edge)}
-.rarity-rare{border-style:solid;border-color:var(--rarity-rare-edge)}
-.rarity-legendary{border-style:solid;border-color:var(--rarity-legendary-edge)}
-.rarity-legacy{
-  border-style:solid;border-color:rgba(240,210,130,.95);
-  box-shadow:0 0 16px color-mix(in srgb, var(--color-gold-300) 35%, transparent);
+.subtitle {
+  margin: 0;
+  font-size: 0.84rem;
+  color: color-mix(in srgb, var(--color-text-violet) 85%, transparent);
 }
 
-@media (max-height:500px) and (orientation:landscape){
-  .panel{padding:.7rem .9rem;gap:.5rem}
-  .title{font-size:.85rem}
-  .subtitle{font-size:.7rem}
-  .slots{gap:.5rem}
-  .slot{padding:.6rem .4rem;gap:.25rem}
-  .slotName{font-size:.72rem}
-  .slotEffect{font-size:.66rem}
-  .row{padding:.4rem .6rem;gap:.5rem}
-  .rowName{font-size:.74rem}
-  .rowEffect{font-size:.68rem}
-  .sacrificeBox{padding:.6rem .8rem;font-size:.72rem}
+.slots {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  align-items: start;
 }
-@media (max-width:900px) and (orientation:portrait){
-  .slots{grid-template-columns:1fr}
-  .row{flex-wrap:wrap}
+.slotColumn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+/* Círculo principal: mesmo desenho do Fundir. */
+.mainCircle {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: min(216px, 100%);
+  aspect-ratio: 1;
+  padding: 18px 16px 14px;
+  cursor: pointer;
+  text-align: center;
+  background: var(--box-bg);
+  border: 1px dashed var(--border-gold);
+  border-radius: var(--radius-round);
+  color: var(--color-text-soft);
+  font-family: inherit;
+  box-shadow: var(--box-shadow);
+}
+.mainCircle:hover {
+  border-color: var(--border-gold-strong);
+}
+.mainCircle strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-title);
+  font-size: 0.92rem;
+  line-height: 1.2;
+}
+.mainCircle small {
+  font-size: 0.68rem;
+  line-height: 1.3;
+  color: var(--color-text-faint);
+}
+.mainEffect {
+  max-width: 168px;
+}
+.emptyDisc {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 82px;
+  height: 82px;
+  border-radius: var(--radius-orb);
+  border: 1px dashed var(--border-gold);
+  background: radial-gradient(
+    circle at 50% 38%,
+    var(--color-surface-650),
+    var(--color-surface-950) 72%
+  );
+  color: var(--color-text-faint);
+}
+.emptyDisc svg {
+  width: 56%;
+  height: 56%;
+}
+.rarity-common {
+  border-style: solid;
+  border-color: var(--rarity-common-edge);
+}
+.rarity-rare {
+  border-style: solid;
+  border-color: var(--rarity-rare-edge);
+}
+.rarity-legendary {
+  border-style: solid;
+  border-color: var(--rarity-legendary-edge);
+  box-shadow:
+    var(--box-shadow),
+    0 0 18px color-mix(in srgb, var(--rarity-legendary-edge) 32%, transparent);
+}
+.rarity-legacy {
+  border-style: solid;
+  border-color: var(--rarity-legacy-edge);
+  box-shadow:
+    var(--box-shadow),
+    0 0 22px color-mix(in srgb, var(--color-gold-300) 38%, transparent);
+}
+
+/* Anexos Legado: círculos menores, 50% e 25%. */
+.annexRow {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  width: min(216px, 100%);
+}
+.annexSpacer {
+  height: 104px;
+}
+.annexCircle {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  aspect-ratio: 1;
+  padding: 8px 5px;
+  cursor: pointer;
+  text-align: center;
+  background: var(--box-bg);
+  border: 1px dashed var(--border-gold);
+  border-radius: var(--radius-round);
+  color: var(--color-text-soft);
+  font-family: inherit;
+}
+.annexCircle:hover:not(:disabled) {
+  border-color: var(--border-gold-strong);
+}
+.annexCircle strong {
+  font-family: var(--font-title);
+  font-size: 0.66rem;
+  line-height: 1.2;
+}
+.annexCircle small {
+  font-size: 0.56rem;
+  line-height: 1.25;
+  color: var(--color-text-faint);
+}
+.annexLocked {
+  cursor: not-allowed;
+  background: var(--button-disabled-bg);
+  border-color: var(--button-disabled-border);
+  color: var(--button-disabled-text);
+}
+.annexLocked small {
+  color: var(--button-disabled-text);
+}
+.annexEmptyDisc {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border-radius: var(--radius-orb);
+  border: 1px dashed var(--border-gold);
+  background: radial-gradient(
+    circle at 50% 38%,
+    var(--color-surface-650),
+    var(--color-surface-950) 74%
+  );
+  color: var(--color-gold-300);
+}
+.annexLocked .annexEmptyDisc {
+  border-color: var(--button-disabled-border);
+  color: var(--button-disabled-text);
+}
+.annexEmptyDisc svg {
+  width: 56%;
+  height: 56%;
+}
+
+/* Melhorar grau: custo acima do botão, nunca dentro. */
+.slotActions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-height: 58px;
+}
+.costLine {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-title);
+  font-weight: 800;
+  font-size: 0.76rem;
+  color: var(--color-gold-100);
+}
+.costHave {
+  font-weight: 400;
+  font-size: 0.66rem;
+  color: var(--color-text-faint);
+}
+.improveButton {
+  position: relative;
+  z-index: 1;
+}
+.maxGrade {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-title);
+  font-weight: 800;
+  font-size: 0.76rem;
+  color: var(--color-gold-300);
+}
+.message {
+  margin: 0;
+  padding: 10px 14px;
+  font-size: 0.84rem;
+  color: var(--color-text-soft);
+  background: var(--box-bg-soft);
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius-box);
+}
+
+/* Selecionador: filtros só com ícones, igual ao Fundir. */
+.selectorTools {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.iconFilters {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.iconFilter {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  cursor: pointer;
+  background: var(--button-ghost-bg);
+  border: 1px solid var(--button-ghost-border);
+  border-radius: var(--radius-button);
+  color: var(--button-ghost-text);
+}
+.iconFilter span {
+  position: absolute;
+  right: 3px;
+  bottom: 2px;
+  font-family: var(--font-title);
+  font-size: 0.58rem;
+  color: var(--color-text-faint);
+}
+.iconFilter:hover {
+  border-color: var(--border-gold-strong);
+}
+.iconFilterActive {
+  border-color: var(--border-gold-strong);
+  background: var(--chip-bg-active);
+  color: var(--chip-text);
+}
+.iconFilterActive span {
+  color: var(--chip-text);
+}
+.pickWrap {
+  position: relative;
+  flex: none;
+  list-style: none;
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .panel {
+    padding: 0.7rem 0.9rem;
+    gap: 0.45rem;
+  }
+  .title {
+    font-size: 0.85rem;
+  }
+  .subtitle {
+    font-size: 0.68rem;
+  }
+  .slots {
+    gap: 0.5rem;
+  }
+  .slotColumn {
+    gap: 0.4rem;
+  }
+  .mainCircle {
+    width: min(132px, 100%);
+    padding: 6px 6px 5px;
+    gap: 1px;
+    overflow: hidden;
+  }
+  .mainCircle strong {
+    font-size: 0.6rem;
+    max-width: 108px;
+    text-align: center;
+  }
+  .mainCircle small {
+    font-size: 0.48rem;
+    line-height: 1.2;
+    max-width: 104px;
+  }
+  .mainMeta {
+    display: none;
+  }
+  .discWrap {
+    display: grid;
+    place-items: center;
+    height: 36px;
+  }
+  .discWrap > span {
+    width: 38px;
+    height: 38px;
+  }
+  .emptyDisc {
+    width: 36px;
+    height: 36px;
+  }
+  .annexRow {
+    width: min(132px, 100%);
+    gap: 6px;
+  }
+  .annexSpacer {
+    height: 60px;
+  }
+  .annexCircle {
+    padding: 4px 3px;
+    gap: 1px;
+    overflow: hidden;
+  }
+  .annexCircle strong {
+    font-size: 0.54rem;
+  }
+  .annexCircle small {
+    font-size: 0.48rem;
+  }
+  .annexDiscWrap {
+    display: grid;
+    place-items: center;
+    height: 28px;
+  }
+  .annexDiscWrap > span {
+    width: 28px;
+    height: 28px;
+  }
+  .annexEmptyDisc {
+    width: 26px;
+    height: 26px;
+  }
+  .slotActions {
+    min-height: 44px;
+    gap: 3px;
+  }
+  .costLine {
+    font-size: 0.64rem;
+  }
+  .costHave {
+    display: none;
+  }
+  .improveButton {
+    white-space: nowrap;
+    font-size: 0.62rem;
+  }
+  .iconFilter {
+    width: 38px;
+    height: 38px;
+  }
+}
+@media (max-width: 900px) and (orientation: portrait) {
+  .slots {
+    grid-template-columns: 1fr;
+  }
+  .annexSpacer {
+    height: 0;
+  }
+}
+
+/* Selo de grau meio fora + mobile sem esconder (Humberto,
+   28/12): círculos com overflow visível e respiro no topo;
+   no mobile eles encolhem um pouco e os anexos ficam abaixo
+   da principal, nunca escondidos atrás dela. */
+.slots {
+  padding: 18px 10px 0 0;
+}
+.slotColumn {
+  min-width: 0;
+}
+.mainCircle,
+.annexCircle {
+  overflow: visible;
+}
+.annexRow {
+  position: relative;
+  z-index: 1;
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .panel {
+    padding: 0.6rem 0.75rem;
+  }
+  .slots {
+    gap: 0.45rem;
+    padding: 12px 8px 0 0;
+  }
+  .slotColumn {
+    gap: 0.55rem;
+  }
+  .mainCircle {
+    width: min(124px, 100%);
+    overflow: visible;
+  }
+  .annexRow {
+    width: min(124px, 100%);
+    gap: 8px;
+    margin-top: 2px;
+  }
+  .annexCircle {
+    overflow: visible;
+  }
+  .annexSpacer {
+    height: 62px;
+  }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .mainCircle { width: min(112px, 100%); }
+  .annexRow { width: min(112px, 100%); }
+  .annexCircle strong { font-size: 0.62rem; line-height: 1.1; }
+  .annexCircle small { font-size: 0.54rem; line-height: 1.1; }
+}
+
+/* Anexos circulares de verdade (Humberto, 28/12): largura e
+   altura iguais travadas, pouca informação dentro (disco +
+   porcentagem) e espaço para a imagem futura identificar.
+   Conteúdo nunca estica o círculo para oval. */
+.annexRow { align-items: start; }
+.annexCircle {
+  width: min(104px, 100%);
+  aspect-ratio: 1;
+  justify-self: center;
+  overflow: visible;
+  padding: 10px 6px 6px;
+}
+.annexDiscWrap { display: grid; place-items: center; }
+.annexDiscWrap > span { width: 44px; height: 44px; }
+.annexEmptyDisc { width: 44px; height: 44px; }
+.annexSpacer { height: 104px; }
+@media (max-height: 500px) and (orientation: landscape) {
+  .annexCircle { width: min(52px, 100%); padding: 5px 3px 3px; }
+  .annexDiscWrap > span { width: 26px; height: 26px; }
+  .annexEmptyDisc { width: 24px; height: 24px; }
+  .annexSpacer { height: 52px; }
+}
+
+/* Círculo principal também circular de verdade: conteúdo
+   encolhe, nunca estica para oval. */
+.mainCircle {
+  width: min(216px, 100%);
+  aspect-ratio: 1;
+  justify-self: center;
+  padding: 14px 18px 10px;
+  gap: 3px;
+}
+.discWrap { display: grid; place-items: center; }
+.discWrap > span { width: 62px; height: 62px; }
+.emptyDisc { width: 62px; height: 62px; }
+.mainCircle strong { font-size: 0.84rem; max-width: 150px; }
+.mainEffect { max-width: 148px; }
+@media (max-height: 500px) and (orientation: landscape) {
+  .mainCircle { width: min(112px, 100%); padding: 6px 8px 5px; }
+  .discWrap { height: auto; }
+  .discWrap > span { width: 34px; height: 34px; }
+  .emptyDisc { width: 34px; height: 34px; }
+  .mainCircle strong { max-width: 92px; }
+  .mainEffect { max-width: 88px; }
+}
+
+/* Altura travada na largura da coluna: círculo, nunca oval. */
+.slotColumn { container-type: inline-size; }
+.mainCircle {
+  width: min(216px, 100cqw);
+  height: min(216px, 100cqw);
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .mainCircle {
+    width: min(112px, 100cqw);
+    height: min(112px, 100cqw);
+  }
 }

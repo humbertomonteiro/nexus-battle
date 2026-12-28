@@ -1,22 +1,21 @@
-/* GameHeader — slim: user (clickable) left, jewels/coins/energy right. */
+/* GameHeader — design novo (Humberto, 28/12): dark sólido do
+   root, guerreiro com imagem pequena à esquerda do nome e
+   saldos em chips à direita. Sem indicador de caminho. */
 .header {
   position: relative;
   z-index: 5;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: .8rem;
+  gap: 0.8rem;
   flex-shrink: 0;
-  margin-bottom: .8rem;
-  padding: .5rem .7rem;
+  margin-bottom: 0.8rem;
+  padding: 0.5rem 0.7rem;
   color: var(--color-gold-400);
-  background:
-    linear-gradient(180deg, rgba(10, 6, 8, .94), rgba(5, 3, 6, .96)),
-    var(--menu-bg) center / cover no-repeat,
-    color-mix(in srgb, var(--color-surface-900) 94%, transparent);
-  border: 1px solid color-mix(in srgb, var(--color-gold-300) 32%, transparent);
-  border-radius: var(--radius-md);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-black) 65%, transparent), 0 12px 30px color-mix(in srgb, var(--color-black) 50%, transparent);
+  background: var(--header-bg);
+  border: 1px solid var(--header-border);
+  border-radius: var(--header-radius);
+  box-shadow: var(--shadow-panel);
   font-family: var(--font-title);
 }
 
@@ -25,6 +24,7 @@
   position: absolute;
   inset: 0 0 auto;
   height: 2px;
+  border-radius: var(--radius-chip);
   background: linear-gradient(90deg, transparent, var(--color-gold-600), var(--color-red-500), transparent);
   pointer-events: none;
 }
@@ -32,28 +32,40 @@
 .identity {
   display: flex;
   align-items: center;
-  gap: .65rem;
+  gap: 0.65rem;
   min-width: 0;
+  flex-shrink: 0;
 }
 
 .userLink {
   display: flex;
   align-items: center;
-  gap: .65rem;
+  gap: 0.65rem;
   min-height: 44px;
-  padding: .25rem .5rem .25rem .35rem;
+  padding: 0.25rem 0.5rem 0.25rem 0.35rem;
   border: 1px solid transparent;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-button);
   color: inherit;
   text-decoration: none;
-  transition: border-color .2s, background .2s;
+  transition: border-color 0.2s, background 0.2s;
 }
 
 .userLink:hover,
 .userLink:focus-visible {
-  border-color: color-mix(in srgb, var(--color-gold-300) 45%, transparent);
-  background: rgba(90,24,24,.35);
+  border-color: var(--nav-item-active-border);
+  background: var(--color-surface-800);
   outline: none;
+}
+
+.warriorArt {
+  flex: none;
+  width: 42px;
+  height: 42px;
+  object-fit: cover;
+  object-position: 50% 12%;
+  background: var(--color-surface-900);
+  border: 1px solid var(--nav-item-active-border);
+  border-radius: var(--radius-orb);
 }
 
 .identityText {
@@ -64,8 +76,8 @@
 }
 
 .userLabel {
-  color: color-mix(in srgb, var(--color-text-muted) 58%, transparent);
-  font-size: .58rem;
+  color: var(--color-text-faint);
+  font-size: 0.58rem;
   font-weight: 700;
   letter-spacing: 1.6px;
   text-transform: uppercase;
@@ -74,7 +86,7 @@
 .userName {
   max-width: 220px;
   overflow: hidden;
-  color: var(--color-gold-500);
+  color: var(--color-gold-300);
   font-family: var(--font-display);
   font-size: 1.18rem;
   letter-spacing: 1px;
@@ -85,33 +97,34 @@
 
 .level {
   flex-shrink: 0;
-  padding: .38rem .55rem;
-  color: var(--color-gold-400);
-  background: linear-gradient(135deg, var(--color-red-900), var(--color-red-500));
-  border: 1px solid color-mix(in srgb, var(--color-gold-300) 45%, transparent);
-  border-radius: var(--radius-sm);
-  font-size: .68rem;
+  padding: 0.38rem 0.6rem;
+  color: var(--color-gold-200);
+  background: linear-gradient(135deg, var(--color-red-900), var(--color-red-700));
+  border: 1px solid var(--nav-item-active-border);
+  border-radius: var(--radius-chip);
+  font-size: 0.68rem;
   font-weight: 800;
-  letter-spacing: .7px;
+  letter-spacing: 0.7px;
   white-space: nowrap;
 }
 
 .balances {
   display: flex;
   align-items: stretch;
-  gap: .45rem;
+  gap: 0.45rem;
+  flex-shrink: 0;
 }
 
 .balance {
   display: flex;
   align-items: center;
-  gap: .45rem;
+  gap: 0.45rem;
   min-width: 96px;
-  padding: .35rem .6rem;
-  color: var(--color-gold-600);
-  background: rgba(60,44,18,.42);
-  border: 1px solid color-mix(in srgb, var(--color-gold-300) 30%, transparent);
-  border-radius: var(--radius-sm);
+  padding: 0.35rem 0.65rem;
+  color: var(--color-gold-500);
+  background: var(--header-balance-bg);
+  border: 1px solid var(--header-balance-border);
+  border-radius: var(--radius-chip);
 }
 
 .balanceText {
@@ -121,37 +134,39 @@
 }
 
 .balance small {
-  color: color-mix(in srgb, var(--color-text-muted) 56%, transparent);
-  font-size: .56rem;
+  color: var(--color-text-faint);
+  font-size: 0.56rem;
   font-weight: 700;
   letter-spacing: 1.1px;
   text-transform: uppercase;
 }
 
 .balance strong {
-  color: var(--color-gold-400);
-  font-size: .92rem;
+  color: var(--color-gold-300);
+  font-size: 0.92rem;
 }
 
 @media (max-height: 500px) and (orientation: landscape) {
   .header {
-    gap: .45rem;
-    margin-bottom: .4rem;
-    padding: .32rem .45rem;
-    border-radius: var(--radius-sm);
+    gap: 0.45rem;
+    margin-bottom: 0.4rem;
+    padding: 0.32rem 0.45rem;
+    border-radius: var(--radius-box);
   }
-  .identity { gap: .4rem; }
-  .userLink { min-height: 40px; gap: .42rem; padding: .16rem .36rem .16rem .24rem; }
-  .userLabel { font-size: .46rem; letter-spacing: 1px; }
-  .userName { max-width: 130px; font-size: .86rem; }
-  .level { padding: .24rem .36rem; font-size: .56rem; }
-  .balances { gap: .3rem; }
-  .balance { min-width: 74px; gap: .3rem; padding: .22rem .42rem; }
-  .balance small { font-size: .44rem; letter-spacing: .7px; }
-  .balance strong { font-size: .74rem; }
+  .identity { gap: 0.4rem; }
+  .userLink { min-height: 40px; gap: 0.42rem; padding: 0.16rem 0.36rem 0.16rem 0.24rem; }
+  .userLabel { font-size: 0.46rem; letter-spacing: 1px; }
+  .userName { max-width: 110px; font-size: 0.86rem; }
+  .level { padding: 0.24rem 0.45rem; font-size: 0.56rem; }
+  .warriorArt { width: 32px; height: 32px; }
+  .balances { gap: 0.3rem; }
+  .balance { min-width: 74px; gap: 0.3rem; padding: 0.22rem 0.5rem; }
+  .balance small { font-size: 0.44rem; letter-spacing: 0.7px; }
+  .balance strong { font-size: 0.74rem; }
 }
 
 @media (max-width: 900px) and (orientation: portrait) {
-  .userName { max-width: 120px; font-size: .95rem; }
+  .header { flex-wrap: wrap; }
+  .userName { max-width: 120px; font-size: 0.95rem; }
   .balance { min-width: 0; flex: 1; }
 }

@@ -70,7 +70,11 @@
 
 .card {
   min-height: 0;
-  overflow: auto;
+  min-width: 0;
+  max-width: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior-x: none;
   padding: 22px;
   color: var(--color-gold-250);
   background: color-mix(in srgb, var(--color-surface-900) 90%, transparent);
@@ -85,18 +89,23 @@
 .card::-webkit-scrollbar-thumb { background: var(--color-gold-700); border-radius: var(--radius-sm); }
 .card::-webkit-scrollbar-track { background: color-mix(in srgb, var(--color-black) 40%, transparent); }
 
-.identityIcon {
+/* Nome ao lado da imagem (Humberto, 28/12). */
+.identityHead {
   display: flex;
   align-items: center;
-  justify-content: center;
+  gap: 14px;
+}
+.identityArt {
+  flex: none;
   width: 84px;
   height: 84px;
-  margin-bottom: 14px;
-  color: var(--color-gold-300);
-  background: radial-gradient(circle, color-mix(in srgb, var(--color-red-500) 35%, transparent), rgba(10,6,8,.9) 72%);
+  object-fit: cover;
+  object-position: 50% 12%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--color-red-500) 35%, transparent), var(--color-surface-900) 72%);
   border: 1px solid color-mix(in srgb, var(--color-gold-300) 40%, transparent);
   border-radius: var(--radius-round);
 }
+.identityName { min-width: 0; }
 
 .userLabel {
   color: color-mix(in srgb, var(--color-text-muted) 58%, transparent);
@@ -136,19 +145,23 @@
 }
 
 .cardTitle {
+  max-width: 100%;
   margin: 0 0 16px;
   color: var(--color-gold-200);
   font-size: 1.05rem;
   letter-spacing: 1.6px;
   text-transform: uppercase;
+  overflow-wrap: anywhere;
 }
 
 .cardSubtitle {
+  max-width: 100%;
   margin: 22px 0 6px;
   color: #c9a8e8;
   font-size: .85rem;
   letter-spacing: 1.3px;
   text-transform: uppercase;
+  overflow-wrap: anywhere;
 }
 
 .cardHint {
@@ -165,8 +178,7 @@
   margin: 0;
 }
 
-.progressItem,
-.humanItem {
+.progressItem {
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -177,8 +189,7 @@
   border-radius: var(--radius-sm);
 }
 
-.progressItem dt,
-.humanItem dt {
+.progressItem dt {
   color: color-mix(in srgb, var(--color-text-muted) 58%, transparent);
   font-size: .6rem;
   font-weight: 700;
@@ -186,8 +197,7 @@
   text-transform: uppercase;
 }
 
-.progressItem dd,
-.humanItem dd {
+.progressItem dd {
   margin: .18rem 0 0;
   color: var(--color-gold-100);
   font-size: 1rem;
@@ -195,44 +205,16 @@
   overflow-wrap: anywhere;
 }
 
-.humanGrid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: .6rem;
-  margin: 0;
-}
-
-.humanItem {
-  background: rgba(109,63,166,.12);
-  border-color: rgba(167,120,220,.3);
-}
-
-.humanItem dd { color: #d9c2f5; }
-
-@media (max-height: 500px) and (orientation: landscape) {
-  .container { padding: 10px 12px; }
-  .layout {
-    grid-template-columns: 192px minmax(0, 1fr) 192px;
-    gap: 10px;
-  }
-  .card { padding: 12px 14px; }
-  .identityIcon { width: 52px; height: 52px; margin-bottom: 8px; }
-  .userName { font-size: 1.25rem; margin-bottom: 8px; }
-  .identityText { margin-top: 10px; font-size: .76rem; line-height: 1.4; }
-  .cardTitle { margin-bottom: 10px; font-size: .86rem; }
-  .cardSubtitle { margin-top: 12px; font-size: .72rem; }
-  .cardHint { margin-bottom: 9px; font-size: .68rem; }
-  .progressGrid, .humanGrid { gap: .4rem; }
-  .progressItem, .humanItem { padding: .42rem .5rem; }
-  .progressItem dd, .humanItem dd { font-size: .8rem; }
-  .backButton { min-height: 38px; padding: .3rem .55rem; font-size: .68rem; }
-}
 
 @media (max-width: 900px) and (orientation: portrait) {
   .container { padding: 12px; }
-  .layout { grid-template-columns: 1fr; overflow: auto; }
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior-x: none;
+  }
   .card { overflow: visible; }
-  .humanGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 /* Save export/import (Humberto, 24/12): saiu do inventário e
@@ -248,8 +230,12 @@
 }
 .saveActions { display: flex; flex-direction: column; gap: .55rem; }
 .saveButton {
+  width: 100%;
+  max-width: 100%;
   min-height: 44px;
+  box-sizing: border-box;
   padding: .5rem .8rem;
+  overflow-wrap: anywhere;
   border: 1px solid color-mix(in srgb, var(--color-gold-600) 55%, transparent);
   border-radius: var(--radius-sm);
   background: rgba(60,44,18,.65);
@@ -267,13 +253,41 @@
   .saveActions { gap: .4rem; }
   .saveButton { min-height: 38px; font-size: .68rem; }
   /* Identidade compacta para Exportar/Importar caberem no menu. */
-  .identityIcon { width: 40px; height: 40px; margin-bottom: 6px; }
+  .identityArt { width: 44px; height: 44px; }
+  .identityHead { gap: 9px; }
   .userName { font-size: 1.1rem; margin-bottom: 6px; }
   .identityText { margin-top: 8px; }
 }
 
-/* Decks + dev key on the player page (Humberto, 25/12). */
-.deckSwitch{display:flex;flex-direction:column;gap:8px;margin:10px 0 4px}
-.deckSwitchButton{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:48px;padding:.6rem .8rem;cursor:pointer;background:color-mix(in srgb, var(--color-bg) 72%, transparent);border:1px solid color-mix(in srgb, var(--color-gold-625) 35%, transparent);border-radius:var(--radius-sm);color:color-mix(in srgb, var(--color-text-muted) 85%, transparent);font-family: var(--font-title);font-weight:700;text-align:left}
-.deckSwitchButton:hover{border-color:color-mix(in srgb, var(--color-gold-300) 70%, transparent)}
-.deckSwitchActive{background:linear-gradient(135deg,var(--color-red-800),var(--color-red-600));border-color:color-mix(in srgb, var(--color-gold-300) 75%, transparent);color:var(--color-gold-100)}
+
+/* Área central do player no padrão das outras áreas centrais
+   (Humberto, 28/12): mesma borda, radius, sombra e fundo
+   dark do painel central do dashboard; nunca rola no eixo x.
+   Laterais e gap acompanham o shell (280px / 14px desktop,
+   compacto na paisagem). */
+.layout { gap: 14px; }
+.centerCard {
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior-x: none;
+  min-width: 0;
+  max-width: 100%;
+  border: 1px solid color-mix(in srgb, var(--color-gold-300) 28%, transparent);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-panel);
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--color-bg) 78%, transparent), color-mix(in srgb, var(--color-bg) 92%, transparent)),
+    var(--menu-bg) center / cover no-repeat,
+    var(--arena-bg) center / cover no-repeat,
+    var(--color-surface-900);
+  backdrop-filter: none;
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .container { padding: .4rem .5rem calc(.4rem + env(safe-area-inset-bottom)); }
+  .layout { grid-template-columns: 178px minmax(0, 1fr) 178px; gap: 8px; }
+  .card { padding: .55rem .65rem; }
+  /* Títulos do menu direito cabem sem criar eixo x: o
+     letter-spacing largo estourava a lateral compacta. */
+  .cardTitle { font-size: .82rem; letter-spacing: .7px; }
+  .cardSubtitle { font-size: .72rem; letter-spacing: .6px; }
+}

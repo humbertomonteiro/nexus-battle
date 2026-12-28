@@ -57,6 +57,7 @@ export default function CardShowcase({
   backdrop = true,
   closeOnOutsidePointer = false,
   placement = "bottom",
+  wideGap = false,
   dataAttrs,
   children,
 }: {
@@ -80,6 +81,9 @@ export default function CardShowcase({
   closeOnOutsidePointer?: boolean;
   /** bottom: largura total; aboveStrip: sobre a faixa da batalha. */
   placement?: "bottom" | "aboveStrip";
+  /** Peça com selo meio fora dos dois lados (relíquia):
+   * gap largo para grau/raridade nunca se sobreporem. */
+  wideGap?: boolean;
   dataAttrs?: Record<string, string>;
   children: ReactNode;
 }) {
@@ -104,7 +108,7 @@ export default function CardShowcase({
       // mobile fecha só o detalhe).
       if (
         target.closest(
-          'button, a, input, select, textarea, [role="button"], [role="dialog"], [role="menu"], [data-card-tap-preview], [data-hover-explanation]',
+          'button, a, input, select, textarea, [role="button"], [role="dialog"], [role="menu"], [data-card-press-preview], [data-hover-explanation]',
         )
       )
         return;
@@ -173,7 +177,10 @@ export default function CardShowcase({
               ‹
             </button>
             <div className={styles.scroll} ref={scrollRef}>
-              <ul className={styles.track} aria-label={listLabel}>
+              <ul
+                className={`${styles.track} ${wideGap ? styles.trackWide : ""}`}
+                aria-label={listLabel}
+              >
                 {children}
               </ul>
             </div>
@@ -481,43 +488,49 @@ export function CardHoverPreview({
   );
 }
 
-/** Toque mobile: carta no centro, explicação à direita e as
- * ações de quem chamou (Materializar na batalha, escolher na
- * build) embaixo. */
-export function CardTapPreview({
+/** Caixa do pressionar: fundo escuro sem capturar o toque —
+ * quem fecha é soltar o dedo, não clicar fora. */
+export function PressPreviewOverlay({
+  label,
+  children,
+}: {
+  label: string;
+  children: ReactNode;
+}) {
+  return (
+    <div
+      className={styles.pressOverlay}
+      data-card-press-preview=""
+      role="dialog"
+      aria-label={label}
+    >
+      {children}
+    </div>
+  );
+}
+
+/** Pressionar um card: carta no centro, explicação à direita,
+ * sem botões — selecionar é no clique, detalhe é só aqui. */
+export function CardPressPreview({
   card,
   disabled = false,
   reason,
-  actions,
-  onClose,
 }: {
   card: NexianCard;
   disabled?: boolean;
   reason?: string | null;
-  actions: ReactNode;
-  onClose: () => void;
 }) {
   return (
-    <div
-      className={styles.tapOverlay}
-      data-card-tap-preview=""
-      onClick={onClose}
-    >
-      <div
-        className={styles.tapBox}
-        role="dialog"
-        aria-label={`Detalhes de ${card.name}`}
-        onClick={(event) => event.stopPropagation()}
-      >
-        <div className={styles.tapStage}>
-          <div className={styles.tapCard}>
+    <PressPreviewOverlay label={`Detalhes de ${card.name}`}>
+      <div className={styles.pressBox}>
+        <div className={styles.pressStage}>
+          <div className={styles.pressCard}>
             <Card card={card} disabled={disabled} />
           </div>
-          <CardExplanation card={card} className={styles.tapInfo} />
+          <CardExplanation card={card} className={styles.pressInfo} />
         </div>
-        {reason && <p className={styles.tapReason}>{reason}</p>}
-        <div className={styles.tapActions}>{actions}</div>
+        {reason && <p className={styles.pressReason}>{reason}</p>}
       </div>
-    </div>
+    </PressPreviewOverlay>
   );
 }

@@ -209,7 +209,7 @@ describe("seleção de cartas no deck (27/12)", () => {
     expect(container.querySelector("[data-card-showcase]")).toBeNull();
   });
 
-  test("toque mobile abre carta no centro com explicação ao lado e botões novos", async () => {
+  test("mobile: clique materializa direto; detalhe só pressionando", async () => {
     window.matchMedia = ((query: string) => ({
       matches: query === "(hover: none) and (pointer: coarse)",
       media: query,
@@ -221,22 +221,34 @@ describe("seleção de cartas no deck (27/12)", () => {
       dispatchEvent: jest.fn(),
     })) as typeof window.matchMedia;
     const card = await renderArena();
-    await act(async () => card.click());
-
+    // Pressionar: carta no centro com explicação ao lado, sem
+    // botões de confirmar; soltar fecha.
+    await act(async () => {
+      card.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+      await new Promise((resolve) => setTimeout(resolve, 420));
+    });
     const explanation = container.querySelector(
       '[data-card-explanation="Espada Curta"]'
     );
     expect(explanation).not.toBeNull();
     expect(explanation!.textContent).toContain("Espada Curta");
-    expect(explanation!.className).toContain("tapInfo");
-    const back = Array.from(container.querySelectorAll("button")).find(
-      (button) => button.textContent?.trim() === "Voltar"
-    );
-    const play = Array.from(container.querySelectorAll("button")).find(
-      (button) => button.textContent?.includes("Materializar card")
-    );
-    expect(back?.className).toContain("ghost");
-    expect(play?.className).toContain("primary");
+    expect(explanation!.className).toContain("pressInfo");
+    expect(
+      Array.from(container.querySelectorAll("button")).some((button) =>
+        button.textContent?.includes("Materializar card")
+      )
+    ).toBe(false);
+    await act(async () => {
+      window.dispatchEvent(new Event("pointerup"));
+    });
+    expect(container.querySelector("[data-card-press-preview]")).toBeNull();
+    // O clique do soltar não materializa.
+    await act(async () => card.click());
+    expect(container.querySelector("[data-card-showcase]")).not.toBeNull();
+    // Clique seguinte materializa direto (gasta a última mana
+    // e o mostrador fecha sozinho).
+    await act(async () => card.click());
+    expect(container.querySelector("[data-card-showcase]")).toBeNull();
   });
 
   test("gastar a última mana fecha o mostrador sozinho", async () => {

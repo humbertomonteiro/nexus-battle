@@ -1,4 +1,5 @@
 import type { Element, People } from "../core/types/Types";
+import type { HumanStatKey } from "../core/entities/Human";
 import {
   isCorruptedCard,
   type ArmorSubclass,
@@ -121,3 +122,15 @@ export function biologicalIdentityText(card: NexianCard): string | null {
   if (!kind) return "Biológica: paga HP em vez de mana.";
   return creationBiologicalIdentityText(kind, people, element);
 }
+
+/** The 8 build stats, front names (pt-BR). */
+export const STAT_LABELS: Record<HumanStatKey, string> = {
+  hpMax: "HP",
+  physicalAtk: "ATK Físico",
+  elementalAtk: "ATK Elemental",
+  def: "Defesa",
+  vel: "Velocidade",
+  resistance: "Resistência",
+  critical: "Crítico",
+  accuracy: "Precisão",
+};

@@ -34,11 +34,11 @@ import {
   PASSIVE_LABELS,
   PEOPLE_LABELS,
 } from "../../../../ui/labels";
+import GradeBadge from "../../../../ui/GradeBadge";
 import HelpTip from "../../../../ui/HelpTip";
 import {
   ElementIcon,
   GearIcon,
-  GradeIcon,
   HourglassIcon,
   SkillCategoryIcon,
   SparkIcon,
@@ -145,9 +145,15 @@ function CategoryTip({
 }
 
 /**
- * Only the cooldown seal on the name line (Humberto, 26/12): the
- * name already carries category + element + rarity + grade.
+ * Only the cooldown seal on the name line (Humberto, 26/12).
+ * The grade itself lives in the shared circular badge half
+ * in / half out of the plaque's top-right corner (28/12), so
+ * the visible name drops the trailing roman numeral while
+ * aria-labels keep the full resolved name.
  */
+function displaySkillName(name: string): string {
+  return name.replace(/\s+(I|II|III|IV)$/, "");
+}
 function SkillSeals({ cooldown }: { cooldown: number }) {
   return (
     <span className={styles.seals}>
@@ -369,6 +375,7 @@ export default function SkillPanel({
               className={`${styles.plaque} ${locked ? styles.plaqueLocked : ""}`}
               style={plaqueStyle(color)}
             >
+              <GradeBadge grade={slot.grade} />
               <span
                 className={styles.orb}
                 style={{
@@ -381,7 +388,7 @@ export default function SkillPanel({
               </span>
               <span className={styles.plaqueBody}>
                 <span className={styles.nameRow}>
-                  <span className={styles.plaqueName}>{resolved.name}</span>
+                  <span className={styles.plaqueName}>{displaySkillName(resolved.name)}</span>
                   <CategoryTip
                     category={slot.category}
                     stat={slot.stat}
@@ -432,10 +439,15 @@ export default function SkillPanel({
                       : resolved.damage}
                 </strong>
               </span>
+              {/* Botões dentro do box, lado esquerdo (Humberto,
+                  28/12): nada meio fora da placa; o clicado fica
+                  ativo enquanto o box dele está aberto. */}
               <span className={styles.plaqueActions}>
                 <button
                   type="button"
-                  className={styles.actionButton}
+                  className={`${styles.actionButton} ${trainSlot === slotIndex ? styles.actionButtonActive : ""}`}
+                  aria-expanded={trainSlot === slotIndex}
+                  aria-pressed={trainSlot === slotIndex}
                   aria-label={`Treinar ${resolved.name}`}
                   onClick={() => { setSwapSlot(null); setPendingSwapSlot(null); setTrainSlot(trainSlot === slotIndex ? null : slotIndex); }}
                 >
@@ -444,8 +456,9 @@ export default function SkillPanel({
                 </button>
                 <button
                   type="button"
-                  className={styles.actionButton}
+                  className={`${styles.actionButton} ${swapSlot === slotIndex ? styles.actionButtonActive : ""}`}
                   aria-expanded={swapSlot === slotIndex}
+                  aria-pressed={swapSlot === slotIndex}
                   aria-label={`Trocar ${resolved.name}`}
                   onClick={() => openSwap(slotIndex)}
                 >
@@ -657,11 +670,13 @@ export default function SkillPanel({
                     <>
                       <span className={styles.trainCompare}>
                         <span>
-                          <span className={styles.inlineIcon} aria-hidden="true">
-                            <GradeIcon size={15} />
-                          </span>{" "}
-                          Grau {GRADE_LABELS[slot.grade]} →{" "}
-                          <strong>{GRADE_LABELS[nextSlot.grade]}</strong>
+                          Grau{" "}
+                          <GradeBadge grade={slot.grade} size="sm" inline />{" "}
+                          {GRADE_LABELS[slot.grade].split(" ").slice(1).join(" ")} →{" "}
+                          <GradeBadge grade={nextSlot.grade} size="sm" inline />{" "}
+                          <strong>
+                            {GRADE_LABELS[nextSlot.grade].split(" ").slice(1).join(" ")}
+                          </strong>
                         </span>
                         <span>
                           <span className={styles.inlineIcon} aria-hidden="true">

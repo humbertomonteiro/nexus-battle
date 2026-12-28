@@ -631,12 +631,17 @@ describe("Player", () => {
         relics: {
           owned: [],
           equipped: { gauntlet: null, hammer: null, orb: null },
+          annexed: {
+            gauntlet: [null, null],
+            hammer: [null, null],
+            orb: [null, null],
+          },
           devOwned: [],
           consumedDevUids: [],
         },
         skillSwapWarningDisabled: false,
         fuseWarningDisabled: false,
-        humanStats: { accuracy: 0, resistance: 0, critical: 0, unspent: 0 },
+        humanStats: { hpMax: 0, physicalAtk: 0, elementalAtk: 0, def: 0, vel: 0, resistance: 0, critical: 0, accuracy: 0, unspent: 0 },
         economy: expect.objectContaining({
           coins: 0,
           jewels: 0,

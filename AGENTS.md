@@ -9,7 +9,9 @@ borda, botão, box, popup, chip ou animação visual, leia **nesta ordem**:
 2. `src/styles/design-tokens.css` — o root único de variáveis do game.
 3. Os componentes recorrentes que já resolvem o caso em `src/ui/`
    (por exemplo `GameButton`, `DecisionPopup`, `CardZoom`, `HelpTip`,
-   `CardShowcase`, `CardFilterPopup` e os ícones de `src/ui/icons.tsx`).
+   `CardShowcase`, `CardFilterPopup`, `RelicDisc`/`RelicPick`, `GradeBadge`, `RarityBadge`,
+   `GameNav`/`GameHeader` e os ícones
+   de `src/ui/icons.tsx`).
 
 Não faça design “de qualquer jeito” nem recrie um padrão local para uma tela.
 
@@ -44,6 +46,49 @@ Não faça design “de qualquer jeito” nem recrie um padrão local para uma t
   ícone e cor dark próprios, no fundo do que está sendo representado ou no
   fundo do ícone. Card biológico mostra raça, elemento ou os dois quando
   híbrido — nunca caveira como identidade do card.
+- **Grau e raridade sempre no selo:** onde grau aparece em placa, box
+  ou círculo, ele mora no `GradeBadge` circular meio dentro / meio
+  fora do canto superior direito (relíquia e habilidade, batalha
+  incluída); raridade de relíquia mora no `RarityBadge`, mesmo
+  desenho, no canto superior esquerdo. Reserve respiro para os selos
+  nunca serem cortados nem escondidos. Círculo de relíquia/anexo é
+  circular de verdade, nunca oval, com pouca informação dentro.
+- **Navegação fixa:** rail à esquerda sempre igual (Início em cima,
+  itens sem esticar/centralizar; Alquimista, Nexian, Inventário;
+  Batalha mora no menu da direita do início, que só tem esse botão),
+  centro troca, direita é o contexto sem voltar/trocar, atalhos 1-4
+  e última aba lembrada. Header sem indicador de caminho, com imagem
+  pequena do guerreiro à esquerda do nome. Início sem nome/stats no
+  centro: personagens maiores e só o botão de pontos. Inventário com
+  menu direito em linhas, só filtros por ícone ao lado do input
+  de busca numa linha só no topo do centro (sem funil
+  decorativo, sem botão DEV, sem botão abrindo popup), itens com fundo dark
+  da raridade e espaço entre relíquias. Tela do player sem pontos do
+  humano no centro e sem decks: nome ao lado da imagem e botão
+  Começar do zero atrás de decisão. Filtros de ícone um do
+  lado do outro numa linha só; item/relíquia do inventário
+  mais dark, gradiente da raridade para o preto
+  (`--rarity-*-item-bg`), relíquias usando todo o espaço do painel com gap maior que os selos meio fora somados (grau/raridade nunca se tocam);
+  Batalha no topo do menu do início e a dupla maior e
+  centralizada no centro; área central do player no mesmo
+  padrão das outras áreas centrais (borda/radius/sombra/
+  fundo, sem eixo x). Seletor de relíquias com gap largo
+  na trilha (`--showcase-track-gap-wide`): grau/raridade
+  meio fora nunca se sobrepõem entre vizinhas. Boxes de deck usando todo o painel, tipos em
+  3 colunas x 2 linhas com ícone maior (`--deck-type-icon`) e
+  gasto de mana em 5 colunas x 2 linhas (custos 1 a 9 + HP),
+  cristal com o gasto dentro como no card e quantidade
+  embaixo (`--deck-mana-orb`). Menu do nexian diz Treinar
+  (curto, sem vazar) e os stats do treinamento preenchem
+  todo o painel central, grade esticando em 2 colunas x
+  4 linhas com boxes mais altos. Progresso com linhas um
+  pouco mais altas, chip de buff clicável mostrando a origem
+  e ícone de stat maior (`--stat-icon-orb`) no Progresso e
+  no Treinar. Menu lateral direito do player sem scroll no
+  eixo x: só o y rola e os títulos cabem na lateral compacta
+  sem corte.
+- **Painel central sem eixo x:** o centro nunca rola para o lado; só o
+  eixo y rola e o conteúdo encolhe/quebra dentro do painel.
 - **Pouca escrita:** ícone representa a ação; texto curto só quando ajuda a
   navegar. Explicação maior fica atrás do `?`/`HelpTip`, setorizada e curta.
   Popup de decisão só onde houver risco ou onde o Humberto pedir.

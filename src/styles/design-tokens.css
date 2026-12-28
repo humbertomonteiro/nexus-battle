@@ -259,6 +259,13 @@
   --rarity-biological: #0e3319;
   --rarity-biological-dark: #061c0e;
   --rarity-biological-edge: #3f9e5f;
+  /* Item do inventário/relíquia: gradiente da raridade para o
+     preto, mais dark que o fundo de card (Humberto, 28/12). */
+  --rarity-common-item-bg: linear-gradient(165deg, color-mix(in srgb, var(--rarity-common) 55%, var(--color-black)), var(--color-black) 84%);
+  --rarity-rare-item-bg: linear-gradient(165deg, color-mix(in srgb, var(--rarity-rare) 72%, var(--color-black)), var(--color-black) 84%);
+  --rarity-legendary-item-bg: linear-gradient(165deg, color-mix(in srgb, var(--rarity-legendary) 72%, var(--color-black)), var(--color-black) 84%);
+  --rarity-legacy-item-bg: linear-gradient(165deg, color-mix(in srgb, var(--rarity-legacy) 72%, var(--color-black)), var(--color-black) 84%);
+  --rarity-biological-item-bg: linear-gradient(165deg, color-mix(in srgb, var(--rarity-biological) 72%, var(--color-black)), var(--color-black) 84%);
 
   /* ── Recursos e estados de batalha ──────────────────────── */
   --mana-blue: #2563eb;
@@ -347,6 +354,121 @@
   --choice-gauntlets-edge: #7a4a2c;
   --choice-greaves-dark: #0d1810;
   --choice-greaves-edge: #40604a;
+
+  /* ── Selo de grau: círculo no canto superior direito ──────
+     Meio dentro / meio fora da placa, do card de relíquia ou
+     do círculo; o dourado cresce com o grau (28/12). */
+  /* Gap da trilha do mostrador: o largo é para peça com selo
+     meio fora dos dois lados (relíquia: raridade esquerda +
+     grau direita) -- maior que os dois meios selos somados,
+     para selo de uma nunca tocar o da vizinha (28/12). */
+  --showcase-track-gap: 0.7rem;
+  --showcase-track-gap-wide: calc(var(--grade-badge-size-md) + 0.75rem);
+  /* Boxes de deck usando todo o painel: tipos em 3 colunas x
+     2 linhas com ícone maior e gasto de mana em 5 colunas x
+     2 linhas, cristal com o custo dentro como no card e a
+     quantidade embaixo (Humberto, 28/12). */
+  --deck-box-gap: 14px;
+  --deck-type-icon: 30px;
+  --deck-type-icon-compact: 20px;
+  --deck-mana-orb: 30px;
+  --deck-mana-orb-compact: 22px;
+  /* Ícone de stat (Progresso e Treinar): orbe um pouco maior
+     para ler de longe (Humberto, 28/12). */
+  --stat-icon-orb: 36px;
+  --stat-icon-orb-compact: 26px;
+  --grade-badge-size-sm: 24px;
+  --grade-badge-size-md: 30px;
+  --grade-badge-size-lg: 36px;
+  --grade-badge-bg: radial-gradient(
+    circle at 38% 30%,
+    var(--color-surface-650),
+    var(--color-surface-950) 76%
+  );
+  --grade-badge-border: var(--color-gold-700);
+  --grade-badge-text: var(--color-gold-200);
+  --grade-badge-shadow:
+    0 3px 9px color-mix(in srgb, var(--color-black) 82%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--color-white) 12%, transparent);
+  --grade-badge-1-bg: radial-gradient(
+    circle at 38% 30%,
+    var(--color-surface-600),
+    var(--color-surface-950) 76%
+  );
+  --grade-badge-1-border: var(--color-gold-800);
+  --grade-badge-1-text: var(--color-gold-300);
+  --grade-badge-2-bg: radial-gradient(
+    circle at 38% 30%,
+    var(--color-gold-900),
+    var(--color-surface-950) 78%
+  );
+  --grade-badge-2-border: var(--color-gold-600);
+  --grade-badge-2-text: var(--color-gold-200);
+  --grade-badge-3-bg: radial-gradient(
+    circle at 38% 30%,
+    var(--color-gold-700),
+    var(--color-gold-950) 78%
+  );
+  --grade-badge-3-border: var(--color-gold-300);
+  --grade-badge-3-text: var(--color-gold-100);
+  --grade-badge-4-bg: radial-gradient(
+    circle at 38% 30%,
+    var(--color-gold-500),
+    var(--color-gold-900) 78%
+  );
+  --grade-badge-4-border: var(--color-gold-100);
+  --grade-badge-4-text: var(--color-gold-950);
+
+  /* ── Navegação fixa e header (Humberto, 28/12) ────────────
+     Rail à esquerda sempre igual (Início, Batalha,
+     Alquimista, Nexian, Inventário), centro troca, direita
+     é o contexto; header sem indicador de caminho. */
+  --nav-rail-width: 96px;
+  --nav-rail-width-compact: 64px;
+  --nav-bg: linear-gradient(
+    180deg,
+    var(--color-surface-900),
+    var(--color-surface-950) 72%
+  );
+  --nav-border: color-mix(in srgb, var(--color-gold-300) 28%, transparent);
+  --nav-radius: var(--radius-box);
+  --nav-item-bg: var(--color-surface-900);
+  --nav-item-border: var(--border-soft);
+  --nav-item-text: var(--color-text-dim);
+  --nav-item-icon: var(--color-gold-700);
+  --nav-item-hover-bg: var(--color-surface-800);
+  --nav-item-hover-text: var(--color-gold-300);
+  --nav-item-active-bg: linear-gradient(
+    165deg,
+    var(--color-red-800),
+    var(--color-red-950) 78%
+  );
+  --nav-item-active-border: color-mix(
+    in srgb,
+    var(--color-gold-300) 55%,
+    transparent
+  );
+  --nav-item-active-text: var(--color-gold-200);
+  --nav-item-active-icon: var(--color-gold-300);
+  --nav-item-active-shadow:
+    0 0 16px color-mix(in srgb, var(--color-red-600) 32%, transparent),
+    var(--shadow-inset-light);
+  --nav-key-bg: var(--color-surface-750);
+  --nav-key-border: var(--border-neutral);
+  --nav-key-text: var(--color-text-faint);
+  --header-bg: linear-gradient(
+    180deg,
+    var(--color-surface-850),
+    var(--color-surface-950) 78%
+  );
+  --header-border: color-mix(in srgb, var(--color-gold-300) 32%, transparent);
+  --header-radius: var(--radius-box);
+  --header-balance-bg: var(--color-surface-900);
+  --header-balance-border: color-mix(
+    in srgb,
+    var(--color-gold-300) 30%,
+    transparent
+  );
 
   /* ── Cenários e toque ───────────────────────────────────── */
   --arena-bg: url("/assets/arena-castle-dark.jpg");

@@ -38,6 +38,8 @@ describe("telas principais", () => {
   let root: Root;
 
   beforeEach(() => {
+    // Última aba lembrada (28/12) não vaza entre testes.
+    window.localStorage.removeItem("nexus-last-tab");
     container = document.createElement("div");
     document.body.appendChild(container);
     root = createRoot(container);
@@ -87,7 +89,10 @@ describe("telas principais", () => {
     expect(text).not.toContain("MODO HISTÓRIA");
     expect(text).not.toContain("BATALHA PVP");
     expect(text).not.toContain("65%");
-    expect(text).toContain("TREINO");
+    // Menu do início só com Batalha (28/12); centro sem nome/stats.
+    expect(text).toContain("BATALHA");
+    expect(text).toContain("Pontos: 0");
+    expect(text).not.toContain("ATK F");
     expect(text).not.toContain("MONTAR DECK");
     // Slim game header (24/12): only the user and the balances.
     // Progress and audio settings moved to the user page.
@@ -114,8 +119,11 @@ describe("telas principais", () => {
     expect(text).toContain("Vitórias");
     expect(text).toContain("7");
     expect(text).toContain("Deck Iniciante · 5/14 cartas");
-    expect(text).toContain("Seus decks");
-    expect(text).toContain("Pontos do humano");
+    // Player sem decks e sem pontos do humano (28/12); no
+    // lugar, Começar do zero atrás de decisão.
+    expect(text).not.toContain("Seus decks");
+    expect(text).not.toContain("Pontos do humano");
+    expect(text).toContain("Começar do zero");
     expect(text).toContain("Configurações");
     expect(container.querySelector('button[aria-label="Desligar o som"]')).toBeTruthy();
     expect(container.querySelector('button[aria-label="Desligar a música"]')).toBeTruthy();
@@ -129,33 +137,25 @@ describe("telas principais", () => {
   test("início/inventário: biblioteca com filtros e deck no alquimista", async () => {
     const { default: Dashboard } = await import("../../pages/Dashboard");
     await renderWithPlayer(<Dashboard />, makePlayer());
-    // Left menu: only Início and Inventário (Humberto, 25/12).
+    // Rail fixo (Humberto, 28/12): quatro áreas, sempre iguais;
+    // Batalha saiu do rail e mora no menu do início.
     const nav = container.querySelector('nav[aria-label="Áreas do jogo"]')!;
-    expect(nav.textContent).toContain("INÍCIO");
-    expect(nav.textContent).toContain("INVENTÁRIO");
+    for (const label of ["INÍCIO", "ALQUIMISTA", "NEXIAN", "INVENTÁRIO"]) {
+      expect(nav.textContent).toContain(label);
+    }
+    expect(nav.textContent).not.toContain("BATALHA");
     expect(nav.textContent).not.toContain("BIBLIOTECA");
     expect(nav.textContent).not.toContain("CARTAS");
 
     await clickByText("INVENTÁRIO");
     expect(container.textContent).toContain("TODOS OS CARDS");
     expect(container.textContent).toContain("Não obtido");
-    // Filters live in a popup behind the button beside the
-    // search (25/12), off screen until it opens -- same
-    // component as deck building.
+    // Só filtros por ícone + busca no topo do centro (28/12):
+    // sem botão abrindo popup de filtros.
+    expect(
+      container.querySelector('button[aria-label="Abrir filtros"]')
+    ).toBeFalsy();
     expect(container.textContent).not.toContain("Posse");
-    const filterButton = container.querySelector(
-      'button[aria-label="Abrir filtros"]'
-    ) as HTMLButtonElement;
-    expect(filterButton).toBeTruthy();
-    await act(async () => { filterButton.click(); });
-    // Popup vai para o body (portal), fora do menu lateral.
-    expect(document.body.textContent).toContain("Posse");
-    expect(document.body.textContent).toContain("Raridade");
-    const closeFilters = document.body.querySelector(
-      'button[aria-label="Fechar filtros"]'
-    ) as HTMLButtonElement;
-    await act(async () => { closeFilters.click(); });
-    expect(document.body.textContent).not.toContain("Posse");
 
     // Search narrows the grid to the target card.
     const search = container.querySelector<HTMLInputElement>(
@@ -173,12 +173,14 @@ describe("telas principais", () => {
     expect(container.textContent).toContain(target.name);
     expect(container.textContent).toContain("TODOS OS CARDS (1)");
 
-    // Deck building lives in the alchemist screen.
-    await clickByText("INÍCIO");
-    await clickByText("Alquimista");
+    // Deck building lives in the alchemist screen (rail).
+    await clickByText("ALQUIMISTA");
     await clickByText("Decks");
     expect(container.textContent).toContain("Montagem de Deck");
-    expect(container.textContent).toContain("Deck Iniciante (5/14)");
+    expect(container.textContent).toContain("Deck Iniciante");
+    expect(
+      container.querySelector('[aria-label="Montar Deck Iniciante, 5 de 14 cards"]')
+    ).toBeTruthy();
     expect(container.textContent).toContain("Deck 2");
     expect(container.textContent).toContain("Deck 3");
   });
@@ -223,5 +225,48 @@ describe("telas principais", () => {
       opponentDetails[0].dispatchEvent(new MouseEvent("click", { bubbles: true }));
     });
     expect(container.textContent).toContain("DIFICULDADE:");
+  });
+
+  test("navegação fixa: rail sem caminho no header, atalho e última aba", async () => {
+    const { default: Dashboard } = await import("../../pages/Dashboard");
+    await renderWithPlayer(<Dashboard />, makePlayer());
+
+    const nav = container.querySelector('nav[aria-label="Áreas do jogo"]')!;
+    const pressed = () =>
+      [...nav.querySelectorAll("button")].find(
+        (b) => b.getAttribute("aria-pressed") === "true"
+      )?.textContent;
+    expect(pressed()).toContain("INÍCIO");
+    // Header sem indicador de caminho (28/12).
+    expect(
+      container.querySelector('nav[aria-label="Onde você está"]')
+    ).toBeFalsy();
+
+    // Rail leva ao alquimista.
+    await clickByText("ALQUIMISTA");
+    expect(pressed()).toContain("ALQUIMISTA");
+    await clickByText("Forja");
+
+    // Atalho 3 abre o nexian, 4 o inventário (Batalha fora do rail).
+    await act(async () => {
+      window.dispatchEvent(new KeyboardEvent("keydown", { key: "3" }));
+    });
+    expect(pressed()).toContain("NEXIAN");
+    // Menu direito sem voltar/trocar (28/12).
+    expect(container.textContent).not.toContain("‹ Voltar");
+    await act(async () => {
+      window.dispatchEvent(new KeyboardEvent("keydown", { key: "4" }));
+    });
+    expect(pressed()).toContain("INVENTÁRIO");
+
+    // Última aba lembrada: remontar abre onde o jogador saiu.
+    await act(async () => root.unmount());
+    root = createRoot(container);
+    await renderWithPlayer(<Dashboard />, makePlayer());
+    const navAgain = container.querySelector('nav[aria-label="Áreas do jogo"]')!;
+    const pressedAgain = [...navAgain.querySelectorAll("button")].find(
+      (b) => b.getAttribute("aria-pressed") === "true"
+    )?.textContent;
+    expect(pressedAgain).toContain("INVENTÁRIO");
   });
 });

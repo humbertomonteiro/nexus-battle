@@ -120,7 +120,7 @@ export default function AttributePanel({
           Começa com 1 cadeado; trancando um break, abre o próximo.
           Depois dos 30% não há outro break garantido: continuar
           treinando é por sua conta e risco, para nem todo mundo
-          deixar o Nexian perfeito. Aos 80% a pilha brilha e pulsa
+          deixar o Nexian perfeito. Aos 80% o life brilha e pulsa
           em celebração, mesmo trancada, mas o brilho não protege:
           só o cadeado do break de 30% protege.
         </HelpTip>
@@ -169,12 +169,11 @@ export default function AttributePanel({
           return (
             <div
               key={stat}
-              className={`${styles.pile} ${celebrating ? styles.pileCelebration : ""}`}
-              data-celebration={celebrating ? stat : undefined}
+              className={styles.pile}
             >
               <div className={styles.pileHead}>
                 <span className={styles.statIcon} data-stat-icon={stat}>
-                  <StatIcon stat={stat} size={16} />
+                  <StatIcon stat={stat} size={20} />
                 </span>
                 <button
                   type="button"
@@ -223,7 +222,8 @@ export default function AttributePanel({
                 Nexian {base} · Treino {signed(bonus)}
               </span>
               <span
-                className={styles.lifeBar}
+                className={`${styles.lifeBar} ${celebrating ? styles.lifeCelebration : ""}`}
+                data-celebration={celebrating ? stat : undefined}
                 role="img"
                 aria-label={`Life de treino de ${LABELS[stat]}: ${bonus} de ${cap}, ${reached} break(s)`}
               >

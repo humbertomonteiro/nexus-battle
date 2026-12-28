@@ -252,6 +252,12 @@
   gap: .65rem;
 }
 
+.relicGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 126px);
+  gap: .65rem;
+}
+
 .crystalGrid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -341,16 +347,34 @@
   color: var(--color-gold-500);
 }
 
-.rarity-common { border-color: var(--rarity-common-edge); }
-.rarity-rare { border-color: var(--rarity-rare-edge); }
+.rarity-common {
+  border-color: var(--rarity-common-edge);
+  background: linear-gradient(165deg, var(--rarity-common), var(--rarity-common-dark) 78%);
+}
+.rarity-common .itemIcon { color: var(--rarity-common-edge); }
+.rarity-rare {
+  border-color: var(--rarity-rare-edge);
+  background: linear-gradient(165deg, var(--rarity-rare), var(--rarity-rare-dark) 78%);
+}
+.rarity-rare .itemIcon { color: var(--rarity-rare-edge); }
 .rarity-legendary {
   border-color: var(--rarity-legendary-edge);
+  background: linear-gradient(165deg, var(--rarity-legendary), var(--rarity-legendary-dark) 78%);
   box-shadow: 0 0 10px color-mix(in srgb, var(--rarity-legendary-edge) 16%, transparent);
+}
+.rarity-legacy {
+  border-color: var(--rarity-legacy-edge);
+  background: linear-gradient(165deg, var(--rarity-legacy), var(--rarity-legacy-dark) 78%);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--color-gold-300) 22%, transparent);
 }
 .rarity-corrupted {
   border-color: var(--rarity-biological-edge);
+  background: linear-gradient(165deg, var(--rarity-biological), var(--rarity-biological-dark) 78%);
   box-shadow: 0 0 10px color-mix(in srgb, var(--rarity-biological-edge) 18%, transparent);
 }
+.rarity-legendary .itemIcon { color: var(--rarity-legendary-edge); }
+.rarity-legacy .itemIcon { color: var(--rarity-legacy-edge); }
+.rarity-corrupted .itemIcon { color: var(--rarity-biological-edge); }
 
 .empty {
   min-height: 260px;
@@ -388,7 +412,13 @@
   .categoryMenu { height: auto; padding: .8rem; }
   .forgeGrid { grid-template-columns: 1fr; }
   .sectionWide { grid-column: auto; }
-  .crystalGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .relicGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 126px);
+  gap: .65rem;
+}
+
+.crystalGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 /* Mobile landscape = desktop in scale: same three doors and
@@ -425,7 +455,13 @@
   }
   .section + .section,
   .forgeGrid .sectionWide { padding-top: .55rem; }
-  .itemGrid, .crystalGrid { gap: .45rem; }
+  .itemGrid, .relicGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 126px);
+  gap: .65rem;
+}
+
+.crystalGrid { gap: .45rem; }
   .itemGrid { grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); }
   .item {
     min-height: 56px;
@@ -442,3 +478,95 @@
   .empty { min-height: 150px; }
 }
 
+
+/* Selo meio fora + espaço entre uma relíquia e outra (28/12). */
+.relicGrid {
+  gap: 1.5rem 1.35rem;
+  padding: 18px 18px 6px 2px;
+}
+
+/* Inventário 28/12: menu direito todo em linhas no design
+   novo (tokens --nav-*); filtros no topo do painel central. */
+.categoryMenu {
+  background: var(--nav-bg);
+  border: 1px solid var(--nav-border);
+  border-radius: var(--nav-radius);
+  backdrop-filter: none;
+}
+.categoryButtons {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.categoryButton {
+  height: auto;
+  min-height: 52px;
+  flex-direction: row;
+  justify-content: flex-start;
+  gap: 12px;
+  padding: 10px 14px;
+  text-align: left;
+  background: var(--nav-item-bg);
+  border: 1px solid var(--nav-item-border);
+  border-radius: var(--button-radius);
+  color: var(--nav-item-text);
+}
+.categoryButton:hover {
+  background: var(--nav-item-hover-bg);
+  border-color: var(--nav-item-active-border);
+  color: var(--nav-item-hover-text);
+}
+.categoryButtonActive {
+  background: var(--nav-item-active-bg);
+  border-color: var(--nav-item-active-border);
+  color: var(--nav-item-active-text);
+  box-shadow: var(--nav-item-active-shadow);
+}
+.categoryIcon { color: var(--nav-item-icon); }
+.categoryButtonActive .categoryIcon { color: var(--nav-item-active-icon); }
+.useButton { margin-top: auto; }
+.filterBar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+  padding: 10px 12px;
+  background: var(--box-bg);
+  border: 1px solid var(--box-border);
+  border-radius: var(--box-radius);
+}
+.filterBar .searchInput { flex: 1; min-width: 0; }
+@media (max-height: 500px) and (orientation: landscape) {
+  .categoryButtons { gap: .4rem; }
+  .categoryButton { min-height: 40px; padding: .4rem .6rem; gap: .55rem; }
+  .filterBar { margin-bottom: .55rem; padding: .4rem .55rem; gap: .5rem; }
+  }
+
+/* Relíquias com mais respiro + item mais dark (Humberto,
+   28/12): gap maior entre uma relíquia e outra (selo meio
+   fora nunca encosta na vizinha) e fundo em gradiente da
+   cor da raridade para o preto, token do root. */
+/* Relíquias usando todo o espaço (Humberto, 28/12, da foto):
+   colunas esticam até a borda do painel e o gap passa dos
+   dois selos meio fora somados (raridade à esquerda + grau à
+   direita vazam 15px cada), para nenhum selo encostar no da
+   vizinha nem no box de cima; respiro igual nos quatro lados
+   para o selo da borda não cortar. */
+.relicGrid {
+  grid-template-columns: repeat(auto-fit, minmax(min(158px, 100%), 1fr));
+  gap: 2.4rem 2.6rem;
+  padding: 20px 18px 8px;
+}
+.relicGrid > * { width: 100%; }
+.rarity-common { background: var(--rarity-common-item-bg); }
+.rarity-rare { background: var(--rarity-rare-item-bg); }
+.rarity-legendary { background: var(--rarity-legendary-item-bg); }
+.rarity-legacy { background: var(--rarity-legacy-item-bg); }
+.rarity-corrupted { background: var(--rarity-biological-item-bg); }
+@media (max-height: 500px) and (orientation: landscape) {
+  .relicGrid {
+    grid-template-columns: repeat(auto-fit, minmax(min(132px, 100%), 1fr));
+    gap: 2rem 2.3rem;
+    padding: 16px 14px 6px;
+  }
+}

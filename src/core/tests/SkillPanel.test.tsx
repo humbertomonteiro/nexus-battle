@@ -77,7 +77,7 @@ async function clickText(host: HTMLElement, text: string) {
 }
 
 describe("tela de habilidades", () => {
-  test("mostra kit com nome categoria+elemento+raridade+grau, só cooldown na placa, saldos e ícones dos elementos no título", async () => {
+  test("mostra kit com nome categoria+elemento+raridade, grau no selo circular, só cooldown na placa, saldos e ícones dos elementos no título", async () => {
     const { host } = await render(
       makePlayer({ "elemental-essence": 5, "crystal-fire": 2 })
     );
@@ -86,11 +86,17 @@ describe("tela de habilidades", () => {
     expect(host.textContent).toContain("Essência Elemental×5");
     expect(host.textContent).toContain("Cristal de Fogo×2");
     expect(host.textContent).toContain("Cristal de Raio×0");
-    expect(host.textContent).toContain("Projeção de Fogo I");
-    // Nome carrega categoria+elemento+raridade+grau (26/12);
+    expect(host.textContent).toContain("Projeção de Fogo");
+    // Grau mora no selo circular meio fora do canto superior
+    // direito (28/12); nome visível não repete o numeral.
+    expect(host.querySelector('[data-grade-badge="1"]')).toBeTruthy();
+    expect(host.querySelector('[data-grade-badge="3"]')).toBeTruthy();
+    expect(host.querySelector('[data-grade-badge="4"]')).toBeTruthy();
+    expect(host.querySelector('[aria-label="Grau IV"]')).toBeTruthy();
+    // Nome carrega categoria+elemento+raridade (26/12);
     // comum sem a palavra da raridade, placa só com cooldown.
-    expect(host.textContent).toContain("Campo de Fogo raro III");
-    expect(host.textContent).toContain("Revestimento de Fogo lendário IV");
+    expect(host.textContent).toContain("Campo de Fogo raro");
+    expect(host.textContent).toContain("Revestimento de Fogo lendário");
     expect(host.textContent).not.toContain("RaridadeC");
     expect(host.textContent).not.toContain("GrauIV");
     expect(host.textContent).toContain("Cooldown");
@@ -119,7 +125,8 @@ describe("tela de habilidades", () => {
       (b) => b.getAttribute("aria-label") === "Categoria Projeção"
     );
     const nameRow = categoryButton?.parentElement?.parentElement;
-    expect(nameRow?.textContent).toContain("Projeção de Fogo I");
+    expect(nameRow?.textContent).toContain("Projeção de Fogo");
+    expect(nameRow?.textContent).not.toContain("Projeção de Fogo I");
     expect(nameRow?.textContent).not.toContain("Raridade");
     expect(nameRow?.textContent).toContain("Cooldown");
     await clickLabel(host, "Categoria Projeção");
@@ -150,6 +157,16 @@ describe("tela de habilidades", () => {
     expect(host.textContent).toContain("Cooldown");
     expect(host.textContent).toContain("Dano");
     await clickLabel(host, "Treinar Projeção de Fogo I");
+    // Botão clicado fica ativo dentro do box (Humberto, 28/12).
+    const trainToggle = [...host.querySelectorAll("button")].find(
+      (b) => b.getAttribute("aria-label") === "Treinar Projeção de Fogo I"
+    );
+    const swapToggle = [...host.querySelectorAll("button")].find(
+      (b) => b.getAttribute("aria-label") === "Trocar Projeção de Fogo I"
+    );
+    expect(trainToggle?.getAttribute("aria-pressed")).toBe("true");
+    expect(trainToggle?.getAttribute("aria-expanded")).toBe("true");
+    expect(swapToggle?.getAttribute("aria-pressed")).toBe("false");
     expect(host.textContent).toContain("Grau I Básico →");
     // Box abaixo da placa com botão fechar (26/12), sem popup.
     await clickLabel(host, "Fechar treino de Projeção de Fogo I");
@@ -180,6 +197,10 @@ describe("tela de habilidades", () => {
       makePlayer({ "crystal-lightning": 1 })
     );
     await clickLabel(host, "Trocar Projeção de Fogo I");
+    const swapToggle = [...host.querySelectorAll("button")].find(
+      (b) => b.getAttribute("aria-label") === "Trocar Projeção de Fogo I"
+    );
+    expect(swapToggle?.getAttribute("aria-pressed")).toBe("true");
     expect(host.textContent).toContain("Elemento novo");
     // Box de troca também fecha no botão (26/12).
     await clickLabel(host, "Fechar troca de Projeção de Fogo I");
@@ -305,8 +326,8 @@ describe("tela de habilidades", () => {
     expect(bonusLine?.querySelector("svg")).toBeTruthy();
     // Bônus usa a faísca do botão Habilidades do menu lateral.
     expect(bonusLine?.innerHTML).toContain("M12 3l1.8 5.7");
-    // Ícone de degraus do grau, só no box de treino.
-    expect(host.innerHTML).toContain("M3 20h4.5v-4");
+    // Grau no selo circular também na comparação do treino.
+    expect(host.querySelector('[aria-label="Grau II"]')).toBeTruthy();
     const cooldownLine = [...host.querySelectorAll("span")].find((el) =>
       el.textContent?.includes("Cooldown 1 →")
     );

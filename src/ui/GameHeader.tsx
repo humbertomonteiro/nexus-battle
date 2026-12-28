@@ -1,8 +1,9 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import type { Player } from "../core/entities/Player";
 import { ECONOMY } from "../core/services/Economy";
 import { CoinIcon, EnergyIcon, JewelIcon } from "./icons";
+import { humanArt } from "./HumanFigure";
 import styles from "./GameHeader.module.css";
 
 interface GameHeaderProps {
@@ -18,6 +19,7 @@ interface GameHeaderProps {
  * the user.
  */
 export default function GameHeader({ player, leftAction }: GameHeaderProps) {
+  const [artMissing, setArtMissing] = useState(false);
   const partner = player.activeNexian;
   const economy = player.economy;
 
@@ -31,6 +33,16 @@ export default function GameHeader({ player, leftAction }: GameHeaderProps) {
           aria-label={`Abrir página do usuário ${player.name}`}
           title="Sua página: progresso e configurações"
         >
+          {!artMissing && (
+            <img
+              src={humanArt(player.humanGender ?? "male")}
+              alt=""
+              aria-hidden="true"
+              draggable={false}
+              className={styles.warriorArt}
+              onError={() => setArtMissing(true)}
+            />
+          )}
           <span className={styles.identityText}>
             <span className={styles.userLabel}>Guerreiro</span>
             <strong className={styles.userName}>{player.name}</strong>
@@ -38,6 +50,7 @@ export default function GameHeader({ player, leftAction }: GameHeaderProps) {
           <span className={styles.level}>NÍVEL {partner.level}</span>
         </Link>
       </div>
+
 
       <div className={styles.balances} aria-label={player.devAllCards ? "Saldos DEV" : "Saldos"}>
         {player.devAllCards && (

@@ -1,0 +1,79 @@
+/* Selo de raridade (Humberto, 28/12): mesmo círculo do selo
+   de grau, meio dentro / meio fora, mas no canto superior
+   esquerdo e na cor dark da raridade. Só tokens do root --
+   tamanho e sombra vêm dos tokens do selo de grau. */
+.badge {
+  display: grid;
+  place-items: center;
+  flex: none;
+  border-radius: var(--radius-orb);
+  border: 1px solid var(--grade-badge-border);
+  background: var(--grade-badge-bg);
+  box-shadow: var(--grade-badge-shadow);
+  pointer-events: none;
+  z-index: 4;
+}
+.shape-rect {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform: translate(-50%, -50%);
+}
+.shape-circle {
+  position: absolute;
+  /* Centro sobre a borda diagonal do círculo. */
+  top: 14.64%;
+  left: 14.64%;
+  transform: translate(-50%, -50%);
+}
+.size-sm {
+  width: var(--grade-badge-size-sm);
+  height: var(--grade-badge-size-sm);
+}
+.size-md {
+  width: var(--grade-badge-size-md);
+  height: var(--grade-badge-size-md);
+}
+.rarity-common {
+  background: radial-gradient(
+    circle at 38% 30%,
+    var(--rarity-common),
+    var(--rarity-common-dark) 78%
+  );
+  border-color: var(--rarity-common-edge);
+}
+.rarity-rare {
+  background: radial-gradient(
+    circle at 38% 30%,
+    var(--rarity-rare),
+    var(--rarity-rare-dark) 78%
+  );
+  border-color: var(--rarity-rare-edge);
+}
+.rarity-legendary {
+  background: radial-gradient(
+    circle at 38% 30%,
+    var(--rarity-legendary),
+    var(--rarity-legendary-dark) 78%
+  );
+  border-color: var(--rarity-legendary-edge);
+}
+.rarity-legacy {
+  background: radial-gradient(
+    circle at 38% 30%,
+    var(--rarity-legacy),
+    var(--rarity-legacy-dark) 78%
+  );
+  border-color: var(--rarity-legacy-edge);
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .size-sm {
+    width: 20px;
+    height: 20px;
+  }
+  .size-md {
+    width: 24px;
+    height: 24px;
+  }
+}

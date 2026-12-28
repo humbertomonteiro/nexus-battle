@@ -21,6 +21,7 @@ import type { ItemBag } from "../types/Types";
 import { Nexian } from "./Nexian";
 import {
   EMPTY_HUMAN_STAT_POINTS,
+  HUMAN_STAT_POINT_CAPS,
   HUMAN_STAT_POINTS_PER_LEVEL,
   type HumanGender,
   type HumanStatKey,
@@ -67,7 +68,10 @@ import {
   emptyRelicState,
   equippedRelicBonuses,
   normalizeRelics,
+  raisedRelicGrade,
+  relicAnnexSlots,
   relicDefById,
+  relicGradeCost,
   rollRelic,
   sacrificeTerms,
   RELICS,
@@ -576,7 +580,9 @@ export class Player {
 
   /** The human's stat points — the human raises the partner's stats. */
   get humanStats(): HumanStatPoints {
-    return { ...(this.props.humanStats ?? EMPTY_HUMAN_STAT_POINTS) };
+    // Merge over empty so old saves (only the 3 original stats)
+    // read 0 in the stats added on 28/12 instead of undefined.
+    return { ...EMPTY_HUMAN_STAT_POINTS, ...(this.props.humanStats ?? {}) };
   }
 
   get humanGender(): HumanGender | undefined {
@@ -601,6 +607,7 @@ export class Player {
   distributeHumanStatPoint(key: HumanStatKey): boolean {
     const stats = this.humanStats;
     if (stats.unspent <= 0) return false;
+    if (stats[key] >= HUMAN_STAT_POINT_CAPS[key]) return false;
     stats.unspent -= 1;
     stats[key] += 1;
     this.props.humanStats = stats;
@@ -731,6 +738,11 @@ export class Player {
     return {
       owned: state.owned.map((r) => ({ ...r })),
       equipped: { ...state.equipped },
+      annexed: {
+        gauntlet: [...(state.annexed?.gauntlet ?? [null, null])],
+        hammer: [...(state.annexed?.hammer ?? [null, null])],
+        orb: [...(state.annexed?.orb ?? [null, null])],
+      },
       devOwned: state.devOwned.map((r) => ({ ...r })),
       consumedDevUids: [...state.consumedDevUids],
     };
@@ -753,10 +765,122 @@ export class Player {
       const relic = this.effectiveRelics.find((r) => r.uid === uid);
       const def = relic ? relicDefById(relic.defId) : undefined;
       if (!relic || !def || def.type !== type) return false;
+      // A copy annexed anywhere cannot become a main until
+      // it leaves the annex slot (28/12).
+      const annexedElsewhere = (Object.keys(state.annexed) as RelicType[]).some(
+        (t) => state.annexed[t].includes(uid)
+      );
+      if (annexedElsewhere && state.equipped[type] !== uid) return false;
+    }
+    if (state.equipped[type] !== uid) {
+      // Annexes belong to the main that opened them.
+      state.annexed[type] = [null, null];
     }
     state.equipped[type] = uid;
     this.props.relics = state;
     return true;
+  }
+
+  /**
+   * Annexes a Legado to the equipped Legado main (28/12):
+   * slot 0 opens at Grau II (50% effect), slot 1 at Grau III
+   * (25%); only a Legado of the same category (another family
+   * is fine, 28/12) annexes, never a
+   * main or a copy already annexed. Null clears the slot.
+   */
+  annexRelic(type: RelicType, slot: number, uid: string | null): boolean {
+    const state = this.relics;
+    if (slot < 0 || slot > 1) return false;
+    if (uid === null) {
+      state.annexed[type][slot] = null;
+      this.props.relics = state;
+      return true;
+    }
+    const usable = this.effectiveRelics;
+    const mainUid = state.equipped[type];
+    const main = mainUid ? usable.find((r) => r.uid === mainUid) : undefined;
+    const annex = usable.find((r) => r.uid === uid);
+    if (!main || !annex) return false;
+    if (relicAnnexSlots(main) <= slot) return false;
+    if (annex.rarity !== "legacy" || relicDefById(annex.defId)?.type !== type)
+      return false;
+    if (Boolean(annex.devOnly) !== Boolean(main.devOnly)) return false;
+    if (Object.values(state.equipped).includes(uid)) return false;
+    const already = (Object.keys(state.annexed) as RelicType[]).some((t) =>
+      state.annexed[t].some((u, i) => u === uid && !(t === type && i === slot))
+    );
+    if (already) return false;
+    state.annexed[type][slot] = uid;
+    this.props.relics = state;
+    return true;
+  }
+
+  /**
+   * Improves one copy's grade (28/12): Fragmento de Relíquia
+   * + coins, deterministic -- values rise to the next grade
+   * inside the band, never down. DEV copies improve in the
+   * DEV overlay and spend DEV balances, never the real save.
+   */
+  improveRelicGrade(
+    uid: string
+  ):
+    | { ok: true; relic: OwnedRelic; fragments: number; coins: number }
+    | { ok: false; reason: string } {
+    const relic = this.effectiveRelics.find((r) => r.uid === uid);
+    if (!relic) return { ok: false, reason: "Você não tem essa relíquia." };
+    const cost = relicGradeCost(relic);
+    const raised = raisedRelicGrade(relic);
+    if (!cost || !raised)
+      return { ok: false, reason: "Essa relíquia já está no Grau III." };
+    if (this.economy.coins < cost.coins)
+      return {
+        ok: false,
+        reason: `Moedas insuficientes: melhorar custa ${cost.coins}.`,
+      };
+    if (
+      (this.economy.materials[RELICS.gradeMaterialId] ?? 0) < cost.fragments
+    )
+      return {
+        ok: false,
+        reason: `Fragmento de Relíquia insuficiente: melhorar custa ${cost.fragments}.`,
+      };
+    const state = this.relics;
+    let result = raised;
+    if (relic.devOnly) {
+      const inDevOwned = state.devOwned.some((r) => r.uid === uid);
+      if (inDevOwned) {
+        state.devOwned = state.devOwned.map((r) => (r.uid === uid ? raised : r));
+      } else {
+        // Generated DEV copy: the improved copy persists in
+        // devOwned and the seeded original is consumed.
+        result = { ...raised, uid: `dev-grade-${uid}-${cost.nextGrade}` };
+        state.consumedDevUids.push(uid);
+        state.devOwned.push(result);
+        for (const type of Object.keys(state.equipped) as RelicType[]) {
+          if (state.equipped[type] === uid) state.equipped[type] = result.uid;
+          state.annexed[type] = state.annexed[type].map((u) =>
+            u === uid ? result.uid : u
+          );
+        }
+      }
+    } else {
+      state.owned = state.owned.map((r) => (r.uid === uid ? raised : r));
+    }
+    this.props.relics = state;
+    if (!this.devAllCards) {
+      const economy = this.realEconomy;
+      const materials = { ...economy.materials };
+      materials[RELICS.gradeMaterialId] =
+        (materials[RELICS.gradeMaterialId] ?? 0) - cost.fragments;
+      if (materials[RELICS.gradeMaterialId] <= 0)
+        delete materials[RELICS.gradeMaterialId];
+      this.props.economy = {
+        ...economy,
+        coins: economy.coins - cost.coins,
+        materials,
+      };
+    }
+    return { ok: true, relic: result, fragments: cost.fragments, coins: cost.coins };
   }
 
   /**
@@ -805,6 +929,9 @@ export class Player {
     const equippedUids = new Set(
       Object.values(state.equipped).filter(Boolean) as string[]
     );
+    const annexedUids = new Set(
+      Object.values(state.annexed).flat().filter(Boolean) as string[]
+    );
     const sacrifices: OwnedRelic[] = [];
     for (const uid of unique) {
       const relic = usable.find((r) => r.uid === uid);
@@ -821,10 +948,10 @@ export class Player {
           ok: false,
           reason: "Relíquias DEV só sacrificam com relíquias DEV.",
         };
-      if (equippedUids.has(uid))
+      if (equippedUids.has(uid) || annexedUids.has(uid))
         return {
           ok: false,
-          reason: "Relíquia equipada não pode ser sacrificada. Desequipe antes.",
+          reason: "Relíquia equipada ou anexada não pode ser sacrificada. Tire antes.",
         };
       sacrifices.push(relic);
     }
@@ -873,7 +1000,9 @@ export class Player {
         );
       }
     }
-    this.props.relics = state;
+    // A raised main rerolls its grade: annex slots it no
+    // longer opens close again (28/12).
+    this.props.relics = normalizeRelics(state);
     if (terms.jewelCost > 0 && !this.devAllCards) {
       const economy = this.realEconomy;
       economy.jewels -= terms.jewelCost;

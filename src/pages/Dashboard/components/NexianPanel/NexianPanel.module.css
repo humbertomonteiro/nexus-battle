@@ -441,3 +441,102 @@
   .info{padding-right:0}
   .head{padding-right:0}
 }
+
+/* Pontos no início (Humberto, 28/12): botão no canto superior
+   direito do painel central; menu dark sólido do root com os
+   8 stats, teto por stat e amplificação curta. */
+.pointsButton{
+  position:absolute;top:14px;right:16px;z-index:6;
+  display:inline-flex;align-items:center;gap:7px;
+}
+.pointsMenu{
+  position:absolute;top:64px;right:16px;z-index:6;
+  width:min(430px,calc(100% - 32px));max-height:calc(100% - 84px);overflow-y:auto;
+  padding:14px;
+  border:1px solid var(--popup-border);border-radius:var(--popup-radius);
+  background:var(--popup-bg);box-shadow:var(--popup-shadow);
+  color:var(--color-text-soft);text-align:left;
+}
+.pointsHead{display:flex;align-items:center;gap:10px;margin-bottom:10px;font-family:var(--font-title)}
+.pointsHead strong{font-family:var(--font-display);letter-spacing:2px;text-transform:uppercase;color:var(--color-gold-500)}
+.pointsHead span{color:var(--color-gold-400);font-size:.78rem;font-weight:700}
+.pointsClose{
+  margin-left:auto;width:32px;height:32px;cursor:pointer;
+  border:1px solid var(--box-border);border-radius:var(--button-radius);
+  background:var(--button-ghost-bg);color:var(--button-ghost-text);
+}
+.pointsGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:0;padding:0;list-style:none}
+.pointRow{
+  display:flex;align-items:center;gap:8px;min-width:0;padding:8px 10px;
+  border:1px solid var(--box-border);border-radius:var(--box-radius);background:var(--box-bg-soft);
+}
+.pointIcon{
+  width:30px;height:30px;flex:none;display:grid;place-items:center;
+  border:1px solid var(--chip-border);border-radius:var(--radius-orb);
+  background:var(--color-surface-900);color:var(--color-gold-400);
+}
+.pointBody{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.pointLabel{font-family:var(--font-title);font-size:.72rem;font-weight:700;letter-spacing:.4px;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pointMeta{font-size:.7rem;color:var(--color-text-dim)}
+.pointsNote{margin:10px 0 0;font-size:.72rem;line-height:1.45;color:var(--color-text-dim)}
+@media (max-height:500px) and (orientation:landscape){
+  .pointsButton{top:6px;right:8px}
+  .pointsMenu{top:50px;right:8px;width:min(390px,calc(100% - 16px));max-height:calc(100% - 58px);padding:.55rem}
+  .pointsHead{margin-bottom:.4rem}
+  .pointsGrid{gap:.3rem}
+  .pointRow{padding:.3rem .45rem;gap:.4rem}
+  .pointIcon{width:23px;height:23px}
+  .pointLabel{font-size:.62rem}
+  .pointMeta{font-size:.62rem}
+  .pointsNote{margin-top:.4rem;font-size:.62rem}
+}
+
+/* Rótulo inteiro no menu de pontos (28/12): nada de corte. */
+.pointsMenu { width: min(470px, calc(100% - 32px)); }
+.pointLabel { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.15; }
+@media (max-height: 500px) and (orientation: landscape) {
+  .pointsMenu { width: min(430px, calc(100% - 16px)); }
+}
+
+/* Início sem nome/stats (Humberto, 28/12): a dupla maior,
+   ocupando o painel central; só o botão de pontos por cima. */
+.wrapper { gap: 6px; padding: 10px 14px 8px; }
+.stage { flex: 1; min-height: 0; }
+.duo .stage1 { height: 97%; }
+.duo .stage2 { height: 106%; }
+.duo .stage3 { height: 116%; }
+.humanFigure { height: 86%; }
+@media (max-height: 500px) and (orientation: landscape) {
+  .wrapper { padding: 4px 8px; }
+  .humanFigure { height: 88%; }
+}
+
+/* Mobile paisagem: maior sem cortar cabeça/asa. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .duo .stage1 { height: 92%; }
+  .duo .stage2 { height: 99%; }
+  .duo .stage3 { height: 106%; }
+  .humanFigure { height: 84%; }
+}
+
+/* Dupla maior e centralizada (Humberto, 28/12, foto do
+   início): os dois juntos no meio do painel, sem espalhar
+   para as bordas; Batalha no topo do menu libera a cena. */
+.stage { justify-content: center; }
+.scene { justify-content: center; width: 100%; }
+.duo {
+  width: min(700px, 100%);
+  margin-inline: auto;
+  justify-content: center;
+  gap: 0;
+}
+.duo .stage1 { height: 108%; }
+.duo .stage2 { height: 116%; }
+.duo .stage3 { height: 126%; }
+.humanFigure { height: 96%; margin-left: -7%; }
+@media (max-height: 500px) and (orientation: landscape) {
+  .duo .stage1 { height: 103%; }
+  .duo .stage2 { height: 110%; }
+  .duo .stage3 { height: 118%; }
+  .humanFigure { height: 93%; margin-left: -6%; }
+}

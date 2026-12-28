@@ -11,11 +11,12 @@ import { emptyEconomy } from "../services/Economy";
 import { emptyAttributeTraining } from "../services/AttributeTraining";
 import { starterCards } from "../../data/NexianCards";
 import { Nexians } from "../../data/NexiansData";
+import NexianPanel from "../../pages/Dashboard/components/NexianPanel";
 
 /**
  * Telas gêmeas da dupla (Humberto, 25/12): principal com as
- * duas entradas; alquimista com Relíquias/Forja/Pontos; nexian
- * com Habilidades/Treinamento/Progresso.
+ * duas entradas; alquimista com Relíquias/Forja/Decks; nexian
+ * com Habilidades/Treinar/Progresso.
  */
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT =
@@ -32,7 +33,7 @@ function makePlayer(extra: Record<string, unknown> = {}): Player {
     nexiansAcquired: [],
     cardsAcquired: starterCards,
     humanGender: "male",
-    humanStats: { accuracy: 1, resistance: 0, critical: 0, unspent: 2 },
+    humanStats: { hpMax: 0, physicalAtk: 0, elementalAtk: 0, def: 0, vel: 0, resistance: 0, critical: 0, accuracy: 1, unspent: 2 },
     economy: emptyEconomy(0),
     ...extra,
   });
@@ -73,30 +74,25 @@ describe("telas da dupla", () => {
     })) as typeof window.matchMedia;
   });
 
-  test("principal oferece as duas entradas, sem distribuir pontos", async () => {
-    const opened: string[] = [];
+  test("menu do início só com Batalha, sem entradas da dupla", async () => {
     let training = 0;
     const host = await render(
       <DuoAccess
         player={makePlayer()}
-        onOpen={(s) => opened.push(s)}
         onTraining={() => { training += 1; }}
       />
     );
-    // Treino por ultimo no menu direito (Humberto, 25/12).
+    // Só o botão de Batalha no menu direito do início (28/12).
     const buttons = [...host.querySelectorAll("button")];
-    expect(buttons[buttons.length - 1].textContent).toContain("TREINO");
-    await click(host, "TREINO");
+    expect(buttons).toHaveLength(1);
+    expect(buttons[0].textContent).toContain("BATALHA");
+    await click(host, "BATALHA");
     expect(training).toBe(1);
-    expect(host.textContent).toContain("Alquimista");
-    expect(host.textContent).toContain("Relíquias · Forja · Decks · Pontos");
-    expect(host.textContent).toContain(Nexians[0].name);
+    expect(host.textContent).not.toContain("Relíquias · Forja · Decks");
     expect(host.textContent).not.toContain("Distribua os pontos");
-    await click(host, "Alquimista");
-    expect(opened).toEqual(["alchemist"]);
   });
 
-  test("alquimista: pontos funcionam, relíquias e forja honestas", async () => {
+  test("alquimista sem pontos: relíquias e forja honestas", async () => {
     const player = makePlayer({
       economy: {
         ...emptyEconomy(0),
@@ -112,35 +108,26 @@ describe("telas da dupla", () => {
       },
     });
     let saved = 0;
-    let switched = 0;
     const host = await render(
       <AlchemistScreen
         player={player}
         createPlayer={() => { saved += 1; }}
-        onBack={() => undefined}
-        onSwitch={() => { switched += 1; }}
       />
     );
-    // Botao ao lado do Voltar troca direto para o nexian (Humberto, 25/12).
-    await click(host, `${Nexians[0].name} ›`);
-    expect(switched).toBe(1);
-    expect(host.textContent).toContain("Pontos do Alquimista");
-    expect(host.textContent).toContain("2 ponto(s) para distribuir");
-    const add = host.querySelector(
-      '[aria-label="Distribuir 1 ponto do humano em Precisão"]'
-    ) as HTMLButtonElement;
-    await act(async () => { add.click(); });
-    expect(player.humanStats.accuracy).toBe(2);
-    expect(player.humanStats.unspent).toBe(1);
-    expect(saved).toBe(1);
+    // Menu direito sem voltar/trocar (Humberto, 28/12).
+    expect(host.textContent).not.toContain("‹ Voltar");
+    // Pontos saíram do alquimista (28/12): menu é Relíquias/Forja/Decks.
+    expect(host.textContent).not.toContain("Pontos do Alquimista");
+    expect(host.textContent).toContain("Selecionar Manopla");
+    expect(saved).toBe(0);
 
     await click(host, "Relíquias");
-    // Fase 5.6: slots Manopla/Martelo/Orbe, coleção vazia honesta
-    // (drop só na história; DEV desligado neste jogador).
-    expect(host.textContent).toContain("Manopla");
-    expect(host.textContent).toContain("Martelo");
-    expect(host.textContent).toContain("Orbe");
-    expect(host.textContent).toContain("Nenhuma relíquia ainda");
+    // 28/12: três slots redondos Manopla/Martelo/Orbe, cada um
+    // o próprio selecionador; sem lista de coleção embaixo.
+    expect(host.textContent).toContain("Selecionar Manopla");
+    expect(host.textContent).toContain("Selecionar Martelo");
+    expect(host.textContent).toContain("Selecionar Orbe");
+    expect(host.textContent).not.toContain("Coleção de relíquias");
 
     await click(host, "Forja");
     expect(host.textContent).toContain("Aprimore, construa e funda");
@@ -164,6 +151,12 @@ describe("telas da dupla", () => {
     // Fontes na horizontal sob as acoes e card a direita (26/12).
     expect(host.textContent).toContain("Deck 1");
     expect(host.textContent).toContain("Cards");
+    // Deck ativo no Aprimorar (28/12): ícone pequeno no botão
+    // da fonte do deck de batalha, nome no aria-label.
+    expect(host.querySelector('[data-active-deck-icon="starter"]')).toBeTruthy();
+    expect(
+      host.querySelector('[aria-label="Deck 1, deck ativo em batalha"]')
+    ).toBeTruthy();
 
     // Forja redesenhada (Humberto, 26/12): tres acoes sob o
     // subtitulo, sem busca nem filtros; deck/todos abre a lista
@@ -340,7 +333,7 @@ describe("telas da dupla", () => {
     // Fundir existe de verdade (27/12): nada de "Em breve".
     expect(host.textContent).toContain("Selecionar relíquia");
     expect(host.textContent).toContain("Fundir para alcançar outro nível");
-    expect(host.textContent).toContain("Comum → rara 85%");
+    expect(host.querySelector('[aria-label="Como funciona a chance de fundir"]')).toBeTruthy();
     expect(host.textContent).not.toContain("Em breve");
     await click(host, "Aprimorar");
     await click(host, "Cards");
@@ -457,7 +450,7 @@ describe("telas da dupla", () => {
     expect(host.textContent).toContain("Deck 3");
   });
 
-  test("forja mobile: toque no mostrador abre detalhe ao lado, com mana", async () => {
+  test("forja mobile: clique escolhe direto; detalhe só pressionando, com mana", async () => {
     const originalMatchMedia = window.matchMedia;
     window.matchMedia = ((query: string) => ({
       matches: query === "(hover: none) and (pointer: coarse)",
@@ -474,8 +467,6 @@ describe("telas da dupla", () => {
         <AlchemistScreen
           player={makePlayer()}
           createPlayer={() => undefined}
-          onBack={() => undefined}
-          onSwitch={() => undefined}
         />
       );
       await click(host, "Forja");
@@ -484,13 +475,17 @@ describe("telas da dupla", () => {
         '[aria-label="Melhorar Espada Curta"]'
       ) as HTMLButtonElement;
       expect(pick).toBeTruthy();
-      await act(async () => { pick.click(); });
+      // Pressionar mostra o detalhe ao lado, com mana; soltar
+      // fecha e o clique do soltar não escolhe.
+      await act(async () => {
+        pick.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+        await new Promise((resolve) => setTimeout(resolve, 420));
+      });
       const explanation = host.querySelector(
         '[data-card-explanation="Espada Curta"]'
       );
       expect(explanation).toBeTruthy();
-      expect(explanation!.className).toContain("tapInfo");
-      // Mana no detalhe do toque, no card tocado e no mostrador.
+      expect(explanation!.className).toContain("pressInfo");
       expect(explanation!.textContent).toContain("1 mana");
       expect(explanation!.textContent).toContain("atk físico");
       expect(
@@ -503,7 +498,14 @@ describe("telas da dupla", () => {
           '[role="dialog"][aria-label="Detalhes de Espada Curta"] [data-card-cost]'
         )?.textContent?.trim()
       ).toBe("1");
-      await click(host, "Aprimorar este card");
+      await act(async () => {
+        window.dispatchEvent(new Event("pointerup"));
+      });
+      expect(host.querySelector("[data-card-press-preview]")).toBeNull();
+      await act(async () => { pick.click(); });
+      expect(host.querySelector("[data-card-showcase]")).toBeTruthy();
+      // Clique seguinte escolhe direto, sem detalhe no caminho.
+      await act(async () => { pick.click(); });
       expect(host.querySelector("[data-card-showcase]")).toBeNull();
       expect(host.textContent).toContain("Espada Curta");
       // Depois de selecionar, o detalhe segue mostrando a mana.
@@ -516,6 +518,58 @@ describe("telas da dupla", () => {
     }
   });
 
+  test("receitas mobile: clique escolhe direto; detalhe só pressionando", async () => {
+    window.matchMedia = ((query: string) => ({
+      matches: query === "(hover: none) and (pointer: coarse)",
+      media: query,
+      onchange: null,
+      addListener: jest.fn(),
+      removeListener: jest.fn(),
+      addEventListener: jest.fn(),
+      removeEventListener: jest.fn(),
+      dispatchEvent: jest.fn(),
+    })) as typeof window.matchMedia;
+    const host = await render(
+      <AlchemistScreen
+        player={makePlayer({
+          economy: {
+            ...emptyEconomy(0),
+            coins: 500,
+            materials: { "scroll-weapon-common": 1 },
+          },
+        })}
+        createPlayer={() => undefined}
+      />
+    );
+    await click(host, "Forja");
+    await click(host, "Construir");
+    await click(host, "Escolher receita");
+    const pick = host.querySelector(
+      '[aria-label="Usar receita Pergaminho de Arma Comum"]'
+    ) as HTMLButtonElement;
+    expect(pick).toBeTruthy();
+    await act(async () => {
+      pick.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+      await new Promise((resolve) => setTimeout(resolve, 420));
+    });
+    const press = host.querySelector("[data-card-press-preview]");
+    expect(press).toBeTruthy();
+    expect(press!.textContent).toContain("Pergaminho de Arma Comum");
+    expect(press!.textContent).toContain("60 moedas");
+    await act(async () => {
+      window.dispatchEvent(new Event("pointerup"));
+    });
+    expect(host.querySelector("[data-card-press-preview]")).toBeNull();
+    // Clique do soltar não escolhe; o seguinte escolhe direto.
+    await act(async () => { pick.click(); });
+    expect(host.querySelector('[aria-label="Lista de pergaminhos"]')).toBeTruthy();
+    await act(async () => { pick.click(); });
+    expect(host.querySelector('[aria-label="Lista de pergaminhos"]')).toBeNull();
+    expect(
+      host.querySelector('[aria-label="Receita de criação"]')?.textContent
+    ).toContain("Arma Ataque físico");
+  });
+
   test("forja: card de custo 1 não oferece o afixo Leve", async () => {
     const player = makePlayer({
       cardForge: {
@@ -526,8 +580,6 @@ describe("telas da dupla", () => {
       <AlchemistScreen
         player={player}
         createPlayer={() => undefined}
-        onBack={() => undefined}
-        onSwitch={() => undefined}
       />
     );
     await click(host, "Forja");
@@ -541,21 +593,21 @@ describe("telas da dupla", () => {
   });
 
   test("nexian: habilidades, treinamento e progresso", async () => {
-    let switched = 0;
     const host = await render(
       <NexianScreen
         player={makePlayer()}
         createPlayer={() => undefined}
-        onBack={() => undefined}
-        onSwitch={() => { switched += 1; }}
       />
     );
-    await click(host, "Alquimista ›");
-    expect(switched).toBe(1);
+    // Menu direito sem voltar/trocar (Humberto, 28/12).
+    expect(host.textContent).not.toContain("‹ Voltar");
+    expect(host.textContent).not.toContain("Alquimista ›");
     expect(host.textContent).toContain("Habilidades");
     expect(host.textContent).toContain(Nexians[0].skills[0].name);
 
-    await click(host, "Treinamento");
+    expect(host.textContent).toContain("Treinar");
+    expect(host.textContent).not.toContain("Treinamento");
+    await click(host, "Break de 30%");
     expect(host.textContent).toContain("ATK Elemental");
     expect(host.querySelectorAll("[data-stat-icon]")).toHaveLength(8);
     expect(host.querySelectorAll("[data-celebration]")).toHaveLength(0);
@@ -564,11 +616,28 @@ describe("telas da dupla", () => {
     expect(host.textContent).not.toContain("Próximo break");
 
     await click(host, "Progresso");
-    expect(host.textContent).toContain("Experiência");
-    expect(host.textContent).toContain("Estágio atual");
+    // Progresso (28/12): base sem buff -> build por origem -> final.
+    expect(host.textContent).toContain("Poder");
+    expect(host.textContent).toContain("Base");
+    expect(host.textContent).toContain("Build");
+    expect(host.textContent).toContain("Final");
+    expect(host.textContent).toContain("ATK Elemental");
+    expect(host.textContent).toContain("Sinergia 100 evolui");
+    expect(host.textContent).toContain("cards");
+    // Chip de buff clicável (28/12): clicar mostra a origem.
+    const buffChip = [...host.querySelectorAll<HTMLButtonElement>("button")].find(
+      (button) => button.getAttribute("aria-label") === "Pontos +1"
+    );
+    expect(buffChip).toBeDefined();
+    expect(buffChip!.getAttribute("aria-pressed")).toBe("false");
+    await act(async () => {
+      buffChip!.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    });
+    expect(buffChip!.getAttribute("aria-pressed")).toBe("true");
+    expect(buffChip!.textContent).toContain("Pontos");
   });
 
-  test("pilha aos 80% celebra com selo, mesmo trancada", async () => {
+  test("life aos 80% celebra com selo, mesmo trancada", async () => {
     const player = makePlayer();
     const training = emptyAttributeTraining();
     training.bonus.vel = 5; // teto 6: 83%
@@ -578,11 +647,9 @@ describe("telas da dupla", () => {
       <NexianScreen
         player={player}
         createPlayer={() => undefined}
-        onBack={() => undefined}
-        onSwitch={() => undefined}
       />
     );
-    await click(host, "Treinamento");
+    await click(host, "Break de 30%");
     const celebrating = host.querySelectorAll("[data-celebration]");
     expect(celebrating).toHaveLength(1);
     expect(celebrating[0].getAttribute("data-celebration")).toBe("vel");
@@ -592,5 +659,23 @@ describe("telas da dupla", () => {
     // (o player de teste tem +1 de precisão do alquimista).
     expect(host.textContent).toContain("Treino +5");
     expect(host.textContent).not.toContain("Alquimista +");
+  });
+
+  test("início: botão Pontos abre menu e distribui em todos os stats", async () => {
+    const player = makePlayer();
+    let saved = 0;
+    const host = await render(
+      <NexianPanel player={player} createPlayer={() => { saved += 1; }} />
+    );
+    await click(host, "Pontos: 2");
+    expect(host.textContent).toContain("ATK Físico");
+    expect(host.textContent).toContain("Velocidade");
+    const addHp = host.querySelector(
+      '[aria-label="Distribuir 1 ponto em HP"]'
+    ) as HTMLButtonElement;
+    await act(async () => { addHp.click(); });
+    expect(player.humanStats.hpMax).toBe(1);
+    expect(player.humanStats.unspent).toBe(1);
+    expect(saved).toBe(1);
   });
 });

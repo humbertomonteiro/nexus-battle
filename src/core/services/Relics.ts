@@ -22,6 +22,11 @@
  * choosing the main one to fuse matters. Relics never drop
  * with an affix: the affix comes later, in the human's
  * relic tab (field reserved, nothing generates it yet).
+ * Grade improves in the relic tab with Fragmento de
+ * Relíquia + coins (28/12). An equipped Legado opens annex
+ * slots by grade -- II: one annex, III: two -- and only a
+ * Legado of the same category annexes (another family
+ * is fine, 28/12), at 50% / 25% effect.
  *
  * Relics drop ONLY in the story, in specific phases of each
  * area (his decision) -- nothing in training drops them.
@@ -127,6 +132,17 @@ export const RELICS = {
   legacyChanceWithoutJewels: 30,
   /** Grade cuts: position inside the band (27/12). */
   gradeCuts: { grade2Above: 0.3, grade3Above: 0.6 },
+  /** Item that improves a relic grade (28/12). */
+  gradeMaterialId: "relic-fragment",
+  /** Grade-improve cost by rarity and current grade (I, II). */
+  gradeCost: {
+    common: [{ fragments: 1, coins: 100 }, { fragments: 2, coins: 200 }],
+    rare: [{ fragments: 2, coins: 250 }, { fragments: 4, coins: 500 }],
+    legendary: [{ fragments: 3, coins: 600 }, { fragments: 6, coins: 1200 }],
+    legacy: [{ fragments: 5, coins: 1500 }, { fragments: 10, coins: 3000 }],
+  } as Record<RelicRarity, readonly { fragments: number; coins: number }[]>,
+  /** Annex effect share by slot: first 50%, second 25% (28/12). */
+  annexShares: [0.5, 0.25] as const,
 } as const;
 
 type Band = readonly [floor: number, ceiling: number];
@@ -319,6 +335,13 @@ export interface RelicState {
   owned: OwnedRelic[];
   /** Equipped uid per type (one of each); may point at a DEV copy. */
   equipped: Record<RelicType, string | null>;
+  /**
+   * Annexed Legado uids per type (28/12): two slots, opened
+   * by the equipped Legado grade (II one, III two). Only a
+   * Legado of the same category annexes (another
+   * family is fine, 28/12).
+   */
+  annexed: Record<RelicType, (string | null)[]>;
   /** Results of sacrifices made among DEV copies (test only). */
   devOwned: OwnedRelic[];
   /** Generated DEV copies already consumed by a DEV sacrifice. */
@@ -329,6 +352,7 @@ export function emptyRelicState(): RelicState {
   return {
     owned: [],
     equipped: { gauntlet: null, hammer: null, orb: null },
+    annexed: { gauntlet: [null, null], hammer: [null, null], orb: [null, null] },
     devOwned: [],
     consumedDevUids: [],
   };
@@ -428,6 +452,59 @@ export function relicGrade(relic: OwnedRelic): RelicGrade {
   return 1;
 }
 
+/** Annex slots an equipped relic opens: Legado II one, III two. */
+export function relicAnnexSlots(relic: OwnedRelic | undefined): number {
+  if (!relic || relic.rarity !== "legacy") return 0;
+  return Math.max(0, relicGrade(relic) - 1);
+}
+
+/** Cost to raise this copy one grade; null already Grau III. */
+export function relicGradeCost(
+  relic: OwnedRelic
+): { fragments: number; coins: number; nextGrade: RelicGrade } | null {
+  const grade = relicGrade(relic);
+  if (grade >= 3) return null;
+  const cost = RELICS.gradeCost[relic.rarity][grade - 1];
+  return { ...cost, nextGrade: (grade + 1) as RelicGrade };
+}
+
+/**
+ * The same copy raised to the next grade (28/12): primary
+ * moves to the first value of the next grade inside its
+ * band and the percentage follows to the same position --
+ * deterministic, the item + coins buy the grade, no reroll
+ * gamble and no value ever goes down.
+ */
+export function raisedRelicGrade(relic: OwnedRelic): OwnedRelic | null {
+  const def = relicDefById(relic.defId);
+  const band = def?.bands[relic.rarity];
+  const grade = relicGrade(relic);
+  if (!def || !band || grade >= 3) return null;
+  const cut =
+    grade === 1 ? RELICS.gradeCuts.grade2Above : RELICS.gradeCuts.grade3Above;
+  const rolls = relicRollsOf(relic);
+  const primary = Math.min(
+    band[1],
+    Math.max(rolls.primary, band[0] + Math.floor((band[1] - band[0]) * cut) + 1)
+  );
+  const nextRolls: RelicRolls = { primary };
+  const percentBand =
+    relic.rarity === "legendary" || relic.rarity === "legacy"
+      ? def.percentBands?.[relic.rarity]
+      : undefined;
+  if (percentBand) {
+    const position = (primary - band[0]) / Math.max(1, band[1] - band[0]);
+    nextRolls.percent = Math.min(
+      percentBand[1],
+      Math.max(
+        rolls.percent ?? percentBand[0],
+        Math.ceil(percentBand[0] + (percentBand[1] - percentBand[0]) * position)
+      )
+    );
+  }
+  return { ...relic, rolls: nextRolls };
+}
+
 function normalizeOwned(raw: unknown, devOnly: boolean): OwnedRelic[] {
   if (!Array.isArray(raw)) return [];
   const seen = new Set<string>();
@@ -520,7 +597,44 @@ export function normalizeRelics(
     const uid = data.equipped?.[type];
     equipped[type] = typeof uid === "string" && known.has(uid) ? uid : null;
   }
-  return { owned, equipped, devOwned, consumedDevUids };
+  const state: RelicState = {
+    owned,
+    equipped,
+    annexed: emptyRelicState().annexed,
+    devOwned,
+    consumedDevUids,
+  };
+  // Annexes sanitize against the real rules (28/12): main is
+  // Legado, grade opens the slot, annex is Legado of the same
+  // category (another family is fine), nothing repeats.
+  const usable = new Map(
+    [...owned, ...devOwned, ...devRelicCopies()].map((r) => [r.uid, r])
+  );
+  const taken = new Set(Object.values(equipped).filter(Boolean) as string[]);
+  for (const type of RELIC_TYPES) {
+    const mainUid = equipped[type];
+    const main = mainUid ? usable.get(mainUid) : undefined;
+    const rawSlots = Array.isArray(data.annexed?.[type])
+      ? data.annexed[type]
+      : [];
+    state.annexed[type] = [0, 1].map((slot) => {
+      const uid = rawSlots[slot];
+      if (!main || main.rarity !== "legacy" || typeof uid !== "string")
+        return null;
+      if (relicGrade(main) < slot + 2 || taken.has(uid)) return null;
+      const annex = usable.get(uid);
+      if (
+        !annex ||
+        annex.rarity !== "legacy" ||
+        relicDefById(annex.defId)?.type !== type
+      )
+        return null;
+      if (Boolean(annex.devOnly) !== Boolean(main.devOnly)) return null;
+      taken.add(uid);
+      return uid;
+    });
+  }
+  return state;
 }
 
 /** Deterministic per-uid random, so DEV copies never reroll. */
@@ -669,16 +783,41 @@ export function equippedRelicBonuses(
     effectiveRelics(state, devEnabled).map((relic) => [relic.uid, relic])
   );
   const total: RelicBonuses = { ...EMPTY_RELIC_BONUS };
+  const addBonus = (bonus: RelicBonus, share = 1) => {
+    for (const key of Object.keys(EMPTY_RELIC_BONUS) as (keyof RelicBonus)[]) {
+      if (share === 1) {
+        total[key] += bonus[key];
+      } else if (key === "manaBonus") {
+        // Annex never grants starting mana: only the equipped
+        // Fluxo main does (and the cap is 1 anyway).
+        continue;
+      } else if (key === "cardDurationBonus") {
+        total[key] += Math.floor(bonus[key] * share);
+      } else {
+        total[key] += Math.round(bonus[key] * share);
+      }
+    }
+  };
   for (const type of RELIC_TYPES) {
     const uid = state.equipped[type];
     const relic = uid ? usable.get(uid) : undefined;
     if (!relic) continue;
     const def = relicDefById(relic.defId);
     if (!def || def.type !== type) continue;
-    const bonus = relicBonusOf(relic);
-    for (const key of Object.keys(EMPTY_RELIC_BONUS) as (keyof RelicBonus)[]) {
-      total[key] += bonus[key];
-    }
+    addBonus(relicBonusOf(relic));
+    // Annexed Legado of the same category (28/12): slot opened
+    // by the main grade, effect at 50% / 25%.
+    const slots = relicAnnexSlots(relic);
+    (state.annexed?.[type] ?? []).slice(0, slots).forEach((annexUid, slot) => {
+      const annex = annexUid ? usable.get(annexUid) : undefined;
+      if (
+        !annex ||
+        annex.rarity !== "legacy" ||
+        relicDefById(annex.defId)?.type !== type
+      )
+        return;
+      addBonus(relicBonusOf(annex), RELICS.annexShares[slot]);
+    });
   }
   total.synergyGainPercent = Math.min(
     RELICS.synergyGainCap,

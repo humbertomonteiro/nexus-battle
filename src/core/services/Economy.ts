@@ -28,6 +28,9 @@ import {
  * - Vigor crystal: attribute training fuel (Humberto, 25/12) --
  *   spent a lot per training session, so it drops often and in
  *   quantity, beside the essence in the nexian inventory.
+ * - Fragmento de Relíquia improves a relic grade in the
+ *   relic tab, beside coins (Humberto, 28/12); it comes with
+ *   the relics themselves, in the story phases.
  * - Elemental essence is GENERIC (raises a skill's grade);
  *   elemental crystals are SPECIFIC per element (swap a skill for
  *   another of that crystal's element — complicates the build).
@@ -50,7 +53,8 @@ export interface MaterialDef {
     | "essence"
     | "crystal"
     | "vigor"
-    | "scroll";
+    | "scroll"
+    | "relic";
   people?: import("../types/Types").People;
   rarity: MaterialRarity | "corrupted";
   /** What it is for, shown in the inventory. */
@@ -94,6 +98,13 @@ export const MATERIALS: MaterialDef[] = [
     family: "essence",
     rarity: "rare",
     purpose: "Sobe o grau de uma habilidade do nexian",
+  },
+  {
+    id: "relic-fragment",
+    name: "Fragmento de Relíquia",
+    family: "relic",
+    rarity: "rare",
+    purpose: "Melhora o grau de uma relíquia, junto de moedas",
   },
   {
     id: "vigor-crystal",

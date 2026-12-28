@@ -621,3 +621,49 @@
   .layoutInventory .rightColumn{order:2}
   .layoutInventory .centerPanel{order:3}
 }
+
+/* Painel central nunca rola no eixo x (Humberto, 28/12). */
+.centerPanel {
+  overflow-x: hidden;
+  overscroll-behavior-x: none;
+  min-width: 0;
+  max-width: 100%;
+}
+.panelFill {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+/* ── Navegação fixa (Humberto, 28/12) ───────────────────────
+   Rail à esquerda sempre igual; dentro, o centro troca e a
+   direita é o contexto. Início/Inventário: centro + contexto.
+   Alquimista/Nexian: personagem + centro + contexto, laterais
+   um pouco mais estreitas para o centro não perder largura. */
+.shell {
+  display: flex;
+  gap: 14px;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+}
+.shell .layout {
+  flex: 1;
+  min-width: 0;
+}
+.layoutHome {
+  grid-template-columns: minmax(0, 1fr) 280px;
+}
+.layoutDuo {
+  grid-template-columns: 232px minmax(0, 1fr) 232px;
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .shell { gap: 8px; }
+  .layoutHome { grid-template-columns: minmax(0, 1fr) 178px; }
+  .layoutDuo { grid-template-columns: 150px minmax(0, 1fr) 150px; }
+}
+@media (max-width: 900px) and (orientation: portrait) {
+  .shell { flex-direction: column; }
+  .layoutHome,
+  .layoutDuo { grid-template-columns: 1fr; }
+}

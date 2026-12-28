@@ -6,37 +6,66 @@ import {
   RELIC_RARITY_LABELS,
   RELIC_TYPES,
   RELIC_TYPE_LABELS,
+  RELICS,
+  relicAnnexSlots,
   relicDefById,
   relicEffectText,
   relicGrade,
+  relicGradeCost,
+  type OwnedRelic,
+  type RelicRarity,
   type RelicType,
 } from "../../../../core/services/Relics";
+import CardShowcase, { EmptyCardSlot } from "../../../../ui/CardShowcase";
 import GameButton from "../../../../ui/GameButton";
+import GradeBadge from "../../../../ui/GradeBadge";
 import HelpTip from "../../../../ui/HelpTip";
-import { CrownIcon, RelicTypeIcon } from "../../../../ui/icons";
+import { RelicCornerBadges, RelicDisc, RelicPick } from "../../../../ui/RelicDisc";
+import {
+  CoinIcon,
+  CrownIcon,
+  GradeIcon,
+  MaterialIcon,
+  RarityIcon,
+  RelicTypeIcon,
+} from "../../../../ui/icons";
 import styles from "./RelicPanel.module.css";
 
 /**
- * Relics (Fase 5.6, Humberto 25/12): mount the alchemist build
- * here -- one Manopla, one Martelo, one Orbe. Each copy rolled
- * its own attributes and grade (27/12 night), so copies list
- * one by one. Fusing lives in the forge; this screen only
- * equips (the affix also lands here later -- a relic never
- * drops with one). Inventory only shows what you have. Brief
- * subtitle, long text behind "?".
+ * Relíquias do alquimista (Humberto, 28/12): três slots
+ * redondos iguais ao principal do Fundir -- Manopla, Martelo
+ * e Orbe -- e cada círculo é o próprio selecionador, já
+ * filtrado pelo slot, escolhendo só uma. Sem lista embaixo:
+ * a coleção mora no inventário. Melhorar grau usa Fragmento
+ * de Relíquia + moedas no botão Melhorar. Legado equipada
+ * abre slots de anexo pelo grau (II um, III dois): só outra
+ * Legado da mesma categoria anexa (outra família
+ * pode, 28/12), a 50% / 25% do efeito.
  */
-
-const TYPE_ICONS: Record<RelicType, React.ReactNode> = {
-  gauntlet: <RelicTypeIcon type="gauntlet" size={26} />,
-  hammer: <RelicTypeIcon type="hammer" size={26} />,
-  orb: <RelicTypeIcon type="orb" size={26} />,
-};
 
 const TYPE_SUBTITLES: Record<RelicType, string> = {
   gauntlet: "Sinergia e mana",
   hammer: "Efeito dos cards",
   orb: "Ataque elemental ou físico",
 };
+
+type Selector =
+  | { kind: "main"; type: RelicType }
+  | { kind: "annex"; type: RelicType; slot: number };
+
+function sortRelics(relics: OwnedRelic[]): OwnedRelic[] {
+  return [...relics].sort((a, b) => {
+    const rarityOrder =
+      RELIC_RARITIES.indexOf(b.rarity) - RELIC_RARITIES.indexOf(a.rarity);
+    if (rarityOrder !== 0) return rarityOrder;
+    const nameOrder = relicDefById(a.defId)!.name.localeCompare(
+      relicDefById(b.defId)!.name,
+      "pt-BR"
+    );
+    if (nameOrder !== 0) return nameOrder;
+    return relicGrade(b) - relicGrade(a);
+  });
+}
 
 export default function RelicPanel({
   player,
@@ -46,68 +75,148 @@ export default function RelicPanel({
   createPlayer: (props: PlayerProps) => void;
 }) {
   const [message, setMessage] = useState<string | null>(null);
+  const [selector, setSelector] = useState<Selector | null>(null);
+  const [rarityFilter, setRarityFilter] = useState<RelicRarity | "all">("all");
 
   const state = player.relics;
   const usable = player.effectiveRelics;
-  const equippedUids = new Set(
-    Object.values(state.equipped).filter(Boolean) as string[],
-  );
   const byUid = useMemo(
     () => new Map(usable.map((relic) => [relic.uid, relic])),
-    [usable],
+    [usable]
   );
-
-  // Each copy rolled its own attributes (27/12), so the
-  // collection lists relics one by one, best grade first
-  // inside family/rarity -- choosing which copy to equip
-  // (and which to sacrifice in the forge) is the build.
-  const collection = useMemo(
+  const annexedUids = useMemo(
     () =>
-      [...usable].sort((a, b) => {
-        const defA = relicDefById(a.defId)!;
-        const defB = relicDefById(b.defId)!;
-        const typeOrder =
-          RELIC_TYPES.indexOf(defA.type) - RELIC_TYPES.indexOf(defB.type);
-        if (typeOrder !== 0) return typeOrder;
-        const rarityOrder =
-          RELIC_RARITIES.indexOf(b.rarity) - RELIC_RARITIES.indexOf(a.rarity);
-        if (rarityOrder !== 0) return rarityOrder;
-        const nameOrder = defA.name.localeCompare(defB.name, "pt-BR");
-        if (nameOrder !== 0) return nameOrder;
-        return relicGrade(b) - relicGrade(a);
-      }),
-    [usable],
+      new Set(
+        Object.values(state.annexed).flat().filter(Boolean) as string[]
+      ),
+    [state.annexed]
   );
+  const equippedUids = useMemo(
+    () => new Set(Object.values(state.equipped).filter(Boolean) as string[]),
+    [state.equipped]
+  );
+  const fragments = player.economy.materials[RELICS.gradeMaterialId] ?? 0;
+  const coins = player.economy.coins;
 
   const refresh = () => createPlayer(player.toProps());
 
-  const equip = (type: RelicType, uid: string | null) => {
-    if (!player.equipRelic(type, uid)) return;
+  const openSelector = (next: Selector) => {
+    setRarityFilter("all");
+    setSelector(next);
+  };
+
+  const chooseMain = (type: RelicType, relic: OwnedRelic) => {
+    if (!player.equipRelic(type, relic.uid)) return;
     setMessage(null);
+    setSelector(null);
     refresh();
   };
+
+  const clearMain = (type: RelicType) => {
+    if (!player.equipRelic(type, null)) return;
+    setMessage(null);
+    setSelector(null);
+    refresh();
+  };
+
+  const chooseAnnex = (type: RelicType, slot: number, relic: OwnedRelic) => {
+    if (!player.annexRelic(type, slot, relic.uid)) return;
+    setMessage(null);
+    setSelector(null);
+    refresh();
+  };
+
+  const clearAnnex = (type: RelicType, slot: number) => {
+    if (!player.annexRelic(type, slot, null)) return;
+    setMessage(null);
+    setSelector(null);
+    refresh();
+  };
+
+  const improve = (relic: OwnedRelic) => {
+    const result = player.improveRelicGrade(relic.uid);
+    if (!result.ok) {
+      setMessage(result.reason);
+      return;
+    }
+    setMessage(
+      `${relicDefById(result.relic.defId)!.name} subiu para ${RELIC_GRADE_LABELS[relicGrade(result.relic)]}.`
+    );
+    refresh();
+  };
+
+  const mainChoices = (type: RelicType) =>
+    sortRelics(
+      usable.filter((relic) => {
+        const def = relicDefById(relic.defId);
+        return (
+          def?.type === type &&
+          (rarityFilter === "all" || relic.rarity === rarityFilter) &&
+          // Anexada não vira principal sem sair do anexo.
+          (!annexedUids.has(relic.uid) || state.equipped[type] === relic.uid)
+        );
+      })
+    );
+
+  const annexChoices = (type: RelicType, slot: number) => {
+    const mainUid = state.equipped[type];
+    const main = mainUid ? byUid.get(mainUid) : undefined;
+    if (!main) return [];
+    return sortRelics(
+      usable.filter(
+        (relic) =>
+          relic.rarity === "legacy" &&
+          relicDefById(relic.defId)?.type === type &&
+          Boolean(relic.devOnly) === Boolean(main.devOnly) &&
+          !equippedUids.has(relic.uid) &&
+          (!annexedUids.has(relic.uid) ||
+            state.annexed[type][slot] === relic.uid)
+      )
+    );
+  };
+
+  const selectorChoices = selector
+    ? selector.kind === "main"
+      ? mainChoices(selector.type)
+      : annexChoices(selector.type, selector.slot)
+    : [];
+  const selectorMain =
+    selector?.kind === "annex"
+      ? byUid.get(state.equipped[selector.type] ?? "")
+      : undefined;
 
   return (
     <div className={styles.panel}>
       <div className={styles.titleRow}>
         <h3 className={styles.title}>Relíquias</h3>
         <HelpTip label="Como funcionam as relíquias">
-          Monte a build do alquimista: uma Manopla (sinergia; a do Fluxo,
-          da rara para frente, também dá mana), um Martelo (efeito dos
-          cards) e um Orbe (ataque elemental ou físico do nexian). Cada
-          relíquia rola os próprios atributos: Grau I, II ou III conforme
-          onde o valor caiu na faixa da raridade. Para evoluir uma
-          relíquia, use Fundir na forja do alquimista, sacrificando
-          qualquer três da mesma raridade. Relíquias caem só na história,
-          em fases específicas de cada área.
+          Toque num círculo para escolher a relíquia daquele slot: Manopla
+          (sinergia; a do Fluxo, da rara para frente, também dá mana),
+          Martelo (efeito dos cards) e Orbe (ataque elemental ou físico).
+          Cada cópia rola os próprios atributos, Grau I, II ou III.
+          Melhorar grau custa Fragmento de Relíquia + moedas e sobe os
+          valores dentro da faixa, sem rerolar. Legado equipada abre anexo
+          pelo grau: Grau II um espaço, Grau III dois -- só outra Legado da
+          mesma categoria anexa (outra família pode), valendo 50% no primeiro
+          espaço e 25% no
+          segundo. Para evoluir a raridade, use Fundir na forja. Relíquias
+          e fragmentos caem na história, em fases específicas.
           {player.devAllCards
-            ? " Com a chave DEV ligada, cópias DEV liberam equipar e fundir para teste, sem tocar na coleção real."
+            ? " Com a chave DEV ligada, cópias e saldos DEV liberam testar sem tocar na coleção real."
             : ""}
         </HelpTip>
         {player.devAllCards && <span className={styles.devBadge}>DEV</span>}
+        <span className={styles.balances} aria-label="Saldos para melhorar grau">
+          <span>
+            <MaterialIcon size={15} /> {fragments}
+          </span>
+          <span>
+            <CoinIcon size={15} /> {coins}
+          </span>
+        </span>
       </div>
       <p className={styles.subtitle}>
-        Manopla · Martelo · Orbe — a build do alquimista
+        Toque no círculo para escolher · Legado Grau II/III abre anexo
       </p>
 
       <div className={styles.slots} aria-label="Relíquias equipadas">
@@ -115,38 +224,150 @@ export default function RelicPanel({
           const uid = state.equipped[type];
           const relic = uid ? byUid.get(uid) : undefined;
           const def = relic ? relicDefById(relic.defId) : undefined;
+          const cost = relic ? relicGradeCost(relic) : null;
+          const canImprove =
+            !!cost && fragments >= cost.fragments && coins >= cost.coins;
+          const annexSlots = relicAnnexSlots(relic);
           return (
-            <div
-              key={type}
-              className={`${styles.slot} ${relic ? styles[`rarity-${relic.rarity}`] : ""}`}
-            >
-              <span className={styles.slotIcon}>{TYPE_ICONS[type]}</span>
-              <span className={styles.slotType}>{RELIC_TYPE_LABELS[type]}</span>
-              <span className={styles.slotSub}>{TYPE_SUBTITLES[type]}</span>
-              {relic && def ? (
-                <>
-                  <strong className={styles.slotName}>
-                    {def.name}
-                    {relic.rarity === "legacy" && <CrownIcon size={14} />}
-                  </strong>
-                  <span className={styles.slotMeta}>
-                    {RELIC_RARITY_LABELS[relic.rarity]} ·{" "}
-                    {RELIC_GRADE_LABELS[relicGrade(relic)]}
-                    {relic.devOnly ? " · DEV" : ""}
-                  </span>
-                  <span className={styles.slotEffect}>
-                    {relicEffectText(relic)}
-                  </span>
-                  <GameButton
-                    small
-                    onClick={() => equip(type, null)}
-                    aria-label={`Desequipar ${def.name}`}
-                  >
-                    Desequipar
-                  </GameButton>
-                </>
+            <div key={type} className={styles.slotColumn}>
+              <button
+                type="button"
+                className={`${styles.mainCircle} ${
+                  relic ? styles[`rarity-${relic.rarity}`] : ""
+                }`}
+                aria-label={
+                  relic && def
+                    ? `${RELIC_TYPE_LABELS[type]} equipada: ${def.name}. Trocar ${RELIC_TYPE_LABELS[type]}`
+                    : `Escolher ${RELIC_TYPE_LABELS[type]}`
+                }
+                onClick={() => openSelector({ kind: "main", type })}
+              >
+                {relic && def ? (
+                  <>
+                    <RelicCornerBadges relic={relic} shape="circle" />
+                    <span className={styles.discWrap}>
+                      <RelicDisc relic={relic} size="main" />
+                    </span>
+                    <strong>
+                      {def.name}
+                      {relic.rarity === "legacy" && <CrownIcon size={14} />}
+                    </strong>
+                    <small className={styles.mainMeta}>
+                      {RELIC_TYPE_LABELS[type]} · {def.variant}
+                      {relic.devOnly ? " · DEV" : ""}
+                    </small>
+                    <small className={styles.mainEffect}>
+                      {relicEffectText(relic)}
+                    </small>
+                  </>
+                ) : (
+                  <>
+                    <span className={`${styles.emptyDisc}`}>
+                      <RelicTypeIcon type={type} size={52} />
+                    </span>
+                    <strong>Selecionar {RELIC_TYPE_LABELS[type]}</strong>
+                    <small>{TYPE_SUBTITLES[type]}</small>
+                  </>
+                )}
+              </button>
+
+              {relic?.rarity === "legacy" ? (
+                <div
+                  className={styles.annexRow}
+                  aria-label={`Anexos da ${def?.name}`}
+                >
+                  {[0, 1].map((slot) => {
+                    const annexUid = state.annexed[type][slot];
+                    const annex = annexUid ? byUid.get(annexUid) : undefined;
+                    const annexDef = annex
+                      ? relicDefById(annex.defId)
+                      : undefined;
+                    const unlocked = annexSlots > slot;
+                    const share = slot === 0 ? "50%" : "25%";
+                    return (
+                      <button
+                        key={slot}
+                        type="button"
+                        disabled={!unlocked}
+                        className={`${styles.annexCircle} ${
+                          annex ? styles[`rarity-${annex.rarity}`] : ""
+                        } ${unlocked ? "" : styles.annexLocked}`}
+                        aria-label={
+                          !unlocked
+                            ? `Anexo ${slot + 1} abre no Grau ${slot === 0 ? "II" : "III"}`
+                            : annex && annexDef
+                              ? `Anexo ${slot + 1}: ${annexDef.name} a ${share}. Trocar anexo`
+                              : `Escolher anexo ${slot + 1} Legado da mesma categoria a ${share}`
+                        }
+                        onClick={() =>
+                          openSelector({ kind: "annex", type, slot })
+                        }
+                      >
+                        {annex && annexDef ? (
+                          <>
+                            <RelicCornerBadges
+                              relic={annex}
+                              small
+                              shape="circle"
+                            />
+                            <span className={styles.annexDiscWrap}>
+                              <RelicDisc relic={annex} size="small" />
+                            </span>
+                            <strong>{share}</strong>
+                          </>
+                        ) : (
+                          <>
+                            {!unlocked && (
+                              <GradeBadge
+                                grade={slot === 0 ? 2 : 3}
+                                size="sm"
+                                shape="circle"
+                              />
+                            )}
+                            <span className={styles.annexEmptyDisc}>
+                              <RelicTypeIcon type={type} size={28} />
+                            </span>
+                            <strong>
+                              {unlocked ? `Anexar ${share}` : "Anexo"}
+                            </strong>
+                          </>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
               ) : (
-                <span className={styles.slotEmpty}>vazio</span>
+                <div className={styles.annexSpacer} aria-hidden="true" />
+              )}
+
+              {relic && def && (
+                <div className={styles.slotActions}>
+                  {cost ? (
+                    <>
+                      <span className={styles.costLine}>
+                        <MaterialIcon size={14} /> {cost.fragments}
+                        <CoinIcon size={14} /> {cost.coins}
+                        <span className={styles.costHave}>
+                          você tem {fragments} · {coins}
+                        </span>
+                      </span>
+                      <GameButton
+                        variant="primary"
+                        small
+                        className={styles.improveButton}
+                        disabled={!canImprove}
+                        aria-label={`Melhorar grau de ${def.name} para ${RELIC_GRADE_LABELS[cost.nextGrade]}`}
+                        onClick={() => improve(relic)}
+                      >
+                        <GradeIcon size={15} /> Melhorar grau
+                      </GameButton>
+                    </>
+                  ) : (
+                    <span className={styles.maxGrade}>
+                      <GradeIcon size={15} /> Grau máximo
+                    </span>
+                  )}
+                </div>
               )}
             </div>
           );
@@ -159,62 +380,136 @@ export default function RelicPanel({
         </p>
       )}
 
-      {collection.length === 0 ? (
-        <p className={styles.empty}>
-          Nenhuma relíquia ainda. Elas caem na história, em fases específicas de
-          cada área.
-        </p>
-      ) : (
-        <ul className={styles.list} aria-label="Coleção de relíquias">
-          {collection.map((relic) => {
+      {selector && (
+        <CardShowcase
+          wideGap
+          title={
+            selector.kind === "main"
+              ? RELIC_TYPE_LABELS[selector.type]
+              : `Anexo ${selector.slot + 1} · ${selector.slot === 0 ? "50%" : "25%"}`
+          }
+          subtitle={
+            selector.kind === "main"
+              ? `${selectorChoices.length} relíquias · toque para equipar`
+              : `Legado · mesma categoria${selectorMain ? ` de ${relicDefById(selectorMain.defId)!.name}` : ""}`
+          }
+          ariaLabel={
+            selector.kind === "main"
+              ? `Selecionador de ${RELIC_TYPE_LABELS[selector.type]}`
+              : `Selecionador de anexo ${selector.slot + 1}`
+          }
+          closeLabel="Fechar selecionador de relíquias"
+          onClose={() => setSelector(null)}
+          navPrevLabel="Relíquias anteriores"
+          navNextLabel="Próximas relíquias"
+          listLabel="Relíquias para escolher"
+          filters={
+            <div className={styles.selectorTools}>
+              {selector.kind === "main" && (
+                <div
+                  className={styles.iconFilters}
+                  role="group"
+                  aria-label="Filtrar raridade"
+                >
+                  <button
+                    type="button"
+                    className={`${styles.iconFilter} ${rarityFilter === "all" ? styles.iconFilterActive : ""}`}
+                    aria-pressed={rarityFilter === "all"}
+                    aria-label="Filtrar todas as raridades"
+                    title="Todas as raridades"
+                    onClick={() => setRarityFilter("all")}
+                  >
+                    <GradeIcon size={20} />
+                  </button>
+                  {RELIC_RARITIES.map((rarity) => (
+                    <button
+                      key={rarity}
+                      type="button"
+                      className={`${styles.iconFilter} ${rarityFilter === rarity ? styles.iconFilterActive : ""}`}
+                      aria-pressed={rarityFilter === rarity}
+                      aria-label={`Filtrar ${RELIC_RARITY_LABELS[rarity]}`}
+                      title={RELIC_RARITY_LABELS[rarity]}
+                      onClick={() => setRarityFilter(rarity)}
+                    >
+                      <RarityIcon rarity={rarity} size={22} />
+                      <span>
+                        {
+                          usable.filter(
+                            (r) =>
+                              relicDefById(r.defId)?.type === selector.type &&
+                              r.rarity === rarity &&
+                              !annexedUids.has(r.uid)
+                          ).length
+                        }
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              )}
+              {selector.kind === "main" && state.equipped[selector.type] && (
+                <GameButton
+                  variant="ghost"
+                  small
+                  onClick={() => clearMain(selector.type)}
+                >
+                  Desequipar
+                </GameButton>
+              )}
+              {selector.kind === "annex" &&
+                state.annexed[selector.type][selector.slot] && (
+                  <GameButton
+                    variant="ghost"
+                    small
+                    onClick={() => clearAnnex(selector.type, selector.slot)}
+                  >
+                    Tirar anexo
+                  </GameButton>
+                )}
+            </div>
+          }
+          empty={
+            selectorChoices.length === 0 ? (
+              <EmptyCardSlot
+                label={
+                  selector.kind === "main"
+                    ? `Sem ${RELIC_TYPE_LABELS[selector.type].toLowerCase()} aqui`
+                    : "Sem Legado da família"
+                }
+              />
+            ) : undefined
+          }
+        >
+          {selectorChoices.map((relic) => {
             const def = relicDefById(relic.defId)!;
-            const equippedHere = equippedUids.has(relic.uid);
+            const selected =
+              selector.kind === "main"
+                ? state.equipped[selector.type] === relic.uid
+                : state.annexed[selector.type][selector.slot] === relic.uid;
             return (
-              <li
-                key={relic.uid}
-                className={`${styles.row} ${styles[`rarity-${relic.rarity}`]}`}
-              >
-                <span className={styles.rowIcon}>{TYPE_ICONS[def.type]}</span>
-                <span className={styles.rowBody}>
-                  <strong className={styles.rowName}>
-                    {def.name}
-                    {relic.rarity === "legacy" && <CrownIcon size={14} />}
-                  </strong>
-                  <span className={styles.rowMeta}>
-                    {RELIC_TYPE_LABELS[def.type]} · {def.variant} ·{" "}
-                    {RELIC_RARITY_LABELS[relic.rarity]} ·{" "}
-                    {RELIC_GRADE_LABELS[relicGrade(relic)]}
-                    {relic.devOnly ? " · DEV" : ""}
-                    {equippedHere ? " · equipada" : ""}
-                  </span>
-                  <span className={styles.rowEffect}>
-                    {relicEffectText(relic)}
-                  </span>
-                </span>
-                <span className={styles.rowActions}>
-                  {equippedHere ? (
-                    <GameButton
-                      small
-                      onClick={() => equip(def.type, null)}
-                      aria-label={`Desequipar ${def.name}`}
-                    >
-                      Desequipar
-                    </GameButton>
-                  ) : (
-                    <GameButton
-                      small
-                      variant="gold"
-                      onClick={() => equip(def.type, relic.uid)}
-                      aria-label={`Equipar ${def.name} ${RELIC_GRADE_LABELS[relicGrade(relic)]}`}
-                    >
-                      Equipar
-                    </GameButton>
-                  )}
-                </span>
+              <li key={relic.uid} className={styles.pickWrap}>
+                <RelicPick
+                  relic={relic}
+                  selected={selected}
+                  meta={
+                    equippedUids.has(relic.uid) && !selected
+                      ? "equipada"
+                      : undefined
+                  }
+                  label={
+                    selector.kind === "main"
+                      ? `Equipar ${def.name} ${RELIC_GRADE_LABELS[relicGrade(relic)]}`
+                      : `Anexar ${def.name} ${RELIC_GRADE_LABELS[relicGrade(relic)]} a ${selector.slot === 0 ? "50%" : "25%"}`
+                  }
+                  onClick={() =>
+                    selector.kind === "main"
+                      ? chooseMain(selector.type, relic)
+                      : chooseAnnex(selector.type, selector.slot, relic)
+                  }
+                />
               </li>
             );
           })}
-        </ul>
+        </CardShowcase>
       )}
     </div>
   );

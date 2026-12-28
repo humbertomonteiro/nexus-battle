@@ -129,16 +129,23 @@
 }
 .track {
   display: flex;
-  gap: 0.7rem;
+  gap: var(--showcase-track-gap);
   align-items: flex-start;
   width: max-content;
   min-width: 100%;
   margin: 0;
-  padding: 0.35rem 0.3rem 0.45rem;
+  padding: 1rem 1.1rem 0.65rem;
   list-style: none;
 }
 .track > li {
   flex-shrink: 0;
+}
+/* Seletor de relíquias (Humberto, 28/12): selo de raridade
+   meio fora à esquerda e de grau meio fora à direita -- o
+   gap precisa passar dos dois meios selos somados, senão o
+   grau de uma relíquia sobrepõe a raridade da vizinha. */
+.trackWide {
+  gap: var(--showcase-track-gap-wide);
 }
 /* Slot de card vazio (Humberto, 27/12): sem cards, o mostrador
    mostra a forma do card vazio — ícone no centro, rótulo curto
@@ -146,7 +153,7 @@
 .emptyWrap {
   display: flex;
   justify-content: flex-start;
-  padding: 0.35rem 0.3rem 0.45rem;
+  padding: 1rem 1.1rem 0.65rem;
 }
 .emptySlot {
   width: min(148px, 34dvh);
@@ -338,18 +345,19 @@
   flex-shrink: 0;
 }
 
-/* Toque mobile: carta no centro, explicação à direita. */
-.tapOverlay {
+/* Pressionar no mobile: carta no centro, explicação à
+   direita, sem capturar o toque (soltar fecha). */
+.pressOverlay {
   position: fixed;
   inset: 0;
   z-index: 90;
   display: grid;
   place-items: center;
   padding: 1rem;
-  overflow-y: auto;
+  pointer-events: none;
   background: color-mix(in srgb, var(--color-black) 78%, transparent);
 }
-.tapBox {
+.pressBox {
   width: min(780px, 96vw);
   display: flex;
   flex-direction: column;
@@ -357,20 +365,19 @@
   gap: 0.55rem;
   padding: 0.45rem;
   overflow: visible;
-  animation: showcaseRise 0.28s cubic-bezier(0.22, 0.8, 0.24, 1);
 }
-.tapStage {
+.pressStage {
   width: 100%;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
 }
-.tapCard {
+.pressCard {
   grid-column: 2;
   transform: scale(1.02);
   margin: 0.7rem 0;
 }
-.tapInfo {
+.pressInfo {
   grid-column: 3;
   justify-self: start;
   width: min(320px, calc(50vw - 92px));
@@ -382,17 +389,11 @@
     var(--color-surface-950) 58%
   );
 }
-.tapReason {
+.pressReason {
   margin: 0;
   font-size: 0.78rem;
   color: var(--color-red-200);
   text-align: center;
-}
-.tapActions {
-  display: flex;
-  justify-content: center;
-  gap: 0.55rem;
-  flex-wrap: wrap;
 }
 
 @media (max-height: 500px) and (orientation: landscape) {
@@ -420,6 +421,9 @@
   .filters {
     padding-bottom: 5px;
   }
+  .trackWide {
+    gap: calc(24px + 0.6rem);
+  }
   .emptySlot {
     width: min(112px, 27dvh);
     gap: 0.45rem;
@@ -432,33 +436,30 @@
   .emptyLabel {
     font-size: 0.64rem;
   }
-  .tapBox {
+  .pressBox {
     gap: 0.35rem;
     padding: 0.25rem;
   }
-  .tapCard {
+  .pressCard {
     transform: scale(0.82);
     margin: -0.65rem 0;
   }
-  .tapInfo {
+  .pressInfo {
     width: min(300px, calc(50vw - 82px));
     margin-left: 0.7rem;
     padding: 0.5rem 0.6rem 0.55rem;
   }
-  .tapInfo strong {
+  .pressInfo strong {
     font-size: 0.86rem;
   }
-  .tapInfo .explanationStats {
+  .pressInfo .explanationStats {
     font-size: 0.72rem;
   }
-  .tapInfo .explanationLine {
+  .pressInfo .explanationLine {
     font-size: 0.7rem;
     line-height: 1.28;
   }
-  .tapActions {
-    gap: 0.45rem;
   }
-}
 @media (max-width: 760px) and (orientation: portrait) {
   .aboveStrip {
     left: 0.3rem;
@@ -467,33 +468,33 @@
   .subtitle {
     display: none;
   }
-  .tapBox {
+  .pressBox {
     width: 98vw;
   }
-  .tapCard {
+  .pressCard {
     transform: scale(0.78);
     margin: -0.8rem -0.9rem;
   }
-  .tapInfo {
+  .pressInfo {
     width: calc(50vw - 64px);
     margin-left: 0.45rem;
     padding: 0.45rem 0.5rem;
   }
-  .tapInfo strong {
+  .pressInfo strong {
     font-size: 0.78rem;
   }
-  .tapInfo .explanationStats {
+  .pressInfo .explanationStats {
     grid-template-columns: 1fr;
     font-size: 0.68rem;
   }
-  .tapInfo .explanationLine {
+  .pressInfo .explanationLine {
     font-size: 0.66rem;
     line-height: 1.25;
   }
 }
 @media (prefers-reduced-motion: reduce) {
   .panel,
-  .tapBox {
+  .pressBox {
     animation-duration: 0.01ms;
   }
   .nav {

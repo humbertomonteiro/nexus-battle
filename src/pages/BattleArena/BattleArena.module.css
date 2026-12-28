@@ -10984,3 +10984,44 @@
     transform: none;
   }
 }
+
+/* Selo de grau meio fora (Humberto, 28/12): mesmo círculo
+   das relíquias no canto superior direito da placa de
+   habilidade; a grade reserva respiro para não cortar e o
+   dano desce do canto. */
+.skillZone .skillBarSkills {
+  padding-top: 0.72rem;
+  padding-right: 0.72rem;
+}
+.skillZone .skillPlaque {
+  position: relative;
+  overflow: visible;
+}
+.skillZone .skillDamage {
+  margin-top: 0.42rem;
+}
+.plateSkillItem {
+  position: relative;
+}
+.plateSkillRow {
+  position: relative;
+  overflow: visible;
+}
+.plateSkills {
+  padding-top: 0.55rem;
+  padding-right: 0.55rem;
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .skillZone .skillBarSkills {
+    padding-top: 0.58rem;
+    padding-right: 0.58rem;
+  }
+  .skillZone .skillDamage {
+    margin-top: 0.34rem;
+  }
+}
+
+.skillZone .skillBarSkills { padding-right: 18px; }
+@media (max-height: 500px) and (orientation: landscape) {
+  .skillZone .skillBarSkills { padding-right: 16px; }
+}

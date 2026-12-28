@@ -125,19 +125,17 @@ describe("peça criada no inventário, deck e forja", () => {
 
     expect(host.textContent).toContain(CREATED_NAME);
     expect(host.textContent).toContain("TODOS OS CARDS (57)");
-    expect(host.textContent).toContain("11/57 obtidos");
+    expect(host.textContent).toContain("11/57");
     expect(host.textContent).toContain("2 cópia(s) · 1 sobrando");
     expect(
       host.querySelectorAll(`[aria-label^="${CREATED_NAME} —"]`)
     ).toHaveLength(1);
 
-    // Filtros de posse e raridade mantêm a criada obtida.
-    await click(host.querySelector('[aria-label="Abrir filtros"]'));
-    await click(buttonByText(document.body, "Obtidos"));
-    await click(buttonByText(document.body, "Comum"));
-    await click(buttonByText(document.body, "Pronto"));
+    // Só ícones + busca (28/12): sem botão abrindo popup de
+    // filtros; o filtro de raridade por ícone mantém a criada.
+    expect(host.querySelector('[aria-label="Abrir filtros"]')).toBeFalsy();
+    await click(host.querySelector('[aria-label="Filtrar: Comum"]'));
     expect(host.textContent).toContain(CREATED_NAME);
-    expect(host.textContent).not.toContain("Não obtido");
 
     // Busca pelo nome próprio encontra só ela.
     const search = host.querySelector(
@@ -179,6 +177,11 @@ describe("peça criada no inventário, deck e forja", () => {
 
     const deckHost = await render(
       <DeckPanel player={player} createPlayer={() => undefined} />
+    );
+    // Aba Decks: clicar num box abre os mostradores.
+    await click(
+      deckHost.querySelector('[aria-label^="Montar Deck Iniciante"]') ??
+        deckHost.querySelector('[aria-label^="Montar "]')
     );
     const deckSearch = deckHost.querySelector(
       'input[aria-label="Buscar card para o deck"]'

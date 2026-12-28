@@ -238,9 +238,14 @@ describe("pontos de atributo do humano", () => {
 
   test("bônus do humano aplica no parceiro sem virar atributo do nexian", () => {
     const humanStats: HumanStatPoints = {
-      accuracy: 5,
+      hpMax: 3,
+      physicalAtk: 2,
+      elementalAtk: 4,
+      def: 1,
+      vel: 2,
       resistance: 6,
       critical: 7,
+      accuracy: 5,
       unspent: 0,
     };
     const battle = new Battle(
@@ -249,6 +254,14 @@ describe("pontos de atributo do humano", () => {
     );
     const nexian = battle.getBattleState().player1.activeNexian;
     expect(nexian.getEffectiveStat("accuracy")).toBe(105);
+    // Pontos em todos os stats (28/12): HP paga 2/ponto e a
+    // batalha começa cheia nele; atk/def/vel somam 1/ponto.
+    expect(nexian.stats.hpMax).toBe(156);
+    expect(nexian.stats.hp).toBe(156);
+    expect(nexian.getEffectiveStat("physicalAtk")).toBe(22);
+    expect(nexian.getEffectiveStat("elementalAtk")).toBe(24);
+    expect(nexian.getEffectiveStat("def")).toBe(11);
+    expect(nexian.getEffectiveStat("vel")).toBe(20);
     expect(nexian.getEffectiveStat("resistance")).toBe(6);
     expect(nexian.getEffectiveStat("critical")).toBe(7);
     // The nexian's own stored attributes are untouched.
@@ -272,15 +285,26 @@ describe("pontos de atributo do humano", () => {
       { accuracy: 3, resistance: 2, critical: 1, unspent: 99 },
       4
     );
-    expect(kept).toEqual({ accuracy: 3, resistance: 2, critical: 1, unspent: 2 });
+    expect(kept).toEqual({
+      hpMax: 0, physicalAtk: 0, elementalAtk: 0, def: 0, vel: 0,
+      resistance: 2, critical: 1, accuracy: 3, unspent: 2,
+    });
+    // Acima do teto por stat: excedente volta como ponto livre.
+    const capped = normalizeHumanStatPoints({ critical: 10, unspent: 0 }, 10);
+    expect(capped.critical).toBe(6);
+    expect(capped.unspent).toBe(4);
   });
 
   test("oponente com distribuição equivalente equilibrada", () => {
     const points = balancedHumanStatPoints(5);
-    const total = points.accuracy + points.resistance + points.critical;
-    expect(total).toBe(humanStatPointsEarned(5));
+    const values = [
+      points.hpMax, points.physicalAtk, points.elementalAtk, points.def,
+      points.vel, points.resistance, points.critical, points.accuracy,
+    ];
+    expect(values.reduce((sum, value) => sum + value, 0)).toBe(
+      humanStatPointsEarned(5)
+    );
     expect(points.unspent).toBe(0);
-    const values = [points.accuracy, points.resistance, points.critical];
     expect(Math.max(...values) - Math.min(...values)).toBeLessThanOrEqual(1);
   });
 });

@@ -33,6 +33,8 @@ Tudo que é importante e recorrente mora no `:root` desse arquivo:
 | Raça/povo | `--people-*` (+ `-dark`/`-edge`) | cor de povo sempre igual |
 | Equipamento/escolha | `--equipment-*`, `--choice-*` | arma, escudo, armadura e subclasses |
 | Recurso | `--mana-*`, `--turn-amber`, `--cooldown-amber`, `--hp-*`, `--synergy-*` | mana, turno, cooldown, HP e sinergia |
+| Grau/raridade | `--grade-badge-*` | selos circulares: grau à direita, raridade à esquerda |
+| Navegação/header | `--nav-*`, `--header-*` | rail fixo e header |
 
 Regra prática: se o valor aparece em mais de um lugar ou representa um
 padrão, ele é token. Cor, radius, fonte ou sombra literal fora do root só
@@ -113,7 +115,12 @@ Antes de escrever CSS novo, procure o componente que já resolve:
   (mana/HP) sempre no card e explicação mais larga que o card,
   em linhas curtas com ícone + número (custo, duração, atributo
   por linha, reação, habilidade biológica), no hover desktop
-  acima do card e no toque mobile ao lado da carta;
+  acima do card e, no mobile, pressionando ao lado da carta
+  (`usePressPreview`/`CardPressPreview` compartilhados:
+  clicar seleciona direto em decks, aprimorar, batalha e
+  receitas — sem fluxo clicar→detalhe→selecionar; detalhe
+  mobile é só pressionando, soltou fechou e o clique do
+  soltar não seleciona; arrastar para rolar cancela);
   sem cards, mostra slot de card vazio (`EmptyCardSlot`) com
   ícone e rótulo curto, nunca parágrafo explicando; vazio por
   filtro/busca avisa “Filtro aplicado” no slot com botão
@@ -127,6 +134,25 @@ Antes de escrever CSS novo, procure o componente que já resolve:
   materializar, nenhum card mostrado continua jogável
   (mana para card de mana, HP para o pacto biológico —
   card de outro slot fora do filtro não segura aberto);
+- Aba Decks: três boxes do mesmo tamanho usando todo o
+  espaço do painel central, um por deck, com
+  total de cards, quantos de cada tipo (ícones dos slots
+  maiores em 3 colunas x 2 linhas, zero apagado) e quantos
+  de cada custo de mana igual aos tipos: grade fixa de
+  5 colunas x 2 linhas (custos 1 a 9 e a célula HP dos
+  biológicos), cristal azul com o gasto dentro como no card
+  e a quantidade embaixo, zero apagado -- linha por custo
+  quebrava o box com vários gastos. Clicar num box
+  abre dois mostradores: embaixo o `CardShowcase` com busca
+  e filtros só com ícones, aberto para ir escolhendo; em
+  cima o deck sendo montado em cards de verdade (sem opção
+  de tirar em cima; tirar a seleção é no de baixo: clicar
+  no card já selecionado tira, e o botão de menos também),
+  com a quantidade de cada tipo com ícones apenas no de
+  cima -- a carta escolhida sobe para ele e Salvar deck
+  (principal vivo) fecha os dois. Fechar com mudança não salva pede
+  decisão; desmontar cópia sobrando segue no ícone sob o
+  card, atrás do aviso;
 - `CardFilterPopup` — filtro padrão com chips;
 - `CardIconFilters` — filtros do mostrador só com ícones, igual
   aos slots sem a caixa do slot: equipamento pela forma,
@@ -156,8 +182,16 @@ Antes de escrever CSS novo, procure o componente que já resolve:
   principal, abrem o selecionador com qualquer relíquia da
   mesma raridade da principal — escolhe os três e fecha.
   Botão Fundir é o principal vivo do root, só habilita com
-  os três, chance acima dele (85/50/30%, joia garante o
-  Legado); desabilitado cinza, diferença clara. Fundir anima o objeto brilhando:
+  os três, chance curta acima dele (85/50/30%, joia garante o
+  Legado) e sem caixa de explicação ao redor do botão -- o
+  sistema de chance mora no `?` do canto direito, seletores
+  grandes com respiro no desktop e no mobile (28/12) e o
+  selecionador de relíquias (principal, sacrifícios e
+  alquimista) com gap largo na trilha
+  (`--showcase-track-gap-wide`, maior que os dois meios
+  selos somados) para o grau de uma relíquia nunca
+  sobrepor a raridade da vizinha;
+  desabilitado cinza, diferença clara. Fundir anima o objeto brilhando:
   sucesso aumenta o brilho na nova raridade, falha apaga
   tremendo, com sons de forja; reduced-motion suaviza, não
   some. Cada cópia rola os próprios atributos (inteiro na
@@ -170,12 +204,104 @@ Antes de escrever CSS novo, procure o componente que já resolve:
   fundir, a principal mantém a família e rerola na nova
   faixa; afixo não vem com a relíquia, entra depois na aba
   de relíquias do humano. Layout da relíquia: ícone de
-  raridade no canto superior esquerdo e grau no canto
-  superior direito (selecionador, círculos e criada).
+  raridade no canto superior esquerdo e grau no selo
+  circular meio fora do canto superior direito
+  (selecionador, círculos e criada).
   Sucesso não é aviso de "deu certo": mostra a relíquia
   criada com animação pelo grau (I sobe, II pulsa, III
   estoura o brilho), botão Equipar levando à aba de
   relíquias e Fechar -- clique fora também fecha;
+- Relíquias do alquimista (28/12): três slots redondos
+  iguais ao principal do Fundir (Manopla/Martelo/Orbe),
+  cada círculo o próprio selecionador já filtrado pelo
+  slot, escolhendo só uma; sem lista embaixo (coleção no
+  inventário, categoria Relíquias). A mesma aparência
+  redonda do selecionador (`RelicDisc`/`RelicPick`: disco
+  na cor dark da raridade, raridade canto superior
+  esquerdo, grau no selo circular meio fora do canto
+  superior direito) vale no Fundir,
+  no alquimista e no inventário. Melhorar grau no botão
+  Melhorar, com Fragmento de Relíquia + moedas acima do
+  botão. Legado equipada abre anexo pelo grau -- II um
+  círculo menor, III dois -- e só outra Legado da mesma
+  categoria anexa (outra família pode), a 50% no primeiro
+  e 25% no segundo;
+  anexo fechado mostra o grau que abre, cinza explícito; anexo é
+  círculo de verdade (nunca oval), com pouca informação dentro --
+  disco + porcentagem -- e espaço para a imagem futura identificar
+  a relíquia (28/12);
+- Nexian (28/12): habilidades do mesmo jeito, só cores e
+  boxes de treino/troca no dark sólido do root (principal
+  vivo, desabilitado cinza, box 8px, botão 4px). Botões
+  Treinar/Trocar dentro do box da habilidade, lado esquerdo
+  (nada meio fora da placa), e o clicado fica ativo no
+  principal vivo enquanto o box dele está aberto. Menu do nexian diz **Treinar**
+  (nome curto, sem vazar); treinamento em duas colunas de boxes maiores (8 stats =
+  4 linhas) preenchendo todo o painel central -- a grade
+  estica e a altura dos stats cresce um pouco --, com o
+  brilho de celebração dos 80% só no life, nunca no box.
+  Progresso lê base sem buff -> build por origem (ícone de
+  habilidades/relíquias/pontos/treinamento + número) -> final,
+  linhas um pouco mais altas e chip de buff clicável mostrando
+  pequeno de onde vem o buff; ícone de stat um pouco maior no
+  Progresso e no Treinar (`--stat-icon-orb`),
+  com poder, nível/EXP, identidade/passiva, evolução,
+  sinergia e deck ativo em chips. Pontos saíram do alquimista:
+  botão "Pontos: N" no canto superior direito do painel
+  central do início abre o menu de distribuição em todos os
+  8 stats, com teto por stat (HP paga 2 por ponto). Início
+  (28/12): centro sem nome nem stats, personagens maiores e
+  só o botão de pontos; menu da direita do início só com o
+  botão de Batalha;
+- `GradeBadge` — grau sempre num círculo meio dentro / meio fora do
+  canto superior direito da placa, do box ou do círculo (relíquias no
+  Fundir/alquimista/inventário/criada e habilidades no kit e na
+  batalha; comparação de treino usa o mesmo círculo no fluxo). O
+  dourado cresce com o grau, o nome visível da habilidade não repete
+  o numeral romano e toda grade reserva respiro no topo/direita para
+  o selo não ser cortado nem escondido -- no mobile, os círculos de
+  relíquia encolhem e os anexos ficam abaixo da principal, visíveis.
+  Painel central nunca rola no eixo x: só o y rola, conteúdo largo
+  encolhe/quebra dentro dele. No Aprimorar, o deck ativo em batalha
+  leva um ícone pequeno de deck no canto do botão da fonte;
+- Navegação fixa (28/12): rail à esquerda sempre igual
+  (`GameNav`: Início, Alquimista, Nexian, Inventário, ícone +
+  nome curto + número do atalho 1-4), item ativo no vermelho
+  escuro com dourado; Batalha saiu do rail e mora no menu da
+  direita do início, que só tem esse botão. O centro troca o
+  conteúdo e a direita é o contexto (seções do alquimista/
+  nexian, categorias do inventário em linhas), no mesmo dark
+  sólido do rail (tokens `--nav-*`) e **sem voltar/trocar** --
+  o rail já leva a qualquer área; itens do rail começam em
+  cima, sem esticar nem centralizar (Início no topo). Header
+  no dark sólido do root, **sem indicador de caminho**:
+  imagem pequena do guerreiro à esquerda do nome e saldos em
+  chips pílula à direita. A última aba (área + seção) fica
+  lembrada ao reabrir. Atalho de teclado nunca rouba tecla de
+  campo de busca/texto. Inventário: menu direito todo em
+  linhas (ícone + nome) e, no topo do painel central, só
+  filtros por ícone (`CardIconFilters` nos cards) ao lado do
+  input de busca, numa linha só -- sem ícone de funil
+  decorativo, sem botão DEV e sem botão abrindo popup de
+  filtros; todo item com
+  fundo dark da própria raridade e espaço entre uma relíquia
+  e outra. Tela do player: sem pontos do humano no centro e
+  sem decks; nome ao lado da imagem e Começar do zero atrás
+  de `DecisionPopup` (mesmo guerreiro/parceiro, progresso
+  zerado). Filtros de ícone um do lado do outro, numa linha
+  só (equipamento, raridade e biológica), para abrir espaço
+  no painel; relíquias do inventário usando todo o espaço do
+  painel (colunas esticam) com gap maior que os dois selos
+  meio fora somados, para grau/raridade nunca se tocarem e todo item mais dark, em gradiente da cor da
+  raridade para o preto (`--rarity-*-item-bg` no root, vale
+  para o box/disco da relíquia). Batalha mora no topo do
+  menu da direita do início, e a dupla fica maior e
+  centralizada no painel central. A área central do player
+  segue o padrão das outras áreas centrais: mesma borda,
+  radius, sombra e fundo dark, sem rolagem no eixo x; o
+  menu lateral direito do player também nunca rola no eixo
+  x -- só o y rola e os títulos cabem na lateral compacta
+  sem corte;
 - `HelpTip` — `?` de explicação curta e setorizada;
 - `ManaOrb` — cristal/orbe de mana;
 - `src/ui/icons.tsx` — ícones SVG do game (elemento, povo, raridade,
