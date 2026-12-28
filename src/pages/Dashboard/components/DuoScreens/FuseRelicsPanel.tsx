@@ -1,13 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Player, PlayerProps } from "../../../../core/entities/Player";
 import {
+  RELIC_GRADE_LABELS,
   RELIC_RARITIES,
   RELIC_RARITY_LABELS,
   RELIC_TYPES,
   RELIC_TYPE_LABELS,
   RELICS,
+  relicBandText,
   relicDefById,
   relicEffectText,
+  relicGrade,
   sacrificeTerms,
   type OwnedRelic,
   type RelicRarity,
@@ -33,8 +36,11 @@ import styles from "./FuseRelicsPanel.module.css";
  * próprio selecionador: clicar sobe o mostrador das receitas com
  * as relíquias. Embaixo, três círculos menores já em tela, mas
  * desativados enquanto a principal estiver vazia; clicar em
- * qualquer um abre o selecionador já filtrado pela família e
- * raridade da principal, escolhe os três e fecha. O botão só
+ * qualquer um abre o selecionador já filtrado pela raridade
+ * da principal (qualquer relíquia da mesma raridade serve,
+ * 27/12 noite), escolhe os três e fecha. Cada cópia mostra
+ * grau e valores próprios; ao subir, a principal mantém a
+ * família e rerola os atributos na nova faixa. O botão só
  * habilita com os três, com a chance acima dele: comum→rara
  * 85%, rara→lendária 50%, lendária→Legado 30% ou garantido com
  * joias. Ao fundir, o objeto brilha carregando; sucesso aumenta
@@ -49,29 +55,9 @@ const TYPE_ICONS: Record<RelicType, (size: number) => React.ReactNode> = {
   orb: (size) => <RelicTypeIcon type="orb" size={size} />,
 };
 
-interface RelicStack {
-  key: string;
-  defId: string;
-  rarity: RelicRarity;
-  devOnly: boolean;
-  relics: OwnedRelic[];
-}
-
-function stackRelics(relics: OwnedRelic[]): RelicStack[] {
-  const grouped = new Map<string, RelicStack>();
-  for (const relic of relics) {
-    const key = `${relic.defId}-${relic.rarity}-${relic.devOnly ? "dev" : "real"}`;
-    const stack = grouped.get(key) ?? {
-      key,
-      defId: relic.defId,
-      rarity: relic.rarity,
-      devOnly: Boolean(relic.devOnly),
-      relics: [],
-    };
-    stack.relics.push(relic);
-    grouped.set(key, stack);
-  }
-  return [...grouped.values()].sort((a, b) => {
+/** Copies one by one (each rolled its own values), best grade first. */
+function sortRelics(relics: OwnedRelic[]): OwnedRelic[] {
+  return [...relics].sort((a, b) => {
     const defA = relicDefById(a.defId)!;
     const defB = relicDefById(b.defId)!;
     const typeOrder =
@@ -80,7 +66,9 @@ function stackRelics(relics: OwnedRelic[]): RelicStack[] {
     const rarityOrder =
       RELIC_RARITIES.indexOf(a.rarity) - RELIC_RARITIES.indexOf(b.rarity);
     if (rarityOrder !== 0) return rarityOrder;
-    return defA.name.localeCompare(defB.name, "pt-BR");
+    const nameOrder = defA.name.localeCompare(defB.name, "pt-BR");
+    if (nameOrder !== 0) return nameOrder;
+    return relicGrade(b) - relicGrade(a);
   });
 }
 
@@ -143,8 +131,8 @@ export default function FuseRelicsPanel({
     terms !== null && terms.jewelCost > 0 && jewels < terms.jewelCost;
   const fusing = phase !== null;
 
-  const mainStacks = useMemo(
-    () => stackRelics(usable.filter((r) => r.rarity === rarityFilter)),
+  const mainChoices = useMemo(
+    () => sortRelics(usable.filter((r) => r.rarity === rarityFilter)),
     [usable, rarityFilter]
   );
 
@@ -153,7 +141,8 @@ export default function FuseRelicsPanel({
     return usable.filter((relic) => {
       const def = relicDefById(relic.defId);
       return (
-        def?.type === mainDef.type &&
+        // Any relic of the same rarity sacrifices (27/12).
+        Boolean(def) &&
         relic.rarity === main.rarity &&
         Boolean(relic.devOnly) === Boolean(main.devOnly) &&
         relic.uid !== main.uid &&
@@ -161,8 +150,8 @@ export default function FuseRelicsPanel({
       );
     });
   }, [usable, main, mainDef, equippedUids]);
-  const sacrificeStacks = useMemo(
-    () => stackRelics(eligibleSacrifices),
+  const sacrificeChoices = useMemo(
+    () => sortRelics(eligibleSacrifices),
     [eligibleSacrifices]
   );
   const sacrifices = sacrificeUids
@@ -174,11 +163,8 @@ export default function FuseRelicsPanel({
     : undefined;
   const displaySacrifices = animSnapshot?.sacrifices ?? sacrifices;
 
-  const chooseMain = (stack: RelicStack) => {
-    const uid =
-      stack.relics.find((r) => equippedUids.has(r.uid))?.uid ??
-      stack.relics[0].uid;
-    setMainUid(uid);
+  const chooseMain = (relic: OwnedRelic) => {
+    setMainUid(relic.uid);
     setSacrificeUids([]);
     setSelector(null);
     setConfirming(false);
@@ -186,22 +172,15 @@ export default function FuseRelicsPanel({
     setLegacyWithJewels(false);
   };
 
-  const toggleSacrifice = (stack: RelicStack, delta: 1 | -1) => {
-    if (delta === 1) {
+  const toggleSacrifice = (relic: OwnedRelic) => {
+    if (sacrificeUids.includes(relic.uid)) {
+      setSacrificeUids(sacrificeUids.filter((uid) => uid !== relic.uid));
+    } else {
       if (sacrificeUids.length >= RELICS.sacrificeCount) return;
-      const next = stack.relics.find((r) => !sacrificeUids.includes(r.uid));
-      if (!next) return;
-      const chosen = [...sacrificeUids, next.uid];
+      const chosen = [...sacrificeUids, relic.uid];
       setSacrificeUids(chosen);
       // Escolheu os três, o selecionador fecha (27/12).
       if (chosen.length >= RELICS.sacrificeCount) setSelector(null);
-    } else {
-      const selected = stack.relics.filter((r) =>
-        sacrificeUids.includes(r.uid)
-      );
-      const last = selected[selected.length - 1];
-      if (!last) return;
-      setSacrificeUids(sacrificeUids.filter((uid) => uid !== last.uid));
     }
     setConfirming(false);
   };
@@ -281,52 +260,39 @@ export default function FuseRelicsPanel({
         : "";
 
   const relicPick = (
-    stack: RelicStack,
+    relic: OwnedRelic,
     onPick: () => void,
     label: string,
-    selectedHere = 0
+    selected = false
   ) => {
-    const def = relicDefById(stack.defId)!;
-    const equippedHere = stack.relics.some((r) => equippedUids.has(r.uid));
+    const def = relicDefById(relic.defId)!;
+    const equippedHere = equippedUids.has(relic.uid);
     return (
-      <li key={stack.key} className={styles.pickWrap}>
+      <li key={relic.uid} className={styles.pickWrap}>
         <button
           type="button"
-          className={`${styles.pick} ${styles[`rarity-${stack.rarity}`]} ${
-            selectedHere > 0 ? styles.pickActive : ""
+          className={`${styles.pick} ${styles[`rarity-${relic.rarity}`]} ${
+            selected ? styles.pickActive : ""
           }`}
           aria-label={label}
-          aria-pressed={selectedHere > 0}
+          aria-pressed={selected}
           onClick={onPick}
         >
           <span className={styles.pickDisc}>{TYPE_ICONS[def.type](34)}</span>
           <span className={styles.pickText}>
             <strong>
-              {def.name}
-              {stack.relics.length > 1 ? ` ×${stack.relics.length}` : ""}
+              {def.name} · {RELIC_GRADE_LABELS[relicGrade(relic)]}
             </strong>
             <small>
               {RELIC_TYPE_LABELS[def.type]} · {def.variant} ·{" "}
-              {RELIC_RARITY_LABELS[stack.rarity]}
-              {stack.devOnly ? " · DEV" : ""}
+              {RELIC_RARITY_LABELS[relic.rarity]}
+              {relic.devOnly ? " · DEV" : ""}
               {equippedHere ? " · equipada" : ""}
             </small>
-            <small>{relicEffectText(def, stack.rarity)}</small>
+            <small>{relicEffectText(relic)}</small>
           </span>
-          {selectedHere > 0 && (
-            <span className={styles.pickBadge}>{selectedHere}</span>
-          )}
+          {selected && <span className={styles.pickBadge}>✓</span>}
         </button>
-        {selectedHere > 0 && (
-          <button
-            type="button"
-            className={styles.pickMinus}
-            aria-label={`Tirar uma ${def.name} dos sacrifícios`}
-            onClick={() => toggleSacrifice(stack, -1)}
-          >
-            −
-          </button>
-        )}
       </li>
     );
   };
@@ -355,7 +321,8 @@ export default function FuseRelicsPanel({
                 {TYPE_ICONS[displayMainDef.type](58)}
               </span>
               <strong>
-                {displayMainDef.name}
+                {displayMainDef.name} ·{" "}
+                {RELIC_GRADE_LABELS[relicGrade(displayMain)]}
                 {terms?.next === "legacy" && <CrownIcon size={14} />}
               </strong>
               <small className={styles.mainMeta}>
@@ -386,8 +353,8 @@ export default function FuseRelicsPanel({
 
         {main && mainDef && terms && (
           <p className={styles.effectLine}>
-            Agora: {relicEffectText(mainDef, main.rarity)} · Depois:{" "}
-            {relicEffectText(mainDef, terms.next)}
+            Agora: {relicEffectText(main)} · Depois, rerolando na faixa:{" "}
+            {relicBandText(mainDef, terms.next)}
           </p>
         )}
 
@@ -417,7 +384,8 @@ export default function FuseRelicsPanel({
                     </span>
                     <strong>{def.name}</strong>
                     <small>
-                      {RELIC_RARITY_LABELS[sacrifice.rarity]}
+                      {RELIC_RARITY_LABELS[sacrifice.rarity]} ·{" "}
+                      {RELIC_GRADE_LABELS[relicGrade(sacrifice)]}
                       {sacrifice.devOnly ? " · DEV" : ""}
                     </small>
                   </>
@@ -533,18 +501,18 @@ export default function FuseRelicsPanel({
             </div>
           }
           empty={
-            mainStacks.length === 0 ? (
+            mainChoices.length === 0 ? (
               <EmptyCardSlot
                 label={`Sem relíquia ${RELIC_RARITY_LABELS[rarityFilter].toLowerCase()}`}
               />
             ) : undefined
           }
         >
-          {mainStacks.map((stack) =>
+          {mainChoices.map((relic) =>
             relicPick(
-              stack,
-              () => chooseMain(stack),
-              `Escolher ${relicDefById(stack.defId)!.name} como principal`
+              relic,
+              () => chooseMain(relic),
+              `Escolher ${relicDefById(relic.defId)!.name} ${RELIC_GRADE_LABELS[relicGrade(relic)]} como principal`
             )
           )}
         </CardShowcase>
@@ -553,7 +521,7 @@ export default function FuseRelicsPanel({
       {selector === "sacrifices" && main && mainDef && (
         <CardShowcase
           title="Sacrifícios"
-          subtitle={`${sacrificeUids.length}/${RELICS.sacrificeCount} · ${RELIC_TYPE_LABELS[mainDef.type]} ${RELIC_RARITY_LABELS[main.rarity].toLowerCase()} · equipada não entra`}
+          subtitle={`${sacrificeUids.length}/${RELICS.sacrificeCount} · qualquer relíquia ${RELIC_RARITY_LABELS[main.rarity].toLowerCase()} · equipada não entra`}
           ariaLabel="Selecionador de sacrifícios"
           closeLabel="Fechar selecionador de sacrifícios"
           onClose={() => setSelector(null)}
@@ -570,22 +538,19 @@ export default function FuseRelicsPanel({
             </GameButton>
           }
           empty={
-            sacrificeStacks.length === 0 ? (
+            sacrificeChoices.length === 0 ? (
               <EmptyCardSlot label="Sem relíquia livre" />
             ) : undefined
           }
         >
-          {sacrificeStacks.map((stack) => {
-            const selectedHere = stack.relics.filter((r) =>
-              sacrificeUids.includes(r.uid)
-            ).length;
-            return relicPick(
-              stack,
-              () => toggleSacrifice(stack, 1),
-              `Adicionar uma ${relicDefById(stack.defId)!.name} aos sacrifícios`,
-              selectedHere
-            );
-          })}
+          {sacrificeChoices.map((relic) =>
+            relicPick(
+              relic,
+              () => toggleSacrifice(relic),
+              `${sacrificeUids.includes(relic.uid) ? "Tirar" : "Adicionar"} ${relicDefById(relic.defId)!.name} ${RELIC_GRADE_LABELS[relicGrade(relic)]} dos sacrifícios`,
+              sacrificeUids.includes(relic.uid)
+            )
+          )}
         </CardShowcase>
       )}
 

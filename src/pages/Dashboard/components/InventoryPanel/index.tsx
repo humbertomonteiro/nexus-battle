@@ -22,10 +22,13 @@ import {
 } from "../../../../core/services/Economy";
 import { RARITY_LABELS } from "../../../../ui/labels";
 import {
+  RELIC_GRADE_LABELS,
   RELIC_RARITY_LABELS,
   RELIC_TYPE_LABELS,
   relicDefById,
   relicEffectText,
+  relicGrade,
+  type OwnedRelic,
 } from "../../../../core/services/Relics";
 
 /**
@@ -138,7 +141,7 @@ export default function InventoryPanel({ player, createPlayer, inventoryHost, on
   // Relics (Fase 5.6): inventory only shows what you have;
   // mounting/sacrificing is on the alchemist screen.
   const relicStacks = (() => {
-    const grouped = new Map<string, { defId: string; rarity: string; devOnly: boolean; count: number; equipped: boolean }>();
+    const grouped = new Map<string, { defId: string; rarity: string; devOnly: boolean; count: number; equipped: boolean; best: OwnedRelic }>();
     const equippedUids = new Set(
       Object.values(player.relics.equipped).filter(Boolean) as string[]
     );
@@ -152,8 +155,12 @@ export default function InventoryPanel({ player, createPlayer, inventoryHost, on
         devOnly: Boolean(relic.devOnly),
         count: 0,
         equipped: false,
+        best: relic,
       };
       stack.count += 1;
+      // Copies rolled different values (27/12): the stack
+      // shows the best grade copy as its face.
+      if (relicGrade(relic) > relicGrade(stack.best)) stack.best = relic;
       if (equippedUids.has(relic.uid)) stack.equipped = true;
       grouped.set(key, stack);
     }
@@ -365,7 +372,7 @@ export default function InventoryPanel({ player, createPlayer, inventoryHost, on
                       <div
                         key={`${stack.defId}-${stack.rarity}-${stack.devOnly}`}
                         className={`${styles.item} ${styles[`rarity-${stack.rarity}`] ?? ""}`}
-                        title={relicEffectText(def, rarity)}
+                        title={relicEffectText(stack.best)}
                       >
                         <span className={styles.itemIcon}>
                           <HumanIcon size={28} />
@@ -379,8 +386,9 @@ export default function InventoryPanel({ player, createPlayer, inventoryHost, on
                             {RELIC_TYPE_LABELS[def.type]} ·{" "}
                             {RELIC_RARITY_LABELS[rarity]}
                             {stack.devOnly ? " · DEV" : ""}
-                            {stack.equipped ? " · equipada" : ""} ·{" "}
-                            {relicEffectText(def, rarity)}
+                            {stack.equipped ? " · equipada" : ""} · melhor{" "}
+                            {RELIC_GRADE_LABELS[relicGrade(stack.best)]}:{" "}
+                            {relicEffectText(stack.best)}
                           </span>
                         </span>
                       </div>

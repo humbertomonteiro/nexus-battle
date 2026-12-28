@@ -68,6 +68,7 @@ import {
   equippedRelicBonuses,
   normalizeRelics,
   relicDefById,
+  rollRelic,
   sacrificeTerms,
   RELICS,
   type OwnedRelic,
@@ -75,7 +76,6 @@ import {
   type RelicState,
   type RelicType,
 } from "../services/Relics";
-import type { NexianElement } from "../types/Types";
 import {
   rollAttributeTraining,
   toggleTrainingLock,
@@ -742,12 +742,8 @@ export class Player {
   }
 
   /** Equipped relic bonuses for battle (caps applied). */
-  relicBonuses(partnerElement?: NexianElement): RelicBonuses {
-    return equippedRelicBonuses(
-      this.relics,
-      this.devAllCards,
-      partnerElement ?? this.activeNexian.element
-    );
+  relicBonuses(): RelicBonuses {
+    return equippedRelicBonuses(this.relics, this.devAllCards);
   }
 
   /** Equips one relic in its type slot (null clears the slot). */
@@ -764,11 +760,13 @@ export class Player {
   }
 
   /**
-   * Sacrifice (Fase 5.6): 3 relics of the same type and rarity
-   * raise the main one step. Common -> rare 85%, rare ->
-   * legendary 50%, legendary -> Legado 30% or guaranteed
-   * spending jewels (Humberto, 27/12 night; main kept and
-   * sacrifices lost on failure). DEV copies sacrifice among
+   * Sacrifice (Fase 5.6): ANY 3 relics of the same rarity as
+   * the main one raise it one step (27/12 night -- type and
+   * family no longer matter), keeping its family and
+   * rerolling its attributes inside the new band. Common ->
+   * rare 85%, rare -> legendary 50%, legendary -> Legado 30%
+   * or guaranteed spending jewels (main kept with its rolls
+   * and sacrifices lost on failure). DEV copies sacrifice among
    * themselves and never touch the real collection; with the DEV
    * key on, jewels come from the overlay, never the real save.
    */
@@ -806,10 +804,10 @@ export class Player {
       const def = relic ? relicDefById(relic.defId) : undefined;
       if (!relic || !def)
         return { ok: false, reason: "Você não tem uma das relíquias escolhidas." };
-      if (def.type !== mainDef.type || relic.rarity !== main.rarity)
+      if (relic.rarity !== main.rarity)
         return {
           ok: false,
-          reason: "O sacrifício pede relíquias do mesmo tipo e raridade da principal.",
+          reason: "O sacrifício pede relíquias da mesma raridade da principal.",
         };
       if (Boolean(relic.devOnly) !== Boolean(main.devOnly))
         return {
@@ -843,6 +841,7 @@ export class Player {
           uid: `dev-result-${main.defId}-${terms.next}-${state.devOwned.length + state.consumedDevUids.length}`,
           defId: main.defId,
           rarity: terms.next,
+          rolls: rollRelic(mainDef, terms.next, random),
           devOnly: true,
         });
         // Keep the slot pointing at the raised relic.
@@ -856,7 +855,13 @@ export class Player {
       state.owned = state.owned.filter((r) => !unique.includes(r.uid));
       if (success) {
         state.owned = state.owned.map((r) =>
-          r.uid === mainUid ? { ...r, rarity: terms.next } : r
+          r.uid === mainUid
+            ? {
+                ...r,
+                rarity: terms.next,
+                rolls: rollRelic(mainDef, terms.next, random),
+              }
+            : r
         );
       }
     }

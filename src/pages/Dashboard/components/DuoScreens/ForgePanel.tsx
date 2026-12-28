@@ -667,8 +667,11 @@ export default function ForgePanel({
           receita — Fragmento Biológico escolhe a raça, Núcleo Elementar o
           elemento, os dois a híbrida, sempre junto do material normal. Fundir
           relíquias: o círculo do centro escolhe a principal, os três
-          círculos de baixo escolhem os sacrifícios da mesma família e
-          raridade, chance escrita acima do botão — comum para rara 85%,
+          círculos de baixo escolhem os sacrifícios — qualquer relíquia da
+          mesma raridade serve. Cada relíquia tem valores e grau próprios
+          (I, II ou III); ao subir, a principal mantém a família e rerola
+          os atributos na nova faixa, com porcentagem a partir da
+          lendária. Chance escrita acima do botão — comum para rara 85%,
           rara para lendária 50%, lendária para Legado você escolhe: tentar
           sem joia com 30% ou garantir com 3 joias. Equipada não
           sacrifica.

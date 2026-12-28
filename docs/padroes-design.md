@@ -142,12 +142,22 @@ Antes de escrever CSS novo, procure o componente que já resolve:
   centro é a principal e o próprio selecionador (mostrador
   das receitas com as relíquias, filtro de raridade); três
   círculos menores embaixo já em tela, desativados sem
-  principal, abrem o selecionador filtrado pela família e
-  raridade da principal — escolhe os três e fecha. Botão só
-  com os três, chance acima dele (85/50/30%, joia garante o
-  Legado). Fundir anima o objeto brilhando: sucesso aumenta
-  o brilho na nova raridade, falha apaga tremendo, com sons
-  de forja; reduced-motion suaviza, não some;
+  principal, abrem o selecionador com qualquer relíquia da
+  mesma raridade da principal — escolhe os três e fecha.
+  Botão só com os três, chance acima dele (85/50/30%, joia
+  garante o Legado). Fundir anima o objeto brilhando:
+  sucesso aumenta o brilho na nova raridade, falha apaga
+  tremendo, com sons de forja; reduced-motion suaviza, não
+  some. Cada cópia rola os próprios atributos (inteiro na
+  faixa da raridade, porcentagem a partir da lendária) e
+  mostra grau (I até 30% da faixa, II acima, III acima de
+  60%) e valores onde aparece — coleção, selecionador,
+  círculos e inventário (melhor cópia da pilha). Famílias:
+  Manopla da Sinergia, Manopla do Fluxo (só rara+, mana),
+  três Martelos, Orbe do Elemento e Orbe da Força. Ao
+  fundir, a principal mantém a família e rerola na nova
+  faixa; afixo não vem com a relíquia, entra depois na aba
+  de relíquias do humano;
 - `HelpTip` — `?` de explicação curta e setorizada;
 - `ManaOrb` — cristal/orbe de mana;
 - `src/ui/icons.tsx` — ícones SVG do game (elemento, povo, raridade,

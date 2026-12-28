@@ -12,8 +12,9 @@ import { Nexians } from "../../data/NexiansData";
  * Fundir relíquias na forja (Humberto, 27/12 noite): círculo
  * grande no centro é a principal e o selecionador (mostrador
  * das receitas), três círculos menores embaixo já em tela mas
- * desativados sem principal, selecionador de sacrifícios
- * filtrado pela família/raridade escolhe os três e fecha,
+ * desativados sem principal, selecionador de sacrifícios com
+ * qualquer relíquia da mesma raridade (27/12 noite, valores e
+ * grau próprios por cópia) escolhe os três e fecha,
  * botão só com os três e chance acima: 85/50/30%, Legado
  * garantido com 3 joias. Risco abre popup de decisão com
  * "não mostrar novamente"; animação de brilho/falha antes do
@@ -98,10 +99,11 @@ describe("fundir relíquias na forja", () => {
   test("círculos em tela, selecionador filtrado fecha nos três, funde a 85%", async () => {
     const player = makePlayer([
       relic("main", "gauntlet-synergy", "common"),
-      relic("s1", "gauntlet-mana", "common"),
-      relic("s2", "gauntlet-bond", "common"),
+      // Qualquer família da mesma raridade sacrifica (27/12).
+      relic("s1", "hammer-weapon", "common"),
+      relic("s2", "orb-element", "common"),
       relic("s3", "gauntlet-synergy", "common"),
-      relic("rare-one", "orb-speed", "rare"),
+      relic("rare-one", "orb-strength", "rare"),
     ]);
     const host = await render(player);
     // Três círculos menores já em tela, desativados sem principal.
@@ -116,8 +118,8 @@ describe("fundir relíquias na forja", () => {
     await clickLabel(host, "Escolher a relíquia principal");
     // Lista filtrada na raridade escolhida (comum): rara não entra.
     expect(host.textContent).toContain("Manopla da Sinergia");
-    expect(host.textContent).not.toContain("Orbe Veloz");
-    await clickLabel(host, "Escolher Manopla da Sinergia como principal");
+    expect(host.textContent).not.toContain("Orbe da Força");
+    await clickLabel(host, "Escolher Manopla da Sinergia");
     expect(host.textContent).toContain("COMUM → RARA");
     expect(host.textContent).toContain("Chance de acerto: 85%");
     const tryButton = [...host.querySelectorAll("button")].find((b) =>
@@ -126,9 +128,9 @@ describe("fundir relíquias na forja", () => {
     expect(tryButton.disabled).toBe(true);
 
     await clickLabel(host, "Escolher sacrifício 1");
-    await clickLabel(host, "Adicionar uma Manopla do Fluxo");
-    await clickLabel(host, "Adicionar uma Manopla do Vínculo");
-    await clickLabel(host, "Adicionar uma Manopla da Sinergia");
+    await clickLabel(host, "Adicionar Martelo de Guerra");
+    await clickLabel(host, "Adicionar Orbe do Elemento");
+    await clickLabel(host, "Adicionar Manopla da Sinergia");
     // Escolheu os três: o selecionador fecha sozinho.
     expect(host.textContent).not.toContain("Selecionador de sacrifícios");
     expect(host.textContent).not.toContain("Fechar (3/3)");
@@ -157,7 +159,7 @@ describe("fundir relíquias na forja", () => {
   test("rara mostra 50% e lendária escolhe sem joia 30% ou garantido com 3", async () => {
     const player = makePlayer([
       relic("rare-main", "hammer-weapon", "rare"),
-      relic("leg-main", "orb-skill", "legendary"),
+      relic("leg-main", "orb-element", "legendary"),
     ]);
     const host = await render(player);
     // Três círculos menores já em tela, desativados sem principal.
@@ -171,13 +173,13 @@ describe("fundir relíquias na forja", () => {
     expect(host.textContent).toContain("85%");
     await clickLabel(host, "Escolher a relíquia principal");
     await clickLabel(host, "Filtrar RARA");
-    await clickLabel(host, "Escolher Martelo de Guerra como principal");
+    await clickLabel(host, "Escolher Martelo de Guerra");
     expect(host.textContent).toContain("Chance de acerto: 50%");
     expect(host.textContent).toContain("principal fica");
 
     await clickLabel(host, "Trocar principal");
     await clickLabel(host, "Filtrar LENDÁRIA");
-    await clickLabel(host, "Escolher Orbe de Técnica como principal");
+    await clickLabel(host, "Escolher Orbe do Elemento");
     // Padrão é tentar sem joia: nada gasta sem ele escolher.
     expect(host.textContent).toContain("Chance de acerto: 30%");
     await clickText(host, "Garantir com 3 joias");
@@ -206,7 +208,7 @@ describe("fundir relíquias na forja", () => {
     expect(host.textContent).toContain("85%");
     await clickLabel(host, "Escolher a relíquia principal");
     await clickLabel(host, "Filtrar RARA");
-    await clickLabel(host, "Escolher Martelo de Guerra como principal");
+    await clickLabel(host, "Escolher Martelo de Guerra");
     await clickLabel(host, "Escolher sacrifício 1");
     const adds = [...host.querySelectorAll("button")].filter((b) =>
       b.getAttribute("aria-label")?.startsWith("Adicionar")
@@ -242,10 +244,10 @@ describe("fundir relíquias na forja", () => {
   test("equipada não entra na lista de sacrifícios", async () => {
     const player = makePlayer([
       relic("main", "gauntlet-synergy", "common"),
-      relic("equipped", "gauntlet-mana", "common"),
-      relic("free", "gauntlet-bond", "common"),
+      relic("equipped", "hammer-weapon", "common"),
+      relic("free", "orb-element", "common"),
     ]);
-    player.equipRelic("gauntlet", "equipped");
+    player.equipRelic("hammer", "equipped");
     const host = await render(player);
     // Três círculos menores já em tela, desativados sem principal.
     const sacrificeCircles = [...host.querySelectorAll("button")].filter(
@@ -257,9 +259,9 @@ describe("fundir relíquias na forja", () => {
     ).toBe(true);
     expect(host.textContent).toContain("85%");
     await clickLabel(host, "Escolher a relíquia principal");
-    await clickLabel(host, "Escolher Manopla da Sinergia como principal");
+    await clickLabel(host, "Escolher Manopla da Sinergia");
     await clickLabel(host, "Escolher sacrifício 1");
-    expect(host.textContent).not.toContain("Manopla do Fluxo");
-    expect(host.textContent).toContain("Manopla do Vínculo");
+    expect(host.textContent).not.toContain("Martelo de Guerra");
+    expect(host.textContent).toContain("Orbe do Elemento");
   });
 });
