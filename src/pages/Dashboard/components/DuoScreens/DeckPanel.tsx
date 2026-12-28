@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import {
   MAX_DECK_CARDS,
   type Player,
@@ -20,11 +20,11 @@ import {
   type CardFilters,
 } from "../../../../ui/CardFilterPopup";
 import CardShowcase, {
-  CardExplanation,
   CardHoverPreview,
-  CardTapPreview,
+  CardPressPreview,
   EmptyCardSlot,
 } from "../../../../ui/CardShowcase";
+import { usePressPreview } from "../../../../ui/usePressPreview";
 import CardZoom from "../../../../ui/CardZoom";
 import DecisionPopup from "../../../../ui/DecisionPopup";
 import DismantleConfirm from "../../../../ui/DismantleConfirm";
@@ -40,7 +40,6 @@ import {
   DismantleIcon,
   ManaCrystalIcon,
   MinusIcon,
-  PlusIcon,
   SlotIcon,
   StatIcon,
 } from "../../../../ui/icons";
@@ -57,9 +56,10 @@ import styles from "./DeckPanel.module.css";
  * com o deck sendo montado em cards de verdade (sem remover
  * em cima; tirar a seleção é no de baixo) e a quantidade de
  * cada tipo com ícones só no de cima. A carta escolhida sobe
- * para ele e o botão Salvar deck fecha os dois. Detalhe do
- * card no hover desktop e no toque mobile (tocar fora fecha;
- * segurar mostra o zoom e soltar fecha), como no Aprimorar.
+ * para ele e o botão Salvar deck fecha os dois. Clicar põe
+ * no deck e clicar no já selecionado tira; detalhe do card
+ * no hover desktop e, no mobile, só pressionando (soltou,
+ * fechou) — o mesmo `usePressPreview` de toda mostrador.
  * Desmontar cópia sobrando continua
  * no ícone sob o card, atrás do aviso de sempre.
  */
@@ -121,38 +121,8 @@ export default function DeckPanel({
     left: number;
     width: number;
   } | null>(null);
-  const [tap, setTap] = useState<NexianCard | null>(null);
-  const [hold, setHold] = useState<NexianCard | null>(null);
-  const holdTimer = useRef<number | null>(null);
-  const holdStart = useRef<{ x: number; y: number } | null>(null);
-  const holdFired = useRef(false);
-
-  // Segurar no mobile (Humberto, 27/12): zoom de detalhes
-  // enquanto segura; soltou (em qualquer lugar), fechou.
-  useEffect(() => {
-    if (!hold) return;
-    const close = () => setHold(null);
-    window.addEventListener("pointerup", close);
-    window.addEventListener("pointercancel", close);
-    return () => {
-      window.removeEventListener("pointerup", close);
-      window.removeEventListener("pointercancel", close);
-    };
-  }, [hold]);
-
-  const cancelHoldTimerKeepStart = () => {
-    if (holdTimer.current != null) {
-      window.clearTimeout(holdTimer.current);
-      holdTimer.current = null;
-    }
-  };
-  const cancelHoldTimer = () => {
-    if (holdTimer.current != null) {
-      window.clearTimeout(holdTimer.current);
-      holdTimer.current = null;
-    }
-    holdStart.current = null;
-  };
+  const { pressItem, pressHandlers, consumePressClick } =
+    usePressPreview<NexianCard>();
   const [confirmDiscard, setConfirmDiscard] = useState(false);
 
   const available = useMemo(() => {
@@ -220,14 +190,12 @@ export default function DeckPanel({
     setPending([...deck.resolved]);
     setNotice("");
     setHover(null);
-    setTap(null);
   };
 
   const closeEditor = () => {
     setEditingId(null);
     setPending([]);
     setHover(null);
-    setTap(null);
     setConfirmDiscard(false);
   };
 
@@ -517,7 +485,7 @@ export default function DeckPanel({
               carta escolhida sobe para o de cima. */}
           <CardShowcase
             title="Cards"
-            subtitle={`${available.length} cards · clique para pôr no deck`}
+            subtitle={`${available.length} cards · clique põe · clique de novo tira · segure p/ detalhes`}
             ariaLabel={`Cards para montar ${editing.name}`}
             closeLabel="Fechar montagem sem salvar"
             onClose={requestClose}
@@ -563,7 +531,7 @@ export default function DeckPanel({
                     type="button"
                     data-card-name={card.name}
                     className={`${styles.pickCard} ${count > 0 ? styles.pickCardIn : ""}`}
-                    aria-label={`Pôr ${card.name} no deck`}
+                    aria-label={count > 0 ? `Tirar ${card.name} do deck` : `Pôr ${card.name} no deck`}
                     onMouseEnter={(event) =>
                       setHover({
                         card,
@@ -573,54 +541,13 @@ export default function DeckPanel({
                       })
                     }
                     onMouseLeave={() => setHover(null)}
-                    onContextMenu={(event) => event.preventDefault()}
-                    onPointerDown={(event) => {
-                      if (
-                        !window.matchMedia?.(
-                          "(hover: none) and (pointer: coarse)"
-                        )?.matches
-                      )
-                        return;
-                      holdFired.current = false;
-                      holdStart.current = {
-                        x: event.clientX,
-                        y: event.clientY,
-                      };
-                      cancelHoldTimerKeepStart();
-                      holdTimer.current = window.setTimeout(() => {
-                        holdFired.current = true;
-                        setTap(null);
-                        setHold(card);
-                      }, 350);
-                    }}
-                    onPointerMove={(event) => {
-                      const start = holdStart.current;
-                      if (!start) return;
-                      if (
-                        Math.hypot(
-                          event.clientX - start.x,
-                          event.clientY - start.y
-                        ) > 12
-                      )
-                        cancelHoldTimer();
-                    }}
-                    onPointerUp={cancelHoldTimer}
-                    onPointerCancel={cancelHoldTimer}
+                    aria-pressed={count > 0}
+                    {...pressHandlers(card)}
                     onClick={() => {
-                      if (holdFired.current) {
-                        holdFired.current = false;
-                        return;
-                      }
+                      if (consumePressClick()) return;
                       setHover(null);
-                      if (
-                        window.matchMedia?.(
-                          "(hover: none) and (pointer: coarse)"
-                        )?.matches
-                      ) {
-                        setTap(card);
-                      } else {
-                        addOne(card);
-                      }
+                      if (count > 0) removeOne(card);
+                      else addOne(card);
                     }}
                   >
                     <Card
@@ -669,53 +596,11 @@ export default function DeckPanel({
               width={hover.width}
             />
           )}
-          {tap && (
-            <CardTapPreview
-              card={tap}
-              reason={`${inPending(tap.name)}/${player.usableCopies(tap.name)} no deck`}
-              onClose={() => setTap(null)}
-              actions={
-                <>
-                  <GameButton variant="ghost" onClick={() => setTap(null)}>
-                    Voltar
-                  </GameButton>
-                  {inPending(tap.name) > 0 && (
-                    <GameButton
-                      variant="ghost"
-                      onClick={() => {
-                        removeOne(tap);
-                        setTap(null);
-                      }}
-                    >
-                      <MinusIcon size={16} /> Tirar do deck
-                    </GameButton>
-                  )}
-                  <GameButton
-                    variant="primary"
-                    onClick={() => {
-                      addOne(tap);
-                      setTap(null);
-                    }}
-                  >
-                    <PlusIcon size={16} /> Pôr no deck
-                  </GameButton>
-                </>
-              }
+          {pressItem && (
+            <CardPressPreview
+              card={pressItem}
+              reason={`${inPending(pressItem.name)}/${player.usableCopies(pressItem.name)} no deck`}
             />
-          )}
-          {hold && (
-            <div
-              className={styles.holdOverlay}
-              data-card-hold-preview=""
-              aria-hidden="true"
-            >
-              <div className={styles.holdStage}>
-                <div className={styles.holdCard}>
-                  <Card card={hold} />
-                </div>
-                <CardExplanation card={hold} className={styles.holdInfo} />
-              </div>
-            </div>
           )}
         </>
       )}

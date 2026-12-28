@@ -113,7 +113,12 @@ Antes de escrever CSS novo, procure o componente que já resolve:
   (mana/HP) sempre no card e explicação mais larga que o card,
   em linhas curtas com ícone + número (custo, duração, atributo
   por linha, reação, habilidade biológica), no hover desktop
-  acima do card e no toque mobile ao lado da carta;
+  acima do card e, no mobile, pressionando ao lado da carta
+  (`usePressPreview`/`CardPressPreview` compartilhados:
+  clicar seleciona direto em decks, aprimorar, batalha e
+  receitas — sem fluxo clicar→detalhe→selecionar; detalhe
+  mobile é só pressionando, soltou fechou e o clique do
+  soltar não seleciona; arrastar para rolar cancela);
   sem cards, mostra slot de card vazio (`EmptyCardSlot`) com
   ícone e rótulo curto, nunca parágrafo explicando; vazio por
   filtro/busca avisa “Filtro aplicado” no slot com botão
@@ -134,13 +139,11 @@ Antes de escrever CSS novo, procure o componente que já resolve:
   abre dois mostradores: embaixo o `CardShowcase` com busca
   e filtros só com ícones, aberto para ir escolhendo; em
   cima o deck sendo montado em cards de verdade (sem opção
-  de tirar em cima; tirar a seleção é no de baixo, no botão
-  de menos do card escolhido e no detalhe do toque), com a
-  quantidade de cada tipo com ícones apenas no de cima -- a
-  carta escolhida sobe para ele e Salvar deck (principal
-  vivo) fecha os dois. No mobile, detalhe do toque fecha
-  tocando fora e segurar o card mostra o zoom de detalhes,
-  soltou fechou. Fechar com mudança não salva pede
+  de tirar em cima; tirar a seleção é no de baixo: clicar
+  no card já selecionado tira, e o botão de menos também),
+  com a quantidade de cada tipo com ícones apenas no de
+  cima -- a carta escolhida sobe para ele e Salvar deck
+  (principal vivo) fecha os dois. Fechar com mudança não salva pede
   decisão; desmontar cópia sobrando segue no ícone sob o
   card, atrás do aviso;
 - `CardFilterPopup` — filtro padrão com chips;

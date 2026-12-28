@@ -87,9 +87,10 @@ import HelpTip from "../../ui/HelpTip";
 import CardZoom from "../../ui/CardZoom";
 import CardShowcase, {
   CardHoverPreview,
+  CardPressPreview,
   EmptyCardSlot,
-  CardTapPreview,
 } from "../../ui/CardShowcase";
+import { usePressPreview } from "../../ui/usePressPreview";
 import GameButton from "../../ui/GameButton";
 import { forgeEffectLines } from "../../core/services/Forge";
 import { CATEGORY_LABELS } from "../../core/services/Skills";
@@ -390,12 +391,14 @@ function BattleArenaInner({
   const [plateDetails, setPlateDetails] = useState<
     "player1" | "player2" | null
   >(null);
-  /** Touch preview: tap enlarges the card, Jogar confirms (23/12). */
-  const [cardPreview, setCardPreview] = useState<{
+  /** Pressionar p/ detalhes (27/12 noite): clicar materializa
+   *  direto; detalhe no mobile é só segurando, soltou fechou. */
+  const cardPress = usePressPreview<{
     card: NexianCard;
     disabled: boolean;
     reason: string | null;
-  } | null>(null);
+  }>();
+  const { setPressItem } = cardPress;
   const [leaveConfirmOpen, setLeaveConfirmOpen] = useState(false);
   /** Hamburger (Humberto, 27/12): exit and sounds live inside it. */
   const [battleMenuOpen, setBattleMenuOpen] = useState(false);
@@ -994,9 +997,9 @@ function BattleArenaInner({
   // A declared winner closes every combat prompt immediately.
   useEffect(() => {
     if (!battleOver) return;
-    setCardPreview(null);
+    setPressItem(null);
     setLeaveConfirmOpen(false);
-  }, [battleOver]);
+  }, [battleOver, setPressItem]);
 
   useEffect(() => {
     if (winner !== "player1" || !player || rewardsApplied.current) return;
@@ -1104,7 +1107,7 @@ function BattleArenaInner({
       (c) => c.manaCost <= manaAfter && hpAfter > hpCostOf(c)
     );
     executeAction({ type: "card", player: "player1", card });
-    setCardPreview(null);
+    setPressItem(null);
     if (!anotherPlayable) setHandDrawerOpen(false);
   };
 
@@ -2943,7 +2946,7 @@ function BattleArenaInner({
           title={
             drawerSlotFilter ? SLOT_LABELS[drawerSlotFilter] : "Suas cartas"
           }
-          subtitle="passe o mouse para ampliar"
+          subtitle="clique p/ materializar · segure p/ detalhes"
           ariaLabel={
             drawerSlotFilter
               ? `Cartas para ${SLOT_LABELS[drawerSlotFilter]}`
@@ -3003,7 +3006,13 @@ function BattleArenaInner({
                     openHoverCard(card, e.currentTarget.getBoundingClientRect())
                   }
                   onMouseLeave={() => setHoverCard(null)}
+                  {...cardPress.pressHandlers({
+                    card,
+                    disabled: cardDisabled,
+                    reason,
+                  })}
                   onClick={(e) => {
+                    if (cardPress.consumePressClick()) return;
                     const r = e.currentTarget.getBoundingClientRect();
                     pendingFlightStartRef.current = {
                       x: r.left + r.width / 2,
@@ -3011,15 +3020,7 @@ function BattleArenaInner({
                     };
                     setHoverCard(null);
                     hoverSuppressUntilRef.current = Date.now() + 900;
-                    if (window.matchMedia?.("(hover: none) and (pointer: coarse)")?.matches) {
-                      setCardPreview({
-                        card,
-                        disabled: cardDisabled,
-                        reason,
-                      });
-                    } else if (!cardDisabled) {
-                      handleCardClick(card);
-                    }
+                    if (!cardDisabled) handleCardClick(card);
                   }}
                 >
                   <Card card={card} disabled={cardDisabled} variant="plain" />
@@ -3218,31 +3219,12 @@ function BattleArenaInner({
         />
       )}
 
-      {/* ── Card preview (touch): carta no centro, explicação
-          à direita, Materializar confirma ── */}
-      {cardPreview && (
-        <CardTapPreview
-          card={cardPreview.card}
-          disabled={cardPreview.disabled}
-          reason={cardPreview.reason}
-          onClose={() => setCardPreview(null)}
-          actions={
-            <>
-              <GameButton
-                variant="ghost"
-                onClick={() => setCardPreview(null)}
-              >
-                Voltar
-              </GameButton>
-              <GameButton
-                variant="primary"
-                disabled={cardPreview.disabled}
-                onClick={() => handleCardClick(cardPreview.card)}
-              >
-                <SparkIcon size={16} /> Materializar card
-              </GameButton>
-            </>
-          }
+      {/* ── Pressionar p/ detalhes: sem botões, soltar fecha ── */}
+      {cardPress.pressItem && (
+        <CardPressPreview
+          card={cardPress.pressItem.card}
+          disabled={cardPress.pressItem.disabled}
+          reason={cardPress.pressItem.reason}
         />
       )}
 

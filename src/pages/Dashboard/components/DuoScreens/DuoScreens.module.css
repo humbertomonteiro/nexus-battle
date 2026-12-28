@@ -3280,3 +3280,11 @@
     transform: none;
   }
 }
+
+/* Pressionar receita (Humberto, 27/12 noite): a mesma receita
+   ampliada no centro enquanto segura; soltar fecha. */
+.createScrollPress {
+  width: min(340px, 92vw);
+  transform: scale(1.04);
+  pointer-events: none;
+}

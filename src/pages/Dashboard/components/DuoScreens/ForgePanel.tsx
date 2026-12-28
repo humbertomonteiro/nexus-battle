@@ -38,10 +38,11 @@ import {
 import HelpTip from "../../../../ui/HelpTip";
 import CardShowcase, {
   CardHoverPreview,
+  CardPressPreview,
   EmptyCardSlot,
-  CardTapPreview,
+  PressPreviewOverlay,
 } from "../../../../ui/CardShowcase";
-import GameButton from "../../../../ui/GameButton";
+import { usePressPreview } from "../../../../ui/usePressPreview";
 import CardZoom from "../../../../ui/CardZoom";
 import {
   CardIconFilters,
@@ -82,6 +83,7 @@ import {
   CRYSTAL_LABELS,
   MATERIALS,
   materialById,
+  type MaterialDef,
 } from "../../../../core/services/Economy";
 import type { NexianElement, People } from "../../../../core/types/Types";
 import FuseRelicsPanel from "./FuseRelicsPanel";
@@ -108,6 +110,11 @@ import styles from "./DuoScreens.module.css";
  * on the right with their own colors/icons, and the created
  * card rises in front of where the recipe was.
  */
+
+interface ScrollPress {
+  scroll: MaterialDef;
+  entry: NonNullable<ReturnType<typeof parseScrollId>>;
+}
 
 interface LastRoll {
   cardName: string;
@@ -192,7 +199,8 @@ export default function ForgePanel({
     left: number;
     width: number;
   } | null>(null);
-  const [improveTap, setImproveTap] = useState<NexianCard | null>(null);
+  const improvePress = usePressPreview<NexianCard>();
+  const scrollPress = usePressPreview<ScrollPress>();
   const [zoom, setZoom] = useState(false);
   const [createdZoom, setCreatedZoom] = useState(false);
   const [lastRoll, setLastRoll] = useState<LastRoll | null>(null);
@@ -336,7 +344,6 @@ export default function ForgePanel({
     setSelectedName(card.name);
     setNotice("");
     setImproveHover(null);
-    setImproveTap(null);
     setListSource(null);
   };
   const openImproveHover = (card: NexianCard, rect: DOMRect) => {
@@ -761,7 +768,7 @@ export default function ForgePanel({
                 (sum, entry) =>
                   sum + (economy.materials[entry.material.id] ?? 0),
                 0,
-              )} pergaminhos na bolsa`}
+              )} pergaminhos na bolsa · clique escolhe · segure p/ detalhes`}
               ariaLabel="Lista de pergaminhos"
               closeLabel="Fechar mostrador de receitas"
               onClose={() => setScrollListOpen(false)}
@@ -870,9 +877,15 @@ export default function ForgePanel({
                                 }`}
                                 aria-pressed={chosenScroll?.id === scroll.id}
                                 aria-label={`Usar receita ${scroll.name}`}
-                                onClick={(event) =>
-                                  chooseScroll(scroll.id, event)
-                                }
+                                {...scrollPress.pressHandlers({
+                                  scroll,
+                                  entry,
+                                })}
+                                onClick={(event) => {
+                                  if (scrollPress.consumePressClick())
+                                    return;
+                                  chooseScroll(scroll.id, event);
+                                }}
                               >
                                 <span className={styles.createScrollCount}>
                                   ×{economy.materials[scroll.id] ?? 0}
@@ -959,6 +972,84 @@ export default function ForgePanel({
             </CardShowcase>
           )}
 
+
+          {scrollPress.pressItem &&
+            (() => {
+              const { scroll, entry } = scrollPress.pressItem;
+              const preview = scrollPreview(scroll, entry);
+              const kindLabel = entry.kind
+                ? entry.kind === "people"
+                  ? "raça"
+                  : entry.kind === "element"
+                    ? "elemento"
+                    : "híbrida"
+                : RARITY_LABELS[entry.rarity].toLowerCase();
+              return (
+                <PressPreviewOverlay label={`Detalhes de ${scroll.name}`}>
+                  <div
+                    className={`${styles.createScrollItem} ${styles.createScrollPress} ${rarityClass(entry.rarity)}`}
+                  >
+                    <span className={styles.createScrollCount}>
+                      ×{economy.materials[scroll.id] ?? 0}
+                    </span>
+                    <span className={styles.createScrollItemIcon}>
+                      {scrollPieceIcon(entry, 44)}
+                      {entry.kind && (
+                        <span className={styles.createScrollKindBadge}>
+                          <BiologicalIdentityIcon kind={entry.kind} size={20} />
+                        </span>
+                      )}
+                    </span>
+                    <span className={styles.createScrollItemText}>
+                      <strong>{scroll.name}</strong>
+                      <small>
+                        {CREATION_PIECE_TYPE_LABELS[entry.pieceType]} ·{" "}
+                        {kindLabel}
+                        {preview.gate > 1 ? ` · Nv. ${preview.gate}` : ""}
+                      </small>
+                    </span>
+                    <span
+                      className={styles.createScrollNeeds}
+                      aria-label={`Itens necessários para ${scroll.name}`}
+                    >
+                      {preview.items.map((item) => (
+                        <span
+                          key={item.materialId}
+                          className={
+                            item.owned >= item.quantity
+                              ? styles.createScrollNeedOk
+                              : styles.createScrollNeedMissing
+                          }
+                        >
+                          {item.role === "biologicalFragment" ? (
+                            <BiologicalIdentityIcon kind="people" size={15} />
+                          ) : item.role === "elementalCore" ? (
+                            <SparkIcon size={15} />
+                          ) : (
+                            <MaterialIcon size={15} />
+                          )}
+                          {item.quantity}× {item.name}
+                          <b>{item.owned >= item.quantity ? "✓" : "✕"}</b>
+                        </span>
+                      ))}
+                      <span
+                        className={
+                          economy.coins >= preview.cost.coins
+                            ? styles.createScrollNeedOk
+                            : styles.createScrollNeedMissing
+                        }
+                      >
+                        <CoinIcon size={15} />
+                        {preview.cost.coins} moedas
+                        <b>
+                          {economy.coins >= preview.cost.coins ? "✓" : "✕"}
+                        </b>
+                      </span>
+                    </span>
+                  </div>
+                </PressPreviewOverlay>
+              );
+            })()}
           <div className={styles.createLayout}>
             <section
               ref={recipePanelRef}
@@ -1584,7 +1675,7 @@ export default function ForgePanel({
           {listSource && (
             <CardShowcase
               title={listTitle}
-              subtitle={`${listCards.length} cards · passe o mouse ou toque para ver`}
+              subtitle={`${listCards.length} cards · clique escolhe · segure p/ detalhes`}
               ariaLabel={`Cards de ${listTitle} para melhorar`}
               closeLabel="Fechar mostrador de cards"
               onClose={() => {
@@ -1649,15 +1740,10 @@ export default function ForgePanel({
                         )
                       }
                       onMouseLeave={() => setImproveHover(null)}
+                      {...improvePress.pressHandlers(card)}
                       onClick={() => {
-                        setImproveHover(null);
-                        if (
-                          window.matchMedia?.("(hover: none) and (pointer: coarse)")?.matches
-                        ) {
-                          setImproveTap(card);
-                        } else {
-                          pickImproveCard(card);
-                        }
+                        if (improvePress.consumePressClick()) return;
+                        pickImproveCard(card);
                       }}
                     >
                       <Card card={card} variant="plain" />
@@ -1677,27 +1763,10 @@ export default function ForgePanel({
               width={improveHover.width}
             />
           )}
-          {improveTap && (
-            <CardTapPreview
-              card={improveTap}
-              reason={`${record[improveTap.name]?.percent ?? 0}% aprimorado`}
-              onClose={() => setImproveTap(null)}
-              actions={
-                <>
-                  <GameButton
-                    variant="ghost"
-                    onClick={() => setImproveTap(null)}
-                  >
-                    Voltar
-                  </GameButton>
-                  <GameButton
-                    variant="primary"
-                    onClick={() => pickImproveCard(improveTap)}
-                  >
-                    <HammerIcon size={16} /> Aprimorar este card
-                  </GameButton>
-                </>
-              }
+          {improvePress.pressItem && (
+            <CardPressPreview
+              card={improvePress.pressItem}
+              reason={`${record[improvePress.pressItem.name]?.percent ?? 0}% aprimorado`}
             />
           )}
         </>
