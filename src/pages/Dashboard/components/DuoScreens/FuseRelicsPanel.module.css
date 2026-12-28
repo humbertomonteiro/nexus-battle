@@ -229,6 +229,14 @@
   border-radius: var(--box-radius);
   background: var(--box-bg);
 }
+/* Fundir vivo já em repouso, antes do hover, igual ao
+   Aprimorar (Humberto, 27/12 noite): o véu radial do
+   dashboard escurece o rodapé e apagava o botão; ele fica
+   acima do véu. Desabilitado continua cinza explícito. */
+.fuseButton {
+  position: relative;
+  z-index: 1;
+}
 .chance {
   display: inline-flex;
   align-items: center;

@@ -495,7 +495,12 @@ export default function FuseRelicsPanel({
               30%
             </span>
           )}
-          <GameButton variant="primary" disabled={!canTry} onClick={onTry}>
+          <GameButton
+            variant="primary"
+            className={styles.fuseButton}
+            disabled={!canTry}
+            onClick={onTry}
+          >
             <FuseIcon size={17} /> Fundir
             {main ? ` (${sacrificeUids.length}/${RELICS.sacrificeCount})` : ""}
           </GameButton>

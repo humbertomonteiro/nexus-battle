@@ -62,6 +62,12 @@ Use `src/ui/GameButton.tsx`. Não crie botão recorrente com CSS local.
   batalha mobile (`--button-primary-bg`, gold-400 → gold-600 com texto marrom
   escuro; clareado em 27/12 noite porque o Fundir ativo estava apagado demais).
   Ativo nunca pode parecer apagado nem confundir com o cinza desabilitado.
+  **Vivo já em repouso, antes do hover** — o certo é o Aprimorar da forja;
+  hover só levanta um pouco, nunca é o que acende o botão. Véu/vignette de
+  cena (o `particleField` do dashboard escurece bordas e rodapé) nunca fica
+  sobre a ação principal: Aprimorar, Construir e Fundir ficam acima do véu
+  (`position: relative; z-index: 1`), senão Construir/Fundir nascem escuros
+  mesmo com o mesmo token do Aprimorar (Humberto, 27/12 noite — lembrar).
 - **Secundário/ghost:** preto/cinza escuro, borda discreta.
 - **Perigo:** vermelho escuro (`--button-danger-bg`), só para ação destrutiva
   ou de risco real.

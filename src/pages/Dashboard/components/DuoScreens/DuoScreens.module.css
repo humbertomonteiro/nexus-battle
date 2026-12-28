@@ -817,7 +817,14 @@
   padding-top: 8px;
   background: linear-gradient(180deg, rgba(18, 10, 16, 0), #120a10 30%);
 }
+/* Botão de ação da forja (Aprimorar/Construir): vivo já em
+   repouso, antes do hover, no padrão do Aprimorar (Humberto,
+   27/12 noite). O véu radial do dashboard (particleField)
+   escurece bordas e rodapé e apagava o Construir; o botão
+   fica acima do véu. Desabilitado continua cinza explícito. */
 .forgeButton {
+  position: relative;
+  z-index: 1;
   align-self: stretch;
   padding: 12px 22px;
   cursor: pointer;

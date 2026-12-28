@@ -99,6 +99,25 @@ describe("padrões de design no root", () => {
     expect(battle).toContain("background: var(--button-disabled-bg);");
     expect(forge).toContain("background: var(--button-primary-bg);");
     expect(forge).toContain("background: var(--button-disabled-bg);");
+    // Vivo em repouso, antes do hover (Humberto, 27/12 noite):
+    // o véu radial do dashboard apagava Construir/Fundir; os
+    // botões de ação da forja ficam acima do véu, iguais ao
+    // Aprimorar. Padrão registrado para lembrar.
+    const fuse = read(
+      "src/pages/Dashboard/components/DuoScreens/FuseRelicsPanel.module.css",
+    );
+    const fuseTsx = read(
+      "src/pages/Dashboard/components/DuoScreens/FuseRelicsPanel.tsx",
+    );
+    const standards = read("docs/padroes-design.md");
+    expect(forge).toMatch(
+      /\.forgeButton \{\s*position: relative;\s*z-index: 1;/,
+    );
+    expect(fuse).toMatch(
+      /\.fuseButton \{\s*position: relative;\s*z-index: 1;/,
+    );
+    expect(fuseTsx).toContain("className={styles.fuseButton}");
+    expect(standards).toContain("Vivo já em repouso, antes do hover");
     expect(gameButton).not.toContain("opacity: .35");
     expect(gameButton).not.toContain("opacity:0.35");
   });

@@ -34,8 +34,12 @@ Não faça design “de qualquer jeito” nem recrie um padrão local para uma t
   grande/popup, chip em pílula e orbe circular. Aumentar só quando fizer
   sentido e mudando o token, não a tela.
 - **Botão principal vivo:** mesmo dourado vivo do “Materializar card” da
-  batalha mobile. Desabilitado é cinza explícito e legível; nunca deixe um
-  botão ativo apagado nem simule desabilitado só baixando a opacidade.
+  batalha mobile, **vivo já em repouso, antes do hover** — o certo é o
+  Aprimorar da forja; hover só levanta um pouco. Véu/vignette de cena nunca
+  fica sobre a ação principal (o `particleField` do dashboard apagava
+  Construir/Fundir no rodapé/borda). Desabilitado é cinza explícito e
+  legível; nunca deixe um botão ativo apagado nem simule desabilitado só
+  baixando a opacidade.
 - **Ícone e cor com significado:** raridade, elemento e raça/povo sempre com
   ícone e cor dark próprios, no fundo do que está sendo representado ou no
   fundo do ícone. Card biológico mostra raça, elemento ou os dois quando
