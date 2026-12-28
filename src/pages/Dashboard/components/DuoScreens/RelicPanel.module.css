@@ -422,3 +422,56 @@
     height: 0;
   }
 }
+
+/* Selo de grau meio fora + mobile sem esconder (Humberto,
+   28/12): círculos com overflow visível e respiro no topo;
+   no mobile eles encolhem um pouco e os anexos ficam abaixo
+   da principal, nunca escondidos atrás dela. */
+.slots {
+  padding: 18px 10px 0 0;
+}
+.slotColumn {
+  min-width: 0;
+}
+.mainCircle,
+.annexCircle {
+  overflow: visible;
+}
+.annexRow {
+  position: relative;
+  z-index: 1;
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .panel {
+    padding: 0.6rem 0.75rem;
+  }
+  .slots {
+    gap: 0.45rem;
+    padding: 12px 8px 0 0;
+  }
+  .slotColumn {
+    gap: 0.55rem;
+  }
+  .mainCircle {
+    width: min(124px, 100%);
+    overflow: visible;
+  }
+  .annexRow {
+    width: min(124px, 100%);
+    gap: 8px;
+    margin-top: 2px;
+  }
+  .annexCircle {
+    overflow: visible;
+  }
+  .annexSpacer {
+    height: 62px;
+  }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .mainCircle { width: min(112px, 100%); }
+  .annexRow { width: min(112px, 100%); }
+  .annexCircle strong { font-size: 0.62rem; line-height: 1.1; }
+  .annexCircle small { font-size: 0.54rem; line-height: 1.1; }
+}

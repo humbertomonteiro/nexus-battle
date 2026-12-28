@@ -348,6 +348,51 @@
   --choice-greaves-dark: #0d1810;
   --choice-greaves-edge: #40604a;
 
+  /* ── Selo de grau: círculo no canto superior direito ──────
+     Meio dentro / meio fora da placa, do card de relíquia ou
+     do círculo; o dourado cresce com o grau (28/12). */
+  --grade-badge-size-sm: 24px;
+  --grade-badge-size-md: 30px;
+  --grade-badge-size-lg: 36px;
+  --grade-badge-bg: radial-gradient(
+    circle at 38% 30%,
+    var(--color-surface-650),
+    var(--color-surface-950) 76%
+  );
+  --grade-badge-border: var(--color-gold-700);
+  --grade-badge-text: var(--color-gold-200);
+  --grade-badge-shadow:
+    0 3px 9px color-mix(in srgb, var(--color-black) 82%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--color-white) 12%, transparent);
+  --grade-badge-1-bg: radial-gradient(
+    circle at 38% 30%,
+    var(--color-surface-600),
+    var(--color-surface-950) 76%
+  );
+  --grade-badge-1-border: var(--color-gold-800);
+  --grade-badge-1-text: var(--color-gold-300);
+  --grade-badge-2-bg: radial-gradient(
+    circle at 38% 30%,
+    var(--color-gold-900),
+    var(--color-surface-950) 78%
+  );
+  --grade-badge-2-border: var(--color-gold-600);
+  --grade-badge-2-text: var(--color-gold-200);
+  --grade-badge-3-bg: radial-gradient(
+    circle at 38% 30%,
+    var(--color-gold-700),
+    var(--color-gold-950) 78%
+  );
+  --grade-badge-3-border: var(--color-gold-300);
+  --grade-badge-3-text: var(--color-gold-100);
+  --grade-badge-4-bg: radial-gradient(
+    circle at 38% 30%,
+    var(--color-gold-500),
+    var(--color-gold-900) 78%
+  );
+  --grade-badge-4-border: var(--color-gold-100);
+  --grade-badge-4-text: var(--color-gold-950);
+
   /* ── Cenários e toque ───────────────────────────────────── */
   --arena-bg: url("/assets/arena-castle-dark.jpg");
   --nexian-scene-bg: url("/assets/nexian-scene-dark.webp");

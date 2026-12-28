@@ -1,0 +1,89 @@
+/* Selo de grau (Humberto, 28/12): círculo meio dentro / meio
+   fora do canto superior direito, igual em relíquia e
+   habilidade. Só tokens do root. */
+.badge {
+  display: grid;
+  place-items: center;
+  flex: none;
+  border-radius: var(--radius-orb);
+  border: 1px solid var(--grade-badge-border);
+  background: var(--grade-badge-bg);
+  color: var(--grade-badge-text);
+  box-shadow: var(--grade-badge-shadow);
+  font-family: var(--font-title);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: 0.2px;
+  pointer-events: none;
+  z-index: 4;
+}
+.shape-rect {
+  position: absolute;
+  top: 0;
+  right: 0;
+  transform: translate(50%, -50%);
+}
+.shape-circle {
+  position: absolute;
+  /* Centro sobre a borda diagonal do círculo, não sobre o
+     canto da caixa que o contém. */
+  top: 14.64%;
+  right: 14.64%;
+  transform: translate(50%, -50%);
+}
+.inline {
+  position: relative;
+}
+.size-sm {
+  width: var(--grade-badge-size-sm);
+  height: var(--grade-badge-size-sm);
+  font-size: 0.52rem;
+}
+.size-md {
+  width: var(--grade-badge-size-md);
+  height: var(--grade-badge-size-md);
+  font-size: 0.62rem;
+}
+.size-lg {
+  width: var(--grade-badge-size-lg);
+  height: var(--grade-badge-size-lg);
+  font-size: 0.72rem;
+}
+.grade-1 {
+  background: var(--grade-badge-1-bg);
+  border-color: var(--grade-badge-1-border);
+  color: var(--grade-badge-1-text);
+}
+.grade-2 {
+  background: var(--grade-badge-2-bg);
+  border-color: var(--grade-badge-2-border);
+  color: var(--grade-badge-2-text);
+}
+.grade-3 {
+  background: var(--grade-badge-3-bg);
+  border-color: var(--grade-badge-3-border);
+  color: var(--grade-badge-3-text);
+}
+.grade-4 {
+  background: var(--grade-badge-4-bg);
+  border-color: var(--grade-badge-4-border);
+  color: var(--grade-badge-4-text);
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .size-sm {
+    width: 20px;
+    height: 20px;
+    font-size: 0.48rem;
+  }
+  .size-md {
+    width: 24px;
+    height: 24px;
+    font-size: 0.56rem;
+  }
+  .size-lg {
+    width: 28px;
+    height: 28px;
+    font-size: 0.64rem;
+  }
+}

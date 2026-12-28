@@ -134,7 +134,7 @@
   width: max-content;
   min-width: 100%;
   margin: 0;
-  padding: 0.35rem 0.3rem 0.45rem;
+  padding: 1rem 1.1rem 0.65rem;
   list-style: none;
 }
 .track > li {
@@ -146,7 +146,7 @@
 .emptyWrap {
   display: flex;
   justify-content: flex-start;
-  padding: 0.35rem 0.3rem 0.45rem;
+  padding: 1rem 1.1rem 0.65rem;
 }
 .emptySlot {
   width: min(148px, 34dvh);

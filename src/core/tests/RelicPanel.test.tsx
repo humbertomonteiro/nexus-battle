@@ -89,6 +89,8 @@ describe("relíquias do alquimista", () => {
     expect(host.textContent).toContain("Selecionar Manopla");
     expect(host.textContent).toContain("Selecionar Orbe");
     expect(host.textContent).toContain("Martelo Duradouro");
+    // Grau no selo circular meio fora do círculo (28/12).
+    expect(host.querySelector('[data-grade-badge="2"]')).toBeTruthy();
     // Sem lista de coleção embaixo dos slots (28/12).
     expect(host.querySelector('[aria-label="Coleção de relíquias"]')).toBeNull();
     expect(host.textContent).not.toContain("Manopla da Sinergia");
@@ -108,6 +110,8 @@ describe("relíquias do alquimista", () => {
       b.getAttribute("aria-label")?.includes("Anexo 2 abre no Grau III")
     ) as HTMLButtonElement;
     expect(locked.disabled).toBe(true);
+    // Anexo fechado também mostra o grau que abre no selo.
+    expect(locked.querySelector('[data-grade-badge="3"]')).toBeTruthy();
 
     await clickLabel(host, "Escolher anexo 1");
     expect(host.textContent).toContain("mesma categoria");

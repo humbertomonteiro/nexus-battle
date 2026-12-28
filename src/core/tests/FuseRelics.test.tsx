@@ -143,9 +143,11 @@ describe("fundir relíquias na forja", () => {
     // Lista filtrada na raridade escolhida (comum): rara não entra.
     expect(host.textContent).toContain("Manopla da Sinergia");
     expect(host.textContent).not.toContain("Orbe da Força");
-    // Layout: raridade canto superior esquerdo, grau direito.
+    // Layout: raridade canto superior esquerdo, grau no selo
+    // circular meio fora do canto superior direito (28/12).
     expect(host.querySelector('[aria-label^="Raridade COMUM"]')).toBeTruthy();
-    expect(host.textContent).toContain("Grau");
+    expect(host.querySelector('[data-grade-badge]')).toBeTruthy();
+    expect(host.querySelector('[aria-label^="Grau "]')).toBeTruthy();
     await clickLabel(host, "Escolher Manopla da Sinergia");
     expect(host.textContent).toContain("COMUM → RARA");
     expect(host.textContent).toContain("Chance de acerto: 85%");

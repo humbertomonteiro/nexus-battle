@@ -228,9 +228,13 @@ describe("campo de batalha (captura anotada 23/12)", () => {
     plaques.forEach((plaque) =>
       expect(plaque.className).toMatch(/skillRarity-/)
     );
-    // Name carries category + element + grade, cooldown in its own
-    // sphere (27/12).
-    expect(skillGrid!.textContent).toMatch(/de Fogo (I|II|III|IV)/);
+    // Name carries category + element; grade lives in the shared
+    // circular badge half out of the corner (28/12), cooldown in
+    // its own sphere (27/12).
+    expect(skillGrid!.textContent).toContain("Projeção de Fogo");
+    expect(skillGrid!.textContent).not.toMatch(/de Fogo (I|II|III|IV)/);
+    expect(skillGrid!.querySelector('[data-grade-badge]')).toBeTruthy();
+    expect(skillGrid!.querySelector('[aria-label^="Grau "]')).toBeTruthy();
     expect(
       skillGrid!.querySelectorAll('[aria-label^="Recarga "]').length
     ).toBe(plaques.length);

@@ -22,6 +22,7 @@ import {
   CardTypeIcon,
   CoinIcon,
   CreateCardIcon,
+  DeckIcon,
   ElementIcon,
   FilterIcon,
   FuseIcon,
@@ -731,20 +732,38 @@ export default function ForgePanel({
           role="group"
           aria-label="Escolher de onde vem o card"
         >
-          {decks.map((deck) => (
-            <button
-              key={deck.id}
-              type="button"
-              className={`${styles.forgeSourceButton} ${listSource === deck.id ? styles.forgeSourceActive : ""}`}
-              aria-pressed={listSource === deck.id}
-              onClick={() =>
-                setListSource(listSource === deck.id ? null : deck.id)
-              }
-            >
-              {deckLabel(deck)}
-              <span>{deck.cards.length} cards</span>
-            </button>
-          ))}
+          {decks.map((deck) => {
+            const isActiveDeck = deck.id === player.activeDeckId;
+            return (
+              <button
+                key={deck.id}
+                type="button"
+                className={`${styles.forgeSourceButton} ${listSource === deck.id ? styles.forgeSourceActive : ""} ${isActiveDeck ? styles.forgeSourceDeckActive : ""}`}
+                aria-pressed={listSource === deck.id}
+                aria-label={
+                  isActiveDeck
+                    ? `${deckLabel(deck)}, deck ativo em batalha`
+                    : deckLabel(deck)
+                }
+                title={isActiveDeck ? "Deck ativo em batalha" : undefined}
+                onClick={() =>
+                  setListSource(listSource === deck.id ? null : deck.id)
+                }
+              >
+                {isActiveDeck && (
+                  <span
+                    className={styles.activeDeckIcon}
+                    data-active-deck-icon={deck.id}
+                    aria-hidden="true"
+                  >
+                    <DeckIcon size={15} />
+                  </span>
+                )}
+                {deckLabel(deck)}
+                <span>{deck.cards.length} cards</span>
+              </button>
+            );
+          })}
           <button
             type="button"
             className={`${styles.forgeSourceButton} ${listSource === "all" ? styles.forgeSourceActive : ""}`}

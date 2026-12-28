@@ -1,5 +1,4 @@
 import {
-  RELIC_GRADE_LABELS,
   RELIC_RARITY_LABELS,
   RELIC_TYPE_LABELS,
   relicDefById,
@@ -7,6 +6,7 @@ import {
   relicGrade,
   type OwnedRelic,
 } from "../core/services/Relics";
+import GradeBadge from "./GradeBadge";
 import { CrownIcon, RarityIcon, RelicTypeIcon } from "./icons";
 import styles from "./RelicDisc.module.css";
 
@@ -15,7 +15,8 @@ import styles from "./RelicDisc.module.css";
  * aparência do selecionador do Fundir vale no alquimista e
  * no inventário -- ícone do objeto em disco redondo na cor
  * dark da raridade, raridade no canto superior esquerdo e
- * grau no canto superior direito. Relíquia é objeto, nunca
+ * grau no selo circular meio dentro / meio fora do canto
+ * superior direito. Relíquia é objeto, nunca
  * card; imagem sem fundo quando houver arte.
  */
 
@@ -23,10 +24,13 @@ export function RelicCornerBadges({
   relic,
   raritySize = 18,
   small = false,
+  shape = "rect",
 }: {
   relic: OwnedRelic;
   raritySize?: number;
   small?: boolean;
+  /** Círculo principal/anexo/sacrifício ou box do selecionador. */
+  shape?: "rect" | "circle";
 }) {
   return (
     <>
@@ -36,11 +40,11 @@ export function RelicCornerBadges({
       >
         <RarityIcon rarity={relic.rarity} size={raritySize} />
       </span>
-      <span
-        className={`${styles.cornerGrade} ${small ? styles.cornerGradeSmall : ""}`}
-      >
-        {RELIC_GRADE_LABELS[relicGrade(relic)]}
-      </span>
+      <GradeBadge
+        grade={relicGrade(relic)}
+        size={small ? "sm" : "md"}
+        shape={shape}
+      />
     </>
   );
 }

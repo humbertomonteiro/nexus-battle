@@ -42,6 +42,9 @@ describe("padrões de design no root", () => {
       "--element-darkness",
       "--people-drakony",
       "--people-etheren",
+      "--grade-badge-size-md",
+      "--grade-badge-bg",
+      "--grade-badge-4-bg",
     ]) {
       expect(tokens).toContain(`${name}:`);
     }
@@ -143,6 +146,23 @@ describe("padrões de design no root", () => {
     expect(battleTsx).toContain("<CoinIcon");
     expect(battleTsx).toContain("<MaterialIcon");
     expect(standards).toContain("Boxes de reação, vitória e derrota");
+  });
+
+  test("grau no selo circular e painel central sem eixo x", () => {
+    const badge = read("src/ui/GradeBadge.module.css");
+    const badgeTsx = read("src/ui/GradeBadge.tsx");
+    const duo = read(
+      "src/pages/Dashboard/components/DuoScreens/DuoScreens.module.css",
+    );
+    const dashboard = read("src/pages/Dashboard/Dashboard.module.css");
+    const standards = read("docs/padroes-design.md");
+    expect(badge).toContain("border-radius: var(--radius-orb);");
+    expect(badge).toContain("transform: translate(50%, -50%);");
+    expect(badgeTsx).toContain("data-grade-badge");
+    expect(duo).toContain("overflow-x: hidden;");
+    expect(dashboard).toContain("overflow-x: hidden;");
+    expect(standards).toContain("meio dentro / meio fora");
+    expect(standards).toContain("nunca rola no eixo x");
   });
 
   test("AGENTS.md manda ler os padrões antes de qualquer design", () => {

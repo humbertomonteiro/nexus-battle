@@ -621,3 +621,16 @@
   .layoutInventory .rightColumn{order:2}
   .layoutInventory .centerPanel{order:3}
 }
+
+/* Painel central nunca rola no eixo x (Humberto, 28/12). */
+.centerPanel {
+  overflow-x: hidden;
+  overscroll-behavior-x: none;
+  min-width: 0;
+  max-width: 100%;
+}
+.panelFill {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}

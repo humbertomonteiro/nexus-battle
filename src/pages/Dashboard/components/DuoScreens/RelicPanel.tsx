@@ -18,6 +18,7 @@ import {
 } from "../../../../core/services/Relics";
 import CardShowcase, { EmptyCardSlot } from "../../../../ui/CardShowcase";
 import GameButton from "../../../../ui/GameButton";
+import GradeBadge from "../../../../ui/GradeBadge";
 import HelpTip from "../../../../ui/HelpTip";
 import { RelicCornerBadges, RelicDisc, RelicPick } from "../../../../ui/RelicDisc";
 import {
@@ -243,7 +244,7 @@ export default function RelicPanel({
               >
                 {relic && def ? (
                   <>
-                    <RelicCornerBadges relic={relic} raritySize={20} />
+                    <RelicCornerBadges relic={relic} raritySize={20} shape="circle" />
                     <span className={styles.discWrap}>
                       <RelicDisc relic={relic} size="main" />
                     </span>
@@ -308,6 +309,7 @@ export default function RelicPanel({
                               relic={annex}
                               raritySize={13}
                               small
+                              shape="circle"
                             />
                             <span className={styles.annexDiscWrap}>
                               <RelicDisc relic={annex} size="small" />
@@ -317,14 +319,21 @@ export default function RelicPanel({
                           </>
                         ) : (
                           <>
+                            {!unlocked && (
+                              <GradeBadge
+                                grade={slot === 0 ? 2 : 3}
+                                size="sm"
+                                shape="circle"
+                              />
+                            )}
                             <span className={styles.annexEmptyDisc}>
                               <RelicTypeIcon type={type} size={28} />
                             </span>
                             <strong>
-                              {unlocked ? `Anexar ${share}` : `Grau ${slot === 0 ? "II" : "III"}`}
+                              {unlocked ? `Anexar ${share}` : "Anexo"}
                             </strong>
                             <small>
-                              {unlocked ? "Legado · mesma categoria" : "abre o anexo"}
+                              {unlocked ? "categoria" : "abre aqui"}
                             </small>
                           </>
                         )}

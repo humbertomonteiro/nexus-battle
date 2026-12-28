@@ -639,3 +639,24 @@
     animation-iteration-count: 1;
   }
 }
+
+/* Selo de grau meio fora (28/12): palco com respiro e
+   círculos sem corte, desktop e mobile. */
+.stage {
+  overflow-x: hidden;
+  padding: 18px 14px 6px 2px;
+}
+.mainCircle,
+.sacrificeCircle,
+.createdBox {
+  overflow: visible;
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .stage {
+    padding: 12px 10px 4px 2px;
+  }
+  .mainCircle,
+  .sacrificeCircle {
+    overflow: visible;
+  }
+}

@@ -735,3 +735,35 @@
   color: var(--button-primary-text);
   filter: brightness(var(--button-hover-brightness));
 }
+
+/* Selo de grau meio fora (Humberto, 28/12): a lista reserva
+   respiro no topo/direita para o círculo nunca ser cortado
+   pelo painel central; dano desce um pouco do canto. */
+.list {
+  padding: 16px 16px 0 0;
+}
+.plaque {
+  overflow: visible;
+}
+.damageBox {
+  margin-top: 10px;
+}
+.trainCompare > span:first-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .list {
+    padding: 12px 12px 0 0;
+  }
+  .damageBox {
+    margin-top: 7px;
+  }
+}
+
+.list { padding-right: 22px; }
+@media (max-height: 500px) and (orientation: landscape) {
+  .list { padding-right: 18px; }
+}

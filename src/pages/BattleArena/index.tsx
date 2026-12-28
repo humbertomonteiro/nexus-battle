@@ -92,6 +92,7 @@ import CardShowcase, {
 } from "../../ui/CardShowcase";
 import { usePressPreview } from "../../ui/usePressPreview";
 import GameButton from "../../ui/GameButton";
+import GradeBadge from "../../ui/GradeBadge";
 import { forgeEffectLines } from "../../core/services/Forge";
 import { CATEGORY_LABELS } from "../../core/services/Skills";
 
@@ -121,6 +122,12 @@ const ELEMENT_META: Record<
   forest: { color: "var(--element-forest)", label: "Floresta" },
   ice: { color: "var(--element-ice)", label: "Gelo" },
 };
+
+/** Grade lives in the shared circular badge (28/12); the
+ *  visible skill name drops the trailing roman numeral. */
+function displaySkillName(name: string): string {
+  return name.replace(/\s+(I|II|III|IV)$/, "");
+}
 
 /**
  * Effect symbol by origin (Fase 1.4, Humberto): element effects carry
@@ -1547,8 +1554,13 @@ function BattleArenaInner({
                     />
                   )}
                 </span>
+                {skill.grade > 0 && (
+                  <GradeBadge grade={skill.grade} size="sm" />
+                )}
                 <span className={styles.skillPlaqueBody}>
-                  <span className={styles.skillPlaqueName}>{skill.name}</span>
+                  <span className={styles.skillPlaqueName}>
+                    {displaySkillName(skill.name)}
+                  </span>
                   <span className={styles.skillPlaqueDetail}>
                     {detail}
                                         {skill.turnCooldown > 0
@@ -1813,6 +1825,9 @@ function BattleArenaInner({
                       }`
                 }
               >
+                {!isPhysical && (
+                  <GradeBadge grade={skill.grade} size="sm" />
+                )}
                 <span
                   className={styles.skillOrb}
                   style={{
@@ -1827,7 +1842,7 @@ function BattleArenaInner({
                   <span className={styles.skillPlaqueName}>
                     {isPhysical
                       ? "Golpe físico"
-                      : `${skill.category === "physical" || skill.category === "support" ? "Golpe" : CATEGORY_LABELS[skill.category]} de ${ELEMENT_LABELS[skill.element as NexianElement] ?? skill.element} ${["", "I", "II", "III", "IV"][skill.grade]}`}
+                      : `${skill.category === "physical" || skill.category === "support" ? "Golpe" : CATEGORY_LABELS[skill.category]} de ${ELEMENT_LABELS[skill.element as NexianElement] ?? skill.element}`}
                   </span>
                   <span className={styles.skillPlaqueDetail}>
                     {skill.healPercent

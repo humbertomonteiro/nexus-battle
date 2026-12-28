@@ -33,6 +33,7 @@ Tudo que é importante e recorrente mora no `:root` desse arquivo:
 | Raça/povo | `--people-*` (+ `-dark`/`-edge`) | cor de povo sempre igual |
 | Equipamento/escolha | `--equipment-*`, `--choice-*` | arma, escudo, armadura e subclasses |
 | Recurso | `--mana-*`, `--turn-amber`, `--cooldown-amber`, `--hp-*`, `--synergy-*` | mana, turno, cooldown, HP e sinergia |
+| Grau | `--grade-badge-*` | selo circular de grau no canto superior direito |
 
 Regra prática: se o valor aparece em mais de um lugar ou representa um
 padrão, ele é token. Cor, radius, fonte ou sombra literal fora do root só
@@ -192,8 +193,9 @@ Antes de escrever CSS novo, procure o componente que já resolve:
   fundir, a principal mantém a família e rerola na nova
   faixa; afixo não vem com a relíquia, entra depois na aba
   de relíquias do humano. Layout da relíquia: ícone de
-  raridade no canto superior esquerdo e grau no canto
-  superior direito (selecionador, círculos e criada).
+  raridade no canto superior esquerdo e grau no selo
+  circular meio fora do canto superior direito
+  (selecionador, círculos e criada).
   Sucesso não é aviso de "deu certo": mostra a relíquia
   criada com animação pelo grau (I sobe, II pulsa, III
   estoura o brilho), botão Equipar levando à aba de
@@ -205,12 +207,14 @@ Antes de escrever CSS novo, procure o componente que já resolve:
   inventário, categoria Relíquias). A mesma aparência
   redonda do selecionador (`RelicDisc`/`RelicPick`: disco
   na cor dark da raridade, raridade canto superior
-  esquerdo, grau canto superior direito) vale no Fundir,
+  esquerdo, grau no selo circular meio fora do canto
+  superior direito) vale no Fundir,
   no alquimista e no inventário. Melhorar grau no botão
   Melhorar, com Fragmento de Relíquia + moedas acima do
   botão. Legado equipada abre anexo pelo grau -- II um
   círculo menor, III dois -- e só outra Legado da mesma
-  família anexa, a 50% no primeiro e 25% no segundo;
+  categoria anexa (outra família pode), a 50% no primeiro
+  e 25% no segundo;
   anexo fechado mostra o grau que abre, cinza explícito;
 - Nexian (28/12): habilidades do mesmo jeito, só cores e
   boxes de treino/troca no dark sólido do root (principal
@@ -227,6 +231,17 @@ Antes de escrever CSS novo, procure o componente que já resolve:
   botão "Pontos: N" no canto superior direito do painel
   central do início abre o menu de distribuição em todos os
   8 stats, com teto por stat (HP paga 2 por ponto);
+- `GradeBadge` — grau sempre num círculo meio dentro / meio fora do
+  canto superior direito da placa, do box ou do círculo (relíquias no
+  Fundir/alquimista/inventário/criada e habilidades no kit e na
+  batalha; comparação de treino usa o mesmo círculo no fluxo). O
+  dourado cresce com o grau, o nome visível da habilidade não repete
+  o numeral romano e toda grade reserva respiro no topo/direita para
+  o selo não ser cortado nem escondido -- no mobile, os círculos de
+  relíquia encolhem e os anexos ficam abaixo da principal, visíveis.
+  Painel central nunca rola no eixo x: só o y rola, conteúdo largo
+  encolhe/quebra dentro dele. No Aprimorar, o deck ativo em batalha
+  leva um ícone pequeno de deck no canto do botão da fonte;
 - `HelpTip` — `?` de explicação curta e setorizada;
 - `ManaOrb` — cristal/orbe de mana;
 - `src/ui/icons.tsx` — ícones SVG do game (elemento, povo, raridade,

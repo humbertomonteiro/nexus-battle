@@ -161,6 +161,12 @@ describe("telas da dupla", () => {
     // Fontes na horizontal sob as acoes e card a direita (26/12).
     expect(host.textContent).toContain("Deck 1");
     expect(host.textContent).toContain("Cards");
+    // Deck ativo no Aprimorar (28/12): ícone pequeno no botão
+    // da fonte do deck de batalha, nome no aria-label.
+    expect(host.querySelector('[data-active-deck-icon="starter"]')).toBeTruthy();
+    expect(
+      host.querySelector('[aria-label="Deck 1, deck ativo em batalha"]')
+    ).toBeTruthy();
 
     // Forja redesenhada (Humberto, 26/12): tres acoes sob o
     // subtitulo, sem busca nem filtros; deck/todos abre a lista

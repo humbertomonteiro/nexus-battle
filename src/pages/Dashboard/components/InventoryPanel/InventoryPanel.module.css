@@ -464,3 +464,9 @@
   .empty { min-height: 150px; }
 }
 
+
+/* Selo de grau meio fora (28/12): respiro para não cortar. */
+.relicGrid {
+  gap: 0.95rem;
+  padding: 16px 16px 4px 0;
+}
