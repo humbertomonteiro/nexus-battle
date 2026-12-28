@@ -10,7 +10,6 @@ import {
   BiologicalIdentityIcon,
   DeckIcon,
   ElementIcon,
-  FilterIcon,
   MaterialIcon,
   ScrollIcon,
   SparkIcon,
@@ -267,9 +266,6 @@ export default function InventoryPanel({ player, createPlayer, inventoryHost, on
       <div className={styles.content}>
         {category !== "cards" && (
           <div className={styles.filterBar} role="search" aria-label="Filtros do inventário">
-            <span className={styles.filterBarIcon} aria-hidden="true">
-              <FilterIcon size={18} />
-            </span>
             <input
               className={styles.searchInput}
               type="search"

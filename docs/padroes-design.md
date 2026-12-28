@@ -265,8 +265,10 @@ Antes de escrever CSS novo, procure o componente que já resolve:
   lembrada ao reabrir. Atalho de teclado nunca rouba tecla de
   campo de busca/texto. Inventário: menu direito todo em
   linhas (ícone + nome) e, no topo do painel central, só
-  filtros por ícone (`CardIconFilters` nos cards) + input de
-  busca -- sem botão abrindo popup de filtros; todo item com
+  filtros por ícone (`CardIconFilters` nos cards) ao lado do
+  input de busca, numa linha só -- sem ícone de funil
+  decorativo, sem botão DEV e sem botão abrindo popup de
+  filtros; todo item com
   fundo dark da própria raridade e espaço entre uma relíquia
   e outra. Tela do player: sem pontos do humano no centro e
   sem decks; nome ao lado da imagem e Começar do zero atrás

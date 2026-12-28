@@ -60,8 +60,9 @@ Não faça design “de qualquer jeito” nem recrie um padrão local para uma t
   e última aba lembrada. Header sem indicador de caminho, com imagem
   pequena do guerreiro à esquerda do nome. Início sem nome/stats no
   centro: personagens maiores e só o botão de pontos. Inventário com
-  menu direito em linhas, só filtros por ícone + busca no topo do
-  centro (sem botão abrindo popup de filtros), itens com fundo dark
+  menu direito em linhas, só filtros por ícone ao lado do input
+  de busca numa linha só no topo do centro (sem funil
+  decorativo, sem botão DEV, sem botão abrindo popup), itens com fundo dark
   da raridade e espaço entre relíquias. Tela do player sem pontos do
   humano no centro e sem decks: nome ao lado da imagem e botão
   Começar do zero atrás de decisão. Filtros de ícone um do

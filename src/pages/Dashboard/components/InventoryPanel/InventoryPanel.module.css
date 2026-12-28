@@ -535,24 +535,12 @@
   border: 1px solid var(--box-border);
   border-radius: var(--box-radius);
 }
-.filterBarIcon {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 36px;
-  height: 36px;
-  border: 1px solid var(--chip-border);
-  border-radius: var(--radius-orb);
-  background: var(--color-surface-900);
-  color: var(--color-gold-400);
-}
 .filterBar .searchInput { flex: 1; min-width: 0; }
 @media (max-height: 500px) and (orientation: landscape) {
   .categoryButtons { gap: .4rem; }
   .categoryButton { min-height: 40px; padding: .4rem .6rem; gap: .55rem; }
   .filterBar { margin-bottom: .55rem; padding: .4rem .55rem; gap: .5rem; }
-  .filterBarIcon { width: 28px; height: 28px; }
-}
+  }
 
 /* Relíquias com mais respiro + item mais dark (Humberto,
    28/12): gap maior entre uma relíquia e outra (selo meio

@@ -24,7 +24,7 @@ import {
   RARITY_LABELS,
   SLOT_LABELS,
 } from "../../../../ui/labels";
-import { DeckIcon, DismantleIcon, FilterIcon } from "../../../../ui/icons";
+import { DeckIcon, DismantleIcon } from "../../../../ui/icons";
 import styles from "./LibraryPanel.module.css";
 
 /**
@@ -40,9 +40,10 @@ import styles from "./LibraryPanel.module.css";
  * live in the fixed catalog, so the grid unions the catalog
  * with every obtained non-catalog card, once per name.
  *
- * Filters (28/12): only icon filters (same CardIconFilters as
- * the showcases) on top of the center and the search input --
- * no button opening a filter popup.
+ * Filters (28/12): only the useful icon filters (same
+ * CardIconFilters as the showcases) beside the search input,
+ * in one row on top of the center -- no decorative funnel
+ * icon, no DEV button and no button opening a filter popup.
  */
 
 interface Props {
@@ -133,23 +134,10 @@ export default function LibraryPanel({ player, createPlayer }: Props) {
     );
   };
 
-  const toggleDev = () => {
-    player.setDevAllCards(!player.devAllCards);
-    createPlayer(player.toProps());
-    setNotice(
-      player.devAllCards
-        ? "Chave de desenvolvimento ligada: todos os cards liberados para teste."
-        : "Chave de desenvolvimento desligada: só os cards obtidos aparecem."
-    );
-  };
-
   const ownedKinds = entries.filter((e) => e.owned).length;
 
   const filterBar = (
     <div className={styles.filterBar} aria-label="Filtros da biblioteca">
-      <span className={styles.filterBarIcon} aria-hidden="true">
-        <FilterIcon size={18} />
-      </span>
       <input
         className={styles.searchInput}
         type="search"
@@ -163,16 +151,6 @@ export default function LibraryPanel({ player, createPlayer }: Props) {
         {ownedKinds}/{entries.length}
         {player.devAllCards ? " · DEV" : ""}
       </span>
-      <button
-        type="button"
-        className={`${styles.devToggle} ${player.devAllCards ? styles.devToggleOn : ""}`}
-        onClick={toggleDev}
-        aria-pressed={player.devAllCards}
-        aria-label={`Desenvolvimento: cards e saldos ${player.devAllCards ? "ligado" : "desligado"}`}
-        title="Desenvolvimento: cards e saldos"
-      >
-        DEV
-      </button>
     </div>
   );
 
@@ -185,11 +163,7 @@ export default function LibraryPanel({ player, createPlayer }: Props) {
           <HelpTip label="Como funciona a biblioteca">
             Toque num card para ver grande e ler o efeito. Aqui é só
             consulta — montar deck e forjar é na tela do Alquimista.
-            Card ainda não obtido aparece em silhueta
-            {player.devAllCards
-              ? "; com a chave DEV ligada, todos estão liberados para teste"
-              : ""}
-            . Cópia duplicada sobrando pode ser desmontada aqui mesmo,
+            Card ainda não obtido aparece em silhueta. Cópia duplicada sobrando pode ser desmontada aqui mesmo,
             virando material.
           </HelpTip>
         </h3>
@@ -214,7 +188,7 @@ export default function LibraryPanel({ player, createPlayer }: Props) {
                       onClick={() =>
                         silhouette
                           ? setNotice(
-                              "Card ainda não obtido. Vença batalhas para descobrir — ou ligue a chave de desenvolvimento."
+                              "Card ainda não obtido. Vença batalhas para descobrir."
                             )
                           : setPreview(card)
                       }
