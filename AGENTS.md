@@ -67,7 +67,7 @@ Não faça design “de qualquer jeito” nem recrie um padrão local para uma t
   Começar do zero atrás de decisão. Filtros de ícone um do
   lado do outro numa linha só; item/relíquia do inventário
   mais dark, gradiente da raridade para o preto
-  (`--rarity-*-item-bg`), com gap generoso entre relíquias;
+  (`--rarity-*-item-bg`), relíquias usando todo o espaço do painel com gap maior que os selos meio fora somados (grau/raridade nunca se tocam);
   Batalha no topo do menu do início e a dupla maior e
   centralizada no centro; área central do player no mesmo
   padrão das outras áreas centrais (borda/radius/sombra/

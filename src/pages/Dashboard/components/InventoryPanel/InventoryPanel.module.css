@@ -558,12 +558,27 @@
    28/12): gap maior entre uma relíquia e outra (selo meio
    fora nunca encosta na vizinha) e fundo em gradiente da
    cor da raridade para o preto, token do root. */
-.relicGrid { gap: 2.3rem 2.1rem; padding: 24px 22px 10px 4px; }
+/* Relíquias usando todo o espaço (Humberto, 28/12, da foto):
+   colunas esticam até a borda do painel e o gap passa dos
+   dois selos meio fora somados (raridade à esquerda + grau à
+   direita vazam 15px cada), para nenhum selo encostar no da
+   vizinha nem no box de cima; respiro igual nos quatro lados
+   para o selo da borda não cortar. */
+.relicGrid {
+  grid-template-columns: repeat(auto-fit, minmax(min(158px, 100%), 1fr));
+  gap: 2.4rem 2.6rem;
+  padding: 20px 18px 8px;
+}
+.relicGrid > * { width: 100%; }
 .rarity-common { background: var(--rarity-common-item-bg); }
 .rarity-rare { background: var(--rarity-rare-item-bg); }
 .rarity-legendary { background: var(--rarity-legendary-item-bg); }
 .rarity-legacy { background: var(--rarity-legacy-item-bg); }
 .rarity-corrupted { background: var(--rarity-biological-item-bg); }
 @media (max-height: 500px) and (orientation: landscape) {
-  .relicGrid { gap: 1.9rem 1.85rem; padding: 18px 16px 6px 2px; }
+  .relicGrid {
+    grid-template-columns: repeat(auto-fit, minmax(min(132px, 100%), 1fr));
+    gap: 2rem 2.3rem;
+    padding: 16px 14px 6px;
+  }
 }
