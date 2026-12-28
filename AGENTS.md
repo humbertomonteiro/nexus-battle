@@ -78,7 +78,10 @@ Não faça design “de qualquer jeito” nem recrie um padrão local para uma t
   3 colunas x 2 linhas com ícone maior (`--deck-type-icon`) e
   gasto de mana em 5 colunas x 2 linhas (custos 1 a 9 + HP),
   cristal com o gasto dentro como no card e quantidade
-  embaixo (`--deck-mana-orb`).
+  embaixo (`--deck-mana-orb`). Menu do nexian diz Treinar
+  (curto, sem vazar) e os stats do treinamento preenchem
+  todo o painel central, grade esticando em 2 colunas x
+  4 linhas com boxes mais altos.
 - **Painel central sem eixo x:** o centro nunca rola para o lado; só o
   eixo y rola e o conteúdo encolhe/quebra dentro do painel.
 - **Pouca escrita:** ícone representa a ação; texto curto só quando ajuda a

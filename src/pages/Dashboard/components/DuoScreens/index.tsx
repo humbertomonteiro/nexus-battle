@@ -215,7 +215,7 @@ export function NexianScreen({
         onSelect={(id) => setSection(id as NexianSection)}
         options={[
           { id: "skills", label: "Habilidades", desc: "Técnicas em batalha", icon: <SparkIcon size={22} /> },
-          { id: "stats", label: "Treinamento", desc: "Break de 30% · Cadeados", icon: <GradeIcon size={22} /> },
+          { id: "stats", label: "Treinar", desc: "Break de 30% · Cadeados", icon: <GradeIcon size={22} /> },
           { id: "progress", label: "Progresso", desc: "Base · Build · Final", icon: <SwordsIcon size={22} /> },
         ]}
       />

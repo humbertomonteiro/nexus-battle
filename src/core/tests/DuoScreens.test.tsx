@@ -16,7 +16,7 @@ import NexianPanel from "../../pages/Dashboard/components/NexianPanel";
 /**
  * Telas gêmeas da dupla (Humberto, 25/12): principal com as
  * duas entradas; alquimista com Relíquias/Forja/Decks; nexian
- * com Habilidades/Treinamento/Progresso.
+ * com Habilidades/Treinar/Progresso.
  */
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT =
@@ -605,7 +605,9 @@ describe("telas da dupla", () => {
     expect(host.textContent).toContain("Habilidades");
     expect(host.textContent).toContain(Nexians[0].skills[0].name);
 
-    await click(host, "Treinamento");
+    expect(host.textContent).toContain("Treinar");
+    expect(host.textContent).not.toContain("Treinamento");
+    await click(host, "Break de 30%");
     expect(host.textContent).toContain("ATK Elemental");
     expect(host.querySelectorAll("[data-stat-icon]")).toHaveLength(8);
     expect(host.querySelectorAll("[data-celebration]")).toHaveLength(0);
@@ -636,7 +638,7 @@ describe("telas da dupla", () => {
         createPlayer={() => undefined}
       />
     );
-    await click(host, "Treinamento");
+    await click(host, "Break de 30%");
     const celebrating = host.querySelectorAll("[data-celebration]");
     expect(celebrating).toHaveLength(1);
     expect(celebrating[0].getAttribute("data-celebration")).toBe("vel");

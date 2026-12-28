@@ -266,3 +266,24 @@
     z-index: 1;
   }
 }
+
+/* Treinar preenchendo o painel (Humberto, 28/12): a grade de
+   stats estica até o fundo do painel central e cada box fica
+   um pouco mais alto, sem sobrar faixa vazia embaixo. */
+.panel {
+  min-height: 100%;
+  box-sizing: border-box;
+}
+.piles {
+  flex: 1;
+  min-height: 0;
+  grid-template-rows: repeat(4, minmax(0, 1fr));
+}
+.pile {
+  min-height: 0;
+  align-content: center;
+  row-gap: 6px;
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .pile { row-gap: 0.18rem; }
+}

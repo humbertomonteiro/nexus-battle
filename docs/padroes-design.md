@@ -235,9 +235,11 @@ Antes de escrever CSS novo, procure o componente que já resolve:
   vivo, desabilitado cinza, box 8px, botão 4px). Botões
   Treinar/Trocar dentro do box da habilidade, lado esquerdo
   (nada meio fora da placa), e o clicado fica ativo no
-  principal vivo enquanto o box dele está aberto. Treinamento
-  em duas colunas de boxes maiores (8 stats = 4 linhas), com
-  o brilho de celebração dos 80% só no life, nunca no box.
+  principal vivo enquanto o box dele está aberto. Menu do nexian diz **Treinar**
+  (nome curto, sem vazar); treinamento em duas colunas de boxes maiores (8 stats =
+  4 linhas) preenchendo todo o painel central -- a grade
+  estica e a altura dos stats cresce um pouco --, com o
+  brilho de celebração dos 80% só no life, nunca no box.
   Progresso lê base sem buff -> build por origem (ícone de
   habilidades/relíquias/pontos/treinamento + número) -> final,
   com poder, nível/EXP, identidade/passiva, evolução,
