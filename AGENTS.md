@@ -74,7 +74,8 @@ Não faça design “de qualquer jeito” nem recrie um padrão local para uma t
   padrão das outras áreas centrais (borda/radius/sombra/
   fundo, sem eixo x). Seletor de relíquias com gap largo
   na trilha (`--showcase-track-gap-wide`): grau/raridade
-  meio fora nunca se sobrepõem entre vizinhas.
+  meio fora nunca se sobrepõem entre vizinhas. Boxes de deck usando todo o painel, tipos em
+  3 colunas x 2 linhas com ícone maior (`--deck-type-icon`).
 - **Painel central sem eixo x:** o centro nunca rola para o lado; só o
   eixo y rola e o conteúdo encolhe/quebra dentro do painel.
 - **Pouca escrita:** ícone representa a ação; texto curto só quando ajuda a

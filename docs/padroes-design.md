@@ -134,9 +134,11 @@ Antes de escrever CSS novo, procure o componente que já resolve:
   materializar, nenhum card mostrado continua jogável
   (mana para card de mana, HP para o pacto biológico —
   card de outro slot fora do filtro não segura aberto);
-- Aba Decks: três boxes do mesmo tamanho, um por deck, com
-  total de cards, quantos de cada tipo (ícones dos slots,
-  zero apagado) e quantos de cada custo de mana (cristal +
+- Aba Decks: três boxes do mesmo tamanho usando todo o
+  espaço do painel central, um por deck, com
+  total de cards, quantos de cada tipo (ícones dos slots
+  maiores em 3 colunas x 2 linhas, zero apagado) e quantos
+  de cada custo de mana (cristal +
   custo × quantidade; biológica em chip HP). Clicar num box
   abre dois mostradores: embaixo o `CardShowcase` com busca
   e filtros só com ícones, aberto para ir escolhendo; em

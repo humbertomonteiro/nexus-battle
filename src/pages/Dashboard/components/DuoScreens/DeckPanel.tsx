@@ -325,7 +325,7 @@ export default function DeckPanel({
                         className={`${styles.typeCount} ${count === 0 ? styles.typeCountZero : ""}`}
                         title={`${SLOT_LABELS[slot]}: ${count}`}
                       >
-                        <SlotIcon slot={slot} size={17} />
+                        <SlotIcon slot={slot} size={30} />
                         <b>{count}</b>
                       </span>
                     );
