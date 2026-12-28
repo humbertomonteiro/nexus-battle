@@ -624,6 +624,17 @@ describe("telas da dupla", () => {
     expect(host.textContent).toContain("ATK Elemental");
     expect(host.textContent).toContain("Sinergia 100 evolui");
     expect(host.textContent).toContain("cards");
+    // Chip de buff clicável (28/12): clicar mostra a origem.
+    const buffChip = [...host.querySelectorAll<HTMLButtonElement>("button")].find(
+      (button) => button.getAttribute("aria-label") === "Pontos +1"
+    );
+    expect(buffChip).toBeDefined();
+    expect(buffChip!.getAttribute("aria-pressed")).toBe("false");
+    await act(async () => {
+      buffChip!.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    });
+    expect(buffChip!.getAttribute("aria-pressed")).toBe("true");
+    expect(buffChip!.textContent).toContain("Pontos");
   });
 
   test("life aos 80% celebra com selo, mesmo trancada", async () => {

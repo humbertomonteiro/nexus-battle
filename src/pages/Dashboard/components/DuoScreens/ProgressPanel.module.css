@@ -96,7 +96,7 @@
   grid-template-columns: minmax(150px, 1.25fr) 64px minmax(0, 2fr) 72px;
   align-items: center;
   gap: 10px;
-  padding: 9px 14px;
+  padding: 12px 14px;
   border-top: 1px solid var(--border-soft);
 }
 .row:first-child {
@@ -129,8 +129,8 @@
   white-space: nowrap;
 }
 .statIcon {
-  width: 30px;
-  height: 30px;
+  width: var(--stat-icon-orb);
+  height: var(--stat-icon-orb);
   flex: none;
   display: grid;
   place-items: center;
@@ -159,6 +159,7 @@
   min-width: 0;
 }
 .originChip {
+  cursor: pointer;
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -171,6 +172,14 @@
   font-size: 0.7rem;
   font-weight: 700;
   white-space: nowrap;
+}
+.originChipOpen {
+  border-color: var(--color-gold-300);
+  background: var(--chip-bg-active);
+  color: var(--color-gold-100);
+}
+.originFrom {
+  font-weight: 800;
 }
 .noBuild {
   color: var(--color-text-faint);
@@ -250,7 +259,7 @@
   .expBar { min-width: 60px; }
   .pointsLine { white-space: nowrap; }
   .row { padding: 0.2rem 0.6rem; }
-  .statIcon { width: 20px; height: 20px; }
+  .statIcon { width: var(--stat-icon-orb-compact); height: var(--stat-icon-orb-compact); }
 }
 
 @media (max-height: 500px) and (orientation: landscape) {
@@ -259,7 +268,7 @@
   .powerChip { padding: 0.18rem 0.55rem; font-size: 0.64rem; }
   .identityChip { padding: 0.16rem 0.45rem; font-size: 0.58rem; }
   .expRow { font-size: 0.6rem; }
-  .row { padding: 0.14rem 0.55rem; }
+  .row { padding: 0.2rem 0.55rem; }
   .head { padding-top: 0.24rem; padding-bottom: 0.24rem; }
   .statName { font-size: 0.64rem; }
   .baseValue { font-size: 0.7rem; }

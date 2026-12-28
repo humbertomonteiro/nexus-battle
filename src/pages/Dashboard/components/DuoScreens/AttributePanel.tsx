@@ -173,7 +173,7 @@ export default function AttributePanel({
             >
               <div className={styles.pileHead}>
                 <span className={styles.statIcon} data-stat-icon={stat}>
-                  <StatIcon stat={stat} size={16} />
+                  <StatIcon stat={stat} size={20} />
                 </span>
                 <button
                   type="button"

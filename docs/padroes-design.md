@@ -242,6 +242,9 @@ Antes de escrever CSS novo, procure o componente que já resolve:
   brilho de celebração dos 80% só no life, nunca no box.
   Progresso lê base sem buff -> build por origem (ícone de
   habilidades/relíquias/pontos/treinamento + número) -> final,
+  linhas um pouco mais altas e chip de buff clicável mostrando
+  pequeno de onde vem o buff; ícone de stat um pouco maior no
+  Progresso e no Treinar (`--stat-icon-orb`),
   com poder, nível/EXP, identidade/passiva, evolução,
   sinergia e deck ativo em chips. Pontos saíram do alquimista:
   botão "Pontos: N" no canto superior direito do painel

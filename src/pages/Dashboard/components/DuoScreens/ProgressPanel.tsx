@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type { Player } from "../../../../core/entities/Player";
 import { buildSummary, type BuildStatRow } from "../../../../core/services/BuildSummary";
 import { peoplePassives } from "../../../../data/PeoplePassives";
@@ -30,6 +31,9 @@ import styles from "./ProgressPanel.module.css";
 const signed = (value: number) => (value > 0 ? `+${value}` : `${value}`);
 
 function OriginChips({ row }: { row: BuildStatRow }) {
+  // Chip de buff clicável (Humberto, 28/12): clicar mostra
+  // pequeno de onde vem o buff, clicar de novo esconde.
+  const [openKey, setOpenKey] = useState<string | null>(null);
   const chips: { key: string; label: string; icon: React.ReactNode; text: string }[] = [];
   if (row.skillFixed || row.skillPercent)
     chips.push({
@@ -63,15 +67,21 @@ function OriginChips({ row }: { row: BuildStatRow }) {
   return (
     <span className={styles.origins}>
       {chips.map((chip) => (
-        <span
+        <button
           key={chip.key}
-          className={styles.originChip}
+          type="button"
+          className={`${styles.originChip} ${openKey === chip.key ? styles.originChipOpen : ""}`}
           title={`${chip.label}: ${chip.text}`}
           aria-label={`${chip.label} ${chip.text}`}
+          aria-pressed={openKey === chip.key}
+          onClick={() => setOpenKey(openKey === chip.key ? null : chip.key)}
         >
           {chip.icon}
           {chip.text}
-        </span>
+          {openKey === chip.key && (
+            <span className={styles.originFrom}>· {chip.label}</span>
+          )}
+        </button>
       ))}
     </span>
   );
@@ -178,7 +188,7 @@ export default function ProgressPanel({ player }: { player: Player }) {
           <div key={row.stat} className={styles.row} role="row">
             <span className={styles.statName}>
               <span className={styles.statIcon}>
-                <StatIcon stat={row.stat} size={16} />
+                <StatIcon stat={row.stat} size={20} />
               </span>
               {STAT_LABELS[row.stat]}
             </span>

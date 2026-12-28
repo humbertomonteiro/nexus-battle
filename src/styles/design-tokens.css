@@ -373,6 +373,10 @@
   --deck-type-icon-compact: 20px;
   --deck-mana-orb: 30px;
   --deck-mana-orb-compact: 22px;
+  /* Ícone de stat (Progresso e Treinar): orbe um pouco maior
+     para ler de longe (Humberto, 28/12). */
+  --stat-icon-orb: 36px;
+  --stat-icon-orb-compact: 26px;
   --grade-badge-size-sm: 24px;
   --grade-badge-size-md: 30px;
   --grade-badge-size-lg: 36px;
