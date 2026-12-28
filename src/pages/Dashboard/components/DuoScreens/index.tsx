@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import type { Player, PlayerProps } from "../../../../core/entities/Player";
 import HumanFigure from "../../../../ui/HumanFigure";
 import NexianFigure from "../../../../ui/NexianFigure";
@@ -15,6 +15,8 @@ import RelicPanel from "./RelicPanel";
 import AttributePanel from "./AttributePanel";
 import SkillPanel from "./SkillPanel";
 import ProgressPanel from "./ProgressPanel";
+import EvolutionPanel from "./EvolutionPanel";
+import EvolutionFx, { type EvolutionFxState } from "./EvolutionFx";
 import styles from "./DuoScreens.module.css";
 
 /**
@@ -26,7 +28,7 @@ import styles from "./DuoScreens.module.css";
  * the right (no back/switch: the left rail does that), actions
  * in the center. The human builds (relics, forge, decks);
  * points live on the home center panel; the nexian fights and
- * evolves (skills, stats, progress).
+ * evolves (skills, stats, progress, permanent evolution).
  */
 
 /** Right menu of the home screen: only the Battle button. */
@@ -176,7 +178,7 @@ export function AlchemistScreen({
   );
 }
 
-export type NexianSection = "skills" | "stats" | "progress";
+export type NexianSection = "skills" | "stats" | "progress" | "evolution";
 
 export function NexianScreen({
   player,
@@ -201,17 +203,48 @@ export function NexianScreen({
   };
   const nexian = player.activeNexian;
   const elements = `${ELEMENT_LABELS[nexian.element]}${nexian.secondaryElement ? ` + ${ELEMENT_LABELS[nexian.secondaryElement]}` : ""}`;
+  const characterFigureRef = useRef<HTMLDivElement>(null);
+  const [evolutionFx, setEvolutionFx] = useState<EvolutionFxState | null>(
+    null
+  );
+  const startEvolutionFx = useCallback(
+    (fromStage: number, toStage: number) => {
+      const rect = characterFigureRef.current?.getBoundingClientRect();
+      if (!rect) return;
+      setEvolutionFx({
+        fromStage,
+        toStage,
+        origin: {
+          left: rect.left,
+          top: rect.top,
+          width: rect.width,
+          height: rect.height,
+        },
+        key: Date.now(),
+      });
+    },
+    []
+  );
+  const finishEvolutionFx = useCallback(() => setEvolutionFx(null), []);
 
   return (
     <>
       <section className={styles.characterPanel} aria-label={nexian.name}>
         <div className={styles.characterScene}>
-          <NexianFigure
-            name={nexian.name}
-            stage={nexian.stage}
-            element={nexian.element}
-            className={styles.characterFigure}
-          />
+          <div
+            ref={characterFigureRef}
+            className={`${styles.characterFigureWrap} ${
+              evolutionFx ? styles.characterFigureHidden : ""
+            }`}
+            data-evolving={evolutionFx ? "true" : undefined}
+          >
+            <NexianFigure
+              name={nexian.name}
+              stage={nexian.stage}
+              element={nexian.element}
+              className={styles.characterFigure}
+            />
+          </div>
         </div>
         <h2 className={styles.characterName}>{nexian.name}</h2>
         <p className={styles.characterMeta}>
@@ -235,6 +268,14 @@ export function NexianScreen({
         )}
 
         {section === "progress" && <ProgressPanel player={player} />}
+
+        {section === "evolution" && (
+          <EvolutionPanel
+            player={player}
+            createPlayer={createPlayer}
+            onEvolutionFx={startEvolutionFx}
+          />
+        )}
       </section>
 
       <SideMenu
@@ -257,8 +298,23 @@ export function NexianScreen({
             label: "Progresso",
             icon: <SwordsIcon size={22} />,
           },
+          {
+            id: "evolution",
+            label: "Evolução",
+            icon: <SparkIcon size={22} />,
+          },
         ]}
       />
+
+      {evolutionFx && (
+        <EvolutionFx
+          key={evolutionFx.key}
+          name={nexian.name}
+          element={nexian.element}
+          fx={evolutionFx}
+          onDone={finishEvolutionFx}
+        />
+      )}
     </>
   );
 }

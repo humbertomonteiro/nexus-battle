@@ -71,6 +71,7 @@ export const EFFECT_LOG_ELEMENT: Record<string, string> = {
   Instinto: "forest",
   Ilusão: "darkness",
   Sobrecarga: "darkness",
+  "Sobrecarga Nex": "fire",
 };
 
 const EFFECT_NAMES = Object.keys(EFFECT_LOG_ELEMENT).sort(
@@ -100,8 +101,21 @@ export function parseBattleLogMessage(raw: string): BattleLogLine {
       element: "lightning",
     };
 
+  // Sobrecarga Nex do estágio 4 (Fase 8).
+  if ((m = text.match(/^Sobrecarga Nex! (.+?) entrou em sobrecarga/)))
+    return {
+      kind: "evolution",
+      title: "Sobrecarga Nex",
+      detail: `${m[1]} · +15% atk · +10% def`,
+      value: "2 rounds",
+      element: "fire",
+    };
   // Fim da evolução: sobrecarga pós-evolução.
-  if ((m = text.match(/^A evolução de (.+?) acabou: sobrecarga/)))
+  if (
+    (m = text.match(
+      /^A (?:evolução|Sobrecarga Nex) de (.+?) acabou: sobrecarga/
+    ))
+  )
     return {
       kind: "overload",
       title: "Sobrecarga",
@@ -184,16 +198,28 @@ export function parseBattleLogMessage(raw: string): BattleLogLine {
       title: "Crítico vindo",
       detail: `${m[1]} pode quebrar o peitoral`,
     };
-  if ((m = text.match(/^(.+?) pode anular o desvio com o elmo$/)))
+  if (
+    (m = text.match(
+      /^(.+?) pode anular o desvio(?: das perneiras)? com o elmo$/
+    ))
+  )
     return {
       kind: "reaction",
-      title: "Anular desvio?",
+      title: "Anular desvio das perneiras?",
       detail: `${m[1]} · elmo`,
     };
   if ((m = text.match(/^Reação de (.+?): (.+)$/)))
     return { kind: "reaction", title: m[1], detail: m[2] };
-  if ((m = text.match(/^(.+?) anulou o desvio: o golpe acerta$/)))
-    return { kind: "reaction", title: m[1], detail: "anulou o desvio" };
+  if (
+    (m = text.match(
+      /^(.+?) anulou o desvio(?: das perneiras)?: o golpe acerta$/
+    ))
+  )
+    return {
+      kind: "reaction",
+      title: m[1],
+      detail: "anulou o desvio das perneiras",
+    };
 
   // Purificação e Campo: cura com nome próprio, sem parede.
   if (

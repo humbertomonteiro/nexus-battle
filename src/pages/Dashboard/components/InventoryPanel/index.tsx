@@ -11,6 +11,7 @@ import {
   DeckIcon,
   ElementIcon,
   MaterialIcon,
+  PeopleIcon,
   ScrollIcon,
   SparkIcon,
   VigorIcon,
@@ -97,6 +98,8 @@ function MaterialGlyph({ material }: { material: MaterialDef }) {
   if (material.family === "essence") return <SparkIcon size={28} />;
   if (material.family === "vigor") return <VigorIcon size={28} />;
   if (material.family === "relic") return <SparkIcon size={28} />;
+  if (material.family === "evolution" && material.people)
+    return <PeopleIcon people={material.people} size={28} />;
   return <MaterialIcon size={28} />;
 }
 
@@ -136,6 +139,9 @@ export default function InventoryPanel({ player, createPlayer, inventoryHost, on
   const essence = found.filter((m) => m.family === "essence");
   const vigor = found.filter((m) => m.family === "vigor");
   const crystals = found.filter((m) => m.family === "crystal");
+  // Fase 8: Drakony evolution items live with the nexian items;
+  // using them is Nexian > Evolução, here is only consultation.
+  const evolutionItems = found.filter((m) => m.family === "evolution");
   // Relics (28/12): inventory only shows what you have, each
   // copy in the same round appearance as the selector --
   // mounting, improving grade and annexing is on the
@@ -333,7 +339,19 @@ export default function InventoryPanel({ player, createPlayer, inventoryHost, on
                 </div>
               </section>
             )}
-            {essence.length === 0 && vigor.length === 0 && crystals.length === 0 && (
+            {evolutionItems.length > 0 && (
+              <section className={styles.section}>
+                <h3 className={styles.sectionTitle}>Evolução do Ignis</h3>
+                <p className={styles.sectionDescription}>
+                  Escama, essência e coração de Drakony — usar é em
+                  Nexian › Evolução
+                </p>
+                <div className={styles.featuredGrid}>
+                  {evolutionItems.map((item) => renderItem(item, true))}
+                </div>
+              </section>
+            )}
+            {essence.length === 0 && vigor.length === 0 && crystals.length === 0 && evolutionItems.length === 0 && (
               <div className={styles.empty}>
                 <span className={styles.emptyIcon}>
                   <SparkIcon size={40} />

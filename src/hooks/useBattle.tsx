@@ -81,17 +81,31 @@ export const useBattle = (p1Props: PlayerProps, p2Props: PlayerProps) => {
   );
   const [showFullHistory, setShowFullHistory] = useState(false);
   /** Stages before an action, to spot the automatic evolution. */
-  const stagesOf = (b: Battle) => ({
-    player1: b.getBattleState().player1.activeNexian.stage,
-    player2: b.getBattleState().player2.activeNexian.stage,
-  });
+  const stagesOf = (b: Battle) => {
+    const state = b.getBattleState();
+    return {
+      player1: state.player1.activeNexian.stage,
+      player2: state.player2.activeNexian.stage,
+      overload1: state.overloadActive.player1,
+      overload2: state.overloadActive.player2,
+    };
+  };
   const evolvedSideSince = (
     b: Battle,
-    before: { player1: number; player2: number }
+    before: ReturnType<typeof stagesOf>
   ): "player1" | "player2" | undefined => {
     const after = stagesOf(b);
-    if (after.player1 > before.player1) return "player1";
-    if (after.player2 > before.player2) return "player2";
+    // Sobrecarga Nex (stage 4) is the same epic moment, same aura.
+    if (
+      after.player1 > before.player1 ||
+      (after.overload1 && !before.overload1)
+    )
+      return "player1";
+    if (
+      after.player2 > before.player2 ||
+      (after.overload2 && !before.overload2)
+    )
+      return "player2";
     return undefined;
   };
 

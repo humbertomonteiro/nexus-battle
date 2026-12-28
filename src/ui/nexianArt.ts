@@ -1,17 +1,18 @@
 import type { SyntheticEvent } from "react";
 
 /**
- * Nexian artwork: stage I and the stage II evolution form
- * (public/assets/nexians/<name>-stage-<n>.*). Stages III+ reuse the
- * stage II art until dedicated art exists.
+ * Nexian artwork (public/assets/nexians/<name>-stage-<n>.*).
+ * Fase 8 (Humberto, 28/12): Ignis has the full four-stage line --
+ * approved new stage 1 and 4 arts, the former stage 1/2 arts now
+ * stages 2/3. Other nexians keep stage I/II art (III+ reuse II)
+ * until their stages are created one at a time.
  *
  * Ignis is the style test for the new art direction (Humberto, 23/12):
  * transparent cutout WebP in the angular, faceted design language of
  * his reference — red, winged, cloth scarf/sash and NATURAL scale
- * plates only, never forged armor (real armor comes from cards) — and
- * a stage II with a genuinely altered structure. The other nexians
- * keep the painted JPG portraits until he approves the style. Without
- * the binary patch the cutout 404s and falls back to the old JPG.
+ * plates only, never forged armor (real armor comes from cards).
+ * The other nexians keep the painted JPG portraits until he
+ * approves the style.
  */
 const CUTOUT_ART = new Set(["ignis"]);
 
@@ -21,14 +22,21 @@ export function hasCutoutArt(name: string): boolean {
 
 export function nexianArt(name: string, stage = 1): string {
   const slug = name.toLowerCase();
-  const artStage = stage >= 2 ? 2 : 1;
+  const artStage =
+    slug === "ignis"
+      ? Math.max(1, Math.min(4, Math.floor(stage) || 1))
+      : stage >= 2
+        ? 2
+        : 1;
   const ext = CUTOUT_ART.has(slug) ? "webp" : "jpg";
   return `/assets/nexians/${slug}-stage-${artStage}.${ext}`;
 }
 
 /**
- * Graceful fallback: cutout WebP -> same-stage JPG -> stage I JPG ->
- * hide broken icon. Keeps the game whole before the art patch lands.
+ * Graceful fallback: a missing Ignis stage WebP (binary art patch
+ * not applied yet) falls back to the stage 2 WebP that already
+ * exists -- Ignis never disappears. Other cutouts try the
+ * same-stage JPG, then stage I JPG, then hide the broken icon.
  */
 export function handleNexianArtError(
   event: SyntheticEvent<HTMLImageElement>,
@@ -39,7 +47,9 @@ export function handleNexianArtError(
   const stageMatch = img.src.match(/-stage-(\d)\.(webp|jpg)$/);
   const stage = stageMatch ? Number(stageMatch[1]) : 1;
   const ext = stageMatch ? stageMatch[2] : "jpg";
-  if (ext === "webp") {
+  if (ext === "webp" && slug === "ignis" && stage !== 2) {
+    img.src = `/assets/nexians/${slug}-stage-2.webp`;
+  } else if (ext === "webp") {
     img.src = `/assets/nexians/${slug}-stage-${stage}.jpg`;
   } else if (stage !== 1) {
     img.src = `/assets/nexians/${slug}-stage-1.jpg`;

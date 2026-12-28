@@ -91,7 +91,10 @@ export default function ProgressPanel({ player }: { player: Player }) {
   const nexian = player.activeNexian;
   const summary = buildSummary(player);
   const expNeeded = nexian.level * 50 + 100;
-  const expPercent = Math.min(100, (nexian.exp / expNeeded) * 100);
+  const atLevelCap = nexian.level >= 80;
+  const expPercent = atLevelCap
+    ? 100
+    : Math.min(100, (nexian.exp / expNeeded) * 100);
   const elements = [nexian.element, nexian.secondaryElement].filter(
     (element): element is NonNullable<typeof element> => Boolean(element)
   );
@@ -155,7 +158,9 @@ export default function ProgressPanel({ player }: { player: Player }) {
         </span>
         <span className={styles.identityChip} title="Sinergia da dupla em batalha">
           <SparkIcon size={15} />
-          Sinergia 100 evolui
+          {nexian.name === "Ignis" && nexian.permanentStage >= 4
+            ? "Sinergia 100: Sobrecarga Nex"
+            : "Sinergia 100 evolui"}
         </span>
         <span className={styles.identityChip} title="Deck ativo">
           <DeckIcon size={15} />
@@ -165,7 +170,11 @@ export default function ProgressPanel({ player }: { player: Player }) {
 
       <div className={styles.expRow}>
         <span>
-          Nível {nexian.level} · {nexian.exp} / {expNeeded} EXP
+          Nível {nexian.level}
+          {player.devAllCards && nexian.devLevel !== undefined
+            ? ` · DEV (real ${nexian.realLevel})`
+            : ""}{" "}
+          · {atLevelCap ? "EXP máximo" : `${nexian.exp} / ${expNeeded} EXP`}
         </span>
         <span className={styles.expBar} aria-hidden="true">
           <span className={styles.expFill} style={{ width: `${expPercent}%` }} />

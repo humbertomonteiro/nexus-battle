@@ -4,6 +4,7 @@ import { Player, type PlayerProps } from "../entities/Player";
 import { Nexian } from "../entities/Nexian";
 import { PlayerContext } from "../../contexts/PlayerContext";
 import { Nexians } from "../../data/NexiansData";
+import { ignisStageStats } from "../services/NexianEvolution";
 
 // UI test for Humberto's annotated-capture adjustments (23/12) and
 // his follow-up the same day: opponent skills hidden behind a toggle,
@@ -15,7 +16,13 @@ import { Nexians } from "../../data/NexiansData";
   true;
 
 function playerProps(name: string, nexianName: string): PlayerProps {
-  const data = Nexians.find((nexian) => nexian.name === nexianName)!;
+  const template = Nexians.find((nexian) => nexian.name === nexianName)!;
+  // Cenários antigos assumem o Ignis de antes da Fase 8, que hoje
+  // é o estágio 2 (save migrado) -- velocidade decide quem abre.
+  const data =
+    nexianName === "Ignis"
+      ? { ...template, stage: 2, stats: ignisStageStats(2) }
+      : template;
   const nexian = new Nexian(data);
   return {
     id: name,

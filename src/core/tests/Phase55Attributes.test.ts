@@ -15,7 +15,7 @@ describe("Fase 5.5 atributos", () => {
       );
     }
     const ignis = Nexians.find((n) => n.name === "Ignis")!;
-    expect(ignis.stats.vel).toBe(25); // 20 + metade da agilidade 10
+    expect(ignis.stats.vel).toBe(23); // Fase 8 estágio 1 (o antigo 25 é o estágio 2)
   });
 
   test("resistência vale sempre no dano elemental, físico ignora", () => {

@@ -377,6 +377,12 @@
      para ler de longe (Humberto, 28/12). */
   --stat-icon-orb: 36px;
   --stat-icon-orb-compact: 26px;
+  /* Evolução permanente: estágios futuros em silhueta e o
+     nexian da esquerda vindo à frente com luzes (28/12). */
+  --evolution-silhouette-opacity: 0.58;
+  --evolution-light: var(--color-gold-300);
+  --evolution-fx-duration: 3.4s;
+  --evolution-fx-duration-reduced: 1.9s;
   --grade-badge-size-sm: 24px;
   --grade-badge-size-md: 30px;
   --grade-badge-size-lg: 36px;

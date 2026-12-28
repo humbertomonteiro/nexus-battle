@@ -14,8 +14,8 @@ import { cardSynergyGain } from "./CardManager";
  * - Chestplate: breaks to avoid a critical -- the player is warned
  *   a critical is coming and decides; the piece itself is the cost.
  * - Gauntlets: counterattack (own attack effect +30%).
- * - Helmet: annuls a dodge, paying duration + synergy (the
- *   attacker's helmet reads the movement).
+ * - Helmet: annuls ONLY the greaves dodge, paying duration +
+ *   synergy (Humberto, 28/12 -- never Instinto, Ilusão or shield).
  * - Shield keeps its own mana reaction (resistance pool).
  * Resolution order: attack -> greaves dodge -> helmet annulment ->
  * critical / chestplate break last.
@@ -75,6 +75,8 @@ export interface ArmorReaction {
   durationCost: 0 | 1;
   /** Player-facing line, as written on the card. */
   label: string;
+  /** Short clarification for the card detail/help only. */
+  help?: string;
 }
 
 interface ReactionSource {
@@ -114,7 +116,7 @@ function buildReaction(source: ReactionSource): ArmorReaction | null {
   } else if (kind === "breakCritical") {
     effectText = "quebra para evitar o crítico (você decide no aviso)";
   } else if (kind === "annulDodge") {
-    effectText = "anula um desvio do oponente";
+    effectText = "anula desvio das perneiras";
   } else {
     const matching = source.statsChanges.filter(
       (c) =>
@@ -157,6 +159,10 @@ function buildReaction(source: ReactionSource): ArmorReaction | null {
     synergyCost,
     durationCost: kind === "breakCritical" ? 0 : 1,
     label: `Reação: ${effectText} (${costText})`,
+    help:
+      kind === "annulDodge"
+        ? "Só perneiras — não anula Instinto, Ilusão nem escudo."
+        : undefined,
   };
 }
 

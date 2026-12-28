@@ -64,6 +64,10 @@ import {
 } from "../services/CardCreation";
 import { materialById } from "../services/Economy";
 import {
+  permanentEvolutionCost,
+  type PermanentEvolutionCost,
+} from "../services/NexianEvolution";
+import {
   effectiveRelics,
   emptyRelicState,
   equippedRelicBonuses,
@@ -352,6 +356,17 @@ export class Player {
     this.syncActiveDeck();
   }
 
+  /**
+   * DEV only: test level preset (1/15/35/60/80) on the partner
+   * overlay. Evolution gates, opponent scaling and EXP display
+   * read it; the real level/EXP/stats stay untouched and
+   * turning the key off returns to them.
+   */
+  setDevLevel(level: number): boolean {
+    if (!this.devAllCards) return false;
+    return this.activeNexian.setDevLevel(level);
+  }
+
   get skillSwapWarningDisabled(): boolean {
     return this.props.skillSwapWarningDisabled === true;
   }
@@ -382,6 +397,66 @@ export class Player {
       this.props.economy = { ...economy, materials };
     }
     return true;
+  }
+
+  /**
+   * Fase 8 permanent evolution (Ignis only): guaranteed, manual
+   * and irreversible. Coins/materials are checked against the
+   * economy in force and paid from the real save only when the
+   * DEV key is off; with DEV on, cost and stage both land on the
+   * overlays and the real save is untouched.
+   */
+  evolveActiveNexian():
+    | { ok: true; stage: number; cost: PermanentEvolutionCost }
+    | { ok: false; reason: string } {
+    const nexian = this.activeNexian;
+    const cost = permanentEvolutionCost(nexian.name, nexian.permanentStage);
+    if (!cost)
+      return {
+        ok: false,
+        reason:
+          nexian.name === "Ignis"
+            ? "Ignis já está no estágio máximo."
+            : "Evolução permanente ainda só existe para o Ignis.",
+      };
+    if (nexian.level < cost.level)
+      return {
+        ok: false,
+        reason: `Evoluir para o estágio ${cost.stage} pede nível ${cost.level} (atual: ${nexian.level}).`,
+      };
+    if (this.economy.coins < cost.coins)
+      return {
+        ok: false,
+        reason: `Moedas insuficientes: evoluir custa ${cost.coins}.`,
+      };
+    for (const material of cost.materials) {
+      if ((this.economy.materials[material.materialId] ?? 0) < material.quantity)
+        return {
+          ok: false,
+          reason: `${materialById(material.materialId)?.name ?? material.materialId} insuficiente: evoluir pede ${material.quantity}.`,
+        };
+    }
+    if (!this.devAllCards) {
+      const economy = this.realEconomy;
+      const materials = { ...economy.materials };
+      const seen = new Set(economy.seenMaterialIds);
+      for (const material of cost.materials) {
+        materials[material.materialId] =
+          (materials[material.materialId] ?? 0) - material.quantity;
+        if (materials[material.materialId] <= 0)
+          delete materials[material.materialId];
+        seen.add(material.materialId);
+      }
+      this.props.economy = {
+        ...economy,
+        coins: economy.coins - cost.coins,
+        materials,
+        seenMaterialIds: [...seen],
+      };
+    }
+    if (!nexian.evolvePermanent())
+      return { ok: false, reason: "Não foi possível evoluir agora." };
+    return { ok: true, stage: nexian.permanentStage, cost };
   }
 
   /**

@@ -1,0 +1,367 @@
+/* Evolução permanente (Fase 8): centro é só preview dos
+   estágios (futuros em silhueta); quem evolui é o nexian da
+   esquerda, vindo à frente com luzes e voltando ao canto.
+   Stats numa caixa só, requisitos noutra caixa só. */
+
+.panel {
+  padding: 18px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  overflow-x: hidden;
+}
+.headRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--color-gold-500);
+}
+.stageChip {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px solid var(--chip-border);
+  border-radius: var(--chip-radius);
+  background: var(--chip-bg-active);
+  color: var(--color-gold-100);
+  font-family: var(--font-title);
+  font-size: 0.8rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+/* Preview das evoluções: todos os estágios, futuros silhueta. */
+.stagesBox,
+.statsBox,
+.requirementsBox {
+  min-width: 0;
+  border: 1px solid var(--box-border);
+  border-radius: var(--box-radius);
+  background: var(--box-bg);
+  box-shadow: var(--box-shadow);
+}
+.stagesBox {
+  padding: 12px 14px 8px;
+  overflow: hidden;
+}
+.stagesRow {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  align-items: end;
+}
+.stageFigure {
+  margin: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  padding: 8px 4px 6px;
+  border-bottom: 2px solid transparent;
+}
+.stageCurrent {
+  border-bottom-color: var(--color-gold-400);
+  background:
+    radial-gradient(
+      ellipse 80% 62% at 50% 72%,
+      color-mix(in srgb, var(--evolution-light) 20%, transparent),
+      transparent 74%
+    );
+}
+.stageNext figcaption {
+  color: var(--color-gold-300);
+}
+.stageArt {
+  display: block;
+  width: 100%;
+  height: 150px;
+  object-fit: contain;
+  object-position: center bottom;
+  filter: drop-shadow(
+    0 10px 14px color-mix(in srgb, var(--color-black) 62%, transparent)
+  );
+  user-select: none;
+}
+.stageSilhouette {
+  opacity: var(--evolution-silhouette-opacity);
+  filter: brightness(0) contrast(1.15)
+    drop-shadow(0 0 10px color-mix(in srgb, var(--color-gold-600) 28%, transparent));
+}
+.stageFigure figcaption {
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.15;
+  white-space: nowrap;
+  font-family: var(--font-title);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: var(--color-text-dim);
+}
+.stageCurrent figcaption {
+  color: var(--color-gold-200);
+}
+.stageFigure figcaption small {
+  font-size: 0.62rem;
+  letter-spacing: 1px;
+  color: var(--color-gold-400);
+}
+.maxNote {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  padding: 8px 4px 4px;
+  text-align: center;
+  color: var(--color-gold-300);
+  font-family: var(--font-title);
+}
+.maxNote span {
+  color: var(--color-text-muted);
+  font-size: 0.82rem;
+  line-height: 1.35;
+}
+.maxBox {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 28px 20px;
+  border: 1px solid var(--box-border);
+  border-radius: var(--box-radius);
+  background: var(--box-bg);
+  color: var(--color-text-muted);
+  text-align: center;
+}
+.maxBox p {
+  margin: 0;
+  max-width: 420px;
+  line-height: 1.45;
+}
+.revealed {
+  margin: 0;
+  text-align: center;
+  font-family: var(--font-title);
+  font-weight: 800;
+  color: var(--color-gold-200);
+}
+
+/* Uma caixa só para a amostragem dos stats. */
+.statsBox,
+.requirementsBox {
+  padding: 12px 14px;
+}
+.boxTitle {
+  margin: 0 0 8px;
+  font-family: var(--font-title);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  color: var(--color-gold-400);
+}
+.statsGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.statCell {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 8px 7px;
+  border-top: 1px solid var(--border-soft);
+}
+.statCell:nth-child(-n + 4) {
+  border-top: 0;
+}
+.statCell:not(:nth-child(4n + 1)) {
+  border-left: 1px solid var(--border-soft);
+}
+.statIcon {
+  width: 30px;
+  height: 30px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--chip-border);
+  border-radius: var(--radius-orb);
+  background: var(--color-surface-900);
+  color: var(--color-gold-400);
+}
+.statText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.statLabel {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--color-text-soft);
+  font-family: var(--font-title);
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+.statValues {
+  white-space: nowrap;
+  color: var(--color-text-dim);
+  font-family: var(--font-title);
+  font-size: 0.86rem;
+}
+.statValues strong {
+  color: var(--color-gold-300);
+  font-size: 1rem;
+}
+.statValues em {
+  margin-left: 5px;
+  color: var(--color-success);
+  font-style: normal;
+  font-weight: 800;
+  font-size: 0.76rem;
+}
+
+/* Uma caixa só para o que precisa para evoluir. */
+.costList {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.costItem {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  padding: 7px 10px;
+  border-top: 1px solid var(--border-soft);
+  color: var(--chip-text);
+  font-family: var(--font-title);
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.costItem:nth-child(-n + 2) {
+  border-top: 0;
+}
+.costItem:nth-child(even) {
+  border-left: 1px solid var(--border-soft);
+}
+.costItem svg {
+  flex: none;
+}
+.costMissing {
+  color: var(--color-red-200);
+}
+.missing {
+  margin: 8px 0 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-soft);
+  color: var(--color-red-200);
+  font-family: var(--font-title);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+.evolveButton {
+  position: relative;
+  z-index: 1;
+  align-self: center;
+  min-width: min(300px, 100%);
+  padding: 12px 26px;
+  font-size: 1rem;
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .panel {
+    padding: 0.3rem 0.6rem;
+    gap: 0.22rem;
+  }
+  .title {
+    font-size: 0.85rem;
+  }
+  .stageChip {
+    padding: 0.22rem 0.6rem;
+    font-size: 0.66rem;
+  }
+  .stagesBox {
+    padding: 3px 8px 2px;
+  }
+  .stagesRow {
+    gap: 5px;
+  }
+  .stageFigure {
+    gap: 1px;
+    padding: 2px 2px 2px;
+  }
+  .stageArt {
+    height: 52px;
+  }
+  .stageFigure figcaption {
+    font-size: 0.54rem;
+    letter-spacing: 0.2px;
+  }
+  .maxNote {
+    padding: 2px;
+    font-size: 0.66rem;
+  }
+  .maxNote span {
+    font-size: 0.62rem;
+  }
+  .statsBox,
+  .requirementsBox {
+    padding: 4px 8px;
+  }
+  .boxTitle {
+    margin-bottom: 2px;
+    font-size: 0.62rem;
+  }
+  .statCell {
+    gap: 4px;
+    padding: 2px 5px;
+  }
+  .statIcon {
+    width: var(--stat-icon-orb-compact);
+    height: var(--stat-icon-orb-compact);
+  }
+  .statLabel {
+    font-size: 0.54rem;
+  }
+  .statValues {
+    font-size: 0.68rem;
+  }
+  .statValues strong {
+    font-size: 0.8rem;
+  }
+  .statValues em {
+    font-size: 0.62rem;
+  }
+  .costItem {
+    gap: 4px;
+    padding: 2px 5px;
+    font-size: 0.62rem;
+  }
+  .missing {
+    margin-top: 3px;
+    padding-top: 3px;
+    font-size: 0.64rem;
+  }
+  .evolveButton {
+    padding: 5px 18px;
+    font-size: 0.82rem;
+  }
+}

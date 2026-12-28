@@ -10,10 +10,11 @@ import { nexianArt, hasCutoutArt } from "../../ui/nexianArt";
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 describe("arte recortada do Ignis", () => {
-  it("Ignis usa WebP transparente nos dois estágios", () => {
+  it("Ignis usa WebP transparente nos quatro estágios (Fase 8)", () => {
     expect(nexianArt("Ignis", 1)).toBe("/assets/nexians/ignis-stage-1.webp");
     expect(nexianArt("Ignis", 2)).toBe("/assets/nexians/ignis-stage-2.webp");
-    expect(nexianArt("Ignis", 3)).toBe("/assets/nexians/ignis-stage-2.webp");
+    expect(nexianArt("Ignis", 3)).toBe("/assets/nexians/ignis-stage-3.webp");
+    expect(nexianArt("Ignis", 4)).toBe("/assets/nexians/ignis-stage-4.webp");
     expect(hasCutoutArt("Ignis")).toBe(true);
   });
 

@@ -6,6 +6,11 @@ import type {
 } from "../core/types/NexianTypes";
 import type { NexianElement, People, Stats } from "../core/types/Types";
 import { resolveEquippedSkill } from "../core/services/Skills";
+import {
+  IGNIS_EVOLUTION_VERSION,
+  IGNIS_PERMANENT_EVOLUTION,
+  ignisStageStats,
+} from "../core/services/NexianEvolution";
 
 /**
  * Canon roster (Etapa 2.1): 9 nexians in the 6 peoples from the guides.
@@ -27,11 +32,11 @@ import { resolveEquippedSkill } from "../core/services/Skills";
 // below absorbed half the old agility (Ignis 20 + 10/2 = 25).
 function stats(
   hp: number, physicalAtk: number, elementalAtk: number, def: number, vel: number,
-  critical: number, resistance: number
+  critical: number, resistance: number, accuracy = 100
 ): Stats {
   return {
     hp, hpMax: hp, physicalAtk, elementalAtk, def, vel, critical,
-    resistance, accuracy: 100,
+    resistance, accuracy,
   };
 }
 
@@ -83,8 +88,21 @@ const PEOPLE_DROPS: Record<People, [string, string, string]> = {
   kheprid: ["Fragmento de Quitina", "Glândula de Veneno", "Coração de Kheprid"],
 };
 
-function evolution(people: People, base: Stats) {
+function evolution(name: string, people: People, base: Stats) {
   const drops = PEOPLE_DROPS[people];
+  // Fase 8 (28/12): Ignis has the approved four-stage line and
+  // permanent-evolution levels; synergy 100 still uses the next
+  // stage temporarily in battle. Other nexians keep the old
+  // temporary-evolution table until their stages are created.
+  if (name === "Ignis") {
+    return IGNIS_PERMANENT_EVOLUTION.map((cost) => ({
+      stage: cost.stage,
+      level: cost.level,
+      synergy: 100,
+      drop: drops[cost.stage - 2],
+      newStats: ignisStageStats(cost.stage),
+    }));
+  }
   // Evolution is hard (Humberto, 22/12): synergy 100 (Guia 3, 7.2),
   // once per battle, 2 rounds, then overload. No provisional thresholds.
   const grow = (
@@ -120,14 +138,18 @@ function nexian(
       ...skillKit.slots.map((slot, i) => resolveEquippedSkill(people, slot, i)),
     ],
     skillKit,
-    evolutionRequirements: evolution(people, base),
+    evolutionRequirements: evolution(name, people, base),
     activeEffects: [], stage: 1, level: 0, synergy: 0, exp: 0,
+    ...(name === "Ignis"
+      ? { evolutionVersion: IGNIS_EVOLUTION_VERSION }
+      : {}),
   };
 }
 
 export const Nexians: NexianProps[] = [
   nexian("Ignis", "drakony", "fire", "lightning",
-    stats(155, 29, 25, 18, 25, 8, 3), "Ataque de garras", [
+    // Fase 8 stage 1; the former base is stage 2 in the table.
+    stats(130, 24, 21, 15, 23, 6, 2), "Ataque de garras", [
       ["fire", "projection"],
       ["lightning", "coating"],
       ["fire", "field"],

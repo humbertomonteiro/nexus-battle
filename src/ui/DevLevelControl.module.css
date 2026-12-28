@@ -1,0 +1,46 @@
+/* Controle DEV de nível: box do root, presets em GameButton. */
+.box {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding: 9px 12px;
+  border: 1px solid var(--box-border);
+  border-radius: var(--box-radius);
+  background: var(--box-bg-soft);
+  box-shadow: var(--box-shadow);
+}
+.label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-gold-300);
+  font-family: var(--font-title);
+  font-size: 0.82rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.label small {
+  color: var(--color-text-dim);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+.presets {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-left: auto;
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .box {
+    padding: 0.3rem 0.55rem;
+    gap: 0.3rem 0.6rem;
+  }
+  .label {
+    font-size: 0.68rem;
+  }
+  .presets {
+    gap: 0.3rem;
+  }
+}

@@ -164,7 +164,10 @@ Antes de escrever CSS novo, procure o componente que já resolve:
   e dourado velho na vitória, ícone em orbe, recompensa/custo
   em chips com ícone, opção de reação como box 8px com ação
   principal viva 4px, “Não reagir” secundário e revanche no
-  `GameButton` principal — pouca escrita, sem recorte antigo;
+  `GameButton` principal — pouca escrita, sem recorte antigo.
+  Reação do elmo diz sempre **“Anular desvio das perneiras”**
+  (card, janela e histórico; ajuda curta: só perneiras, não
+  Instinto/Ilusão/escudo) — nunca só “anular desvio”;
 - Histórico de batalha lê em linhas ícone + nome/detalhe +
   valor à direita (`parseBattleLogMessage` em `src/ui/logText.ts`),
   nunca parágrafo corrido. Aviso de batalha **sem toast**
@@ -246,7 +249,22 @@ Antes de escrever CSS novo, procure o componente que já resolve:
   pequeno de onde vem o buff; ícone de stat um pouco maior no
   Progresso e no Treinar (`--stat-icon-orb`),
   com poder, nível/EXP, identidade/passiva, evolução,
-  sinergia e deck ativo em chips. Pontos saíram do alquimista:
+  sinergia e deck ativo em chips. **Evolução** (Fase 8, 28/12)
+  é aba do nexian: a lateral esquerda continua só o nexian e
+  é nele que a evolução acontece -- ele vem para a frente da
+  tela com luzes, troca de arte e volta ao canto. O centro é
+  só preview das evoluções: todos os estágios, os não
+  alcançados apenas em silhueta, sem duplicar o nexian
+  evoluindo no centro. Amostragem dos stats numa caixa só e
+  o que precisa para evoluir noutra caixa só (sem caixinhas
+  internas), botão escrito apenas **Evoluir**, confirmação
+  por ser irreversível; estágio máximo mostra a Sobrecarga
+  Nex. Com a chave DEV
+  ligada, a Evolução e a tela do player mostram o controle de
+  nível de teste (`DevLevelControl`, presets 1/15/35/60/80 máx
+  nos gates da evolução e no teto real), sempre no overlay:
+  nível/EXP/stats reais intactos, desligar a chave volta.
+  Pontos saíram do alquimista:
   botão "Pontos: N" no canto superior direito do painel
   central do início abre o menu de distribuição em todos os
   8 stats, com teto por stat (HP paga 2 por ponto). Início

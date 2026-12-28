@@ -12,6 +12,7 @@ import {
   ELEMENTAL_EFFECT_CHANCE,
 } from "../services/ElementalEffects";
 import { CardManager, cardSynergyGain } from "../services/CardManager";
+import { NEX_OVERLOAD } from "../services/NexianEvolution";
 import {
   armorReactionForEffect,
   type ArmorReaction,
@@ -163,6 +164,11 @@ export interface BattleState {
     player1: boolean;
     player2: boolean;
   };
+  /** Sobrecarga Nex (Ignis stage 4 at synergy 100) in force. */
+  overloadActive: {
+    player1: boolean;
+    player2: boolean;
+  };
   /** Human alchemists: amplifiers, never targets (Fase 3). */
   humans: { player1: Human; player2: Human };
   /** Current human amplification per side (mana tier + equipment). */
@@ -264,6 +270,9 @@ export class Battle {
     player1: number | null;
     player2: number | null;
   } = { player1: null, player2: null };
+  /** Sobrecarga Nex sides: the effect ticks out at the same turn
+   *  start that expires it, so expiry reads this record. */
+  private nexOverloadActive = { player1: false, player2: false };
 
   private preparePlayerForBattle(props: PlayerProps): PlayerProps {
     return {
@@ -297,6 +306,23 @@ export class Battle {
               (dto.training?.bonus.hpMax ?? 0) +
               (props.humanStats?.hpMax ?? 0) * HUMAN_STAT_POINT_VALUES.hpMax,
           },
+          // DEV-evolved stage enters with the same build HP the
+          // real stats received; the overlay itself stays saved.
+          devStats: dto.devStats
+            ? {
+                ...dto.devStats,
+                hpMax:
+                  dto.devStats.hpMax +
+                  (dto.training?.bonus.hpMax ?? 0) +
+                  (props.humanStats?.hpMax ?? 0) *
+                    HUMAN_STAT_POINT_VALUES.hpMax,
+                hp:
+                  dto.devStats.hpMax +
+                  (dto.training?.bonus.hpMax ?? 0) +
+                  (props.humanStats?.hpMax ?? 0) *
+                    HUMAN_STAT_POINT_VALUES.hpMax,
+              }
+            : undefined,
           activeEffects: [],
           temporaryStage: undefined,
           temporaryStats: undefined,
@@ -618,7 +644,9 @@ export class Battle {
         `⚡ Ação extra de ${this.sidePlayer(player).activeNexian.name} (velocidade dobrada; sinergia gerada pela metade)!`,
       ];
     }
-    const messages = this.processTurnStart(player);
+    const messages = this.processTurnStart(player).filter(
+      (message) => !message.includes(`O efeito ${NEX_OVERLOAD.name} em`)
+    );
     this.refillMana(player);
     messages.push(...this.expireEvolutionIfDue(player));
     return messages;
@@ -631,8 +659,16 @@ export class Battle {
     const owner = player === "player1" ? this.player1 : this.player2;
     const nexian = owner.activeNexian;
     const hpRatio = nexian.stats.hp / nexian.stats.hpMax;
-    nexian.revertNexEvolution();
-    nexian.stats.hp = Math.max(1, Math.round(nexian.stats.hpMax * hpRatio));
+    const wasOverload = this.nexOverloadActive[player];
+    this.nexOverloadActive[player] = false;
+    if (wasOverload) {
+      nexian.setEffects(
+        nexian.activeEffects.filter((e) => e.name !== NEX_OVERLOAD.name)
+      );
+    } else {
+      nexian.revertNexEvolution();
+      nexian.stats.hp = Math.max(1, Math.round(nexian.stats.hpMax * hpRatio));
+    }
     this.evolutionActivatedRound[player] = null;
     this.battleSynergy[player] = 30;
     this.syncSynergyPower();
@@ -652,7 +688,9 @@ export class Battle {
       nexian
     );
     return [
-      `⏳ A evolução de ${nexian.name} acabou: sobrecarga (-20% atk físico/elemental/def por 1 round), sinergia cai para 30.`,
+      wasOverload
+        ? `⏳ A ${NEX_OVERLOAD.name} de ${nexian.name} acabou: sobrecarga (-20% atk físico/elemental/def por 1 round), sinergia cai para 30.`
+        : `⏳ A evolução de ${nexian.name} acabou: sobrecarga (-20% atk físico/elemental/def por 1 round), sinergia cai para 30.`,
     ];
   }
 
@@ -765,6 +803,7 @@ export class Battle {
         player1: this.evolutionActivatedRound.player1 !== null,
         player2: this.evolutionActivatedRound.player2 !== null,
       },
+      overloadActive: { ...this.nexOverloadActive },
       humans: this.humans,
       amplification: {
         player1: this.amplificationFor("player1"),
@@ -1013,7 +1052,7 @@ export class Battle {
         if (this.armorReactionOptions(attacker, critical, "annulDodge").length > 0) {
           this.pending = { ...this.pending, stage: "annulDodge", critical };
           messages.push(
-            `🪖 ${this.sidePlayer(attacker).activeNexian.name} pode anular o desvio com o elmo!`
+            `🪖 ${this.sidePlayer(attacker).activeNexian.name} pode anular o desvio das perneiras com o elmo!`
           );
           this.messages = messages;
           return {
@@ -1716,7 +1755,7 @@ export class Battle {
     // other armor reaction belongs to the defender.
     if (reaction.kind === "annulDodge") {
       if (this.currentTurn !== player)
-        return fail("Anular desvio é reação de quem atacou.");
+        return fail("Anular desvio das perneiras é reação de quem atacou.");
     } else if (this.currentTurn === player) {
       return fail("Reação de armadura só no turno do oponente.");
     }
@@ -1756,7 +1795,7 @@ export class Battle {
       return { messages, success: true, kind: reaction.kind, dodged, counter: null };
     }
     if (reaction.kind === "annulDodge") {
-      messages.push(`🪖 ${cardName} anulou o desvio: o golpe acerta!`);
+      messages.push(`🪖 ${cardName} anulou o desvio das perneiras: o golpe acerta!`);
       return { messages, success: true, kind: reaction.kind, counter: null };
     }
     return {
@@ -1909,7 +1948,9 @@ export class Battle {
       !this.isBattleOver() &&
       !this.evolvedThisBattle[player] &&
       this.evolutionActivatedRound[player] === null &&
-      nexian.stage < 4 &&
+      // Stage 4 Ignis has no stage 5: synergy 100 becomes
+      // Sobrecarga Nex instead (Fase 8, Humberto 28/12).
+      (nexian.stage < 4 || nexian.name === "Ignis") &&
       nexian.stats.hp > 0 &&
       this.battleSynergy[player] >= EVOLUTION_SYNERGY
     );
@@ -1922,6 +1963,55 @@ export class Battle {
     const nexian = owner.activeNexian;
     const nextStage = nexian.stage + 1;
     const prevSkillCount = nexian.skills.length;
+
+    if (nexian.name === "Ignis" && nexian.permanentStage >= 4) {
+      // Sobrecarga Nex: aura + attack/defense percent and flat
+      // critical/resistance for the same 2-round window. No HP,
+      // speed, heal, extra turn or cooldown reset.
+      const applied = this.effectManager.applyEffect(
+        {
+          name: NEX_OVERLOAD.name,
+          target: "self",
+          duration: NEX_OVERLOAD.durationRounds,
+          chance: 100,
+          description:
+            "+15% ataque físico/elemental, +10% defesa, +5 crítico e resistência por 2 rounds.",
+          statsChanges: [
+            {
+              stat: "physicalAtk",
+              value: NEX_OVERLOAD.physicalAtkPercent,
+              type: "percentage",
+            },
+            {
+              stat: "elementalAtk",
+              value: NEX_OVERLOAD.elementalAtkPercent,
+              type: "percentage",
+            },
+            { stat: "def", value: NEX_OVERLOAD.defPercent, type: "percentage" },
+            {
+              stat: "critical",
+              value: NEX_OVERLOAD.criticalPoints,
+              type: "fixed",
+            },
+            {
+              stat: "resistance",
+              value: NEX_OVERLOAD.resistancePoints,
+              type: "fixed",
+            },
+          ],
+        },
+        nexian
+      );
+      if (!applied.success) return { messages: applied.messages };
+      this.evolvedThisBattle[player] = true;
+      this.evolutionActivatedRound[player] = this.round;
+      this.nexOverloadActive[player] = true;
+      return {
+        messages: [
+          `⚡ ${NEX_OVERLOAD.name}! ${nexian.name} entrou em sobrecarga por ${EVOLUTION_DURATION_ROUNDS} rounds (+15% atk, +10% def, +5 crítico/resistência)!`,
+        ],
+      };
+    }
 
     // No mana cost: reaching synergy 100 is the whole price.
     nexian.evolutionNex(nextStage, this.battleSynergy[player]);

@@ -18,6 +18,7 @@ import {
   type HumanStatKey,
   type HumanStatPoints,
 } from "./Human";
+import { applyIgnisStageDelta } from "../services/NexianEvolution";
 import {
   normalizeAttributeTraining,
   type AttributeTrainingState,
@@ -114,6 +115,26 @@ export class Nexian {
       },
       temporaryStage: this.props.temporaryStage,
       temporaryStats: this.props.temporaryStats,
+      evolutionVersion: this.props.evolutionVersion,
+      devStage:
+        typeof this.props.devStage === "number"
+          ? Math.max(1, Math.min(4, Math.floor(this.props.devStage)))
+          : undefined,
+      devStats: this.props.devStats
+        ? {
+            ...this.props.devStats,
+            hpMax: this.props.devStats.hpMax || this.props.devStats.hp,
+            accuracy: this.props.devStats.accuracy ?? 100,
+          }
+        : undefined,
+      devLevel:
+        typeof this.props.devLevel === "number"
+          ? Math.max(0, Math.min(80, Math.floor(this.props.devLevel)))
+          : undefined,
+      devExp:
+        typeof this.props.devExp === "number"
+          ? Math.max(0, Math.floor(this.props.devExp))
+          : undefined,
       training: this.props.training
         ? normalizeAttributeTraining(this.props.training)
         : undefined,
@@ -152,17 +173,88 @@ export class Nexian {
   get element() {
     return this.props.element;
   }
+  /** Level in force now (DEV overlay when the key is on). */
   get level() {
+    return this.devSkillsEnabled && this.props.devLevel !== undefined
+      ? this.props.devLevel
+      : this.props.level;
+  }
+  /** Real level, ignoring the DEV overlay. */
+  get realLevel() {
     return this.props.level;
   }
+  /** EXP in force now (DEV overlay when the key is on). */
   get exp() {
+    return this.devSkillsEnabled && this.props.devExp !== undefined
+      ? this.props.devExp
+      : this.props.exp;
+  }
+  /** Real EXP, ignoring the DEV overlay. */
+  get realExp() {
     return this.props.exp;
   }
+  /** DEV level overlay exactly as saved. */
+  get devLevel(): number | undefined {
+    return this.props.devLevel;
+  }
+  /** DEV EXP overlay exactly as saved. */
+  get devExp(): number | undefined {
+    return this.props.devExp;
+  }
+
+  /**
+   * DEV only: sets the test level (presets 1/15/35/60/80, cap
+   * 80) on the overlay. Stats follow the same growth curve as
+   * gainExp (+2 HP, +1 atk físico/elemental/def/vel per level)
+   * by adjusting the DEV stats from the level in force now, so
+   * evolution stage and build already in the overlay survive.
+   * Real level/EXP/stats are never touched; turning the key
+   * off returns to them.
+   */
+  setDevLevel(level: number): boolean {
+    if (!this.devSkillsEnabled) return false;
+    const next = Math.max(0, Math.min(80, Math.floor(level)));
+    const delta = next - this.level;
+    const base = this.props.devStats ?? { ...this.props.stats };
+    const hpMax = Math.max(1, base.hpMax + delta * 2);
+    const hpRatio = base.hpMax > 0 ? base.hp / base.hpMax : 1;
+    this.props.devStats = {
+      ...base,
+      hp: Math.max(0, Math.round(hpMax * hpRatio)),
+      hpMax,
+      physicalAtk: Math.max(1, base.physicalAtk + delta),
+      elementalAtk: Math.max(1, base.elementalAtk + delta),
+      def: Math.max(1, base.def + delta),
+      vel: Math.max(1, base.vel + delta),
+    };
+    this.props.devLevel = next;
+    this.props.devExp = 0;
+    return true;
+  }
+  /** Real permanent stage, ignoring DEV and battle overlays. */
+  get realStage() {
+    return this.props.stage;
+  }
+  /** Permanent stage in force now (DEV overlay when the key is on). */
+  get permanentStage() {
+    return this.devSkillsEnabled && this.props.devStage
+      ? this.props.devStage
+      : this.props.stage;
+  }
   get stage() {
-    return this.props.temporaryStage || this.props.stage;
+    return this.props.temporaryStage || this.permanentStage;
   }
   get stats() {
-    return this.props.temporaryStats || this.props.stats;
+    return (
+      this.props.temporaryStats ||
+      (this.devSkillsEnabled && this.props.devStats
+        ? this.props.devStats
+        : this.props.stats)
+    );
+  }
+  /** DEV evolution overlay exactly as saved. */
+  get devStage(): number | undefined {
+    return this.props.devStage;
   }
   get skills(): Skill[] {
     // Physical strike + mounted slots unlocked by stage
@@ -467,9 +559,28 @@ export class Nexian {
     this.props.synergy += newSynergy;
   }
 
+  /**
+   * Fase 8 permanent evolution (Ignis only for now): applies only
+   * the stage-base delta, preserving level growth recorded in the
+   * stats and every build layer recorded elsewhere. With the DEV
+   * key on it lands on the DEV overlay, never the real save.
+   */
+  evolvePermanent(): boolean {
+    if (this.props.name !== "Ignis" || this.permanentStage >= 4) return false;
+    const from = this.permanentStage;
+    if (this.devSkillsEnabled) {
+      this.props.devStats = applyIgnisStageDelta(this.stats, from, from + 1);
+      this.props.devStage = from + 1;
+    } else {
+      this.props.stats = applyIgnisStageDelta(this.props.stats, from, from + 1);
+      this.props.stage = from + 1;
+    }
+    return true;
+  }
+
   tryEvolve(playerBag: ItemBag[]): boolean {
     if (!this.props.stage) throw new Error("Stage empty");
-    const nextStage = this.props.stage + 1;
+    const nextStage = this.permanentStage + 1;
     const requirement = this.props.evolutionRequirements.find(
       (req) => req.stage === nextStage
     );
@@ -481,9 +592,9 @@ export class Nexian {
 
     const { level, drop } = requirement;
 
-    if (this.props.level < level) {
+    if (this.level < level) {
       console.log(
-        `${this.props.name} needs level ${level} to evolve (current: ${this.props.level}).`
+        `${this.props.name} needs level ${level} to evolve (current: ${this.level}).`
       );
       return false;
     }
@@ -493,6 +604,7 @@ export class Nexian {
       return false;
     }
 
+    if (this.props.name === "Ignis") return this.evolvePermanent();
     this.props.stage = nextStage;
     this.props.stats = {
       ...requirement.newStats,
@@ -525,13 +637,21 @@ export class Nexian {
       return;
     }
 
-    const hpPercentage = this.props.stats.hp / this.props.stats.hpMax;
+    // Ignis (Fase 8): temporary evolution adds only the next
+    // stage's base delta over the current battle stats, so level
+    // growth and build HP already in hpMax are preserved once.
+    // Other nexians keep the old absolute table until their
+    // four-stage lines exist.
+    const hpPercentage = this.stats.hp / this.stats.hpMax;
     const evolvedHpMax = evolution.newStats.hpMax + this.trainingBonus("hpMax");
-    const newStats = {
-      ...evolution.newStats,
-      hpMax: evolvedHpMax,
-      hp: evolvedHpMax * hpPercentage,
-    };
+    const newStats =
+      this.props.name === "Ignis"
+        ? applyIgnisStageDelta(this.stats, this.permanentStage, newStage)
+        : {
+            ...evolution.newStats,
+            hpMax: evolvedHpMax,
+            hp: evolvedHpMax * hpPercentage,
+          };
 
     this.props.temporaryStage = newStage;
     this.props.temporaryStats = newStats;
@@ -638,6 +758,16 @@ export class Nexian {
       this.props.stats.def += 1;
       this.props.stats.hpMax += 2;
       this.props.stats.vel += 1;
+      // Rewards land on the real save even with DEV on. The DEV
+      // stats only follow when no DEV level preset is in force;
+      // with a preset, the overlay stays at the chosen level.
+      if (this.props.devStats && this.props.devLevel === undefined) {
+        this.props.devStats.physicalAtk += 1;
+        this.props.devStats.elementalAtk += 1;
+        this.props.devStats.def += 1;
+        this.props.devStats.hpMax += 2;
+        this.props.devStats.vel += 1;
+      }
     }
     return { leveledUp: levelsGained > 0, newLevel: this.props.level, levelsGained };
   }

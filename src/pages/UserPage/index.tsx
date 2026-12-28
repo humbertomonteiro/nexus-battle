@@ -21,6 +21,7 @@ import AudioSettings from "../../ui/AudioSettings";
 import { ExitIcon } from "../../ui/icons";
 import { humanArt } from "../../ui/HumanFigure";
 import DecisionPopup from "../../ui/DecisionPopup";
+import DevLevelControl from "../../ui/DevLevelControl";
 import GameButton from "../../ui/GameButton";
 import { ELEMENT_LABELS, PEOPLE_LABELS } from "../../ui/labels";
 import styles from "./UserPage.module.css";
@@ -126,6 +127,12 @@ export default function UserPage() {
       exp: base.exp || 0,
       stage: base.stage || 1,
       synergy: base.synergy || 0,
+      // Fase 8: reset volta ao estágio 1 de verdade -- o marcador
+      // impede a migração de save antigo de subir para o 2.
+      skillKit: base.skillKit
+        ? { slots: base.skillKit.slots.map((slot) => ({ ...slot })) }
+        : undefined,
+      evolutionVersion: base.evolutionVersion,
     };
     createPlayer({
       id: player.id,
@@ -287,6 +294,16 @@ export default function UserPage() {
             generosos de moeda, joia, energia e materiais. Gastar não
             mexe no save real; desligar volta aos saldos de verdade.
           </p>
+          {player.devAllCards && (
+            <>
+              <DevLevelControl player={player} createPlayer={createPlayer} />
+              <p className={styles.cardHint}>
+                Nível de teste do parceiro (15/35/60 são os gates da
+                evolução, 80 é o teto): vale para evoluir, oponente e
+                EXP da tela, sem tocar no nível real.
+              </p>
+            </>
+          )}
         </section>
       </motion.main>
 

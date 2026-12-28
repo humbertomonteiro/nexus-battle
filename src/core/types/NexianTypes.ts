@@ -125,6 +125,26 @@ export interface NexianProps {
   synergy: number;
   temporaryStage?: number;
   temporaryStats?: Stats;
+  /**
+   * Fase 8 save marker: absent on pre-evolution saves, whose Ignis
+   * stage 1 was the current stage 2 art/stats and migrates up.
+   * New/reset saves carry the marker and truly start at stage 1.
+   */
+  evolutionVersion?: number;
+  /**
+   * DEV evolution overlay: evolving with the DEV key on lands here
+   * and never touches the real stage/stats, like the DEV kit.
+   */
+  devStage?: number;
+  devStats?: Stats;
+  /**
+   * DEV level overlay (Humberto, 28/12): presets 1/15/35/60/80
+   * for testing evolution/opponent scaling. Level, EXP and the
+   * level-growth stats live here while the DEV key is on; the
+   * real level/EXP/stats are never touched.
+   */
+  devLevel?: number;
+  devExp?: number;
   activeEffects: ActiveEffect[];
   /** Attribute training build (25/12); absent in old saves. */
   training?: AttributeTrainingState;

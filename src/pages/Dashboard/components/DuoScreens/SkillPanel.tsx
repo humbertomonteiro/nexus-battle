@@ -97,7 +97,7 @@ const ELEMENT_COLORS: Record<NexianElement, string> = {
 };
 const PHYSICAL_COLOR = "var(--element-physical)";
 
-function plaqueStyle(color: string, opaque = false): React.CSSProperties {
+function plaqueStyle(color: string): React.CSSProperties {
   // Plaque: element color present, low transparency (26/12).
   // Train menu: fully opaque, no see-through over the screen.
   return {
