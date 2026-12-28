@@ -118,7 +118,7 @@ describe("tela de habilidades", () => {
     const { host } = await render(makePlayer({}));
     // Categoria não fica escrita na placa; o ícone carrega a info.
     expect(host.textContent).not.toContain(
-      "crítico + ATK elemental"
+      "ATK elemental x2 + Crítico"
     );
     // Selos na mesma linha do nome.
     const categoryButton = [...host.querySelectorAll("button")].find(
@@ -131,7 +131,7 @@ describe("tela de habilidades", () => {
     expect(nameRow?.textContent).toContain("Cooldown");
     await clickLabel(host, "Categoria Projeção");
     expect(host.textContent).toContain(
-      "Projeção — crítico + ATK elemental."
+      "Projeção — ATK elemental x2 + Crítico."
     );
     // Balão diz qual ataque a categoria usa (26/12), para a
     // escolha de build física ou elemental ficar visível no kit.

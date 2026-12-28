@@ -57,13 +57,13 @@ import styles from "./SkillPanel.module.css";
  */
 
 const CATEGORY_SUMMARY: Record<SkillCategory, string> = {
-  projection: "Crítico + ATK elemental",
-  coating: "Resistência + Defesa",
-  construction: "ATK elemental + ATK físico + Defesa + Resistência",
+  projection: "ATK elemental x2 + Crítico",
+  coating: "ATK físico x2 + Defesa",
+  construction: "ATK elemental + ATK físico + Defesa",
   field:
     "Velocidade + Precisão + ATK elemental + Crítico, sem dano: buff de área ao usar (lendária/elite limpa negativos e cura leve)",
-  propulsion: "Crítico + ATK físico + ATK elemental + Velocidade",
-  manipulation: "Um atributo à escolha, menor que o especialista",
+  propulsion: "ATK elemental + ATK físico + Velocidade",
+  manipulation: "Um atributo à escolha x3 (sem Velocidade nem Crítico)",
 };
 
 /**
@@ -133,8 +133,8 @@ function CategoryTip({
     >
       <strong>{CATEGORY_LABELS[category]}</strong> —{" "}
       {category === "manipulation" && stat
-        ? `um atributo à escolha, menor que o especialista; nesta habilidade: ${SKILL_STAT_LABELS[stat]}.`
-        : `${CATEGORY_SUMMARY[category].charAt(0).toLowerCase()}${CATEGORY_SUMMARY[category].slice(1)}.`}{" "}
+        ? `um atributo à escolha x3, sem Velocidade nem Crítico; nesta habilidade: ${SKILL_STAT_LABELS[stat]}.`
+        : `${CATEGORY_SUMMARY[category]}.`}{" "}
       {CATEGORY_ATTACK_LINE[category]}
     </HelpTip>
   );

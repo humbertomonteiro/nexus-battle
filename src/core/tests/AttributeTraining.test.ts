@@ -243,8 +243,9 @@ describe("efeito em batalha e migração", () => {
       trained({ physicalAtk: 4, hpMax: 15, vel: 3 })
     );
     const base = Nexians[0].stats;
+    // Treino +4 e Revestimento II do kit (ATK físico x2 = +4).
     expect(player.activeNexian.getEffectiveStat("physicalAtk")).toBe(
-      base.physicalAtk + 4
+      base.physicalAtk + 8
     );
     const opponent = makePlayer();
     const battle = new Battle(player.toProps(), opponent.toProps());

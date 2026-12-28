@@ -68,13 +68,15 @@ export const SKILL_RARITIES: SkillRarity[] = [
   "elite",
 ];
 
-/** Stats a Manipulation skill may choose (any stat, weaker). */
+/**
+ * Stats a Manipulation skill may choose (Humberto, 28/12): the
+ * chosen stat takes 3 shares, so speed and critical are out --
+ * stacking them would break turn order and burst damage.
+ */
 export const MANIPULATION_STATS: SkillStat[] = [
   "physicalAtk",
   "elementalAtk",
   "def",
-  "vel",
-  "critical",
   "resistance",
   "accuracy",
 ];
@@ -178,70 +180,72 @@ const fixedPct = (
 ): SkillStatBonus => ({ stat, fixed: value, percent });
 
 /**
- * Category stat bonuses by grade. Specialized categories beat
- * Manipulation in their own stats; Manipulation picks any single
- * stat and stays below the specialist. Critical/resistance/
- * accuracy bonuses are points; percent only rides atk/def/vel.
+ * Category stat bonuses by grade (Humberto, 28/12): every
+ * damaging category spends 3 shares. One share of atk/def/vel
+ * is +1 / +2 / +2 and +2% / +3 and +3% (grades I-IV); one
+ * share of critical/resistance/accuracy is +1/+2/+3/+4 points.
+ * x2/x3 multiply the share, never the nexian's whole stat.
+ * Campo keeps its old table (4 shares: it deals no damage).
  */
+const SHARE_FIXED: Record<SkillGrade, number> = { 1: 1, 2: 2, 3: 2, 4: 3 };
+const SHARE_PERCENT: Record<SkillGrade, number> = { 1: 0, 2: 0, 3: 2, 4: 3 };
+
+function share(stat: SkillStat, grade: SkillGrade, shares = 1): SkillStatBonus {
+  if (stat === "critical" || stat === "resistance" || stat === "accuracy")
+    return fixed(stat, grade * shares);
+  const percent = SHARE_PERCENT[grade] * shares;
+  return percent
+    ? fixedPct(stat, SHARE_FIXED[grade] * shares, percent)
+    : fixed(stat, SHARE_FIXED[grade] * shares);
+}
+
+const byGrade = (
+  make: (grade: SkillGrade) => SkillStatBonus[]
+): Record<SkillGrade, SkillStatBonus[]> => ({
+  1: make(1),
+  2: make(2),
+  3: make(3),
+  4: make(4),
+});
+
 const CATEGORY_BONUSES: Record<
   Exclude<SkillCategory, "manipulation">,
   Record<SkillGrade, SkillStatBonus[]>
 > = {
-  // Projeção = crítico + ataque elemental.
-  projection: {
-    1: [fixed("critical", 2), fixed("elementalAtk", 1)],
-    2: [fixed("critical", 3), fixed("elementalAtk", 2)],
-    3: [fixed("critical", 4), fixedPct("elementalAtk", 2, 2)],
-    4: [fixed("critical", 5), fixedPct("elementalAtk", 3, 3)],
-  },
-  // Revestimento = resistência + defesa.
-  coating: {
-    1: [fixed("resistance", 2), fixed("def", 1)],
-    2: [fixed("resistance", 3), fixed("def", 2)],
-    3: [fixed("resistance", 4), fixedPct("def", 2, 2)],
-    4: [fixed("resistance", 5), fixedPct("def", 3, 3)],
-  },
-  // Construção = ataque elemental + ataque físico + defesa +
-  // resistência (Humberto, 26/12: a forma construída também
-  // protege). Defesa/resistência abaixo do Revestimento,
-  // especialista nelas (res 2/3/4/5 e def 1/2/2+2%/3+3% lá).
-  construction: {
-    1: [fixed("elementalAtk", 1), fixed("physicalAtk", 1), fixed("def", 1), fixed("resistance", 1)],
-    2: [fixed("elementalAtk", 2), fixed("physicalAtk", 1), fixed("def", 1), fixed("resistance", 1)],
-    3: [fixedPct("elementalAtk", 3, 2), fixedPct("physicalAtk", 2, 1), fixedPct("def", 1, 1), fixed("resistance", 2)],
-    4: [fixedPct("elementalAtk", 4, 3), fixedPct("physicalAtk", 2, 2), fixedPct("def", 1, 2), fixed("resistance", 2)],
-  },
-  // Campo = velocidade + precisão + ataque elemental + crítico
-  // (Humberto, 26/12), sem dano direto: o buff de área ao usar
-  // está em SKILLS.fieldBuffByGrade. ATK elemental abaixo da
-  // Projeção/Construção e crítico abaixo da Projeção/Propulsão.
+  // Projeção = ATK elemental x2 + crítico (build elemental
+  // agressiva; precisão saiu para igualar as 3 partes).
+  projection: byGrade((g) => [share("elementalAtk", g, 2), share("critical", g)]),
+  // Revestimento = ATK físico x2 + defesa (build física
+  // defensiva; resistência saiu pelo mesmo motivo).
+  coating: byGrade((g) => [share("physicalAtk", g, 2), share("def", g)]),
+  // Construção = ATK elemental + ATK físico + defesa
+  // (híbrida defensiva).
+  construction: byGrade((g) => [
+    share("elementalAtk", g),
+    share("physicalAtk", g),
+    share("def", g),
+  ]),
+  // Campo como estava (Humberto, 26/12): velocidade + precisão
+  // + ATK elemental + crítico, sem dano direto; o buff de área
+  // ao usar está em SKILLS.fieldBuffByGrade.
   field: {
     1: [fixed("vel", 1), fixed("accuracy", 2), fixed("elementalAtk", 1), fixed("critical", 1)],
     2: [fixed("vel", 2), fixed("accuracy", 3), fixed("elementalAtk", 1), fixed("critical", 2)],
     3: [fixedPct("vel", 2, 2), fixed("accuracy", 4), fixedPct("elementalAtk", 2, 1), fixed("critical", 2)],
     4: [fixedPct("vel", 3, 3), fixed("accuracy", 6), fixedPct("elementalAtk", 2, 2), fixed("critical", 3)],
   },
-  // Propulsão = crítico + ataque físico + ataque elemental +
-  // velocidade (Humberto, 26/12: impulso também move o corpo).
-  // Velocidade abaixo do Campo, especialista nela (+1/+2/+2 e
-  // +2%/+3 e +3% lá; aqui +1 fixo, percentual contido III-IV).
-  propulsion: {
-    1: [fixed("critical", 1), fixed("physicalAtk", 1), fixed("elementalAtk", 1), fixed("vel", 1)],
-    2: [fixed("critical", 2), fixed("physicalAtk", 1), fixed("elementalAtk", 1), fixed("vel", 1)],
-    3: [fixed("critical", 3), fixedPct("physicalAtk", 2, 1), fixedPct("elementalAtk", 2, 1), fixedPct("vel", 1, 1)],
-    4: [fixed("critical", 4), fixedPct("physicalAtk", 2, 2), fixedPct("elementalAtk", 2, 2), fixedPct("vel", 1, 2)],
-  },
+  // Propulsão = ATK elemental + ATK físico + velocidade
+  // (híbrida veloz).
+  propulsion: byGrade((g) => [
+    share("elementalAtk", g),
+    share("physicalAtk", g),
+    share("vel", g),
+  ]),
 };
 
-/** Manipulation: any one stat, below the specialized category. */
+/** Manipulation: the chosen stat takes all 3 shares. */
 function manipulationBonus(stat: SkillStat, grade: SkillGrade): SkillStatBonus[] {
-  if (stat === "critical" || stat === "resistance")
-    return [fixed(stat, grade)]; // +1/+2/+3/+4, specialist reaches +5
-  if (stat === "accuracy")
-    return [fixed(stat, [1, 2, 3, 5][grade - 1])]; // Campo reaches +6
-  // atk/def/vel: +1/+1/+2/+3 whole points, specialist reaches
-  // +3/+4 fixed plus percent on top.
-  return [fixed(stat, [1, 1, 2, 3][grade - 1])];
+  return [share(stat, grade, 3)];
 }
 
 export function skillStatBonuses(skill: EquippedSkill): SkillStatBonus[] {
@@ -449,12 +453,14 @@ export function normalizeSkillKit(
       rarity,
       grade,
       stat:
-        entry.category === "manipulation" &&
-        MANIPULATION_STATS.includes(entry.stat as SkillStat)
-          ? (entry.stat as SkillStat)
-          : entry.category === "manipulation"
-            ? "elementalAtk"
-            : undefined,
+        entry.category === "manipulation"
+          ? MANIPULATION_STATS.includes(entry.stat as SkillStat)
+            ? (entry.stat as SkillStat)
+            : // Old saves (28/12): speed/critical left Manipulation.
+              entry.stat === "vel"
+              ? "accuracy"
+              : "elementalAtk"
+          : undefined,
       // Proper names left the kit (26/12): display name is
       // category + element + rarity + grade, derived on resolve.
       name: undefined,
