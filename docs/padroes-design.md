@@ -212,6 +212,18 @@ Antes de escrever CSS novo, procure o componente que já resolve:
   círculo menor, III dois -- e só outra Legado da mesma
   família anexa, a 50% no primeiro e 25% no segundo;
   anexo fechado mostra o grau que abre, cinza explícito;
+- Nexian (28/12): habilidades do mesmo jeito, só cores e
+  boxes de treino/troca no dark sólido do root (principal
+  vivo, desabilitado cinza, box 8px, botão 4px). Treinamento
+  em duas colunas de boxes maiores (8 stats = 4 linhas), com
+  o brilho de celebração dos 80% só no life, nunca no box.
+  Progresso lê base sem buff -> build por origem (ícone de
+  habilidades/relíquias/pontos/treinamento + número) -> final,
+  com poder, nível/EXP, identidade/passiva, evolução,
+  sinergia e deck ativo em chips. Pontos saíram do alquimista:
+  botão "Pontos: N" no canto superior direito do painel
+  central do início abre o menu de distribuição em todos os
+  8 stats, com teto por stat (HP paga 2 por ponto);
 - `HelpTip` — `?` de explicação curta e setorizada;
 - `ManaOrb` — cristal/orbe de mana;
 - `src/ui/icons.tsx` — ícones SVG do game (elemento, povo, raridade,

@@ -1,4 +1,5 @@
 import { BattleActor } from "../services/BattleActor";
+import { HUMAN_STAT_POINT_VALUES } from "./Human";
 import { EffectManager } from "../services/EffectManager";
 import { BIOLOGICAL_GUARDS, PassiveManager } from "../services/PassiveManager";
 import {
@@ -285,9 +286,16 @@ export class Battle {
           ...dto,
           stats: {
             ...dto.stats,
-            // Training HP is recorded build: battle starts full on it.
-            hpMax: dto.stats.hpMax + (dto.training?.bonus.hpMax ?? 0),
-            hp: dto.stats.hpMax + (dto.training?.bonus.hpMax ?? 0),
+            // Training + human-point HP are recorded build:
+            // battle starts full on them (28/12).
+            hpMax:
+              dto.stats.hpMax +
+              (dto.training?.bonus.hpMax ?? 0) +
+              (props.humanStats?.hpMax ?? 0) * HUMAN_STAT_POINT_VALUES.hpMax,
+            hp:
+              dto.stats.hpMax +
+              (dto.training?.bonus.hpMax ?? 0) +
+              (props.humanStats?.hpMax ?? 0) * HUMAN_STAT_POINT_VALUES.hpMax,
           },
           activeEffects: [],
           temporaryStage: undefined,

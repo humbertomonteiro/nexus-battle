@@ -13,6 +13,12 @@ import {
 } from "../services/Skills";
 import type { Element, ItemBag, StatType } from "../types/Types";
 import {
+  EMPTY_HUMAN_STAT_POINTS,
+  HUMAN_STAT_POINT_VALUES,
+  type HumanStatKey,
+  type HumanStatPoints,
+} from "./Human";
+import {
   normalizeAttributeTraining,
   type AttributeTrainingState,
   type TrainableStat,
@@ -25,11 +31,11 @@ export class Nexian {
    */
   private synergyPowerPercent = 0;
   /**
-   * Human stat bonus (Fase 3): accuracy/resistance/critical points
-   * that belong to the HUMAN and are granted to this partner in
+   * Human stat bonus (Fase 3; every stat 28/12): points that
+   * belong to the HUMAN and are granted to this partner in
    * battle. Set by Battle; never stored as nexian attributes.
    */
-  private humanStatBonus = { accuracy: 0, resistance: 0, critical: 0 };
+  private humanStatBonus: HumanStatPoints = { ...EMPTY_HUMAN_STAT_POINTS };
   /**
    * DEV kit overlay (25/12): with the DEV key on, skill edits land
    * on devSkillKit and battle reads it; the real kit is untouched.
@@ -69,12 +75,14 @@ export class Nexian {
     };
   }
 
-  setHumanStatBonus(bonus: {
-    accuracy: number;
-    resistance: number;
-    critical: number;
-  }): void {
-    this.humanStatBonus = { ...bonus };
+  setHumanStatBonus(bonus: Partial<HumanStatPoints>): void {
+    this.humanStatBonus = { ...EMPTY_HUMAN_STAT_POINTS, ...bonus };
+  }
+
+  /** Stat value the human's points grant to one attribute. */
+  humanPointValue(stat: StatType): number {
+    const key = stat as HumanStatKey;
+    return (this.humanStatBonus[key] ?? 0) * (HUMAN_STAT_POINT_VALUES[key] ?? 0);
   }
 
   get humanBonus() {
@@ -284,13 +292,7 @@ export class Nexian {
           ? this.relicAtk.physicalAtk
           : 0) +
       this.trainingBonus(stat as TrainableStat) +
-      (stat === "accuracy"
-        ? this.humanStatBonus.accuracy
-        : stat === "resistance"
-          ? this.humanStatBonus.resistance
-          : stat === "critical"
-            ? this.humanStatBonus.critical
-            : 0);
+      this.humanPointValue(stat);
 
     // Itera sobre os efeitos ativos
     for (const effect of this.props.activeEffects) {
@@ -312,14 +314,7 @@ export class Nexian {
     // included, so veneno + lentidão + cards cannot freeze a nexian
     // out of the round order. Build value = base plus positive fixed
     // bonuses (equipment); the human bonus counts for point stats.
-    const humanBonus =
-      stat === "accuracy"
-        ? this.humanStatBonus.accuracy
-        : stat === "resistance"
-          ? this.humanStatBonus.resistance
-          : stat === "critical"
-            ? this.humanStatBonus.critical
-            : 0;
+    const humanBonus = this.humanPointValue(stat);
     const reductionFloor = Math.ceil(
       0.5 * (base + Math.max(0, fixedTotal - humanBonus) + humanBonus)
     );

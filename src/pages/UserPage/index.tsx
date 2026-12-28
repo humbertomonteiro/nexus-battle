@@ -17,7 +17,11 @@ import { totalMaterials } from "../../core/services/Economy";
 import GameHeader from "../../ui/GameHeader";
 import AudioSettings from "../../ui/AudioSettings";
 import { ExitIcon, HumanIcon } from "../../ui/icons";
-import { ELEMENT_LABELS, PEOPLE_LABELS } from "../../ui/labels";
+import { ELEMENT_LABELS, PEOPLE_LABELS, STAT_LABELS } from "../../ui/labels";
+import {
+  HUMAN_STAT_KEYS,
+  HUMAN_STAT_POINT_VALUES,
+} from "../../core/entities/Human";
 import styles from "./UserPage.module.css";
 
 /**
@@ -64,9 +68,10 @@ export default function UserPage() {
   ];
 
   const humanPoints = [
-    { label: "Precisão", value: `+${human.accuracy}` },
-    { label: "Resistência", value: `+${human.resistance}` },
-    { label: "Crítico", value: `+${human.critical}` },
+    ...HUMAN_STAT_KEYS.map((key) => ({
+      label: STAT_LABELS[key],
+      value: `+${human[key] * HUMAN_STAT_POINT_VALUES[key]}`,
+    })),
     { label: "Pontos livres", value: String(human.unspent) },
   ];
 

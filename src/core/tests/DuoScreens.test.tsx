@@ -11,10 +11,11 @@ import { emptyEconomy } from "../services/Economy";
 import { emptyAttributeTraining } from "../services/AttributeTraining";
 import { starterCards } from "../../data/NexianCards";
 import { Nexians } from "../../data/NexiansData";
+import NexianPanel from "../../pages/Dashboard/components/NexianPanel";
 
 /**
  * Telas gêmeas da dupla (Humberto, 25/12): principal com as
- * duas entradas; alquimista com Relíquias/Forja/Pontos; nexian
+ * duas entradas; alquimista com Relíquias/Forja/Decks; nexian
  * com Habilidades/Treinamento/Progresso.
  */
 
@@ -32,7 +33,7 @@ function makePlayer(extra: Record<string, unknown> = {}): Player {
     nexiansAcquired: [],
     cardsAcquired: starterCards,
     humanGender: "male",
-    humanStats: { accuracy: 1, resistance: 0, critical: 0, unspent: 2 },
+    humanStats: { hpMax: 0, physicalAtk: 0, elementalAtk: 0, def: 0, vel: 0, resistance: 0, critical: 0, accuracy: 1, unspent: 2 },
     economy: emptyEconomy(0),
     ...extra,
   });
@@ -89,14 +90,15 @@ describe("telas da dupla", () => {
     await click(host, "TREINO");
     expect(training).toBe(1);
     expect(host.textContent).toContain("Alquimista");
-    expect(host.textContent).toContain("Relíquias · Forja · Decks · Pontos");
+    expect(host.textContent).toContain("Relíquias · Forja · Decks");
+    expect(host.textContent).not.toContain("Decks · Pontos");
     expect(host.textContent).toContain(Nexians[0].name);
     expect(host.textContent).not.toContain("Distribua os pontos");
     await click(host, "Alquimista");
     expect(opened).toEqual(["alchemist"]);
   });
 
-  test("alquimista: pontos funcionam, relíquias e forja honestas", async () => {
+  test("alquimista sem pontos: relíquias e forja honestas", async () => {
     const player = makePlayer({
       economy: {
         ...emptyEconomy(0),
@@ -124,15 +126,10 @@ describe("telas da dupla", () => {
     // Botao ao lado do Voltar troca direto para o nexian (Humberto, 25/12).
     await click(host, `${Nexians[0].name} ›`);
     expect(switched).toBe(1);
-    expect(host.textContent).toContain("Pontos do Alquimista");
-    expect(host.textContent).toContain("2 ponto(s) para distribuir");
-    const add = host.querySelector(
-      '[aria-label="Distribuir 1 ponto do humano em Precisão"]'
-    ) as HTMLButtonElement;
-    await act(async () => { add.click(); });
-    expect(player.humanStats.accuracy).toBe(2);
-    expect(player.humanStats.unspent).toBe(1);
-    expect(saved).toBe(1);
+    // Pontos saíram do alquimista (28/12): menu é Relíquias/Forja/Decks.
+    expect(host.textContent).not.toContain("Pontos do Alquimista");
+    expect(host.textContent).toContain("Selecionar Manopla");
+    expect(saved).toBe(0);
 
     await click(host, "Relíquias");
     // 28/12: três slots redondos Manopla/Martelo/Orbe, cada um
@@ -629,11 +626,17 @@ describe("telas da dupla", () => {
     expect(host.textContent).not.toContain("Próximo break");
 
     await click(host, "Progresso");
-    expect(host.textContent).toContain("Experiência");
-    expect(host.textContent).toContain("Estágio atual");
+    // Progresso (28/12): base sem buff -> build por origem -> final.
+    expect(host.textContent).toContain("Poder");
+    expect(host.textContent).toContain("Base");
+    expect(host.textContent).toContain("Build");
+    expect(host.textContent).toContain("Final");
+    expect(host.textContent).toContain("ATK Elemental");
+    expect(host.textContent).toContain("Sinergia 100 evolui");
+    expect(host.textContent).toContain("cards");
   });
 
-  test("pilha aos 80% celebra com selo, mesmo trancada", async () => {
+  test("life aos 80% celebra com selo, mesmo trancada", async () => {
     const player = makePlayer();
     const training = emptyAttributeTraining();
     training.bonus.vel = 5; // teto 6: 83%
@@ -657,5 +660,23 @@ describe("telas da dupla", () => {
     // (o player de teste tem +1 de precisão do alquimista).
     expect(host.textContent).toContain("Treino +5");
     expect(host.textContent).not.toContain("Alquimista +");
+  });
+
+  test("início: botão Pontos abre menu e distribui em todos os stats", async () => {
+    const player = makePlayer();
+    let saved = 0;
+    const host = await render(
+      <NexianPanel player={player} createPlayer={() => { saved += 1; }} />
+    );
+    await click(host, "Pontos: 2");
+    expect(host.textContent).toContain("ATK Físico");
+    expect(host.textContent).toContain("Velocidade");
+    const addHp = host.querySelector(
+      '[aria-label="Distribuir 1 ponto em HP"]'
+    ) as HTMLButtonElement;
+    await act(async () => { addHp.click(); });
+    expect(player.humanStats.hpMax).toBe(1);
+    expect(player.humanStats.unspent).toBe(1);
+    expect(saved).toBe(1);
   });
 });

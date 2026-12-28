@@ -21,6 +21,7 @@ import type { ItemBag } from "../types/Types";
 import { Nexian } from "./Nexian";
 import {
   EMPTY_HUMAN_STAT_POINTS,
+  HUMAN_STAT_POINT_CAPS,
   HUMAN_STAT_POINTS_PER_LEVEL,
   type HumanGender,
   type HumanStatKey,
@@ -579,7 +580,9 @@ export class Player {
 
   /** The human's stat points — the human raises the partner's stats. */
   get humanStats(): HumanStatPoints {
-    return { ...(this.props.humanStats ?? EMPTY_HUMAN_STAT_POINTS) };
+    // Merge over empty so old saves (only the 3 original stats)
+    // read 0 in the stats added on 28/12 instead of undefined.
+    return { ...EMPTY_HUMAN_STAT_POINTS, ...(this.props.humanStats ?? {}) };
   }
 
   get humanGender(): HumanGender | undefined {
@@ -604,6 +607,7 @@ export class Player {
   distributeHumanStatPoint(key: HumanStatKey): boolean {
     const stats = this.humanStats;
     if (stats.unspent <= 0) return false;
+    if (stats[key] >= HUMAN_STAT_POINT_CAPS[key]) return false;
     stats.unspent -= 1;
     stats[key] += 1;
     this.props.humanStats = stats;

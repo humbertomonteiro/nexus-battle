@@ -34,11 +34,11 @@ export default function Dashboard() {
   const navigate = useNavigate();
   const [activePanel, setActivePanel] = useState<ActivePanel>("home");
   const [duoScreen, setDuoScreen] = useState<DuoScreen>("home");
-  const [alchemistSection, setAlchemistSection] = useState<AlchemistSection>("points");
+  const [alchemistSection, setAlchemistSection] = useState<AlchemistSection>("relics");
   const [nexianSection, setNexianSection] = useState<NexianSection>("skills");
 
   const openDuo = (screen: "alchemist" | "nexian") => {
-    setAlchemistSection("points");
+    setAlchemistSection("relics");
     setNexianSection("skills");
     setDuoScreen(screen);
   };
@@ -152,7 +152,7 @@ export default function Dashboard() {
                 initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
                 transition={{ duration: 0.2 }}
               >
-                <NexianPanel player={player} />
+                <NexianPanel player={player} createPlayer={createPlayer} />
               </motion.div>
             )}
           </AnimatePresence>

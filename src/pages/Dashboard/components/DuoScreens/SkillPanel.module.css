@@ -634,3 +634,92 @@
   accent-color: var(--color-gold-500);
   cursor: pointer;
 }
+
+/* Design novo (Humberto, 28/12): habilidades do mesmo jeito,
+   só cores e boxes de treino/troca no padrão dark sólido do
+   root -- principal vivo, secundário escuro, desabilitado
+   cinza explícito, box 8px e botão 4px. */
+.title { color: var(--color-gold-500); }
+.passive, .swapSummary, .swapWarning { color: var(--color-text-dim); }
+.notice { color: var(--color-gold-400); }
+.balanceItem {
+  background: var(--box-bg-soft);
+  border-color: var(--box-border);
+  border-radius: var(--radius-box);
+  color: var(--color-text-soft);
+}
+.plaque {
+  border-radius: var(--radius-box);
+  box-shadow: var(--box-shadow);
+}
+.damageBox, .seal {
+  background: var(--color-surface-900);
+  border-color: var(--chip-border);
+  border-radius: var(--radius-box);
+}
+.actionButton {
+  background: var(--button-secondary-bg);
+  border: 1px solid var(--button-secondary-border);
+  border-radius: var(--button-radius);
+  color: var(--button-secondary-text);
+  box-shadow: var(--button-secondary-shadow);
+}
+.plaqueActions .actionButton {
+  background: var(--button-secondary-bg);
+  box-shadow: var(--button-secondary-shadow);
+}
+.actionButton:hover:not(:disabled) {
+  border-color: var(--color-gold-300);
+  color: var(--color-gold-300);
+}
+.actionButton:disabled {
+  background: var(--button-disabled-bg);
+  border-color: var(--button-disabled-border);
+  color: var(--button-disabled-text);
+  opacity: 1;
+}
+.swapForm {
+  background: var(--box-bg);
+  border-color: var(--box-border);
+  border-radius: var(--box-radius);
+  box-shadow: var(--box-shadow);
+}
+.chip {
+  background: var(--chip-bg);
+  border-color: var(--box-border);
+  color: var(--color-text-dim);
+}
+.chipActive {
+  background: var(--chip-bg-active);
+  border-color: var(--color-gold-300);
+  color: var(--color-gold-100);
+}
+.confirmButton {
+  background: var(--button-primary-bg);
+  border: 1px solid var(--button-primary-border);
+  border-radius: var(--button-radius);
+  color: var(--button-primary-text);
+  box-shadow: var(--button-primary-shadow);
+}
+.confirmButton:disabled {
+  background: var(--button-disabled-bg);
+  border-color: var(--button-disabled-border);
+  color: var(--button-disabled-text);
+  box-shadow: none;
+  opacity: 1;
+}
+.cancelButton {
+  background: var(--button-secondary-bg);
+  border: 1px solid var(--button-secondary-border);
+  border-radius: var(--button-radius);
+  color: var(--button-secondary-text);
+}
+.swapConfirmBox {
+  background: var(--popup-bg);
+  border-color: var(--color-red-600);
+  border-radius: var(--box-radius);
+  color: var(--color-text-soft);
+}
+.insufficient { color: var(--color-red-300); }
+.trainCompare { color: var(--color-text-dim); border-top-color: var(--border-soft); }
+.trainCost { color: var(--color-text-muted); }

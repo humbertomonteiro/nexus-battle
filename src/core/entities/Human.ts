@@ -48,11 +48,13 @@ export function amplificationForManaCap(
 }
 
 /**
- * Human stat points (Humberto, 24/12): on level up the HUMAN gains
- * points to distribute in accuracy / resistance / critical. The data
- * belongs to the human — it is the human who raises the partner's
- * stats — and applies in battle as a bonus on top of the nexian's
- * own attributes, never as direct nexian attributes.
+ * Human stat points (Humberto, 24/12; all stats 28/12): on level
+ * up the HUMAN gains points to distribute in every nexian stat.
+ * The data belongs to the human -- it is the human who raises the
+ * partner's stats -- and applies in battle as a bonus on top of
+ * the nexian's own attributes, never as direct nexian attributes.
+ * Each stat has a point cap so the build cannot pour everything
+ * into speed/critical; HP pays 2 per point, the rest 1.
  */
 /** The alchemist's appearance, chosen once at creation (24/12). */
 export type HumanGender = "male" | "female";
@@ -63,19 +65,64 @@ export function normalizeHumanGender(raw: unknown): HumanGender | undefined {
 
 export const HUMAN_STAT_POINTS_PER_LEVEL = 2;
 
-export type HumanStatKey = "accuracy" | "resistance" | "critical";
+export type HumanStatKey =
+  | "hpMax"
+  | "physicalAtk"
+  | "elementalAtk"
+  | "def"
+  | "vel"
+  | "resistance"
+  | "critical"
+  | "accuracy";
 
-export interface HumanStatPoints {
-  accuracy: number;
-  resistance: number;
-  critical: number;
+export const HUMAN_STAT_KEYS: HumanStatKey[] = [
+  "hpMax",
+  "physicalAtk",
+  "elementalAtk",
+  "def",
+  "vel",
+  "resistance",
+  "critical",
+  "accuracy",
+];
+
+/** Most points that may sit in one stat (28/12). */
+export const HUMAN_STAT_POINT_CAPS: Record<HumanStatKey, number> = {
+  hpMax: 15,
+  physicalAtk: 8,
+  elementalAtk: 8,
+  def: 6,
+  vel: 6,
+  resistance: 6,
+  critical: 6,
+  accuracy: 12,
+};
+
+/** Stat value each distributed point grants. */
+export const HUMAN_STAT_POINT_VALUES: Record<HumanStatKey, number> = {
+  hpMax: 2,
+  physicalAtk: 1,
+  elementalAtk: 1,
+  def: 1,
+  vel: 1,
+  resistance: 1,
+  critical: 1,
+  accuracy: 1,
+};
+
+export type HumanStatPoints = Record<HumanStatKey, number> & {
   unspent: number;
-}
+};
 
 export const EMPTY_HUMAN_STAT_POINTS: HumanStatPoints = {
-  accuracy: 0,
+  hpMax: 0,
+  physicalAtk: 0,
+  elementalAtk: 0,
+  def: 0,
+  vel: 0,
   resistance: 0,
   critical: 0,
+  accuracy: 0,
   unspent: 0,
 };
 
@@ -94,18 +141,21 @@ export function normalizeHumanStatPoints(
     typeof v === "number" && Number.isFinite(v)
       ? Math.max(0, Math.floor(v))
       : 0;
-  const spent = {
-    accuracy: clean(data.accuracy),
-    resistance: clean(data.resistance),
-    critical: clean(data.critical),
-  };
-  const spentTotal = spent.accuracy + spent.resistance + spent.critical;
+  const spent = { ...EMPTY_HUMAN_STAT_POINTS };
+  let refunded = 0;
+  for (const key of HUMAN_STAT_KEYS) {
+    const value = clean(data[key]);
+    spent[key] = Math.min(value, HUMAN_STAT_POINT_CAPS[key]);
+    // Points above the new cap come back as unspent, never vanish.
+    refunded += value - spent[key];
+  }
+  const spentTotal = HUMAN_STAT_KEYS.reduce((sum, key) => sum + spent[key], 0);
   // Old saves have no humanStats: every earned point is unspent.
   // Existing saves keep their unspent, never above what was earned.
   const earned = humanStatPointsEarned(level);
   const unspent =
     raw && typeof data.unspent === "number"
-      ? Math.min(clean(data.unspent), Math.max(0, earned - spentTotal))
+      ? Math.min(clean(data.unspent) + refunded, Math.max(0, earned - spentTotal))
       : Math.max(0, earned - spentTotal);
   return { ...spent, unspent };
 }
@@ -113,9 +163,20 @@ export function normalizeHumanStatPoints(
 /** Balanced equivalent distribution for the training opponent's human. */
 export function balancedHumanStatPoints(level: number): HumanStatPoints {
   const total = humanStatPointsEarned(level);
-  const keys: HumanStatKey[] = ["accuracy", "resistance", "critical"];
   const points: HumanStatPoints = { ...EMPTY_HUMAN_STAT_POINTS };
-  for (let i = 0; i < total; i++) points[keys[i % keys.length]] += 1;
+  let placed = 0;
+  while (placed < total) {
+    let progressed = false;
+    for (const key of HUMAN_STAT_KEYS) {
+      if (placed >= total) break;
+      if (points[key] >= HUMAN_STAT_POINT_CAPS[key]) continue;
+      points[key] += 1;
+      placed += 1;
+      progressed = true;
+    }
+    if (!progressed) break;
+  }
+  points.unspent = total - placed;
   return points;
 }
 
