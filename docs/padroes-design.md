@@ -250,10 +250,16 @@ Antes de escrever CSS novo, procure o componente que já resolve:
   Progresso e no Treinar (`--stat-icon-orb`),
   com poder, nível/EXP, identidade/passiva, evolução,
   sinergia e deck ativo em chips. **Evolução** (Fase 8, 28/12)
-  é aba do nexian: arte atual -> próxima, stats antes/depois,
-  custo em chips com “você tem”, falta acima do botão principal
-  vivo, confirmação por ser irreversível e revelação com aura/
-  som; estágio máximo mostra a Sobrecarga Nex. Com a chave DEV
+  é aba do nexian: a lateral esquerda continua só o nexian e
+  é nele que a evolução acontece -- ele vem para a frente da
+  tela com luzes, troca de arte e volta ao canto. O centro é
+  só preview das evoluções: todos os estágios, os não
+  alcançados apenas em silhueta, sem duplicar o nexian
+  evoluindo no centro. Amostragem dos stats numa caixa só e
+  o que precisa para evoluir noutra caixa só (sem caixinhas
+  internas), botão escrito apenas **Evoluir**, confirmação
+  por ser irreversível; estágio máximo mostra a Sobrecarga
+  Nex. Com a chave DEV
   ligada, a Evolução e a tela do player mostram o controle de
   nível de teste (`DevLevelControl`, presets 1/15/35/60/80 máx
   nos gates da evolução e no teto real), sempre no overlay:

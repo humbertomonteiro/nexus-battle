@@ -1,6 +1,7 @@
-/* Evolução permanente (Fase 8): arte atual -> próxima, stats
-   antes/depois e custo com "você tem", no dark sólido do root.
-   Botão principal vivo acima do véu da cena. */
+/* Evolução permanente (Fase 8): centro é só preview dos
+   estágios (futuros em silhueta); quem evolui é o nexian da
+   esquerda, vindo à frente com luzes e voltando ao canto.
+   Stats numa caixa só, requisitos noutra caixa só. */
 
 .panel {
   padding: 18px 22px;
@@ -8,11 +9,13 @@
   flex-direction: column;
   gap: 12px;
   min-width: 0;
+  overflow-x: hidden;
 }
 .headRow {
   display: flex;
   align-items: center;
   gap: 10px;
+  min-width: 0;
 }
 .title {
   margin: 0;
@@ -38,55 +41,94 @@
   white-space: nowrap;
 }
 
-.artRow {
-  position: relative;
-  display: flex;
-  align-items: stretch;
-  justify-content: center;
-  gap: 14px;
-  padding: 10px 14px 6px;
+/* Preview das evoluções: todos os estágios, futuros silhueta. */
+.stagesBox,
+.statsBox,
+.requirementsBox {
+  min-width: 0;
   border: 1px solid var(--box-border);
   border-radius: var(--box-radius);
   background: var(--box-bg);
   box-shadow: var(--box-shadow);
+}
+.stagesBox {
+  padding: 12px 14px 8px;
   overflow: hidden;
 }
-.artFigure {
+.stagesRow {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  align-items: end;
+}
+.stageFigure {
   margin: 0;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
-  min-width: 0;
+  justify-content: flex-end;
+  gap: 4px;
+  padding: 8px 4px 6px;
+  border-bottom: 2px solid transparent;
 }
-.artFigureInner {
-  width: 138px;
-  height: 174px;
+.stageCurrent {
+  border-bottom-color: var(--color-gold-400);
+  background:
+    radial-gradient(
+      ellipse 80% 62% at 50% 72%,
+      color-mix(in srgb, var(--evolution-light) 20%, transparent),
+      transparent 74%
+    );
 }
-.artFigure figcaption {
+.stageNext figcaption {
+  color: var(--color-gold-300);
+}
+.stageArt {
+  display: block;
+  width: 100%;
+  height: 150px;
+  object-fit: contain;
+  object-position: center bottom;
+  filter: drop-shadow(
+    0 10px 14px color-mix(in srgb, var(--color-black) 62%, transparent)
+  );
+  user-select: none;
+}
+.stageSilhouette {
+  opacity: var(--evolution-silhouette-opacity);
+  filter: brightness(0) contrast(1.15)
+    drop-shadow(0 0 10px color-mix(in srgb, var(--color-gold-600) 28%, transparent));
+}
+.stageFigure figcaption {
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.15;
+  white-space: nowrap;
   font-family: var(--font-title);
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   font-weight: 800;
-  letter-spacing: 1px;
+  letter-spacing: 0.6px;
   text-transform: uppercase;
   color: var(--color-text-dim);
 }
-.artFigureNext figcaption {
-  color: var(--color-gold-300);
+.stageCurrent figcaption {
+  color: var(--color-gold-200);
 }
-.artArrow {
-  align-self: center;
-  font-family: var(--font-display);
-  font-size: 2.2rem;
-  color: var(--color-gold-500);
+.stageFigure figcaption small {
+  font-size: 0.62rem;
+  letter-spacing: 1px;
+  color: var(--color-gold-400);
 }
 .maxNote {
-  align-self: center;
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 6px;
-  max-width: 300px;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  padding: 8px 4px 4px;
   text-align: center;
   color: var(--color-gold-300);
   font-family: var(--font-title);
@@ -113,58 +155,6 @@
   max-width: 420px;
   line-height: 1.45;
 }
-
-/* Revelação: aura dourada/vermelha atrás da arte nova. */
-.revealAura {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  display: grid;
-  place-items: center;
-}
-.revealAura span {
-  position: absolute;
-  width: 240px;
-  height: 240px;
-  border-radius: var(--radius-orb);
-  border: 2px solid var(--color-gold-400);
-  opacity: 0;
-  animation: evolutionReveal 1.6s ease-out forwards;
-}
-.revealAura span:nth-child(2) {
-  border-color: var(--color-red-400);
-  animation-delay: 0.18s;
-}
-.revealAura span:nth-child(3) {
-  border-color: var(--color-gold-200);
-  animation-delay: 0.36s;
-}
-.artRowReveal .artFigureNext {
-  animation: evolutionPop 1.2s ease-out;
-}
-@keyframes evolutionReveal {
-  0% {
-    transform: scale(0.35);
-    opacity: 0.9;
-  }
-  100% {
-    transform: scale(1.7);
-    opacity: 0;
-  }
-}
-@keyframes evolutionPop {
-  0% {
-    transform: scale(0.86);
-    filter: brightness(1.9);
-  }
-  55% {
-    transform: scale(1.05);
-  }
-  100% {
-    transform: scale(1);
-    filter: brightness(1);
-  }
-}
 .revealed {
   margin: 0;
   text-align: center;
@@ -173,24 +163,41 @@
   color: var(--color-gold-200);
 }
 
+/* Uma caixa só para a amostragem dos stats. */
+.statsBox,
+.requirementsBox {
+  padding: 12px 14px;
+}
+.boxTitle {
+  margin: 0 0 8px;
+  font-family: var(--font-title);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  color: var(--color-gold-400);
+}
 .statsGrid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
 }
 .statCell {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   min-width: 0;
-  padding: 9px 11px;
-  border: 1px solid var(--box-border);
-  border-radius: var(--box-radius);
-  background: var(--box-bg-soft);
+  padding: 8px 7px;
+  border-top: 1px solid var(--border-soft);
+}
+.statCell:nth-child(-n + 4) {
+  border-top: 0;
+}
+.statCell:not(:nth-child(4n + 1)) {
+  border-left: 1px solid var(--border-soft);
 }
 .statIcon {
-  width: var(--stat-icon-orb);
-  height: var(--stat-icon-orb);
+  width: 30px;
+  height: 30px;
   flex: none;
   display: grid;
   place-items: center;
@@ -210,7 +217,7 @@
   white-space: nowrap;
   color: var(--color-text-soft);
   font-family: var(--font-title);
-  font-size: 0.76rem;
+  font-size: 0.7rem;
   font-weight: 700;
 }
 .statValues {
@@ -231,30 +238,40 @@
   font-size: 0.76rem;
 }
 
-.costRow {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
+/* Uma caixa só para o que precisa para evoluir. */
+.costList {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
-.costChip {
-  display: inline-flex;
+.costItem {
+  display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 11px;
-  border: 1px solid var(--chip-border);
-  border-radius: var(--chip-radius);
-  background: var(--chip-bg);
+  gap: 7px;
+  min-width: 0;
+  padding: 7px 10px;
+  border-top: 1px solid var(--border-soft);
   color: var(--chip-text);
   font-family: var(--font-title);
-  font-size: 0.76rem;
+  font-size: 0.78rem;
   font-weight: 700;
+  line-height: 1.3;
+}
+.costItem:nth-child(-n + 2) {
+  border-top: 0;
+}
+.costItem:nth-child(even) {
+  border-left: 1px solid var(--border-soft);
+}
+.costItem svg {
+  flex: none;
 }
 .costMissing {
-  border-color: var(--border-red);
   color: var(--color-red-200);
 }
 .missing {
-  margin: 0;
+  margin: 8px 0 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-soft);
   color: var(--color-red-200);
   font-family: var(--font-title);
   font-size: 0.8rem;
@@ -264,7 +281,7 @@
   position: relative;
   z-index: 1;
   align-self: center;
-  min-width: min(340px, 100%);
+  min-width: min(300px, 100%);
   padding: 12px 26px;
   font-size: 1rem;
 }
@@ -281,29 +298,41 @@
     padding: 0.22rem 0.6rem;
     font-size: 0.66rem;
   }
-  .artRow {
-    gap: 8px;
-    padding: 2px 8px 1px;
+  .stagesBox {
+    padding: 3px 8px 2px;
   }
-  .artFigureInner {
-    width: 44px;
-    height: 54px;
+  .stagesRow {
+    gap: 5px;
   }
-  .artFigure figcaption {
-    font-size: 0.58rem;
+  .stageFigure {
+    gap: 1px;
+    padding: 2px 2px 2px;
   }
-  .artArrow {
-    font-size: 1.4rem;
+  .stageArt {
+    height: 52px;
   }
-  .maxNote span {
+  .stageFigure figcaption {
+    font-size: 0.54rem;
+    letter-spacing: 0.2px;
+  }
+  .maxNote {
+    padding: 2px;
     font-size: 0.66rem;
   }
-  .statsGrid {
-    gap: 5px;
+  .maxNote span {
+    font-size: 0.62rem;
+  }
+  .statsBox,
+  .requirementsBox {
+    padding: 4px 8px;
+  }
+  .boxTitle {
+    margin-bottom: 2px;
+    font-size: 0.62rem;
   }
   .statCell {
     gap: 4px;
-    padding: 2px 6px;
+    padding: 2px 5px;
   }
   .statIcon {
     width: var(--stat-icon-orb-compact);
@@ -318,32 +347,21 @@
   .statValues strong {
     font-size: 0.8rem;
   }
-  .costRow {
-    gap: 4px;
+  .statValues em {
+    font-size: 0.62rem;
   }
-  .costChip {
-    padding: 1px 6px;
-    font-size: 0.58rem;
+  .costItem {
+    gap: 4px;
+    padding: 2px 5px;
+    font-size: 0.62rem;
   }
   .missing {
-    font-size: 0.66rem;
+    margin-top: 3px;
+    padding-top: 3px;
+    font-size: 0.64rem;
   }
   .evolveButton {
     padding: 5px 18px;
     font-size: 0.82rem;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  /* Movimento essencial continua visível, só suaviza: aura
-     estática dourada em vez de anéis expandindo. */
-  .revealAura span {
-    animation: none;
-    opacity: 0.55;
-    transform: scale(1.15);
-  }
-  .artRowReveal .artFigureNext {
-    animation: none;
-    filter: brightness(1.25);
   }
 }

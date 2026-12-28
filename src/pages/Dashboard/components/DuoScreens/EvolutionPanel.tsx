@@ -11,7 +11,7 @@ import DecisionPopup from "../../../../ui/DecisionPopup";
 import DevLevelControl from "../../../../ui/DevLevelControl";
 import GameButton from "../../../../ui/GameButton";
 import HelpTip from "../../../../ui/HelpTip";
-import NexianFigure from "../../../../ui/NexianFigure";
+import { handleNexianArtError, nexianArt } from "../../../../ui/nexianArt";
 import { playBattleSound, unlockAudio } from "../../../../ui/battleSounds";
 import {
   CoinIcon,
@@ -46,9 +46,12 @@ const STAT_ORDER = [
 export default function EvolutionPanel({
   player,
   createPlayer,
+  onEvolutionFx,
 }: {
   player: Player;
   createPlayer: (props: PlayerProps) => void;
+  /** Animação no nexian da esquerda: vem à frente, evolui, volta. */
+  onEvolutionFx?: (fromStage: number, toStage: number) => void;
 }) {
   const nexian = player.activeNexian;
   const stage = nexian.permanentStage;
@@ -112,6 +115,7 @@ export default function EvolutionPanel({
       setMessage(result.reason);
       return;
     }
+    onEvolutionFx?.(stage, result.stage);
     createPlayer(player.toProps());
     setMessage(null);
     setRevealedStage(result.stage);
@@ -119,7 +123,7 @@ export default function EvolutionPanel({
     if (revealTimer.current) window.clearTimeout(revealTimer.current);
     revealTimer.current = window.setTimeout(
       () => setRevealedStage(null),
-      2600
+      3400
     );
   };
 
@@ -149,45 +153,57 @@ export default function EvolutionPanel({
 
       <DevLevelControl player={player} createPlayer={createPlayer} />
 
-      <div
-        className={`${styles.artRow} ${
-          revealedStage ? styles.artRowReveal : ""
-        }`}
-        aria-label={
-          cost
-            ? `${nexian.name} estágio ${stage} para estágio ${cost.stage}`
-            : `${nexian.name} estágio máximo`
-        }
+      <section
+        className={styles.stagesBox}
+        aria-label={`Estágios de ${nexian.name}: atual ${stage}, futuros em silhueta`}
       >
-        <figure className={styles.artFigure}>
-          <NexianFigure
-            name={nexian.name}
-            stage={stage}
-            element={nexian.element}
-            className={styles.artFigureInner}
-          />
-          <figcaption>Estágio {stage}</figcaption>
-        </figure>
-        {cost ? (
-          <>
-            <span className={styles.artArrow} aria-hidden="true">
-              ›
-            </span>
-            <figure
-              className={`${styles.artFigure} ${styles.artFigureNext}`}
-            >
-              <NexianFigure
-                name={nexian.name}
-                stage={cost.stage}
-                element={nexian.element}
-                className={styles.artFigureInner}
-              />
-              <figcaption>Estágio {cost.stage}</figcaption>
-            </figure>
-          </>
-        ) : (
+        <div className={styles.stagesRow}>
+          {[1, 2, 3, 4].map((stageOption) => {
+            const reached = stageOption <= stage;
+            const current = stageOption === stage;
+            const next = cost?.stage === stageOption;
+            return (
+              <figure
+                key={stageOption}
+                className={`${styles.stageFigure} ${
+                  current ? styles.stageCurrent : ""
+                } ${next ? styles.stageNext : ""}`}
+                data-stage={stageOption}
+                data-stage-state={
+                  current ? "current" : reached ? "reached" : "silhouette"
+                }
+                aria-label={
+                  current
+                    ? `Estágio ${stageOption}, atual`
+                    : reached
+                      ? `Estágio ${stageOption}, alcançado`
+                      : `Estágio ${stageOption}, ainda não alcançado`
+                }
+              >
+                <img
+                  src={nexianArt(nexian.name, stageOption)}
+                  onError={(event) =>
+                    handleNexianArtError(event, nexian.name)
+                  }
+                  alt=""
+                  draggable={false}
+                  className={`${styles.stageArt} ${
+                    reached ? "" : styles.stageSilhouette
+                  }`}
+                />
+                <figcaption>
+                  <span>Estágio {stageOption}</span>
+                  {(current || next) && (
+                    <small>{current ? "atual" : "próximo"}</small>
+                  )}
+                </figcaption>
+              </figure>
+            );
+          })}
+        </div>
+        {!cost && (
           <div className={styles.maxNote}>
-            <CrownIcon size={26} />
+            <CrownIcon size={22} />
             <strong>Estágio máximo</strong>
             <span>
               {NEX_OVERLOAD.name}: sinergia 100 · +15% atk · +10% def ·
@@ -195,22 +211,16 @@ export default function EvolutionPanel({
             </span>
           </div>
         )}
-        {revealedStage && (
-          <div className={styles.revealAura} aria-hidden="true">
-            <span />
-            <span />
-            <span />
-          </div>
-        )}
-      </div>
+      </section>
 
       {cost && nextStats && (
         <>
-          <div
-            className={styles.statsGrid}
-            role="table"
+          <section
+            className={styles.statsBox}
             aria-label={`Stats do estágio ${stage} para o ${cost.stage}`}
           >
+            <h4 className={styles.boxTitle}>Stats</h4>
+            <div className={styles.statsGrid} role="table">
             {STAT_ORDER.map((stat) => {
               const before = nexian.stats[stat];
               const after = nextStats[stat];
@@ -232,11 +242,17 @@ export default function EvolutionPanel({
                 </div>
               );
             })}
-          </div>
+            </div>
+          </section>
 
-          <div className={styles.costRow} aria-label="Custo da evolução">
+          <section
+            className={styles.requirementsBox}
+            aria-label="Para evoluir"
+          >
+            <h4 className={styles.boxTitle}>Para evoluir</h4>
+            <div className={styles.costList}>
             <span
-              className={`${styles.costChip} ${
+              className={`${styles.costItem} ${
                 nexian.level >= cost.level ? "" : styles.costMissing
               }`}
             >
@@ -244,7 +260,7 @@ export default function EvolutionPanel({
               Nv. {cost.level} · você está no {nexian.level}
             </span>
             <span
-              className={`${styles.costChip} ${
+              className={`${styles.costItem} ${
                 player.economy.coins >= cost.coins
                   ? ""
                   : styles.costMissing
@@ -260,7 +276,7 @@ export default function EvolutionPanel({
               return (
                 <span
                   key={material.materialId}
-                  className={`${styles.costChip} ${
+                  className={`${styles.costItem} ${
                     owned >= material.quantity ? "" : styles.costMissing
                   }`}
                   title={def?.purpose}
@@ -277,12 +293,12 @@ export default function EvolutionPanel({
                 </span>
               );
             })}
-            <span className={styles.costChip}>
+            <span className={styles.costItem}>
               <SparkIcon size={15} />
               Habilidades {unlockedSkillSlots(stage)} →{" "}
               {unlockedSkillSlots(cost.stage)}
             </span>
-          </div>
+            </div>
 
           {missing.length > 0 && (
             <p className={styles.missing} role="status">
@@ -294,6 +310,7 @@ export default function EvolutionPanel({
               {message}
             </p>
           )}
+          </section>
 
           <GameButton
             variant="primary"
@@ -301,7 +318,7 @@ export default function EvolutionPanel({
             disabled={!canEvolve}
             onClick={() => setConfirming(true)}
           >
-            Evoluir para o estágio {cost.stage}
+            Evoluir
           </GameButton>
         </>
       )}

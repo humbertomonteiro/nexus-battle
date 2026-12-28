@@ -22,6 +22,7 @@ import { emptyAttributeTraining } from "../services/AttributeTraining";
 import { Nexians } from "../../data/NexiansData";
 import { cardByName, starterCards } from "../../data/NexianCards";
 import EvolutionPanel from "../../pages/Dashboard/components/DuoScreens/EvolutionPanel";
+import EvolutionFx from "../../pages/Dashboard/components/DuoScreens/EvolutionFx";
 import InventoryPanel from "../../pages/Dashboard/components/InventoryPanel";
 import { parseBattleLogMessage } from "../../ui/logText";
 
@@ -506,8 +507,19 @@ describe("Fase 8 — tela Evolução e inventário", () => {
     expect(host.textContent).toContain("130");
     expect(host.textContent).toContain("155");
     expect(host.textContent).toContain("Falta:");
-    const button = [...host.querySelectorAll("button")].find((b) =>
-      b.textContent?.includes("Evoluir para o estágio 2")
+    // Centro é preview: 4 estágios, futuros só silhueta.
+    const stages = [...host.querySelectorAll("[data-stage-state]")];
+    expect(stages.map((el) => el.getAttribute("data-stage-state"))).toEqual([
+      "current",
+      "silhouette",
+      "silhouette",
+      "silhouette",
+    ]);
+    // Stats numa caixa só, requisitos noutra caixa só.
+    expect(host.querySelectorAll('[aria-label^="Stats do estágio"]')).toHaveLength(1);
+    expect(host.querySelectorAll('[aria-label="Para evoluir"]')).toHaveLength(1);
+    const button = [...host.querySelectorAll("button")].find(
+      (b) => b.textContent?.trim() === "Evoluir"
     ) as HTMLButtonElement;
     expect(button.disabled).toBe(true);
   });
@@ -515,26 +527,30 @@ describe("Fase 8 — tela Evolução e inventário", () => {
   test("confirmar evolui e revela o estágio novo", async () => {
     const player = makePlayer();
     let saved: PlayerProps | null = null;
+    const fxCalls: [number, number][] = [];
     const host = await render(
       <EvolutionPanel
         player={player}
         createPlayer={(props) => {
           saved = props;
         }}
+        onEvolutionFx={(from, to) => fxCalls.push([from, to])}
       />
     );
-    const open = [...host.querySelectorAll("button")].find((b) =>
-      b.textContent?.includes("Evoluir para o estágio 2")
+    const open = [...host.querySelectorAll("button")].find(
+      (b) => b.textContent?.trim() === "Evoluir"
     ) as HTMLButtonElement;
     expect(open.disabled).toBe(false);
     await act(async () => open.click());
     expect(host.textContent).toContain("irreversível");
-    const confirm = [...host.querySelectorAll("button")].find(
-      (b) => b.textContent?.trim() === "Evoluir"
-    ) as HTMLButtonElement;
+    const confirm = [...host.querySelectorAll("button")]
+      .filter((b) => b.textContent?.trim() === "Evoluir")
+      .at(-1) as HTMLButtonElement;
     await act(async () => confirm.click());
     expect(player.activeNexian.permanentStage).toBe(2);
     expect(saved).not.toBeNull();
+    // Animação acontece no nexian da esquerda (callback), não no centro.
+    expect(fxCalls).toEqual([[1, 2]]);
     expect(host.textContent).toContain("evoluiu para o estágio 2");
   });
 
@@ -548,6 +564,32 @@ describe("Fase 8 — tela Evolução e inventário", () => {
     expect(host.textContent).toContain("Estágio máximo");
     expect(host.textContent).toContain("Sobrecarga Nex");
     expect(host.textContent).toContain("+15% atk");
+  });
+
+  test("fx nasce no canto esquerdo, troca de arte e volta", async () => {
+    const host = await render(
+      <EvolutionFx
+        name="Ignis"
+        element="fire"
+        fx={{
+          fromStage: 1,
+          toStage: 2,
+          origin: { left: 40, top: 120, width: 220, height: 480 },
+          key: 1,
+        }}
+        onDone={() => undefined}
+      />
+    );
+    const overlay = host.querySelector('[data-evolution-fx="1-2"]');
+    expect(overlay).toBeTruthy();
+    const imgs = [...host.querySelectorAll("img")].map((img) =>
+      img.getAttribute("src")
+    );
+    expect(imgs).toEqual([
+      "/assets/nexians/ignis-stage-1.webp",
+      "/assets/nexians/ignis-stage-2.webp",
+    ]);
+    expect(host.textContent).toContain("Estágio 2");
   });
 
   test("itens de Drakony aparecem no inventário Nexian", async () => {

@@ -164,6 +164,19 @@
 .characterFigure {
   height: 96%;
 }
+.characterFigureWrap {
+  height: 96%;
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.characterFigureWrap .characterFigure {
+  height: 100%;
+}
+.characterFigureHidden {
+  opacity: 0;
+}
 .characterName {
   margin: 4px 0 0;
   font-family: var(--font-display);

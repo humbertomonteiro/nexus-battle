@@ -84,9 +84,12 @@ Não faça design “de qualquer jeito” nem recrie um padrão local para uma t
   4 linhas com boxes mais altos. Progresso com linhas um
   pouco mais altas, chip de buff clicável mostrando a origem
   e ícone de stat maior (`--stat-icon-orb`) no Progresso e
-  no Treinar. Aba Evolução do nexian (Fase 8): arte atual ->
-  próxima, stats antes/depois, custo com "você tem", confirmação
-  irreversível e revelação com aura/som; com a chave DEV, o
+  no Treinar. Aba Evolução do nexian (Fase 8): centro é só
+  preview de todos os estágios (não alcançados em silhueta),
+  stats numa caixa só, requisitos noutra caixa só e botão
+  apenas "Evoluir"; quem evolui é o nexian da esquerda, que
+  vem à frente da tela com luzes, troca de arte e volta ao
+  canto (sem duplicar a evolução no centro); com a chave DEV, o
   controle de nível de teste (presets 1/15/35/60/80 máx, overlay
   sem tocar no save real) aparece na Evolução e no player.
   Reação do elmo sempre
