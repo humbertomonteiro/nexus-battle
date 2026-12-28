@@ -150,6 +150,16 @@ describe("tela de habilidades", () => {
     expect(host.textContent).toContain("Cooldown");
     expect(host.textContent).toContain("Dano");
     await clickLabel(host, "Treinar Projeção de Fogo I");
+    // Botão clicado fica ativo dentro do box (Humberto, 28/12).
+    const trainToggle = [...host.querySelectorAll("button")].find(
+      (b) => b.getAttribute("aria-label") === "Treinar Projeção de Fogo I"
+    );
+    const swapToggle = [...host.querySelectorAll("button")].find(
+      (b) => b.getAttribute("aria-label") === "Trocar Projeção de Fogo I"
+    );
+    expect(trainToggle?.getAttribute("aria-pressed")).toBe("true");
+    expect(trainToggle?.getAttribute("aria-expanded")).toBe("true");
+    expect(swapToggle?.getAttribute("aria-pressed")).toBe("false");
     expect(host.textContent).toContain("Grau I Básico →");
     // Box abaixo da placa com botão fechar (26/12), sem popup.
     await clickLabel(host, "Fechar treino de Projeção de Fogo I");
@@ -180,6 +190,10 @@ describe("tela de habilidades", () => {
       makePlayer({ "crystal-lightning": 1 })
     );
     await clickLabel(host, "Trocar Projeção de Fogo I");
+    const swapToggle = [...host.querySelectorAll("button")].find(
+      (b) => b.getAttribute("aria-label") === "Trocar Projeção de Fogo I"
+    );
+    expect(swapToggle?.getAttribute("aria-pressed")).toBe("true");
     expect(host.textContent).toContain("Elemento novo");
     // Box de troca também fecha no botão (26/12).
     await clickLabel(host, "Fechar troca de Projeção de Fogo I");

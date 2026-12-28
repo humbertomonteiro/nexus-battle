@@ -214,7 +214,10 @@ Antes de escrever CSS novo, procure o componente que já resolve:
   anexo fechado mostra o grau que abre, cinza explícito;
 - Nexian (28/12): habilidades do mesmo jeito, só cores e
   boxes de treino/troca no dark sólido do root (principal
-  vivo, desabilitado cinza, box 8px, botão 4px). Treinamento
+  vivo, desabilitado cinza, box 8px, botão 4px). Botões
+  Treinar/Trocar dentro do box da habilidade, lado esquerdo
+  (nada meio fora da placa), e o clicado fica ativo no
+  principal vivo enquanto o box dele está aberto. Treinamento
   em duas colunas de boxes maiores (8 stats = 4 linhas), com
   o brilho de celebração dos 80% só no life, nunca no box.
   Progresso lê base sem buff -> build por origem (ícone de

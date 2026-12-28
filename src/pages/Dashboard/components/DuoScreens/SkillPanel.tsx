@@ -432,10 +432,15 @@ export default function SkillPanel({
                       : resolved.damage}
                 </strong>
               </span>
+              {/* Botões dentro do box, lado esquerdo (Humberto,
+                  28/12): nada meio fora da placa; o clicado fica
+                  ativo enquanto o box dele está aberto. */}
               <span className={styles.plaqueActions}>
                 <button
                   type="button"
-                  className={styles.actionButton}
+                  className={`${styles.actionButton} ${trainSlot === slotIndex ? styles.actionButtonActive : ""}`}
+                  aria-expanded={trainSlot === slotIndex}
+                  aria-pressed={trainSlot === slotIndex}
                   aria-label={`Treinar ${resolved.name}`}
                   onClick={() => { setSwapSlot(null); setPendingSwapSlot(null); setTrainSlot(trainSlot === slotIndex ? null : slotIndex); }}
                 >
@@ -444,8 +449,9 @@ export default function SkillPanel({
                 </button>
                 <button
                   type="button"
-                  className={styles.actionButton}
+                  className={`${styles.actionButton} ${swapSlot === slotIndex ? styles.actionButtonActive : ""}`}
                   aria-expanded={swapSlot === slotIndex}
+                  aria-pressed={swapSlot === slotIndex}
                   aria-label={`Trocar ${resolved.name}`}
                   onClick={() => openSwap(slotIndex)}
                 >
