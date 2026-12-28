@@ -483,12 +483,12 @@
 
 @media (max-height: 500px) and (orientation: landscape) {
   .stage {
-    gap: 5px;
+    gap: 3px;
     padding-top: 0;
   }
   .mainCircle {
-    width: 98px;
-    height: 98px;
+    width: 90px;
+    height: 90px;
     padding: 6px 8px;
     gap: 2px;
     overflow: hidden;
@@ -513,7 +513,7 @@
     gap: 8px;
   }
   .sacrificeCircle {
-    height: 68px;
+    height: 62px;
     padding: 5px 4px;
     gap: 1px;
     overflow: hidden;

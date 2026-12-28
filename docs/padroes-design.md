@@ -59,7 +59,9 @@ sentido — e mudando o token no root, não a tela.
 Use `src/ui/GameButton.tsx`. Não crie botão recorrente com CSS local.
 
 - **Principal:** dourado velho **vivo**, o mesmo do “Materializar card” da
-  batalha mobile (`--button-primary-bg`). Ativo nunca pode parecer apagado.
+  batalha mobile (`--button-primary-bg`, gold-400 → gold-600 com texto marrom
+  escuro; clareado em 27/12 noite porque o Fundir ativo estava apagado demais).
+  Ativo nunca pode parecer apagado nem confundir com o cinza desabilitado.
 - **Secundário/ghost:** preto/cinza escuro, borda discreta.
 - **Perigo:** vermelho escuro (`--button-danger-bg`), só para ação destrutiva
   ou de risco real.
@@ -147,8 +149,9 @@ Antes de escrever CSS novo, procure o componente que já resolve:
   círculos menores embaixo já em tela, desativados sem
   principal, abrem o selecionador com qualquer relíquia da
   mesma raridade da principal — escolhe os três e fecha.
-  Botão só com os três, chance acima dele (85/50/30%, joia
-  garante o Legado). Fundir anima o objeto brilhando:
+  Botão Fundir é o principal vivo do root, só habilita com
+  os três, chance acima dele (85/50/30%, joia garante o
+  Legado); desabilitado cinza, diferença clara. Fundir anima o objeto brilhando:
   sucesso aumenta o brilho na nova raridade, falha apaga
   tremendo, com sons de forja; reduced-motion suaviza, não
   some. Cada cópia rola os próprios atributos (inteiro na

@@ -87,9 +87,10 @@ describe("padrões de design no root", () => {
       "src/pages/Dashboard/components/DuoScreens/DuoScreens.module.css",
     );
 
-    // Gradiente escolhido pelo Humberto no root (27/12).
+    // Dourado do Humberto clareado no root (27/12
+    // noite): o Fundir ativo estava apagado demais.
     expect(tokens).toMatch(
-      /--button-primary-bg:\s*linear-gradient\(\s*165deg,\s*var\(--color-gold-600\),\s*var\(--color-gold-800\) 72%\s*\);/,
+      /--button-primary-bg:\s*linear-gradient\(\s*165deg,\s*var\(--color-gold-400\),\s*var\(--color-gold-600\) 72%\s*\);/,
     );
     expect(tokens).toContain("--button-disabled-bg:");
     expect(gameButton).toContain("background: var(--button-primary-bg);");

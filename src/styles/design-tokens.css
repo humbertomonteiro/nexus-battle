@@ -199,15 +199,15 @@
   --button-text: var(--color-text-strong);
   --button-primary-bg: linear-gradient(
     165deg,
-    var(--color-gold-600),
-    var(--color-gold-800) 72%
+    var(--color-gold-400),
+    var(--color-gold-600) 72%
   );
-  --button-primary-border: var(--color-gold-950);
-  --button-primary-text: var(--color-text-warm);
+  --button-primary-border: var(--color-gold-800);
+  --button-primary-text: var(--color-gold-950);
   --button-primary-shadow:
     0 10px 26px color-mix(in srgb, var(--color-black) 82%, transparent),
-    0 0 14px color-mix(in srgb, var(--color-gold-700) 30%, transparent),
-    inset 0 1px 0 color-mix(in srgb, var(--color-gold-300) 35%, transparent);
+    0 0 18px color-mix(in srgb, var(--color-gold-400) 42%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--color-gold-200) 45%, transparent);
   --button-secondary-bg: linear-gradient(
     165deg,
     var(--color-surface-600),
