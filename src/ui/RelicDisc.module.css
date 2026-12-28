@@ -194,23 +194,24 @@ button.pick:hover {
 
 /* Disco sempre circular (Humberto, 28/12): nada de oval --
    espaço reservado para a imagem futura da relíquia. */
-.disc { aspect-ratio: 1; }
-.disc-pick { width: 72px; height: 72px; }
+.disc {
+  aspect-ratio: 1;
+}
+.disc-pick {
+  width: 72px;
+  height: 72px;
+}
 /* Respiro para os selos meio fora (raridade esquerda, grau
    direita) não cortarem no box do selecionador. */
-.pick { padding-top: 22px; }
-@media (max-height: 500px) and (orientation: landscape) {
-  .disc-pick { width: 54px; height: 54px; }
-  .pick { padding-top: 18px; }
+.pick {
+  padding-top: 22px;
 }
-
-/* Mais dark (Humberto, 28/12): box e disco da relíquia em
-   gradiente da raridade para o preto, token do root. */
-.pick-common { background: var(--rarity-common-item-bg); }
-.pick-rare { background: var(--rarity-rare-item-bg); }
-.pick-legendary { background: var(--rarity-legendary-item-bg); }
-.pick-legacy { background: var(--rarity-legacy-item-bg); }
-.disc.rarity-common { background: radial-gradient(circle at 50% 38%, var(--rarity-common-dark), var(--color-black) 78%); }
-.disc.rarity-rare { background: radial-gradient(circle at 50% 38%, var(--rarity-rare-dark), var(--color-black) 78%); }
-.disc.rarity-legendary { background: radial-gradient(circle at 50% 38%, var(--rarity-legendary-dark), var(--color-black) 78%); }
-.disc.rarity-legacy { background: radial-gradient(circle at 50% 38%, var(--rarity-legacy-dark), var(--color-black) 78%); }
+@media (max-height: 500px) and (orientation: landscape) {
+  .disc-pick {
+    width: 54px;
+    height: 54px;
+  }
+  .pick {
+    padding-top: 18px;
+  }
+}

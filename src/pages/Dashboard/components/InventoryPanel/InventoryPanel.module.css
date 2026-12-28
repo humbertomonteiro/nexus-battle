@@ -32,7 +32,11 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   background:
-    linear-gradient(180deg, color-mix(in srgb, var(--color-surface-950) 86%, transparent), color-mix(in srgb, var(--color-surface-950) 93%, transparent)),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--color-surface-950) 86%, transparent),
+      color-mix(in srgb, var(--color-surface-950) 93%, transparent)
+    ),
     var(--menu-bg) center / cover no-repeat,
     var(--arena-bg) center / cover no-repeat,
     color-mix(in srgb, var(--color-surface-900) 92%, transparent);
@@ -46,25 +50,25 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: .5rem;
+  gap: 0.5rem;
 }
 
 .menuTitle {
   margin: 0;
   display: flex;
   align-items: center;
-  gap: .5rem;
+  gap: 0.5rem;
   font-family: var(--font-display);
-  font-size: .92rem;
+  font-size: 0.92rem;
   letter-spacing: 1.6px;
   color: var(--color-gold-500);
 }
 
 .menuSummary {
-  margin: .45rem 0 1rem;
+  margin: 0.45rem 0 1rem;
   font-family: var(--font-title);
-  font-size: .72rem;
-  letter-spacing: .5px;
+  font-size: 0.72rem;
+  letter-spacing: 0.5px;
   color: color-mix(in srgb, var(--color-text-muted) 68%, transparent);
 }
 
@@ -91,7 +95,11 @@
   border: 1px solid color-mix(in srgb, var(--color-gold-300) 18%, transparent);
   border-radius: var(--radius-sm);
   font-family: var(--font-title);
-  transition: border-color .25s, background .25s, color .25s, box-shadow .25s;
+  transition:
+    border-color 0.25s,
+    background 0.25s,
+    color 0.25s,
+    box-shadow 0.25s;
 }
 
 .categoryButton:hover {
@@ -102,9 +110,15 @@
 
 .categoryButtonActive {
   color: var(--color-gold-400);
-  background: linear-gradient(135deg, var(--color-red-800) 0%, var(--color-red-600) 100%);
+  background: linear-gradient(
+    135deg,
+    var(--color-red-800) 0%,
+    var(--color-red-600) 100%
+  );
   border-color: color-mix(in srgb, var(--color-red-600) 55%, transparent);
-  box-shadow: 0 0 16px color-mix(in srgb, var(--color-red-600) 30%, transparent), inset 0 1px 0 color-mix(in srgb, var(--color-red-200) 7%, transparent);
+  box-shadow:
+    0 0 16px color-mix(in srgb, var(--color-red-600) 30%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--color-red-200) 7%, transparent);
 }
 
 .categoryIcon {
@@ -118,7 +132,7 @@
 }
 
 .categoryLabel {
-  font-size: .8rem;
+  font-size: 0.8rem;
   font-weight: 700;
   line-height: 1.15;
 }
@@ -130,15 +144,23 @@
   width: 100%;
   cursor: pointer;
   color: var(--color-gold-100);
-  background: linear-gradient(135deg, var(--color-red-800) 0%, var(--color-red-600) 100%);
+  background: linear-gradient(
+    135deg,
+    var(--color-red-800) 0%,
+    var(--color-red-600) 100%
+  );
   border: 1px solid color-mix(in srgb, var(--color-red-600) 55%, transparent);
   border-radius: var(--radius-sm);
   font-family: var(--font-title);
-  font-size: .84rem;
+  font-size: 0.84rem;
   font-weight: 800;
-  letter-spacing: .8px;
-  box-shadow: 0 0 14px color-mix(in srgb, var(--color-red-600) 25%, transparent), inset 0 1px 0 color-mix(in srgb, var(--color-red-200) 7%, transparent);
-  transition: filter .2s, box-shadow .2s;
+  letter-spacing: 0.8px;
+  box-shadow:
+    0 0 14px color-mix(in srgb, var(--color-red-600) 25%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--color-red-200) 7%, transparent);
+  transition:
+    filter 0.2s,
+    box-shadow 0.2s;
 }
 
 .useButton:hover {
@@ -149,7 +171,8 @@
 .itemFilters {
   margin-top: 12px;
   padding-top: 12px;
-  border-top: 1px solid color-mix(in srgb, var(--color-gold-300) 22%, transparent);
+  border-top: 1px solid
+    color-mix(in srgb, var(--color-gold-300) 22%, transparent);
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -157,7 +180,7 @@
 
 .filterLabel {
   margin: 0;
-  font-size: .68rem;
+  font-size: 0.68rem;
   font-weight: 900;
   letter-spacing: 1.6px;
   text-transform: uppercase;
@@ -168,12 +191,12 @@
   min-height: 40px;
   width: 100%;
   box-sizing: border-box;
-  padding: .55rem .75rem;
+  padding: 0.55rem 0.75rem;
   border-radius: var(--radius-md);
   border: 1px solid color-mix(in srgb, var(--color-gold-300) 45%, transparent);
   background: color-mix(in srgb, var(--color-black) 62%, transparent);
   color: var(--color-text-bright);
-  font-size: .9rem;
+  font-size: 0.9rem;
   font-family: inherit;
 }
 
@@ -198,44 +221,46 @@
 
 .section {
   min-width: 0;
-  padding-top: .15rem;
+  padding-top: 0.15rem;
 }
 
 .section + .section {
-  border-top: 1px solid color-mix(in srgb, var(--color-gold-300) 16%, transparent);
+  border-top: 1px solid
+    color-mix(in srgb, var(--color-gold-300) 16%, transparent);
   padding-top: 1rem;
 }
 
 .forgeGrid .section + .section {
   border-top: none;
-  padding-top: .15rem;
+  padding-top: 0.15rem;
 }
 
 .forgeGrid .sectionWide {
-  border-top: 1px solid color-mix(in srgb, var(--color-gold-300) 16%, transparent);
+  border-top: 1px solid
+    color-mix(in srgb, var(--color-gold-300) 16%, transparent);
   padding-top: 1rem;
 }
 
 .sectionTitle {
   margin: 0;
   font-family: var(--font-display);
-  font-size: .86rem;
+  font-size: 0.86rem;
   letter-spacing: 1.2px;
   color: var(--color-gold-500);
 }
 
 .sectionDescription {
-  margin: .35rem 0 .8rem;
+  margin: 0.35rem 0 0.8rem;
   max-width: 560px;
-  font-size: .8rem;
+  font-size: 0.8rem;
   line-height: 1.45;
   color: color-mix(in srgb, var(--color-text-muted) 66%, transparent);
 }
 
 .sectionEmpty {
   margin: 0;
-  padding: .8rem 0;
-  font-size: .82rem;
+  padding: 0.8rem 0;
+  font-size: 0.82rem;
   line-height: 1.5;
   color: color-mix(in srgb, var(--color-text-muted) 50%, transparent);
 }
@@ -243,25 +268,25 @@
 .itemGrid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr));
-  gap: .65rem;
+  gap: 0.65rem;
 }
 
 .featuredGrid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
-  gap: .65rem;
+  gap: 0.65rem;
 }
 
 .relicGrid {
   display: grid;
   grid-template-columns: repeat(auto-fill, 126px);
-  gap: .65rem;
+  gap: 0.65rem;
 }
 
 .crystalGrid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: .65rem;
+  gap: 0.65rem;
 }
 
 .item {
@@ -270,12 +295,17 @@
   box-sizing: border-box;
   display: flex;
   align-items: center;
-  gap: .7rem;
-  padding: .7rem .8rem;
-  background: color-mix(in srgb, var(--color-gold-600) 4.5%, transparent);
+  gap: 0.7rem;
+  padding: 0.7rem 0.8rem;
+  /* background: color-mix(in srgb, var(--color-gold-600) 4.5%, transparent); */
+  background: var(--color-surface-900);
   border: 1px solid color-mix(in srgb, var(--color-gold-600) 18%, transparent);
   border-radius: var(--radius-sm);
-  transition: border-color .2s, background .2s, box-shadow .2s, opacity .2s;
+  transition:
+    border-color 0.2s,
+    background 0.2s,
+    box-shadow 0.2s,
+    opacity 0.2s;
 }
 
 .item:hover {
@@ -287,13 +317,17 @@
   min-height: 96px;
   padding: 1rem;
   background:
-    radial-gradient(ellipse 70% 120% at 12% 0%, color-mix(in srgb, var(--color-gold-600) 16%, transparent), transparent 62%),
+    radial-gradient(
+      ellipse 70% 120% at 12% 0%,
+      color-mix(in srgb, var(--color-gold-600) 16%, transparent),
+      transparent 62%
+    ),
     color-mix(in srgb, var(--color-gold-600) 5%, transparent);
 }
 
 .itemKnownEmpty {
-  opacity: .42;
-  filter: grayscale(.65);
+  opacity: 0.42;
+  filter: grayscale(0.65);
 }
 
 .itemIcon {
@@ -316,12 +350,12 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: .22rem;
+  gap: 0.22rem;
 }
 
 .itemName {
   font-family: var(--font-title);
-  font-size: .78rem;
+  font-size: 0.78rem;
   font-weight: 700;
   line-height: 1.3;
   color: #dcc88a;
@@ -333,9 +367,9 @@
 }
 
 .itemMeta {
-  font-size: .66rem;
+  font-size: 0.66rem;
   line-height: 1.35;
-  letter-spacing: .4px;
+  letter-spacing: 0.4px;
   color: color-mix(in srgb, var(--color-text-muted) 58%, transparent);
 }
 
@@ -349,32 +383,43 @@
 
 .rarity-common {
   border-color: var(--rarity-common-edge);
-  background: linear-gradient(165deg, var(--rarity-common), var(--rarity-common-dark) 78%);
 }
-.rarity-common .itemIcon { color: var(--rarity-common-edge); }
+.rarity-common .itemIcon {
+  color: var(--rarity-common-edge);
+}
 .rarity-rare {
   border-color: var(--rarity-rare-edge);
-  background: linear-gradient(165deg, var(--rarity-rare), var(--rarity-rare-dark) 78%);
 }
-.rarity-rare .itemIcon { color: var(--rarity-rare-edge); }
+.rarity-rare .itemIcon {
+  color: var(--rarity-rare-edge);
+}
 .rarity-legendary {
   border-color: var(--rarity-legendary-edge);
-  background: linear-gradient(165deg, var(--rarity-legendary), var(--rarity-legendary-dark) 78%);
-  box-shadow: 0 0 10px color-mix(in srgb, var(--rarity-legendary-edge) 16%, transparent);
+
+  box-shadow: 0 0 10px
+    color-mix(in srgb, var(--rarity-legendary-edge) 16%, transparent);
 }
 .rarity-legacy {
   border-color: var(--rarity-legacy-edge);
-  background: linear-gradient(165deg, var(--rarity-legacy), var(--rarity-legacy-dark) 78%);
-  box-shadow: 0 0 10px color-mix(in srgb, var(--color-gold-300) 22%, transparent);
+
+  box-shadow: 0 0 10px
+    color-mix(in srgb, var(--color-gold-300) 22%, transparent);
 }
 .rarity-corrupted {
   border-color: var(--rarity-biological-edge);
-  background: linear-gradient(165deg, var(--rarity-biological), var(--rarity-biological-dark) 78%);
-  box-shadow: 0 0 10px color-mix(in srgb, var(--rarity-biological-edge) 18%, transparent);
+
+  box-shadow: 0 0 10px
+    color-mix(in srgb, var(--rarity-biological-edge) 18%, transparent);
 }
-.rarity-legendary .itemIcon { color: var(--rarity-legendary-edge); }
-.rarity-legacy .itemIcon { color: var(--rarity-legacy-edge); }
-.rarity-corrupted .itemIcon { color: var(--rarity-biological-edge); }
+.rarity-legendary .itemIcon {
+  color: var(--rarity-legendary-edge);
+}
+.rarity-legacy .itemIcon {
+  color: var(--rarity-legacy-edge);
+}
+.rarity-corrupted .itemIcon {
+  color: var(--rarity-biological-edge);
+}
 
 .empty {
   min-height: 260px;
@@ -382,10 +427,10 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: .5rem;
+  gap: 0.5rem;
   text-align: center;
   color: color-mix(in srgb, var(--color-text-muted) 55%, transparent);
-  font-size: .9rem;
+  font-size: 0.9rem;
 }
 
 .emptyIcon {
@@ -396,88 +441,154 @@
 
 .emptyHint {
   margin: 0;
-  font-size: .76rem;
+  font-size: 0.76rem;
   color: color-mix(in srgb, var(--color-text-muted) 42%, transparent);
 }
-
 
 /* Inline menu fallback (tests / no right-column host). */
 .panel > .categoryMenu {
   height: auto;
-  margin-bottom: .8rem;
+  margin-bottom: 0.8rem;
 }
 
 @media (max-width: 900px) and (orientation: portrait) {
-  .content { padding: .8rem; }
-  .categoryMenu { height: auto; padding: .8rem; }
-  .forgeGrid { grid-template-columns: 1fr; }
-  .sectionWide { grid-column: auto; }
+  .content {
+    padding: 0.8rem;
+  }
+  .categoryMenu {
+    height: auto;
+    padding: 0.8rem;
+  }
+  .forgeGrid {
+    grid-template-columns: 1fr;
+  }
+  .sectionWide {
+    grid-column: auto;
+  }
   .relicGrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, 126px);
-  gap: .65rem;
-}
+    display: grid;
+    grid-template-columns: repeat(auto-fill, 126px);
+    gap: 0.65rem;
+  }
 
-.crystalGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .crystalGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 /* Mobile landscape = desktop in scale: same three doors and
    two-column forge, compacted; page never scrolls. */
 @media (max-height: 500px) and (orientation: landscape) {
-  .content { padding: .55rem .7rem; }
-  .categoryMenu { padding: .55rem .6rem; }
+  .content {
+    padding: 0.55rem 0.7rem;
+  }
+  .categoryMenu {
+    padding: 0.55rem 0.6rem;
+  }
   .menuTitleRow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: .5rem;
-}
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
 
-.menuTitle { font-size: .68rem; }
-  .menuSummary { margin: .25rem 0 .5rem; font-size: .6rem; }
-  .categoryButtons { gap: .4rem; }
+  .menuTitle {
+    font-size: 0.68rem;
+  }
+  .menuSummary {
+    margin: 0.25rem 0 0.5rem;
+    font-size: 0.6rem;
+  }
+  .categoryButtons {
+    gap: 0.4rem;
+  }
   .categoryButton {
     height: 56px;
     gap: 4px;
-    padding: .35rem .3rem;
+    padding: 0.35rem 0.3rem;
   }
-  .categoryLabel { font-size: .66rem; }
-  .useButton { margin-top: .45rem; min-height: 38px; font-size: .72rem; }
-  .itemFilters { margin-top: .5rem; padding-top: .5rem; gap: .35rem; }
-  .searchInput { min-height: 36px; font-size: .8rem; }
-  .forgeGrid { gap: .55rem .8rem; }
-  .nexianBoard, .alchemistBoard { gap: .7rem; }
-  .sectionTitle { font-size: .68rem; }
+  .categoryLabel {
+    font-size: 0.66rem;
+  }
+  .useButton {
+    margin-top: 0.45rem;
+    min-height: 38px;
+    font-size: 0.72rem;
+  }
+  .itemFilters {
+    margin-top: 0.5rem;
+    padding-top: 0.5rem;
+    gap: 0.35rem;
+  }
+  .searchInput {
+    min-height: 36px;
+    font-size: 0.8rem;
+  }
+  .forgeGrid {
+    gap: 0.55rem 0.8rem;
+  }
+  .nexianBoard,
+  .alchemistBoard {
+    gap: 0.7rem;
+  }
+  .sectionTitle {
+    font-size: 0.68rem;
+  }
   .sectionDescription {
-    margin: .2rem 0 .45rem;
-    font-size: .66rem;
+    margin: 0.2rem 0 0.45rem;
+    font-size: 0.66rem;
     line-height: 1.35;
   }
   .section + .section,
-  .forgeGrid .sectionWide { padding-top: .55rem; }
-  .itemGrid, .relicGrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, 126px);
-  gap: .65rem;
-}
+  .forgeGrid .sectionWide {
+    padding-top: 0.55rem;
+  }
+  .itemGrid,
+  .relicGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, 126px);
+    gap: 0.65rem;
+  }
 
-.crystalGrid { gap: .45rem; }
-  .itemGrid { grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); }
+  .crystalGrid {
+    gap: 0.45rem;
+  }
+  .itemGrid {
+    grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+  }
   .item {
     min-height: 56px;
-    gap: .5rem;
-    padding: .45rem .55rem;
+    gap: 0.5rem;
+    padding: 0.45rem 0.55rem;
   }
-  .itemFeatured { min-height: 68px; padding: .55rem .7rem; }
-  .itemFeatured .itemIcon { width: 38px; height: 38px; }
-  .itemName { font-size: .66rem; }
-  .itemFeatured .itemName { font-size: .82rem; }
-  .itemMeta { font-size: .56rem; }
-  .itemQty { font-size: .82rem; }
-  .sectionEmpty { padding: .4rem 0; font-size: .7rem; }
-  .empty { min-height: 150px; }
+  .itemFeatured {
+    min-height: 68px;
+    padding: 0.55rem 0.7rem;
+  }
+  .itemFeatured .itemIcon {
+    width: 38px;
+    height: 38px;
+  }
+  .itemName {
+    font-size: 0.66rem;
+  }
+  .itemFeatured .itemName {
+    font-size: 0.82rem;
+  }
+  .itemMeta {
+    font-size: 0.56rem;
+  }
+  .itemQty {
+    font-size: 0.82rem;
+  }
+  .sectionEmpty {
+    padding: 0.4rem 0;
+    font-size: 0.7rem;
+  }
+  .empty {
+    min-height: 150px;
+  }
 }
-
 
 /* Selo meio fora + espaço entre uma relíquia e outra (28/12). */
 .relicGrid {
@@ -522,9 +633,15 @@
   color: var(--nav-item-active-text);
   box-shadow: var(--nav-item-active-shadow);
 }
-.categoryIcon { color: var(--nav-item-icon); }
-.categoryButtonActive .categoryIcon { color: var(--nav-item-active-icon); }
-.useButton { margin-top: auto; }
+.categoryIcon {
+  color: var(--nav-item-icon);
+}
+.categoryButtonActive .categoryIcon {
+  color: var(--nav-item-active-icon);
+}
+.useButton {
+  margin-top: auto;
+}
 .filterBar {
   display: flex;
   align-items: center;
@@ -535,12 +652,25 @@
   border: 1px solid var(--box-border);
   border-radius: var(--box-radius);
 }
-.filterBar .searchInput { flex: 1; min-width: 0; }
+.filterBar .searchInput {
+  flex: 1;
+  min-width: 0;
+}
 @media (max-height: 500px) and (orientation: landscape) {
-  .categoryButtons { gap: .4rem; }
-  .categoryButton { min-height: 40px; padding: .4rem .6rem; gap: .55rem; }
-  .filterBar { margin-bottom: .55rem; padding: .4rem .55rem; gap: .5rem; }
+  .categoryButtons {
+    gap: 0.4rem;
   }
+  .categoryButton {
+    min-height: 40px;
+    padding: 0.4rem 0.6rem;
+    gap: 0.55rem;
+  }
+  .filterBar {
+    margin-bottom: 0.55rem;
+    padding: 0.4rem 0.55rem;
+    gap: 0.5rem;
+  }
+}
 
 /* Relíquias com mais respiro + item mais dark (Humberto,
    28/12): gap maior entre uma relíquia e outra (selo meio
@@ -557,12 +687,10 @@
   gap: 2.4rem 2.6rem;
   padding: 20px 18px 8px;
 }
-.relicGrid > * { width: 100%; }
-.rarity-common { background: var(--rarity-common-item-bg); }
-.rarity-rare { background: var(--rarity-rare-item-bg); }
-.rarity-legendary { background: var(--rarity-legendary-item-bg); }
-.rarity-legacy { background: var(--rarity-legacy-item-bg); }
-.rarity-corrupted { background: var(--rarity-biological-item-bg); }
+.relicGrid > * {
+  width: 100%;
+}
+
 @media (max-height: 500px) and (orientation: landscape) {
   .relicGrid {
     grid-template-columns: repeat(auto-fit, minmax(min(132px, 100%), 1fr));

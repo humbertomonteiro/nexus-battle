@@ -3,7 +3,12 @@ import type { Player, PlayerProps } from "../../../../core/entities/Player";
 import HumanFigure from "../../../../ui/HumanFigure";
 import NexianFigure from "../../../../ui/NexianFigure";
 import { ELEMENT_LABELS, PEOPLE_LABELS } from "../../../../ui/labels";
-import { GearIcon, SparkIcon, SwordsIcon, GradeIcon } from "../../../../ui/icons";
+import {
+  GearIcon,
+  SparkIcon,
+  SwordsIcon,
+  GradeIcon,
+} from "../../../../ui/icons";
 import ForgePanel from "./ForgePanel";
 import DeckPanel from "./DeckPanel";
 import RelicPanel from "./RelicPanel";
@@ -34,9 +39,18 @@ export function DuoAccess({
 }) {
   const partner = player.activeNexian;
   return (
-    <section className={`${styles.sideMenu} ${styles.homeMenu}`} aria-label="Menu do início">
-      <button type="button" onClick={onTraining} className={`${styles.accessButton} ${styles.trainingLink}`}>
-        <span className={styles.trainingIcon}><SwordsIcon size={26} /></span>
+    <section
+      className={`${styles.sideMenu} ${styles.homeMenu}`}
+      aria-label="Menu do início"
+    >
+      <button
+        type="button"
+        onClick={onTraining}
+        className={`${styles.accessButton} ${styles.trainingLink}`}
+      >
+        <span className={styles.trainingIcon}>
+          <SwordsIcon size={26} />
+        </span>
         <span className={styles.accessBody}>
           <span className={styles.trainingTitle}>BATALHA</span>
           <span className={styles.trainingDesc}>
@@ -55,7 +69,7 @@ function SideMenu({
   onSelect,
 }: {
   title: string;
-  options: { id: string; label: string; desc: string; icon: React.ReactNode }[];
+  options: { id: string; label: string; icon: React.ReactNode }[];
   active: string;
   onSelect: (id: string) => void;
 }) {
@@ -64,7 +78,8 @@ function SideMenu({
       {/* Sem voltar/trocar (Humberto, 28/12): o rail da
           esquerda já leva a qualquer área. */}
       <h2 className={styles.menuTitle}>{title}</h2>
-      {options.map(({ id, label, desc, icon }) => (
+      {/* {options.map(({ id, label, desc, icon }) => ( */}
+      {options.map(({ id, label, icon }) => (
         <button
           key={id}
           type="button"
@@ -75,7 +90,6 @@ function SideMenu({
           <span className={styles.accessIcon}>{icon}</span>
           <span className={styles.accessBody}>
             <span className={styles.accessName}>{label}</span>
-            <span className={styles.accessDesc}>{desc}</span>
           </span>
         </button>
       ))}
@@ -100,7 +114,8 @@ export function AlchemistScreen({
   section?: AlchemistSection;
   onSectionChange?: (section: AlchemistSection) => void;
 }) {
-  const [ownSection, setOwnSection] = useState<AlchemistSection>(initialSection);
+  const [ownSection, setOwnSection] =
+    useState<AlchemistSection>(initialSection);
   const section = controlledSection ?? ownSection;
   const setSection = (next: AlchemistSection) => {
     setOwnSection(next);
@@ -113,7 +128,10 @@ export function AlchemistScreen({
       <section className={styles.characterPanel} aria-label="Alquimista">
         <div className={styles.characterScene}>
           {player.humanGender && (
-            <HumanFigure gender={player.humanGender} className={styles.characterFigure} />
+            <HumanFigure
+              gender={player.humanGender}
+              className={styles.characterFigure}
+            />
           )}
         </div>
         <h2 className={styles.characterName}>{player.name}</h2>
@@ -123,13 +141,20 @@ export function AlchemistScreen({
         </p>
       </section>
 
-      <section className={styles.centerContent} aria-label="Responsabilidades do alquimista">
+      <section
+        className={styles.centerContent}
+        aria-label="Responsabilidades do alquimista"
+      >
         {section === "relics" && (
           <RelicPanel player={player} createPlayer={createPlayer} />
         )}
 
         {section === "forge" && (
-          <ForgePanel player={player} createPlayer={createPlayer} onGoRelics={() => setSection("relics")} />
+          <ForgePanel
+            player={player}
+            createPlayer={createPlayer}
+            onGoRelics={() => setSection("relics")}
+          />
         )}
 
         {section === "decks" && (
@@ -142,9 +167,9 @@ export function AlchemistScreen({
         active={section}
         onSelect={(id) => setSection(id as AlchemistSection)}
         options={[
-          { id: "relics", label: "Relíquias", desc: "Build do humano", icon: <SparkIcon size={22} /> },
-          { id: "forge", label: "Forja", desc: "Aprimorar, construir, fundir", icon: <GearIcon size={22} /> },
-          { id: "decks", label: "Decks", desc: "Montagem de deck", icon: <SwordsIcon size={22} /> },
+          { id: "relics", label: "Relíquias", icon: <SparkIcon size={22} /> },
+          { id: "forge", label: "Forja", icon: <GearIcon size={22} /> },
+          { id: "decks", label: "Decks", icon: <SwordsIcon size={22} /> },
         ]}
       />
     </>
@@ -197,7 +222,10 @@ export function NexianScreen({
         </p>
       </section>
 
-      <section className={styles.centerContent} aria-label={`Construção de ${nexian.name}`}>
+      <section
+        className={styles.centerContent}
+        aria-label={`Construção de ${nexian.name}`}
+      >
         {section === "skills" && (
           <SkillPanel player={player} createPlayer={createPlayer} />
         )}
@@ -214,9 +242,21 @@ export function NexianScreen({
         active={section}
         onSelect={(id) => setSection(id as NexianSection)}
         options={[
-          { id: "skills", label: "Habilidades", desc: "Técnicas em batalha", icon: <SparkIcon size={22} /> },
-          { id: "stats", label: "Treinar", desc: "Break de 30% · Cadeados", icon: <GradeIcon size={22} /> },
-          { id: "progress", label: "Progresso", desc: "Base · Build · Final", icon: <SwordsIcon size={22} /> },
+          {
+            id: "skills",
+            label: "Habilidades",
+            icon: <SparkIcon size={22} />,
+          },
+          {
+            id: "stats",
+            label: "Treinar",
+            icon: <GradeIcon size={22} />,
+          },
+          {
+            id: "progress",
+            label: "Progresso",
+            icon: <SwordsIcon size={22} />,
+          },
         ]}
       />
     </>
