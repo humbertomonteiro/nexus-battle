@@ -365,10 +365,14 @@
   --showcase-track-gap: 0.7rem;
   --showcase-track-gap-wide: calc(var(--grade-badge-size-md) + 0.75rem);
   /* Boxes de deck usando todo o painel: tipos em 3 colunas x
-     2 linhas com ícone maior (Humberto, 28/12). */
+     2 linhas com ícone maior e gasto de mana em 5 colunas x
+     2 linhas, cristal com o custo dentro como no card e a
+     quantidade embaixo (Humberto, 28/12). */
   --deck-box-gap: 14px;
   --deck-type-icon: 30px;
   --deck-type-icon-compact: 20px;
+  --deck-mana-orb: 30px;
+  --deck-mana-orb-compact: 22px;
   --grade-badge-size-sm: 24px;
   --grade-badge-size-md: 30px;
   --grade-badge-size-lg: 36px;

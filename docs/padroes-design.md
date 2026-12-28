@@ -138,8 +138,11 @@ Antes de escrever CSS novo, procure o componente que já resolve:
   espaço do painel central, um por deck, com
   total de cards, quantos de cada tipo (ícones dos slots
   maiores em 3 colunas x 2 linhas, zero apagado) e quantos
-  de cada custo de mana (cristal +
-  custo × quantidade; biológica em chip HP). Clicar num box
+  de cada custo de mana igual aos tipos: grade fixa de
+  5 colunas x 2 linhas (custos 1 a 9 e a célula HP dos
+  biológicos), cristal azul com o gasto dentro como no card
+  e a quantidade embaixo, zero apagado -- linha por custo
+  quebrava o box com vários gastos. Clicar num box
   abre dois mostradores: embaixo o `CardShowcase` com busca
   e filtros só com ícones, aberto para ir escolhendo; em
   cima o deck sendo montado em cards de verdade (sem opção

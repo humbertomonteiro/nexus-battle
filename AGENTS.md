@@ -75,7 +75,10 @@ Não faça design “de qualquer jeito” nem recrie um padrão local para uma t
   fundo, sem eixo x). Seletor de relíquias com gap largo
   na trilha (`--showcase-track-gap-wide`): grau/raridade
   meio fora nunca se sobrepõem entre vizinhas. Boxes de deck usando todo o painel, tipos em
-  3 colunas x 2 linhas com ícone maior (`--deck-type-icon`).
+  3 colunas x 2 linhas com ícone maior (`--deck-type-icon`) e
+  gasto de mana em 5 colunas x 2 linhas (custos 1 a 9 + HP),
+  cristal com o gasto dentro como no card e quantidade
+  embaixo (`--deck-mana-orb`).
 - **Painel central sem eixo x:** o centro nunca rola para o lado; só o
   eixo y rola e o conteúdo encolhe/quebra dentro do painel.
 - **Pouca escrita:** ícone representa a ação; texto curto só quando ajuda a

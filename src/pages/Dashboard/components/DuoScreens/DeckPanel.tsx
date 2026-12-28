@@ -38,7 +38,6 @@ import {
 import {
   DeckIcon,
   DismantleIcon,
-  ManaCrystalIcon,
   MinusIcon,
   SlotIcon,
   StatIcon,
@@ -87,15 +86,20 @@ function typeCounts(cards: NexianCard[]): Map<EquipmentSlot, number> {
   return counts;
 }
 
-function manaCounts(cards: NexianCard[]): { cost: number; count: number }[] {
+/** Gasto de mana igual à demonstração de tipos (Humberto,
+ *  28/12): grade fixa de 5 colunas x 2 linhas -- custos 1 a 9
+ *  e a célula HP dos biológicos --, cristal com o gasto
+ *  dentro como no card e quantos cards embaixo, zero apagado.
+ *  Linha por custo quebrava o box com vários gastos. */
+const MANA_COSTS = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+
+function manaCounts(cards: NexianCard[]): Map<number, number> {
   const counts = new Map<number, number>();
   for (const card of cards) {
     if (isCorruptedCard(card)) continue;
     counts.set(card.manaCost, (counts.get(card.manaCost) ?? 0) + 1);
   }
-  return [...counts.entries()]
-    .sort((a, b) => a[0] - b[0])
-    .map(([cost, count]) => ({ cost, count }));
+  return counts;
 }
 
 export default function DeckPanel({
@@ -334,52 +338,35 @@ export default function DeckPanel({
                 <span
                   className={styles.deckBoxMana}
                   aria-label="Cards por custo de mana"
+                  data-deck-mana-grid=""
                 >
-                  {manas.length === 0 && biological === 0 ? (
-                    <span className={styles.manaEmpty}>Sem cards aqui</span>
-                  ) : (
-                    <>
-                      {manas.map(({ cost, count }) => (
-                        <span
-                          key={cost}
-                          className={styles.manaCount}
-                          title={`${count} card(s) de ${cost} de mana`}
-                        >
-                          <span
-                            className={styles.manaBar}
-                            style={{
-                              width: `${Math.round((count / Math.max(1, cards.length)) * 100)}%`,
-                            }}
-                            aria-hidden="true"
-                          />
-                          <span className={styles.manaCost}>
-                            <ManaCrystalIcon size={13} />
-                            {cost} de mana
-                          </span>
-                          <b>×{count}</b>
+                  {MANA_COSTS.map((cost) => {
+                    const count = manas.get(cost) ?? 0;
+                    return (
+                      <span
+                        key={cost}
+                        className={`${styles.manaCount} ${count === 0 ? styles.typeCountZero : ""}`}
+                        title={`${count} card(s) de ${cost} de mana`}
+                      >
+                        <span className={styles.manaOrb} aria-hidden="true">
+                          {cost}
                         </span>
-                      ))}
-                      {biological > 0 && (
-                        <span
-                          className={styles.manaCount}
-                          title={`${biological} card(s) biológico(s), pagam HP`}
-                        >
-                          <span
-                            className={`${styles.manaBar} ${styles.manaBarHp}`}
-                            style={{
-                              width: `${Math.round((biological / Math.max(1, cards.length)) * 100)}%`,
-                            }}
-                            aria-hidden="true"
-                          />
-                          <span className={styles.manaCost}>
-                            <StatIcon stat="hpMax" size={13} />
-                            HP
-                          </span>
-                          <b>×{biological}</b>
-                        </span>
-                      )}
-                    </>
-                  )}
+                        <b>{count}</b>
+                      </span>
+                    );
+                  })}
+                  <span
+                    className={`${styles.manaCount} ${biological === 0 ? styles.typeCountZero : ""}`}
+                    title={`${biological} card(s) biológico(s), pagam HP`}
+                  >
+                    <span
+                      className={`${styles.manaOrb} ${styles.manaOrbHp}`}
+                      aria-hidden="true"
+                    >
+                      <StatIcon stat="hpMax" size={16} />
+                    </span>
+                    <b>{biological}</b>
+                  </span>
                 </span>
               </button>
               <span className={styles.deckBoxFoot}>

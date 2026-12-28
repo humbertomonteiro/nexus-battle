@@ -22,14 +22,10 @@
 .typeCount{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px 2px;border-radius:var(--radius-box);background:var(--box-bg-soft);border:1px solid var(--border-soft);color:var(--color-gold-300);font-size:1rem}
 .typeCount svg{width:var(--deck-type-icon);height:var(--deck-type-icon)}
 .typeCountZero{color:var(--color-text-faint);opacity:.55}
-.deckBoxMana{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:6px;width:100%}
-.manaCount{flex:1;min-height:34px;max-height:76px;position:relative;display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;box-sizing:border-box;overflow:hidden;padding:.35rem .7rem;border-radius:var(--radius-button);background:var(--chip-bg);border:1px solid var(--chip-border);color:var(--chip-text);font-size:.86rem;font-weight:700}
-.manaBar{position:absolute;inset:0 auto 0 0;background:color-mix(in srgb,var(--mana-blue) 34%,transparent)}
-.manaBarHp{background:color-mix(in srgb,var(--hp-red) 30%,transparent)}
-.manaCost{position:relative;display:inline-flex;align-items:center;gap:5px}
-.manaCount b{position:relative}
-.manaCount b{color:var(--color-gold-300)}
-.manaEmpty{flex:1;max-height:76px;display:grid;place-items:center;border:1px dashed var(--border-soft);border-radius:var(--radius-box);font-size:.82rem;color:var(--color-text-faint)}
+.deckBoxMana{flex:1;min-height:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:8px;width:100%}
+.manaCount{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px 2px;border-radius:var(--radius-box);background:var(--box-bg-soft);border:1px solid var(--border-soft);color:var(--color-gold-300);font-size:1rem}
+.manaOrb{width:var(--deck-mana-orb);height:var(--deck-mana-orb);display:grid;place-items:center;color:var(--color-white);font-size:calc(var(--deck-mana-orb) * .5);font-weight:900;line-height:1;text-shadow:0 1px 3px color-mix(in srgb,var(--color-black) 90%,transparent);clip-path:polygon(50% 0,88% 22%,100% 58%,50% 100%,0 58%,12% 22%);background:linear-gradient(115deg,color-mix(in srgb,var(--color-white) 50%,transparent) 0 18%,transparent 42%),radial-gradient(circle at 38% 28%,var(--mana-blue-light) 0,var(--mana-blue) 45%,var(--mana-blue-deep) 78%,var(--mana-blue-dark) 100%);filter:drop-shadow(0 2px 5px color-mix(in srgb,var(--color-black) 85%,transparent))}
+.manaOrbHp{clip-path:none;border-radius:var(--radius-orb);border:1.5px solid color-mix(in srgb,var(--hp-red) 70%,var(--color-white));background:radial-gradient(circle at 38% 30%,var(--color-red-700),var(--color-red-900) 68%,var(--color-red-950));color:var(--color-white)}
 .deckBoxFoot{display:flex;align-items:center;min-height:54px;padding:8px 18px 16px}
 .activeBadge{font-family:var(--font-title);font-size:.64rem;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--color-gold-100);border:1px solid var(--border-gold-strong);border-radius:var(--radius-chip);padding:.28rem .6rem;background:linear-gradient(180deg,var(--color-red-800),var(--color-red-950))}
 .topStrip{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:62;width:min(980px,calc(100vw - 20px));display:flex;flex-direction:column;gap:7px;padding:10px 14px;background:linear-gradient(180deg,var(--color-bg-red),var(--color-surface-950) 72%);border:1px solid var(--color-gold-900);border-radius:var(--radius-box-large);box-shadow:var(--shadow-lg),var(--shadow-inset-light);animation:deckStripDrop .3s cubic-bezier(.22,.8,.24,1)}
@@ -74,8 +70,10 @@
 .deckBoxName{font-size:.66rem;letter-spacing:.2px}
 .deckBoxTotal{font-size:.95rem}
 .typeCount{padding:3px 1px;gap:1px;font-size:.78rem}
-.deckBoxMana{gap:3px}
-.manaCount{min-height:23px;max-height:34px;font-size:.68rem;padding:.15rem .5rem}
+.deckBoxMana{gap:4px}
+.manaCount{padding:3px 1px;gap:1px;font-size:.78rem}
+.manaOrb{width:var(--deck-mana-orb-compact);height:var(--deck-mana-orb-compact);font-size:calc(var(--deck-mana-orb-compact) * .52)}
+.manaOrb svg{width:11px;height:11px}
 .deckBoxFoot{min-height:38px;padding:2px 10px 8px}
 .topStrip{top:6px;gap:4px;padding:6px 10px}
 .topHead{min-height:32px}
@@ -94,7 +92,7 @@
 .wrap{height:auto}
 .deckBoxes{flex:none;grid-template-columns:minmax(0,1fr)}
 .deckBoxTypes{flex:none;grid-template-rows:repeat(2,minmax(64px,auto))}
-.deckBoxMana{flex:none}
+.deckBoxMana{flex:none;grid-template-rows:repeat(2,minmax(64px,auto))}
 .topCount{display:none}
 }
 @media (prefers-reduced-motion:reduce){

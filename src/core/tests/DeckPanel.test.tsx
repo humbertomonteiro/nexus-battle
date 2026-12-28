@@ -68,10 +68,25 @@ describe("aba decks redesenhada", () => {
     const boxes = [...host.querySelectorAll('[aria-label^="Montar "]')];
     expect(boxes).toHaveLength(3);
     expect(host.textContent).toContain("Em batalha");
-    expect(host.textContent).toContain("Sem cards aqui");
     // Tipos e mana com ícone + número no box do iniciante.
     expect(host.querySelector('[title^="Elmo:"]')).toBeTruthy();
     expect(host.querySelector('[title*="de mana"]')).toBeTruthy();
+    // Gasto de mana igual aos tipos: grade fixa 5x2 por box
+    // (custos 1 a 9 + HP), cristal com o gasto dentro e a
+    // quantidade embaixo, zero apagado (Humberto, 28/12).
+    const manaGrids = host.querySelectorAll("[data-deck-mana-grid]");
+    expect(manaGrids).toHaveLength(3);
+    for (const grid of manaGrids) {
+      expect(grid.children).toHaveLength(10);
+    }
+    expect(
+      manaGrids[0].querySelector('[title="0 card(s) de 9 de mana"]')
+    ).toBeTruthy();
+    expect(
+      manaGrids[0].querySelector('[title*="biológico(s), pagam HP"]')
+    ).toBeTruthy();
+    // Deck vazio mostra a grade zerada, sem caixa de texto.
+    expect(manaGrids[1].textContent).not.toContain("Sem cards aqui");
 
     // Usar só nos decks que não estão em batalha.
     const usar = [...host.querySelectorAll("button")].filter(
