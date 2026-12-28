@@ -5,12 +5,13 @@ import styles from "./GameButton.module.css";
  * Componente de botões reutilizável (Humberto, 25/12): tipos
  * padronizados para reusar o CSS em todo lugar, em vez de cada
  * tela inventar o seu.
- *  - primary: placa vermelha de ação principal (Usar, confirmar)
- *  - gold: placa dourada (Salvar)
+ *  - primary: dourado velho escuro, ação principal (Usar, confirmar)
+ *  - gold: mesmo dourado velho (Salvar)
+ *  - danger: vermelho escuro (desmontar, apagar)
  *  - ghost: placa escura discreta (cancelar, secundário)
  *  - icon: quadradinho só de ícone (+, −, desmontar)
  */
-export type GameButtonVariant = "primary" | "gold" | "ghost" | "icon";
+export type GameButtonVariant = "primary" | "gold" | "danger" | "ghost" | "icon";
 
 export default function GameButton({
   variant = "ghost",

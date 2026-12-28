@@ -31,42 +31,42 @@ export class Nexian {
    */
   private humanStatBonus = { accuracy: 0, resistance: 0, critical: 0 };
   /**
-   * Relic bonuses (Fase 5.6): the human's Orbe raises speed % and
-   * skill power %. Set by Battle from the equipped relics; never
-   * stored as nexian attributes.
-   */
-  /**
    * DEV kit overlay (25/12): with the DEV key on, skill edits land
    * on devSkillKit and battle reads it; the real kit is untouched.
    * Set by Player; never stored as a nexian attribute.
    */
   private devSkillsEnabled = false;
-  private relicSpeedPercent = 0;
-  private relicSkillPercent = 0;
-  private relicAffinityPercent = 0;
+  /**
+   * Relic bonuses (Fase 5.6; orbs 27/12): the human's Orbe
+   * raises elemental or physical attack, flat plus %. Set by
+   * Battle from the equipped relics; never stored as nexian
+   * attributes.
+   */
+  private relicAtk = {
+    elementalAtk: 0,
+    elementalAtkPercent: 0,
+    physicalAtk: 0,
+    physicalAtkPercent: 0,
+  };
 
   setRelicBonuses(bonuses: {
-    speedPercent: number;
-    skillPercent: number;
-    affinityPercent: number;
+    elementalAtk: number;
+    elementalAtkPercent: number;
+    physicalAtk: number;
+    physicalAtkPercent: number;
   }): void {
-    this.relicSpeedPercent = Math.max(0, Math.min(15, bonuses.speedPercent));
-    this.relicSkillPercent = Math.max(0, Math.min(25, bonuses.skillPercent));
-    this.relicAffinityPercent = Math.max(
-      0,
-      Math.min(25, bonuses.affinityPercent)
-    );
-  }
-
-  get relicSpeed(): number {
-    return this.relicSpeedPercent;
-  }
-
-  /** Orbe skill buff % for a technique element (affinity = primary). */
-  relicSkillPercentFor(element: Element): number {
-    const affinity =
-      element === this.props.element ? this.relicAffinityPercent : 0;
-    return Math.min(25, this.relicSkillPercent + affinity);
+    this.relicAtk = {
+      elementalAtk: Math.max(0, Math.min(16, bonuses.elementalAtk)),
+      elementalAtkPercent: Math.max(
+        0,
+        Math.min(12, bonuses.elementalAtkPercent)
+      ),
+      physicalAtk: Math.max(0, Math.min(16, bonuses.physicalAtk)),
+      physicalAtkPercent: Math.max(
+        0,
+        Math.min(12, bonuses.physicalAtkPercent)
+      ),
+    };
   }
 
   setHumanStatBonus(bonus: {
@@ -269,11 +269,20 @@ export class Nexian {
     let percentageTotal =
       (stat === "physicalAtk" || stat === "elementalAtk" || stat === "def"
         ? this.synergyPowerPercent
-        : stat === "vel"
-          ? this.relicSpeedPercent
-          : 0) + skillBonus.percent;
+        : 0) +
+      (stat === "elementalAtk"
+        ? this.relicAtk.elementalAtkPercent
+        : stat === "physicalAtk"
+          ? this.relicAtk.physicalAtkPercent
+          : 0) +
+      skillBonus.percent;
     let fixedTotal =
       skillBonus.fixed +
+      (stat === "elementalAtk"
+        ? this.relicAtk.elementalAtk
+        : stat === "physicalAtk"
+          ? this.relicAtk.physicalAtk
+          : 0) +
       this.trainingBonus(stat as TrainableStat) +
       (stat === "accuracy"
         ? this.humanStatBonus.accuracy

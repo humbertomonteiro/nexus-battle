@@ -1,63 +1,9 @@
-/* Nexus Battle — medieval dark theme (reference: gothic castle, blood moon).
-   Palette: near-black stone, blood red, aged gold. */
-:root {
-  --main-bg-gradient: linear-gradient(180deg, #050505 0%, #0a0708 55%, #120607 100%);
-  --gold: #b08d3e;
-  --gold-light: #d9b968;
-  --gold-dark: #6e551f;
-  --crimson: #a31621;
-  --crimson-bright: #d7263d;
-  --crimson-dark: #4d0a10;
-  --iron: #4a4a52;
-  --iron-light: #8b8b96;
-  --stone-panel: rgba(10, 9, 11, 0.92);
-  --parchment: rgba(214, 200, 170, 0.78);
-  --border-gold: rgba(176, 141, 62, 0.42);
-  --font-display: "Cinzel Decorative", "Cinzel", Georgia, serif;
-  --font-title: "Cinzel", Georgia, "Times New Roman", serif;
-  --font-body: "IM Fell English", Georgia, "Times New Roman", serif;
-  --ink: #ece0c8;
-  --ink-dim: rgba(222, 208, 182, 0.72);
-  --panel: linear-gradient(165deg, rgba(24, 21, 24, 0.96), rgba(8, 7, 9, 0.97));
-  --panel-soft: linear-gradient(165deg, rgba(34, 29, 32, 0.94), rgba(12, 10, 12, 0.95));
-  --wood: linear-gradient(180deg, rgba(16, 13, 15, 0.97), rgba(7, 6, 8, 0.98));
-  --stone: linear-gradient(180deg, rgba(18, 16, 19, 0.96), rgba(8, 7, 9, 0.97));
-  --arena-bg: url("/assets/arena-castle-dark.jpg");
-  /* Scene backgrounds (23/12): layered over --arena-bg in CSS, so a
-     missing binary patch degrades gracefully to the castle arena. */
-  --nexian-scene-bg: url("/assets/nexian-scene-dark.webp");
-  --menu-bg: url("/assets/menu-hall-dark.webp");
-  --touch: 44px;
-  /* Redesign 27/12 (Humberto): preto, vermelho escuro e dourado
-     velho só em destaque. Raridade sempre cor escura de fundo com
-     borda/gema legível: comum cinza, rara azul escuro, lendária
-     roxo escuro, legado/elite dourado velho (o topo), biológica
-     verde escuro. Mana cristal azul, turno/duração ampulheta
-     amarelo queimado. */
-  --rarity-common: #3a3a40;
-  --rarity-common-edge: #9a9aa2;
-  --rarity-rare: #16294d;
-  --rarity-rare-edge: #4a7dd6;
-  --rarity-legendary: #2c1547;
-  --rarity-legendary-edge: #8a5fd0;
-  --rarity-legacy: #4d3a0d;
-  --rarity-legacy-edge: #d9b968;
-  --rarity-biological: #0e3319;
-  --rarity-biological-edge: #3f9e5f;
-  --mana-blue: #2563eb;
-  --mana-blue-dark: #0a1f52;
-  --turn-amber: #c98f1b;
-  --turn-amber-dark: #2a1a00;
-  --bone: #f3e9d2;
-  --popup-bg: linear-gradient(180deg, #141416, #060607);
-  --popup-border: #3a3a40;
-  --radial-bg-gradient: radial-gradient(
-      circle at 50% 0%, rgba(163, 22, 33, 0.14) 0%, transparent 55%
-    ),
-    radial-gradient(
-      circle at 85% 90%, rgba(176, 141, 62, 0.06) 0%, transparent 55%
-    );
-}
+/* Nexus Battle — medieval dark theme.
+   Padrões recorrentes (cor, raio, fonte, botão, box, chip,
+   raridade, elemento e raça) vivem em UM root:
+   src/styles/design-tokens.css. Para mudar o game inteiro,
+   mexa lá — não espalhe valor solto pelas telas. */
+@import "./styles/design-tokens.css";
 
 * {
   padding: 0;
@@ -70,7 +16,7 @@
    the default light bar breaking the theme. */
 * {
   scrollbar-width: thin;
-  scrollbar-color: #8a6d2f #0a0806;
+  scrollbar-color: var(--color-gold-700) var(--color-surface-950);
 }
 
 ::-webkit-scrollbar {
@@ -79,30 +25,30 @@
 }
 
 ::-webkit-scrollbar-track {
-  background: linear-gradient(180deg, #0d0a08, #060505);
-  border-left: 1px solid rgba(176, 141, 62, 0.18);
+  background: linear-gradient(180deg, var(--color-surface-900), var(--color-surface-950));
+  border-left: 1px solid color-mix(in srgb, var(--color-gold-600) 18%, transparent);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, #a8842f, #6e551f 55%, #46350f);
-  border: 2px solid #0a0806;
-  border-radius: 5px;
+  background: linear-gradient(180deg, var(--color-gold-600), var(--color-gold-800) 55%, var(--color-gold-900));
+  border: 2px solid var(--color-surface-950);
+  border-radius: var(--radius-sm);
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(180deg, #d9b968, #8a6d2f 55%, #5c4716);
+  background: linear-gradient(180deg, var(--color-gold-300), var(--color-gold-700) 55%, var(--color-gold-900));
 }
 
 ::-webkit-scrollbar-corner {
-  background: #060505;
+  background: var(--color-surface-950);
 }
 
 @keyframes runeGlow {
   0%, 100% {
-    box-shadow: 0 0 6px rgba(215, 38, 61, 0.25), inset 0 0 10px rgba(215, 38, 61, 0.04);
+    box-shadow: 0 0 6px color-mix(in srgb, var(--color-red-400) 25%, transparent), inset 0 0 10px color-mix(in srgb, var(--color-red-400) 4%, transparent);
   }
   50% {
-    box-shadow: 0 0 18px rgba(215, 38, 61, 0.5), inset 0 0 20px rgba(215, 38, 61, 0.1);
+    box-shadow: 0 0 18px color-mix(in srgb, var(--color-red-400) 50%, transparent), inset 0 0 20px color-mix(in srgb, var(--color-red-400) 10%, transparent);
   }
 }
 
@@ -114,7 +60,7 @@
 
 html, body, #root { height: 100%; }
 body {
-  background: #050505;
+  background: var(--color-bg);
   color: var(--ink);
   font-family: var(--font-body);
   overflow-x: hidden;

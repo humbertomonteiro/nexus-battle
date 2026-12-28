@@ -68,6 +68,7 @@ import {
   equippedRelicBonuses,
   normalizeRelics,
   relicDefById,
+  rollRelic,
   sacrificeTerms,
   RELICS,
   type OwnedRelic,
@@ -75,7 +76,6 @@ import {
   type RelicState,
   type RelicType,
 } from "../services/Relics";
-import type { NexianElement } from "../types/Types";
 import {
   rollAttributeTraining,
   toggleTrainingLock,
@@ -742,12 +742,8 @@ export class Player {
   }
 
   /** Equipped relic bonuses for battle (caps applied). */
-  relicBonuses(partnerElement?: NexianElement): RelicBonuses {
-    return equippedRelicBonuses(
-      this.relics,
-      this.devAllCards,
-      partnerElement ?? this.activeNexian.element
-    );
+  relicBonuses(): RelicBonuses {
+    return equippedRelicBonuses(this.relics, this.devAllCards);
   }
 
   /** Equips one relic in its type slot (null clears the slot). */
@@ -764,11 +760,13 @@ export class Player {
   }
 
   /**
-   * Sacrifice (Fase 5.6): 3 relics of the same type and rarity
-   * raise the main one step. Common -> rare guaranteed, rare ->
-   * legendary 60% (main kept, sacrifices lost), legendary ->
-   * Legado guaranteed spending jewels or risky without them
-   * (27/12). DEV copies sacrifice among
+   * Sacrifice (Fase 5.6): ANY 3 relics of the same rarity as
+   * the main one raise it one step (27/12 night -- type and
+   * family no longer matter), keeping its family and
+   * rerolling its attributes inside the new band. Common ->
+   * rare 85%, rare -> legendary 50%, legendary -> Legado 30%
+   * or guaranteed spending jewels (main kept with its rolls
+   * and sacrifices lost on failure). DEV copies sacrifice among
    * themselves and never touch the real collection; with the DEV
    * key on, jewels come from the overlay, never the real save.
    */
@@ -778,7 +776,14 @@ export class Player {
     random: () => number = Math.random,
     legacyWithJewels = true
   ):
-    | { ok: true; success: boolean; chance: number; jewelCost: number }
+    | {
+        ok: true;
+        success: boolean;
+        chance: number;
+        jewelCost: number;
+        /** A relíquia criada na subida (ou a principal mantida). */
+        relic: OwnedRelic;
+      }
     | { ok: false; reason: string } {
     const usable = this.effectiveRelics;
     const main = usable.find((r) => r.uid === mainUid);
@@ -806,10 +811,10 @@ export class Player {
       const def = relic ? relicDefById(relic.defId) : undefined;
       if (!relic || !def)
         return { ok: false, reason: "Você não tem uma das relíquias escolhidas." };
-      if (def.type !== mainDef.type || relic.rarity !== main.rarity)
+      if (relic.rarity !== main.rarity)
         return {
           ok: false,
-          reason: "O sacrifício pede relíquias do mesmo tipo e raridade da principal.",
+          reason: "O sacrifício pede relíquias da mesma raridade da principal.",
         };
       if (Boolean(relic.devOnly) !== Boolean(main.devOnly))
         return {
@@ -829,6 +834,7 @@ export class Player {
         reason: `Joias insuficientes: o Legado custa ${terms.jewelCost}.`,
       };
     const success = random() * 100 < terms.chance;
+    let resultRelic: OwnedRelic = main;
     // Consume the sacrifices either way (failure loses them).
     if (main.devOnly) {
       const devOwnedUids = new Set(state.devOwned.map((r) => r.uid));
@@ -839,12 +845,14 @@ export class Player {
       if (success) {
         state.devOwned = state.devOwned.filter((r) => r.uid !== mainUid);
         if (!devOwnedUids.has(mainUid)) state.consumedDevUids.push(mainUid);
-        state.devOwned.push({
+        resultRelic = {
           uid: `dev-result-${main.defId}-${terms.next}-${state.devOwned.length + state.consumedDevUids.length}`,
           defId: main.defId,
           rarity: terms.next,
+          rolls: rollRelic(mainDef, terms.next, random),
           devOnly: true,
-        });
+        };
+        state.devOwned.push(resultRelic);
         // Keep the slot pointing at the raised relic.
         for (const type of Object.keys(state.equipped) as RelicType[]) {
           if (state.equipped[type] === mainUid)
@@ -855,8 +863,13 @@ export class Player {
     } else {
       state.owned = state.owned.filter((r) => !unique.includes(r.uid));
       if (success) {
+        resultRelic = {
+          ...main,
+          rarity: terms.next,
+          rolls: rollRelic(mainDef, terms.next, random),
+        };
         state.owned = state.owned.map((r) =>
-          r.uid === mainUid ? { ...r, rarity: terms.next } : r
+          r.uid === mainUid ? resultRelic : r
         );
       }
     }
@@ -866,7 +879,13 @@ export class Player {
       economy.jewels -= terms.jewelCost;
       this.props.economy = economy;
     }
-    return { ok: true, success, chance: terms.chance, jewelCost: terms.jewelCost };
+    return {
+      ok: true,
+      success,
+      chance: terms.chance,
+      jewelCost: terms.jewelCost,
+      relic: resultRelic,
+    };
   }
 
   /**

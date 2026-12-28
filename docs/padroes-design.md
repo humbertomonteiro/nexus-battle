@@ -1,0 +1,201 @@
+# Nexus Battle — padrões de design
+
+Este é o arquivo que qualquer pessoa ou agente lê **antes** de mexer no
+visual. O root executável fica em `src/styles/design-tokens.css`; este
+documento explica o porquê e como usar. A regra de leitura obrigatória está
+no `AGENTS.md` da raiz do repositório.
+
+## Direção visual
+
+- **Preto, vermelho escuro e dourado velho** só em destaques. O game deve
+  parecer game medieval dark, não site.
+- **Dark sólido:** pouca transparência, gradientes escuros sólidos e fundos
+  fechados. Cor identifica raridade/elemento/raça, mas sempre puxada para o
+  dark; nada de neon nem botão amarelo claro com borda amarela.
+- **Menos escrita, mais ícone:** ícone representa a ação e ajuda a navegar.
+  Nome e número ficam visíveis; explicação maior vai para o `?` setorizado.
+- **Um padrão só:** botão, box, popup e chip iguais em todo lugar. Nenhuma
+  tela inventa o próprio visual.
+
+## Root único: `src/styles/design-tokens.css`
+
+Tudo que é importante e recorrente mora no `:root` desse arquivo:
+
+| Grupo | Tokens | Para mudar no game inteiro |
+| --- | --- | --- |
+| Fonte | `--font-display`, `--font-title`, `--font-body`, `--font-ui` | trocar a família no root |
+| Radius | `--radius-sm/md/lg/pill/round` e aliases `--radius-button/box/card/popup/chip/orb` | deixar bordas mais arredondadas só aqui |
+| Base | `--color-bg*`, `--color-surface-*`, `--color-text-*`, dourado e vermelho | repintar a base sem caçar tela |
+| Box/popup/chip | `--box-*`, `--popup-*`, `--chip-*`, `--shadow-*` | mudar caixa, popup e chip de uma vez |
+| Botão | `--button-primary/secondary/danger/ghost/disabled-*` | mudar estado de botão em todo lugar |
+| Raridade | `--rarity-common/rare/legendary/legacy/elite/biological` (+ `-dark`/`-edge`) | cor de raridade sempre igual |
+| Elemento | `--element-*` (+ `-dark`/`-edge`) | cor de elemento sempre igual |
+| Raça/povo | `--people-*` (+ `-dark`/`-edge`) | cor de povo sempre igual |
+| Equipamento/escolha | `--equipment-*`, `--choice-*` | arma, escudo, armadura e subclasses |
+| Recurso | `--mana-*`, `--turn-amber`, `--cooldown-amber`, `--hp-*`, `--synergy-*` | mana, turno, cooldown, HP e sinergia |
+
+Regra prática: se o valor aparece em mais de um lugar ou representa um
+padrão, ele é token. Cor, radius, fonte ou sombra literal fora do root só
+para efeito único da cena — partícula, brilho de impacto, forma orgânica —
+e nunca para botão/box/popup/chip/card.
+
+## Radius
+
+Plano combinado com o Humberto:
+
+- **4px** — pequeno e botão (`--radius-sm`, `--radius-button`);
+- **8px** — card e box (`--radius-md`, `--radius-card`, `--radius-box`);
+- **14px** — box grande e popup (`--radius-lg`, `--radius-box-large`,
+  `--radius-popup`);
+- **pílula** — chip, mana, round e cooldown (`--radius-pill`,
+  `--radius-chip`);
+- **círculo** — orbe e ícone redondo (`--radius-round`, `--radius-orb`).
+
+Chips podem arredondar mais; o resto, menos. Aumentar radius só se fizer
+sentido — e mudando o token no root, não a tela.
+
+## Botões
+
+Use `src/ui/GameButton.tsx`. Não crie botão recorrente com CSS local.
+
+- **Principal:** dourado velho **vivo**, o mesmo do “Materializar card” da
+  batalha mobile (`--button-primary-bg`, gold-400 → gold-600 com texto marrom
+  escuro; clareado em 27/12 noite porque o Fundir ativo estava apagado demais).
+  Ativo nunca pode parecer apagado nem confundir com o cinza desabilitado.
+  **Vivo já em repouso, antes do hover** — o certo é o Aprimorar da forja;
+  hover só levanta um pouco, nunca é o que acende o botão. Véu/vignette de
+  cena (o `particleField` do dashboard escurece bordas e rodapé) nunca fica
+  sobre a ação principal: Aprimorar, Construir e Fundir ficam acima do véu
+  (`position: relative; z-index: 1`), senão Construir/Fundir nascem escuros
+  mesmo com o mesmo token do Aprimorar (Humberto, 27/12 noite — lembrar).
+- **Secundário/ghost:** preto/cinza escuro, borda discreta.
+- **Perigo:** vermelho escuro (`--button-danger-bg`), só para ação destrutiva
+  ou de risco real.
+- **Desabilitado:** cinza explícito (`--button-disabled-bg`), legível e
+  claramente diferente do ativo. Não simule desabilitado só com opacidade.
+- Custo e aviso de falta ficam **acima** do botão, nunca dentro dele.
+- Popup de decisão só onde houver risco ou onde o Humberto pedir — não em
+  toda decisão. Quando existir, use `DecisionPopup`, com “não mostrar
+  novamente” quando o aviso puder ser dispensado.
+
+## Identidade: raridade, elemento e raça
+
+- **Raridade:** comum cinza, rara azul escuro, lendária roxo escuro,
+  legado/elite dourado velho no topo e biológica verde escuro. A cor vai no
+  fundo do que está sendo representado ou no fundo do ícone, sempre dark,
+  com símbolo/ícone da raridade na cor correspondente.
+- **Elemento:** ícone do elemento + cor dark própria (`--element-*`), no
+  fundo da placa/orbe ou do ícone.
+- **Raça/povo:** ícone do povo + cor dark própria (`--people-*`).
+- **Card:** fundo preto/cinza escuro; orbe central na cor da raridade com o
+  ícone do tipo claro e maior dentro — a forma diz o tipo, a cor diz a
+  raridade. Mana é cristal azul com número claro; duração é esfera/ampulheta
+  amarelo queimado com número escuro legível; turno é ampulheta amarelo
+  queimado.
+- **Card biológico:** no lugar de caveira, ícone da raça, do elemento ou os
+  dois lado a lado quando híbrido — em todo lugar: batalha, inventário,
+  deck, forja, zoom e recompensa.
+- **Equipamento:** ícone existente do tipo, claro e legível sobre o fundo de
+  raridade. Ícone de deck é cartas empilhadas, diferente do pergaminho.
+
+## Componentes recorrentes
+
+Antes de escrever CSS novo, procure o componente que já resolve:
+
+- `GameButton` — botão principal/secundário/perigo/ghost/ícone;
+- `DecisionPopup` — caixa de decisão e resultado importante;
+- `DismantleConfirm` — confirmação de desmontar;
+- `CardZoom` — zoom/detalhe padrão de card;
+- `CardShowcase` — mostrador que sobe com os cards (batalha sem
+  filtros, pois os slots filtram; build/aprimorar e montagem de
+  deck com busca/filtros; receitas da forja no mesmo
+  slide), com navegação curta na vertical, indicador de custo
+  (mana/HP) sempre no card e explicação mais larga que o card,
+  em linhas curtas com ícone + número (custo, duração, atributo
+  por linha, reação, habilidade biológica), no hover desktop
+  acima do card e no toque mobile ao lado da carta;
+  sem cards, mostra slot de card vazio (`EmptyCardSlot`) com
+  ícone e rótulo curto, nunca parágrafo explicando; vazio por
+  filtro/busca avisa “Filtro aplicado” no slot com botão
+  “Limpar filtros” que limpa e traz os cards de volta; na
+  batalha, sem backdrop para os slots seguirem clicáveis,
+  tocar fora fecha o mostrador — menos em card, slot,
+  detalhe e botão, que têm ação própria; clicar numa
+  habilidade (inclusive biológica) fecha o mostrador antes
+  da ação; fecha sozinho
+  também quando acontece uma evolução e quando, depois de
+  materializar, nenhum card mostrado continua jogável
+  (mana para card de mana, HP para o pacto biológico —
+  card de outro slot fora do filtro não segura aberto);
+- `CardFilterPopup` — filtro padrão com chips;
+- `CardIconFilters` — filtros do mostrador só com ícones, igual
+  aos slots sem a caixa do slot: equipamento pela forma,
+  raridade pela gema e biológica com todas/raça/elemento/
+  híbrida pelos ícones de identidade; nome no `aria-label`/
+  `title`, não escrito na tela;
+- Boxes de reação, vitória e derrota seguem o mesmo popup
+  dark sólido do root: topo vermelho escuro na reação/derrota
+  e dourado velho na vitória, ícone em orbe, recompensa/custo
+  em chips com ícone, opção de reação como box 8px com ação
+  principal viva 4px, “Não reagir” secundário e revanche no
+  `GameButton` principal — pouca escrita, sem recorte antigo;
+- Histórico de batalha lê em linhas ícone + nome/detalhe +
+  valor à direita (`parseBattleLogMessage` em `src/ui/logText.ts`),
+  nunca parágrafo corrido. Aviso de batalha **sem toast**
+  (Humberto não gostou e mandou remover em 27/12): ação extra
+  por velocidade é o banner antigo na cena, e efeito/mana
+  insuficiente aparecem na cena e no histórico;
+- Fundir relíquias: relíquia é objeto com ícone (imagem sem
+  fundo quando houver arte), nunca card. Círculo grande no
+  centro é a principal e o próprio selecionador (mostrador
+  das receitas com as relíquias, filtros só com ícones --
+  gema da raridade e forma do tipo; botão vazio diz
+  "Selecionar relíquia / Fundir para alcançar outro nível");
+  três
+  círculos menores embaixo já em tela, desativados sem
+  principal, abrem o selecionador com qualquer relíquia da
+  mesma raridade da principal — escolhe os três e fecha.
+  Botão Fundir é o principal vivo do root, só habilita com
+  os três, chance acima dele (85/50/30%, joia garante o
+  Legado); desabilitado cinza, diferença clara. Fundir anima o objeto brilhando:
+  sucesso aumenta o brilho na nova raridade, falha apaga
+  tremendo, com sons de forja; reduced-motion suaviza, não
+  some. Cada cópia rola os próprios atributos (inteiro na
+  faixa da raridade, porcentagem a partir da lendária) e
+  mostra grau (I até 30% da faixa, II acima, III acima de
+  60%) e valores onde aparece — coleção, selecionador,
+  círculos e inventário (melhor cópia da pilha). Famílias:
+  Manopla da Sinergia, Manopla do Fluxo (só rara+, mana),
+  três Martelos, Orbe do Elemento e Orbe da Força. Ao
+  fundir, a principal mantém a família e rerola na nova
+  faixa; afixo não vem com a relíquia, entra depois na aba
+  de relíquias do humano. Layout da relíquia: ícone de
+  raridade no canto superior esquerdo e grau no canto
+  superior direito (selecionador, círculos e criada).
+  Sucesso não é aviso de "deu certo": mostra a relíquia
+  criada com animação pelo grau (I sobe, II pulsa, III
+  estoura o brilho), botão Equipar levando à aba de
+  relíquias e Fechar -- clique fora também fecha;
+- `HelpTip` — `?` de explicação curta e setorizada;
+- `ManaOrb` — cristal/orbe de mana;
+- `src/ui/icons.tsx` — ícones SVG do game (elemento, povo, raridade,
+  equipamento, deck, pergaminho, ampulheta, cristal e ações).
+
+Se faltar variante, evolua o componente ou o token compartilhado. Copiar o
+estilo para uma tela é o que faz cada espaço parecer feito por outra pessoa.
+
+## Como fazer uma mudança visual
+
+1. Leia `AGENTS.md`, este arquivo e `src/styles/design-tokens.css`.
+2. Reuse componente e token existentes; só crie token novo se o valor for
+   recorrente ou tiver significado próprio.
+3. Se o Humberto quiser outro visual geral — borda mais arredondada, outro
+   dourado, fundo mais escuro — mude o root e confira o game inteiro.
+4. Rode testes e build; `DesignTokens.test.ts` barra radius/fonte soltos e
+   protege botão principal vivo x desabilitado cinza.
+5. Confira desktop 1280×800 e mobile paisagem 844×390, com
+   `prefers-reduced-motion`, sem scroll de página e sem erro de console.
+6. Visual fecha no playtest do Humberto. Merge só com aprovação explícita.
+
+Quando o padrão mudar, atualize este arquivo, os tokens e os testes no
+mesmo PR.

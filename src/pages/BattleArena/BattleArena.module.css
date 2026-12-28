@@ -18,19 +18,19 @@
   background:
     linear-gradient(
       180deg,
-      rgba(0, 0, 0, 0.42),
+      color-mix(in srgb, var(--color-black) 42%, transparent),
       transparent 22%,
       transparent 62%,
-      rgba(0, 0, 0, 0.55)
+      color-mix(in srgb, var(--color-black) 55%, transparent)
     ),
     var(--arena-bg) center 38% / cover no-repeat,
-    #050505;
+    var(--color-bg);
 }
 .loading {
   display: grid;
   place-items: center;
   height: 100dvh;
-  background: #050505;
+  background: var(--color-bg);
   color: var(--ink-dim);
   font-family: var(--font-title);
   letter-spacing: 2px;
@@ -52,9 +52,9 @@
     radial-gradient(
       ellipse 90% 70% at 50% 42%,
       transparent 55%,
-      rgba(0, 0, 0, 0.55) 100%
+      color-mix(in srgb, var(--color-black) 55%, transparent) 100%
     ),
-    linear-gradient(180deg, rgba(0, 0, 0, 0.35), transparent 18%);
+    linear-gradient(180deg, color-mix(in srgb, var(--color-black) 35%, transparent), transparent 18%);
 }
 
 /* ── Corner plates ─────────────────────────────── */
@@ -69,14 +69,14 @@
   background: linear-gradient(
     165deg,
     rgba(20, 17, 20, 0.92),
-    rgba(6, 5, 7, 0.94)
+    color-mix(in srgb, var(--color-surface-950) 94%, transparent)
   );
   border: 1px solid var(--border-gold);
-  border-radius: 0 4px 4px 4px;
+  border-radius: var(--radius-none) var(--radius-sm) var(--radius-sm) var(--radius-sm);
   box-shadow:
-    0 14px 34px rgba(0, 0, 0, 0.8),
-    inset 0 0 0 1px rgba(0, 0, 0, 0.8),
-    inset 0 1px 0 rgba(217, 185, 104, 0.18);
+    0 14px 34px color-mix(in srgb, var(--color-black) 80%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--color-black) 80%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--color-gold-300) 18%, transparent);
 }
 .plateLeft {
   left: 0.7rem;
@@ -101,8 +101,8 @@
 .plateActive {
   border-color: var(--gold-light);
   box-shadow:
-    0 14px 34px rgba(0, 0, 0, 0.8),
-    0 0 20px rgba(217, 185, 104, 0.35);
+    0 14px 34px color-mix(in srgb, var(--color-black) 80%, transparent),
+    0 0 20px color-mix(in srgb, var(--color-gold-300) 35%, transparent);
 }
 .portraitFrame {
   position: relative;
@@ -133,10 +133,10 @@
   display: grid;
   place-items: center;
   font-size: 0.95rem;
-  background: rgba(5, 5, 7, 0.92);
+  background: color-mix(in srgb, var(--color-bg) 92%, transparent);
   border: 1.5px solid;
-  border-radius: 50%;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.85);
+  border-radius: var(--radius-round);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--color-black) 85%, transparent);
 }
 .plateBody {
   flex: 1;
@@ -152,12 +152,12 @@
   font-size: 1.22rem;
   font-weight: 700;
   letter-spacing: 0.6px;
-  color: #f2e7cd;
+  color: var(--color-text-warm);
   margin: 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+  text-shadow: 0 2px 8px color-mix(in srgb, var(--color-black) 90%, transparent);
 }
 .plateLevel {
   margin-left: auto;
@@ -191,20 +191,20 @@
   font-size: 0.72rem;
   font-weight: 900;
   letter-spacing: 1px;
-  color: #e8dcc0;
+  color: var(--color-text-soft);
   width: 30px;
   flex-shrink: 0;
-  text-shadow: 0 1px 4px #000;
+  text-shadow: 0 1px 4px var(--color-black);
 }
 .plateBarTrack {
   position: relative;
   flex: 1;
   height: 17px;
-  background: rgba(0, 0, 0, 0.78);
-  border: 1px solid rgba(217, 185, 104, 0.5);
+  background: color-mix(in srgb, var(--color-black) 78%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-gold-300) 50%, transparent);
   clip-path: polygon(7px 0, 100% 0, calc(100% - 7px) 100%, 0 100%);
   overflow: hidden;
-  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.9);
+  box-shadow: inset 0 2px 5px color-mix(in srgb, var(--color-black) 90%, transparent);
 }
 .plateBarTrack > div {
   height: 100%;
@@ -218,10 +218,10 @@
   font-family: var(--font-title);
   font-size: 0.7rem;
   font-weight: 700;
-  color: #fff;
+  color: var(--color-white);
   text-shadow:
-    0 1px 3px #000,
-    0 0 6px rgba(0, 0, 0, 0.8);
+    0 1px 3px var(--color-black),
+    0 0 6px color-mix(in srgb, var(--color-black) 80%, transparent);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -232,7 +232,7 @@
   background: linear-gradient(180deg, #ffb703, #d97706 60%, #92400e);
 }
 .hpLow {
-  background: linear-gradient(180deg, #ff8fa3, #d7263d 55%, #6a040f);
+  background: linear-gradient(180deg, #ff8fa3, var(--color-red-400) 55%, #6a040f);
   animation: torchFlicker 0.9s infinite;
 }
 .synergyFill {
@@ -254,7 +254,7 @@
 .humanName {
   font-family: var(--font-title);
   font-weight: 700;
-  color: #f2e7cd;
+  color: var(--color-text-warm);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -263,15 +263,15 @@
 .humanHpTrack {
   flex: 1;
   height: 9px;
-  background: rgba(0, 0, 0, 0.75);
-  border: 1px solid rgba(217, 185, 104, 0.4);
+  background: color-mix(in srgb, var(--color-black) 75%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-gold-300) 40%, transparent);
   clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%);
   overflow: hidden;
 }
 .humanHpFill {
   display: block;
   height: 100%;
-  background: linear-gradient(180deg, #ff8fa3, #a31621 70%);
+  background: linear-gradient(180deg, #ff8fa3, var(--color-red-500) 70%);
   transition: width 0.85s ease;
 }
 .humanAmpText {
@@ -298,7 +298,7 @@
   font-size: 0.7rem;
   padding: 0.14rem 0.45rem;
   border: 1px solid var(--border-gold);
-  background: rgba(0, 0, 0, 0.55);
+  background: color-mix(in srgb, var(--color-black) 55%, transparent);
   clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
 }
 .velAccount {
@@ -309,7 +309,7 @@
   font-style: italic;
 }
 .velAccountOpen {
-  color: #ffb59d;
+  color: var(--color-red-200);
   font-weight: 700;
 }
 .effectsList {
@@ -323,7 +323,7 @@
   padding: 0.2rem 0.6rem;
   cursor: pointer;
   border: 1px solid var(--border-gold);
-  background: rgba(0, 0, 0, 0.6);
+  background: color-mix(in srgb, var(--color-black) 60%, transparent);
   color: var(--ink);
   font-size: 0.8rem;
   clip-path: polygon(7px 0, 100% 0, calc(100% - 7px) 100%, 0 100%);
@@ -332,7 +332,7 @@
   border-color: rgba(87, 204, 106, 0.75);
 }
 .effectNegative {
-  border-color: rgba(215, 38, 61, 0.8);
+  border-color: color-mix(in srgb, var(--color-red-400) 80%, transparent);
 }
 .effectMixed {
   border-color: rgba(255, 183, 3, 0.75);
@@ -354,8 +354,8 @@
   place-items: center;
   background: linear-gradient(
     180deg,
-    rgba(24, 20, 24, 0.94),
-    rgba(6, 5, 7, 0.96)
+    color-mix(in srgb, var(--color-surface-800) 94%, transparent),
+    color-mix(in srgb, var(--color-surface-950) 96%, transparent)
   );
   border: 1px solid var(--gold-dark);
   clip-path: polygon(
@@ -376,8 +376,8 @@
   font-size: 1.9rem;
   color: var(--crimson-bright);
   text-shadow:
-    0 0 18px rgba(215, 38, 61, 0.75),
-    0 2px 4px #000;
+    0 0 18px color-mix(in srgb, var(--color-red-400) 75%, transparent),
+    0 2px 4px var(--color-black);
   letter-spacing: 2px;
 }
 .topCenter {
@@ -396,7 +396,7 @@
 .turnAmber {
   display: inline-flex;
   color: var(--turn-amber);
-  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.9));
+  filter: drop-shadow(0 1px 2px color-mix(in srgb, var(--color-black) 90%, transparent));
 }
 .roundBadge {
   display: inline-flex;
@@ -407,7 +407,7 @@
   font-weight: 900;
   letter-spacing: 1px;
   color: var(--bone);
-  background: rgba(5, 5, 7, 0.82);
+  background: color-mix(in srgb, var(--color-bg) 82%, transparent);
   border: 1px solid var(--border-gold);
   padding: 0.24rem 0.9rem;
   clip-path: polygon(
@@ -435,21 +435,21 @@
 }
 .turnQueueArrow {
   color: var(--gold);
-  text-shadow: 0 1px 3px #000;
+  text-shadow: 0 1px 3px var(--color-black);
 }
 .turnQueueItem {
   padding: 0.2rem 0.6rem;
-  border: 1px solid rgba(217, 185, 104, 0.45);
-  background: rgba(5, 5, 7, 0.82);
+  border: 1px solid color-mix(in srgb, var(--color-gold-300) 45%, transparent);
+  background: color-mix(in srgb, var(--color-bg) 82%, transparent);
   color: var(--ink);
   white-space: nowrap;
   clip-path: polygon(7px 0, 100% 0, calc(100% - 7px) 100%, 0 100%);
 }
 .turnQueueCurrent {
-  background: linear-gradient(180deg, #8f1220, #4d0a10);
-  color: #ffe9e4;
+  background: linear-gradient(180deg, var(--color-red-700), var(--color-red-900));
+  color: var(--color-text-rose);
   font-weight: 900;
-  box-shadow: 0 0 14px rgba(215, 38, 61, 0.55);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--color-red-400) 55%, transparent);
 }
 .turnQueueActed {
   opacity: 0.42;
@@ -460,7 +460,7 @@
 .enemyIntent {
   font-size: 0.78rem;
   color: #f4c39a;
-  background: rgba(5, 5, 7, 0.72);
+  background: color-mix(in srgb, var(--color-bg) 72%, transparent);
   padding: 0.16rem 0.6rem;
   border: 1px solid rgba(244, 195, 154, 0.3);
   clip-path: polygon(7px 0, 100% 0, calc(100% - 7px) 100%, 0 100%);
@@ -475,7 +475,7 @@
   font-weight: 700;
   letter-spacing: 1px;
   color: var(--ink-dim);
-  background: rgba(5, 5, 7, 0.8);
+  background: color-mix(in srgb, var(--color-bg) 80%, transparent);
   border: 1px solid var(--border-gold);
   clip-path: polygon(
     9px 0,
@@ -535,23 +535,23 @@
   display: block;
   -webkit-mask-image: radial-gradient(
     ellipse 68% 76% at 50% 44%,
-    #000 48%,
+    var(--color-black) 48%,
     transparent 92%
   );
   mask-image: radial-gradient(
     ellipse 68% 76% at 50% 44%,
-    #000 48%,
+    var(--color-black) 48%,
     transparent 92%
   );
-  filter: drop-shadow(0 22px 26px rgba(0, 0, 0, 0.85)) saturate(1.07)
+  filter: drop-shadow(0 22px 26px color-mix(in srgb, var(--color-black) 85%, transparent)) saturate(1.07)
     contrast(1.04);
 }
 .nexianImgFlipped {
   transform: scaleX(-1);
 }
 .figureActive .nexianImg {
-  filter: drop-shadow(0 22px 26px rgba(0, 0, 0, 0.85))
-    drop-shadow(0 0 26px rgba(215, 38, 61, 0.35)) saturate(1.12) contrast(1.05);
+  filter: drop-shadow(0 22px 26px color-mix(in srgb, var(--color-black) 85%, transparent))
+    drop-shadow(0 0 26px color-mix(in srgb, var(--color-red-400) 35%, transparent)) saturate(1.12) contrast(1.05);
 }
 .groundShadow {
   position: absolute;
@@ -560,10 +560,10 @@
   width: 82%;
   height: 7%;
   transform: translateX(-50%);
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   background: radial-gradient(
     ellipse at center,
-    rgba(0, 0, 0, 0.82),
+    color-mix(in srgb, var(--color-black) 82%, transparent),
     transparent 70%
   );
   z-index: -1;
@@ -617,8 +617,8 @@
   padding: 0.38rem 0.8rem;
   background: linear-gradient(
     180deg,
-    rgba(24, 20, 24, 0.92),
-    rgba(6, 5, 7, 0.94)
+    color-mix(in srgb, var(--color-surface-800) 92%, transparent),
+    color-mix(in srgb, var(--color-surface-950) 94%, transparent)
   );
   border: 1px solid var(--border-gold);
   clip-path: polygon(
@@ -629,7 +629,7 @@
     12px 100%,
     0 50%
   );
-  text-shadow: 0 1px 4px #000;
+  text-shadow: 0 1px 4px var(--color-black);
 }
 .railSkills {
   display: flex;
@@ -653,10 +653,10 @@
   color: var(--ink);
   background: linear-gradient(
     90deg,
-    rgba(10, 9, 11, 0.92),
-    rgba(20, 16, 20, 0.82)
+    color-mix(in srgb, var(--color-surface-900) 92%, transparent),
+    color-mix(in srgb, var(--color-surface-800) 82%, transparent)
   );
-  border: 1px solid rgba(217, 185, 104, 0.38);
+  border: 1px solid color-mix(in srgb, var(--color-gold-300) 38%, transparent);
   clip-path: polygon(
     0 0,
     calc(100% - 12px) 0,
@@ -675,8 +675,8 @@
   padding: 0.35rem 0.4rem 0.35rem 0.7rem;
   background: linear-gradient(
     270deg,
-    rgba(10, 9, 11, 0.92),
-    rgba(20, 16, 20, 0.82)
+    color-mix(in srgb, var(--color-surface-900) 92%, transparent),
+    color-mix(in srgb, var(--color-surface-800) 82%, transparent)
   );
   clip-path: polygon(12px 0, 100% 0, 100% 100%, 12px 100%, 0 50%);
 }
@@ -686,7 +686,7 @@
   background: linear-gradient(
     90deg,
     rgba(60, 12, 18, 0.94),
-    rgba(20, 16, 20, 0.88)
+    color-mix(in srgb, var(--color-surface-800) 88%, transparent)
   );
 }
 .railRight .skillPlaque:hover:not(:disabled) {
@@ -708,7 +708,7 @@
 }
 .skillAiming {
   border-color: var(--crimson-bright);
-  box-shadow: 0 0 14px rgba(215, 38, 61, 0.55);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--color-red-400) 55%, transparent);
 }
 .skillOrb {
   flex-shrink: 0;
@@ -717,12 +717,12 @@
   display: grid;
   place-items: center;
   font-size: 1.25rem;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   border: 2px solid;
   background: radial-gradient(
     circle at 35% 32%,
-    rgba(255, 255, 255, 0.22),
-    rgba(0, 0, 0, 0.88) 68%
+    color-mix(in srgb, var(--color-white) 22%, transparent),
+    color-mix(in srgb, var(--color-black) 88%, transparent) 68%
   );
 }
 .skillPlaqueBody {
@@ -736,7 +736,7 @@
   font-size: 0.84rem;
   font-weight: 700;
   letter-spacing: 0.4px;
-  color: #f2e7cd;
+  color: var(--color-text-warm);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -770,9 +770,9 @@
   background: linear-gradient(
     180deg,
     rgba(143, 18, 32, 0.94),
-    rgba(77, 10, 16, 0.96)
+    color-mix(in srgb, var(--color-red-900) 96%, transparent)
   );
-  color: #ffe9e4;
+  color: var(--color-text-rose);
   font-family: var(--font-title);
   font-weight: 900;
   font-size: 0.92rem;
@@ -785,12 +785,12 @@
     14px 100%,
     0 50%
   );
-  box-shadow: 0 0 20px rgba(215, 38, 61, 0.5);
+  box-shadow: 0 0 20px color-mix(in srgb, var(--color-red-400) 50%, transparent);
   animation: torchFlicker 1.6s infinite;
 }
 .targetHumanActive {
-  background: linear-gradient(180deg, #d7263d, #780000);
-  color: #fff;
+  background: linear-gradient(180deg, var(--color-red-400), #780000);
+  color: var(--color-white);
 }
 .nexEvoButton {
   min-height: 56px;
@@ -798,7 +798,7 @@
   cursor: pointer;
   border: 2px solid #ffd700;
   background: linear-gradient(180deg, #5a189a, #240046);
-  color: #fff;
+  color: var(--color-white);
   font-family: var(--font-display);
   font-weight: 900;
   letter-spacing: 1px;
@@ -814,10 +814,10 @@
 }
 .centerHint {
   font-size: 0.86rem;
-  color: #ffe9e4;
+  color: var(--color-text-rose);
   text-align: center;
-  background: rgba(5, 5, 7, 0.85);
-  border: 1px solid rgba(215, 38, 61, 0.45);
+  background: color-mix(in srgb, var(--color-bg) 85%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-red-400) 45%, transparent);
   padding: 0.45rem 0.8rem;
   line-height: 1.35;
 }
@@ -839,15 +839,15 @@
   color: var(--ink);
   text-align: center;
   padding: 0.36rem 0.7rem;
-  border: 1px solid rgba(217, 185, 104, 0.42);
-  background: rgba(5, 5, 7, 0.88);
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.65);
+  border: 1px solid color-mix(in srgb, var(--color-gold-300) 42%, transparent);
+  background: color-mix(in srgb, var(--color-bg) 88%, transparent);
+  box-shadow: 0 8px 22px color-mix(in srgb, var(--color-black) 65%, transparent);
 }
 .feedMsgPlayer {
   border-color: rgba(76, 201, 240, 0.55);
 }
 .feedMsgAI {
-  border-color: rgba(215, 38, 61, 0.6);
+  border-color: color-mix(in srgb, var(--color-red-400) 60%, transparent);
 }
 .feedAIThinking {
   font-style: italic;
@@ -872,10 +872,10 @@
   padding: 0.55rem 0.8rem calc(0.6rem + env(safe-area-inset-bottom));
   background: linear-gradient(
     180deg,
-    rgba(5, 5, 7, 0.55),
-    rgba(5, 5, 7, 0.94) 38%
+    color-mix(in srgb, var(--color-bg) 55%, transparent),
+    color-mix(in srgb, var(--color-bg) 94%, transparent) 38%
   );
-  border-top: 1px solid rgba(217, 185, 104, 0.3);
+  border-top: 1px solid color-mix(in srgb, var(--color-gold-300) 30%, transparent);
 }
 .turnIndicator {
   display: flex;
@@ -887,8 +887,8 @@
   padding: 0.4rem 0.8rem;
   background: linear-gradient(
     180deg,
-    rgba(24, 20, 24, 0.94),
-    rgba(6, 5, 7, 0.96)
+    color-mix(in srgb, var(--color-surface-800) 94%, transparent),
+    color-mix(in srgb, var(--color-surface-950) 96%, transparent)
   );
   border: 1px solid var(--border-gold);
   clip-path: polygon(
@@ -902,12 +902,12 @@
 }
 .turnMine {
   border-color: var(--gold-light);
-  box-shadow: 0 0 18px rgba(217, 185, 104, 0.35);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--color-gold-300) 35%, transparent);
 }
 .turnHourglass {
   font-size: 1.35rem;
   line-height: 1;
-  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.9));
+  filter: drop-shadow(0 2px 6px color-mix(in srgb, var(--color-black) 90%, transparent));
 }
 .turnMine .turnHourglass {
   animation: torchFlicker 1.4s infinite;
@@ -917,7 +917,7 @@
   font-size: 0.92rem;
   font-weight: 700;
   letter-spacing: 0.6px;
-  color: #f2e7cd;
+  color: var(--color-text-warm);
   white-space: nowrap;
 }
 .turnMine .turnLabel {
@@ -936,7 +936,7 @@
   background: linear-gradient(
     165deg,
     rgba(28, 22, 26, 0.96),
-    rgba(8, 6, 9, 0.97)
+    color-mix(in srgb, var(--color-surface-950) 97%, transparent)
   );
   border: 1.5px solid var(--border-gold);
   clip-path: polygon(
@@ -978,16 +978,16 @@
   inset: 0;
   display: grid;
   place-items: center;
-  border-radius: 5px;
+  border-radius: var(--radius-sm);
   border: 1.5px solid var(--gold-dark);
   background:
     radial-gradient(
       circle at 50% 42%,
-      rgba(163, 22, 33, 0.55),
+      color-mix(in srgb, var(--color-red-500) 55%, transparent),
       transparent 62%
     ),
     linear-gradient(165deg, #241a20, #0a0709);
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.8);
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--color-black) 80%, transparent);
 }
 .deckCardBack:nth-child(1) {
   transform: rotate(-7deg) translate(-4px, 2px);
@@ -1010,7 +1010,7 @@
   font-family: var(--font-title);
   font-size: 1rem;
   letter-spacing: 1px;
-  color: #f2e7cd;
+  color: var(--color-text-warm);
 }
 .deckButtonText small {
   font-size: 0.76rem;
@@ -1034,9 +1034,9 @@
   font-size: 1.02rem;
   font-weight: 900;
   letter-spacing: 1px;
-  color: #ffe9e4;
-  background: linear-gradient(180deg, #8f1220, #4d0a10 72%);
-  border: 1.5px solid #d7263d;
+  color: var(--color-text-rose);
+  background: linear-gradient(180deg, var(--color-red-700), var(--color-red-900) 72%);
+  border: 1.5px solid var(--color-red-400);
   clip-path: polygon(
     16px 0,
     calc(100% - 16px) 0,
@@ -1046,12 +1046,12 @@
     0 50%
   );
   box-shadow:
-    0 10px 26px rgba(0, 0, 0, 0.75),
+    0 10px 26px color-mix(in srgb, var(--color-black) 75%, transparent),
     inset 0 1px 0 rgba(255, 180, 160, 0.35);
   transition:
     transform 0.14s ease,
     filter 0.14s ease;
-  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.8);
+  text-shadow: 0 2px 6px color-mix(in srgb, var(--color-black) 80%, transparent);
 }
 .endTurnButton:hover:not(:disabled) {
   filter: brightness(1.18);
@@ -1071,7 +1071,7 @@
   position: fixed;
   inset: 0;
   z-index: 60;
-  background: rgba(0, 0, 0, 0.62);
+  background: color-mix(in srgb, var(--color-black) 62%, transparent);
   backdrop-filter: blur(2px);
 }
 .handSheet {
@@ -1087,10 +1087,10 @@
   background: linear-gradient(
     180deg,
     rgba(22, 17, 21, 0.98),
-    rgba(7, 6, 8, 0.99)
+    color-mix(in srgb, var(--color-surface-950) 99%, transparent)
   );
   border-top: 2px solid var(--gold);
-  box-shadow: 0 -24px 60px rgba(0, 0, 0, 0.9);
+  box-shadow: 0 -24px 60px color-mix(in srgb, var(--color-black) 90%, transparent);
   padding-bottom: env(safe-area-inset-bottom);
 }
 .handHeader {
@@ -1099,7 +1099,7 @@
   gap: 1rem;
   flex-wrap: wrap;
   padding: 0.7rem 1rem 0.55rem;
-  border-bottom: 1px solid rgba(217, 185, 104, 0.3);
+  border-bottom: 1px solid color-mix(in srgb, var(--color-gold-300) 30%, transparent);
 }
 .handTitleBlock {
   display: flex;
@@ -1109,7 +1109,7 @@
 .handTitle {
   font-family: var(--font-display);
   font-size: 1.15rem;
-  color: #f2e7cd;
+  color: var(--color-text-warm);
   margin: 0;
   letter-spacing: 1px;
 }
@@ -1131,8 +1131,8 @@
   min-height: var(--touch);
   padding: 0.45rem 0.95rem;
   cursor: pointer;
-  border: 1px solid rgba(217, 185, 104, 0.5);
-  background: rgba(0, 0, 0, 0.55);
+  border: 1px solid color-mix(in srgb, var(--color-gold-300) 50%, transparent);
+  background: color-mix(in srgb, var(--color-black) 55%, transparent);
   color: var(--ink);
   font-family: var(--font-title);
   font-size: 0.82rem;
@@ -1147,8 +1147,8 @@
   );
 }
 .wearerBtnActive {
-  background: linear-gradient(180deg, #8f1220, #4d0a10);
-  color: #ffe9e4;
+  background: linear-gradient(180deg, var(--color-red-700), var(--color-red-900));
+  color: var(--color-text-rose);
   border-color: var(--crimson-bright);
 }
 .handClose {
@@ -1160,7 +1160,7 @@
   font-size: 0.88rem;
   color: #1c1405;
   background: linear-gradient(180deg, var(--gold-light), var(--gold));
-  border: 1px solid #6e551f;
+  border: 1px solid var(--color-gold-800);
   clip-path: polygon(
     10px 0,
     calc(100% - 10px) 0,
@@ -1201,7 +1201,7 @@
   border: none;
   padding: 0;
   cursor: pointer;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   min-height: var(--touch);
 }
 .cardAction:disabled {
@@ -1213,17 +1213,12 @@
 .cardReason {
   font-size: 0.74rem;
   font-weight: 700;
-  color: #ffb59d;
-  background: rgba(77, 10, 16, 0.75);
-  border: 1px solid rgba(215, 38, 61, 0.5);
+  color: var(--color-red-200);
+  background: color-mix(in srgb, var(--color-red-900) 75%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-red-400) 50%, transparent);
   padding: 0.18rem 0.55rem;
   text-align: center;
   max-width: 138px;
-}
-.noCards {
-  padding: 2rem;
-  color: var(--ink-dim);
-  font-style: italic;
 }
 .handHint {
   padding: 0 1rem 0.8rem;
@@ -1242,7 +1237,7 @@
   place-items: center;
   padding: 1rem;
   overflow-y: auto;
-  background: rgba(0, 0, 0, 0.74);
+  background: color-mix(in srgb, var(--color-black) 74%, transparent);
   backdrop-filter: blur(3px);
 }
 .popupCard,
@@ -1257,8 +1252,8 @@
   background: var(--panel);
   border: 1.5px solid var(--gold);
   box-shadow:
-    0 26px 70px rgba(0, 0, 0, 0.92),
-    inset 0 1px 0 rgba(217, 185, 104, 0.25);
+    0 26px 70px color-mix(in srgb, var(--color-black) 92%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--color-gold-300) 25%, transparent);
   color: var(--ink);
   clip-path: polygon(
     18px 0,
@@ -1287,10 +1282,10 @@
   width: var(--touch);
   height: var(--touch);
   flex-shrink: 0;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   cursor: pointer;
-  border: 1px solid rgba(217, 185, 104, 0.55);
-  background: rgba(0, 0, 0, 0.55);
+  border: 1px solid color-mix(in srgb, var(--color-gold-300) 55%, transparent);
+  background: color-mix(in srgb, var(--color-black) 55%, transparent);
   color: var(--ink);
   font-size: 1rem;
 }
@@ -1342,7 +1337,7 @@
   margin: 0 auto 0.7rem;
   display: block;
   box-shadow:
-    0 18px 44px rgba(0, 0, 0, 0.88),
+    0 18px 44px color-mix(in srgb, var(--color-black) 88%, transparent),
     0 0 34px rgba(168, 85, 247, 0.5);
 }
 .nexEvoTitle {
@@ -1385,7 +1380,7 @@
 }
 .defeatText {
   color: var(--crimson-bright);
-  text-shadow: 0 0 24px rgba(215, 38, 61, 0.6);
+  text-shadow: 0 0 24px color-mix(in srgb, var(--color-red-400) 60%, transparent);
 }
 .resultSub {
   color: var(--ink-dim);
@@ -1411,8 +1406,8 @@
 }
 .rewardChip {
   padding: 0.42rem 0.8rem;
-  border: 1px solid rgba(217, 185, 104, 0.5);
-  background: rgba(0, 0, 0, 0.5);
+  border: 1px solid color-mix(in srgb, var(--color-gold-300) 50%, transparent);
+  background: color-mix(in srgb, var(--color-black) 50%, transparent);
   font-family: var(--font-title);
   font-size: 0.84rem;
   font-weight: 700;
@@ -1491,12 +1486,12 @@
 }
 .rematchButton {
   border: 1.5px solid var(--crimson-bright);
-  background: linear-gradient(180deg, #8f1220, #4d0a10);
-  color: #ffe9e4;
+  background: linear-gradient(180deg, var(--color-red-700), var(--color-red-900));
+  color: var(--color-text-rose);
 }
 .ghostButton {
-  border: 1px solid rgba(217, 185, 104, 0.55);
-  background: rgba(0, 0, 0, 0.55);
+  border: 1px solid color-mix(in srgb, var(--color-gold-300) 55%, transparent);
+  background: color-mix(in srgb, var(--color-black) 55%, transparent);
   color: var(--gold-light);
   margin-top: 0.7rem;
 }
@@ -1511,7 +1506,7 @@
 
 .reactionTitle {
   font-family: var(--font-display);
-  color: #ffb59d;
+  color: var(--color-red-200);
   font-size: 1.2rem;
   margin-bottom: 0.5rem;
 }
@@ -1565,7 +1560,7 @@
 }
 .reactionPassBtn {
   border: 1px solid rgba(222, 208, 182, 0.4);
-  background: rgba(0, 0, 0, 0.5);
+  background: color-mix(in srgb, var(--color-black) 50%, transparent);
   color: var(--ink-dim);
 }
 
@@ -1581,11 +1576,11 @@
   flex-direction: column;
   background: linear-gradient(
     180deg,
-    rgba(20, 16, 20, 0.98),
-    rgba(7, 6, 8, 0.99)
+    color-mix(in srgb, var(--color-surface-800) 98%, transparent),
+    color-mix(in srgb, var(--color-surface-950) 99%, transparent)
   );
   border-left: 2px solid var(--gold-dark);
-  box-shadow: -24px 0 60px rgba(0, 0, 0, 0.9);
+  box-shadow: -24px 0 60px color-mix(in srgb, var(--color-black) 90%, transparent);
 }
 .historyHeader {
   display: flex;
@@ -1598,7 +1593,7 @@
   font-weight: 700;
   letter-spacing: 1.5px;
   color: var(--gold-light);
-  border-bottom: 1px solid rgba(217, 185, 104, 0.32);
+  border-bottom: 1px solid color-mix(in srgb, var(--color-gold-300) 32%, transparent);
 }
 .historyContent {
   flex: 1;
@@ -1622,16 +1617,20 @@
   opacity: 0.75;
 }
 .roundDivider {
-  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
   font-family: var(--font-title);
-  font-size: 0.68rem;
-  letter-spacing: 2.5px;
+  font-size: 0.72rem;
+  letter-spacing: 2px;
   color: var(--gold-light);
-  margin: 0.4rem 0;
+  margin: 0.5rem 0 0.35rem;
 }
 .logEntry {
-  background: rgba(0, 0, 0, 0.5);
-  border: 1px solid rgba(217, 185, 104, 0.24);
+  background: var(--box-bg);
+  border: 1px solid var(--box-border);
+  border-radius: var(--box-radius);
   padding: 0.45rem 0.6rem;
 }
 .logBadge {
@@ -1640,32 +1639,117 @@
   font-weight: 900;
   letter-spacing: 1px;
   padding: 0.12rem 0.45rem;
+  border-radius: var(--radius-sm);
 }
 .logBadgePlayer {
-  background: rgba(29, 111, 209, 0.35);
-  color: #bcd7ff;
+  background: var(--mana-blue-dark);
+  color: var(--mana-blue-pale);
 }
 .logBadgeAI {
-  background: rgba(163, 22, 33, 0.4);
-  color: #ffb59d;
+  background: var(--color-red-900);
+  color: var(--color-red-200);
 }
 .logMessages {
-  margin-top: 0.32rem;
+  margin-top: 0.35rem;
   display: flex;
   flex-direction: column;
-  gap: 0.18rem;
 }
-.logMessage {
-  font-size: 0.86rem;
-  line-height: 1.4;
-  color: var(--ink);
+/* One readable line: icon · name/detail · value (27/12). */
+.logLine {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.32rem 0;
+}
+.logLine + .logLine {
+  border-top: 1px solid var(--border-soft);
+}
+.logLineIcon {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-orb);
+  border: 1px solid var(--box-border);
+  background: var(--color-surface-900);
+  color: var(--color-text-muted);
+}
+.logLineBody {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.3;
+}
+.logLineTitle {
+  font-size: 0.9rem;
+  color: var(--color-text-strong);
+  overflow-wrap: anywhere;
+}
+.logLineDetail {
+  font-size: 0.76rem;
+  color: var(--color-text-dim);
+  overflow-wrap: anywhere;
+}
+.logLineValue {
+  flex: none;
+  font-family: var(--font-title);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--color-text-strong);
+}
+.logKind_damage .logLineIcon,
+.logKind_damage .logLineValue {
+  color: var(--color-red-300);
+}
+.logKind_crit .logLineIcon,
+.logKind_crit .logLineValue {
+  color: var(--color-amber-light);
+}
+.logKind_heal .logLineIcon,
+.logKind_heal .logLineValue {
+  color: var(--color-success);
+}
+.logKind_synergy .logLineIcon,
+.logKind_synergy .logLineValue {
+  color: var(--synergy-violet);
+}
+.logKind_shield .logLineIcon,
+.logKind_shield .logLineValue {
+  color: var(--mana-blue-light);
+}
+.logKind_evolution .logLineIcon,
+.logKind_evolution .logLineValue {
+  color: var(--color-gold-300);
+}
+.logKind_fall .logLineIcon {
+  color: var(--color-red-400);
+}
+.logKind_blocked .logLineIcon,
+.logKind_break .logLineIcon,
+.logKind_break .logLineValue,
+.logKind_overload .logLineIcon,
+.logKind_failed .logLineIcon {
+  color: var(--color-red-300);
+}
+.logKind_reaction .logLineIcon,
+.logKind_counter .logLineIcon,
+.logKind_counter .logLineValue,
+.logKind_dodge .logLineIcon {
+  color: var(--turn-amber);
+}
+.logKind_removed .logLineIcon,
+.logKind_expired .logLineIcon,
+.logKind_effect .logLineIcon {
+  color: var(--color-gold-300);
 }
 .clearLogBtn {
   min-height: var(--touch);
   margin: 0.6rem;
   cursor: pointer;
-  border: 1px solid rgba(217, 185, 104, 0.45);
-  background: rgba(0, 0, 0, 0.55);
+  border: 1px solid color-mix(in srgb, var(--color-gold-300) 45%, transparent);
+  background: color-mix(in srgb, var(--color-black) 55%, transparent);
   color: var(--ink-dim);
   font-family: var(--font-title);
   font-size: 0.74rem;
@@ -2169,26 +2253,26 @@
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
-  color: #e8dcc0;
+  color: var(--color-text-soft);
 }
 .humanGearChip {
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
-  color: #d8c9a3;
+  color: var(--color-text-muted);
 }
 .effectBadge {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  color: #d8c9a3;
+  color: var(--color-text-muted);
 }
 .skillOrb {
   color: var(--gold-light);
   background: radial-gradient(
     circle at 35% 32%,
-    rgba(217, 185, 104, 0.16),
-    rgba(0, 0, 0, 0.92) 70%
+    color-mix(in srgb, var(--color-gold-300) 16%, transparent),
+    color-mix(in srgb, var(--color-black) 92%, transparent) 70%
   );
 }
 .turnHourglass {
@@ -2197,7 +2281,7 @@
   place-items: center;
 }
 .deckCardFace {
-  color: #c8a95c;
+  color: var(--color-gold-400);
 }
 .resultIcon {
   color: var(--gold-light);
@@ -2213,7 +2297,7 @@
   display: flex;
   align-items: center;
   gap: 0.45rem;
-  color: #e8dcc0;
+  color: var(--color-text-soft);
 }
 .reactionTitle {
   display: flex;
@@ -2351,12 +2435,12 @@
   width: 46%;
   aspect-ratio: 1;
   transform: translate(-50%, -50%);
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   pointer-events: none;
   background: radial-gradient(
     circle,
     rgba(255, 214, 170, 0.85),
-    rgba(215, 38, 61, 0.45) 42%,
+    color-mix(in srgb, var(--color-red-400) 45%, transparent) 42%,
     transparent 68%
   );
   animation: impactPulse 0.5s ease-out forwards;
@@ -2391,8 +2475,8 @@
   font-weight: 900;
   white-space: nowrap;
   text-shadow:
-    0 2px 6px #000,
-    0 0 14px rgba(0, 0, 0, 0.85);
+    0 2px 6px var(--color-black),
+    0 0 14px color-mix(in srgb, var(--color-black) 85%, transparent);
 }
 .floaterDamage {
   font-size: 1.9rem;
@@ -2404,7 +2488,7 @@
 }
 .floaterHuman {
   font-size: 1.05rem;
-  color: #ffb59d;
+  color: var(--color-red-200);
 }
 .floaterMaterialize {
   display: inline-flex;
@@ -2412,9 +2496,9 @@
   gap: 0.35rem;
   font-size: 0.92rem;
   letter-spacing: 0.4px;
-  color: #ffe9b8;
+  color: var(--color-gold-200);
   padding: 0.3rem 0.8rem;
-  border: 1px solid rgba(217, 185, 104, 0.65);
+  border: 1px solid color-mix(in srgb, var(--color-gold-300) 65%, transparent);
   background: rgba(8, 6, 5, 0.82);
   clip-path: polygon(
     9px 0,
@@ -2424,7 +2508,7 @@
     9px 100%,
     0 50%
   );
-  box-shadow: 0 0 22px rgba(217, 185, 104, 0.45);
+  box-shadow: 0 0 22px color-mix(in srgb, var(--color-gold-300) 45%, transparent);
 }
 
 .floaterSynergy {
@@ -2432,7 +2516,7 @@
   letter-spacing: 0.4px;
   color: #d8b4fe;
   text-shadow:
-    0 2px 6px #000,
+    0 2px 6px var(--color-black),
     0 0 16px rgba(168, 85, 247, 0.75);
 }
 
@@ -2448,13 +2532,13 @@
   min-height: 64px;
   padding: 0.45rem 1rem;
   cursor: pointer;
-  color: #d8c9a3;
+  color: var(--color-text-muted);
   background: linear-gradient(
     165deg,
-    rgba(24, 20, 22, 0.94),
-    rgba(8, 6, 9, 0.96)
+    color-mix(in srgb, var(--color-surface-800) 94%, transparent),
+    color-mix(in srgb, var(--color-surface-950) 96%, transparent)
   );
-  border: 1.5px solid rgba(217, 185, 104, 0.45);
+  border: 1.5px solid color-mix(in srgb, var(--color-gold-300) 45%, transparent);
   clip-path: polygon(
     12px 0,
     calc(100% - 12px) 0,
@@ -2476,7 +2560,7 @@
 }
 .equipmentToggleOpen {
   border-color: var(--crimson-bright);
-  color: #ffe9e4;
+  color: var(--color-text-rose);
 }
 .equipmentToggleText {
   display: flex;
@@ -2488,7 +2572,7 @@
   font-family: var(--font-title);
   font-size: 0.96rem;
   letter-spacing: 1px;
-  color: #f2e7cd;
+  color: var(--color-text-warm);
 }
 .equipmentToggleText small {
   font-size: 0.74rem;
@@ -2508,10 +2592,10 @@
   background: linear-gradient(
     180deg,
     rgba(22, 17, 21, 0.98),
-    rgba(7, 6, 8, 0.99)
+    color-mix(in srgb, var(--color-surface-950) 99%, transparent)
   );
   border-top: 2px solid var(--gold);
-  box-shadow: 0 -24px 60px rgba(0, 0, 0, 0.9);
+  box-shadow: 0 -24px 60px color-mix(in srgb, var(--color-black) 90%, transparent);
   padding-bottom: env(safe-area-inset-bottom);
 }
 .equipmentSheetBody {
@@ -2737,11 +2821,11 @@
 .railActive .railTitle {
   color: var(--gold-light);
   border-color: var(--gold-light);
-  box-shadow: 0 0 16px rgba(217, 185, 104, 0.4);
+  box-shadow: 0 0 16px color-mix(in srgb, var(--color-gold-300) 40%, transparent);
 }
 .railActive .skillPlaque:not(:disabled) {
-  border-color: rgba(217, 185, 104, 0.75);
-  box-shadow: 0 0 12px rgba(217, 185, 104, 0.22);
+  border-color: color-mix(in srgb, var(--color-gold-300) 75%, transparent);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--color-gold-300) 22%, transparent);
 }
 .endTurnButton {
   align-self: stretch;
@@ -2762,8 +2846,8 @@
     rgba(90, 16, 24, 0.88),
     rgba(45, 8, 13, 0.92)
   );
-  border: 1px solid rgba(215, 38, 61, 0.55);
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.6);
+  border: 1px solid color-mix(in srgb, var(--color-red-400) 55%, transparent);
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--color-black) 60%, transparent);
   clip-path: polygon(
     10px 0,
     calc(100% - 10px) 0,
@@ -2908,10 +2992,10 @@
   color: #cbbfa5;
   background: linear-gradient(
     165deg,
-    rgba(24, 20, 22, 0.9),
-    rgba(8, 6, 9, 0.94)
+    color-mix(in srgb, var(--color-surface-800) 90%, transparent),
+    color-mix(in srgb, var(--color-surface-950) 94%, transparent)
   );
-  border: 1.5px solid rgba(217, 185, 104, 0.34);
+  border: 1.5px solid color-mix(in srgb, var(--color-gold-300) 34%, transparent);
   clip-path: polygon(
     12px 0,
     calc(100% - 12px) 0,
@@ -2930,8 +3014,8 @@
     color 0.14s ease;
 }
 .leaveButton:hover {
-  color: #ffe9e4;
-  border-color: rgba(215, 38, 61, 0.65);
+  color: var(--color-text-rose);
+  border-color: color-mix(in srgb, var(--color-red-400) 65%, transparent);
   transform: translateY(-2px);
 }
 .leaveButton:active {
@@ -2947,8 +3031,8 @@
   background: var(--panel);
   border: 1.5px solid var(--gold);
   box-shadow:
-    0 26px 70px rgba(0, 0, 0, 0.92),
-    inset 0 1px 0 rgba(217, 185, 104, 0.25);
+    0 26px 70px color-mix(in srgb, var(--color-black) 92%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--color-gold-300) 25%, transparent);
   color: var(--ink);
   clip-path: polygon(
     18px 0,
@@ -2965,7 +3049,7 @@
   font-family: var(--font-display);
   font-size: 1.55rem;
   letter-spacing: 1.5px;
-  color: #f2e7cd;
+  color: var(--color-text-warm);
   margin: 0.35rem 0 0.45rem;
 }
 .leaveConfirmButton {
@@ -2977,8 +3061,8 @@
   justify-content: center;
   gap: 0.45rem;
   border: 1.5px solid var(--crimson-bright);
-  background: linear-gradient(180deg, #8f1220, #4d0a10);
-  color: #ffe9e4;
+  background: linear-gradient(180deg, var(--color-red-700), var(--color-red-900));
+  color: var(--color-text-rose);
   font-family: var(--font-title);
   font-weight: 900;
   letter-spacing: 0.8px;
@@ -3095,14 +3179,14 @@
     align-items: center;
     gap: 0.65rem;
     padding: 0.55rem 0.65rem 0.55rem 0.8rem;
-    color: #f2e7cd;
+    color: var(--color-text-warm);
     background: linear-gradient(
       165deg,
-      rgba(24, 20, 22, 0.94),
-      rgba(8, 6, 9, 0.96)
+      color-mix(in srgb, var(--color-surface-800) 94%, transparent),
+      color-mix(in srgb, var(--color-surface-950) 96%, transparent)
     );
-    border: 1px solid rgba(217, 185, 104, 0.55);
-    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.78);
+    border: 1px solid color-mix(in srgb, var(--color-gold-300) 55%, transparent);
+    box-shadow: 0 14px 34px color-mix(in srgb, var(--color-black) 78%, transparent);
     clip-path: polygon(
       12px 0,
       calc(100% - 12px) 0,
@@ -3140,7 +3224,7 @@
     flex-shrink: 0;
     color: #1c1405;
     background: linear-gradient(180deg, var(--gold-light), var(--gold));
-    border: 1px solid #6e551f;
+    border: 1px solid var(--color-gold-800);
     font-family: var(--font-title);
     font-size: 0.72rem;
     font-weight: 900;
@@ -3563,8 +3647,8 @@
   padding: 0.34rem 0.7rem;
   background: linear-gradient(
     180deg,
-    rgba(24, 20, 24, 0.92),
-    rgba(6, 5, 7, 0.94)
+    color-mix(in srgb, var(--color-surface-800) 92%, transparent),
+    color-mix(in srgb, var(--color-surface-950) 94%, transparent)
   );
   border: 1px solid var(--border-gold);
   clip-path: polygon(
@@ -3575,12 +3659,12 @@
     12px 100%,
     0 50%
   );
-  text-shadow: 0 1px 4px #000;
+  text-shadow: 0 1px 4px var(--color-black);
 }
 .railActive .skillBarTitle {
   color: var(--gold-light);
   border-color: var(--gold-light);
-  box-shadow: 0 0 16px rgba(217, 185, 104, 0.4);
+  box-shadow: 0 0 16px color-mix(in srgb, var(--color-gold-300) 40%, transparent);
 }
 .skillBarSkills {
   display: flex;
@@ -3615,13 +3699,13 @@
   font-size: 0.74rem;
   font-weight: 700;
   letter-spacing: 0.6px;
-  color: #d8c9a3;
+  color: var(--color-text-muted);
   background: linear-gradient(
     165deg,
-    rgba(24, 20, 22, 0.9),
-    rgba(8, 6, 9, 0.94)
+    color-mix(in srgb, var(--color-surface-800) 90%, transparent),
+    color-mix(in srgb, var(--color-surface-950) 94%, transparent)
   );
-  border: 1px solid rgba(217, 185, 104, 0.45);
+  border: 1px solid color-mix(in srgb, var(--color-gold-300) 45%, transparent);
   clip-path: polygon(
     10px 0,
     calc(100% - 10px) 0,
@@ -3643,11 +3727,11 @@
   padding: 0.55rem;
   background: linear-gradient(
     165deg,
-    rgba(20, 16, 20, 0.96),
-    rgba(6, 5, 7, 0.97)
+    color-mix(in srgb, var(--color-surface-800) 96%, transparent),
+    color-mix(in srgb, var(--color-surface-950) 97%, transparent)
   );
   border: 1px solid var(--border-gold);
-  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.85);
+  box-shadow: 0 18px 44px color-mix(in srgb, var(--color-black) 85%, transparent);
 }
 .opponentSkillRow {
   display: flex;
@@ -3657,10 +3741,10 @@
   padding: 0.32rem 0.55rem;
   background: linear-gradient(
     270deg,
-    rgba(10, 9, 11, 0.92),
-    rgba(20, 16, 20, 0.82)
+    color-mix(in srgb, var(--color-surface-900) 92%, transparent),
+    color-mix(in srgb, var(--color-surface-800) 82%, transparent)
   );
-  border: 1px solid rgba(217, 185, 104, 0.3);
+  border: 1px solid color-mix(in srgb, var(--color-gold-300) 30%, transparent);
 }
 .opponentSkillRow .skillOrb {
   width: 38px;
@@ -3697,9 +3781,9 @@
 }
 .cardPreviewReason {
   font-weight: 700;
-  color: #ffb59d;
-  background: rgba(77, 10, 16, 0.8);
-  border: 1px solid rgba(215, 38, 61, 0.55);
+  color: var(--color-red-200);
+  background: color-mix(in srgb, var(--color-red-900) 80%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-red-400) 55%, transparent);
   padding: 0.35rem 0.8rem;
   text-align: center;
 }
@@ -3966,8 +4050,8 @@
   animation: castPulse 0.8s ease;
 }
 .castPulse .nexianImg {
-  filter: drop-shadow(0 22px 26px rgba(0, 0, 0, 0.85))
-    drop-shadow(0 0 34px rgba(255, 190, 90, 0.55)) saturate(1.2)
+  filter: drop-shadow(0 22px 26px color-mix(in srgb, var(--color-black) 85%, transparent))
+    drop-shadow(0 0 34px color-mix(in srgb, var(--color-amber-light) 55%, transparent)) saturate(1.2)
     brightness(1.12);
 }
 @keyframes castPulse {
@@ -4021,11 +4105,11 @@
   width: 58%;
   aspect-ratio: 1;
   translate: -50% -50%;
-  border-radius: 50%;
-  border: 3px solid rgba(255, 214, 140, 0.85);
+  border-radius: var(--radius-round);
+  border: 3px solid color-mix(in srgb, var(--color-gold-175) 85%, transparent);
   box-shadow:
-    0 0 34px rgba(255, 190, 90, 0.55),
-    inset 0 0 34px rgba(255, 190, 90, 0.35);
+    0 0 34px color-mix(in srgb, var(--color-amber-light) 55%, transparent),
+    inset 0 0 34px color-mix(in srgb, var(--color-amber-light) 35%, transparent);
   pointer-events: none;
   animation: defendRingPulse 0.95s ease-out forwards;
 }
@@ -4052,17 +4136,17 @@
   height: 58px;
   display: grid;
   place-items: center;
-  border-radius: 50%;
-  color: #fff8ec;
+  border-radius: var(--radius-round);
+  color: var(--color-text-bright);
   pointer-events: none;
   background: radial-gradient(
     circle at 38% 34%,
-    #fff8ec 0%,
-    var(--fx, #ffb59d) 42%,
+    var(--color-text-bright) 0%,
+    var(--fx, var(--color-red-200)) 42%,
     transparent 72%
   );
-  filter: drop-shadow(0 0 18px var(--fx, #ffb59d))
-    drop-shadow(0 0 42px var(--fx, #ffb59d));
+  filter: drop-shadow(0 0 18px var(--fx, var(--color-red-200)))
+    drop-shadow(0 0 42px var(--fx, var(--color-red-200)));
 }
 .projectileRight {
   animation: projectileRight 0.62s cubic-bezier(0.45, 0.05, 0.6, 1) forwards;
@@ -4120,14 +4204,14 @@
   width: 9px;
   height: 9px;
   margin: -4px;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   background: radial-gradient(
     circle,
-    #fff8ec,
-    var(--fx, #ffb59d) 65%,
+    var(--color-text-bright),
+    var(--fx, var(--color-red-200)) 65%,
     transparent
   );
-  box-shadow: 0 0 12px var(--fx, #ffb59d);
+  box-shadow: 0 0 12px var(--fx, var(--color-red-200));
   opacity: 0;
   animation: burstParticle 0.72s ease-out 0.36s forwards;
 }
@@ -4145,7 +4229,7 @@
   background: radial-gradient(
     circle,
     rgba(255, 248, 236, 0.92),
-    var(--fx, rgba(215, 38, 61, 0.5)) 44%,
+    var(--fx, color-mix(in srgb, var(--color-red-400) 50%, transparent)) 44%,
     transparent 70%
   );
   animation-delay: 0.3s;
@@ -4164,17 +4248,17 @@
   font-weight: 700;
   letter-spacing: 0.8px;
   white-space: nowrap;
-  color: #fff3da;
-  text-shadow: 0 2px 6px #000;
+  color: var(--color-gold-150);
+  text-shadow: 0 2px 6px var(--color-black);
   background: linear-gradient(
     90deg,
     transparent,
-    rgba(5, 5, 7, 0.88) 22%,
-    rgba(5, 5, 7, 0.88) 78%,
+    color-mix(in srgb, var(--color-bg) 88%, transparent) 22%,
+    color-mix(in srgb, var(--color-bg) 88%, transparent) 78%,
     transparent
   );
-  border-top: 1px solid var(--fx, #d9b968);
-  border-bottom: 1px solid var(--fx, #d9b968);
+  border-top: 1px solid var(--fx, var(--color-gold-300));
+  border-bottom: 1px solid var(--fx, var(--color-gold-300));
   pointer-events: none;
   animation: castNameIn 1.18s ease forwards;
 }
@@ -4196,7 +4280,7 @@
 
 /* Heal: green glow + rising sparkles. */
 .healGlow .nexianImg {
-  filter: drop-shadow(0 22px 26px rgba(0, 0, 0, 0.85))
+  filter: drop-shadow(0 22px 26px color-mix(in srgb, var(--color-black) 85%, transparent))
     drop-shadow(0 0 36px rgba(120, 220, 120, 0.6)) saturate(1.15)
     brightness(1.1);
 }
@@ -4211,7 +4295,7 @@
   bottom: 6%;
   width: 10px;
   height: 10px;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   background: radial-gradient(circle, #eaffea, #7ed37e 60%, transparent);
   box-shadow: 0 0 14px rgba(126, 211, 126, 0.9);
   opacity: 0;
@@ -4240,8 +4324,8 @@
   position: fixed;
   z-index: 80;
   pointer-events: none;
-  filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.85))
-    drop-shadow(0 0 18px rgba(217, 185, 104, 0.55));
+  filter: drop-shadow(0 18px 30px color-mix(in srgb, var(--color-black) 85%, transparent))
+    drop-shadow(0 0 18px color-mix(in srgb, var(--color-gold-300) 55%, transparent));
   animation: cardFlightToSlot 0.98s cubic-bezier(0.35, 0.65, 0.3, 1) forwards;
   will-change: transform, opacity;
 }
@@ -4292,14 +4376,14 @@
   25%,
   60% {
     box-shadow:
-      0 0 22px rgba(255, 214, 140, 0.95),
-      inset 0 0 14px rgba(255, 214, 140, 0.6);
+      0 0 22px color-mix(in srgb, var(--color-gold-175) 95%, transparent),
+      inset 0 0 14px color-mix(in srgb, var(--color-gold-175) 60%, transparent);
   }
 }
 
 /* Evolution glow + expanding ring (art swaps to the new stage). */
 .evoGlow .nexianImg {
-  filter: drop-shadow(0 22px 26px rgba(0, 0, 0, 0.85))
+  filter: drop-shadow(0 22px 26px color-mix(in srgb, var(--color-black) 85%, transparent))
     drop-shadow(0 0 48px rgba(196, 120, 255, 0.85)) saturate(1.3)
     brightness(1.22);
 }
@@ -4310,7 +4394,7 @@
   width: 62%;
   aspect-ratio: 1;
   translate: -50% -50%;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   border: 4px solid rgba(230, 190, 255, 0.9);
   box-shadow:
     0 0 54px rgba(168, 85, 247, 0.8),
@@ -4350,7 +4434,7 @@
   );
   border: 1.5px solid rgba(196, 140, 255, 0.8);
   box-shadow:
-    0 18px 48px rgba(0, 0, 0, 0.9),
+    0 18px 48px color-mix(in srgb, var(--color-black) 90%, transparent),
     0 0 34px rgba(168, 85, 247, 0.55);
   clip-path: polygon(
     14px 0,
@@ -4369,7 +4453,7 @@
   height: 64px;
   object-fit: cover;
   object-position: center 14%;
-  border: 1px solid rgba(217, 185, 104, 0.7);
+  border: 1px solid color-mix(in srgb, var(--color-gold-300) 70%, transparent);
 }
 .evoBanner strong {
   display: block;
@@ -4587,8 +4671,8 @@
   width: 130px;
   height: 26px;
   translate: 0 -50%;
-  border-radius: 50%;
-  background: linear-gradient(90deg, transparent, var(--fx, #ffb59d));
+  border-radius: var(--radius-round);
+  background: linear-gradient(90deg, transparent, var(--fx, var(--color-red-200)));
   opacity: 0.55;
   filter: blur(6px);
 }
@@ -4597,7 +4681,7 @@
 }
 .projectileLeft::before {
   left: 55%;
-  background: linear-gradient(270deg, transparent, var(--fx, #ffb59d));
+  background: linear-gradient(270deg, transparent, var(--fx, var(--color-red-200)));
 }
 @keyframes projectileRight {
   0% {
@@ -4644,11 +4728,11 @@
   max-width: min(560px, 62vw);
 }
 .feedMsg {
-  background: rgba(5, 5, 7, 0.74);
+  background: color-mix(in srgb, var(--color-bg) 74%, transparent);
   border-width: 1px;
   padding: 0.3rem 0.95rem;
   font-size: 0.82rem;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--color-black) 50%, transparent);
 }
 @media (max-height: 500px) and (orientation: landscape) {
   .fieldFeed {
@@ -4729,7 +4813,7 @@
 }
 .manaCrystalFull {
   filter: drop-shadow(0 0 5px rgba(87, 182, 255, 0.95))
-    drop-shadow(0 2px 3px rgba(0, 0, 0, 0.8));
+    drop-shadow(0 2px 3px color-mix(in srgb, var(--color-black) 80%, transparent));
 }
 .manaCrystalSpent {
   opacity: 0.32;
@@ -4744,7 +4828,7 @@
   font-weight: 700;
   color: #9fd8ff;
   font-variant-numeric: tabular-nums;
-  text-shadow: 0 1px 3px #000;
+  text-shadow: 0 1px 3px var(--color-black);
 }
 
 /* Hand strip: fixed along the bottom, cards always visible.
@@ -4762,10 +4846,10 @@
   padding: 0.4rem 0.7rem calc(0.45rem + env(safe-area-inset-bottom));
   background: linear-gradient(
     180deg,
-    rgba(5, 5, 7, 0.62),
-    rgba(5, 5, 7, 0.96) 34%
+    color-mix(in srgb, var(--color-bg) 62%, transparent),
+    color-mix(in srgb, var(--color-bg) 96%, transparent) 34%
   );
-  border-top: 1px solid rgba(217, 185, 104, 0.32);
+  border-top: 1px solid color-mix(in srgb, var(--color-gold-300) 32%, transparent);
 }
 .handStripInfo {
   display: flex;
@@ -4782,8 +4866,8 @@
   font-size: 0.92rem;
   font-weight: 700;
   letter-spacing: 0.8px;
-  color: #f2e7cd;
-  text-shadow: 0 1px 4px #000;
+  color: var(--color-text-warm);
+  text-shadow: 0 1px 4px var(--color-black);
 }
 .handStripTurn {
   font-size: 0.74rem;
@@ -4818,10 +4902,10 @@
   pointer-events: none;
 }
 .cardPlayable {
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   box-shadow:
     0 0 0 1.5px rgba(240, 214, 140, 0.9),
-    0 0 18px rgba(217, 185, 104, 0.55);
+    0 0 18px color-mix(in srgb, var(--color-gold-300) 55%, transparent);
 }
 .handStripControls {
   position: relative;
@@ -4844,11 +4928,11 @@
   background: linear-gradient(
     165deg,
     rgba(18, 16, 18, 0.97),
-    rgba(5, 4, 6, 0.98)
+    color-mix(in srgb, var(--color-surface-950) 98%, transparent)
   );
-  border: 1px solid rgba(217, 185, 104, 0.45);
-  border-radius: 10px;
-  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.65);
+  border: 1px solid color-mix(in srgb, var(--color-gold-300) 45%, transparent);
+  border-radius: var(--radius-md);
+  box-shadow: 0 14px 34px color-mix(in srgb, var(--color-black) 65%, transparent);
 }
 .battleMenuItem {
   display: flex;
@@ -4857,16 +4941,16 @@
   min-height: 44px;
   padding: 0.45rem 0.6rem;
   cursor: pointer;
-  color: #e8dcc0;
-  background: rgba(255, 255, 255, 0.03);
+  color: var(--color-text-soft);
+  background: color-mix(in srgb, var(--color-white) 3%, transparent);
   border: 1px solid transparent;
-  border-radius: 7px;
+  border-radius: var(--radius-md);
   font: inherit;
   font-size: 0.86rem;
   text-align: left;
 }
 .battleMenuItem:hover {
-  border-color: rgba(217, 185, 104, 0.55);
+  border-color: color-mix(in srgb, var(--color-gold-300) 55%, transparent);
   color: var(--gold-light);
 }
 .battleMenuState {
@@ -4878,8 +4962,8 @@
   color: #f0b8ae;
 }
 .battleMenuLeave:hover {
-  border-color: rgba(215, 38, 61, 0.65);
-  color: #ffe9e4;
+  border-color: color-mix(in srgb, var(--color-red-400) 65%, transparent);
+  color: var(--color-text-rose);
 }
 .soundButton {
   width: 44px;
@@ -4887,13 +4971,13 @@
   display: grid;
   place-items: center;
   cursor: pointer;
-  color: #d8c9a3;
+  color: var(--color-text-muted);
   background: linear-gradient(
     165deg,
-    rgba(24, 20, 22, 0.9),
-    rgba(8, 6, 9, 0.94)
+    color-mix(in srgb, var(--color-surface-800) 90%, transparent),
+    color-mix(in srgb, var(--color-surface-950) 94%, transparent)
   );
-  border: 1px solid rgba(217, 185, 104, 0.4);
+  border: 1px solid color-mix(in srgb, var(--color-gold-300) 40%, transparent);
   clip-path: polygon(
     9px 0,
     calc(100% - 9px) 0,
@@ -5077,7 +5161,7 @@
 .opponentSkills .manaCrystalsRow {
   margin-top: 0;
   padding: 0.18rem 0.55rem;
-  background: rgba(5, 5, 7, 0.78);
+  background: color-mix(in srgb, var(--color-bg) 78%, transparent);
   border: 1px solid rgba(87, 182, 255, 0.35);
   clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
 }
@@ -5105,7 +5189,7 @@
   letter-spacing: 1.4px;
   text-transform: uppercase;
   color: var(--gold-light);
-  text-shadow: 0 1px 4px #000;
+  text-shadow: 0 1px 4px var(--color-black);
   white-space: nowrap;
 }
 .activeEffectsEmpty {
@@ -5526,7 +5610,7 @@
 }
 .dodgeLeft .nexianImg,
 .dodgeRight .nexianImg {
-  filter: drop-shadow(0 22px 26px rgba(0, 0, 0, 0.85))
+  filter: drop-shadow(0 22px 26px color-mix(in srgb, var(--color-black) 85%, transparent))
     drop-shadow(0 0 26px rgba(190, 225, 255, 0.45)) brightness(1.08);
 }
 .dodgeTrail {
@@ -5546,7 +5630,7 @@
   display: block;
   height: 5px;
   margin: 13px 0;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: linear-gradient(
     90deg,
     transparent,
@@ -5588,11 +5672,11 @@
   color: #cfe8ff;
   text-shadow:
     0 2px 10px rgba(70, 140, 220, 0.75),
-    0 2px 3px #000;
+    0 2px 3px var(--color-black);
 }
 /* Missed projectile overshoots past the target instead of landing. */
 .projectileMiss {
-  filter: drop-shadow(0 0 14px var(--fx, #ffb59d));
+  filter: drop-shadow(0 0 14px var(--fx, var(--color-red-200)));
 }
 .projectileRight.projectileMiss {
   animation: projectileMissRight 0.7s cubic-bezier(0.45, 0.05, 0.6, 1) forwards;
@@ -5670,7 +5754,7 @@
   bottom: 10px;
   z-index: 3000;
   pointer-events: none;
-  filter: drop-shadow(0 24px 48px rgba(0, 0, 0, 0.92));
+  filter: drop-shadow(0 24px 48px color-mix(in srgb, var(--color-black) 92%, transparent));
 }
 
 /* ── Mechanics round (Humberto, 23/12): split attack, absorbing
@@ -5683,8 +5767,8 @@
   gap: 0.18rem 0.55rem;
   margin: 0.12rem 0 0.28rem;
   font-size: 0.72rem;
-  color: #d8c9a3;
-  text-shadow: 0 1px 3px #000;
+  color: var(--color-text-muted);
+  text-shadow: 0 1px 3px var(--color-black);
 }
 .plateAttackRow span {
   display: inline-flex;
@@ -5693,14 +5777,14 @@
   white-space: nowrap;
 }
 .plateAttackRow strong {
-  color: #ffe9b8;
+  color: var(--color-gold-200);
   font-size: 0.8rem;
 }
 
 .cardReactionUsable {
-  outline: 2px solid rgba(255, 214, 140, 0.95);
+  outline: 2px solid color-mix(in srgb, var(--color-gold-175) 95%, transparent);
   outline-offset: 3px;
-  filter: drop-shadow(0 0 16px rgba(255, 190, 90, 0.75));
+  filter: drop-shadow(0 0 16px color-mix(in srgb, var(--color-amber-light) 75%, transparent));
   animation: reactionCardPulse 1.15s ease-in-out infinite alternate;
 }
 @keyframes reactionCardPulse {
@@ -5724,12 +5808,12 @@
   background: linear-gradient(
     165deg,
     rgba(34, 24, 28, 0.97),
-    rgba(8, 6, 9, 0.98)
+    color-mix(in srgb, var(--color-surface-950) 98%, transparent)
   );
-  border: 1.5px solid rgba(217, 185, 104, 0.9);
+  border: 1.5px solid color-mix(in srgb, var(--color-gold-300) 90%, transparent);
   box-shadow:
-    0 18px 44px rgba(0, 0, 0, 0.88),
-    0 0 28px rgba(217, 185, 104, 0.34);
+    0 18px 44px color-mix(in srgb, var(--color-black) 88%, transparent),
+    0 0 28px color-mix(in srgb, var(--color-gold-300) 34%, transparent);
   clip-path: polygon(
     10px 0,
     calc(100% - 10px) 0,
@@ -5750,9 +5834,9 @@
   height: 16px;
   translate: -50% 0;
   rotate: 45deg;
-  background: rgba(8, 6, 9, 0.98);
-  border-right: 1.5px solid rgba(217, 185, 104, 0.9);
-  border-bottom: 1.5px solid rgba(217, 185, 104, 0.9);
+  background: color-mix(in srgb, var(--color-surface-950) 98%, transparent);
+  border-right: 1.5px solid color-mix(in srgb, var(--color-gold-300) 90%, transparent);
+  border-bottom: 1.5px solid color-mix(in srgb, var(--color-gold-300) 90%, transparent);
 }
 .reactionPopoverTitle {
   display: flex;
@@ -5762,7 +5846,7 @@
   font-size: 0.92rem;
   font-weight: 700;
   letter-spacing: 0.5px;
-  color: #ffe9b8;
+  color: var(--color-gold-200);
 }
 .reactionPopoverText {
   margin: 0.28rem 0 0.5rem;
@@ -5781,12 +5865,12 @@
   gap: 0.45rem;
   padding: 0.38rem 0.42rem;
   background: rgba(255, 233, 184, 0.07);
-  border: 1px solid rgba(217, 185, 104, 0.34);
+  border: 1px solid color-mix(in srgb, var(--color-gold-300) 34%, transparent);
 }
 .reactionOptionIcon {
   display: grid;
   place-items: center;
-  color: #ffe9b8;
+  color: var(--color-gold-200);
 }
 .reactionOptionBody {
   min-width: 0;
@@ -5807,13 +5891,13 @@
 .reactionUseBtn {
   min-height: 44px;
   padding: 0.42rem 0.72rem;
-  border: 1px solid rgba(255, 214, 140, 0.9);
+  border: 1px solid color-mix(in srgb, var(--color-gold-175) 90%, transparent);
   background: linear-gradient(
     180deg,
     rgba(122, 82, 28, 0.95),
     rgba(62, 38, 16, 0.98)
   );
-  color: #fff3da;
+  color: var(--color-gold-150);
   font-family: var(--font-title);
   font-weight: 700;
   cursor: pointer;
@@ -5826,14 +5910,14 @@
   min-height: 40px;
   margin-top: 0.45rem;
   padding: 0.38rem 0.6rem;
-  border: 1px solid rgba(217, 185, 104, 0.42);
-  background: rgba(5, 5, 7, 0.72);
+  border: 1px solid color-mix(in srgb, var(--color-gold-300) 42%, transparent);
+  background: color-mix(in srgb, var(--color-bg) 72%, transparent);
   color: #e6d7b8;
   cursor: pointer;
 }
 .reactionPopover .reactionPassBtn:hover {
-  border-color: rgba(255, 214, 140, 0.85);
-  color: #fff3da;
+  border-color: color-mix(in srgb, var(--color-gold-175) 85%, transparent);
+  color: var(--color-gold-150);
 }
 
 .guardStance {
@@ -5861,15 +5945,15 @@
   aspect-ratio: 0.82;
   translate: -50% -50%;
   border-radius: 50% 50% 46% 46%;
-  border: 3px solid var(--fx, #d9b968);
+  border: 3px solid var(--fx, var(--color-gold-300));
   background: radial-gradient(
     ellipse at 50% 34%,
     rgba(255, 248, 236, 0.2),
     transparent 58%
   );
   box-shadow:
-    0 0 38px var(--fx, rgba(217, 185, 104, 0.65)),
-    inset 0 0 34px var(--fx, rgba(217, 185, 104, 0.35));
+    0 0 38px var(--fx, color-mix(in srgb, var(--color-gold-300) 65%, transparent)),
+    inset 0 0 34px var(--fx, color-mix(in srgb, var(--color-gold-300) 35%, transparent));
   pointer-events: none;
   animation: guardDomeRise 0.95s ease-out forwards;
 }
@@ -5959,9 +6043,9 @@
   place-items: center;
   width: 92px;
   height: 92px;
-  color: #fff3da;
-  filter: drop-shadow(0 0 18px var(--fx, #d9b968))
-    drop-shadow(0 0 42px var(--fx, #d9b968));
+  color: var(--color-gold-150);
+  filter: drop-shadow(0 0 18px var(--fx, var(--color-gold-300)))
+    drop-shadow(0 0 42px var(--fx, var(--color-gold-300)));
   pointer-events: none;
 }
 .constructedWeaponRight {
@@ -5978,14 +6062,14 @@
   top: 50%;
   width: 10px;
   height: 10px;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   background: radial-gradient(
     circle,
-    #fff8ec,
-    var(--fx, #d9b968) 65%,
+    var(--color-text-bright),
+    var(--fx, var(--color-gold-300)) 65%,
     transparent
   );
-  box-shadow: 0 0 14px var(--fx, #d9b968);
+  box-shadow: 0 0 14px var(--fx, var(--color-gold-300));
   animation: constructParticle 0.72s ease-out forwards;
 }
 .constructedWeapon span:nth-child(2) {
@@ -6089,15 +6173,15 @@
   display: block;
   height: 7px;
   margin: 15px 0;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: linear-gradient(
     90deg,
     transparent,
-    #fff3da,
-    rgba(255, 190, 90, 0.9),
+    var(--color-gold-150),
+    color-mix(in srgb, var(--color-amber-light) 90%, transparent),
     transparent
   );
-  filter: drop-shadow(0 0 10px rgba(255, 190, 90, 0.9));
+  filter: drop-shadow(0 0 10px color-mix(in srgb, var(--color-amber-light) 90%, transparent));
   opacity: 0;
   rotate: -18deg;
   animation: slashLine 0.62s ease-out 0.34s forwards;
@@ -6153,12 +6237,12 @@
 .shieldWall span {
   position: absolute;
   inset: 12% 18%;
-  border-left: 2px solid rgba(255, 255, 255, 0);
+  border-left: 2px solid transparent;
 }
 .shieldWallCracked span {
   border-left-color: rgba(255, 243, 218, 0.9);
   transform: skewX(-18deg);
-  filter: drop-shadow(0 0 5px rgba(255, 214, 140, 0.9));
+  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--color-gold-175) 90%, transparent));
 }
 .shieldWallCracked span:nth-child(2) {
   inset: 20% 34%;
@@ -6190,7 +6274,7 @@
   width: 76%;
   aspect-ratio: 1;
   translate: -50% -50%;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   border: 5px solid rgba(255, 214, 90, 0.96);
   background: radial-gradient(
     circle,
@@ -6226,7 +6310,7 @@
   box-shadow: 0 0 20px #ffbe28;
 }
 .criticalTarget .nexianImg {
-  filter: drop-shadow(0 22px 26px rgba(0, 0, 0, 0.85))
+  filter: drop-shadow(0 22px 26px color-mix(in srgb, var(--color-black) 85%, transparent))
     drop-shadow(0 0 42px rgba(255, 190, 40, 0.82)) brightness(1.18)
     saturate(1.18);
 }
@@ -6239,7 +6323,7 @@
   -webkit-text-stroke: 1px rgba(92, 52, 0, 0.88);
   text-shadow:
     0 0 18px rgba(255, 190, 40, 0.95),
-    0 3px 4px #000;
+    0 3px 4px var(--color-black);
   white-space: nowrap;
 }
 .floaterAbsorbed {
@@ -6249,7 +6333,7 @@
   color: #cfe8ff;
   text-shadow:
     0 0 14px rgba(100, 180, 255, 0.9),
-    0 2px 3px #000;
+    0 2px 3px var(--color-black);
   white-space: nowrap;
 }
 .floaterWear {
@@ -6257,14 +6341,14 @@
   font-family: var(--font-title);
   font-size: 0.98rem;
   font-weight: 800;
-  color: #ffd28a;
+  color: var(--color-gold-175);
   text-shadow:
     0 0 12px rgba(255, 160, 60, 0.82),
-    0 2px 3px #000;
+    0 2px 3px var(--color-black);
   white-space: nowrap;
 }
 .equipmentResistanceWorn {
-  color: #ffd28a !important;
+  color: var(--color-gold-175) !important;
 }
 .popupDefense {
   margin: 0.45rem 0;
@@ -6393,7 +6477,7 @@
     rgba(255, 248, 236, 0.34),
     transparent 62%
   );
-  border-radius: 50%;
+  border-radius: var(--radius-round);
 }
 .constructedWeapon svg {
   width: 72px;
@@ -6528,7 +6612,7 @@
   inset: 12% 9% 2%;
   pointer-events: none;
   z-index: 1;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
 }
 .synergyAuraLight {
   background: radial-gradient(
@@ -6557,8 +6641,8 @@
   bottom: 8%;
   width: 9px;
   height: 9px;
-  border-radius: 50%;
-  background: radial-gradient(circle, #fff 0%, #e0aaff 45%, transparent 72%);
+  border-radius: var(--radius-round);
+  background: radial-gradient(circle, var(--color-white) 0%, #e0aaff 45%, transparent 72%);
   box-shadow: 0 0 10px rgba(224, 170, 255, 0.95);
   opacity: 0;
   animation: synergyParticleRise 2.4s ease-in infinite;
@@ -6619,15 +6703,15 @@
 .reactionCountdownTrack {
   flex: 1;
   height: 9px;
-  border-radius: 999px;
-  background: rgba(0, 0, 0, 0.55);
-  border: 1px solid rgba(255, 214, 140, 0.45);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--color-black) 55%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-gold-175) 45%, transparent);
   overflow: hidden;
 }
 .reactionCountdownFill {
   height: 100%;
-  border-radius: 999px;
-  background: linear-gradient(90deg, #ffd28a, #ffb347);
+  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, var(--color-gold-175), #ffb347);
   box-shadow: 0 0 10px rgba(255, 179, 71, 0.8);
   transition: width 0.05s linear;
 }
@@ -6640,8 +6724,8 @@
   text-align: right;
   font-weight: 800;
   font-size: 0.82rem;
-  color: #ffe9b8;
-  text-shadow: 0 1px 3px #000;
+  color: var(--color-gold-200);
+  text-shadow: 0 1px 3px var(--color-black);
   font-variant-numeric: tabular-nums;
 }
 
@@ -6711,10 +6795,10 @@
   width: 118%;
   height: 104%;
   translate: -50% 0;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   background: radial-gradient(
     ellipse 46% 58% at 50% 62%,
-    rgba(255, 214, 140, 0.5) 0%,
+    color-mix(in srgb, var(--color-gold-175) 50%, transparent) 0%,
     rgba(196, 120, 255, 0.42) 42%,
     rgba(124, 58, 237, 0.18) 66%,
     transparent 78%
@@ -6751,17 +6835,17 @@
   width: 78%;
   aspect-ratio: 3.4;
   translate: -50% 0;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   border: 3px solid rgba(230, 190, 255, 0.85);
   box-shadow:
     0 0 34px rgba(168, 85, 247, 0.75),
-    inset 0 0 26px rgba(255, 214, 140, 0.4);
+    inset 0 0 26px color-mix(in srgb, var(--color-gold-175) 40%, transparent);
   opacity: 0;
   animation: evoEpicRing 1.5s ease-out forwards;
 }
 .evoEpicRings span:nth-child(2) {
   animation-delay: 0.38s;
-  border-color: rgba(255, 214, 140, 0.85);
+  border-color: color-mix(in srgb, var(--color-gold-175) 85%, transparent);
 }
 .evoEpicRings span:nth-child(3) {
   animation-delay: 0.76s;
@@ -6785,11 +6869,11 @@
   bottom: 9%;
   width: 7px;
   height: 7px;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   background: radial-gradient(
     circle,
-    #fff7e0 0%,
-    #ffd28a 45%,
+    var(--color-text-bright) 0%,
+    var(--color-gold-175) 45%,
     rgba(196, 120, 255, 0.9) 100%
   );
   box-shadow:
@@ -6824,12 +6908,12 @@
   object-position: center 14%;
   -webkit-mask-image: radial-gradient(
     ellipse 68% 76% at 50% 44%,
-    #000 48%,
+    var(--color-black) 48%,
     transparent 92%
   );
   mask-image: radial-gradient(
     ellipse 68% 76% at 50% 44%,
-    #000 48%,
+    var(--color-black) 48%,
     transparent 92%
   );
 }
@@ -6870,7 +6954,7 @@
   width: 150%;
   aspect-ratio: 1;
   translate: -50% -50%;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   background: radial-gradient(
     circle,
     rgba(255, 252, 240, 0.98) 0%,
@@ -6903,7 +6987,7 @@
 }
 .evoEpicArtNew {
   opacity: 0;
-  filter: drop-shadow(0 24px 30px rgba(0, 0, 0, 0.85))
+  filter: drop-shadow(0 24px 30px color-mix(in srgb, var(--color-black) 85%, transparent))
     drop-shadow(0 0 54px rgba(255, 205, 120, 0.85)) saturate(1.18);
   animation: evoEpicNewForm 2.45s ease forwards;
 }
@@ -6941,10 +7025,10 @@
   width: 90%;
   aspect-ratio: 2.1;
   translate: -50% -50%;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   border: 4px solid rgba(255, 224, 160, 0.9);
   box-shadow:
-    0 0 44px rgba(255, 190, 90, 0.7),
+    0 0 44px color-mix(in srgb, var(--color-amber-light) 70%, transparent),
     inset 0 0 34px rgba(196, 120, 255, 0.55);
   opacity: 0;
   animation: evoEpicShockwave 2.45s ease-out forwards;
@@ -6969,14 +7053,14 @@
   top: 4%;
   width: 6px;
   height: 6px;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   background: radial-gradient(
     circle,
-    #fff3cf 0%,
+    var(--color-gold-150) 0%,
     #ffb347 55%,
     rgba(196, 120, 255, 0.85) 100%
   );
-  box-shadow: 0 0 10px rgba(255, 190, 90, 0.9);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--color-amber-light) 90%, transparent);
   opacity: 0;
   animation: evoEpicEmber 1.05s ease-in forwards;
   animation-delay: calc(1.35s + var(--ember-delay, 0s));
@@ -7007,9 +7091,9 @@
     rgba(46, 22, 74, 0.92),
     rgba(10, 4, 22, 0.94)
   );
-  border: 1.5px solid rgba(255, 214, 140, 0.85);
+  border: 1.5px solid color-mix(in srgb, var(--color-gold-175) 85%, transparent);
   box-shadow:
-    0 18px 48px rgba(0, 0, 0, 0.9),
+    0 18px 48px color-mix(in srgb, var(--color-black) 90%, transparent),
     0 0 40px rgba(168, 85, 247, 0.6);
   clip-path: polygon(
     16px 0,
@@ -7032,7 +7116,7 @@
   letter-spacing: 2.5px;
   text-shadow:
     0 0 22px rgba(255, 205, 120, 0.75),
-    0 2px 6px #000;
+    0 2px 6px var(--color-black);
   white-space: nowrap;
 }
 .evoEpicPlate small {
@@ -7201,7 +7285,7 @@
   z-index: 6;
 }
 .evoShowcase .nexianImg {
-  filter: drop-shadow(0 22px 26px rgba(0, 0, 0, 0.85))
+  filter: drop-shadow(0 22px 26px color-mix(in srgb, var(--color-black) 85%, transparent))
     drop-shadow(0 0 44px rgba(255, 205, 120, 0.75)) saturate(1.15);
 }
 @media (prefers-reduced-motion: reduce) {
@@ -7233,7 +7317,7 @@
   touch-action: pan-x;
   cursor: grab;
   scrollbar-width: thin;
-  scrollbar-color: #b08d3e rgba(20, 12, 8, 0.9);
+  scrollbar-color: var(--color-gold-600) color-mix(in srgb, var(--color-surface-900) 90%, transparent);
   scroll-behavior: smooth;
 }
 .handStrip .handScroll:active {
@@ -7243,13 +7327,13 @@
   height: 8px;
 }
 .handStrip .handScroll::-webkit-scrollbar-track {
-  background: rgba(20, 12, 8, 0.9);
-  border-radius: 4px;
+  background: color-mix(in srgb, var(--color-surface-900) 90%, transparent);
+  border-radius: var(--radius-sm);
 }
 .handStrip .handScroll::-webkit-scrollbar-thumb {
-  background: linear-gradient(90deg, #8a6a20, #d9b968, #8a6a20);
-  border-radius: 4px;
-  border: 1px solid rgba(0, 0, 0, 0.6);
+  background: linear-gradient(90deg, var(--color-gold-650), var(--color-gold-300), var(--color-gold-650));
+  border-radius: var(--radius-sm);
+  border: 1px solid color-mix(in srgb, var(--color-black) 60%, transparent);
 }
 .handArrow {
   position: absolute;
@@ -7264,13 +7348,13 @@
   font-size: 1.7rem;
   line-height: 1;
   cursor: pointer;
-  color: #ffe9a3;
+  color: var(--color-gold-100);
   background: linear-gradient(
     180deg,
-    rgba(58, 10, 14, 0.94),
+    color-mix(in srgb, var(--color-red-925) 94%, transparent),
     rgba(16, 4, 7, 0.96)
   );
-  border: 1px solid rgba(217, 185, 104, 0.65);
+  border: 1px solid color-mix(in srgb, var(--color-gold-300) 65%, transparent);
   clip-path: polygon(
     10px 0,
     calc(100% - 10px) 0,
@@ -7279,11 +7363,11 @@
     10px 100%,
     0 50%
   );
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.7);
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--color-black) 70%, transparent);
 }
 .handArrow:hover {
-  border-color: #ffe9a3;
-  color: #fff3cf;
+  border-color: var(--color-gold-100);
+  color: var(--color-gold-150);
 }
 .handArrowLeft {
   left: -6px;
@@ -7373,7 +7457,7 @@
   padding: 0.6rem 0.75rem 0.7rem;
   color: var(--ink);
   border: 1px solid var(--border-gold);
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.85);
+  box-shadow: 0 18px 40px color-mix(in srgb, var(--color-black) 85%, transparent);
   clip-path: polygon(
     0 0,
     calc(100% - 14px) 0,
@@ -7394,7 +7478,7 @@
   align-items: center;
   gap: 0.5rem;
   font-family: var(--font-title);
-  color: #f2e7cd;
+  color: var(--color-text-warm);
 }
 .plateDetailsHead strong {
   flex: 1;
@@ -7441,8 +7525,8 @@
 /* Effects: legible backing, never cut or faded into the scene. */
 .activeEffects {
   padding: 0.22rem 0.5rem;
-  background: rgba(5, 5, 7, 0.82);
-  border: 1px solid rgba(217, 185, 104, 0.4);
+  background: color-mix(in srgb, var(--color-bg) 82%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-gold-300) 40%, transparent);
   clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
 }
 .activeEffectsEmpty {
@@ -7811,7 +7895,7 @@
   background: linear-gradient(
     165deg,
     rgba(20, 17, 20, 0.9),
-    rgba(6, 5, 7, 0.92)
+    color-mix(in srgb, var(--color-surface-950) 92%, transparent)
   );
   color: #e8dcbc;
   cursor: pointer;
@@ -7822,12 +7906,12 @@
   height: 30px;
   display: grid;
   place-items: center;
-  border: 1px solid rgba(217, 185, 104, 0.55);
-  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--color-gold-300) 55%, transparent);
+  border-radius: var(--radius-round);
   background: radial-gradient(
     circle at 50% 38%,
-    rgba(217, 185, 104, 0.2),
-    rgba(0, 0, 0, 0.65) 72%
+    color-mix(in srgb, var(--color-gold-300) 20%, transparent),
+    color-mix(in srgb, var(--color-black) 65%, transparent) 72%
   );
   color: var(--gold-light);
 }
@@ -7836,7 +7920,7 @@
   color: #9fe8ae;
 }
 .effectNegative .effectIcon {
-  border-color: rgba(215, 38, 61, 0.85);
+  border-color: color-mix(in srgb, var(--color-red-400) 85%, transparent);
   color: #ffb3a7;
 }
 .effectMixed .effectIcon {
@@ -7859,8 +7943,8 @@
   font-size: 0.62rem;
   font-weight: 900;
   font-variant-numeric: tabular-nums;
-  color: #0b0c0e;
-  background: linear-gradient(180deg, #f0d68c, #b08d3e);
+  color: var(--color-surface-900);
+  background: linear-gradient(180deg, #f0d68c, var(--color-gold-600));
   clip-path: polygon(4px 0, 100% 0, calc(100% - 4px) 100%, 0 100%);
 }
 .effectName {
@@ -7870,7 +7954,7 @@
   line-height: 1.05;
   letter-spacing: 0.2px;
   text-align: center;
-  color: #d8c9a3;
+  color: var(--color-text-muted);
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -7889,7 +7973,7 @@
   flex-direction: column;
   align-items: center;
   padding: 0.4rem 0.28rem;
-  background: linear-gradient(180deg, rgba(5, 5, 7, 0.55), rgba(5, 5, 7, 0.82));
+  background: linear-gradient(180deg, color-mix(in srgb, var(--color-bg) 55%, transparent), color-mix(in srgb, var(--color-bg) 82%, transparent));
   border: 1px solid rgba(87, 182, 255, 0.35);
   clip-path: polygon(
     0 8px,
@@ -8059,9 +8143,9 @@
   width: 22px;
   height: 22px;
   border: none;
-  border-radius: 0;
+  border-radius: var(--radius-none);
   background: none;
-  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.9));
+  filter: drop-shadow(0 1px 3px color-mix(in srgb, var(--color-black) 90%, transparent));
 }
 .effectPositive .effectIcon,
 .effectNegative .effectIcon,
@@ -8078,7 +8162,7 @@
 }
 .effectName {
   font-size: 0.5rem;
-  text-shadow: 0 1px 3px #000;
+  text-shadow: 0 1px 3px var(--color-black);
 }
 @media (max-height: 500px) and (orientation: landscape) {
   .activeEffects {
@@ -8134,7 +8218,7 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
-  scrollbar-color: #d9b968 rgba(20, 12, 8, 0.9);
+  scrollbar-color: var(--color-gold-300) color-mix(in srgb, var(--color-surface-900) 90%, transparent);
   touch-action: pan-y;
   scrollbar-gutter: stable;
   -webkit-overflow-scrolling: touch;
@@ -8148,13 +8232,13 @@
   width: 10px;
 }
 .plateDetails::-webkit-scrollbar-track {
-  background: rgba(20, 12, 8, 0.9);
-  border-radius: 5px;
+  background: color-mix(in srgb, var(--color-surface-900) 90%, transparent);
+  border-radius: var(--radius-sm);
 }
 .plateDetails::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, #8a6a20, #d9b968, #8a6a20);
-  border-radius: 5px;
-  border: 1px solid rgba(0, 0, 0, 0.6);
+  background: linear-gradient(180deg, var(--color-gold-650), var(--color-gold-300), var(--color-gold-650));
+  border-radius: var(--radius-sm);
+  border: 1px solid color-mix(in srgb, var(--color-black) 60%, transparent);
 }
 .detailStats {
   display: grid;
@@ -8169,8 +8253,8 @@
   gap: 1px;
   padding: 0.32rem 0.15rem;
   background: rgba(4, 2, 8, 0.9);
-  border: 1px solid rgba(176, 141, 62, 0.22);
-  border-radius: 4px;
+  border: 1px solid color-mix(in srgb, var(--color-gold-600) 22%, transparent);
+  border-radius: var(--radius-sm);
   min-width: 0;
 }
 .detailStatHuman {
@@ -8182,7 +8266,7 @@
   font-size: 0.52rem;
   font-weight: 700;
   letter-spacing: 0.5px;
-  color: rgba(220, 200, 160, 0.6);
+  color: color-mix(in srgb, var(--color-text-muted) 60%, transparent);
 }
 .detailStatHuman .detailStatLabel {
   color: rgba(201, 179, 255, 0.75);
@@ -8191,7 +8275,7 @@
   font-family: var(--font-title);
   font-size: 0.86rem;
   font-weight: 800;
-  color: #ffe9b8;
+  color: var(--color-gold-200);
 }
 .detailStatHuman .detailStatValue {
   color: #d9c8ff;
@@ -8225,7 +8309,7 @@
   position: fixed;
   inset: 0;
   z-index: 40;
-  background: rgba(0, 0, 0, 0.45);
+  background: color-mix(in srgb, var(--color-black) 45%, transparent);
 }
 .cardDrawer {
   position: fixed;
@@ -8239,10 +8323,10 @@
   background: linear-gradient(
     180deg,
     rgba(16, 11, 14, 0.97),
-    rgba(5, 4, 6, 0.98)
+    color-mix(in srgb, var(--color-surface-950) 98%, transparent)
   );
-  border-top: 1px solid rgba(217, 185, 104, 0.55);
-  box-shadow: 0 -18px 44px rgba(0, 0, 0, 0.8);
+  border-top: 1px solid color-mix(in srgb, var(--color-gold-300) 55%, transparent);
+  box-shadow: 0 -18px 44px color-mix(in srgb, var(--color-black) 80%, transparent);
   padding: 0.35rem 0.6rem calc(0.5rem + env(safe-area-inset-bottom));
 }
 .cardDrawerHead {
@@ -8255,7 +8339,7 @@
   font-family: var(--font-title);
   font-size: 0.9rem;
   letter-spacing: 0.8px;
-  color: #f2e7cd;
+  color: var(--color-text-warm);
   text-transform: uppercase;
 }
 .cardDrawerHead span {
@@ -8271,8 +8355,8 @@
   place-items: center;
   cursor: pointer;
   color: #e8dcbc;
-  background: rgba(24, 20, 22, 0.9);
-  border: 1px solid rgba(217, 185, 104, 0.45);
+  background: color-mix(in srgb, var(--color-surface-800) 90%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-gold-300) 45%, transparent);
   clip-path: polygon(
     9px 0,
     100% 0,
@@ -8287,19 +8371,19 @@
   overflow-y: hidden;
   touch-action: pan-x;
   scrollbar-width: thin;
-  scrollbar-color: #b08d3e rgba(20, 12, 8, 0.9);
+  scrollbar-color: var(--color-gold-600) color-mix(in srgb, var(--color-surface-900) 90%, transparent);
   -webkit-overflow-scrolling: touch;
 }
 .cardDrawerScroll::-webkit-scrollbar {
   height: 8px;
 }
 .cardDrawerScroll::-webkit-scrollbar-track {
-  background: rgba(20, 12, 8, 0.9);
-  border-radius: 4px;
+  background: color-mix(in srgb, var(--color-surface-900) 90%, transparent);
+  border-radius: var(--radius-sm);
 }
 .cardDrawerScroll::-webkit-scrollbar-thumb {
-  background: linear-gradient(90deg, #8a6a20, #d9b968, #8a6a20);
-  border-radius: 4px;
+  background: linear-gradient(90deg, var(--color-gold-650), var(--color-gold-300), var(--color-gold-650));
+  border-radius: var(--radius-sm);
 }
 .cardDrawerCards {
   display: flex;
@@ -8315,7 +8399,7 @@
   background: none;
   border: none;
   cursor: pointer;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   -webkit-user-drag: none;
   touch-action: pan-x;
 }
@@ -8355,14 +8439,14 @@
   background: linear-gradient(
     165deg,
     rgba(20, 17, 20, 0.97),
-    rgba(6, 5, 7, 0.98)
+    color-mix(in srgb, var(--color-surface-950) 98%, transparent)
   );
-  border: 1px solid rgba(217, 185, 104, 0.55);
+  border: 1px solid color-mix(in srgb, var(--color-gold-300) 55%, transparent);
   border-left: 3px solid var(--gold-light);
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.85);
+  box-shadow: 0 16px 40px color-mix(in srgb, var(--color-black) 85%, transparent);
 }
 .plateSkillEffect strong {
-  color: #ffe9b8;
+  color: var(--color-gold-200);
 }
 .plateSkillEffectMeta {
   display: block;
@@ -8402,14 +8486,14 @@
     font-weight: 700;
     letter-spacing: 0.6px;
     text-transform: uppercase;
-    color: #f2e7cd;
+    color: var(--color-text-warm);
     background: linear-gradient(
       165deg,
-      rgba(58, 10, 14, 0.92),
+      color-mix(in srgb, var(--color-red-925) 92%, transparent),
       rgba(16, 4, 7, 0.95)
     );
-    border: 1px solid rgba(217, 185, 104, 0.6);
-    text-shadow: 0 1px 3px #000;
+    border: 1px solid color-mix(in srgb, var(--color-gold-300) 60%, transparent);
+    text-shadow: 0 1px 3px var(--color-black);
   }
   .cardsDrawerCount {
     position: absolute;
@@ -8422,8 +8506,8 @@
     padding: 0 4px;
     font-size: 0.62rem;
     font-weight: 900;
-    color: #0b0c0e;
-    background: linear-gradient(180deg, #f0d68c, #b08d3e);
+    color: var(--color-surface-900);
+    background: linear-gradient(180deg, #f0d68c, var(--color-gold-600));
     clip-path: polygon(4px 0, 100% 0, calc(100% - 4px) 100%, 0 100%);
   }
   /* Resting hand: tiny cards, 44px touch target around each. */
@@ -8464,7 +8548,7 @@
     background: linear-gradient(
       165deg,
       rgba(20, 17, 20, 0.88),
-      rgba(6, 5, 7, 0.92)
+      color-mix(in srgb, var(--color-surface-950) 92%, transparent)
     );
   }
   .skillZone .skillOrb {
@@ -8565,18 +8649,18 @@
   inset: 4% 2% 0;
   z-index: 8;
   pointer-events: none;
-  --fxc: #d9b968;
+  --fxc: var(--color-gold-300);
 }
 .effectFx span {
   position: absolute;
   bottom: 8%;
   width: 15px;
   height: 15px;
-  border-radius: 50%;
-  background: radial-gradient(circle, #fff8ec, var(--fxc) 62%, transparent);
+  border-radius: var(--radius-round);
+  background: radial-gradient(circle, var(--color-text-bright), var(--fxc) 62%, transparent);
   box-shadow:
     0 0 18px var(--fxc),
-    0 0 6px #fff8ec;
+    0 0 6px var(--color-text-bright);
   opacity: 0;
   animation: effectFxRise 1.05s ease-out 0.38s forwards;
 }
@@ -8613,13 +8697,13 @@
   font-weight: 700;
   letter-spacing: 0.6px;
   white-space: nowrap;
-  color: #fff3da;
-  text-shadow: 0 2px 6px #000;
+  color: var(--color-gold-150);
+  text-shadow: 0 2px 6px var(--color-black);
   background: linear-gradient(
     90deg,
     transparent,
-    rgba(5, 5, 7, 0.88) 24%,
-    rgba(5, 5, 7, 0.88) 76%,
+    color-mix(in srgb, var(--color-bg) 88%, transparent) 24%,
+    color-mix(in srgb, var(--color-bg) 88%, transparent) 76%,
     transparent
   );
   border-top: 1px solid var(--fxc);
@@ -8654,7 +8738,7 @@
   width: 46%;
   aspect-ratio: 1;
   translate: -50% -50%;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   border: 3px solid var(--fxc);
   box-shadow:
     0 0 22px var(--fxc),
@@ -8699,12 +8783,12 @@
   border-radius: 45% 55% 60% 40%;
 }
 .fxInstinto {
-  --fxc: #d9b968;
+  --fxc: var(--color-gold-300);
 }
 .fxInstinto span {
   width: 34px;
   height: 5px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   bottom: 42%;
   rotate: -38deg;
   animation-name: effectFxClaw;
@@ -8747,12 +8831,12 @@
     drop-shadow(0 0 26px rgba(203, 178, 232, 0.85));
   -webkit-mask-image: radial-gradient(
     ellipse 68% 76% at 50% 44%,
-    #000 48%,
+    var(--color-black) 48%,
     transparent 92%
   );
   mask-image: radial-gradient(
     ellipse 68% 76% at 50% 44%,
-    #000 48%,
+    var(--color-black) 48%,
     transparent 92%
   );
   animation: effectFxGhost 1.05s ease-out 0.28s forwards;
@@ -8779,11 +8863,11 @@
   border-radius: 50% 50% 50% 50% / 68% 68% 34% 34%;
 }
 .fxLentidao {
-  --fxc: #8fb4c4;
+  --fxc: var(--element-ice);
 }
 .fxLentidao span {
   bottom: 2%;
-  border-radius: 2px;
+  border-radius: var(--radius-xs);
   rotate: 45deg;
   animation-name: effectFxFrost;
 }
@@ -8809,7 +8893,7 @@
 .fxEletrocutado span {
   width: 5px;
   height: 30px;
-  border-radius: 2px;
+  border-radius: var(--radius-xs);
   bottom: 30%;
   rotate: 24deg;
   animation-name: effectFxSpark;
@@ -8875,7 +8959,7 @@
 .fxLuzVeloz span {
   width: 40px;
   height: 4px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   bottom: 34%;
   animation-name: effectFxStreak;
 }
@@ -8893,12 +8977,12 @@
   }
 }
 .fxVentoOlhos {
-  --fxc: #7fae9d;
+  --fxc: var(--element-wind);
 }
 .fxVentoOlhos span {
   width: 30px;
   height: 4px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   bottom: 62%;
   animation-name: effectFxSwirl;
 }
@@ -8918,14 +9002,14 @@
   }
 }
 .fxPeleTerra {
-  --fxc: #b08d3e;
+  --fxc: var(--color-gold-600);
 }
 .fxPeleTerra::before {
   border-radius: 46% 54% 52% 48%;
   animation: effectFxRing 0.95s ease-out 0.36s forwards;
 }
 .fxPeleTerra span {
-  border-radius: 3px;
+  border-radius: var(--radius-sm);
   rotate: 30deg;
 }
 
@@ -8993,15 +9077,15 @@
   font-weight: 700;
   letter-spacing: 0.8px;
   text-transform: uppercase;
-  color: #f2e7cd;
+  color: var(--color-text-warm);
   background: linear-gradient(
     165deg,
-    rgba(58, 10, 14, 0.95),
+    color-mix(in srgb, var(--color-red-925) 95%, transparent),
     rgba(16, 4, 7, 0.97)
   );
-  border: 1px solid rgba(217, 185, 104, 0.65);
-  border-radius: 5px;
-  text-shadow: 0 1px 3px #000;
+  border: 1px solid color-mix(in srgb, var(--color-gold-300) 65%, transparent);
+  border-radius: var(--radius-sm);
+  text-shadow: 0 1px 3px var(--color-black);
   transition:
     transform 0.14s ease,
     filter 0.14s ease;
@@ -9021,8 +9105,8 @@
   padding: 0 4px;
   font-size: 0.68rem;
   font-weight: 900;
-  color: #0b0c0e;
-  background: linear-gradient(180deg, #f0d68c, #b08d3e);
+  color: var(--color-surface-900);
+  background: linear-gradient(180deg, #f0d68c, var(--color-gold-600));
   clip-path: polygon(4px 0, 100% 0, calc(100% - 4px) 100%, 0 100%);
 }
 /* Cards raised big in the slide, readable even on desktop. */
@@ -9083,7 +9167,7 @@
   font-size: 1.3rem;
   font-weight: 900;
   color: #fff3d6;
-  text-shadow: 0 2px 6px #000;
+  text-shadow: 0 2px 6px var(--color-black);
   line-height: 1;
 }
 .skillZone .skillPlaque {
@@ -9206,8 +9290,8 @@
   width: fit-content;
   max-width: min(840px, 97vw);
   bottom: 134px;
-  border: 1px solid rgba(217, 185, 104, 0.55);
-  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.85);
+  border: 1px solid color-mix(in srgb, var(--color-gold-300) 55%, transparent);
+  box-shadow: 0 18px 44px color-mix(in srgb, var(--color-black) 85%, transparent);
 }
 @media (max-height: 500px) and (orientation: landscape) {
   .cardDrawer {
@@ -9229,11 +9313,11 @@
    Plaque: rarity gradient, gold hairline, notched right edge,
    double-ring element orb, damage in a dark notch. ── */
 .skillZone .skillPlaque {
-  border-radius: 10px 3px 3px 10px;
+  border-radius: var(--radius-md) var(--radius-sm) var(--radius-sm) var(--radius-md);
   box-shadow:
-    inset 0 1px 0 rgba(217, 185, 104, 0.35),
-    inset 0 -10px 18px rgba(0, 0, 0, 0.55),
-    0 4px 12px rgba(0, 0, 0, 0.6);
+    inset 0 1px 0 color-mix(in srgb, var(--color-gold-300) 35%, transparent),
+    inset 0 -10px 18px color-mix(in srgb, var(--color-black) 55%, transparent),
+    0 4px 12px color-mix(in srgb, var(--color-black) 60%, transparent);
   overflow: visible;
 }
 .skillZone .skillPlaque:hover:not(:disabled) {
@@ -9243,19 +9327,19 @@
 .skillZone .skillOrb {
   border-width: 2px;
   box-shadow:
-    0 0 0 2px rgba(0, 0, 0, 0.85),
-    0 0 0 3px rgba(217, 185, 104, 0.45),
-    inset 0 0 12px rgba(0, 0, 0, 0.8);
+    0 0 0 2px color-mix(in srgb, var(--color-black) 85%, transparent),
+    0 0 0 3px color-mix(in srgb, var(--color-gold-300) 45%, transparent),
+    inset 0 0 12px color-mix(in srgb, var(--color-black) 80%, transparent);
   background: radial-gradient(
     circle at 35% 30%,
-    rgba(255, 255, 255, 0.16),
-    rgba(0, 0, 0, 0.92) 72%
+    color-mix(in srgb, var(--color-white) 16%, transparent),
+    color-mix(in srgb, var(--color-black) 92%, transparent) 72%
   );
 }
 .skillZone .skillPlaqueName {
   white-space: normal;
   line-height: 1.08;
-  text-shadow: 0 1px 3px #000;
+  text-shadow: 0 1px 3px var(--color-black);
 }
 .skillZone .skillPlaqueDetail {
   text-transform: uppercase;
@@ -9264,7 +9348,7 @@
   color: rgba(242, 231, 205, 0.72);
 }
 .skillDamage {
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
 }
 .skillCooldownOrb {
   flex-shrink: 0;
@@ -9282,12 +9366,12 @@
   color: #a8ece2;
   background: radial-gradient(circle at 35% 30%, #14655c, #04211e 74%);
   border: 1px solid #2fae9d;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   box-shadow:
-    0 2px 7px rgba(0, 0, 0, 0.85),
-    inset 0 0 0 2px rgba(0, 0, 0, 0.55),
+    0 2px 7px color-mix(in srgb, var(--color-black) 85%, transparent),
+    inset 0 0 0 2px color-mix(in srgb, var(--color-black) 55%, transparent),
     0 0 9px rgba(47, 174, 157, 0.35);
-  text-shadow: 0 1px 2px #000;
+  text-shadow: 0 1px 2px var(--color-black);
 }
 .skillCooldownOrb svg {
   width: 10px;
@@ -9299,7 +9383,7 @@
   background: radial-gradient(circle at 35% 30%, #7fe3d4, #2fae9d 76%);
   border-color: #a8ece2;
   box-shadow:
-    0 2px 7px rgba(0, 0, 0, 0.85),
+    0 2px 7px color-mix(in srgb, var(--color-black) 85%, transparent),
     0 0 14px rgba(47, 174, 157, 0.75);
   text-shadow: none;
 }
@@ -9307,8 +9391,8 @@
 .cardsDrawerButtonOpen {
   filter: brightness(1.3);
   box-shadow:
-    0 0 18px rgba(176, 141, 62, 0.55),
-    inset 0 0 0 1px rgba(217, 185, 104, 0.8);
+    0 0 18px color-mix(in srgb, var(--color-gold-600) 55%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--color-gold-300) 80%, transparent);
 }
 /* Hover explanation panel under the enlarged card (27/12). */
 .hoverCardPreview {
@@ -9322,19 +9406,19 @@
 }
 .hoverCardInfo {
   padding: 0.55rem 0.65rem 0.6rem;
-  color: #f2e7cd;
+  color: var(--color-text-warm);
   background: linear-gradient(
     180deg,
     rgba(18, 14, 16, 0.97),
-    rgba(6, 4, 6, 0.97)
+    color-mix(in srgb, var(--color-surface-950) 97%, transparent)
   );
-  border: 1px solid rgba(217, 185, 104, 0.6);
+  border: 1px solid color-mix(in srgb, var(--color-gold-300) 60%, transparent);
   /* Radius padrao (Humberto, 27/12): 4px em botoes e caixas de
      aviso; chips (mana, rounds) mantem o arredondamento maior. */
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   box-shadow:
-    0 14px 34px rgba(0, 0, 0, 0.9),
-    inset 0 1px 0 rgba(217, 185, 104, 0.3);
+    0 14px 34px color-mix(in srgb, var(--color-black) 90%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--color-gold-300) 30%, transparent);
 }
 .hoverCardInfo strong {
   display: block;
@@ -9369,11 +9453,11 @@
   align-items: center;
   gap: 0.22rem;
   padding: 0.14rem 0.45rem;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   font-size: 0.7rem;
   font-weight: 700;
-  background: rgba(58, 10, 14, 0.85);
-  border: 1px solid rgba(217, 185, 104, 0.5);
+  background: color-mix(in srgb, var(--color-red-925) 85%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-gold-300) 50%, transparent);
 }
 @media (max-height: 500px) and (orientation: landscape) {
   .skillCooldownOrb {
@@ -9464,13 +9548,13 @@
   color: #e8cf8f;
   background: linear-gradient(
     180deg,
-    rgba(58, 10, 14, 0.95),
+    color-mix(in srgb, var(--color-red-925) 95%, transparent),
     rgba(16, 4, 7, 0.97)
   );
-  border: 1px solid rgba(217, 185, 104, 0.6);
-  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, var(--color-gold-300) 60%, transparent);
+  border-radius: var(--radius-md);
   cursor: pointer;
-  text-shadow: 0 1px 3px #000;
+  text-shadow: 0 1px 3px var(--color-black);
   transition:
     filter 0.14s ease,
     transform 0.14s ease;
@@ -9485,7 +9569,7 @@
 /* Skill plaque: whole border, no clip cut on the right. */
 .skillZone .skillPlaque {
   clip-path: none;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   overflow: visible;
   /* room on the left for the overflowing orb */
   padding-left: 0.55rem;
@@ -9511,7 +9595,7 @@
   flex-direction: row;
   gap: 0.22rem;
   padding: 0.28rem 0.42rem;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   color: #f0c46a;
   background: linear-gradient(
     180deg,
@@ -9520,8 +9604,8 @@
   );
   border: 1px solid rgba(232, 179, 74, 0.75);
   box-shadow:
-    inset 0 0 8px rgba(0, 0, 0, 0.8),
-    0 2px 6px rgba(0, 0, 0, 0.7);
+    inset 0 0 8px color-mix(in srgb, var(--color-black) 80%, transparent),
+    0 2px 6px color-mix(in srgb, var(--color-black) 70%, transparent);
   font-size: 0.82rem;
 }
 .skillCooldownOrb svg {
@@ -9536,7 +9620,7 @@
   border-color: #f6d488;
   box-shadow:
     0 0 12px rgba(232, 179, 74, 0.65),
-    0 2px 6px rgba(0, 0, 0, 0.7);
+    0 2px 6px color-mix(in srgb, var(--color-black) 70%, transparent);
 }
 @media (max-height: 500px) and (orientation: landscape) {
   .cardDrawerNav {
@@ -9755,11 +9839,11 @@
       rgba(122, 18, 28, 0.5),
       transparent 60%
     ),
-    linear-gradient(165deg, rgba(26, 18, 20, 0.98), rgba(5, 4, 6, 0.99)); */
-  border: 1px solid rgba(217, 185, 104, 0.55);
-  border-radius: 0 10px 10px 10px;
+    linear-gradient(165deg, rgba(26, 18, 20, 0.98), color-mix(in srgb, var(--color-surface-950) 99%, transparent)); */
+  border: 1px solid color-mix(in srgb, var(--color-gold-300) 55%, transparent);
+  border-radius: var(--radius-none) var(--radius-md) var(--radius-md) var(--radius-md);
   box-shadow:
-    0 22px 48px rgba(0, 0, 0, 0.9),
+    0 22px 48px color-mix(in srgb, var(--color-black) 90%, transparent),
     inset 0 1px 0 rgba(255, 233, 184, 0.14);
 }
 .plateDetailsHead {
@@ -9771,12 +9855,12 @@
   flex-shrink: 0;
   display: grid;
   place-items: center;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   border: 2px solid;
   background: radial-gradient(
     circle at 35% 30%,
-    rgba(255, 255, 255, 0.16),
-    rgba(0, 0, 0, 0.92) 70%
+    color-mix(in srgb, var(--color-white) 16%, transparent),
+    color-mix(in srgb, var(--color-black) 92%, transparent) 70%
   );
 }
 .plateDetailsTitle {
@@ -9802,7 +9886,7 @@
   width: 38px;
   height: 38px;
   min-width: 38px;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   background-color: var(--main-bg-gradient);
   border: 0;
 }
@@ -9820,23 +9904,23 @@
   align-items: center;
   gap: 0.32rem;
   padding: 0.26rem 0.55rem;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   font-size: 0.72rem;
   font-weight: 600;
   color: #ecdfc2;
   background: linear-gradient(
     to right,
-    rgba(14, 8, 10, 0.95),
-    rgba(14, 8, 10, 0.95),
+    color-mix(in srgb, var(--color-surface-900) 95%, transparent),
+    color-mix(in srgb, var(--color-surface-900) 95%, transparent),
     rgba(58, 20, 26, 0.85)
   );
-  border: 1px solid rgba(217, 185, 104, 0.38);
+  border: 1px solid color-mix(in srgb, var(--color-gold-300) 38%, transparent);
 }
 .plateChip svg {
   flex-shrink: 0;
 }
 .plateChipGold {
-  color: #ffe9b8;
+  color: var(--color-gold-200);
   border-color: rgba(232, 179, 74, 0.8);
   background: linear-gradient(
     180deg,
@@ -9846,13 +9930,13 @@
 }
 .platePassive {
   padding: 0.5rem 0.6rem;
-  border-radius: 4px;
-  background: rgba(0, 0, 0, 0.55);
-  border: 1px solid rgba(217, 185, 104, 0.18);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--color-black) 55%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-gold-300) 18%, transparent);
   border-left: 3px solid rgba(176, 32, 48, 0.85);
 }
 .platePassive strong {
-  color: #ffb59d;
+  color: var(--color-red-200);
 }
 .detailStats {
   gap: 0.36rem;
@@ -9860,13 +9944,13 @@
 }
 .detailStat {
   padding: 0.42rem 0.12rem 0.34rem;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   background: linear-gradient(
     180deg,
     rgba(40, 26, 30, 0.92),
     rgba(6, 4, 7, 0.97)
   );
-  border: 1px solid rgba(217, 185, 104, 0.3);
+  border: 1px solid color-mix(in srgb, var(--color-gold-300) 30%, transparent);
   box-shadow: inset 0 1px 0 rgba(255, 233, 184, 0.1);
 }
 .detailStatIcon {
@@ -9896,7 +9980,7 @@
 .plateDetails .humanRow {
   margin-top: 0.55rem;
   padding: 0.45rem 0.6rem;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   background: linear-gradient(
     90deg,
     rgba(52, 34, 84, 0.55),
@@ -9922,7 +10006,7 @@
   flex-shrink: 0;
   display: grid;
   place-items: center;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   color: #d9c8ff;
   border: 2px solid rgba(150, 120, 220, 0.75);
   background: radial-gradient(
@@ -9941,17 +10025,17 @@
   content: "";
   flex: 1;
   height: 1px;
-  background: linear-gradient(90deg, rgba(217, 185, 104, 0.55), transparent);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--color-gold-300) 55%, transparent), transparent);
 }
 .plateSkills .opponentSkillRow {
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   background: linear-gradient(
     to right,
-    rgba(14, 8, 10, 0.95),
-    rgba(14, 8, 10, 0.95),
+    color-mix(in srgb, var(--color-surface-900) 95%, transparent),
+    color-mix(in srgb, var(--color-surface-900) 95%, transparent),
     rgba(58, 20, 26, 0.85)
   );
-  border: 1px solid rgba(217, 185, 104, 0.32);
+  border: 1px solid color-mix(in srgb, var(--color-gold-300) 32%, transparent);
 }
 .plateSkills .opponentSkillRow:hover {
   filter: brightness(1.18);
@@ -9984,12 +10068,12 @@
       rgba(140, 22, 34, 0.55),
       transparent 62%
     ),
-    linear-gradient(165deg, rgba(28, 19, 22, 0.98), rgba(5, 4, 6, 0.99));
-  border: 1.5px solid rgba(217, 185, 104, 0.75);
-  border-radius: 16px;
+    linear-gradient(165deg, rgba(28, 19, 22, 0.98), color-mix(in srgb, var(--color-surface-950) 99%, transparent));
+  border: 1.5px solid color-mix(in srgb, var(--color-gold-300) 75%, transparent);
+  border-radius: var(--radius-lg);
   clip-path: none;
   box-shadow:
-    0 24px 54px rgba(0, 0, 0, 0.92),
+    0 24px 54px color-mix(in srgb, var(--color-black) 92%, transparent),
     0 0 34px rgba(176, 32, 48, 0.35);
 }
 .reactionPopover::after {
@@ -10008,7 +10092,7 @@
   flex-shrink: 0;
   display: grid;
   place-items: center;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   color: #ffd9a8;
   border: 2px solid rgba(232, 179, 74, 0.85);
   background: radial-gradient(
@@ -10024,7 +10108,7 @@
   align-items: center;
   gap: 0.3rem;
   padding: 0.3rem 0.6rem;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   font-size: 1rem;
   font-weight: 800;
   color: #ffd9a8;
@@ -10053,16 +10137,16 @@
   font: inherit;
   color: #f4e8cd;
   cursor: pointer;
-  border-radius: 14px;
+  border-radius: var(--radius-lg);
   background: linear-gradient(
     90deg,
     rgba(84, 22, 32, 0.8),
     rgba(12, 8, 11, 0.96)
   );
-  border: 1px solid rgba(217, 185, 104, 0.5);
+  border: 1px solid color-mix(in srgb, var(--color-gold-300) 50%, transparent);
   box-shadow:
     inset 0 1px 0 rgba(255, 233, 184, 0.12),
-    0 8px 20px rgba(0, 0, 0, 0.55);
+    0 8px 20px color-mix(in srgb, var(--color-black) 55%, transparent);
   transition:
     transform 0.13s ease,
     filter 0.13s ease,
@@ -10071,7 +10155,7 @@
 .reactionOption:hover {
   transform: translateY(-2px);
   filter: brightness(1.22);
-  border-color: rgba(255, 214, 140, 0.95);
+  border-color: color-mix(in srgb, var(--color-gold-175) 95%, transparent);
 }
 .reactionOption:active {
   transform: scale(0.985);
@@ -10081,17 +10165,17 @@
   height: 58px;
   display: grid;
   place-items: center;
-  border-radius: 50%;
-  color: #ffe9b8;
+  border-radius: var(--radius-round);
+  color: var(--color-gold-200);
   border: 2px solid rgba(232, 179, 74, 0.8);
   background: radial-gradient(
     circle at 35% 30%,
     rgba(255, 233, 184, 0.22),
-    rgba(0, 0, 0, 0.94) 72%
+    color-mix(in srgb, var(--color-black) 94%, transparent) 72%
   );
   box-shadow:
-    0 0 16px rgba(217, 185, 104, 0.35),
-    inset 0 0 14px rgba(0, 0, 0, 0.85);
+    0 0 16px color-mix(in srgb, var(--color-gold-300) 35%, transparent),
+    inset 0 0 14px color-mix(in srgb, var(--color-black) 85%, transparent);
 }
 .reactionOptionBody {
   min-width: 0;
@@ -10102,7 +10186,7 @@
   font-family: var(--font-title);
   font-size: 1.02rem;
   letter-spacing: 0.4px;
-  color: #fff3da;
+  color: var(--color-gold-150);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -10125,20 +10209,20 @@
   align-items: center;
   gap: 0.26rem;
   padding: 0.16rem 0.48rem;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   font-size: 0.76rem;
   font-weight: 700;
-  color: #ffe9b8;
-  background: rgba(0, 0, 0, 0.6);
-  border: 1px solid rgba(217, 185, 104, 0.45);
+  color: var(--color-gold-200);
+  background: color-mix(in srgb, var(--color-black) 60%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-gold-300) 45%, transparent);
 }
 .reactionUseBtn {
   display: grid;
   place-items: center;
   min-height: 48px;
   padding: 0.45rem 0.85rem;
-  border-radius: 12px;
-  border: 1px solid rgba(255, 214, 140, 0.95);
+  border-radius: var(--radius-md);
+  border: 1px solid color-mix(in srgb, var(--color-gold-175) 95%, transparent);
   background: linear-gradient(180deg, #a97c2a, #5e3d10);
   color: #fff7e2;
   font-family: var(--font-title);
@@ -10146,7 +10230,7 @@
   font-weight: 800;
   letter-spacing: 0.4px;
   box-shadow:
-    0 6px 16px rgba(0, 0, 0, 0.6),
+    0 6px 16px color-mix(in srgb, var(--color-black) 60%, transparent),
     inset 0 1px 0 rgba(255, 240, 200, 0.5);
 }
 .reactionPopover .reactionPassBtn {
@@ -10158,7 +10242,7 @@
   min-height: 48px;
   margin-top: 0.55rem;
   padding: 0.45rem 0.7rem;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   border: 1px solid rgba(200, 190, 170, 0.35);
   background: linear-gradient(
     180deg,
@@ -10179,7 +10263,7 @@
 .reactionPopover .reactionPassBtn:hover {
   filter: brightness(1.2);
   border-color: rgba(230, 220, 195, 0.6);
-  color: #fff3da;
+  color: var(--color-gold-150);
 }
 @media (max-height: 500px) and (orientation: landscape) {
   .reactionPopover {
@@ -10248,7 +10332,7 @@
 .battleMenuFloat .soundButton {
   animation: none;
   background: linear-gradient(165deg, #241d20, #080609);
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.78);
+  box-shadow: 0 10px 24px color-mix(in srgb, var(--color-black) 78%, transparent);
 }
 .battleMenuFloat .soundButton:hover {
   transform: none;
@@ -10292,11 +10376,11 @@
 /* Opaque icon disc: solid element-tinted black, no transparency
    for the rarity background to show through. */
 .skillZone .skillOrb {
-  background: #050505;
+  background: var(--color-bg);
   background: radial-gradient(
     circle at 35% 30%,
-    color-mix(in srgb, currentColor 34%, #050505),
-    #050505 74%
+    color-mix(in srgb, currentColor 34%, var(--color-bg)),
+    var(--color-bg) 74%
   );
 }
 /* Icon side of the plaque fully rounded, following the orb, so
@@ -10461,13 +10545,13 @@
   justify-self: start;
   width: min(260px, calc(50vw - 92px));
   margin-left: 0.85rem;
-  border-color: rgba(176, 141, 62, 0.72);
+  border-color: color-mix(in srgb, var(--color-gold-600) 72%, transparent);
   background:
-    linear-gradient(165deg, rgba(58, 10, 14, 0.94), rgba(5, 4, 6, 0.97) 58%),
+    linear-gradient(165deg, color-mix(in srgb, var(--color-red-925) 94%, transparent), color-mix(in srgb, var(--color-surface-950) 97%, transparent) 58%),
     #050406;
   box-shadow:
-    0 16px 38px rgba(0, 0, 0, 0.92),
-    inset 0 1px 0 rgba(217, 185, 104, 0.34);
+    0 16px 38px color-mix(in srgb, var(--color-black) 92%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--color-gold-300) 34%, transparent);
 }
 .cardPreviewActions {
   display: flex;
@@ -10482,8 +10566,8 @@
   justify-content: center;
   gap: 0.42rem;
   padding: 0.58rem 1rem;
-  border-radius: 4px;
-  font-family: var(--font-title);
+  border-radius: var(--button-radius);
+  font-family: var(--button-font);
   font-size: 0.82rem;
   font-weight: 800;
   letter-spacing: 0.35px;
@@ -10494,28 +10578,21 @@
     box-shadow 0.16s ease;
 }
 .cardPreviewBack {
-  color: #e8dcc2;
-  background: linear-gradient(165deg, #2a2528, #090709 72%);
-  border: 1px solid rgba(217, 185, 104, 0.42);
-  box-shadow:
-    0 10px 24px rgba(0, 0, 0, 0.78),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  color: var(--button-secondary-text);
+  background: var(--button-secondary-bg);
+  border: 1px solid var(--button-secondary-border);
+  box-shadow: var(--button-secondary-shadow);
 }
 .cardPreviewPlay {
-  /* Dourado velho escuro (Humberto, 27/12): nada de botao amarelo
-     claro com borda amarela — fundo bronze escuro, borda marrom
-     quase preta e texto claro. */
-  color: #f2e7cd;
-  background: linear-gradient(165deg, #8a6a2f, #4f3a16 72%);
-  border: 1px solid #2e210d;
-  box-shadow:
-    0 10px 26px rgba(0, 0, 0, 0.82),
-    0 0 14px rgba(138, 106, 47, 0.3),
-    inset 0 1px 0 rgba(217, 185, 104, 0.35);
+  /* Mesmo token do botão principal do game inteiro. */
+  color: var(--button-primary-text);
+  background: var(--button-primary-bg);
+  border: 1px solid var(--button-primary-border);
+  box-shadow: var(--button-primary-shadow);
 }
 .cardPreviewBack:hover,
 .cardPreviewPlay:hover:not(:disabled) {
-  filter: brightness(1.12);
+  filter: brightness(var(--button-hover-brightness));
   transform: translateY(-1px);
 }
 .cardPreviewBack:active,
@@ -10524,8 +10601,11 @@
 }
 .cardPreviewPlay:disabled {
   cursor: not-allowed;
-  filter: grayscale(0.65) brightness(0.62);
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.78);
+  background: var(--button-disabled-bg);
+  border-color: var(--button-disabled-border);
+  color: var(--button-disabled-text);
+  box-shadow: none;
+  filter: none;
 }
 @media (max-height: 500px) and (orientation: landscape) {
   .cardPreviewBox {
@@ -10586,6 +10666,321 @@
   }
   .cardPreviewBack:hover,
   .cardPreviewPlay:hover:not(:disabled) {
+    transform: none;
+  }
+}
+
+/* ── Boxes de reação, vitória e derrota no padrão novo
+   (Humberto, 27/12): dark sólido do root, popup 14px, box
+   interno 8px, botão 4px, principal dourado vivo e ícones
+   no lugar de escrita longa. Só apresentação. ── */
+.overlay {
+  background: var(--backdrop);
+  backdrop-filter: none;
+}
+.battleEndCard {
+  width: min(560px, 100%);
+  padding: 1rem 1.1rem 1.1rem;
+  background: var(--popup-bg);
+  border: 1px solid var(--popup-border);
+  border-top: 3px solid var(--color-neutral-500);
+  border-radius: var(--popup-radius);
+  clip-path: none;
+  box-shadow: var(--popup-shadow);
+  color: var(--color-text);
+}
+.battleEndVictory {
+  border-top-color: var(--color-gold-600);
+}
+.battleEndDefeat {
+  border-top-color: var(--color-red-700);
+}
+.battleEndDraw {
+  border-top-color: var(--color-neutral-500);
+}
+.resultIcon {
+  width: 72px;
+  height: 72px;
+  margin: 0 auto;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-orb);
+  background: var(--color-surface-900);
+  border: 1px solid var(--box-border);
+  box-shadow: var(--shadow-inset-light), var(--shadow-sm);
+}
+.resultIconVictory {
+  color: var(--color-gold-300);
+  border-color: var(--color-gold-800);
+  background: linear-gradient(165deg, var(--rarity-legacy), var(--color-surface-950));
+}
+.resultIconDefeat {
+  color: var(--color-red-300);
+  border-color: var(--color-red-800);
+  background: linear-gradient(165deg, var(--color-red-950), var(--color-surface-950));
+}
+.resultIconDraw {
+  color: var(--color-text-muted);
+  background: linear-gradient(165deg, var(--color-surface-750), var(--color-surface-950));
+}
+.victoryText,
+.defeatText {
+  margin: 0.45rem 0 0.15rem;
+  font-size: 2rem;
+  letter-spacing: 2.5px;
+  text-shadow: none;
+}
+.victoryText {
+  color: var(--color-gold-200);
+}
+.defeatText {
+  color: var(--color-red-300);
+}
+.battleEndDraw .victoryText {
+  color: var(--color-text-strong);
+}
+.resultSub {
+  margin: 0;
+  color: var(--color-text-dim);
+  font-style: normal;
+  line-height: 1.35;
+}
+.rewardSection,
+.cardRewardSection {
+  margin-top: 0.8rem;
+  padding: 0.7rem 0.8rem 0.8rem;
+  background: var(--box-bg-soft);
+  border: 1px solid var(--box-border);
+  border-radius: var(--box-radius);
+  box-shadow: var(--shadow-inset-light);
+}
+.rewardTitle {
+  margin: 0 0 0.55rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  color: var(--color-gold-300);
+  font-size: 0.72rem;
+  letter-spacing: 2px;
+}
+.rewardItems {
+  gap: 0.4rem;
+}
+.rewardChip {
+  min-height: 32px;
+  padding: 0.32rem 0.65rem;
+  background: var(--chip-bg);
+  border: 1px solid var(--chip-border);
+  border-radius: var(--chip-radius);
+  clip-path: none;
+  color: var(--chip-text);
+  font-size: 0.78rem;
+}
+.rewardChip svg {
+  color: var(--color-gold-300);
+}
+.cardRewardChoices {
+  padding: 0.35rem 0.4rem 0.55rem;
+}
+.chosenCardText {
+  margin: 0.45rem 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  color: var(--color-text-dim);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+.resultStats {
+  margin-top: 0.75rem;
+  display: flex;
+  justify-content: center;
+  color: var(--color-text-dim);
+}
+.resultStats > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 30px;
+  padding: 0.28rem 0.65rem;
+  background: var(--chip-bg);
+  border: 1px solid var(--box-border);
+  border-radius: var(--chip-radius);
+  font-family: var(--font-title);
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+.resultStats svg {
+  color: var(--turn-amber);
+}
+.battleEndActions {
+  margin-top: 0.85rem;
+  gap: 0.55rem;
+}
+.battleEndActions > button {
+  min-width: 158px;
+  min-height: 44px;
+}
+
+.reactionPopover {
+  background: var(--popup-bg);
+  border: 1px solid var(--popup-border);
+  border-top: 3px solid var(--color-red-700);
+  border-radius: var(--popup-radius);
+  box-shadow: var(--popup-shadow);
+}
+.reactionPopoverTitle {
+  color: var(--color-text-strong);
+  font-family: var(--font-title);
+  font-weight: 800;
+}
+.reactionTitleOrb {
+  color: var(--color-gold-200);
+  border: 1px solid var(--color-gold-800);
+  background: linear-gradient(165deg, var(--color-red-950), var(--color-surface-950));
+  box-shadow: var(--shadow-inset-light), var(--shadow-sm);
+}
+.reactionIncoming {
+  color: var(--button-danger-text);
+  background: var(--button-danger-bg);
+  border: 1px solid var(--button-danger-border);
+  border-radius: var(--chip-radius);
+}
+.reactionPopoverText {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  color: var(--color-text-dim);
+  line-height: 1.35;
+}
+.reactionPopoverText strong {
+  color: var(--color-text-strong);
+}
+.reactionCritical {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.14rem 0.45rem;
+  color: var(--button-danger-text);
+  background: var(--button-danger-bg);
+  border: 1px solid var(--button-danger-border);
+  border-radius: var(--chip-radius);
+  font-family: var(--font-title);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+.reactionOption {
+  border-radius: var(--box-radius);
+  background: var(--box-bg-soft);
+  border: 1px solid var(--box-border);
+  box-shadow: var(--shadow-inset-light), var(--shadow-sm);
+  color: var(--color-text);
+}
+.reactionOption:hover {
+  transform: none;
+  filter: brightness(var(--button-hover-brightness));
+  border-color: var(--border-gold-strong);
+}
+.reactionOption:active {
+  transform: none;
+  filter: brightness(var(--button-active-brightness));
+}
+.reactionOption:focus-visible,
+.reactionPopover .reactionPassBtn:focus-visible {
+  outline: 2px solid var(--color-gold-300);
+  outline-offset: 2px;
+}
+.reactionOptionOrb {
+  color: var(--color-gold-200);
+  border: 1px solid var(--color-gold-800);
+  background: linear-gradient(165deg, var(--color-surface-750), var(--color-surface-950));
+  box-shadow: var(--shadow-inset-light);
+}
+.reactionOptionBody strong {
+  color: var(--color-text-strong);
+}
+.reactionOptionBody small {
+  color: var(--color-text-dim);
+}
+.reactionChips > span {
+  background: var(--chip-bg);
+  border: 1px solid var(--chip-border);
+  border-radius: var(--chip-radius);
+  color: var(--chip-text);
+}
+.reactionUseBtn {
+  min-height: 44px;
+  border-radius: var(--button-radius);
+  border: 1px solid var(--button-primary-border);
+  background: var(--button-primary-bg);
+  color: var(--button-primary-text);
+  box-shadow: var(--button-primary-shadow);
+}
+.reactionPopover .reactionPassBtn {
+  min-height: 44px;
+  clip-path: none;
+  border-radius: var(--button-radius);
+  border: 1px solid var(--button-secondary-border);
+  background: var(--button-secondary-bg);
+  color: var(--button-secondary-text);
+  box-shadow: var(--button-secondary-shadow);
+  font-family: var(--button-font);
+  font-size: 0.78rem;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+.reactionPopover .reactionPassBtn:hover {
+  filter: brightness(var(--button-hover-brightness));
+  border-color: var(--button-secondary-border);
+  color: var(--button-secondary-text);
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .battleEndCard {
+    width: min(620px, 100%);
+    padding: 0.65rem 0.85rem 0.75rem;
+  }
+  .resultIcon {
+    width: 52px;
+    height: 52px;
+  }
+  .resultIcon svg {
+    width: 30px;
+    height: 30px;
+  }
+  .victoryText,
+  .defeatText {
+    font-size: 1.55rem;
+    margin-top: 0.25rem;
+  }
+  .rewardSection,
+  .cardRewardSection {
+    margin-top: 0.5rem;
+    padding: 0.5rem 0.6rem 0.55rem;
+  }
+  .cardRewardChoices {
+    padding-top: 0.2rem;
+    transform: scale(0.78);
+    margin-bottom: -2.2rem;
+  }
+  .battleEndActions > button {
+    min-height: 40px;
+  }
+  .reactionUseBtn,
+  .reactionPopover .reactionPassBtn {
+    min-height: 40px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reactionOption {
+    transition: none;
+  }
+  .reactionOption:hover,
+  .reactionOption:active {
     transform: none;
   }
 }

@@ -26,7 +26,10 @@ export type BattleSoundKind =
   | "critical"
   | "shield"
   | "defensive"
-  | "construction";
+  | "construction"
+  | "forgeFuse"
+  | "forgeSuccess"
+  | "forgeFail";
 
 const MUTE_KEY = "nexus-battle-sound-muted";
 
@@ -505,6 +508,36 @@ export function playBattleSound(kind: BattleSoundKind): void {
         );
         noise({ dur: 0.28, filterFrom: 3600, filterTo: 900, type: "bandpass", gain: 0.24, delay: 0.34, q: 2.2 });
         impact(0.46, 0.95);
+        break;
+      case "forgeFuse":
+        // Relic charging in the forge: hammer taps on metal, rising
+        // shimmer gathering into the main circle (Humberto, 27/12).
+        [0, 0.28, 0.56, 0.84].forEach((delay, i) => {
+          tone({ from: 620 + i * 90, dur: 0.4, type: "square", gain: 0.06, delay });
+          tone({ from: 1240 + i * 180, dur: 0.3, type: "triangle", gain: 0.08, delay });
+        });
+        noise({ dur: 1.15, filterFrom: 700, filterTo: 3800, type: "bandpass", gain: 0.13, q: 2.2 });
+        crackle(12, 0.1, 1.0, 3400, 0.09);
+        tone({ from: 98, to: 196, dur: 1.15, type: "sine", gain: 0.34 });
+        break;
+      case "forgeSuccess":
+        // The glow bursts bigger: bright bells over a deep seal.
+        impact(0, 1.1);
+        [784, 988, 1175, 1568].forEach((f, i) =>
+          tone({ from: f, dur: 0.9, type: "sine", gain: 0.22, delay: i * 0.09 })
+        );
+        noise({ dur: 0.55, filterFrom: 4600, filterTo: 900, type: "bandpass", gain: 0.2, q: 1.8 });
+        tone({ from: 131, dur: 1.0, type: "sine", gain: 0.42, delay: 0.05 });
+        crackle(10, 0.1, 0.6, 3000, 0.08);
+        break;
+      case "forgeFail":
+        // The glow dies: metal cracks, pitch falls, ember hiss.
+        noise({ dur: 0.3, filterFrom: 3200, filterTo: 500, type: "bandpass", gain: 0.26, q: 1.6 });
+        [466, 370, 294].forEach((f, i) =>
+          tone({ from: f, to: f * 0.82, dur: 0.55, type: "triangle", gain: 0.2, delay: 0.08 + i * 0.16 })
+        );
+        tone({ from: 110, to: 55, dur: 0.9, type: "sine", gain: 0.42, delay: 0.1 });
+        crackle(6, 0.3, 0.5, 1800, 0.06);
         break;
       case "pass":
         tone({ from: 440, to: 330, dur: 0.16, type: "triangle", gain: 0.12 });

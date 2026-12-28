@@ -9,15 +9,15 @@
   flex-shrink: 0;
   margin-bottom: .8rem;
   padding: .5rem .7rem;
-  color: #c2a05a;
+  color: var(--color-gold-400);
   background:
     linear-gradient(180deg, rgba(10, 6, 8, .94), rgba(5, 3, 6, .96)),
     var(--menu-bg) center / cover no-repeat,
-    rgba(8, 7, 9, .94);
-  border: 1px solid rgba(217, 185, 104, .32);
-  border-radius: 8px;
-  box-shadow: inset 0 0 0 1px rgba(0,0,0,.65), 0 12px 30px rgba(0,0,0,.5);
-  font-family: 'Cinzel', serif;
+    color-mix(in srgb, var(--color-surface-900) 94%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-gold-300) 32%, transparent);
+  border-radius: var(--radius-md);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-black) 65%, transparent), 0 12px 30px color-mix(in srgb, var(--color-black) 50%, transparent);
+  font-family: var(--font-title);
 }
 
 .header::before {
@@ -25,7 +25,7 @@
   position: absolute;
   inset: 0 0 auto;
   height: 2px;
-  background: linear-gradient(90deg, transparent, #b08d3e, #a31621, transparent);
+  background: linear-gradient(90deg, transparent, var(--color-gold-600), var(--color-red-500), transparent);
   pointer-events: none;
 }
 
@@ -43,7 +43,7 @@
   min-height: 44px;
   padding: .25rem .5rem .25rem .35rem;
   border: 1px solid transparent;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   color: inherit;
   text-decoration: none;
   transition: border-color .2s, background .2s;
@@ -51,7 +51,7 @@
 
 .userLink:hover,
 .userLink:focus-visible {
-  border-color: rgba(217,185,104,.45);
+  border-color: color-mix(in srgb, var(--color-gold-300) 45%, transparent);
   background: rgba(90,24,24,.35);
   outline: none;
 }
@@ -64,7 +64,7 @@
 }
 
 .userLabel {
-  color: rgba(220,200,160,.58);
+  color: color-mix(in srgb, var(--color-text-muted) 58%, transparent);
   font-size: .58rem;
   font-weight: 700;
   letter-spacing: 1.6px;
@@ -74,8 +74,8 @@
 .userName {
   max-width: 220px;
   overflow: hidden;
-  color: #b8934a;
-  font-family: 'Cinzel Decorative', serif;
+  color: var(--color-gold-500);
+  font-family: var(--font-display);
   font-size: 1.18rem;
   letter-spacing: 1px;
   text-overflow: ellipsis;
@@ -86,10 +86,10 @@
 .level {
   flex-shrink: 0;
   padding: .38rem .55rem;
-  color: #cdb06a;
-  background: linear-gradient(135deg, #4d0a10, #a31621);
-  border: 1px solid rgba(217,185,104,.45);
-  border-radius: 4px;
+  color: var(--color-gold-400);
+  background: linear-gradient(135deg, var(--color-red-900), var(--color-red-500));
+  border: 1px solid color-mix(in srgb, var(--color-gold-300) 45%, transparent);
+  border-radius: var(--radius-sm);
   font-size: .68rem;
   font-weight: 800;
   letter-spacing: .7px;
@@ -108,10 +108,10 @@
   gap: .45rem;
   min-width: 96px;
   padding: .35rem .6rem;
-  color: #a8843c;
+  color: var(--color-gold-600);
   background: rgba(60,44,18,.42);
-  border: 1px solid rgba(217,185,104,.3);
-  border-radius: 5px;
+  border: 1px solid color-mix(in srgb, var(--color-gold-300) 30%, transparent);
+  border-radius: var(--radius-sm);
 }
 
 .balanceText {
@@ -121,7 +121,7 @@
 }
 
 .balance small {
-  color: rgba(220,200,160,.56);
+  color: color-mix(in srgb, var(--color-text-muted) 56%, transparent);
   font-size: .56rem;
   font-weight: 700;
   letter-spacing: 1.1px;
@@ -129,7 +129,7 @@
 }
 
 .balance strong {
-  color: #cdb06a;
+  color: var(--color-gold-400);
   font-size: .92rem;
 }
 
@@ -138,7 +138,7 @@
     gap: .45rem;
     margin-bottom: .4rem;
     padding: .32rem .45rem;
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
   }
   .identity { gap: .4rem; }
   .userLink { min-height: 40px; gap: .42rem; padding: .16rem .36rem .16rem .24rem; }

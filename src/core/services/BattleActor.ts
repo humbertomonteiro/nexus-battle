@@ -79,7 +79,6 @@ export class BattleActor {
         const charge = this.consumeCharge(attacker, result);
         const heal = attacker.stats.hpMax * (skill.healPercent / 100) *
           (1 + attacker.healPowerPercent(skill.element) / 100) *
-          (1 + attacker.relicSkillPercentFor(skill.element) / 100) *
           (1 + amplificationPercent / 100) *
           (1 + charge / 100) *
           (1 + Math.max(0, attacker.getEffectiveStat("elementalAtk") - 20) / 200);
@@ -149,7 +148,6 @@ export class BattleActor {
           const heal =
             attacker.stats.hpMax * (f.healPercent / 100) *
             (1 + attacker.healPowerPercent(skill.element) / 100) *
-            (1 + attacker.relicSkillPercentFor(skill.element) / 100) *
             (1 + amplificationPercent / 100) *
             (1 + charge / 100);
           const before = attacker.stats.hp;
@@ -205,10 +203,7 @@ export class BattleActor {
     );
 
     const elementBoost =
-      1 +
-      (attacker.elementBoostPercent(skill.element) +
-        attacker.relicSkillPercentFor(skill.element)) /
-        100;
+      1 + attacker.elementBoostPercent(skill.element) / 100;
     const executeBoost =
       1 + attacker.executeBonusPercent((target.stats.hp / target.stats.hpMax) * 100) / 100;
     // Ímpeto charge intensifies this skill, whatever its kind (25/12).
@@ -395,11 +390,7 @@ export class BattleActor {
     if (skill.healPercent || skill.damage <= 0) return 0;
     const base =
       attacker.getEffectiveStat(BattleActor.attackStatFor(skill)) + skill.damage;
-    const boost =
-      1 +
-      (attacker.elementBoostPercent(skill.element) +
-        attacker.relicSkillPercentFor(skill.element)) /
-        100;
+    const boost = 1 + attacker.elementBoostPercent(skill.element) / 100;
     return Math.max(1, Math.round(base * boost * (1 + amplificationPercent / 100) * (1 - targetDef / 100)));
   }
 

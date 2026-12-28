@@ -59,6 +59,20 @@ async function click(host: HTMLElement, label: string) {
 }
 
 describe("telas da dupla", () => {
+  beforeEach(() => {
+    // Desktop por padrão: hover existe; o teste mobile troca.
+    window.matchMedia = ((query: string) => ({
+      matches: false,
+      media: query,
+      onchange: null,
+      addListener: jest.fn(),
+      removeListener: jest.fn(),
+      addEventListener: jest.fn(),
+      removeEventListener: jest.fn(),
+      dispatchEvent: jest.fn(),
+    })) as typeof window.matchMedia;
+  });
+
   test("principal oferece as duas entradas, sem distribuir pontos", async () => {
     const opened: string[] = [];
     let training = 0;
@@ -129,7 +143,7 @@ describe("telas da dupla", () => {
     expect(host.textContent).toContain("Nenhuma relíquia ainda");
 
     await click(host, "Forja");
-    expect(host.textContent).toContain("Aprimore, crie e funda");
+    expect(host.textContent).toContain("Aprimore, construa e funda");
     expect(host.textContent).toContain("Aprimorar");
     expect(host.textContent).not.toContain("Melhore um card");
     // Explicação longa fora da tela: só abre no "?" (25/12).
@@ -154,28 +168,36 @@ describe("telas da dupla", () => {
     // Forja redesenhada (Humberto, 26/12): tres acoes sob o
     // subtitulo, sem busca nem filtros; deck/todos abre a lista
     // e escolher fecha a lista melhorando o card escolhido.
-    expect(host.textContent).toContain("Melhorar card");
-    expect(host.textContent).toContain("Criar card");
-    expect(host.textContent).toContain("Fundir relíquias");
+    expect(host.textContent).toContain("Aprimorar");
+    expect(host.textContent).toContain("Construir");
+    expect(host.textContent).toContain("Fundir");
     expect(host.querySelector('input[type="search"]')).toBeNull();
     expect(host.querySelector('[aria-label="Abrir filtros"]')).toBeNull();
-    await click(host, "Criar card");
+    await click(host, "Construir");
     // Criar (26/12 noite, redesenho): duas colunas, receita a
     // esquerda e escolhas a direita; sem escolher, receita vazia
     // e botão inativo.
-    expect(host.textContent).toContain("Selecione o pergaminho de forja");
+    expect(host.textContent).toContain("Escolher receita");
     expect(host.textContent).toContain("Sem pergaminho");
     expect(host.textContent).toContain("As subclasses aparecem aqui");
-    const createButton = [...host.querySelectorAll("button")].find((b) =>
-      b.textContent?.includes("Criar na forja")
+    const createButton = [...host.querySelectorAll("button")].find(
+      (b) => b.classList.contains("forgeButton") && b.textContent?.trim() === "Construir" && b.disabled
     ) as HTMLButtonElement;
     expect(createButton.disabled).toBe(true);
-    await click(host, "Selecione o pergaminho de forja");
+    await click(host, "Escolher receita");
     expect(host.querySelector('[aria-label="Lista de pergaminhos"]')).toBeTruthy();
     expect(host.querySelector('[aria-label="Filtro de tipo do pergaminho"]')).toBeTruthy();
     expect(host.querySelector('[aria-label="Filtro de raridade do pergaminho"]')).toBeTruthy();
     expect(host.querySelector('[aria-label="Filtro de categoria do pergaminho"]')).toBeTruthy();
     expect(host.textContent).toContain("Pergaminho de Arma Comum");
+    // Mostrador de receitas (27/12): card com itens necessários,
+    // não só uma linha de lista.
+    expect(host.querySelector('[aria-label="Mostrador de receitas"]')).toBeTruthy();
+    expect(
+      host.querySelector(
+        '[aria-label="Itens necessários para Pergaminho de Arma Comum"]'
+      )?.textContent
+    ).toContain("60 moedas");
     // Filtro por tipo: só duas mãos.
     const typeFilter = host.querySelector(
       '[aria-label="Filtro de tipo do pergaminho"]'
@@ -206,7 +228,7 @@ describe("telas da dupla", () => {
     expect(createButton.disabled).toBe(true);
 
     // Armadura lendária: subclasse com ícone, sem ataque de arma.
-    await click(host, "Selecione o pergaminho de forja");
+    await click(host, "Trocar receita");
     const typeFilter2 = host.querySelector(
       '[aria-label="Filtro de tipo do pergaminho"]'
     ) as HTMLSelectElement;
@@ -230,7 +252,7 @@ describe("telas da dupla", () => {
 
     // Biológica de elemento: material normal + Núcleo Elementar,
     // sem Fragmento Biológico; identidade e habilidade no card.
-    await click(host, "Selecione o pergaminho de forja");
+    await click(host, "Trocar receita");
     const kindFilter = host.querySelector(
       '[aria-label="Filtro de categoria do pergaminho"]'
     ) as HTMLSelectElement;
@@ -257,7 +279,7 @@ describe("telas da dupla", () => {
     expect(host.textContent).toContain("Valor para criar:");
 
     // Escudo biológico híbrido: só pool, fragmento + núcleo.
-    await click(host, "Selecione o pergaminho de forja");
+    await click(host, "Trocar receita");
     const kindFilter2 = host.querySelector(
       '[aria-label="Filtro de categoria do pergaminho"]'
     ) as HTMLSelectElement;
@@ -274,37 +296,224 @@ describe("telas da dupla", () => {
     });
     await click(host, "Pergaminho Biológico de Escudo · Híbrida");
     expect(host.textContent).toContain("só pool de resistência");
-    // Híbrida escolhe raça e elemento nos quadrados.
+    // Híbrida escolhe raça e elemento nos retângulos.
     await click(host, "Thalassai");
     await click(host, "Água");
     expect(host.textContent).toContain("Cura de Água");
     expect(host.textContent).toContain("Fragmento Biológico");
     expect(host.textContent).toContain("Núcleo Elementar");
     expect(host.textContent).toContain("Metal de Escama Antiga");
-    await click(host, "Fundir relíquias");
+    // Criar de verdade: o card surge na frente da área da receita.
+    player.activeNexian.gainExp(100);
+    await click(host, "Trocar receita");
+    const kindFilter3 = host.querySelector(
+      '[aria-label="Filtro de categoria do pergaminho"]'
+    ) as HTMLSelectElement;
+    await act(async () => {
+      kindFilter3.value = "all";
+      kindFilter3.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    const typeFilter4 = host.querySelector(
+      '[aria-label="Filtro de tipo do pergaminho"]'
+    ) as HTMLSelectElement;
+    await act(async () => {
+      typeFilter4.value = "weapon";
+      typeFilter4.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    await click(host, "Pergaminho de Arma Comum");
+    expect(
+      [...host.querySelectorAll("button[data-tone]")].find((b) =>
+        b.textContent?.includes("Ataque físico")
+      )?.getAttribute("data-tone")
+    ).toBe("physical");
+    const buildButton = [...host.querySelectorAll("button")].find(
+      (b) => b.classList.contains("forgeButton") && b.textContent?.trim() === "Construir" && !b.disabled
+    ) as HTMLButtonElement;
+    await act(async () => { buildButton.click(); });
+    expect(host.textContent).toContain("nasceu na forja");
+    expect(
+      host
+        .querySelector('[aria-label="Receita de criação"]')
+        ?.querySelector('[aria-label^="Card criado "]')
+    ).toBeTruthy();
+    await click(host, "Fundir");
     // Fundir existe de verdade (27/12): nada de "Em breve".
-    expect(host.textContent).toContain("Selecione a relíquia principal");
+    expect(host.textContent).toContain("Selecionar relíquia");
+    expect(host.textContent).toContain("Fundir para alcançar outro nível");
+    expect(host.textContent).toContain("Comum → rara 85%");
     expect(host.textContent).not.toContain("Em breve");
-    await click(host, "Melhorar card");
+    await click(host, "Aprimorar");
     await click(host, "Cards");
-    // Busca e botão de filtro dentro da lista (26/12).
+    // Mostrador compartilhado sobe como na batalha (27/12 noite):
+    // busca e filtros dentro dele, mana fora da build.
+    const showcase = host.querySelector("[data-card-showcase]");
+    expect(showcase).toBeTruthy();
     expect(host.querySelector('input[type="search"]')).toBeTruthy();
-    expect(host.querySelector('[aria-label="Abrir filtros"]')).toBeTruthy();
+    // Filtros só de ícones (27/12): slots sem caixa, gema de
+    // raridade e biológica com raça/elemento/híbrida.
+    expect(host.querySelector('[aria-label="Abrir filtros"]')).toBeNull();
+    for (const id of [
+      "all",
+      "helmet",
+      "chestplate",
+      "gauntlets",
+      "greaves",
+      "weapon",
+      "shield",
+      "common",
+      "rare",
+      "legendary",
+      "biological-all",
+      "biological-people",
+      "biological-element",
+      "biological-hybrid",
+    ]) {
+      const iconFilter = showcase!.querySelector(
+        `[data-card-icon-filter="${id}"]`,
+      ) as HTMLButtonElement;
+      expect(iconFilter).toBeTruthy();
+      expect(iconFilter.textContent?.trim()).toBe("");
+      expect(iconFilter.getAttribute("aria-label")).toContain("Filtrar:");
+    }
+    const helmetFilter = showcase!.querySelector(
+      '[data-card-icon-filter="helmet"]',
+    ) as HTMLButtonElement;
+    await act(async () => { helmetFilter.click(); });
+    expect(helmetFilter.getAttribute("aria-pressed")).toBe("true");
+    expect(
+      [...host.querySelectorAll('[aria-label^="Melhorar "]')].map((pick) =>
+        pick.getAttribute("aria-label"),
+      ),
+    ).toEqual(["Melhorar Elmo de Ferro", "Melhorar Lente de Mira"]);
+    const hybridFilter = showcase!.querySelector(
+      '[data-card-icon-filter="biological-hybrid"]',
+    ) as HTMLButtonElement;
+    await act(async () => { hybridFilter.click(); });
+    expect(hybridFilter.getAttribute("aria-pressed")).toBe("true");
+    // Sem cards no filtro: slot de card vazio, sem texto longo,
+    // avisando o filtro aplicado com botão de limpar (27/12).
+    const emptySlot = host.querySelector("[data-empty-card-slot]");
+    expect(emptySlot).toBeTruthy();
+    expect(emptySlot!.textContent).toContain("Nenhum card");
+    expect(emptySlot!.textContent).toContain("Filtro aplicado");
+    expect(host.textContent).not.toContain("Monte o deck no alquimista");
+    const clearFilters = [...emptySlot!.querySelectorAll("button")].find(
+      (b) => b.textContent?.trim() === "Limpar filtros",
+    ) as HTMLButtonElement;
+    expect(clearFilters).toBeTruthy();
+    await act(async () => { clearFilters.click(); });
+    // Limpar traz os cards de volta e o slot vazio some.
+    expect(host.querySelector("[data-empty-card-slot]")).toBeNull();
+    expect(
+      host.querySelectorAll('[aria-label^="Melhorar "]').length,
+    ).toBeGreaterThan(0);
+    const allFilter = showcase!.querySelector(
+      '[data-card-icon-filter="all"]',
+    ) as HTMLButtonElement;
+    expect(allFilter.getAttribute("aria-pressed")).toBe("true");
+    // Indicador de mana também no selecionador (foto 27/12).
+    expect(
+      showcase!.querySelector('[aria-label="Melhorar Espada Curta"] [data-card-cost]')
+        ?.textContent?.trim(),
+    ).toBe("1");
+    expect(
+      host.querySelector('button[aria-label="Cartas anteriores"]')
+    ).toBeTruthy();
+    expect(
+      host.querySelector('button[aria-label="Próximas cartas"]')
+    ).toBeTruthy();
     expect(host.textContent).toContain("aprimorado");
-    // A lista mostra os cards de verdade, clicáveis (26/12).
+    // O mostrador mostra os cards de verdade, clicáveis.
     const picks = [...host.querySelectorAll('[aria-label^="Melhorar "]')];
     expect(picks.length).toBeGreaterThan(0);
-    expect(picks[0].textContent).toContain("Elmo de Ferro");
+    expect(picks[0].textContent).toContain("Espada Curta");
     await act(async () => { (picks[0] as HTMLElement).click(); });
-    // Lista fechou e o detalhe de melhorar voltou.
+    // Mostrador fechou e o detalhe de melhorar voltou.
+    expect(host.querySelector("[data-card-showcase]")).toBeNull();
     expect(host.textContent).toContain("Aprimorar");
     expect(host.textContent).toContain("Deck 1");
+    // Selecionado também mostra o indicador de mana (foto 27/12).
+    const selectedCost = host.querySelector(
+      '[aria-label="Ampliar Espada Curta"] [data-card-cost]'
+    );
+    expect(selectedCost).toBeTruthy();
+    expect(selectedCost!.textContent?.trim()).toBe("1");
+    // E o zoom do selecionado também mostra o custo.
+    const selectedCard = host.querySelector(
+      '[aria-label="Ampliar Espada Curta"]'
+    ) as HTMLElement;
+    await act(async () => { selectedCard.click(); });
+    const zoom = document.body.querySelector('[role="dialog"]');
+    expect(zoom).toBeTruthy();
+    expect(zoom!.querySelector("[data-card-cost]")?.textContent?.trim()).toBe("1");
+    await act(async () => {
+      (zoom!.querySelector('[aria-label="Fechar carta ampliada"]') as HTMLElement).click();
+    });
 
     await click(host, "Decks");
     expect(host.textContent).toContain("Montagem de Deck");
     expect(host.textContent).toContain("Deck Iniciante");
     expect(host.textContent).toContain("Deck 2");
     expect(host.textContent).toContain("Deck 3");
+  });
+
+  test("forja mobile: toque no mostrador abre detalhe ao lado, com mana", async () => {
+    const originalMatchMedia = window.matchMedia;
+    window.matchMedia = ((query: string) => ({
+      matches: query === "(hover: none) and (pointer: coarse)",
+      media: query,
+      onchange: null,
+      addListener: jest.fn(),
+      removeListener: jest.fn(),
+      addEventListener: jest.fn(),
+      removeEventListener: jest.fn(),
+      dispatchEvent: jest.fn(),
+    })) as typeof window.matchMedia;
+    try {
+      const host = await render(
+        <AlchemistScreen
+          player={makePlayer()}
+          createPlayer={() => undefined}
+          onBack={() => undefined}
+          onSwitch={() => undefined}
+        />
+      );
+      await click(host, "Forja");
+      await click(host, "Deck 1");
+      const pick = host.querySelector(
+        '[aria-label="Melhorar Espada Curta"]'
+      ) as HTMLButtonElement;
+      expect(pick).toBeTruthy();
+      await act(async () => { pick.click(); });
+      const explanation = host.querySelector(
+        '[data-card-explanation="Espada Curta"]'
+      );
+      expect(explanation).toBeTruthy();
+      expect(explanation!.className).toContain("tapInfo");
+      // Mana no detalhe do toque, no card tocado e no mostrador.
+      expect(explanation!.textContent).toContain("1 mana");
+      expect(explanation!.textContent).toContain("atk físico");
+      expect(
+        host.querySelector(
+          '[data-card-showcase] [aria-label="Melhorar Espada Curta"] [data-card-cost]'
+        )?.textContent?.trim()
+      ).toBe("1");
+      expect(
+        host.querySelector(
+          '[role="dialog"][aria-label="Detalhes de Espada Curta"] [data-card-cost]'
+        )?.textContent?.trim()
+      ).toBe("1");
+      await click(host, "Aprimorar este card");
+      expect(host.querySelector("[data-card-showcase]")).toBeNull();
+      expect(host.textContent).toContain("Espada Curta");
+      // Depois de selecionar, o detalhe segue mostrando a mana.
+      expect(
+        host.querySelector('[aria-label="Ampliar Espada Curta"] [data-card-cost]')
+          ?.textContent?.trim()
+      ).toBe("1");
+    } finally {
+      window.matchMedia = originalMatchMedia;
+    }
   });
 
   test("forja: card de custo 1 não oferece o afixo Leve", async () => {

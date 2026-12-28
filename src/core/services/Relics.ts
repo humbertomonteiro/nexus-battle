@@ -1,33 +1,48 @@
-import type { NexianElement } from "../types/Types";
-import type { HumanArtifact } from "./Economy";
-
 /**
- * Human relics (Fase 5.6, Humberto 25/12): the alchemist's build.
- * Three slots, one of each type -- Manopla (synergy + mana),
- * Martelo (forge / card effects) and Orbe (speed % + skill buff).
- * Each type has three variations so the same slot supports
- * different builds. Rarities: common -> rare -> legendary ->
- * Legado, percentages starting minimal and growing; speed is the
- * hardest to build, so its numbers are the smallest.
+ * Human relics (Fase 5.6, Humberto 25/12; random attributes
+ * 27/12 night): the alchemist's build. Three slots, one of
+ * each type -- Manopla, Martelo, Orbe. Families (27/12):
+ * Manopla da Sinergia and Manopla do Fluxo (mana, rare and
+ * up only -- +1 mana at the start is too strong; Vínculo is
+ * gone), the three Martelos (weapon / armor / duration
+ * cards), Orbe do Elemento (+elemental attack) and Orbe da
+ * Força (+physical attack). The old speed/skill/affinity
+ * orbs are gone; saves carrying them migrate to the closest
+ * living family.
  *
- * Relics drop ONLY in the story, in specific phases of each area
- * (his decision) -- nothing in training drops them. Until the
- * story exists, the DEV key unlocks copies for testing without
- * contaminating the real collection.
+ * Every relic rolls its own attributes (27/12): the primary
+ * value is an integer inside the rarity band (low in common,
+ * higher in rare); legendary adds a percentage roll and
+ * Legado a higher integer plus a higher percentage. For
+ * synergy/hammer the percentage is potency over the primary
+ * effect; for the orbs it is % of the attack stat itself.
+ * The roll's position inside the band is the grade: Grau I
+ * up to 30% of the band, Grau II above 30%, Grau III above
+ * 60% -- so two relics of the same family/rarity differ and
+ * choosing the main one to fuse matters. Relics never drop
+ * with an affix: the affix comes later, in the human's
+ * relic tab (field reserved, nothing generates it yet).
  *
- * Synergy numbers were cut after simulation: mana bonus outside
- * the mana variation made evolution near-guaranteed both sides,
- * so only the mana variation carries mana.
+ * Relics drop ONLY in the story, in specific phases of each
+ * area (his decision) -- nothing in training drops them.
+ * Until the story exists, the DEV key unlocks copies for
+ * testing without contaminating the real collection; DEV
+ * rolls are seeded by uid so a copy never rerolls on render.
  *
- * Improvement is sacrifice: 3 relics of the same type and rarity
- * are sacrificed to raise the main one step. Common -> rare is
- * guaranteed; rare -> legendary is 60% (main kept, sacrifices
- * lost on failure); legendary -> Legado is guaranteed and spends
- * jewels. Every number lives in RELICS / the catalog below.
+ * Fusing is sacrifice: ANY 3 relics of the same rarity as
+ * the main one (27/12 -- type/family no longer matter) are
+ * sacrificed to raise it one step, keeping its family and
+ * rerolling its attributes inside the new band. Chances
+ * (Humberto, 27/12 night): common -> rare 85%, rare ->
+ * legendary 50%, legendary -> Legado 30% -- or guaranteed
+ * spending jewels. On failure the main is kept (same rolls)
+ * and the sacrifices are lost. Every number lives in
+ * RELICS / the catalog below.
  */
 
 export type RelicType = "gauntlet" | "hammer" | "orb";
 export type RelicRarity = "common" | "rare" | "legendary" | "legacy";
+export type RelicGrade = 1 | 2 | 3;
 
 export const RELIC_TYPES: RelicType[] = ["gauntlet", "hammer", "orb"];
 export const RELIC_RARITIES: RelicRarity[] = [
@@ -50,25 +65,33 @@ export const RELIC_RARITY_LABELS: Record<RelicRarity, string> = {
   legacy: "LEGADO",
 };
 
+export const RELIC_GRADE_LABELS: Record<RelicGrade, string> = {
+  1: "Grau I",
+  2: "Grau II",
+  3: "Grau III",
+};
+
 export interface RelicBonus {
   /** +% synergy gained in battle (gauntlet). */
   synergyGainPercent: number;
-  /** Extra starting mana in round 1 (gauntlet). */
+  /** Extra starting mana in round 1 (gauntlet do Fluxo). */
   manaBonus: number;
   /** +% effect of materialized weapon cards (hammer). */
   weaponCardPercent: number;
   /** +% effect of materialized armor/shield cards (hammer). */
   armorCardPercent: number;
-  /** +% effect of every materialized card (hammer, duration variant). */
+  /** +% effect of every materialized card (hammer, duration). */
   allCardPercent: number;
   /** Extra duration rounds on materialized cards (hammer). */
   cardDurationBonus: number;
-  /** +% speed (orb) -- hardest stat, smallest numbers. */
-  speedPercent: number;
-  /** +% nexian skill damage/healing (orb). */
-  skillPercent: number;
-  /** +% skill damage/healing of the partner's primary element (orb). */
-  affinityPercent: number;
+  /** Flat elemental attack (Orbe do Elemento). */
+  elementalAtk: number;
+  /** +% elemental attack (Orbe do Elemento, legendary+). */
+  elementalAtkPercent: number;
+  /** Flat physical attack (Orbe da Força). */
+  physicalAtk: number;
+  /** +% physical attack (Orbe da Força, legendary+). */
+  physicalAtkPercent: number;
 }
 
 export const EMPTY_RELIC_BONUS: RelicBonus = {
@@ -78,9 +101,10 @@ export const EMPTY_RELIC_BONUS: RelicBonus = {
   armorCardPercent: 0,
   allCardPercent: 0,
   cardDurationBonus: 0,
-  speedPercent: 0,
-  skillPercent: 0,
-  affinityPercent: 0,
+  elementalAtk: 0,
+  elementalAtkPercent: 0,
+  physicalAtk: 0,
+  physicalAtkPercent: 0,
 };
 
 /** Caps so relic stacking never breaks the ceilings already set. */
@@ -88,42 +112,52 @@ export const RELICS = {
   synergyGainCap: 30,
   manaBonusCap: 1,
   cardEffectCap: 30,
-  speedCap: 15,
-  skillCap: 25,
+  atkFlatCap: 16,
+  atkPercentCap: 12,
   /** Sacrifices needed to raise the main relic one step. */
   sacrificeCount: 3,
   /** Success chance % per step (from rarity). */
-  sacrificeChance: { common: 100, rare: 60, legendary: 100 } as Record<
+  sacrificeChance: { common: 85, rare: 50, legendary: 30 } as Record<
     Exclude<RelicRarity, "legacy">,
     number
   >,
   /** Jewels spent to guarantee the legendary -> Legado step. */
   legacyJewelCost: 3,
   /** Legendary -> Legado without jewels: the risky try (27/12). */
-  legacyChanceWithoutJewels: 40,
+  legacyChanceWithoutJewels: 30,
+  /** Grade cuts: position inside the band (27/12). */
+  gradeCuts: { grade2Above: 0.3, grade3Above: 0.6 },
 } as const;
+
+type Band = readonly [floor: number, ceiling: number];
 
 export interface RelicDef {
   id: string;
   type: RelicType;
   /** Front name (pt-BR). */
   name: string;
-  /** Variation label (pt-BR), the build choice inside the slot. */
+  /** Family label (pt-BR), the build choice inside the slot. */
   variant: string;
-  bonuses: Record<RelicRarity, Partial<RelicBonus>>;
+  /** First rarity this family exists at (Fluxo: rare and up). */
+  minRarity: RelicRarity;
+  /** Primary integer attribute rolled inside the rarity band. */
+  primary: keyof RelicBonus;
+  bands: Partial<Record<RelicRarity, Band>>;
+  /**
+   * Percentage roll, legendary and Legado only. For the orbs
+   * it is % of the attack stat; for synergy/hammer it is
+   * potency over the primary effect (applied in relicBonusOf).
+   */
+  percent?: keyof RelicBonus | "powerPercent";
+  percentBands?: Partial<Record<"legendary" | "legacy", Band>>;
+  /** Fixed part that never rolls (mana, card duration). */
+  fixed?: Partial<Record<RelicRarity, Partial<RelicBonus>>>;
 }
 
-const byRarity = (
-  common: Partial<RelicBonus>,
-  rare: Partial<RelicBonus>,
-  legendary: Partial<RelicBonus>,
-  legacy: Partial<RelicBonus>
-): Record<RelicRarity, Partial<RelicBonus>> => ({
-  common,
-  rare,
-  legendary,
-  legacy,
-});
+const potency: Pick<RelicDef, "percent" | "percentBands"> = {
+  percent: "powerPercent",
+  percentBands: { legendary: [5, 10], legacy: [11, 18] },
+};
 
 export const RELIC_CATALOG: RelicDef[] = [
   // --- Manopla: synergy in battle + mana -------------------------
@@ -132,36 +166,32 @@ export const RELIC_CATALOG: RelicDef[] = [
     type: "gauntlet",
     name: "Manopla da Sinergia",
     variant: "Sinergia",
-    bonuses: byRarity(
-      { synergyGainPercent: 4 },
-      { synergyGainPercent: 8 },
-      { synergyGainPercent: 12 },
-      { synergyGainPercent: 18 }
-    ),
+    minRarity: "common",
+    primary: "synergyGainPercent",
+    bands: {
+      common: [3, 6],
+      rare: [7, 11],
+      legendary: [12, 17],
+      legacy: [18, 26],
+    },
+    ...potency,
   },
   {
+    // Fluxo only from rare up (27/12): +1 mana in round 1 is
+    // too strong on a common relic. It has the other rarities.
     id: "gauntlet-mana",
     type: "gauntlet",
     name: "Manopla do Fluxo",
-    variant: "Mana",
-    bonuses: byRarity(
-      { synergyGainPercent: 2, manaBonus: 1 },
-      { synergyGainPercent: 5, manaBonus: 1 },
-      { synergyGainPercent: 8, manaBonus: 1 },
-      { synergyGainPercent: 11, manaBonus: 1 }
-    ),
-  },
-  {
-    id: "gauntlet-bond",
-    type: "gauntlet",
-    name: "Manopla do Vínculo",
-    variant: "Equilibrada",
-    bonuses: byRarity(
-      { synergyGainPercent: 3 },
-      { synergyGainPercent: 6 },
-      { synergyGainPercent: 9 },
-      { synergyGainPercent: 14 }
-    ),
+    variant: "Fluxo",
+    minRarity: "rare",
+    primary: "synergyGainPercent",
+    bands: { rare: [4, 7], legendary: [8, 12], legacy: [13, 18] },
+    fixed: {
+      rare: { manaBonus: 1 },
+      legendary: { manaBonus: 1 },
+      legacy: { manaBonus: 1 },
+    },
+    ...potency,
   },
   // --- Martelo: forge / card effects -----------------------------
   {
@@ -169,83 +199,117 @@ export const RELIC_CATALOG: RelicDef[] = [
     type: "hammer",
     name: "Martelo de Guerra",
     variant: "Armas",
-    bonuses: byRarity(
-      { weaponCardPercent: 5 },
-      { weaponCardPercent: 10 },
-      { weaponCardPercent: 16 },
-      { weaponCardPercent: 24 }
-    ),
+    minRarity: "common",
+    primary: "weaponCardPercent",
+    bands: {
+      common: [4, 7],
+      rare: [8, 13],
+      legendary: [14, 20],
+      legacy: [21, 30],
+    },
+    ...potency,
   },
   {
     id: "hammer-armor",
     type: "hammer",
     name: "Martelo da Muralha",
     variant: "Armaduras",
-    bonuses: byRarity(
-      { armorCardPercent: 5 },
-      { armorCardPercent: 10 },
-      { armorCardPercent: 16 },
-      { armorCardPercent: 24 }
-    ),
+    minRarity: "common",
+    primary: "armorCardPercent",
+    bands: {
+      common: [4, 7],
+      rare: [8, 13],
+      legendary: [14, 20],
+      legacy: [21, 30],
+    },
+    ...potency,
   },
   {
     id: "hammer-duration",
     type: "hammer",
     name: "Martelo Duradouro",
     variant: "Duração",
-    bonuses: byRarity(
-      { allCardPercent: 2 },
-      { allCardPercent: 4, cardDurationBonus: 1 },
-      { allCardPercent: 6, cardDurationBonus: 1 },
-      { allCardPercent: 8, cardDurationBonus: 2 }
-    ),
+    minRarity: "common",
+    primary: "allCardPercent",
+    bands: {
+      common: [2, 4],
+      rare: [5, 7],
+      legendary: [8, 11],
+      legacy: [12, 16],
+    },
+    fixed: {
+      rare: { cardDurationBonus: 1 },
+      legendary: { cardDurationBonus: 1 },
+      legacy: { cardDurationBonus: 2 },
+    },
+    ...potency,
   },
-  // --- Orbe: speed % + skill buff --------------------------------
+  // --- Orbe: attack of the nexian (27/12) ------------------------
   {
-    id: "orb-speed",
+    id: "orb-element",
     type: "orb",
-    name: "Orbe Veloz",
-    variant: "Velocidade",
-    bonuses: byRarity(
-      { speedPercent: 3, skillPercent: 2 },
-      { speedPercent: 6, skillPercent: 4 },
-      { speedPercent: 9, skillPercent: 6 },
-      { speedPercent: 13, skillPercent: 9 }
-    ),
+    name: "Orbe do Elemento",
+    variant: "Ataque elemental",
+    minRarity: "common",
+    primary: "elementalAtk",
+    bands: {
+      common: [1, 3],
+      rare: [3, 5],
+      legendary: [6, 9],
+      legacy: [10, 14],
+    },
+    percent: "elementalAtkPercent",
+    percentBands: { legendary: [3, 5], legacy: [6, 10] },
   },
   {
-    id: "orb-skill",
+    id: "orb-strength",
     type: "orb",
-    name: "Orbe de Técnica",
-    variant: "Habilidades",
-    bonuses: byRarity(
-      { speedPercent: 1, skillPercent: 5 },
-      { speedPercent: 2, skillPercent: 9 },
-      { speedPercent: 3, skillPercent: 14 },
-      { speedPercent: 5, skillPercent: 20 }
-    ),
-  },
-  {
-    id: "orb-affinity",
-    type: "orb",
-    name: "Orbe de Afinidade",
-    variant: "Afinidade elemental",
-    bonuses: byRarity(
-      { speedPercent: 2, affinityPercent: 6 },
-      { speedPercent: 4, affinityPercent: 11 },
-      { speedPercent: 6, affinityPercent: 17 },
-      { speedPercent: 8, affinityPercent: 24 }
-    ),
+    name: "Orbe da Força",
+    variant: "Ataque físico",
+    minRarity: "common",
+    primary: "physicalAtk",
+    bands: {
+      common: [1, 3],
+      rare: [3, 5],
+      legendary: [6, 9],
+      legacy: [10, 14],
+    },
+    percent: "physicalAtkPercent",
+    percentBands: { legendary: [3, 5], legacy: [6, 10] },
   },
 ];
 
 export const relicDefById = (id: string): RelicDef | undefined =>
   RELIC_CATALOG.find((def) => def.id === id);
 
+/** Families that died on 27/12 -> closest living family. */
+const DEAD_FAMILY_DEF: Record<string, string> = {
+  "gauntlet-bond": "gauntlet-synergy",
+  "orb-speed": "orb-strength",
+  "orb-skill": "orb-element",
+  "orb-affinity": "orb-element",
+};
+
+/** Rolled attributes of one owned relic (27/12). */
+export interface RelicRolls {
+  /** Primary integer, inside the rarity band. */
+  primary: number;
+  /** Percentage roll; legendary and Legado only. */
+  percent?: number;
+}
+
 export interface OwnedRelic {
   uid: string;
   defId: string;
   rarity: RelicRarity;
+  /** This copy's rolled attributes; absent in pre-27/12 saves. */
+  rolls?: RelicRolls;
+  /**
+   * Affix (27/12): never comes with the relic -- it is
+   * applied later in the human's relic tab. Reserved field;
+   * nothing generates it yet, normalize only preserves it.
+   */
+  affix?: string;
   /** DEV-key copy: never part of the real collection. */
   devOnly?: boolean;
 }
@@ -276,34 +340,145 @@ const isRelicRarity = (value: unknown): value is RelicRarity =>
   value === "legendary" ||
   value === "legacy";
 
+/** Does this family exist at this rarity? (Fluxo: rare+.) */
+export function relicExistsAt(def: RelicDef, rarity: RelicRarity): boolean {
+  return (
+    RELIC_RARITIES.indexOf(rarity) >= RELIC_RARITIES.indexOf(def.minRarity) &&
+    def.bands[rarity] !== undefined
+  );
+}
+
+const rollInBand = (band: Band, random: () => number): number =>
+  band[0] + Math.floor(random() * (band[1] - band[0] + 1));
+
+/** Rolls one relic's attributes inside its rarity bands. */
+export function rollRelic(
+  def: RelicDef,
+  rarity: RelicRarity,
+  random: () => number = Math.random
+): RelicRolls {
+  const band = def.bands[rarity];
+  if (!band) throw new Error(`${def.name} não existe em ${rarity}.`);
+  const rolls: RelicRolls = { primary: rollInBand(band, random) };
+  const percentBand =
+    rarity === "legendary" || rarity === "legacy"
+      ? def.percentBands?.[rarity]
+      : undefined;
+  if (percentBand) rolls.percent = rollInBand(percentBand, random);
+  return rolls;
+}
+
+/** A fresh owned relic with rolled attributes (story drop). */
+export function createOwnedRelic(
+  uid: string,
+  defId: string,
+  rarity: RelicRarity,
+  random: () => number = Math.random
+): OwnedRelic {
+  const def = relicDefById(defId);
+  if (!def || !relicExistsAt(def, rarity))
+    throw new Error(`Relíquia ${defId} não existe em ${rarity}.`);
+  return { uid, defId, rarity, rolls: rollRelic(def, rarity, random) };
+}
+
+/**
+ * Rolls of a relic, with the pre-27/12 fallback: a save
+ * without rolls reads as the middle of the band, so nobody
+ * is punished for having fused before attributes existed.
+ */
+export function relicRollsOf(relic: OwnedRelic): RelicRolls {
+  const def = relicDefById(relic.defId);
+  if (!def) return { primary: 0 };
+  const band = def.bands[relic.rarity];
+  const percentBand =
+    relic.rarity === "legendary" || relic.rarity === "legacy"
+      ? def.percentBands?.[relic.rarity]
+      : undefined;
+  const clamp = (value: number, b: Band) =>
+    Math.min(b[1], Math.max(b[0], Math.round(value)));
+  const primary =
+    band && typeof relic.rolls?.primary === "number"
+      ? clamp(relic.rolls.primary, band)
+      : band
+        ? Math.round((band[0] + band[1]) / 2)
+        : 0;
+  const rolls: RelicRolls = { primary };
+  if (percentBand) {
+    rolls.percent =
+      typeof relic.rolls?.percent === "number"
+        ? clamp(relic.rolls.percent, percentBand)
+        : Math.round((percentBand[0] + percentBand[1]) / 2);
+  }
+  return rolls;
+}
+
+/**
+ * Grade (27/12): where the primary roll landed inside its
+ * band -- Grau I up to 30%, Grau II above 30%, Grau III
+ * above 60%. It is what makes fusing a Grau III main feel
+ * different from fusing a Grau I one.
+ */
+export function relicGrade(relic: OwnedRelic): RelicGrade {
+  const def = relicDefById(relic.defId);
+  const band = def?.bands[relic.rarity];
+  if (!band || band[1] === band[0]) return 1;
+  const position = (relicRollsOf(relic).primary - band[0]) / (band[1] - band[0]);
+  if (position > RELICS.gradeCuts.grade3Above) return 3;
+  if (position > RELICS.gradeCuts.grade2Above) return 2;
+  return 1;
+}
+
 function normalizeOwned(raw: unknown, devOnly: boolean): OwnedRelic[] {
   if (!Array.isArray(raw)) return [];
   const seen = new Set<string>();
   const owned: OwnedRelic[] = [];
   for (const entry of raw as Partial<OwnedRelic>[]) {
     if (!entry || typeof entry.uid !== "string" || seen.has(entry.uid)) continue;
-    if (typeof entry.defId !== "string" || !relicDefById(entry.defId)) continue;
-    if (!isRelicRarity(entry.rarity)) continue;
+    if (typeof entry.defId !== "string" || !isRelicRarity(entry.rarity))
+      continue;
+    // Dead families (27/12) become the closest living one;
+    // a common Fluxo (impossible now) becomes Sinergia.
+    let defId = DEAD_FAMILY_DEF[entry.defId] ?? entry.defId;
+    let def = relicDefById(defId);
+    if (!def) continue;
+    if (!relicExistsAt(def, entry.rarity)) {
+      defId = "gauntlet-synergy";
+      def = relicDefById(defId)!;
+      if (!relicExistsAt(def, entry.rarity)) continue;
+    }
     seen.add(entry.uid);
+    const rolls =
+      entry.rolls && typeof entry.rolls.primary === "number"
+        ? {
+            primary: entry.rolls.primary,
+            ...(typeof entry.rolls.percent === "number"
+              ? { percent: entry.rolls.percent }
+              : {}),
+          }
+        : undefined;
     owned.push({
       uid: entry.uid,
-      defId: entry.defId,
+      defId,
       rarity: entry.rarity,
+      ...(rolls ? { rolls } : {}),
+      ...(typeof entry.affix === "string" && entry.affix
+        ? { affix: entry.affix }
+        : {}),
       ...(devOnly || entry.devOnly ? { devOnly: true } : {}),
     });
   }
   return owned;
 }
 
-/** Old prepared artifact families -> closest living relic variation. */
+/** Old prepared artifact families -> closest living relic family. */
 const LEGACY_ARTIFACT_DEF: Record<string, string> = {
-  accuracy: "orb-skill",
-  critical: "orb-skill",
+  accuracy: "orb-element",
+  critical: "orb-strength",
   resistance: "hammer-armor",
   mana: "gauntlet-mana",
   synergy: "gauntlet-synergy",
   forge: "hammer-weapon",
-  elementalAffinity: "orb-affinity",
+  elementalAffinity: "orb-element",
 };
 
 /**
@@ -314,17 +489,20 @@ const LEGACY_ARTIFACT_DEF: Record<string, string> = {
  */
 export function normalizeRelics(
   raw: unknown,
-  legacyArtifacts: HumanArtifact[] = []
+  legacyArtifacts: { id: string; family: string; rarity: string }[] = []
 ): RelicState {
   const data = (raw ?? {}) as Partial<RelicState>;
   const hasState = raw != null && typeof raw === "object";
   let owned = normalizeOwned(data.owned, false).filter((r) => !r.devOnly);
   if (!hasState && legacyArtifacts.length > 0) {
-    owned = legacyArtifacts.map((artifact, index) => ({
-      uid: `legacy-${artifact.id || index}`,
-      defId: LEGACY_ARTIFACT_DEF[artifact.family] ?? "gauntlet-bond",
-      rarity: isRelicRarity(artifact.rarity) ? artifact.rarity : "common",
-    }));
+    owned = normalizeOwned(
+      legacyArtifacts.map((artifact, index) => ({
+        uid: `legacy-${artifact.id || index}`,
+        defId: LEGACY_ARTIFACT_DEF[artifact.family] ?? "gauntlet-synergy",
+        rarity: isRelicRarity(artifact.rarity) ? artifact.rarity : "common",
+      })),
+      false
+    );
   }
   const devOwned = normalizeOwned(data.devOwned, true);
   const consumedDevUids = Array.isArray(data.consumedDevUids)
@@ -345,9 +523,24 @@ export function normalizeRelics(
   return { owned, equipped, devOwned, consumedDevUids };
 }
 
+/** Deterministic per-uid random, so DEV copies never reroll. */
+function seededRandom(seed: string): () => number {
+  let hash = 2166136261;
+  for (let i = 0; i < seed.length; i++) {
+    hash ^= seed.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return () => {
+    hash = Math.imul(hash ^ (hash >>> 15), 2246822519);
+    hash ^= hash >>> 13;
+    return ((hash >>> 0) % 100000) / 100000;
+  };
+}
+
 /**
  * DEV copies (testing while relics drop only in the story):
- * enough of each variation/rarity to equip and to sacrifice.
+ * enough of each family/rarity to equip and to sacrifice,
+ * each with its own seeded rolls (grades vary on purpose).
  * Generated, never saved; consumed ones stay consumed.
  */
 export function devRelicCopies(): OwnedRelic[] {
@@ -360,11 +553,14 @@ export function devRelicCopies(): OwnedRelic[] {
   };
   for (const def of RELIC_CATALOG) {
     for (const rarity of RELIC_RARITIES) {
+      if (!relicExistsAt(def, rarity)) continue;
       for (let i = 1; i <= perRarity[rarity]; i++) {
+        const uid = `dev-${def.id}-${rarity}-${i}`;
         copies.push({
-          uid: `dev-${def.id}-${rarity}-${i}`,
+          uid,
           defId: def.id,
           rarity,
+          rolls: rollRelic(def, rarity, seededRandom(uid)),
           devOnly: true,
         });
       }
@@ -387,13 +583,37 @@ export function effectiveRelics(
   ];
 }
 
-export function relicBonus(def: RelicDef, rarity: RelicRarity): RelicBonus {
-  return { ...EMPTY_RELIC_BONUS, ...def.bonuses[rarity] };
+/** Bonus of one owned relic: its rolls plus the fixed part. */
+export function relicBonusOf(relic: OwnedRelic): RelicBonus {
+  const def = relicDefById(relic.defId);
+  const bonus: RelicBonus = { ...EMPTY_RELIC_BONUS };
+  if (!def) return bonus;
+  const rolls = relicRollsOf(relic);
+  bonus[def.primary] = rolls.primary;
+  if (def.percent && rolls.percent) {
+    if (def.percent === "powerPercent") {
+      // Potency: the percentage grows the primary effect.
+      bonus[def.primary] = Math.round(
+        rolls.primary * (1 + rolls.percent / 100)
+      );
+    } else {
+      bonus[def.percent] = rolls.percent;
+    }
+  }
+  Object.assign(bonus, def.fixed?.[relic.rarity] ?? {});
+  return bonus;
 }
 
-/** Front effect text (pt-BR), brief: only what the relic does. */
-export function relicEffectText(def: RelicDef, rarity: RelicRarity): string {
-  const bonus = relicBonus(def, rarity);
+/** Front effect text (pt-BR), brief: only what this copy does. */
+export function relicEffectText(relic: OwnedRelic): string {
+  const def = relicDefById(relic.defId);
+  if (!def) return "";
+  const rolls = relicRollsOf(relic);
+  const bonus = relicBonusOf(relic);
+  // With potency the text shows the rolled base plus the
+  // potency %, not the already-boosted value twice.
+  if (def.percent === "powerPercent" && rolls.percent)
+    bonus[def.primary] = rolls.primary;
   const parts: string[] = [];
   if (bonus.synergyGainPercent)
     parts.push(`+${bonus.synergyGainPercent}% de sinergia em batalha`);
@@ -405,41 +625,57 @@ export function relicEffectText(def: RelicDef, rarity: RelicRarity): string {
   if (bonus.allCardPercent)
     parts.push(`+${bonus.allCardPercent}% no efeito dos cards`);
   if (bonus.cardDurationBonus)
-    parts.push(
-      `+${bonus.cardDurationBonus} de duração nos cards`
-    );
-  if (bonus.speedPercent) parts.push(`+${bonus.speedPercent}% de velocidade`);
-  if (bonus.skillPercent)
-    parts.push(`+${bonus.skillPercent}% nas habilidades do nexian`);
-  if (bonus.affinityPercent)
-    parts.push(
-      `+${bonus.affinityPercent}% nas habilidades do elemento principal`
-    );
+    parts.push(`+${bonus.cardDurationBonus} de duração nos cards`);
+  if (bonus.elementalAtk)
+    parts.push(`+${bonus.elementalAtk} de atk elemental`);
+  if (bonus.elementalAtkPercent)
+    parts.push(`+${bonus.elementalAtkPercent}% de atk elemental`);
+  if (bonus.physicalAtk) parts.push(`+${bonus.physicalAtk} de atk físico`);
+  if (bonus.physicalAtkPercent)
+    parts.push(`+${bonus.physicalAtkPercent}% de atk físico`);
+  if (def.percent === "powerPercent" && rolls.percent)
+    parts.push(`+${rolls.percent}% de potência`);
   return parts.join(" · ");
 }
 
-export interface RelicBonuses extends RelicBonus {
-  /** Element the affinity bonus applies to (partner's primary). */
-  affinityElement?: NexianElement;
+/** Band text for the fuse preview: what the next rarity can roll. */
+export function relicBandText(def: RelicDef, rarity: RelicRarity): string {
+  const band = def.bands[rarity];
+  if (!band) return "";
+  const probe: OwnedRelic = {
+    uid: "band",
+    defId: def.id,
+    rarity,
+    rolls: { primary: band[0], percent: def.percentBands?.[rarity as "legendary"]?.[0] },
+  };
+  const low = relicEffectText(probe);
+  const percentBand =
+    rarity === "legendary" || rarity === "legacy"
+      ? def.percentBands?.[rarity]
+      : undefined;
+  return percentBand
+    ? `${low} até +${band[1]} · +${percentBand[1]}%`
+    : `${low} até +${band[1]}`;
 }
+
+export type RelicBonuses = RelicBonus;
 
 /** Total bonuses of the equipped relics, capped. */
 export function equippedRelicBonuses(
   state: RelicState,
-  devEnabled: boolean,
-  partnerElement?: NexianElement
+  devEnabled: boolean
 ): RelicBonuses {
   const usable = new Map(
     effectiveRelics(state, devEnabled).map((relic) => [relic.uid, relic])
   );
-  const total: RelicBonuses = { ...EMPTY_RELIC_BONUS, affinityElement: partnerElement };
+  const total: RelicBonuses = { ...EMPTY_RELIC_BONUS };
   for (const type of RELIC_TYPES) {
     const uid = state.equipped[type];
     const relic = uid ? usable.get(uid) : undefined;
     if (!relic) continue;
     const def = relicDefById(relic.defId);
     if (!def || def.type !== type) continue;
-    const bonus = relicBonus(def, relic.rarity);
+    const bonus = relicBonusOf(relic);
     for (const key of Object.keys(EMPTY_RELIC_BONUS) as (keyof RelicBonus)[]) {
       total[key] += bonus[key];
     }
@@ -458,9 +694,16 @@ export function equippedRelicBonuses(
     total.armorCardPercent
   );
   total.allCardPercent = Math.min(RELICS.cardEffectCap, total.allCardPercent);
-  total.speedPercent = Math.min(RELICS.speedCap, total.speedPercent);
-  total.skillPercent = Math.min(RELICS.skillCap, total.skillPercent);
-  total.affinityPercent = Math.min(RELICS.skillCap, total.affinityPercent);
+  total.elementalAtk = Math.min(RELICS.atkFlatCap, total.elementalAtk);
+  total.physicalAtk = Math.min(RELICS.atkFlatCap, total.physicalAtk);
+  total.elementalAtkPercent = Math.min(
+    RELICS.atkPercentCap,
+    total.elementalAtkPercent
+  );
+  total.physicalAtkPercent = Math.min(
+    RELICS.atkPercentCap,
+    total.physicalAtkPercent
+  );
   return total;
 }
 
@@ -492,9 +735,7 @@ export function sacrificeTerms(
   if (!next || rarity === "legacy") return null;
   if (next === "legacy" && !legacyWithJewels)
     return { next, chance: RELICS.legacyChanceWithoutJewels, jewelCost: 0 };
-  return {
-    next,
-    chance: RELICS.sacrificeChance[rarity],
-    jewelCost: next === "legacy" ? RELICS.legacyJewelCost : 0,
-  };
+  if (next === "legacy")
+    return { next, chance: 100, jewelCost: RELICS.legacyJewelCost };
+  return { next, chance: RELICS.sacrificeChance[rarity], jewelCost: 0 };
 }

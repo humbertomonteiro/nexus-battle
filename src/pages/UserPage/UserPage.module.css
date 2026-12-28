@@ -3,10 +3,10 @@
   min-height: 100vh;
   height: 100vh;
   padding: 20px;
-  background: linear-gradient(180deg, #050207 0%, #070309 50%, #060208 100%);
+  background: linear-gradient(180deg, var(--color-surface-950) 0%, var(--color-surface-950) 50%, var(--color-surface-950) 100%);
   position: relative;
   overflow: hidden;
-  font-family: 'Cinzel', serif;
+  font-family: var(--font-title);
   display: flex;
   flex-direction: column;
 }
@@ -21,14 +21,14 @@
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(ellipse 90% 35% at 50% 0%, rgba(140, 25, 25, 0.25) 0%, transparent 100%),
+    radial-gradient(ellipse 90% 35% at 50% 0%, color-mix(in srgb, var(--color-red-700) 25%, transparent) 0%, transparent 100%),
     radial-gradient(ellipse 60% 50% at 50% 100%, rgba(6, 3, 20, 0.5) 0%, transparent 100%),
-    radial-gradient(ellipse 100% 100% at 50% 50%, transparent 40%, rgba(0,0,0,0.4) 100%);
+    radial-gradient(ellipse 100% 100% at 50% 50%, transparent 40%, color-mix(in srgb, var(--color-black) 40%, transparent) 100%);
 }
 
 .loading {
   margin: auto;
-  color: #d9b968;
+  color: var(--color-gold-300);
   letter-spacing: 2px;
 }
 
@@ -38,11 +38,11 @@
   gap: .45rem;
   min-height: 44px;
   padding: .45rem .8rem;
-  border: 1px solid rgba(217,185,104,.55);
-  border-radius: 6px;
+  border: 1px solid color-mix(in srgb, var(--color-gold-300) 55%, transparent);
+  border-radius: var(--radius-sm);
   background: rgba(10,4,6,.88);
-  color: #ffe9a3;
-  font-family: 'Cinzel', serif;
+  color: var(--color-gold-100);
+  font-family: var(--font-title);
   font-size: .8rem;
   font-weight: 800;
   letter-spacing: .6px;
@@ -51,8 +51,8 @@
 }
 
 .backButton:hover {
-  border-color: #d9b968;
-  background: rgba(58,10,14,.92);
+  border-color: var(--color-gold-300);
+  background: color-mix(in srgb, var(--color-red-925) 92%, transparent);
 }
 
 .layout {
@@ -72,18 +72,18 @@
   min-height: 0;
   overflow: auto;
   padding: 22px;
-  color: #e8d9ae;
-  background: rgba(8, 7, 9, 0.90);
-  border: 1px solid rgba(176, 141, 62, 0.16);
-  border-radius: 8px;
+  color: var(--color-gold-250);
+  background: color-mix(in srgb, var(--color-surface-900) 90%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-gold-600) 16%, transparent);
+  border-radius: var(--radius-md);
   backdrop-filter: blur(4px);
   scrollbar-width: thin;
-  scrollbar-color: #8a6d2f rgba(0,0,0,.4);
+  scrollbar-color: var(--color-gold-700) color-mix(in srgb, var(--color-black) 40%, transparent);
 }
 
 .card::-webkit-scrollbar { width: 8px; }
-.card::-webkit-scrollbar-thumb { background: #8a6d2f; border-radius: 4px; }
-.card::-webkit-scrollbar-track { background: rgba(0,0,0,.4); }
+.card::-webkit-scrollbar-thumb { background: var(--color-gold-700); border-radius: var(--radius-sm); }
+.card::-webkit-scrollbar-track { background: color-mix(in srgb, var(--color-black) 40%, transparent); }
 
 .identityIcon {
   display: flex;
@@ -92,14 +92,14 @@
   width: 84px;
   height: 84px;
   margin-bottom: 14px;
-  color: #d9b968;
-  background: radial-gradient(circle, rgba(163,22,33,.35), rgba(10,6,8,.9) 72%);
-  border: 1px solid rgba(217,185,104,.4);
-  border-radius: 50%;
+  color: var(--color-gold-300);
+  background: radial-gradient(circle, color-mix(in srgb, var(--color-red-500) 35%, transparent), rgba(10,6,8,.9) 72%);
+  border: 1px solid color-mix(in srgb, var(--color-gold-300) 40%, transparent);
+  border-radius: var(--radius-round);
 }
 
 .userLabel {
-  color: rgba(220,200,160,.58);
+  color: color-mix(in srgb, var(--color-text-muted) 58%, transparent);
   font-size: .62rem;
   font-weight: 700;
   letter-spacing: 1.8px;
@@ -108,8 +108,8 @@
 
 .userName {
   margin: 4px 0 12px;
-  color: #f0d890;
-  font-family: 'Cinzel Decorative', serif;
+  color: var(--color-gold-200);
+  font-family: var(--font-display);
   font-size: 2rem;
   letter-spacing: 1px;
   text-transform: uppercase;
@@ -119,10 +119,10 @@
 .level {
   display: inline-block;
   padding: .42rem .65rem;
-  color: #ffe9a3;
-  background: linear-gradient(135deg, #4d0a10, #a31621);
-  border: 1px solid rgba(217,185,104,.45);
-  border-radius: 4px;
+  color: var(--color-gold-100);
+  background: linear-gradient(135deg, var(--color-red-900), var(--color-red-500));
+  border: 1px solid color-mix(in srgb, var(--color-gold-300) 45%, transparent);
+  border-radius: var(--radius-sm);
   font-size: .74rem;
   font-weight: 800;
   letter-spacing: .8px;
@@ -137,7 +137,7 @@
 
 .cardTitle {
   margin: 0 0 16px;
-  color: #f0d890;
+  color: var(--color-gold-200);
   font-size: 1.05rem;
   letter-spacing: 1.6px;
   text-transform: uppercase;
@@ -153,7 +153,7 @@
 
 .cardHint {
   margin: 0 0 14px;
-  color: rgba(220,200,160,.62);
+  color: color-mix(in srgb, var(--color-text-muted) 62%, transparent);
   font-size: .8rem;
   line-height: 1.45;
 }
@@ -172,14 +172,14 @@
   justify-content: center;
   min-width: 0;
   padding: .65rem .75rem;
-  background: rgba(176,141,62,.055);
-  border: 1px solid rgba(176,141,62,.18);
-  border-radius: 6px;
+  background: color-mix(in srgb, var(--color-gold-600) 5.5%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-gold-600) 18%, transparent);
+  border-radius: var(--radius-sm);
 }
 
 .progressItem dt,
 .humanItem dt {
-  color: rgba(220,200,160,.58);
+  color: color-mix(in srgb, var(--color-text-muted) 58%, transparent);
   font-size: .6rem;
   font-weight: 700;
   letter-spacing: 1.1px;
@@ -189,7 +189,7 @@
 .progressItem dd,
 .humanItem dd {
   margin: .18rem 0 0;
-  color: #ffe9a3;
+  color: var(--color-gold-100);
   font-size: 1rem;
   font-weight: 800;
   overflow-wrap: anywhere;
@@ -241,7 +241,7 @@
 .saveBlock { margin-top: 20px; }
 .saveTitle {
   margin: 0 0 10px;
-  color: #b8934a;
+  color: var(--color-gold-500);
   font-size: .82rem;
   letter-spacing: 1.4px;
   text-transform: uppercase;
@@ -250,17 +250,17 @@
 .saveButton {
   min-height: 44px;
   padding: .5rem .8rem;
-  border: 1px solid rgba(176,141,62,.55);
-  border-radius: 6px;
+  border: 1px solid color-mix(in srgb, var(--color-gold-600) 55%, transparent);
+  border-radius: var(--radius-sm);
   background: rgba(60,44,18,.65);
-  color: #e8d9ae;
-  font-family: 'Cinzel', serif;
+  color: var(--color-gold-250);
+  font-family: var(--font-title);
   font-size: .74rem;
   letter-spacing: .5px;
   cursor: pointer;
 }
 .saveButton:hover { background: rgba(90,66,26,.75); }
-.saveNotice { color: #cdb06a; font-size: .76rem; margin: 10px 0 0; line-height: 1.45; }
+.saveNotice { color: var(--color-gold-400); font-size: .76rem; margin: 10px 0 0; line-height: 1.45; }
 @media (max-height: 500px) and (orientation: landscape) {
   .saveBlock { margin-top: 10px; }
   .saveTitle { margin-bottom: 6px; font-size: .72rem; }
@@ -274,6 +274,6 @@
 
 /* Decks + dev key on the player page (Humberto, 25/12). */
 .deckSwitch{display:flex;flex-direction:column;gap:8px;margin:10px 0 4px}
-.deckSwitchButton{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:48px;padding:.6rem .8rem;cursor:pointer;background:rgba(5,3,5,.72);border:1px solid rgba(150,116,58,.35);border-radius:6px;color:rgba(220,200,160,.85);font-family:'Cinzel',serif;font-weight:700;text-align:left}
-.deckSwitchButton:hover{border-color:rgba(217,185,104,.7)}
-.deckSwitchActive{background:linear-gradient(135deg,#5a1816,#8c2a28);border-color:rgba(217,185,104,.75);color:#ffe9a3}
+.deckSwitchButton{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:48px;padding:.6rem .8rem;cursor:pointer;background:color-mix(in srgb, var(--color-bg) 72%, transparent);border:1px solid color-mix(in srgb, var(--color-gold-625) 35%, transparent);border-radius:var(--radius-sm);color:color-mix(in srgb, var(--color-text-muted) 85%, transparent);font-family: var(--font-title);font-weight:700;text-align:left}
+.deckSwitchButton:hover{border-color:color-mix(in srgb, var(--color-gold-300) 70%, transparent)}
+.deckSwitchActive{background:linear-gradient(135deg,var(--color-red-800),var(--color-red-600));border-color:color-mix(in srgb, var(--color-gold-300) 75%, transparent);color:var(--color-gold-100)}

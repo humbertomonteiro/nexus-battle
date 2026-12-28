@@ -1,0 +1,57 @@
+# Nexus Battle — regras para agentes
+
+## Design: leitura obrigatória antes de qualquer mudança visual
+
+Antes de criar ou alterar qualquer tela, componente, CSS, ícone, cor, fonte,
+borda, botão, box, popup, chip ou animação visual, leia **nesta ordem**:
+
+1. `docs/padroes-design.md` — o padrão visual combinado com o Humberto.
+2. `src/styles/design-tokens.css` — o root único de variáveis do game.
+3. Os componentes recorrentes que já resolvem o caso em `src/ui/`
+   (por exemplo `GameButton`, `DecisionPopup`, `CardZoom`, `HelpTip`,
+   `CardShowcase`, `CardFilterPopup` e os ícones de `src/ui/icons.tsx`).
+
+Não faça design “de qualquer jeito” nem recrie um padrão local para uma tela.
+
+### Regras que não podem ser quebradas
+
+- **Um root só:** cor, radius, fonte, sombra, botão, box, popup, chip,
+  raridade, elemento, raça/povo, equipamento e recurso recorrente vivem em
+  `src/styles/design-tokens.css`. Para mudar o visual importante do game
+  inteiro, altere o token no root — não espalhe valores pelas telas.
+- **Nada solto:** não use cor, `border-radius`, `font-family` ou sombra
+  recorrente hardcoded fora do root. Use `var(--...)`. Valor literal fora do
+  root só é aceito para efeito único daquela cena (partícula, impacto, forma
+  orgânica), nunca como padrão de componente.
+- **Componente antes de CSS novo:** botão recorrente é `GameButton`; decisão
+  com risco é `DecisionPopup`; zoom de card é `CardZoom`; explicação curta é
+  `HelpTip`; ícone recorrente vem de `src/ui/icons.tsx`. Se faltar uma
+  variante, evolua o componente/token compartilhado em vez de copiar estilo.
+- **Dark sólido:** preto, vermelho escuro e dourado velho em destaque. Pouca
+  transparência e gradientes escuros sólidos; cor de identidade identifica,
+  mas continua dark.
+- **Radius pelo plano:** 4px pequeno/botão, 8px card/box, 14px box
+  grande/popup, chip em pílula e orbe circular. Aumentar só quando fizer
+  sentido e mudando o token, não a tela.
+- **Botão principal vivo:** mesmo dourado vivo do “Materializar card” da
+  batalha mobile, **vivo já em repouso, antes do hover** — o certo é o
+  Aprimorar da forja; hover só levanta um pouco. Véu/vignette de cena nunca
+  fica sobre a ação principal (o `particleField` do dashboard apagava
+  Construir/Fundir no rodapé/borda). Desabilitado é cinza explícito e
+  legível; nunca deixe um botão ativo apagado nem simule desabilitado só
+  baixando a opacidade.
+- **Ícone e cor com significado:** raridade, elemento e raça/povo sempre com
+  ícone e cor dark próprios, no fundo do que está sendo representado ou no
+  fundo do ícone. Card biológico mostra raça, elemento ou os dois quando
+  híbrido — nunca caveira como identidade do card.
+- **Pouca escrita:** ícone representa a ação; texto curto só quando ajuda a
+  navegar. Explicação maior fica atrás do `?`/`HelpTip`, setorizada e curta.
+  Popup de decisão só onde houver risco ou onde o Humberto pedir.
+- **Verificação visual real:** confira desktop 1280×800 e mobile paisagem
+  844×390, com `prefers-reduced-motion`, sem scroll de página e sem erro de
+  console. Visual só fecha depois do playtest do Humberto; merge só com
+  aprovação explícita dele.
+
+Se um pedido visual conflitar com este arquivo, pare e confirme com o
+Humberto antes de implementar. Se o padrão mudar, atualize
+`docs/padroes-design.md`, os tokens e os testes no mesmo PR.

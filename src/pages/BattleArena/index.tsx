@@ -8,7 +8,7 @@ import {
   type EquipmentSlot,
   type NexianCard,
 } from "../../core/types/CardsTypes";
-import { PEOPLE_LABELS, PASSIVE_LABELS, RARITY_LABELS, SLOT_LABELS, ELEMENT_LABELS, biologicalIdentityText, cardTypeLabel } from "../../ui/labels";
+import { PEOPLE_LABELS, PASSIVE_LABELS, RARITY_LABELS, SLOT_LABELS, ELEMENT_LABELS, cardTypeLabel } from "../../ui/labels";
 import { nexianArt, handleNexianArtError, shouldFlipArt, hasCutoutArt } from "../../ui/nexianArt";
 import {
   ElementIcon,
@@ -35,8 +35,14 @@ import {
   StatIcon,
   ManaCrystalIcon,
   ReactionIcon,
+  CoinIcon,
+  MaterialIcon,
 } from "../../ui/icons";
-import { stripEmoji } from "../../ui/logText";
+import {
+  parseBattleLogMessage,
+  stripEmoji,
+  type BattleLogLine,
+} from "../../ui/logText";
 import {
   playBattleSound,
   playCardHoverSound,
@@ -79,6 +85,12 @@ import {
 } from "../../core/services/ElementalEffects";
 import HelpTip from "../../ui/HelpTip";
 import CardZoom from "../../ui/CardZoom";
+import CardShowcase, {
+  CardHoverPreview,
+  EmptyCardSlot,
+  CardTapPreview,
+} from "../../ui/CardShowcase";
+import GameButton from "../../ui/GameButton";
 import { forgeEffectLines } from "../../core/services/Forge";
 import { CATEGORY_LABELS } from "../../core/services/Skills";
 
@@ -98,15 +110,15 @@ const ELEMENT_META: Record<
   NexianElement,
   { color: string; label: string }
 > = {
-  fire: { color: "#c65a3a", label: "Fogo" },
-  water: { color: "#5b93b8", label: "Água" },
-  earth: { color: "#b08d3e", label: "Terra" },
-  wind: { color: "#7fae9d", label: "Vento" },
-  light: { color: "#cbb26a", label: "Luz" },
-  darkness: { color: "#8d7bb8", label: "Trevas" },
-  lightning: { color: "#c9b458", label: "Raio" },
-  forest: { color: "#6d9a5f", label: "Floresta" },
-  ice: { color: "#8fb4c4", label: "Gelo" },
+  fire: { color: "var(--element-fire)", label: "Fogo" },
+  water: { color: "var(--element-water)", label: "Água" },
+  earth: { color: "var(--element-earth)", label: "Terra" },
+  wind: { color: "var(--element-wind)", label: "Vento" },
+  light: { color: "var(--element-light)", label: "Luz" },
+  darkness: { color: "var(--element-darkness)", label: "Trevas" },
+  lightning: { color: "var(--element-lightning)", label: "Raio" },
+  forest: { color: "var(--element-forest)", label: "Floresta" },
+  ice: { color: "var(--element-ice)", label: "Gelo" },
 };
 
 /**
@@ -154,6 +166,54 @@ function EffectGlyph({
   if (element) return <ElementIcon element={element} size={size} />;
   if (people) return <PeopleIcon people={people} size={size} />;
   return <SparkIcon size={size} />;
+}
+
+/** History line icon by kind (Humberto, 27/12): the shape says what
+ *  happened, the name and number say the rest. */
+function LogLineIcon({
+  line,
+  size = 16,
+}: {
+  line: BattleLogLine;
+  size?: number;
+}) {
+  if (line.element)
+    return <ElementIcon element={line.element as NexianElement} size={size} />;
+  switch (line.kind) {
+    case "damage":
+    case "counter":
+      return <SwordsIcon size={size} />;
+    case "crit":
+    case "break":
+      return <StatIcon stat="critical" size={size} />;
+    case "heal":
+      return <StatIcon stat="hpMax" size={size} />;
+    case "dodge":
+      return <StatIcon stat="vel" size={size} />;
+    case "reaction":
+      return <ReactionIcon size={size} />;
+    case "blocked":
+    case "failed":
+      return <WarningIcon size={size} />;
+    case "removed":
+    case "expired":
+      return <HourglassIcon size={size} />;
+    case "materialize":
+      return <DeckIcon size={size} />;
+    case "shield":
+      return <StatIcon stat="resistance" size={size} />;
+    case "fall":
+      return <SkullIcon size={size} />;
+    case "round":
+      return <HourglassIcon size={size} />;
+    case "effect":
+    case "evolution":
+    case "overload":
+    case "synergy":
+      return <SparkIcon size={size} />;
+    default:
+      return <ScrollIcon size={size} />;
+  }
 }
 
 function getEffectStyle(effect: ActiveEffect): string {
@@ -252,50 +312,6 @@ function EffectFx({
 }
 
 const MAX_MANA_DISPLAY = 10;
-
-/**
- * One explanation for both readings of a card (Humberto, 27/12):
- * desktop hover puts it ABOVE the enlarged card; the mobile tap
- * preview puts the same panel on the RIGHT of the centered card.
- */
-function CardExplanation({
-  card,
-  className = "",
-}: {
-  card: NexianCard;
-  className?: string;
-}) {
-  const identity = biologicalIdentityText(card);
-  return (
-    <div
-      className={`${styles.hoverCardInfo} ${className}`}
-      data-card-explanation={card.name}
-    >
-      <strong>{card.name}</strong>
-      <span className={styles.hoverCardMeta}>
-        {cardTypeLabel(card)}
-        {isCorruptedCard(card) ? "" : ` · ${RARITY_LABELS[card.rarity]}`} ·{" "}
-        {SLOT_LABELS[card.slot]}
-        {card.twoHanded ? " · duas mãos" : ""}
-      </span>
-      <p>{card.description.replace(/,? por \d+ rounds\.?$/i, ".")}</p>
-      {identity && !card.description.includes(identity.slice(0, 24)) && (
-        <p className={styles.hoverCardBio}>{identity}</p>
-      )}
-      <span className={styles.hoverCardChips}>
-        <span>
-          {isCorruptedCard(card)
-            ? `${card.hpCostPercent}% HP`
-            : `${card.manaCost} mana`}
-        </span>
-        <span>
-          <HourglassIcon size={11} /> {card.durationTurns} rounds
-        </span>
-        {card.reactive && <span>reação</span>}
-      </span>
-    </div>
-  );
-}
 
 interface BattleArenaProps {
   opponent: PlayerProps;
@@ -405,19 +421,6 @@ function BattleArenaInner({
     setDrawerSlotFilter(slot);
     setHandDrawerOpen(true);
   }, []);
-  /** Card slide navigation buttons (Humberto, 27/12): arrows page
-   *  the slide sideways, no drag hunting needed. */
-  const cardSlideScrollRef = useRef<HTMLDivElement>(null);
-  const scrollCardSlide = useCallback((direction: 1 | -1) => {
-    const el = cardSlideScrollRef.current;
-    if (!el) return;
-    el.scrollBy({
-      left: direction * Math.max(220, el.clientWidth * 0.8),
-      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
-        ? "auto"
-        : "smooth",
-    });
-  }, []);
   /** Skill whose effect is expanded in the plate details (24/12):
    *  elemental techniques carry effects that were invisible in
    *  battle — tapping the skill row shows what it does. */
@@ -445,7 +448,7 @@ function BattleArenaInner({
    *  (deck-slide cards and filled equipment slots share it). */
   const openHoverCard = useCallback((card: NexianCard, rect: DOMRect) => {
     if (Date.now() < hoverSuppressUntilRef.current) return;
-    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches)
+    if (!window.matchMedia?.("(hover: hover) and (pointer: fine)")?.matches)
       return;
     playCardHoverSound();
     const width = Math.min(
@@ -510,7 +513,7 @@ function BattleArenaInner({
   const reducedMotion = useMemo(
     () =>
       typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+      window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches,
     []
   );
   const [historyOpen, setHistoryOpen] = useState(false);
@@ -841,10 +844,16 @@ function BattleArenaInner({
   }, [battleOver, reducedMotion]);
 
   // Evolution owns the scene (Humberto, 27/12): the card slide
-  // closes by itself so the evolution is visible.
+  // closes by itself so the evolution is visible. Two signals —
+  // the epic display and the action that evolved a side — so the
+  // slide never stays over the evolution (Humberto, 27/12).
   useEffect(() => {
     if (nexEvoDisplay) setHandDrawerOpen(false);
   }, [nexEvoDisplay]);
+  useEffect(() => {
+    if (lastAction?.kind === "evolution" || lastAction?.evolvedSide)
+      setHandDrawerOpen(false);
+  }, [lastAction]);
 
   // Reaction prompt waits for the declared strike to travel.
   const pendingKey = battleState?.pendingReaction
@@ -866,20 +875,26 @@ function BattleArenaInner({
     if (pendingReactionKey) setHandDrawerOpen(false);
   }, [pendingReactionKey]);
 
-  // Drawer closes by itself when no available card fits the mana
-  // left (Humberto, 24/12): chaining cards keeps it open while one
-  // is affordable; spending the last mana closes it. Opening with
-  // no mana does not bounce shut — he can still read the hand and
-  // closes it himself.
+  // Drawer closes by itself when no available card can still be
+  // used (Humberto, 24/12 + 27/12): chaining cards keeps it open
+  // while one is playable; spending the last mana closes it.
+  // Playable is mana AND HP — a biological card costs 0 mana but
+  // pays HP, so without HP for the pact it does not hold the
+  // drawer open. Opening with no mana does not bounce shut — he
+  // can still read the hand and closes it himself.
   const drawerMana = battleState?.player1.mana ?? null;
   useEffect(() => {
-    if (!handDrawerOpen || drawerMana === null) {
+    if (!handDrawerOpen || drawerMana === null || !battleState) {
       drawerHadAffordableRef.current = false;
       return;
     }
-    const anyAffordable = getAvailableCards("player1").some(
-      (card) => card.manaCost <= drawerMana
-    );
+    const nexian = battleState.player1.activeNexian;
+    const anyAffordable = getAvailableCards("player1").some((card) => {
+      const hpCost = card.hpCostPercent
+        ? Math.ceil((nexian.stats.hpMax * card.hpCostPercent) / 100)
+        : 0;
+      return card.manaCost <= drawerMana && nexian.stats.hp > hpCost;
+    });
     if (drawerHadAffordableRef.current && !anyAffordable) {
       setHandDrawerOpen(false);
       drawerHadAffordableRef.current = false;
@@ -1047,21 +1062,57 @@ function BattleArenaInner({
   const handleSkillClick = (skill: Skill) => {
     if (battleState.currentTurn !== "player1" || isAITThinking || battleOver)
       return;
+    // Clicar na habilidade fecha o selecionador de cards antes da
+    // ação, para a cena ficar livre (Humberto, 27/12).
+    setHandDrawerOpen(false);
     executeAction({ type: "skill", player: "player1", skill });
   };
 
   const handleCardClick = (card: NexianCard) => {
     if (battleState.currentTurn !== "player1" || isAITThinking || battleOver)
       return;
+    // Drawer stays open only while another SHOWN card can still be
+    // used after paying this one (Humberto, 27/12): mana left for
+    // a mana card, HP left for a biological pact. With the slot
+    // filter on, a playable card of another slot does not hold
+    // the slide open showing only unusable cards. The effect
+    // above is the backstop for mana spent outside this click.
+    const manaAfter = p1.mana - card.manaCost;
+    const hpCostOf = (c: NexianCard) =>
+      c.hpCostPercent
+        ? Math.ceil((p1.activeNexian.stats.hpMax * c.hpCostPercent) / 100)
+        : 0;
+    const hpAfter = p1.activeNexian.stats.hp - hpCostOf(card);
+    let playedRemoved = false;
+    const remaining = getAvailableCards("player1").filter((c) => {
+      if (!playedRemoved && c.name === card.name) {
+        playedRemoved = true;
+        return false;
+      }
+      return true;
+    });
+    const shown =
+      drawerSlotFilter === null
+        ? remaining
+        : remaining.filter((c) =>
+            drawerSlotFilter === "rightHand" ||
+            drawerSlotFilter === "leftHand"
+              ? c.slot === "rightHand" || c.slot === "leftHand"
+              : c.slot === drawerSlotFilter
+          );
+    const anotherPlayable = shown.some(
+      (c) => c.manaCost <= manaAfter && hpAfter > hpCostOf(c)
+    );
     executeAction({ type: "card", player: "player1", card });
     setCardPreview(null);
-    // Drawer stays open while another card fits the mana; the
-    // effect above closes it when none does (Humberto, 24/12).
+    if (!anotherPlayable) setHandDrawerOpen(false);
   };
 
   const handleBiologicalClick = (cardName: string) => {
     if (battleState.currentTurn !== "player1" || isAITThinking || battleOver)
       return;
+    // Habilidade biológica também fecha o selecionador (27/12).
+    setHandDrawerOpen(false);
     executeAction({ type: "biological", player: "player1", cardName });
   };
 
@@ -1128,7 +1179,7 @@ function BattleArenaInner({
   const animColor =
     anim?.element && anim.element !== "physical"
       ? ELEMENT_META[anim.element].color
-      : "#ffb59d";
+      : "var(--color-red-200)";
   const feedMessages = (() => {
     if (!lastLog || feedLogId !== lastLog.id) return [];
     const interesting = lastLog.messages.filter((m) =>
@@ -1314,7 +1365,7 @@ function BattleArenaInner({
             style={{
               color: ELEMENT_META[nexian.element]?.color,
               borderColor: ELEMENT_META[nexian.element]?.color,
-              boxShadow: `0 0 16px ${ELEMENT_META[nexian.element]?.color}66, inset 0 0 12px ${ELEMENT_META[nexian.element]?.color}44`,
+              boxShadow: `0 0 16px color-mix(in srgb, ${ELEMENT_META[nexian.element]?.color} 40%, transparent), inset 0 0 12px color-mix(in srgb, ${ELEMENT_META[nexian.element]?.color} 27%, transparent)`,
             }}
           >
             <PeopleIcon people={nexian.people} size={26} />
@@ -1481,7 +1532,7 @@ function BattleArenaInner({
                   style={{
                     color: meta.color,
                     borderColor: meta.color,
-                    boxShadow: `0 0 12px ${meta.color}55, inset 0 0 10px ${meta.color}40`,
+                    boxShadow: `0 0 12px color-mix(in srgb, ${meta.color} 33%, transparent), inset 0 0 10px color-mix(in srgb, ${meta.color} 25%, transparent)`,
                   }}
                 >
                   {skill.grade === 0 ? (
@@ -1589,15 +1640,15 @@ function BattleArenaInner({
                 x2="1"
                 y2="1"
               >
-                <stop offset="0%" stopColor="#a9cfff" />
-                <stop offset="45%" stopColor="#3f7fe0" />
-                <stop offset="100%" stopColor="#123a8f" />
+                <stop offset="0%" stopColor="var(--mana-blue-pale)" />
+                <stop offset="45%" stopColor="var(--mana-blue-mid)" />
+                <stop offset="100%" stopColor="var(--mana-blue-deep)" />
               </linearGradient>
             </defs>
             <path
               d="M12 1.2 21.5 8.2 17.8 22.8 6.2 22.8 2.5 8.2Z"
               fill={`url(#mana-crystal-${idSuffix})`}
-              stroke="rgba(190,230,255,.85)"
+              stroke="var(--mana-blue-pale)"
               strokeWidth="1.1"
               strokeLinejoin="round"
             />
@@ -1764,7 +1815,7 @@ function BattleArenaInner({
                   style={{
                     color: meta.color,
                     borderColor: meta.color,
-                    boxShadow: `0 0 14px ${meta.color}66, inset 0 0 12px ${meta.color}44`,
+                    boxShadow: `0 0 14px color-mix(in srgb, ${meta.color} 40%, transparent), inset 0 0 12px color-mix(in srgb, ${meta.color} 27%, transparent)`,
                   }}
                 >
                   {isPhysical ? <SwordsIcon size={30} /> : <ElementIcon element={skill.element as NexianElement} size={30} />}
@@ -1846,13 +1897,13 @@ function BattleArenaInner({
                       ? {
                           color: meta.color,
                           borderColor: meta.color,
-                          boxShadow: `0 0 14px ${meta.color}66, inset 0 0 12px ${meta.color}44`,
+                          boxShadow: `0 0 14px color-mix(in srgb, ${meta.color} 40%, transparent), inset 0 0 12px color-mix(in srgb, ${meta.color} 27%, transparent)`,
                         }
                       : {
-                          color: "#3f9e5f",
-                          borderColor: "#3f9e5f",
+                          color: "var(--rarity-biological-edge)",
+                          borderColor: "var(--rarity-biological-edge)",
                           boxShadow:
-                            "0 0 14px #3f9e5f66, inset 0 0 12px #3f9e5f44",
+                            "0 0 14px color-mix(in srgb, var(--rarity-biological-edge) 40%, transparent), inset 0 0 12px color-mix(in srgb, var(--rarity-biological-edge) 27%, transparent)",
                         }
                   }
                 >
@@ -1910,14 +1961,29 @@ function BattleArenaInner({
             transition={{ duration: 0.5 }}
           >
             <motion.div
-              className={styles.battleEndCard}
+              className={`${styles.battleEndCard} ${
+                winner === "player1"
+                  ? styles.battleEndVictory
+                  : winner === "player2"
+                    ? styles.battleEndDefeat
+                    : styles.battleEndDraw
+              }`}
+              role="dialog"
+              aria-modal="true"
+              aria-label={
+                winner === "player1"
+                  ? "Vitória"
+                  : winner === "player2"
+                    ? "Derrota"
+                    : "Empate"
+              }
               initial={{ scale: 0.4, y: 80 }}
               animate={{ scale: 1, y: 0 }}
               transition={{ type: "spring", stiffness: 220, damping: 18 }}
             >
               {winner === "player1" ? (
                 <>
-                  <div className={styles.resultIcon}><CrownIcon size={44} /></div>
+                  <div className={`${styles.resultIcon} ${styles.resultIconVictory}`}><CrownIcon size={40} /></div>
                   <h2 className={styles.victoryText}>VITÓRIA!</h2>
                   <p className={styles.resultSub}>
                     {p1.name} dominou a batalha!
@@ -1934,24 +2000,27 @@ function BattleArenaInner({
                         <span className={styles.rewardChip}>
                           <SparkIcon size={15} /> +{rewards.xp} EXP
                         </span>
-                        <span className={styles.rewardChip}>
-                          +{rewards.coins} moedas
+                        <span className={styles.rewardChip} title="Moedas">
+                          <CoinIcon size={15} /> +{rewards.coins}
                         </span>
                         {rewards.drops.map((drop) => (
                           <span key={drop.name} className={styles.rewardChip}>
-                            {drop.name}
+                            <MaterialIcon size={15} /> {drop.name}
                             {drop.quantity > 1 ? ` ×${drop.quantity}` : ""}
                           </span>
                         ))}
                         {rewards.levelsGained > 0 && (
                           <span className={styles.rewardChip}>
-                            NÍVEL {rewards.newLevel}!
+                            <CrownIcon size={15} /> Nível {rewards.newLevel}
                           </span>
                         )}
                         {rewards.humanPointsGained > 0 && (
-                          <span className={styles.rewardChip}>
-                            Humano: +{rewards.humanPointsGained} ponto(s) de
-                            atributo para distribuir
+                          <span
+                            className={styles.rewardChip}
+                            title="Pontos de atributo do humano para distribuir"
+                          >
+                            <HumanIcon size={15} /> +{rewards.humanPointsGained} ponto
+                            {rewards.humanPointsGained > 1 ? "s" : ""}
                           </span>
                         )}
                       </div>
@@ -1960,7 +2029,7 @@ function BattleArenaInner({
                   {cardDrop && (
                     <div className={styles.cardRewardSection}>
                       <h3 className={styles.rewardTitle}>
-                        DROP RARO — {cardDrop.name} entrou para sua coleção!
+                        <DeckIcon size={15} /> DROP RARO
                       </h3>
                       <div className={styles.cardRewardChoices}>
                         <Card
@@ -1971,14 +2040,14 @@ function BattleArenaInner({
                         />
                       </div>
                       <p className={styles.chosenCardText}>
-                        Monte o deck no painel de cartas (máx. 14).
+                        <DeckIcon size={14} /> Coleção · deck máx. 14
                       </p>
                     </div>
                   )}
                 </>
               ) : winner === "player2" ? (
                 <>
-                  <div className={styles.resultIcon}><SkullIcon size={44} /></div>
+                  <div className={`${styles.resultIcon} ${styles.resultIconDefeat}`}><SkullIcon size={40} /></div>
                   <h2 className={styles.defeatText}>DERROTA!</h2>
                   <p className={styles.resultSub}>
                     {p2.name} venceu desta vez...
@@ -1986,7 +2055,7 @@ function BattleArenaInner({
                 </>
               ) : (
                 <>
-                  <div className={styles.resultIcon}><SwordsIcon size={44} /></div>
+                  <div className={`${styles.resultIcon} ${styles.resultIconDraw}`}><SwordsIcon size={40} /></div>
                   <h2 className={styles.victoryText}>EMPATE!</h2>
                   <p className={styles.resultSub}>Ambos caíram juntos!</p>
                 </>
@@ -1995,21 +2064,17 @@ function BattleArenaInner({
                 <p className={styles.resultSub}>{battleState.endReason}</p>
               )}
               <div className={styles.resultStats}>
-                <span>Round final: {battleState.round}</span>
+                <span title="Round final">
+                  <HourglassIcon size={14} /> {battleState.round}
+                </span>
               </div>
               <div className={styles.battleEndActions}>
-                <button
-                  className={styles.rematchButton}
-                  onClick={onRematch}
-                >
-                  <SwordsIcon size={16} /> Revanche
-                </button>
-                <button
-                  className={styles.ghostButton}
-                  onClick={onChooseOpponent}
-                >
-                  <SwordsIcon size={16} /> Outro Oponente
-                </button>
+                <GameButton variant="primary" onClick={onRematch}>
+                  <RotateIcon size={16} /> Revanche
+                </GameButton>
+                <GameButton variant="ghost" onClick={onChooseOpponent}>
+                  <TargetIcon size={16} /> Outro oponente
+                </GameButton>
               </div>
             </motion.div>
           </motion.div>
@@ -2870,139 +2935,100 @@ function BattleArenaInner({
 
       </section>
 
-      {/* ── Card drawer (mobile landscape, Humberto 24/12): slide of
-          big readable cards over the bottom of the field — drag to
-          browse, tap to read/confirm, close without playing. ── */}
-      <AnimatePresence>
-        {handDrawerOpen && (
-          <>
-            <motion.aside
-              className={styles.cardDrawer}
-              initial={{ y: "105%" }}
-              animate={{ y: 0 }}
-              exit={{ y: "105%" }}
-              transition={{ type: "spring", stiffness: 340, damping: 34 }}
-              role="dialog"
-              aria-label={
-                drawerSlotFilter
-                  ? `Cartas para ${SLOT_LABELS[drawerSlotFilter]}`
-                  : "Suas cartas"
-              }
-              data-slot-filter={drawerSlotFilter ?? "all"}
+      {/* ── Card showcase (Humberto, 27/12): o mesmo mostrador
+          reutilizável da build, aqui sem filtros — os slots já
+          filtram. Descansa acima da faixa, slots clicáveis. ── */}
+      {handDrawerOpen && (
+        <CardShowcase
+          title={
+            drawerSlotFilter ? SLOT_LABELS[drawerSlotFilter] : "Suas cartas"
+          }
+          subtitle="passe o mouse para ampliar"
+          ariaLabel={
+            drawerSlotFilter
+              ? `Cartas para ${SLOT_LABELS[drawerSlotFilter]}`
+              : "Suas cartas"
+          }
+          closeLabel="Fechar cartas"
+          onClose={() => setHandDrawerOpen(false)}
+          backdrop={false}
+          closeOnOutsidePointer
+          placement="aboveStrip"
+          dataAttrs={{ "data-slot-filter": drawerSlotFilter ?? "all" }}
+          headerExtra={
+            <div
+              className={styles.cardDrawerMana}
+              role="img"
+              aria-label={`Sua mana ${p1.mana} de ${battleState.manaCaps.player1}`}
+              title={`Mana ${p1.mana}/${battleState.manaCaps.player1}`}
             >
-              <div className={styles.cardDrawerHead}>
-                <strong>
-                  {drawerSlotFilter
-                    ? SLOT_LABELS[drawerSlotFilter]
-                    : "Suas cartas"}
-                </strong>
-                <span>passe o mouse para ampliar</span>
-                {/* Mana crystals horizontal in the drawer head
-                    (Humberto, 24/12, annotated screenshot): see
-                    what is left without closing the drawer. */}
-                <div
-                  className={styles.cardDrawerMana}
-                  role="img"
-                  aria-label={`Sua mana ${p1.mana} de ${battleState.manaCaps.player1}`}
-                  title={`Mana ${p1.mana}/${battleState.manaCaps.player1}`}
-                >
-                  <ManaCrystalRow side="player1" idSuffix="drawer" />
-                </div>
+              <ManaCrystalRow side="player1" idSuffix="drawer" />
+            </div>
+          }
+          empty={
+            slideCards.length === 0 ? (
+              <EmptyCardSlot
+                label={
+                  drawerSlotFilter
+                    ? `Sem carta p/ ${SLOT_LABELS[drawerSlotFilter]}`
+                    : "Sem cartas aqui"
+                }
+              />
+            ) : undefined
+          }
+        >
+          {slideCards.map((card, cardIndex) => {
+            const noMana = card.manaCost > p1.mana;
+            const noHp = p1.activeNexian.stats.hp <= hpCostOf(card);
+            const cardDisabled = !isPlayerTurn || noMana || noHp;
+            const playable = isPlayerTurn && !noMana && !noHp;
+            const reason = noHp
+              ? `HP insuficiente p/ o pacto (${hpCostOf(card)})`
+              : noMana
+                ? `Falta mana (${card.manaCost})`
+                : !isPlayerTurn
+                  ? "Aguarde seu turno"
+                  : null;
+            return (
+              <li key={`${card.name}-${cardIndex}`}>
                 <button
                   type="button"
-                  className={styles.cardDrawerClose}
-                  aria-label="Fechar cartas"
-                  onClick={() => setHandDrawerOpen(false)}
+                  data-card-name={card.name}
+                  className={`${styles.cardDrawerCard} ${
+                    playable ? styles.cardPlayable : ""
+                  } ${noMana || noHp ? styles.cardNoMana : ""}`}
+                  aria-disabled={cardDisabled}
+                  aria-label={`${card.name}, ${isCorruptedCard(card) ? `custo ${card.hpCostPercent}% de HP` : `custo ${card.manaCost} de mana`}${reason ? `. ${reason}` : ""}`}
+                  onMouseEnter={(e) =>
+                    openHoverCard(card, e.currentTarget.getBoundingClientRect())
+                  }
+                  onMouseLeave={() => setHoverCard(null)}
+                  onClick={(e) => {
+                    const r = e.currentTarget.getBoundingClientRect();
+                    pendingFlightStartRef.current = {
+                      x: r.left + r.width / 2,
+                      y: r.top + r.height / 2,
+                    };
+                    setHoverCard(null);
+                    hoverSuppressUntilRef.current = Date.now() + 900;
+                    if (window.matchMedia?.("(hover: none) and (pointer: coarse)")?.matches) {
+                      setCardPreview({
+                        card,
+                        disabled: cardDisabled,
+                        reason,
+                      });
+                    } else if (!cardDisabled) {
+                      handleCardClick(card);
+                    }
+                  }}
                 >
-                  ✕
+                  <Card card={card} disabled={cardDisabled} variant="plain" />
                 </button>
-              </div>
-              {/* No slots inside the slide anymore (Humberto,
-                  27/12): it rests right above the strip slots, in
-                  front of the nexian, and the slots stay visible
-                  and clickable to switch the filter. */}
-              <div className={styles.cardDrawerBody}>
-                <button
-                  type="button"
-                  className={styles.cardDrawerNav}
-                  aria-label="Cartas anteriores"
-                  onClick={() => scrollCardSlide(-1)}
-                >
-                  ‹
-                </button>
-                <div className={styles.cardDrawerScroll} ref={cardSlideScrollRef}>
-                  <div className={styles.cardDrawerCards}>
-                  {slideCards.map((card, cardIndex) => {
-                    const noMana = card.manaCost > p1.mana;
-                    const noHp = p1.activeNexian.stats.hp <= hpCostOf(card);
-                    const cardDisabled = !isPlayerTurn || noMana || noHp;
-                    const playable = isPlayerTurn && !noMana && !noHp;
-                    const reason = noHp
-                      ? `HP insuficiente p/ o pacto (${hpCostOf(card)})`
-                      : noMana
-                        ? `Falta mana (${card.manaCost})`
-                        : !isPlayerTurn
-                          ? "Aguarde seu turno"
-                          : null;
-                    return (
-                      <button
-                        key={`${card.name}-${cardIndex}`}
-                        type="button"
-                        data-card-name={card.name}
-                        className={`${styles.cardDrawerCard} ${
-                          playable ? styles.cardPlayable : ""
-                        } ${noMana || noHp ? styles.cardNoMana : ""}`}
-                        aria-disabled={cardDisabled}
-                        aria-label={`${card.name}, ${isCorruptedCard(card) ? `custo ${card.hpCostPercent}% de HP` : `custo ${card.manaCost} de mana`}${reason ? `. ${reason}` : ""}`}
-                        onMouseEnter={(e) =>
-                          openHoverCard(card, e.currentTarget.getBoundingClientRect())
-                        }
-                        onMouseLeave={() => setHoverCard(null)}
-                        onClick={(e) => {
-                          const r = e.currentTarget.getBoundingClientRect();
-                          pendingFlightStartRef.current = {
-                            x: r.left + r.width / 2,
-                            y: r.top + r.height / 2,
-                          };
-                          setHoverCard(null);
-                          hoverSuppressUntilRef.current = Date.now() + 900;
-                          if (window.matchMedia("(hover: none)").matches) {
-                            setCardPreview({
-                              card,
-                              disabled: cardDisabled,
-                              reason,
-                            });
-                          } else if (!cardDisabled) {
-                            handleCardClick(card);
-                          }
-                        }}
-                      >
-                        <Card card={card} disabled={cardDisabled} variant="plain" />
-                      </button>
-                    );
-                  })}
-                    {slideCards.length === 0 && (
-                      <div className={styles.noCards}>
-                        {drawerSlotFilter
-                          ? `Nenhuma carta para ${SLOT_LABELS[drawerSlotFilter]}`
-                          : "Nenhuma carta disponível"}
-                      </div>
-                    )}
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  className={styles.cardDrawerNav}
-                  aria-label="Próximas cartas"
-                  onClick={() => scrollCardSlide(1)}
-                >
-                  ›
-                </button>
-              </div>
-            </motion.aside>
-          </>
-        )}
-      </AnimatePresence>
+              </li>
+            );
+          })}
+        </CardShowcase>
+      )}
 
       {/* ── Reaction popover: small, above the usable card, field visible ── */}
       <AnimatePresence>
@@ -3021,7 +3047,7 @@ function BattleArenaInner({
               <span className={styles.reactionTitleOrb}>
                 <ReactionIcon size={22} />
               </span>
-              <span>Reação!</span>
+              <span>Reação</span>
               {pendingForPlayer.stage !== "annulDodge" && (
                 <span
                   className={styles.reactionIncoming}
@@ -3034,15 +3060,18 @@ function BattleArenaInner({
             <p className={styles.reactionPopoverText}>
               {pendingForPlayer.stage === "annulDodge" ? (
                 <>
-                  {p2.activeNexian.name} desviou! Anular o desvio com o elmo?
+                  {p2.activeNexian.name} desviou. Anular com o elmo?
                 </>
               ) : (
                 <>
-                  {p2.activeNexian.name} usa <strong>{pendingForPlayer.skill.name}</strong> em{" "}
+                  <strong>{pendingForPlayer.skill.name}</strong>
+                  {" → "}
                   {p1.activeNexian.name}
-                  {pendingForPlayer.criticalIncoming
-                    ? " · crítico vindo — quebrar o peitoral evita"
-                    : ""}
+                  {pendingForPlayer.criticalIncoming && (
+                    <span className={styles.reactionCritical}>
+                      <WarningIcon size={13} /> Crítico
+                    </span>
+                  )}
                 </>
               )}
             </p>
@@ -3152,16 +3181,18 @@ function BattleArenaInner({
                 );
               })}
             </div>
-            <button className={styles.reactionPassBtn} onClick={() => resolveReaction({ type: "pass" })}>
+            <button
+              type="button"
+              className={styles.reactionPassBtn}
+              title={
+                pendingForPlayer.stage === "annulDodge"
+                  ? "Deixar desviar"
+                  : `Deixar acertar (~${pendingForPlayer.estimatedDamage} de dano)`
+              }
+              onClick={() => resolveReaction({ type: "pass" })}
+            >
               <span aria-hidden="true">✕</span>
-              <span>
-                Não reagir
-                <small>
-                  {pendingForPlayer.stage === "annulDodge"
-                    ? "deixar desviar"
-                    : `deixar acertar (~${pendingForPlayer.estimatedDamage} de dano)`}
-                </small>
-              </span>
+              <span>Não reagir</span>
             </button>
           </motion.div>
         )}
@@ -3177,86 +3208,43 @@ function BattleArenaInner({
         />
       )}
 
-      {/* ── Hover preview: whole card, fixed + clamped, never eaten ── */}
+      {/* ── Hover preview: explicação acima do card ampliado ── */}
       {hoverCard && (
-        <div
-          className={styles.hoverCardPreview}
-          style={{ left: hoverCard.left, width: hoverCard.width }}
-          aria-hidden="true"
-          data-hover-explanation={hoverCard.card.name}
-        >
-          {/* Explanation on hover (Humberto, 27/12): readable panel
-              ABOVE the enlarged card (Humberto, 27/12: information
-              on top of the card in the zoom, never below) — what it is, what it does,
-              cost and duration, without opening anything. */}
-          <CardExplanation card={hoverCard.card} />
-          <div
-            className={styles.hoverCardArt}
-            style={{ height: hoverCard.width * (1600 / 1011) }}
-          >
-            <div style={{ transform: `scale(${hoverCard.width / 140})`, transformOrigin: "top left" }}>
-              <Card card={hoverCard.card} disabled={hoverCard.disabled} variant="plain" />
-            </div>
-          </div>
-        </div>
+        <CardHoverPreview
+          card={hoverCard.card}
+          left={hoverCard.left}
+          width={hoverCard.width}
+          disabled={hoverCard.disabled}
+        />
       )}
 
-      {/* ── Card preview (touch): enlarged, Materializar confirms ── */}
-      <AnimatePresence>
-        {cardPreview && (
-          <motion.div
-            className={styles.overlay}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setCardPreview(null)}
-          >
-            <motion.div
-              className={styles.cardPreviewBox}
-              initial={{ scale: 0.85, y: 24 }}
-              animate={{ scale: 1, y: 0 }}
-              exit={{ scale: 0.9, y: 16 }}
-              transition={{ type: "spring", stiffness: 300, damping: 24 }}
-              onClick={(e) => e.stopPropagation()}
-            >
-              {/* Mobile tap (Humberto, 27/12): card stays centered
-                  and the hover explanation rides on its RIGHT side,
-                  never above it like the desktop zoom. */}
-              <div className={styles.cardPreviewStage}>
-                <div className={styles.cardPreviewCard}>
-                  <Card card={cardPreview.card} disabled={cardPreview.disabled} />
-                </div>
-                <CardExplanation
-                  card={cardPreview.card}
-                  className={styles.cardPreviewInfo}
-                />
-              </div>
-              {cardPreview.reason && (
-                <p className={styles.cardPreviewReason}>
-                  {cardPreview.reason}
-                </p>
-              )}
-              <div className={styles.cardPreviewActions}>
-                <button
-                  type="button"
-                  className={styles.cardPreviewBack}
-                  onClick={() => setCardPreview(null)}
-                >
-                  Voltar
-                </button>
-                <button
-                  type="button"
-                  className={styles.cardPreviewPlay}
-                  disabled={cardPreview.disabled}
-                  onClick={() => handleCardClick(cardPreview.card)}
-                >
-                  <SparkIcon size={16} /> Materializar card
-                </button>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {/* ── Card preview (touch): carta no centro, explicação
+          à direita, Materializar confirma ── */}
+      {cardPreview && (
+        <CardTapPreview
+          card={cardPreview.card}
+          disabled={cardPreview.disabled}
+          reason={cardPreview.reason}
+          onClose={() => setCardPreview(null)}
+          actions={
+            <>
+              <GameButton
+                variant="ghost"
+                onClick={() => setCardPreview(null)}
+              >
+                Voltar
+              </GameButton>
+              <GameButton
+                variant="primary"
+                disabled={cardPreview.disabled}
+                onClick={() => handleCardClick(cardPreview.card)}
+              >
+                <SparkIcon size={16} /> Materializar card
+              </GameButton>
+            </>
+          }
+        />
+      )}
 
       {/* ── History drawer ───────────────────────── */}
       <AnimatePresence>
@@ -3298,7 +3286,9 @@ function BattleArenaInner({
                 ) : (
                   groupedLogs.map(({ round, logs }) => (
                     <div key={round}>
-                      <div className={styles.roundDivider}>ROUND {round}</div>
+                      <div className={styles.roundDivider}>
+                        <HourglassIcon size={12} /> Round {round}
+                      </div>
                       {logs.map((log) => (
                         <div key={log.id} className={styles.logEntry}>
                           <span
@@ -3311,11 +3301,34 @@ function BattleArenaInner({
                             {log.turn === "player1" ? "VOCÊ" : "IA"}
                           </span>
                           <div className={styles.logMessages}>
-                            {log.messages.map((msg, i) => (
-                              <p key={i} className={styles.logMessage}>
-                                {stripEmoji(msg)}
-                              </p>
-                            ))}
+                            {log.messages.map((msg, i) => {
+                              const line = parseBattleLogMessage(msg);
+                              return (
+                                <div
+                                  key={i}
+                                  className={`${styles.logLine} ${styles[`logKind_${line.kind}`] ?? ""}`}
+                                >
+                                  <span className={styles.logLineIcon}>
+                                    <LogLineIcon line={line} />
+                                  </span>
+                                  <span className={styles.logLineBody}>
+                                    <span className={styles.logLineTitle}>
+                                      {line.title}
+                                    </span>
+                                    {line.detail && (
+                                      <small className={styles.logLineDetail}>
+                                        {line.detail}
+                                      </small>
+                                    )}
+                                  </span>
+                                  {line.value && (
+                                    <span className={styles.logLineValue}>
+                                      {line.value}
+                                    </span>
+                                  )}
+                                </div>
+                              );
+                            })}
                           </div>
                         </div>
                       ))}

@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { Player, PlayerProps } from "../../../../core/entities/Player";
 import type { NexianCard } from "../../../../core/types/CardsTypes";
 import {
@@ -36,14 +36,26 @@ import {
   StatIcon,
 } from "../../../../ui/icons";
 import HelpTip from "../../../../ui/HelpTip";
+import CardShowcase, {
+  CardHoverPreview,
+  EmptyCardSlot,
+  CardTapPreview,
+} from "../../../../ui/CardShowcase";
+import GameButton from "../../../../ui/GameButton";
 import CardZoom from "../../../../ui/CardZoom";
-import CardFilterPopup, {
+import {
+  CardIconFilters,
   compareCardsBySort,
   defaultCardFilters,
   matchesCardFilters,
   type CardFilters,
 } from "../../../../ui/CardFilterPopup";
-import { RARITY_LABELS, SLOT_LABELS, biologicalIdentityOf, cardTypeLabel } from "../../../../ui/labels";
+import {
+  RARITY_LABELS,
+  SLOT_LABELS,
+  biologicalIdentityOf,
+  cardTypeLabel,
+} from "../../../../ui/labels";
 import { isCorruptedCard } from "../../../../core/types/CardsTypes";
 import type {
   ArmorSubclass,
@@ -86,10 +98,15 @@ import styles from "./DuoScreens.module.css";
  * above the try button). Improving picks a deck (or every
  * card), which opens the list showing the real cards; choosing
  * one closes the list and improves that card. Creating opens a
- * filtered scroll list; two columns (26/12 night redesign):
- * recipe on the left as an ingredient list with verified/red-X
- * seals and the coin value last, subclass squares, name input
- * and create button on the right.
+ * filtered scroll showcase; two columns (26/12 night redesign,
+ * recipe showcase 27/12; improve showcase 27/12 night): deck
+ * buttons raise the shared CardShowcase slide like battle, with
+ * search/filters and no mana shown in the build; each scroll
+ * reads as a recipe card
+ * (icon on top, name below, needed items), selecting it flies
+ * to the reserved recipe area on the left, subclass choices sit
+ * on the right with their own colors/icons, and the created
+ * card rises in front of where the recipe was.
  */
 
 interface LastRoll {
@@ -103,9 +120,12 @@ interface LastRoll {
 export default function ForgePanel({
   player,
   createPlayer,
+  onGoRelics,
 }: {
   player: Player;
   createPlayer: (props: PlayerProps) => void;
+  /** Equipar a relíquia criada: leva à aba de relíquias. */
+  onGoRelics?: () => void;
 }) {
   const humanLevel = player.activeNexian.level;
   const economy = player.economy;
@@ -122,18 +142,19 @@ export default function ForgePanel({
 
   const [selectedName, setSelectedName] = useState(owned[0]?.name ?? "");
   const [action, setAction] = useState<"improve" | "create" | "fuse">(
-    "improve"
+    "improve",
   );
   // Which source list is open: a deck id, "all", or none.
   const [listSource, setListSource] = useState<string | null>(null);
   // Search + filter button live inside the card list (26/12).
   const [search, setSearch] = useState("");
   const [filters, setFilters] = useState<CardFilters>(() =>
-    defaultCardFilters("cost")
+    defaultCardFilters("type"),
   );
   const [notice, setNotice] = useState("");
   const [createPath, setCreatePath] = useState<CreationPath>("weaponPhysical");
-  const [createSubclass, setCreateSubclass] = useState<ArmorSubclass>("chestplate");
+  const [createSubclass, setCreateSubclass] =
+    useState<ArmorSubclass>("chestplate");
   const [createScrollId, setCreateScrollId] = useState("");
   const [scrollListOpen, setScrollListOpen] = useState(false);
   const [scrollTypeFilter, setScrollTypeFilter] = useState<
@@ -155,15 +176,90 @@ export default function ForgePanel({
   const [createElement, setCreateElement] = useState<NexianElement>("fire");
   const [createName, setCreateName] = useState("");
   const [createdCard, setCreatedCard] = useState<NexianCard | null>(null);
+  const [createdKey, setCreatedKey] = useState(0);
+  const [recipeFlight, setRecipeFlight] = useState<{
+    key: number;
+    name: string;
+    kind?: BiologicalKind;
+    rarity: CardRarity;
+    pieceType: CreationPieceType;
+    from: { left: number; top: number; width: number; height: number };
+  } | null>(null);
+  const recipePanelRef = useRef<HTMLElement | null>(null);
+  const recipeFlightRef = useRef<HTMLDivElement | null>(null);
+  const [improveHover, setImproveHover] = useState<{
+    card: NexianCard;
+    left: number;
+    width: number;
+  } | null>(null);
+  const [improveTap, setImproveTap] = useState<NexianCard | null>(null);
   const [zoom, setZoom] = useState(false);
   const [createdZoom, setCreatedZoom] = useState(false);
   const [lastRoll, setLastRoll] = useState<LastRoll | null>(null);
+  // Selecting a recipe flies a small copy from the showcase to
+  // the reserved recipe area on the left (27/12). Decorative
+  // travel only: reduced motion gets a quick fade in place.
+  useEffect(() => {
+    if (!recipeFlight) return;
+    const clone = recipeFlightRef.current;
+    const target = recipePanelRef.current;
+    if (!clone || !target || typeof clone.animate !== "function") {
+      const timer = window.setTimeout(() => setRecipeFlight(null), 60);
+      return () => window.clearTimeout(timer);
+    }
+    const to = target.getBoundingClientRect();
+    const reduced = window.matchMedia?.(
+      "(prefers-reduced-motion: reduce)",
+    )?.matches;
+    const dx =
+      to.left +
+      to.width / 2 -
+      (recipeFlight.from.left + recipeFlight.from.width / 2);
+    const dy =
+      to.top +
+      Math.min(120, to.height / 2) -
+      (recipeFlight.from.top + recipeFlight.from.height / 2);
+    const animation = clone.animate(
+      reduced
+        ? [{ opacity: 1 }, { opacity: 0 }]
+        : [
+            { transform: "translate(0, 0) scale(1)", opacity: 1 },
+            {
+              transform: `translate(${dx * 0.72}px, ${dy - 34}px) scale(.82)`,
+              opacity: 0.96,
+              offset: 0.68,
+            },
+            {
+              transform: `translate(${dx}px, ${dy}px) scale(.58)`,
+              opacity: 0,
+            },
+          ],
+      {
+        duration: reduced ? 90 : 520,
+        easing: "cubic-bezier(.22,.8,.24,1)",
+        fill: "forwards",
+      },
+    );
+    let cancelled = false;
+    animation.finished
+      .catch(() => undefined)
+      .then(() => {
+        if (!cancelled) setRecipeFlight(null);
+      });
+    return () => {
+      cancelled = true;
+      animation.cancel();
+    };
+  }, [recipeFlight]);
+
   const selected = owned.find((c) => c.name === selectedName) ?? owned[0];
   if (!selected) {
     return (
       <div className={styles.centerInner}>
         <h3 className={styles.centerTitle}>Forja</h3>
-        <p className={styles.centerNote}>Você ainda não tem cards para aprimorar.</p>
+        <p className={styles.centerNote}>
+          Você ainda não tem cards para aprimorar.
+        </p>
       </div>
     );
   }
@@ -186,10 +282,18 @@ export default function ForgePanel({
   const effectBase = forgeEffectLines(base);
   const effectNow = forgeEffectLines(selected);
   const effectFull = forgeEffectLines(
-    applyForge(base, { percent: 100, affixes: state.affixes, pendingAffixes: 0 })
+    applyForge(base, {
+      percent: 100,
+      affixes: state.affixes,
+      pendingAffixes: 0,
+    }),
   );
   const detailRows = effectBase
-    .map((line, i) => ({ base: line, now: effectNow[i] ?? line, full: effectFull[i] ?? line }))
+    .map((line, i) => ({
+      base: line,
+      now: effectNow[i] ?? line,
+      full: effectFull[i] ?? line,
+    }))
     .filter((row) => row.full !== row.base || row.now !== row.base);
   const decks = player.decks;
   const listCards = (() => {
@@ -210,6 +314,14 @@ export default function ForgePanel({
         return devGroup !== 0 ? devGroup : compare(a, b);
       });
   })();
+  // Busca ou filtro de ícone ativo: mostrador vazio avisa e
+  // oferece limpar (Humberto, 27/12).
+  const improveFilterApplied =
+    search.trim() !== "" ||
+    filters.type !== "all" ||
+    filters.subclass !== "all" ||
+    filters.rarity !== "all" ||
+    filters.biologicalKind !== "all";
   const deckLabel = (deck: (typeof decks)[number]) =>
     deck.id === "starter" ? "Deck 1" : deck.name;
   const listTitle =
@@ -220,6 +332,27 @@ export default function ForgePanel({
           return deck ? deckLabel(deck) : "";
         })();
   const rolling = lastRoll?.cardName === selected.name ? lastRoll : null;
+  const pickImproveCard = (card: NexianCard) => {
+    setSelectedName(card.name);
+    setNotice("");
+    setImproveHover(null);
+    setImproveTap(null);
+    setListSource(null);
+  };
+  const openImproveHover = (card: NexianCard, rect: DOMRect) => {
+    if (!window.matchMedia?.("(hover: hover) and (pointer: fine)")?.matches)
+      return;
+    const width = Math.min(
+      205,
+      window.innerWidth - 16,
+      (window.innerHeight - 16) * (1011 / 1600),
+    );
+    const left = Math.min(
+      Math.max(rect.left + rect.width / 2 - width / 2, 8),
+      window.innerWidth - width - 8,
+    );
+    setImproveHover({ card, left, width });
+  };
 
   const forge = () => {
     const result = player.forgeCard(selected.name, humanLevel);
@@ -237,7 +370,7 @@ export default function ForgePanel({
     setNotice(
       result.pendingAffixes > 0
         ? `${FORGE_QUALITY_LABELS[result.quality]}: +${result.gain}% — agora ${result.percent}%. Escolha o afixo ganho.`
-        : `${FORGE_QUALITY_LABELS[result.quality]}: +${result.gain}% — ${selected.name} agora está em ${result.percent}%.`
+        : `${FORGE_QUALITY_LABELS[result.quality]}: +${result.gain}% — ${selected.name} agora está em ${result.percent}%.`,
     );
     createPlayer(player.toProps());
   };
@@ -245,7 +378,7 @@ export default function ForgePanel({
   const chooseAffix = (affix: ForgeAffix) => {
     if (!player.chooseForgeAffix(selected.name, affix)) return;
     setNotice(
-      `Afixo ${FORGE_AFFIX_LABELS[affix]} gravado em ${selected.name}.`
+      `Afixo ${FORGE_AFFIX_LABELS[affix]} gravado em ${selected.name}.`,
     );
     createPlayer(player.toProps());
   };
@@ -256,7 +389,7 @@ export default function ForgePanel({
   // ingredient list. Then only what the recipe leaves open is
   // chosen, in the subclass squares on the right.
   const ownedScrolls = MATERIALS.filter(
-    (m) => m.family === "scroll" && (economy.materials[m.id] ?? 0) > 0
+    (m) => m.family === "scroll" && (economy.materials[m.id] ?? 0) > 0,
   )
     .map((material) => ({ material, recipe: parseScrollId(material.id)! }))
     .filter((entry) => entry.recipe)
@@ -277,7 +410,7 @@ export default function ForgePanel({
     return true;
   });
   const chosenScroll = ownedScrolls.find(
-    (entry) => entry.material.id === createScrollId
+    (entry) => entry.material.id === createScrollId,
   )?.material;
   const recipe = chosenScroll ? parseScrollId(chosenScroll.id) : null;
   const chosenPeople =
@@ -304,7 +437,7 @@ export default function ForgePanel({
     createRarity,
     createSubclass,
     recipe?.kind ?? "element",
-    creationOptions
+    creationOptions,
   );
   const createCost = creationCost(
     effectivePath,
@@ -312,7 +445,7 @@ export default function ForgePanel({
     createSubclass,
     chosenScroll?.id ?? "",
     recipe?.kind ?? "element",
-    creationOptions
+    creationOptions,
   );
   const baseSuggestedName = suggestedCreationName(
     effectivePath,
@@ -320,7 +453,7 @@ export default function ForgePanel({
     createSubclass,
     chosenPeople,
     chosenElement,
-    creationOptions
+    creationOptions,
   );
   const suggestedName = (() => {
     const taken = new Set(player.effectiveCards.map((card) => card.name));
@@ -334,7 +467,7 @@ export default function ForgePanel({
   const createGate = CREATION.levelGate[createRarity];
   const missingMaterials = createCost.materials.filter(
     (material) =>
-      (economy.materials[material.materialId] ?? 0) < material.quantity
+      (economy.materials[material.materialId] ?? 0) < material.quantity,
   );
   const canCreate =
     !!recipe &&
@@ -413,8 +546,77 @@ export default function ForgePanel({
       ]
     : [];
 
-  const chooseScroll = (scrollId: string) => {
+  const rarityClass = (rarity: CardRarity) =>
+    rarity === "rare"
+      ? styles.createRarityRare
+      : rarity === "legendary"
+        ? styles.createRarityLegendary
+        : rarity === "corrupted"
+          ? styles.createRarityBiological
+          : styles.createRarityCommon;
+  const scrollPieceIcon = (
+    entryRecipe: Pick<
+      NonNullable<ReturnType<typeof parseScrollId>>,
+      "pieceType"
+    >,
+    size: number,
+  ) =>
+    entryRecipe.pieceType === "armor" ? (
+      <SlotIcon slot="chest" size={size} />
+    ) : entryRecipe.pieceType === "shield" ? (
+      <SlotIcon slot="leftHand" size={size} />
+    ) : (
+      <CardTypeIcon
+        cardType="weapon"
+        twoHanded={entryRecipe.pieceType === "two-handed-weapon"}
+        size={size}
+      />
+    );
+  const scrollPreview = (
+    scroll: (typeof ownedScrolls)[number]["material"],
+    entryRecipe: NonNullable<ReturnType<typeof parseScrollId>>,
+  ) => {
+    const previewCost = creationCost(
+      CREATION_PATHS_BY_TYPE[entryRecipe.pieceType][0],
+      entryRecipe.rarity,
+      "chestplate",
+      scroll.id,
+      entryRecipe.kind ?? "element",
+      { twoHanded: entryRecipe.pieceType === "two-handed-weapon" },
+    );
+    return {
+      cost: previewCost,
+      gate: CREATION.levelGate[entryRecipe.rarity],
+      items: previewCost.materials.map((material) => ({
+        ...material,
+        name: materialById(material.materialId)?.name ?? material.materialId,
+        owned: economy.materials[material.materialId] ?? 0,
+      })),
+    };
+  };
+
+  const chooseScroll = (
+    scrollId: string,
+    event?: React.MouseEvent<HTMLButtonElement>,
+  ) => {
     const nextRecipe = parseScrollId(scrollId);
+    const source = event?.currentTarget.getBoundingClientRect();
+    const scroll = ownedScrolls.find((entry) => entry.material.id === scrollId);
+    if (nextRecipe && scroll && source && source.width > 0) {
+      setRecipeFlight({
+        key: Date.now(),
+        name: scroll.material.name,
+        kind: nextRecipe.kind,
+        rarity: nextRecipe.rarity,
+        pieceType: nextRecipe.pieceType,
+        from: {
+          left: source.left,
+          top: source.top,
+          width: source.width,
+          height: source.height,
+        },
+      });
+    }
     setCreateScrollId(scrollId);
     setScrollListOpen(false);
     setCreatedCard(null);
@@ -436,10 +638,14 @@ export default function ForgePanel({
         gauntletAttackKind,
         name: createName.trim() || suggestedName,
       },
-      humanLevel
+      humanLevel,
     );
-    if (!result.ok) { setNotice(result.reason); return; }
+    if (!result.ok) {
+      setNotice(result.reason);
+      return;
+    }
     setCreatedCard(result.card);
+    setCreatedKey(Date.now());
     setSelectedName(result.card.name);
     setCreateName("");
     setNotice(`${result.card.name} nasceu na forja e entrou na coleção.`);
@@ -452,32 +658,37 @@ export default function ForgePanel({
         <h3 className={styles.centerTitle}>Forja</h3>
         <HelpTip label="Como funciona a forja">
           Aprimore um card com material e moeda. Cada aprimoramento sobe dentro
-          de uma faixa garantida — a sorte decide se foi boa ou
-          perfeita, nunca perdida. Seu alquimista (Nv. {humanLevel})
-          alcança {cap}%
+          de uma faixa garantida — a sorte decide se foi boa ou perfeita, nunca
+          perdida. Seu alquimista (Nv. {humanLevel}) alcança {cap}%
           {nextCapacityLevel(humanLevel)
             ? `; no nível ${nextCapacityLevel(humanLevel)} o teto sobe`
             : ""}
-          . Aos 50% e 100% o card ganha um afixo à sua escolha.
-          Lendária e biológica pedem joias perto do teto. Criar
-          usa o pergaminho da receita: os ingredientes ficam à
-          esquerda com selo de verificado ou X vermelho, e o valor
-          por último. Biológica: pergaminho só do tipo e da
-          receita — Fragmento Biológico escolhe a raça, Núcleo
-          Elementar o elemento, os dois a híbrida, sempre junto
-          do material normal. Fundir relíquias: escolha a principal
-          pela raridade, três sacrifícios da mesma família e
-          raridade, chance escrita acima do botão — comum para
-          rara garantido, rara para lendária 60%, lendária para
-          Legado você escolhe: tentar sem joia com 40% ou garantir
-          com 3 joias. Equipada não sacrifica.
+          . Aos 50% e 100% o card ganha um afixo à sua escolha. Lendária e
+          biológica pedem joias perto do teto. Construir usa o pergaminho da
+          receita: os ingredientes ficam à esquerda com selo de verificado ou X
+          vermelho, e o valor por último. Biológica: pergaminho só do tipo e da
+          receita — Fragmento Biológico escolhe a raça, Núcleo Elementar o
+          elemento, os dois a híbrida, sempre junto do material normal. Fundir
+          relíquias: o círculo do centro escolhe a principal, os três
+          círculos de baixo escolhem os sacrifícios — qualquer relíquia da
+          mesma raridade serve. Cada relíquia tem valores e grau próprios
+          (I, II ou III); ao subir, a principal mantém a família e rerola
+          os atributos na nova faixa, com porcentagem a partir da
+          lendária. Chance escrita acima do botão — comum para rara 85%,
+          rara para lendária 50%, lendária para Legado você escolhe: tentar
+          sem joia com 30% ou garantir com 3 joias. Equipada não
+          sacrifica.
         </HelpTip>
       </div>
       <p className={styles.centerNote}>
-        Aprimore, crie e funda · teto do alquimista {cap}%
+        Aprimore, construa e funda · teto do alquimista {cap}%
       </p>
 
-      <div className={styles.forgeActions} role="group" aria-label="Ações da forja">
+      <div
+        className={styles.forgeActions}
+        role="group"
+        aria-label="Ações da forja"
+      >
         <button
           type="button"
           className={`${styles.forgeActionButton} ${action === "improve" ? styles.forgeActionActive : ""}`}
@@ -485,7 +696,7 @@ export default function ForgePanel({
           onClick={() => setAction("improve")}
         >
           <HammerIcon size={20} />
-          Melhorar card
+          Aprimorar
         </button>
         <button
           type="button"
@@ -494,7 +705,7 @@ export default function ForgePanel({
           onClick={() => setAction("create")}
         >
           <CreateCardIcon size={20} />
-          Criar card
+          Construir
         </button>
         <button
           type="button"
@@ -503,19 +714,25 @@ export default function ForgePanel({
           onClick={() => setAction("fuse")}
         >
           <FuseIcon size={20} />
-          Fundir relíquias
+          Fundir
         </button>
       </div>
 
       {action === "improve" && (
-        <div className={styles.forgeSources} role="group" aria-label="Escolher de onde vem o card">
+        <div
+          className={styles.forgeSources}
+          role="group"
+          aria-label="Escolher de onde vem o card"
+        >
           {decks.map((deck) => (
             <button
               key={deck.id}
               type="button"
               className={`${styles.forgeSourceButton} ${listSource === deck.id ? styles.forgeSourceActive : ""}`}
               aria-pressed={listSource === deck.id}
-              onClick={() => setListSource(listSource === deck.id ? null : deck.id)}
+              onClick={() =>
+                setListSource(listSource === deck.id ? null : deck.id)
+              }
             >
               {deckLabel(deck)}
               <span>{deck.cards.length} cards</span>
@@ -534,151 +751,228 @@ export default function ForgePanel({
       )}
 
       {action === "fuse" ? (
-        <FuseRelicsPanel player={player} createPlayer={createPlayer} />
+        <FuseRelicsPanel player={player} createPlayer={createPlayer} onGoRelics={onGoRelics} />
       ) : action === "create" ? (
         <div className={styles.createWrap}>
-          <div className={styles.createTopBar}>
-            <button
-              type="button"
-              className={styles.createScrollListButton}
-              aria-expanded={scrollListOpen}
-              onClick={() => setScrollListOpen(!scrollListOpen)}
-            >
-              <ScrollIcon size={19} />
-              Selecione o pergaminho de forja
-              <span>
-                {ownedScrolls.reduce(
-                  (sum, entry) =>
-                    sum + (economy.materials[entry.material.id] ?? 0),
-                  0
-                )}{" "}
-                na bolsa
-              </span>
-            </button>
-            <span className={styles.createRecipeSummary}>
-              {recipe
-                ? `${CREATION_PIECE_TYPE_LABELS[recipe.pieceType]} · ${recipeKindLabel}${createGate > 1 ? ` · Nv. ${createGate}` : ""}`
-                : "Escolha a receita"}
-            </span>
-          </div>
-
           {scrollListOpen && (
-            <section
-              className={styles.createScrollPanel}
-              aria-label="Lista de pergaminhos"
+            <CardShowcase
+              title="Receitas"
+              subtitle={`${ownedScrolls.reduce(
+                (sum, entry) =>
+                  sum + (economy.materials[entry.material.id] ?? 0),
+                0,
+              )} pergaminhos na bolsa`}
+              ariaLabel="Lista de pergaminhos"
+              closeLabel="Fechar mostrador de receitas"
+              onClose={() => setScrollListOpen(false)}
+              navPrevLabel="Receitas anteriores"
+              navNextLabel="Próximas receitas"
+              listLabel="Mostrador de receitas"
+              filters={
+                <div className={styles.createScrollFilters}>
+                  <label>
+                    <FilterIcon size={15} /> Tipo
+                    <select
+                      aria-label="Filtro de tipo do pergaminho"
+                      value={scrollTypeFilter}
+                      onChange={(e) =>
+                        setScrollTypeFilter(
+                          e.target.value as "all" | CreationPieceType,
+                        )
+                      }
+                    >
+                      <option value="all">Todos</option>
+                      <option value="weapon">Arma</option>
+                      <option value="two-handed-weapon">
+                        Arma de duas mãos
+                      </option>
+                      <option value="shield">Escudo</option>
+                      <option value="armor">Armadura</option>
+                    </select>
+                  </label>
+                  <label>
+                    Raridade
+                    <select
+                      aria-label="Filtro de raridade do pergaminho"
+                      value={scrollRarityFilter}
+                      onChange={(e) =>
+                        setScrollRarityFilter(
+                          e.target.value as "all" | CardRarity,
+                        )
+                      }
+                    >
+                      <option value="all">Todas</option>
+                      <option value="common">Comum</option>
+                      <option value="rare">Rara</option>
+                      <option value="legendary">Lendária</option>
+                      <option value="corrupted">Biológica</option>
+                    </select>
+                  </label>
+                  <label>
+                    Categoria
+                    <select
+                      aria-label="Filtro de categoria do pergaminho"
+                      value={scrollKindFilter}
+                      onChange={(e) =>
+                        setScrollKindFilter(
+                          e.target.value as "all" | BiologicalKind,
+                        )
+                      }
+                    >
+                      <option value="all">Todas</option>
+                      <option value="people">Raça</option>
+                      <option value="element">Elemento</option>
+                      <option value="hybrid">Híbrida</option>
+                    </select>
+                  </label>
+                </div>
+              }
+              empty={
+                filteredScrolls.length === 0 ? (
+                  <EmptyCardSlot
+                    icon="scroll"
+                    label={
+                      ownedScrolls.length === 0
+                        ? "Sem pergaminho"
+                        : "Nada nesse filtro"
+                    }
+                    onClearFilters={
+                      ownedScrolls.length === 0
+                        ? undefined
+                        : () => {
+                            setScrollTypeFilter("all");
+                            setScrollRarityFilter("all");
+                            setScrollKindFilter("all");
+                          }
+                    }
+                  />
+                ) : undefined
+              }
             >
-              <div className={styles.createScrollFilters}>
-                <label>
-                  <FilterIcon size={15} /> Tipo
-                  <select
-                    aria-label="Filtro de tipo do pergaminho"
-                    value={scrollTypeFilter}
-                    onChange={(e) =>
-                      setScrollTypeFilter(
-                        e.target.value as "all" | CreationPieceType
-                      )
-                    }
-                  >
-                    <option value="all">Todos</option>
-                    <option value="weapon">Arma</option>
-                    <option value="two-handed-weapon">Arma de duas mãos</option>
-                    <option value="shield">Escudo</option>
-                    <option value="armor">Armadura</option>
-                  </select>
-                </label>
-                <label>
-                  Raridade
-                  <select
-                    aria-label="Filtro de raridade do pergaminho"
-                    value={scrollRarityFilter}
-                    onChange={(e) =>
-                      setScrollRarityFilter(
-                        e.target.value as "all" | CardRarity
-                      )
-                    }
-                  >
-                    <option value="all">Todas</option>
-                    <option value="common">Comum</option>
-                    <option value="rare">Rara</option>
-                    <option value="legendary">Lendária</option>
-                    <option value="corrupted">Biológica</option>
-                  </select>
-                </label>
-                <label>
-                  Categoria
-                  <select
-                    aria-label="Filtro de categoria do pergaminho"
-                    value={scrollKindFilter}
-                    onChange={(e) =>
-                      setScrollKindFilter(
-                        e.target.value as "all" | BiologicalKind
-                      )
-                    }
-                  >
-                    <option value="all">Todas</option>
-                    <option value="people">Raça</option>
-                    <option value="element">Elemento</option>
-                    <option value="hybrid">Híbrida</option>
-                  </select>
-                </label>
-              </div>
-              {filteredScrolls.length === 0 ? (
-                <p className={styles.forgeEmpty}>
-                  {ownedScrolls.length === 0
-                    ? "Sem Pergaminho de Forja — ele é a receita da peça."
-                    : "Nenhum pergaminho nesse filtro."}
-                </p>
-              ) : (
-                <ul className={styles.createScrollList}>
-                  {filteredScrolls.map(({ material: scroll, recipe: entry }) => (
-                    <li key={scroll.id}>
-                      <button
-                        type="button"
-                        className={`${styles.createScrollItem} ${
-                          chosenScroll?.id === scroll.id
-                            ? styles.createScrollItemActive
-                            : ""
-                        }`}
-                        aria-pressed={chosenScroll?.id === scroll.id}
-                        onClick={() => chooseScroll(scroll.id)}
-                      >
-                        <span className={styles.createScrollItemIcon}>
-                          {entry.kind ? (
-                            <BiologicalIdentityIcon kind={entry.kind} size={22} />
-                          ) : (
-                            <RarityIcon rarity={entry.rarity} size={20} />
-                          )}
-                        </span>
-                        <span className={styles.createScrollItemText}>
-                          <strong>{scroll.name}</strong>
-                          <small>
-                            {CREATION_PIECE_TYPE_LABELS[entry.pieceType]} ·{" "}
-                            {entry.kind
-                              ? entry.kind === "people"
-                                ? "raça"
-                                : entry.kind === "element"
-                                  ? "elemento"
-                                  : "híbrida"
-                              : RARITY_LABELS[entry.rarity].toLowerCase()}
-                          </small>
-                        </span>
-                        <span className={styles.createScrollCount}>
-                          ×{economy.materials[scroll.id] ?? 0}
-                        </span>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
+                      {filteredScrolls.map(
+                        ({ material: scroll, recipe: entry }) => {
+                          const preview = scrollPreview(scroll, entry);
+                          const kindLabel = entry.kind
+                            ? entry.kind === "people"
+                              ? "raça"
+                              : entry.kind === "element"
+                                ? "elemento"
+                                : "híbrida"
+                            : RARITY_LABELS[entry.rarity].toLowerCase();
+                          return (
+                            <li key={scroll.id}>
+                              <button
+                                type="button"
+                                className={`${styles.createScrollItem} ${rarityClass(entry.rarity)} ${
+                                  chosenScroll?.id === scroll.id
+                                    ? styles.createScrollItemActive
+                                    : ""
+                                }`}
+                                aria-pressed={chosenScroll?.id === scroll.id}
+                                aria-label={`Usar receita ${scroll.name}`}
+                                onClick={(event) =>
+                                  chooseScroll(scroll.id, event)
+                                }
+                              >
+                                <span className={styles.createScrollCount}>
+                                  ×{economy.materials[scroll.id] ?? 0}
+                                </span>
+                                <span className={styles.createScrollItemIcon}>
+                                  {scrollPieceIcon(entry, 34)}
+                                  {entry.kind && (
+                                    <span
+                                      className={styles.createScrollKindBadge}
+                                    >
+                                      <BiologicalIdentityIcon
+                                        kind={entry.kind}
+                                        size={17}
+                                      />
+                                    </span>
+                                  )}
+                                </span>
+                                <span className={styles.createScrollItemText}>
+                                  <strong>{scroll.name}</strong>
+                                  <small>
+                                    {
+                                      CREATION_PIECE_TYPE_LABELS[
+                                        entry.pieceType
+                                      ]
+                                    }{" "}
+                                    · {kindLabel}
+                                    {preview.gate > 1
+                                      ? ` · Nv. ${preview.gate}`
+                                      : ""}
+                                  </small>
+                                </span>
+                                <span
+                                  className={styles.createScrollNeeds}
+                                  aria-label={`Itens necessários para ${scroll.name}`}
+                                >
+                                  {preview.items.map((item) => (
+                                    <span
+                                      key={item.materialId}
+                                      className={
+                                        item.owned >= item.quantity
+                                          ? styles.createScrollNeedOk
+                                          : styles.createScrollNeedMissing
+                                      }
+                                    >
+                                      {item.role === "biologicalFragment" ? (
+                                        <BiologicalIdentityIcon
+                                          kind="people"
+                                          size={15}
+                                        />
+                                      ) : item.role === "elementalCore" ? (
+                                        <SparkIcon size={15} />
+                                      ) : (
+                                        <MaterialIcon size={15} />
+                                      )}
+                                      {item.quantity}× {item.name}
+                                      <b>
+                                        {item.owned >= item.quantity
+                                          ? "✓"
+                                          : "✕"}
+                                      </b>
+                                    </span>
+                                  ))}
+                                  <span
+                                    className={
+                                      economy.coins >= preview.cost.coins
+                                        ? styles.createScrollNeedOk
+                                        : styles.createScrollNeedMissing
+                                    }
+                                  >
+                                    <CoinIcon size={15} />
+                                    {preview.cost.coins} moedas
+                                    <b>
+                                      {economy.coins >= preview.cost.coins
+                                        ? "✓"
+                                        : "✕"}
+                                    </b>
+                                  </span>
+                                </span>
+                              </button>
+                            </li>
+                          );
+                        },
+                      )}
+            </CardShowcase>
           )}
 
           <div className={styles.createLayout}>
             <section
-              className={styles.createRecipePanel}
+              ref={recipePanelRef}
+              key={createScrollId || "sem-receita"}
+              className={`${styles.createRecipePanel} ${recipe ? rarityClass(recipe.rarity) : ""} ${recipe ? styles.createRecipeArriving : ""}`}
               aria-label="Receita de criação"
             >
-              <div className={styles.createRecipeHead}>
+              <button
+                type="button"
+                className={styles.createRecipeHead}
+                aria-expanded={scrollListOpen}
+                aria-label={recipe ? "Trocar receita" : "Selecionar receita"}
+                onClick={() => setScrollListOpen(!scrollListOpen)}
+              >
                 <span className={styles.createRecipeIcon}>
                   {!recipe ? (
                     <ScrollIcon size={34} />
@@ -710,7 +1004,7 @@ export default function ForgePanel({
                   <small>
                     {recipe
                       ? `Tipo: ${CREATION_PIECE_TYPE_LABELS[recipe.pieceType]} · ${recipeKindLabel}`
-                      : "Tipo: — · selecione o pergaminho"}
+                      : "Tipo: — · toque para escolher"}
                   </small>
                   {recipe?.kind && (
                     <small className={styles.createRecipeIdentity}>
@@ -726,7 +1020,19 @@ export default function ForgePanel({
                     </small>
                   )}
                 </span>
-              </div>
+                <span className={styles.createRecipeSwap}>
+                  <ScrollIcon size={15} />
+                  {recipe ? "Trocar receita" : "Escolher receita"}
+                  <small>
+                    {ownedScrolls.reduce(
+                      (sum, entry) =>
+                        sum + (economy.materials[entry.material.id] ?? 0),
+                      0,
+                    )}{" "}
+                    na bolsa
+                  </small>
+                </span>
+              </button>
 
               {recipe ? (
                 <>
@@ -741,7 +1047,7 @@ export default function ForgePanel({
                       {biologicalIdentityText(
                         recipe.kind,
                         chosenPeople,
-                        chosenElement
+                        chosenElement,
                       )}
                     </p>
                   )}
@@ -760,9 +1066,7 @@ export default function ForgePanel({
                       >
                         <span
                           className={styles.createIngredientSeal}
-                          aria-label={
-                            ingredient.ok ? "verificado" : "faltando"
-                          }
+                          aria-label={ingredient.ok ? "verificado" : "faltando"}
                         >
                           {ingredient.ok ? "✓" : "✕"}
                         </span>
@@ -812,11 +1116,34 @@ export default function ForgePanel({
                 </>
               ) : (
                 <p className={styles.forgeLine}>
-                  Selecione o pergaminho de forja: tipo e raridade vêm
-                  setados; na biológica você escolhe raça, elemento
-                  ou os dois conforme a receita. Os ingredientes
-                  aparecem aqui.
+                  Toque na receita para abrir o mostrador: tipo e raridade vêm
+                  setados; na biológica você escolhe raça, elemento ou os dois
+                  conforme a receita. Os ingredientes aparecem aqui.
                 </p>
+              )}
+              {createdCard && (
+                <div
+                  key={createdKey}
+                  className={styles.createCreatedOverlay}
+                  aria-label={`Card criado ${createdCard.name}`}
+                >
+                  <figure className={styles.createCreatedFigure}>
+                    <Card
+                      card={createdCard}
+                      variant="detail"
+                      ariaLabel={`Ampliar ${createdCard.name}`}
+                      onClick={() => setCreatedZoom(true)}
+                    />
+                  </figure>
+                  <button
+                    type="button"
+                    className={styles.createCreatedClose}
+                    aria-label="Fechar card criado"
+                    onClick={() => setCreatedCard(null)}
+                  >
+                    ✕
+                  </button>
+                </div>
               )}
             </section>
 
@@ -832,157 +1159,199 @@ export default function ForgePanel({
                 <>
                   {(recipe.pieceType === "weapon" ||
                     recipe.pieceType === "two-handed-weapon") && (
-                    <div
-                      className={`${styles.createChoiceGrid} ${styles.createChoiceGrid3}`}
-                      role="group"
-                      aria-label="Ataque da arma"
-                    >
-                      {allowedPaths.map((path) => (
-                        <button
-                          key={path}
-                          type="button"
-                          className={`${styles.createChoiceButton} ${
-                            effectivePath === path
-                              ? styles.createChoiceActive
-                              : ""
-                          }`}
-                          aria-pressed={effectivePath === path}
-                          onClick={() => setCreatePath(path)}
-                        >
-                          {path === "weaponHybrid" ? (
-                            <span className={styles.createChoiceIcons}>
-                              <StatIcon stat="physicalAtk" size={20} />
-                              <StatIcon stat="elementalAtk" size={20} />
-                            </span>
-                          ) : (
-                            <StatIcon
-                              stat={
-                                path === "weaponElemental"
-                                  ? "elementalAtk"
-                                  : "physicalAtk"
-                              }
-                              size={24}
-                            />
-                          )}
-                          {CREATION_PATH_LABELS[path]}
-                        </button>
-                      ))}
+                    <div className={styles.createChoiceGroup}>
+                      <h4 className={styles.createChoiceGroupTitle}>
+                        Ataque da arma
+                      </h4>
+                      <div
+                        className={`${styles.createChoiceGrid} ${styles.createChoiceGrid3}`}
+                        role="group"
+                        aria-label="Ataque da arma"
+                      >
+                        {allowedPaths.map((path) => (
+                          <button
+                            key={path}
+                            type="button"
+                            className={`${styles.createChoiceButton} ${
+                              effectivePath === path
+                                ? styles.createChoiceActive
+                                : ""
+                            }`}
+                            aria-pressed={effectivePath === path}
+                            data-tone={
+                              path === "weaponHybrid"
+                                ? "hybrid"
+                                : path === "weaponElemental"
+                                  ? "elemental"
+                                  : "physical"
+                            }
+                            onClick={() => setCreatePath(path)}
+                          >
+                            {path === "weaponHybrid" ? (
+                              <span className={styles.createChoiceIcons}>
+                                <StatIcon stat="physicalAtk" size={20} />
+                                <StatIcon stat="elementalAtk" size={20} />
+                              </span>
+                            ) : (
+                              <StatIcon
+                                stat={
+                                  path === "weaponElemental"
+                                    ? "elementalAtk"
+                                    : "physicalAtk"
+                                }
+                                size={24}
+                              />
+                            )}
+                            {CREATION_PATH_LABELS[path]}
+                          </button>
+                        ))}
+                      </div>
                     </div>
                   )}
                   {recipe.pieceType === "armor" && (
                     <>
-                      <div
-                        className={styles.createChoiceGrid}
-                        role="group"
-                        aria-label="Peça de armadura"
-                      >
-                        {(
-                          [
-                            ["helmet", "Elmo", "head"],
-                            ["chestplate", "Peitoral", "chest"],
-                            ["gauntlets", "Manoplas", "arms"],
-                            ["greaves", "Perneiras", "legs"],
-                          ] as [ArmorSubclass, string, "head" | "chest" | "arms" | "legs"][]
-                        ).map(([sub, label, slot]) => (
-                          <button
-                            key={sub}
-                            type="button"
-                            className={`${styles.createChoiceButton} ${
-                              createSubclass === sub
-                                ? styles.createChoiceActive
-                                : ""
-                            }`}
-                            aria-pressed={createSubclass === sub}
-                            onClick={() => setCreateSubclass(sub)}
-                          >
-                            <SlotIcon slot={slot} size={30} />
-                            {label}
-                          </button>
-                        ))}
-                      </div>
-                      {createSubclass === "gauntlets" && (
+                      <div className={styles.createChoiceGroup}>
+                        <h4 className={styles.createChoiceGroupTitle}>
+                          Peça de armadura
+                        </h4>
                         <div
                           className={styles.createChoiceGrid}
                           role="group"
-                          aria-label="Ataque das manoplas"
+                          aria-label="Peça de armadura"
                         >
                           {(
                             [
-                              ["physical", "Ataque físico", "physicalAtk"],
-                              ["elemental", "Ataque elemental", "elementalAtk"],
-                            ] as const
-                          ).map(([kind, label, stat]) => (
+                              ["helmet", "Elmo", "head"],
+                              ["chestplate", "Peitoral", "chest"],
+                              ["gauntlets", "Manoplas", "arms"],
+                              ["greaves", "Perneiras", "legs"],
+                            ] as [
+                              ArmorSubclass,
+                              string,
+                              "head" | "chest" | "arms" | "legs",
+                            ][]
+                          ).map(([sub, label, slot]) => (
                             <button
-                              key={kind}
+                              key={sub}
                               type="button"
                               className={`${styles.createChoiceButton} ${
-                                gauntletAttackKind === kind
+                                createSubclass === sub
                                   ? styles.createChoiceActive
                                   : ""
                               }`}
-                              aria-pressed={gauntletAttackKind === kind}
-                              onClick={() => setGauntletAttackKind(kind)}
+                              aria-pressed={createSubclass === sub}
+                              data-tone={sub}
+                              onClick={() => setCreateSubclass(sub)}
                             >
-                              <StatIcon stat={stat} size={22} />
+                              <SlotIcon slot={slot} size={30} />
                               {label}
                             </button>
                           ))}
+                        </div>
+                      </div>
+                      {createSubclass === "gauntlets" && (
+                        <div className={styles.createChoiceGroup}>
+                          <h4 className={styles.createChoiceGroupTitle}>
+                            Ataque das manoplas
+                          </h4>
+                          <div
+                            className={styles.createChoiceGrid}
+                            role="group"
+                            aria-label="Ataque das manoplas"
+                          >
+                            {(
+                              [
+                                ["physical", "Ataque físico", "physicalAtk"],
+                                [
+                                  "elemental",
+                                  "Ataque elemental",
+                                  "elementalAtk",
+                                ],
+                              ] as const
+                            ).map(([kind, label, stat]) => (
+                              <button
+                                key={kind}
+                                type="button"
+                                className={`${styles.createChoiceButton} ${
+                                  gauntletAttackKind === kind
+                                    ? styles.createChoiceActive
+                                    : ""
+                                }`}
+                                aria-pressed={gauntletAttackKind === kind}
+                                data-tone={kind}
+                                onClick={() => setGauntletAttackKind(kind)}
+                              >
+                                <StatIcon stat={stat} size={22} />
+                                {label}
+                              </button>
+                            ))}
+                          </div>
                         </div>
                       )}
                     </>
                   )}
                   {recipe.pieceType === "shield" && (
                     <p className={styles.forgeLine}>
-                      <SlotIcon slot="leftHand" size={20} /> Escudo · só
-                      pool de resistência
+                      <SlotIcon slot="leftHand" size={20} /> Escudo · só pool de
+                      resistência
                     </p>
                   )}
                   {(recipe.kind === "people" || recipe.kind === "hybrid") && (
-                    <div
-                      className={`${styles.createChoiceGrid} ${styles.createChoiceGrid3} ${styles.createIdentityGrid}`}
-                      role="group"
-                      aria-label="Raça da peça biológica"
-                    >
-                      {CREATION_PEOPLES.map((people) => (
-                        <button
-                          key={people}
-                          type="button"
-                          className={`${styles.createChoiceButton} ${
-                            createPeople === people
-                              ? styles.createChoiceActive
-                              : ""
-                          }`}
-                          aria-pressed={createPeople === people}
-                          onClick={() => setCreatePeople(people)}
-                        >
-                          <PeopleIcon people={people} size={22} />
-                          {PEOPLE_LABELS_PT[people]}
-                        </button>
-                      ))}
+                    <div className={styles.createChoiceGroup}>
+                      <h4 className={styles.createChoiceGroupTitle}>Raça</h4>
+                      <div
+                        className={`${styles.createChoiceGrid} ${styles.createChoiceGrid3} ${styles.createIdentityGrid}`}
+                        role="group"
+                        aria-label="Raça da peça biológica"
+                      >
+                        {CREATION_PEOPLES.map((people) => (
+                          <button
+                            key={people}
+                            type="button"
+                            className={`${styles.createChoiceButton} ${
+                              createPeople === people
+                                ? styles.createChoiceActive
+                                : ""
+                            }`}
+                            aria-pressed={createPeople === people}
+                            data-people={people}
+                            onClick={() => setCreatePeople(people)}
+                          >
+                            <PeopleIcon people={people} size={22} />
+                            {PEOPLE_LABELS_PT[people]}
+                          </button>
+                        ))}
+                      </div>
                     </div>
                   )}
                   {(recipe.kind === "element" || recipe.kind === "hybrid") && (
-                    <div
-                      className={`${styles.createChoiceGrid} ${styles.createChoiceGrid3} ${styles.createIdentityGrid}`}
-                      role="group"
-                      aria-label="Elemento da peça biológica"
-                    >
-                      {CRYSTAL_ELEMENTS.map((element) => (
-                        <button
-                          key={element}
-                          type="button"
-                          className={`${styles.createChoiceButton} ${
-                            createElement === element
-                              ? styles.createChoiceActive
-                              : ""
-                          }`}
-                          aria-pressed={createElement === element}
-                          onClick={() => setCreateElement(element)}
-                        >
-                          <ElementIcon element={element} size={22} />
-                          {CRYSTAL_LABELS[element]}
-                        </button>
-                      ))}
+                    <div className={styles.createChoiceGroup}>
+                      <h4 className={styles.createChoiceGroupTitle}>
+                        Elemento
+                      </h4>
+                      <div
+                        className={`${styles.createChoiceGrid} ${styles.createChoiceGrid3} ${styles.createIdentityGrid}`}
+                        role="group"
+                        aria-label="Elemento da peça biológica"
+                      >
+                        {CRYSTAL_ELEMENTS.map((element) => (
+                          <button
+                            key={element}
+                            type="button"
+                            className={`${styles.createChoiceButton} ${
+                              createElement === element
+                                ? styles.createChoiceActive
+                                : ""
+                            }`}
+                            aria-pressed={createElement === element}
+                            data-element={element}
+                            onClick={() => setCreateElement(element)}
+                          >
+                            <ElementIcon element={element} size={22} />
+                            {CRYSTAL_LABELS[element]}
+                          </button>
+                        ))}
+                      </div>
                     </div>
                   )}
                   <input
@@ -1001,20 +1370,38 @@ export default function ForgePanel({
                 disabled={!canCreate}
                 onClick={create}
               >
-                Criar na forja
+                Construir
               </button>
-              {createdCard && (
-                <figure className={styles.createCreatedFigure}>
-                  <Card
-                    card={createdCard}
-                    variant="detail"
-                    ariaLabel={`Ampliar ${createdCard.name}`}
-                    onClick={() => setCreatedZoom(true)}
-                  />
-                </figure>
-              )}
             </section>
           </div>
+
+          {recipeFlight && (
+            <div
+              key={recipeFlight.key}
+              ref={recipeFlightRef}
+              className={`${styles.createRecipeFlight} ${rarityClass(recipeFlight.rarity)}`}
+              style={{
+                left: recipeFlight.from.left,
+                top: recipeFlight.from.top,
+                width: recipeFlight.from.width,
+                minHeight: recipeFlight.from.height,
+              }}
+              aria-hidden="true"
+            >
+              <span className={styles.createScrollItemIcon}>
+                {scrollPieceIcon({ pieceType: recipeFlight.pieceType }, 34)}
+                {recipeFlight.kind && (
+                  <span className={styles.createScrollKindBadge}>
+                    <BiologicalIdentityIcon
+                      kind={recipeFlight.kind}
+                      size={17}
+                    />
+                  </span>
+                )}
+              </span>
+              <strong>{recipeFlight.name}</strong>
+            </div>
+          )}
 
           {notice && (
             <p className={styles.forgeNotice} role="status">
@@ -1022,220 +1409,299 @@ export default function ForgePanel({
             </p>
           )}
         </div>
-      ) : listSource ? (
-        <div className={styles.forgeListWrap}>
-          <div className={styles.forgeListHead}>
-            <strong>{listTitle}</strong>
-            <button
-              type="button"
-              className={styles.forgeListClose}
-              aria-label="Fechar lista de cards"
-              onClick={() => setListSource(null)}
-            >
-              ✕
-            </button>
-          </div>
-          <div className={styles.forgeSearchRow}>
-            <input
-              className={styles.forgeSearch}
-              type="search"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Buscar card…"
-              aria-label="Buscar card para melhorar"
-            />
-            <CardFilterPopup
-              filters={filters}
-              onChange={setFilters}
-              defaultSort="cost"
-            />
-          </div>
-          {listCards.length === 0 && (
-            <p className={styles.forgeEmpty}>
-              {search.trim()
-                ? "Nenhum card encontrado. Limpe a busca ou troque o filtro."
-                : "Nenhum card aqui ainda. Monte o deck no alquimista ou escolha Cards."}
-            </p>
-          )}
-          <ul className={styles.forgeList} aria-label={`Cards de ${listTitle} para melhorar`}>
-            {listCards.map((card) => {
-              const percent = record[card.name]?.percent ?? 0;
-              return (
-                <li key={card.name}>
-                  <div
-                    className={`${styles.forgeCardPick} ${
-                      card.name === selected.name ? styles.forgeCardPickActive : ""
-                    }`}
-                  >
-                    <Card
-                      card={card}
-                      ariaLabel={`Melhorar ${card.name}`}
-                      onClick={() => {
-                        setSelectedName(card.name);
-                        setNotice("");
-                        setListSource(null);
-                      }}
-                    />
-                    <span className={styles.forgeCardPickMeta}>
-                      {percent}% aprimorado{card.devOnly ? " · DEV" : ""}
-                    </span>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
       ) : (
-      <div className={styles.forgeLayout}>
-        <div className={styles.forgeInfo}>
-              <div className={styles.forgeInfoHead}>
-                <span className={styles.forgeInfoTitle}>
-                  <RarityIcon rarity={selected.rarity} size={18} />
-                  {isCorruptedCard(selected) && (
-                    <BiologicalIdentityIcon
-                      people={biologicalIdentityOf(selected).people}
-                      element={biologicalIdentityOf(selected).element}
-                      kind={biologicalIdentityOf(selected).kind}
-                      size={18}
-                    />
-                  )}
-                  {selected.name}
-                  <span>{RARITY_LABELS[selected.rarity]}</span>
-                </span>
-                <strong className={styles.forgePercent}>{state.percent}%</strong>
-              </div>
-              <div
-                className={styles.forgeBar}
-                role="progressbar"
-                aria-valuenow={state.percent}
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-label={`Forja de ${selected.name} em ${state.percent} por cento`}
-              >
-                <span
-                  className={styles.forgeBarFill}
-                  style={{ width: `${state.percent}%` }}
-                />
-                <span
-                  className={styles.forgeBarGate}
-                  style={{ left: `${cap}%` }}
-                  title={`Teto do alquimista: ${cap}%`}
-                />
-              </div>
-              <p className={styles.forgeBarMeta}>
-                <span>{state.percent}% aprimorado</span>
-                <span>Teto do alquimista: {cap}%</span>
-              </p>
-              <div className={styles.forgeDetailsHead} aria-hidden="true">
-                <span><SparkIcon size={15} /></span>
-                <span>Base</span>
-                <span>Agora</span>
-              </div>
-              <ul className={styles.forgeDetails} aria-label={`Valores de ${selected.name}: base e agora`}>
-                {detailRows.map((row) => (
-                  <li key={row.base}>
-                    <span className={styles.forgeDetailIcon}><SparkIcon size={16} /></span>
-                    <span>{row.base}</span>
-                    <strong>{row.now}</strong>
-                  </li>
+        <>
+        <div className={styles.forgeLayout}>
+          <div className={styles.forgeInfo}>
+            <div className={styles.forgeInfoHead}>
+              <span className={styles.forgeInfoTitle}>
+                <RarityIcon rarity={selected.rarity} size={18} />
+                {isCorruptedCard(selected) && (
+                  <BiologicalIdentityIcon
+                    people={biologicalIdentityOf(selected).people}
+                    element={biologicalIdentityOf(selected).element}
+                    kind={biologicalIdentityOf(selected).kind}
+                    size={18}
+                  />
+                )}
+                {selected.name}
+                <span>{RARITY_LABELS[selected.rarity]}</span>
+              </span>
+              <strong className={styles.forgePercent}>{state.percent}%</strong>
+            </div>
+            <div
+              className={styles.forgeBar}
+              role="progressbar"
+              aria-valuenow={state.percent}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-label={`Forja de ${selected.name} em ${state.percent} por cento`}
+            >
+              <span
+                className={styles.forgeBarFill}
+                style={{ width: `${state.percent}%` }}
+              />
+              <span
+                className={styles.forgeBarGate}
+                style={{ left: `${cap}%` }}
+                title={`Teto do alquimista: ${cap}%`}
+              />
+            </div>
+            <p className={styles.forgeBarMeta}>
+              <span>{state.percent}% aprimorado</span>
+              <span>Teto do alquimista: {cap}%</span>
+            </p>
+            <div className={styles.forgeDetailsHead} aria-hidden="true">
+              <span>
+                <SparkIcon size={15} />
+              </span>
+              <span>Base</span>
+              <span>Agora</span>
+            </div>
+            <ul
+              className={styles.forgeDetails}
+              aria-label={`Valores de ${selected.name}: base e agora`}
+            >
+              {detailRows.map((row) => (
+                <li key={row.base}>
+                  <span className={styles.forgeDetailIcon}>
+                    <SparkIcon size={16} />
+                  </span>
+                  <span>{row.base}</span>
+                  <strong>{row.now}</strong>
+                </li>
+              ))}
+            </ul>
+            {state.affixes.length > 0 && (
+              <p className={styles.forgeAffixChips}>
+                <span>Afixos</span>
+                {state.affixes.map((a) => (
+                  <strong key={a}>
+                    <SparkIcon size={14} /> {FORGE_AFFIX_LABELS[a]}
+                  </strong>
                 ))}
-              </ul>
-              {state.affixes.length > 0 && (
-                <p className={styles.forgeAffixChips}>
-                  <span>Afixos</span>
-                  {state.affixes.map((a) => (
-                    <strong key={a}><SparkIcon size={14} /> {FORGE_AFFIX_LABELS[a]}</strong>
-                  ))}
-                </p>
-              )}
+              </p>
+            )}
 
-              {state.pendingAffixes > 0 ? (
-                <fieldset className={styles.forgeAffixes}>
-                  <legend>Escolha o afixo ganho</legend>
-                  {forgeAffixOptions(base, state.affixes).map(
-                    (option) => (
-                      <button
-                        key={option}
-                        type="button"
-                        className={styles.forgeAffixButton}
-                        onClick={() => chooseAffix(option)}
-                      >
-                        <strong>{FORGE_AFFIX_LABELS[option]}</strong> —{" "}
-                        {FORGE_AFFIX_DESCRIPTIONS[option]}
-                      </button>
-                    )
-                  )}
-                </fieldset>
-              ) : atCap ? (
-                <p className={styles.forgeLine}>
-                  Esse card já está em 100% da forja.
-                </p>
-              ) : gated ? (
-                <p className={styles.forgeLine} role="status">
-                  Teto de {cap}% até o nível {humanLevel <= 10 ? 10 : 30}
-                </p>
-              ) : (
+            {state.pendingAffixes > 0 ? (
+              <fieldset className={styles.forgeAffixes}>
+                <legend>Escolha o afixo ganho</legend>
+                {forgeAffixOptions(base, state.affixes).map((option) => (
+                  <button
+                    key={option}
+                    type="button"
+                    className={styles.forgeAffixButton}
+                    onClick={() => chooseAffix(option)}
+                  >
+                    <strong>{FORGE_AFFIX_LABELS[option]}</strong> —{" "}
+                    {FORGE_AFFIX_DESCRIPTIONS[option]}
+                  </button>
+                ))}
+              </fieldset>
+            ) : atCap ? (
+              <p className={styles.forgeLine}>
+                Esse card já está em 100% da forja.
+              </p>
+            ) : gated ? (
+              <p className={styles.forgeLine} role="status">
+                Teto de {cap}% até o nível {humanLevel <= 10 ? 10 : 30}
+              </p>
+            ) : (
+              <>
+                {cost && (
+                  <div
+                    className={styles.forgeCost}
+                    aria-label="Custo do aprimoramento"
+                  >
+                    <span>Custo</span>
+                    {cost.materials.map((material) => (
+                      <strong key={material.materialId}>
+                        <MaterialIcon size={17} /> {material.quantity}×{" "}
+                        {material.materialName}
+                        <small>
+                          você tem {economy.materials[material.materialId] ?? 0}
+                        </small>
+                      </strong>
+                    ))}
+                    <strong>
+                      <CoinIcon size={17} /> {cost.coins} moedas
+                      <small>você tem {economy.coins}</small>
+                    </strong>
+                    {cost.jewels > 0 && (
+                      <strong>
+                        <JewelIcon size={17} /> {cost.jewels} joia(s)
+                        <small>você tem {economy.jewels}</small>
+                      </strong>
+                    )}
+                  </div>
+                )}
+                <div className={styles.forgeAction}>
+                  <button
+                    type="button"
+                    className={styles.forgeButton}
+                    disabled={!affordable}
+                    onClick={forge}
+                  >
+                    Aprimorar
+                  </button>
+                </div>
+              </>
+            )}
+            {notice && (
+              <p className={styles.forgeNotice} role="status">
+                {notice}
+              </p>
+            )}
+          </div>
+          <figure className={styles.forgeFigure}>
+            <div
+              className={`${styles.forgeCardWrap} ${
+                rolling ? styles[`forgeQuality${rolling.quality}`] : ""
+              }`}
+              key={rolling?.key ?? "still"}
+            >
+              {/* Indicador de mana sempre no card: selecionado,
+                  mostrador, hover e toque (Humberto, 27/12). */}
+              <Card
+                card={selected}
+                variant="detail"
+                ariaLabel={`Ampliar ${selected.name}`}
+                onClick={() => setZoom(true)}
+              />
+              {rolling && (
+                <span className={styles.forgeBurst} aria-hidden="true">
+                  {Array.from({ length: 12 }, (_, i) => (
+                    <span key={i} style={{ "--i": i } as React.CSSProperties} />
+                  ))}
+                </span>
+              )}
+              {rolling && (
+                <span className={styles.forgeGainBadge}>+{rolling.gain}%</span>
+              )}
+            </div>
+          </figure>
+        </div>
+          {listSource && (
+            <CardShowcase
+              title={listTitle}
+              subtitle={`${listCards.length} cards · passe o mouse ou toque para ver`}
+              ariaLabel={`Cards de ${listTitle} para melhorar`}
+              closeLabel="Fechar mostrador de cards"
+              onClose={() => {
+                setImproveHover(null);
+                setListSource(null);
+              }}
+              listLabel={`Cards de ${listTitle} para melhorar`}
+              filters={
                 <>
-                  {cost && (
-                    <div className={styles.forgeCost} aria-label="Custo do aprimoramento">
-                      <span>Custo</span>
-                      {cost.materials.map((material) => (
-                        <strong key={material.materialId}>
-                          <MaterialIcon size={17} /> {material.quantity}×{" "}
-                          {material.materialName}
-                          <small>
-                            você tem {economy.materials[material.materialId] ?? 0}
-                          </small>
-                        </strong>
-                      ))}
-                      <strong><CoinIcon size={17} /> {cost.coins} moedas<small>você tem {economy.coins}</small></strong>
-                      {cost.jewels > 0 && (
-                        <strong><JewelIcon size={17} /> {cost.jewels} joia(s)<small>você tem {economy.jewels}</small></strong>
-                      )}
-                    </div>
-                  )}
-                  <div className={styles.forgeAction}>
+                  <input
+                    className={styles.forgeSearch}
+                    type="search"
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                    placeholder="Buscar card…"
+                    aria-label="Buscar card para melhorar"
+                  />
+                  <CardIconFilters
+                    filters={filters}
+                    onChange={setFilters}
+                  />
+                </>
+              }
+              empty={
+                listCards.length === 0 ? (
+                  <EmptyCardSlot
+                    label={
+                      improveFilterApplied
+                        ? "Nenhum card"
+                        : "Sem cards aqui"
+                    }
+                    onClearFilters={
+                      improveFilterApplied
+                        ? () => {
+                            setSearch("");
+                            setFilters(defaultCardFilters("type"));
+                          }
+                        : undefined
+                    }
+                  />
+                ) : undefined
+              }
+            >
+              {listCards.map((card) => {
+                const percent = record[card.name]?.percent ?? 0;
+                return (
+                  <li key={card.name}>
                     <button
                       type="button"
-                      className={styles.forgeButton}
-                      disabled={!affordable}
-                      onClick={forge}
+                      data-card-name={card.name}
+                      className={`${styles.forgeShowcaseCard} ${
+                        card.name === selected.name
+                          ? styles.forgeShowcaseCardActive
+                          : ""
+                      }`}
+                      aria-label={`Melhorar ${card.name}`}
+                      aria-pressed={card.name === selected.name}
+                      onMouseEnter={(event) =>
+                        openImproveHover(
+                          card,
+                          event.currentTarget.getBoundingClientRect(),
+                        )
+                      }
+                      onMouseLeave={() => setImproveHover(null)}
+                      onClick={() => {
+                        setImproveHover(null);
+                        if (
+                          window.matchMedia?.("(hover: none) and (pointer: coarse)")?.matches
+                        ) {
+                          setImproveTap(card);
+                        } else {
+                          pickImproveCard(card);
+                        }
+                      }}
                     >
-                      Aprimorar
+                      <Card card={card} variant="plain" />
+                      <span className={styles.forgeCardPickMeta}>
+                        {percent}% aprimorado{card.devOnly ? " · DEV" : ""}
+                      </span>
                     </button>
-                  </div>
+                  </li>
+                );
+              })}
+            </CardShowcase>
+          )}
+          {improveHover && (
+            <CardHoverPreview
+              card={improveHover.card}
+              left={improveHover.left}
+              width={improveHover.width}
+            />
+          )}
+          {improveTap && (
+            <CardTapPreview
+              card={improveTap}
+              reason={`${record[improveTap.name]?.percent ?? 0}% aprimorado`}
+              onClose={() => setImproveTap(null)}
+              actions={
+                <>
+                  <GameButton
+                    variant="ghost"
+                    onClick={() => setImproveTap(null)}
+                  >
+                    Voltar
+                  </GameButton>
+                  <GameButton
+                    variant="primary"
+                    onClick={() => pickImproveCard(improveTap)}
+                  >
+                    <HammerIcon size={16} /> Aprimorar este card
+                  </GameButton>
                 </>
-              )}
-              {notice && (
-                <p className={styles.forgeNotice} role="status">
-                  {notice}
-                </p>
-              )}
-        </div>
-        <figure className={styles.forgeFigure}>
-              <div
-                className={`${styles.forgeCardWrap} ${
-                  rolling ? styles[`forgeQuality${rolling.quality}`] : ""
-                }`}
-                key={rolling?.key ?? "still"}
-              >
-                <Card card={selected} variant="detail" ariaLabel={`Ampliar ${selected.name}`} onClick={() => setZoom(true)} />
-                {rolling && (
-                  <span className={styles.forgeBurst} aria-hidden="true">
-                    {Array.from({ length: 12 }, (_, i) => (
-                      <span key={i} style={{ "--i": i } as React.CSSProperties} />
-                    ))}
-                  </span>
-                )}
-                {rolling && (
-                  <span className={styles.forgeGainBadge}>
-                    +{rolling.gain}%
-                  </span>
-                )}
-              </div>
-        </figure>
+              }
+            />
+          )}
+        </>
 
-      </div>
       )}
 
       {createdZoom && createdCard && (
@@ -1258,7 +1724,8 @@ export default function ForgePanel({
         >
           {state.affixes.length > 0 && (
             <p>
-              Afixos: {state.affixes.map((a) => FORGE_AFFIX_LABELS[a]).join(", ")}
+              Afixos:{" "}
+              {state.affixes.map((a) => FORGE_AFFIX_LABELS[a]).join(", ")}
             </p>
           )}
         </CardZoom>

@@ -84,30 +84,30 @@ const CATEGORY_ATTACK_LINE: Record<SkillCategory, string> = {
 
 /** Same element colors as the battle plaques (BattleArena). */
 const ELEMENT_COLORS: Record<NexianElement, string> = {
-  fire: "#c65a3a",
-  water: "#5b93b8",
-  earth: "#b08d3e",
-  wind: "#7fae9d",
-  light: "#cbb26a",
-  darkness: "#8d7bb8",
-  lightning: "#c9b458",
-  forest: "#6d9a5f",
-  ice: "#8fb4c4",
+  fire: "var(--element-fire)",
+  water: "var(--element-water)",
+  earth: "var(--element-earth)",
+  wind: "var(--element-wind)",
+  light: "var(--element-light)",
+  darkness: "var(--element-darkness)",
+  lightning: "var(--element-lightning)",
+  forest: "var(--element-forest)",
+  ice: "var(--element-ice)",
 };
-const PHYSICAL_COLOR = "#b8a888";
+const PHYSICAL_COLOR = "var(--element-physical)";
 
 function plaqueStyle(color: string, opaque = false): React.CSSProperties {
   // Plaque: element color present, low transparency (26/12).
   // Train menu: fully opaque, no see-through over the screen.
   return {
-    borderColor: `${color}aa`,
-    backgroundColor: "#0d090b",
+    borderColor: `color-mix(in srgb, ${color} 67%, transparent)`,
+    backgroundColor: "var(--color-surface-900)",
     // Dark shade of the element icon color, dark gradient (26/12):
     // the element tints the plaque without leaving the dark style.
     background: opaque
-      ? `linear-gradient(100deg, color-mix(in srgb, ${color} 18%, #030202), color-mix(in srgb, ${color} 8%, #030202) 55%, #050304)`
-      : `linear-gradient(100deg, color-mix(in srgb, ${color} 22%, #030202), color-mix(in srgb, ${color} 10%, #030202) 48%, #050304 82%)`,
-    boxShadow: `inset 0 0 24px ${color}33`,
+      ? `linear-gradient(100deg, color-mix(in srgb, ${color} 18%, var(--color-bg)), color-mix(in srgb, ${color} 8%, var(--color-bg)) 55%, var(--color-surface-950))`
+      : `linear-gradient(100deg, color-mix(in srgb, ${color} 22%, var(--color-bg)), color-mix(in srgb, ${color} 10%, var(--color-bg)) 48%, var(--color-surface-950) 82%)`,
+    boxShadow: `inset 0 0 24px color-mix(in srgb, ${color} 20%, transparent)`,
   };
 }
 
@@ -289,7 +289,7 @@ export default function SkillPanel({
       </p>
       <div className={styles.balances} aria-label="Itens das habilidades">
         <span className={styles.balanceItem}>
-          <span className={styles.balanceIcon} style={{ color: "#cdb06a" }}>
+          <span className={styles.balanceIcon} style={{ color: "var(--color-gold-400)" }}>
             <SparkIcon size={18} />
           </span>
           <span>Essência Elemental</span>
@@ -311,7 +311,7 @@ export default function SkillPanel({
         ))}
         {player.devAllCards && (
           <span className={styles.balanceItem}>
-            <span className={styles.balanceIcon} style={{ color: "#cdb06a" }}>
+            <span className={styles.balanceIcon} style={{ color: "var(--color-gold-400)" }}>
               <GearIcon size={18} />
             </span>
             <span>DEV kit de teste</span>
@@ -321,13 +321,13 @@ export default function SkillPanel({
       {notice && <p className={styles.notice}>{notice}</p>}
 
       <ul className={styles.list}>
-        <li className={styles.plaque} style={plaqueStyle("#8a7a5c")}>
+        <li className={styles.plaque} style={plaqueStyle("var(--color-gold-700)")}>
           <span
             className={styles.orb}
             style={{
               color: PHYSICAL_COLOR,
               borderColor: PHYSICAL_COLOR,
-              boxShadow: `0 0 14px ${PHYSICAL_COLOR}55, inset 0 0 12px ${PHYSICAL_COLOR}40`,
+              boxShadow: `0 0 14px color-mix(in srgb, ${PHYSICAL_COLOR} 33%, transparent), inset 0 0 12px color-mix(in srgb, ${PHYSICAL_COLOR} 25%, transparent)`,
             }}
           >
             <SwordsIcon size={34} />
@@ -374,7 +374,7 @@ export default function SkillPanel({
                 style={{
                   color,
                   borderColor: color,
-                  boxShadow: `0 0 14px ${color}66, inset 0 0 12px ${color}44`,
+                  boxShadow: `0 0 14px color-mix(in srgb, ${color} 40%, transparent), inset 0 0 12px color-mix(in srgb, ${color} 27%, transparent)`,
                 }}
               >
                 <ElementIcon element={slot.element} size={34} />
@@ -716,7 +716,7 @@ export default function SkillPanel({
                         Custo:{" "}
                         <span
                           className={styles.balanceIcon}
-                          style={{ color: "#cdb06a" }}
+                          style={{ color: "var(--color-gold-400)" }}
                           aria-hidden="true"
                         >
                           <SparkIcon size={17} />
