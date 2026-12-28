@@ -195,6 +195,20 @@ Antes de escrever CSS novo, procure o componente que já resolve:
   criada com animação pelo grau (I sobe, II pulsa, III
   estoura o brilho), botão Equipar levando à aba de
   relíquias e Fechar -- clique fora também fecha;
+- Relíquias do alquimista (28/12): três slots redondos
+  iguais ao principal do Fundir (Manopla/Martelo/Orbe),
+  cada círculo o próprio selecionador já filtrado pelo
+  slot, escolhendo só uma; sem lista embaixo (coleção no
+  inventário, categoria Relíquias). A mesma aparência
+  redonda do selecionador (`RelicDisc`/`RelicPick`: disco
+  na cor dark da raridade, raridade canto superior
+  esquerdo, grau canto superior direito) vale no Fundir,
+  no alquimista e no inventário. Melhorar grau no botão
+  Melhorar, com Fragmento de Relíquia + moedas acima do
+  botão. Legado equipada abre anexo pelo grau -- II um
+  círculo menor, III dois -- e só outra Legado da mesma
+  família anexa, a 50% no primeiro e 25% no segundo;
+  anexo fechado mostra o grau que abre, cinza explícito;
 - `HelpTip` — `?` de explicação curta e setorizada;
 - `ManaOrb` — cristal/orbe de mana;
 - `src/ui/icons.tsx` — ícones SVG do game (elemento, povo, raridade,

@@ -1,0 +1,213 @@
+/* Relíquia redonda compartilhada (28/12): disco na cor dark
+   da raridade, raridade canto superior esquerdo, grau canto
+   superior direito. Só tokens do root. */
+.disc {
+  display: grid;
+  place-items: center;
+  flex: none;
+  border-radius: var(--radius-orb);
+  border: 1px solid var(--border-gold);
+  background: radial-gradient(
+    circle at 50% 38%,
+    var(--color-surface-650),
+    var(--color-surface-950) 74%
+  );
+  color: var(--color-gold-300);
+}
+.disc svg {
+  width: 56%;
+  height: 56%;
+}
+.disc-pick {
+  width: 74px;
+  height: 68px;
+}
+.disc-main {
+  width: 82px;
+  height: 82px;
+}
+.disc-small {
+  width: 54px;
+  height: 54px;
+}
+.disc-created {
+  width: 118px;
+  height: 118px;
+}
+.rarity-common {
+  background: radial-gradient(
+    circle at 50% 38%,
+    var(--rarity-common),
+    var(--rarity-common-dark) 74%
+  );
+  border-color: var(--rarity-common-edge);
+  color: var(--color-text-strong);
+}
+.rarity-rare {
+  background: radial-gradient(
+    circle at 50% 38%,
+    var(--rarity-rare),
+    var(--rarity-rare-dark) 74%
+  );
+  border-color: var(--rarity-rare-edge);
+  color: var(--color-text-strong);
+}
+.rarity-legendary {
+  background: radial-gradient(
+    circle at 50% 38%,
+    var(--rarity-legendary),
+    var(--rarity-legendary-dark) 74%
+  );
+  border-color: var(--rarity-legendary-edge);
+  color: var(--color-text-strong);
+}
+.rarity-legacy {
+  background: radial-gradient(
+    circle at 50% 38%,
+    var(--rarity-legacy),
+    var(--rarity-legacy-dark) 74%
+  );
+  border-color: var(--rarity-legacy-edge);
+  color: var(--color-gold-100);
+}
+
+.cornerRarity {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-orb);
+  background: var(--chip-bg);
+  border: 1px solid var(--chip-border);
+  z-index: 1;
+}
+.cornerGrade {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  padding: 3px 8px;
+  border-radius: var(--radius-chip);
+  background: var(--chip-bg);
+  border: 1px solid var(--chip-border);
+  color: var(--chip-text);
+  font-family: var(--font-title);
+  font-weight: 800;
+  font-size: 0.62rem;
+  letter-spacing: 0.4px;
+  white-space: nowrap;
+  z-index: 1;
+}
+.cornerSmall {
+  top: 6px;
+  left: 6px;
+  width: 22px;
+  height: 22px;
+}
+.cornerGradeSmall {
+  top: 6px;
+  right: 6px;
+  padding: 2px 6px;
+  font-size: 0.52rem;
+}
+
+/* Peça do selecionador / inventário. */
+.pick {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 126px;
+  min-height: 196px;
+  padding: 14px 10px 10px;
+  text-align: center;
+  background: var(--box-bg);
+  border: 1px solid var(--box-border);
+  border-radius: var(--radius-box-large);
+  color: var(--color-text-soft);
+  font-family: inherit;
+  box-sizing: border-box;
+}
+button.pick {
+  cursor: pointer;
+}
+button.pick:hover {
+  border-color: var(--border-gold-strong);
+}
+.pick-common {
+  border-color: var(--rarity-common-edge);
+}
+.pick-rare {
+  border-color: var(--rarity-rare-edge);
+}
+.pick-legendary {
+  border-color: var(--rarity-legendary-edge);
+  box-shadow: 0 0 14px
+    color-mix(in srgb, var(--rarity-legendary-edge) 26%, transparent);
+}
+.pick-legacy {
+  border-color: var(--rarity-legacy-edge);
+  box-shadow: 0 0 16px
+    color-mix(in srgb, var(--color-gold-300) 32%, transparent);
+}
+.pickActive {
+  border-color: var(--border-gold-strong);
+  box-shadow: 0 0 14px
+    color-mix(in srgb, var(--color-gold-600) 38%, transparent);
+}
+.pickText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.pickText strong {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-family: var(--font-title);
+  font-size: 0.76rem;
+  line-height: 1.25;
+}
+.pickText small {
+  font-size: 0.64rem;
+  line-height: 1.35;
+  color: var(--color-text-faint);
+}
+.pickBadge {
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 5px;
+  border-radius: var(--radius-chip);
+  background: var(--chip-bg-active);
+  border: 1px solid var(--chip-border);
+  color: var(--chip-text);
+  font-family: var(--font-title);
+  font-weight: 800;
+  font-size: 0.72rem;
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .pick {
+    width: 138px;
+    min-height: 158px;
+    padding: 10px 8px 8px;
+  }
+  .disc-pick {
+    width: 54px;
+    height: 54px;
+  }
+  .disc-created {
+    width: 62px;
+    height: 62px;
+  }
+}

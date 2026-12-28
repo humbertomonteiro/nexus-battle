@@ -252,6 +252,12 @@
   gap: .65rem;
 }
 
+.relicGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 126px);
+  gap: .65rem;
+}
+
 .crystalGrid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -347,6 +353,10 @@
   border-color: var(--rarity-legendary-edge);
   box-shadow: 0 0 10px color-mix(in srgb, var(--rarity-legendary-edge) 16%, transparent);
 }
+.rarity-legacy {
+  border-color: var(--rarity-legacy-edge);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--color-gold-300) 22%, transparent);
+}
 .rarity-corrupted {
   border-color: var(--rarity-biological-edge);
   box-shadow: 0 0 10px color-mix(in srgb, var(--rarity-biological-edge) 18%, transparent);
@@ -388,7 +398,13 @@
   .categoryMenu { height: auto; padding: .8rem; }
   .forgeGrid { grid-template-columns: 1fr; }
   .sectionWide { grid-column: auto; }
-  .crystalGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .relicGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 126px);
+  gap: .65rem;
+}
+
+.crystalGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 /* Mobile landscape = desktop in scale: same three doors and
@@ -425,7 +441,13 @@
   }
   .section + .section,
   .forgeGrid .sectionWide { padding-top: .55rem; }
-  .itemGrid, .crystalGrid { gap: .45rem; }
+  .itemGrid, .relicGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 126px);
+  gap: .65rem;
+}
+
+.crystalGrid { gap: .45rem; }
   .itemGrid { grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); }
   .item {
     min-height: 56px;

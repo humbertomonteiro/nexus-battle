@@ -31,6 +31,9 @@ import { migrateSavedPlayer } from "../services/SaveMigration";
  * faixa (85/50/30%, Legado garantido com joia). Afixo não
  * vem com a relíquia — entra depois na aba do humano.
  * Drop só na história; DEV sem contaminar a coleção real.
+ * 28/12: slots redondos no alquimista, melhorar grau com
+ * Fragmento de Relíquia + moedas, Legado Grau II/III abre
+ * anexo só para Legado da mesma família a 50% / 25%.
  */
 
 const relic = (
@@ -44,6 +47,7 @@ function stateWith(owned: OwnedRelic[]): RelicState {
   return {
     owned,
     equipped: { gauntlet: null, hammer: null, orb: null },
+    annexed: { gauntlet: [null, null], hammer: [null, null], orb: [null, null] },
     devOwned: [],
     consumedDevUids: [],
   };
@@ -363,6 +367,95 @@ describe("sacrifício", () => {
     for (const uid of sacrifices) {
       expect(player.effectiveRelics.some((r) => r.uid === uid)).toBe(false);
     }
+  });
+});
+
+describe("melhorar grau e anexar Legado (28/12)", () => {
+  test("grau sobe com fragmento + moedas, valores nunca descem", () => {
+    const player = makePlayer({
+      economy: {
+        ...emptyEconomy(0),
+        coins: 5000,
+        materials: { "relic-fragment": 5 },
+      },
+      relics: stateWith([
+        relic("g1", "gauntlet-synergy", "legacy", { primary: 18, percent: 11 }),
+      ]),
+    });
+    const result = player.improveRelicGrade("g1");
+    expect(result).toMatchObject({ ok: true, fragments: 5, coins: 1500 });
+    const raised = player.relics.owned[0];
+    // Faixa 18-26: primeiro valor do Grau II é 21; potência acompanha.
+    expect(raised.rolls!.primary).toBe(21);
+    expect(raised.rolls!.percent).toBeGreaterThan(11);
+    expect(relicGrade(raised)).toBe(2);
+    expect(player.realEconomy.coins).toBe(3500);
+    expect(player.realEconomy.materials["relic-fragment"]).toBeUndefined();
+    // Sem fragmento para o próximo grau, recusa sem gastar.
+    expect(player.improveRelicGrade("g1").ok).toBe(false);
+    expect(player.realEconomy.coins).toBe(3500);
+  });
+
+  test("anexo só Legado mesma família, Grau II abre um e III abre dois", () => {
+    const player = makePlayer({
+      relics: stateWith([
+        relic("main", "hammer-duration", "legacy", { primary: 14, percent: 11 }),
+        relic("annex", "hammer-duration", "legacy", { primary: 12, percent: 11 }),
+        relic("other-family", "hammer-weapon", "legacy", { primary: 30, percent: 18 }),
+        relic("legendary", "hammer-duration", "legendary", { primary: 11, percent: 10 }),
+      ]),
+    });
+    player.equipRelic("hammer", "main");
+    // Grau II: primeiro anexo abre a 50%, segundo continua fechado.
+    expect(relicGrade(player.relics.owned[0])).toBe(2);
+    expect(player.annexRelic("hammer", 1, "annex")).toBe(false);
+    expect(player.annexRelic("hammer", 0, "other-family")).toBe(false);
+    expect(player.annexRelic("hammer", 0, "legendary")).toBe(false);
+    expect(player.annexRelic("hammer", 0, "annex")).toBe(true);
+    const bonuses = player.relicBonuses();
+    // Principal 14 + 11% de potência = 16; anexo 12 + 11% = 13, a 50% = 7.
+    expect(bonuses.allCardPercent).toBe(23);
+    expect(bonuses.cardDurationBonus).toBe(3); // 2 + metade de 2
+    // Anexada não vira principal.
+    expect(player.equipRelic("hammer", "annex")).toBe(false);
+  });
+
+  test("Grau I não abre anexo; trocar principal fecha os anexos", () => {
+    const player = makePlayer({
+      relics: stateWith([
+        relic("grade1", "hammer-weapon", "legacy", { primary: 21, percent: 11 }),
+        relic("grade3", "hammer-weapon", "legacy", { primary: 28, percent: 16 }),
+        relic("annex", "hammer-weapon", "legacy", { primary: 24, percent: 12 }),
+        relic("annex2", "hammer-weapon", "legacy", { primary: 22, percent: 11 }),
+      ]),
+    });
+    player.equipRelic("hammer", "grade1");
+    expect(player.annexRelic("hammer", 0, "annex")).toBe(false);
+    player.equipRelic("hammer", "grade3");
+    expect(player.annexRelic("hammer", 0, "annex")).toBe(true);
+    expect(player.annexRelic("hammer", 1, "annex2")).toBe(true);
+    player.equipRelic("hammer", "grade1");
+    expect(player.relics.annexed.hammer).toEqual([null, null]);
+  });
+
+  test("normalize limpa anexo inválido e preserva o válido", () => {
+    const state = normalizeRelics({
+      owned: [
+        relic("main", "orb-element", "legacy", { primary: 12, percent: 8 }),
+        relic("ok", "orb-element", "legacy", { primary: 10, percent: 6 }),
+        relic("wrong", "orb-strength", "legacy", { primary: 14, percent: 10 }),
+      ],
+      equipped: { gauntlet: null, hammer: null, orb: "main" },
+      annexed: {
+        gauntlet: [null, null],
+        hammer: [null, null],
+        orb: ["ok", "wrong"],
+      },
+      devOwned: [],
+      consumedDevUids: [],
+    });
+    // Principal Grau II: só o primeiro slot existe.
+    expect(state.annexed.orb).toEqual(["ok", null]);
   });
 });
 

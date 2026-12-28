@@ -80,7 +80,7 @@
   );
   color: var(--color-gold-300);
 }
-.mainDisc svg,.sacrificeDisc svg,.pickDisc svg{width:56%;height:56%}
+.mainDisc svg,.sacrificeDisc svg{width:56%;height:56%}
 .discEmpty {
   border-style: dashed;
   color: var(--color-text-faint);
@@ -88,32 +88,8 @@
 .rarity-common {
   border-color: var(--rarity-common-edge);
 }
-.rarity-common .mainDisc,
-.rarity-common .sacrificeDisc,
-.rarity-common .pickDisc,
-.rarity-common .createdDisc {
-  background: radial-gradient(
-    circle at 50% 38%,
-    var(--rarity-common),
-    var(--rarity-common-dark) 74%
-  );
-  border-color: var(--rarity-common-edge);
-  color: var(--color-text-strong);
-}
 .rarity-rare {
   border-color: var(--rarity-rare-edge);
-}
-.rarity-rare .mainDisc,
-.rarity-rare .sacrificeDisc,
-.rarity-rare .pickDisc,
-.rarity-rare .createdDisc {
-  background: radial-gradient(
-    circle at 50% 38%,
-    var(--rarity-rare),
-    var(--rarity-rare-dark) 74%
-  );
-  border-color: var(--rarity-rare-edge);
-  color: var(--color-text-strong);
 }
 .rarity-legendary {
   border-color: var(--rarity-legendary-edge);
@@ -121,35 +97,11 @@
     var(--box-shadow),
     0 0 18px color-mix(in srgb, var(--rarity-legendary-edge) 32%, transparent);
 }
-.rarity-legendary .mainDisc,
-.rarity-legendary .sacrificeDisc,
-.rarity-legendary .pickDisc,
-.rarity-legendary .createdDisc {
-  background: radial-gradient(
-    circle at 50% 38%,
-    var(--rarity-legendary),
-    var(--rarity-legendary-dark) 74%
-  );
-  border-color: var(--rarity-legendary-edge);
-  color: var(--color-text-strong);
-}
 .rarity-legacy {
   border-color: var(--rarity-legacy-edge);
   box-shadow:
     var(--box-shadow),
     0 0 22px color-mix(in srgb, var(--color-gold-300) 38%, transparent);
-}
-.rarity-legacy .mainDisc,
-.rarity-legacy .sacrificeDisc,
-.rarity-legacy .pickDisc,
-.rarity-legacy .createdDisc {
-  background: radial-gradient(
-    circle at 50% 38%,
-    var(--rarity-legacy),
-    var(--rarity-legacy-dark) 74%
-  );
-  border-color: var(--rarity-legacy-edge);
-  color: var(--color-gold-100);
 }
 .effectLine {
   margin: 0;
@@ -217,6 +169,11 @@
     var(--color-surface-950) 74%
   );
   color: var(--color-gold-300);
+}
+.pickWrap {
+  position: relative;
+  flex: none;
+  list-style: none;
 }
 .tryBox {
   display: flex;
@@ -299,98 +256,6 @@
   background: var(--chip-bg-active);
   color: var(--chip-text);
 }
-.pickWrap {
-  position: relative;
-  flex: none;
-}
-.pick {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  width: 126px;
-  min-height: 196px;
-  padding: 14px 10px 10px;
-  cursor: pointer;
-  text-align: center;
-  background: var(--box-bg);
-  border: 1px solid var(--box-border);
-  border-radius: var(--radius-box-large);
-  color: var(--color-text-soft);
-  font-family: inherit;
-}
-.pick:hover {
-  border-color: var(--border-gold-strong);
-}
-.pickActive {
-  border-color: var(--border-gold-strong);
-  box-shadow: 0 0 14px
-    color-mix(in srgb, var(--color-gold-600) 38%, transparent);
-}
-.pickDisc {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 74px;
-  height: 68px;
-  border-radius: var(--radius-orb);
-  border: 1px solid var(--border-gold);
-  background: radial-gradient(
-    circle at 50% 38%,
-    var(--color-surface-650),
-    var(--color-surface-950) 74%
-  );
-  color: var(--color-gold-300);
-}
-.pickText {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-.pickText strong {
-  font-family: var(--font-title);
-  font-size: 0.76rem;
-  line-height: 1.25;
-}
-.pickText small {
-  font-size: 0.64rem;
-  line-height: 1.35;
-  color: var(--color-text-faint);
-}
-.pickBadge {
-  position: absolute;
-  bottom: 8px;
-  right: 8px;
-  display: grid;
-  place-items: center;
-  width: 24px;
-  height: 24px;
-  border-radius: var(--radius-orb);
-  background: var(--chip-bg-active);
-  border: 1px solid var(--chip-border);
-  color: var(--chip-text);
-  font-family: var(--font-title);
-  font-weight: 800;
-  font-size: 0.78rem;
-}
-.pickMinus {
-  position: absolute;
-  top: 8px;
-  left: 8px;
-  display: grid;
-  place-items: center;
-  width: 26px;
-  height: 26px;
-  cursor: pointer;
-  border-radius: var(--radius-button);
-  background: var(--button-secondary-bg);
-  border: 1px solid var(--button-secondary-border);
-  color: var(--button-secondary-text);
-  font-weight: 800;
-}
-
 /* Animação da fusão: brilha carregando, sucesso aumenta o
    brilho, falha apaga tremendo. Essencial sempre visível;
    reduced-motion só suaviza (fade, sem tremor). */
@@ -473,13 +338,13 @@
 .charging {
   animation: fuseCharge 1.25s ease-in forwards;
 }
-.charging .mainDisc {
+.charging svg {
   filter: brightness(1.45);
 }
 .fusedGlow {
   animation: fuseBurst 1.15s ease-out forwards;
 }
-.fusedGlow .mainDisc {
+.fusedGlow svg {
   filter: brightness(1.6);
 }
 .fuseFailed {
@@ -561,15 +426,6 @@
   .mainMeta {
     display: none;
   }
-  .pick {
-    width: 138px;
-    min-height: 158px;
-    padding: 10px 8px 8px;
-  }
-  .pickDisc {
-    width: 54px;
-    height: 54px;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   .charging,
@@ -581,59 +437,6 @@
   .fuseFailed {
     animation-name: fuseDie;
   }
-}
-
-/* Layout da relíquia (27/12 noite): raridade no canto superior
-   esquerdo, grau no canto superior direito -- no selecionador,
-   nos círculos e na relíquia criada. */
-.cornerRarity {
-  position: absolute;
-  top: 8px;
-  left: 8px;
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  border-radius: var(--radius-orb);
-  background: var(--chip-bg);
-  border: 1px solid var(--chip-border);
-  z-index: 1;
-}
-.cornerGrade {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  padding: 3px 8px;
-  border-radius: var(--radius-chip);
-  background: var(--chip-bg);
-  border: 1px solid var(--chip-border);
-  color: var(--chip-text);
-  font-family: var(--font-title);
-  font-weight: 800;
-  font-size: 0.62rem;
-  letter-spacing: 0.4px;
-  white-space: nowrap;
-  z-index: 1;
-}
-.mainCircle .cornerRarity {
-  top: 14px;
-  left: 14px;
-}
-.mainCircle .cornerGrade {
-  top: 14px;
-  right: 14px;
-}
-.sacrificeCircle .cornerRarity {
-  top: 6px;
-  left: 6px;
-  width: 22px;
-  height: 22px;
-}
-.sacrificeCircle .cornerGrade {
-  top: 6px;
-  right: 6px;
-  padding: 2px 6px;
-  font-size: 0.52rem;
 }
 
 /* Filtros do selecionador só com ícones (27/12 noite), igual
@@ -709,24 +512,6 @@
   border-radius: var(--popup-radius);
   box-shadow: var(--popup-shadow);
   color: var(--color-text-soft);
-}
-.createdDisc {
-  display: grid;
-  place-items: center;
-  width: 118px;
-  height: 118px;
-  border-radius: var(--radius-orb);
-  border: 1px solid var(--border-gold);
-  background: radial-gradient(
-    circle at 50% 38%,
-    var(--color-surface-650),
-    var(--color-surface-950) 74%
-  );
-  color: var(--color-gold-300);
-}
-.createdDisc svg {
-  width: 58%;
-  height: 58%;
 }
 .createdName {
   display: inline-flex;
@@ -804,7 +589,7 @@
     createdRise 0.55s ease-out both,
     createdPulse 1.6s ease-in-out 0.55s 2;
 }
-.createdGrade2 .createdDisc {
+.createdGrade2 svg {
   filter: brightness(1.25);
 }
 .createdGrade3 {
@@ -812,7 +597,7 @@
     createdRise 0.55s ease-out both,
     createdBurst 1.15s ease-out 0.4s both;
 }
-.createdGrade3 .createdDisc {
+.createdGrade3 svg {
   filter: brightness(1.55);
 }
 @media (max-height: 500px) and (orientation: landscape) {
@@ -820,10 +605,6 @@
     width: min(430px, 100%);
     padding: 12px 16px 12px;
     gap: 3px;
-  }
-  .createdDisc {
-    width: 62px;
-    height: 62px;
   }
   .createdName {
     font-size: 0.92rem;
@@ -835,18 +616,6 @@
   .iconFilter {
     width: 38px;
     height: 38px;
-  }
-  .mainCircle .cornerRarity {
-    top: 4px;
-    left: 4px;
-    width: 20px;
-    height: 20px;
-  }
-  .mainCircle .cornerGrade {
-    top: 4px;
-    right: 4px;
-    padding: 1px 5px;
-    font-size: 0.5rem;
   }
 }
 @media (prefers-reduced-motion: reduce) {

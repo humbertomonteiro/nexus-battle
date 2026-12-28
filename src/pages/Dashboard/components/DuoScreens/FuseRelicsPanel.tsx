@@ -18,6 +18,7 @@ import {
 } from "../../../../core/services/Relics";
 import CardShowcase, { EmptyCardSlot } from "../../../../ui/CardShowcase";
 import DecisionPopup from "../../../../ui/DecisionPopup";
+import { RelicCornerBadges, RelicDisc, RelicPick } from "../../../../ui/RelicDisc";
 import GameButton from "../../../../ui/GameButton";
 import { playBattleSound } from "../../../../ui/battleSounds";
 import {
@@ -279,19 +280,10 @@ export default function FuseRelicsPanel({
         : "";
 
   // Layout da relíquia (27/12): raridade no canto superior
-  // esquerdo, grau no canto superior direito.
+  // esquerdo, grau no canto superior direito -- componente
+  // compartilhado com alquimista e inventário (28/12).
   const cornerBadges = (relic: OwnedRelic, raritySize = 18) => (
-    <>
-      <span
-        className={styles.cornerRarity}
-        aria-label={`Raridade ${RELIC_RARITY_LABELS[relic.rarity]}`}
-      >
-        <RarityIcon rarity={relic.rarity} size={raritySize} />
-      </span>
-      <span className={styles.cornerGrade}>
-        {RELIC_GRADE_LABELS[relicGrade(relic)]}
-      </span>
-    </>
+    <RelicCornerBadges relic={relic} raritySize={raritySize} />
   );
 
   const relicPick = (
@@ -299,37 +291,17 @@ export default function FuseRelicsPanel({
     onPick: () => void,
     label: string,
     selected = false
-  ) => {
-    const def = relicDefById(relic.defId)!;
-    const equippedHere = equippedUids.has(relic.uid);
-    return (
-      <li key={relic.uid} className={styles.pickWrap}>
-        <button
-          type="button"
-          className={`${styles.pick} ${styles[`rarity-${relic.rarity}`]} ${
-            selected ? styles.pickActive : ""
-          }`}
-          aria-label={label}
-          aria-pressed={selected}
-          onClick={onPick}
-        >
-          {cornerBadges(relic)}
-          <span className={styles.pickDisc}>{TYPE_ICONS[def.type](34)}</span>
-          <span className={styles.pickText}>
-            <strong>{def.name}</strong>
-            <small>
-              {RELIC_TYPE_LABELS[def.type]} · {def.variant} ·{" "}
-              {RELIC_RARITY_LABELS[relic.rarity]}
-              {relic.devOnly ? " · DEV" : ""}
-              {equippedHere ? " · equipada" : ""}
-            </small>
-            <small>{relicEffectText(relic)}</small>
-          </span>
-          {selected && <span className={styles.pickBadge}>✓</span>}
-        </button>
-      </li>
-    );
-  };
+  ) => (
+    <li key={relic.uid} className={styles.pickWrap}>
+      <RelicPick
+        relic={relic}
+        label={label}
+        selected={selected}
+        meta={equippedUids.has(relic.uid) ? "equipada" : undefined}
+        onClick={onPick}
+      />
+    </li>
+  );
 
   return (
     <div className={styles.wrap}>
@@ -352,9 +324,7 @@ export default function FuseRelicsPanel({
           {displayMain && displayMainDef ? (
             <>
               {cornerBadges(displayMain, 20)}
-              <span className={styles.mainDisc}>
-                {TYPE_ICONS[displayMainDef.type](58)}
-              </span>
+              <RelicDisc relic={displayMain} size="main" />
               <strong>
                 {displayMainDef.name}
                 {terms?.next === "legacy" && <CrownIcon size={14} />}
@@ -413,10 +383,8 @@ export default function FuseRelicsPanel({
               >
                 {sacrifice && def ? (
                   <>
-                    {cornerBadges(sacrifice, 14)}
-                    <span className={styles.sacrificeDisc}>
-                      {TYPE_ICONS[def.type](34)}
-                    </span>
+                    <RelicCornerBadges relic={sacrifice} raritySize={14} small />
+                    <RelicDisc relic={sacrifice} size="small" />
                     <strong>{def.name}</strong>
                     <small>
                       {RELIC_RARITY_LABELS[sacrifice.rarity]}
@@ -643,9 +611,7 @@ export default function FuseRelicsPanel({
             onClick={(event) => event.stopPropagation()}
           >
             {cornerBadges(created, 24)}
-            <span className={styles.createdDisc}>
-              {TYPE_ICONS[relicDefById(created.defId)!.type](72)}
-            </span>
+            <RelicDisc relic={created} size="created" />
             <strong className={styles.createdName}>
               {relicDefById(created.defId)!.name}
               {created.rarity === "legacy" && <CrownIcon size={16} />}

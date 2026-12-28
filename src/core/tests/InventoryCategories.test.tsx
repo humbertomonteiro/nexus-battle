@@ -9,7 +9,7 @@ import { Nexians } from "../../data/NexiansData";
 
 /**
  * Inventário por categorias (Humberto, 24-25/12): quadradinhos
- * simples (Cards / Equipamentos / Nexian / Alquimista), botão
+ * simples (Cards / Equipamentos / Nexian / Relíquias), botão
  * de uso encaminhando para forja/habilidades/relíquias, filtros
  * abaixo; item nunca visto não aparece, conhecido zerado fica.
  */
@@ -70,7 +70,7 @@ describe("inventário por categorias", () => {
     expect(host.textContent).toContain("Cards");
     expect(host.textContent).toContain("Equipamentos");
     expect(host.textContent).toContain("Nexian");
-    expect(host.textContent).toContain("Alquimista");
+    expect(host.textContent).toContain("Relíquias");
     expect(host.textContent).toContain("Armas e escudos");
     expect(host.textContent).toContain("Melhorar e criar");
     expect(host.textContent).toContain("Armadura");
@@ -103,16 +103,18 @@ describe("inventário por categorias", () => {
     expect(host.textContent).not.toContain("Armas e escudos");
   });
 
-  test("itens do alquimista: só consulta, sem espaços de montar", async () => {
+  test("relíquias: só consulta, sem espaços de montar", async () => {
     const host = await render(<InventoryPanel player={makePlayer()} />);
-    await clickCategory(host, "Alquimista");
+    await clickCategory(host, "Relíquias");
 
     expect(host.textContent).toContain("Relíquias");
     expect(host.textContent).toContain("Nenhuma relíquia ainda");
     // Inventario e so consulta (Humberto, 25/12): montar e na
     // tela do alquimista, aqui nao ha espacos/configuracao.
     expect(host.querySelector('[aria-label="Espaços de relíquia vazios"]')).toBeNull();
-    expect(host.textContent).toContain("Consulta — montar é no Alquimista");
+    expect(host.textContent).toContain(
+      "Consulta — montar, melhorar e anexar é no Alquimista"
+    );
   });
 
   test("botão de uso encaminha conforme a categoria", async () => {
@@ -135,7 +137,7 @@ describe("inventário por categorias", () => {
     await clickUse("Ir para a Forja");
     await clickCategory(host, "Nexian");
     await clickUse("Ver Habilidades");
-    await clickCategory(host, "Alquimista");
+    await clickCategory(host, "Relíquias");
     await clickUse("Ver Relíquias");
     expect(targets).toEqual(["forge", "forge", "nexian-skills", "relics"]);
   });

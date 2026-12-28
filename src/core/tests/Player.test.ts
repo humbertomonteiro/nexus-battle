@@ -631,6 +631,11 @@ describe("Player", () => {
         relics: {
           owned: [],
           equipped: { gauntlet: null, hammer: null, orb: null },
+          annexed: {
+            gauntlet: [null, null],
+            hammer: [null, null],
+            orb: [null, null],
+          },
           devOwned: [],
           consumedDevUids: [],
         },

@@ -135,12 +135,12 @@ describe("telas da dupla", () => {
     expect(saved).toBe(1);
 
     await click(host, "Relíquias");
-    // Fase 5.6: slots Manopla/Martelo/Orbe, coleção vazia honesta
-    // (drop só na história; DEV desligado neste jogador).
-    expect(host.textContent).toContain("Manopla");
-    expect(host.textContent).toContain("Martelo");
-    expect(host.textContent).toContain("Orbe");
-    expect(host.textContent).toContain("Nenhuma relíquia ainda");
+    // 28/12: três slots redondos Manopla/Martelo/Orbe, cada um
+    // o próprio selecionador; sem lista de coleção embaixo.
+    expect(host.textContent).toContain("Selecionar Manopla");
+    expect(host.textContent).toContain("Selecionar Martelo");
+    expect(host.textContent).toContain("Selecionar Orbe");
+    expect(host.textContent).not.toContain("Coleção de relíquias");
 
     await click(host, "Forja");
     expect(host.textContent).toContain("Aprimore, construa e funda");
