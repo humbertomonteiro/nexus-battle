@@ -20,6 +20,8 @@
   border-top:1px solid color-mix(in srgb, var(--color-gold-300) 45%, transparent);transform:rotate(45deg);
 }
 .balloonRight{left:auto;right:0}
+.balloonCenter{left:50%;transform:translateX(-50%)}
+.balloonCenter::before{left:calc(50% - 5px)}
 .balloonRight::before{left:auto;right:7px}
 .close{
   position:absolute;top:4px;right:4px;width:26px;height:26px;padding:0;cursor:pointer;

@@ -9013,6 +9013,31 @@
   rotate: 30deg;
 }
 
+/* Physical pressure (28/12): cracked ring for equipment wear,
+   cut streak for Campo interruption. Essential motion, so the
+   reduced-motion block below restates the same durations. */
+.fxDesgaste {
+  --fxc: var(--color-amber-light);
+}
+.fxDesgaste::before {
+  border-style: dashed;
+  animation: effectFxRing 0.95s ease-out 0.36s forwards;
+}
+.fxDesgaste span {
+  border-radius: var(--radius-xs);
+  rotate: 35deg;
+}
+.fxInterrupcao {
+  --fxc: var(--element-wind);
+}
+.fxInterrupcao::before {
+  border-radius: var(--radius-sm);
+  animation: effectFxRing 0.9s ease-out 0.36s forwards;
+}
+.fxInterrupcao span {
+  animation-name: effectFxStreak;
+}
+
 @media (prefers-reduced-motion: reduce) {
   /* Effect animations are game information (25/12): they always
      play, even with Windows animation effects off — only the

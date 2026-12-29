@@ -18,7 +18,7 @@ export default function HelpTip({
   label: string;
   children: ReactNode;
   /** Balão alinhado à direita quando o ? fica num menu lateral direito. */
-  align?: "left" | "right";
+  align?: "left" | "right" | "center";
   /** Gatilho no lugar do "?": ex. ícone de categoria da habilidade. */
   trigger?: ReactNode;
   /** Classe extra para o botão quando o gatilho é um ícone. */
@@ -57,7 +57,7 @@ export default function HelpTip({
         {trigger ?? "?"}
       </button>
       {open && (
-        <span className={`${styles.balloon} ${align === "right" ? styles.balloonRight : ""}`} id={balloonId} role="note">
+        <span className={`${styles.balloon} ${align === "right" ? styles.balloonRight : align === "center" ? styles.balloonCenter : ""}`} id={balloonId} role="note">
           <button
             type="button"
             className={styles.close}

@@ -149,7 +149,7 @@ describe("humano amplificador, nunca alvo", () => {
       HUMAN_AMPLIFICATION.elementalCap
     );
     // Equipment bonus stacks on elemental only.
-    expect(amplificationForManaCap(1, 4).elementalPercent).toBe(7);
+    expect(amplificationForManaCap(1, 4).elementalPercent).toBe(6.5);
   });
 
   test("amplificação cresce com o round e gastar mana não a derruba", () => {
@@ -158,15 +158,15 @@ describe("humano amplificador, nunca alvo", () => {
       makePlayerProps("A", 18, { deck: [cheap] }),
       makePlayerProps("B", 10)
     );
-    expect(battle.getBattleState().amplification.player1.elementalPercent).toBe(3);
+    expect(battle.getBattleState().amplification.player1.elementalPercent).toBe(2.5);
     // Spend the only crystal: amplification follows the tier.
     expect(battle.executeCardAction("player1", cheap).success).toBe(true);
     expect(battle.getBattleState().player1.mana).toBe(0);
-    expect(battle.getBattleState().amplification.player1.elementalPercent).toBe(3);
+    expect(battle.getBattleState().amplification.player1.elementalPercent).toBe(2.5);
     passBoth(battle); // round 2 (A passes skill, B passes)
     expect(battle.getBattleState().round).toBe(2);
-    expect(battle.getBattleState().amplification.player1.elementalPercent).toBe(6);
-    expect(battle.getBattleState().amplification.player1.physicalPercent).toBe(3);
+    expect(battle.getBattleState().amplification.player1.elementalPercent).toBe(5);
+    expect(battle.getBattleState().amplification.player1.physicalPercent).toBe(4);
   });
 
   test("dano elemental amplificado mais que o físico", () => {
@@ -179,10 +179,10 @@ describe("humano amplificador, nunca alvo", () => {
       "player1",
       elemental.getAvailableSkills("player1")[0]
     );
-    // Round 1: +3% elemental -> 27,81.
+    // Round 1: +2,5% elemental -> 27,675.
     expect(
       elemental.getBattleState().player2.activeNexian.stats.hp
-    ).toBeCloseTo(150 - 27.81);
+    ).toBeCloseTo(150 - 27.675);
 
     const physical = new Battle(
       makePlayerProps("A", 18, { grade: 0 }),
@@ -192,10 +192,10 @@ describe("humano amplificador, nunca alvo", () => {
       "player1",
       physical.getAvailableSkills("player1")[0]
     );
-    // Round 1: +1,5% físico -> 27,405.
+    // Round 1: +2% físico -> 27,54.
     expect(
       physical.getBattleState().player2.activeNexian.stats.hp
-    ).toBeCloseTo(150 - 27.405);
+    ).toBeCloseTo(150 - 27.54);
   });
 
   test("cards não amplificam o humano: stats da peça só (26/12)", () => {
@@ -212,8 +212,8 @@ describe("humano amplificador, nunca alvo", () => {
     passBoth(battle); // round 3: mana 3, coroa custa 3
     expect(battle.getBattleState().currentTurn).toBe("player1");
     expect(battle.executeCardAction("player1", coroa).success).toBe(true);
-    // Tier 3 = +9% elemental; a coroa não soma amplificação.
-    expect(battle.getBattleState().amplification.player1.elementalPercent).toBe(9);
+    // Tier 3 = +7,5% elemental; a coroa não soma amplificação.
+    expect(battle.getBattleState().amplification.player1.elementalPercent).toBe(7.5);
   });
 });
 

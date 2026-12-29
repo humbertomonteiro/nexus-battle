@@ -99,9 +99,12 @@ describe("categorias e stats (Guia 3, tabela de partes 28/12)", () => {
     expect(bonusOf("projection", 4, "critical")).toEqual({ stat: "critical", fixed: 4 });
     expect(bonusOf("manipulation", 4, "resistance", "resistance")).toEqual({ stat: "resistance", fixed: 12 });
     expect(bonusOf("manipulation", 4, "accuracy", "accuracy")).toEqual({ stat: "accuracy", fixed: 12 });
-    // Propulsão velocidade é uma parte, igual ao Campo no grau I
-    // e acima dele depois (Campo ficou como estava).
-    expect(bonusOf("propulsion", 4, "vel")).toEqual({ stat: "vel", fixed: 3, percent: 3 });
+    // Propulsão velocidade é meia parte (28/12): ordem, esquiva
+    // e ação extra fazem ela valer mais que uma parte comum.
+    expect(bonusOf("propulsion", 1, "vel")).toEqual({ stat: "vel", fixed: 1 });
+    expect(bonusOf("propulsion", 2, "vel")).toEqual({ stat: "vel", fixed: 1 });
+    expect(bonusOf("propulsion", 3, "vel")).toEqual({ stat: "vel", fixed: 1, percent: 1 });
+    expect(bonusOf("propulsion", 4, "vel")).toEqual({ stat: "vel", fixed: 2, percent: 2 });
     expect(bonusOf("field", 4, "vel")).toEqual({ stat: "vel", fixed: 3, percent: 3 });
     expect(bonusOf("field", 4, "accuracy")).toEqual({ stat: "accuracy", fixed: 6 });
   });
@@ -230,23 +233,26 @@ describe("raridade, grau e efeito elemental", () => {
     );
     expect(eliteI.name).toBe("Projeção de Raio elite I");
     expect(eliteI.turnCooldown).toBe(2);
-    // Graus acima já esperam mais; o piso não encurta nada.
+    // Projeção paga +1 de recarga pelo dano 115% (28/12), então
+    // até o grau I já espera 2; graus acima somam o perfil.
     for (const grade of [2, 3, 4] as SkillGrade[]) {
       const skill = resolveEquippedSkill(
         "drakony",
         equipped({ element: "lightning", rarity: "elite", grade }),
         0
       );
-      expect(skill.turnCooldown).toBe(SKILLS.cooldownByGrade[grade]);
+      expect(skill.turnCooldown).toBe(
+        SKILLS.cooldownByGrade[grade] + SKILLS.categoryCooldownBonus.projection
+      );
     }
-    // Sem elite, grau I continua recarga 1.
     expect(
       resolveEquippedSkill("drakony", equipped({ grade: 1 }), 0).turnCooldown
-    ).toBe(1);
+    ).toBe(2);
+    // Categoria sem bônus de recarga: grau I continua recarga 1.
     expect(
       resolveEquippedSkill(
         "drakony",
-        equipped({ rarity: "legendary", grade: 1 }),
+        equipped({ category: "coating", grade: 1 }),
         0
       ).turnCooldown
     ).toBe(1);

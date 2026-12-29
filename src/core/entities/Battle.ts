@@ -534,7 +534,7 @@ export class Battle {
   /** Amplification % that applies to a technique of this side. */
   amplificationPercentFor(side: BattleSide, skill: Skill): number {
     const amp = this.amplificationFor(side);
-    return BattleActor.attackStatFor(skill) === "elementalAtk"
+    return BattleActor.attackTypeFor(skill) === "elementalAtk"
       ? amp.elementalPercent
       : amp.physicalPercent;
   }

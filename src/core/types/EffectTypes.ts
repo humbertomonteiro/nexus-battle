@@ -1,7 +1,7 @@
 import type { StatType, Target } from "./Types";
 
 /**
- * The 15 biological/elemental effects with a field animation
+ * The biological/elemental effects plus physical pressure (desgaste/interrupção, 28/12) with a field animation
  * (Humberto, 25/12: "quero ter uma forma de ver acontecendo").
  * The core emits these as structured events; the arena renders
  * particles/movement per kind — never by parsing log text.
@@ -9,7 +9,8 @@ import type { StatType, Target } from "./Types";
 export type EffectAnimationKind =
   | "impeto" | "dreno" | "veneno" | "instinto" | "cura" | "ilusao"
   | "queimadura" | "lentidao" | "eletrocutado" | "drenoSinergia"
-  | "purificacao" | "luzVeloz" | "ventoOlhos" | "peleTerra" | "seivaViva";
+  | "purificacao" | "luzVeloz" | "ventoOlhos" | "peleTerra" | "seivaViva"
+  | "desgaste" | "interrupcao";
 
 /** One effect proc to show on the field, on the bearer's side. */
 export interface EffectAnimationEvent {

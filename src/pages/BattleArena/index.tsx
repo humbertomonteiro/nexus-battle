@@ -260,6 +260,8 @@ const EFFECT_FX_META: Record<
   ventoOlhos: { label: "Vento nos Olhos!", className: "fxVentoOlhos" },
   peleTerra: { label: "Pele de Terra!", className: "fxPeleTerra" },
   seivaViva: { label: "Seiva Viva", className: "fxSeivaViva" },
+  desgaste: { label: "Desgaste! −1 duração", className: "fxDesgaste" },
+  interrupcao: { label: "Interrupção! Campo −1", className: "fxInterrupcao" },
 };
 
 /** Active status name -> persistent overlay kind, while it lasts. */

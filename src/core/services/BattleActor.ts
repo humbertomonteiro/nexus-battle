@@ -4,6 +4,7 @@ import type { EffectManager } from "./EffectManager";
 import type { PassiveManager } from "./PassiveManager";
 import { getElementMultiplier } from "../utils/elementChart";
 import { applyElementalEffect } from "./ElementalEffects";
+import { SKILLS } from "./Skills";
 import type { EffectAnimationKind } from "../types/EffectTypes";
 
 /** Effect proc to animate, relative to the strike (25/12). */
@@ -33,15 +34,42 @@ interface BattleResult {
 }
 
 export class BattleActor {
-  /** Physical body strike scales with physical attack; every graded
-   *  elemental technique scales with elemental attack (23/12). */
-  static attackStatFor(skill: Skill): "physicalAtk" | "elementalAtk" {
+  /**
+   * Fixed damage type by category (Humberto, 28/12): Revestimento
+   * and Propulsão are body/contact physical; Projeção, Construção
+   * and Manipulação are elemental. The type decides resistance,
+   * elemental advantage/effect and contact passives.
+   */
+  static attackTypeFor(skill: Skill): "physicalAtk" | "elementalAtk" {
     return skill.grade === 0 ||
       skill.element === "physical" ||
       skill.category === "coating" ||
       skill.category === "propulsion"
       ? "physicalAtk"
       : "elementalAtk";
+  }
+
+  /** Back-compat name: the stat matching the fixed damage type. */
+  static attackStatFor(skill: Skill): "physicalAtk" | "elementalAtk" {
+    return BattleActor.attackTypeFor(skill);
+  }
+
+  /**
+   * Attack number feeding the damage (Humberto, 28/12): the hybrid
+   * categories Construção/Propulsão use the HIGHER of physical and
+   * elemental attack, while keeping their fixed type above -- a
+   * physical build's Construção still lands elemental (resistance,
+   * advantage, effect, no contact) and an elemental build's
+   * Propulsão still lands contact physical (ignores resistance,
+   * triggers Dreno/Veneno).
+   */
+  static attackValueFor(attacker: Nexian, skill: Skill): number {
+    if (skill.category === "construction" || skill.category === "propulsion")
+      return Math.max(
+        attacker.getEffectiveStat("physicalAtk"),
+        attacker.getEffectiveStat("elementalAtk")
+      );
+    return attacker.getEffectiveStat(BattleActor.attackTypeFor(skill));
   }
 
   constructor(
@@ -194,7 +222,7 @@ export class BattleActor {
           : { multiplier: 1, message: "" };
     result.criticalMultiplier = checkedCritical.multiplier;
     const baseDamage =
-      attacker.getEffectiveStat(BattleActor.attackStatFor(skill)) + skill.damage;
+      BattleActor.attackValueFor(attacker, skill) + skill.damage;
 
     const elementMatchup = getElementMultiplier(
       skill.element,
@@ -254,7 +282,7 @@ export class BattleActor {
 
     // Speed evasion rolls after the dodge passives: Instinto/Ilusão
     // are the defender's identity and get first claim on the miss.
-    if (this.checkEvasion(attacker, target)) {
+    if (this.checkEvasion(attacker, target, skill)) {
       return {
         ...result,
         messages: [
@@ -284,6 +312,21 @@ export class BattleActor {
       )} de dano em ${target.name}!`
     );
 
+    // Physical pressure (Humberto, 28/12): Revestimento wears a
+    // random equipped piece, Propulsão interrupts the target Campo.
+    // A shield absorbing everything blocks it -- finalDamage > 0 is
+    // the clean-contact gate, same as the people passives below.
+    if (finalDamage > 0 && skill.grade >= 1 && skill.grade <= 4) {
+      const pressure = this.applyCategoryPressure(target, skill);
+      result.messages.push(...pressure.messages);
+      result.defenseWear += pressure.wear;
+      if (pressure.animation)
+        result.effectAnimations.push({
+          kind: pressure.animation,
+          bearer: "defender",
+        });
+    }
+
     // Biological passives only fire on real HP damage (25/12): a
     // shield absorbing everything blocks Ímpeto, Veneno and Dreno.
     if (finalDamage > 0 && target.stats.hp > 0) {
@@ -311,7 +354,7 @@ export class BattleActor {
         finalDamage,
         {
           hpDamage: finalDamage,
-          contact: BattleActor.attackStatFor(skill) === "physicalAtk",
+          contact: BattleActor.attackTypeFor(skill) === "physicalAtk",
         }
       );
       if (passiveResultOnHit.effectApplied) {
@@ -389,7 +432,7 @@ export class BattleActor {
   estimateDamage(attacker: Nexian, skill: Skill, targetDef: number, amplificationPercent = 0): number {
     if (skill.healPercent || skill.damage <= 0) return 0;
     const base =
-      attacker.getEffectiveStat(BattleActor.attackStatFor(skill)) + skill.damage;
+      BattleActor.attackValueFor(attacker, skill) + skill.damage;
     const boost = 1 + attacker.elementBoostPercent(skill.element) / 100;
     return Math.max(1, Math.round(base * boost * (1 + amplificationPercent / 100) * (1 - targetDef / 100)));
   }
@@ -421,12 +464,17 @@ export class BattleActor {
    * accuracy buffs/debuffs shift the miss chance by 0.7pp per point,
    * clamped so hits never become guaranteed or hopeless.
    */
-  missChance(attacker: Nexian, target: Nexian): number {
+  missChance(attacker: Nexian, target: Nexian, skill?: Skill): number {
     // Fase 5.5: agility merged into speed (base vel absorbed half
     // the old agility), so dodge reads speed alone at 0.34/point --
     // calibrated to land near the old 0.4*agility + 0.2*vel feel.
+    // Propulsão (28/12) ignores half the speed dodge: momentum
+    // closes the gap before the target slips away.
     const dodgeChance =
-      0.34 * target.getEffectiveStat("vel") * (1 + target.level / 100);
+      0.34 *
+      target.getEffectiveStat("vel") *
+      (1 + target.level / 100) *
+      (skill?.category === "propulsion" ? 0.5 : 1);
     // Precisão acima de 100 é reserva contra debuff (teto suave
     // 28/12): não reduz a chance de errar, só absorve redução.
     const accuracyShift =
@@ -434,8 +482,81 @@ export class BattleActor {
     return Math.max(0, Math.min(50, dodgeChance + accuracyShift));
   }
 
-  private checkEvasion(attacker: Nexian, target: Nexian): boolean {
-    return Math.random() * 100 < this.missChance(attacker, target);
+  private checkEvasion(
+    attacker: Nexian,
+    target: Nexian,
+    skill?: Skill
+  ): boolean {
+    return Math.random() * 100 < this.missChance(attacker, target, skill);
+  }
+
+  /**
+   * Category pressure on clean contact (Humberto, 28/12):
+   * Revestimento wears one random equipped piece (-1 duration,
+   * falling at zero); Propulsão interrupts the target's Campo
+   * (-1 duration, ending at zero). Chance by grade; no target
+   * piece/Campo means nothing happens.
+   */
+  private applyCategoryPressure(
+    target: Nexian,
+    skill: Skill
+  ): { messages: string[]; wear: number; animation?: "desgaste" | "interrupcao" } {
+    const chance =
+      SKILLS.pressureChanceByGrade[skill.grade as 1 | 2 | 3 | 4];
+    if (skill.category === "coating") {
+      const pieces = target.activeEffects.filter(
+        (e) => e.slot && e.remainingTurns !== "all"
+      );
+      if (pieces.length === 0 || Math.random() * 100 >= chance)
+        return { messages: [], wear: 0 };
+      const piece = pieces[Math.floor(Math.random() * pieces.length)];
+      const label = piece.cardName ?? piece.name;
+      piece.defenseWear = (piece.defenseWear ?? 0) + 1;
+      piece.remainingTurns = (piece.remainingTurns as number) - 1;
+      if (piece.remainingTurns <= 0) {
+        target.setEffects(target.activeEffects.filter((e) => e !== piece));
+        return {
+          messages: [
+            `🔨 Desgaste: o Revestimento derrubou a última duração de ${label}!`,
+          ],
+          wear: 1,
+          animation: "desgaste",
+        };
+      }
+      return {
+        messages: [
+          `🔨 Desgaste: ${label} perdeu 1 de duração (${piece.remainingTurns} restante(s)).`,
+        ],
+        wear: 1,
+        animation: "desgaste",
+      };
+    }
+    if (skill.category === "propulsion") {
+      const campo = target.activeEffects.find(
+        (e) => e.name === "Campo ativo" && e.remainingTurns !== "all"
+      );
+      if (!campo || Math.random() * 100 >= chance)
+        return { messages: [], wear: 0 };
+      campo.remainingTurns = (campo.remainingTurns as number) - 1;
+      if (campo.remainingTurns <= 0) {
+        target.setEffects(target.activeEffects.filter((e) => e !== campo));
+        return {
+          messages: [
+            `💨 Interrupção: a Propulsão encerrou o Campo de ${target.name}!`,
+          ],
+          wear: 0,
+          animation: "interrupcao",
+        };
+      }
+      return {
+        messages: [
+          `💨 Interrupção: o Campo de ${target.name} perdeu 1 de duração (${campo.remainingTurns} restante(s)).`,
+        ],
+        wear: 0,
+        animation: "interrupcao",
+      };
+    }
+    return { messages: [], wear: 0 };
   }
 
   private applyOnHitRiders(attacker: Nexian, target: Nexian): string[] {

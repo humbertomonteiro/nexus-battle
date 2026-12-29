@@ -136,11 +136,11 @@ describe("tela de habilidades", () => {
     // Balão diz qual ataque a categoria usa (26/12), para a
     // escolha de build física ou elemental ficar visível no kit.
     expect(host.textContent).toContain(
-      "Usa ataque elemental — elemento e efeito."
+      "Golpe elemental — elemento e efeito."
     );
     await clickLabel(host, "Categoria Revestimento");
     expect(host.textContent).toContain(
-      "Usa ataque físico — corpo e contato."
+      "Golpe físico — corpo e contato."
     );
     await clickLabel(host, "Categoria Campo");
     expect(host.textContent).toContain(
@@ -329,7 +329,7 @@ describe("tela de habilidades", () => {
     // Grau no selo circular também na comparação do treino.
     expect(host.querySelector('[aria-label="Grau II"]')).toBeTruthy();
     const cooldownLine = [...host.querySelectorAll("span")].find((el) =>
-      el.textContent?.includes("Cooldown 1 →")
+      el.textContent?.includes("Cooldown 2 →")
     );
     expect(cooldownLine?.querySelector("svg")).toBeTruthy();
 

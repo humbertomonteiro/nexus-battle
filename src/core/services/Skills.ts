@@ -89,6 +89,34 @@ export const SKILLS = {
   damageByGrade: { 1: 16, 2: 21, 3: 27, 4: 34 } as Record<SkillGrade, number>,
   /** Cooldown (rounds) by grade: stronger grade, longer wait. */
   cooldownByGrade: { 1: 1, 2: 2, 3: 3, 4: 4 } as Record<SkillGrade, number>,
+  /**
+   * Category use profile (Humberto, 28/12): elemental categories
+   * burst harder; physical categories hit softer and pressure the
+   * enemy build. Percent of the grade damage ladder.
+   */
+  categoryDamagePercent: {
+    projection: 115,
+    coating: 90,
+    construction: 100,
+    field: 0,
+    propulsion: 95,
+    manipulation: 85,
+  } as Record<SkillCategory, number>,
+  /** Extra cooldown rounds by category (Projeção pays for burst). */
+  categoryCooldownBonus: {
+    projection: 1,
+    coating: 0,
+    construction: 0,
+    field: 0,
+    propulsion: 0,
+    manipulation: 0,
+  } as Record<SkillCategory, number>,
+  /**
+   * Physical pressure chance by grade: Revestimento wears one
+   * random equipped piece (-1 duration); Propulsão interrupts the
+   * target Campo (-1 duration). Shield absorbing everything blocks.
+   */
+  pressureChanceByGrade: { 1: 20, 2: 25, 3: 30, 4: 35 } as Record<SkillGrade, number>,
   /** Elite floor: guaranteed effect never repeats every round. */
   eliteMinCooldown: 2,
   /** Thalassai water Manipulation heal, % of hpMax by grade. */
@@ -235,11 +263,17 @@ const CATEGORY_BONUSES: Record<
     4: [fixedPct("vel", 3, 3), fixed("accuracy", 6), fixedPct("elementalAtk", 2, 2), fixed("critical", 3)],
   },
   // Propulsão = ATK elemental + ATK físico + velocidade
-  // (híbrida veloz).
+  // (híbrida veloz). Velocidade é meia parte (28/12): ela decide
+  // ordem, esquiva e ação extra, então vale mais que uma parte
+  // comum -- +1/+1/+1 e +1%/+2 e +2%. ATKs seguem parte cheia.
   propulsion: byGrade((g) => [
     share("elementalAtk", g),
     share("physicalAtk", g),
-    share("vel", g),
+    g === 1
+      ? fixed("vel", 1)
+      : g === 2
+        ? fixed("vel", 1)
+        : fixedPct("vel", g - 2, g - 2),
   ]),
 };
 
@@ -265,6 +299,28 @@ export function bonusText(bonuses: SkillStatBonus[]): string {
       return `+${b.fixed}${points}${pct} de ${SKILL_STAT_LABELS[b.stat]}`;
     })
     .join(", ");
+}
+
+/** Short use-profile line for plaques/help (Humberto, 28/12). */
+export function categoryProfileText(
+  category: SkillCategory,
+  grade: SkillGrade
+): string {
+  const chance = SKILLS.pressureChanceByGrade[grade];
+  switch (category) {
+    case "projection":
+      return "dano 115% · recarga +1";
+    case "coating":
+      return `dano 90% · contato · ${chance}% de desgastar equipamento (-1 duração)`;
+    case "construction":
+      return "dano 100% · usa o maior ATK · golpe elemental";
+    case "propulsion":
+      return `dano 95% · usa o maior ATK · contato físico · ignora metade da esquiva · ${chance}% de interromper o Campo (-1 duração)`;
+    case "manipulation":
+      return "dano 85% · utilidade do atributo escolhido";
+    case "field":
+      return "sem dano · buff de área";
+  }
 }
 
 const GRADE_ROMAN: Record<SkillGrade, string> = {
@@ -367,7 +423,8 @@ export function resolveEquippedSkill(
     ? 2
     : field
       ? field.durationRounds + 1
-      : SKILLS.cooldownByGrade[equipped.grade];
+      : SKILLS.cooldownByGrade[equipped.grade] +
+        SKILLS.categoryCooldownBonus[equipped.category];
   const turnCooldown =
     equipped.rarity === "elite"
       ? Math.max(baseCooldown, SKILLS.eliteMinCooldown)
@@ -377,7 +434,14 @@ export function resolveEquippedSkill(
     slotIndex,
     name: equippedSkillName(equipped),
     animation: heal ? "support" : ANIMATION_BY_CATEGORY[equipped.category],
-    damage: heal || field ? 0 : SKILLS.damageByGrade[equipped.grade],
+    damage:
+      heal || field
+        ? 0
+        : Math.round(
+            (SKILLS.damageByGrade[equipped.grade] *
+              SKILLS.categoryDamagePercent[equipped.category]) /
+              100
+          ),
     element: equipped.element,
     grade: equipped.grade,
     category: equipped.category,
@@ -397,7 +461,7 @@ export function resolveEquippedSkill(
         ? `Cura biológica thalassai: restaura ${SKILLS.thalassaiHealByGrade[equipped.grade]}% do HP máximo. Efeito: ${bonusText(bonuses)}. ${elementText}`
         : field
           ? `Campo ${fieldSkillShortText({ field } as Skill)}. Efeito: ${bonusText(bonuses)}. ${elementText}`
-          : `Efeito: ${bonusText(bonuses)}. ${elementText}`,
+          : `Efeito: ${bonusText(bonuses)}. Perfil: ${categoryProfileText(equipped.category, equipped.grade)}. ${elementText}`,
     },
   };
 }
