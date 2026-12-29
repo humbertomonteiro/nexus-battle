@@ -1,7 +1,8 @@
-/* Esquadra de suportes (Fase 9): slots dark sólidos do root,
-   imagem do nexian como identidade, pouca escrita. No início os
-   dois slots moram no lado esquerdo do painel central; em
-   Habilidades a configuração completa abre abaixo dos slots. */
+/* Esquadra de suportes (Fase 9, redesenho 29/12): menos boxes.
+   Início: círculo no canto superior esquerdo, nome do suporte ao
+   lado, nível no selo superior direito e cooldown no inferior
+   direito, meio fora e sem tocar no círculo vizinho. Seleção:
+   tipo primeiro, nexian depois; detalhe só no ?. */
 
 .homeWrap {
   position: absolute;
@@ -12,128 +13,179 @@
 
 .homeRail {
   position: absolute;
-  left: 14px;
-  top: 50%;
-  transform: translateY(-50%);
+  left: 16px;
+  top: 16px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  width: 136px;
+  gap: var(--support-orb-gap);
   pointer-events: auto;
 }
 
 .slot {
-  position: relative;
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 2px;
-  min-height: 44px;
-  padding: 8px 8px 9px;
+  gap: 12px;
+  padding: 0;
   cursor: pointer;
-  border: 1px solid var(--box-border);
-  border-radius: var(--box-radius);
-  background: var(--box-bg);
-  box-shadow: var(--box-shadow);
+  border: 0;
+  background: transparent;
   color: var(--color-text-soft);
   font-family: var(--font-ui);
-  text-align: center;
+  text-align: left;
 }
 
-.slot:hover,
-.slot:focus-visible {
-  border-color: var(--border-gold-strong);
-}
-
-.slotOpen {
-  border-color: var(--border-gold-strong);
-  background: var(--box-bg-soft);
-}
-
-.slotEmpty {
-  border-style: dashed;
-  background: color-mix(in srgb, var(--color-surface-950) 82%, transparent);
-}
-
-.slotLabel {
-  font-family: var(--font-title);
-  font-size: 0.62rem;
-  font-weight: 800;
-  letter-spacing: 1.4px;
-  text-transform: uppercase;
-  color: var(--color-gold-500);
-}
-
-.slotFigure {
+.orb {
+  position: relative;
   display: grid;
   place-items: end center;
-  height: 76px;
-  width: 100%;
-  overflow: hidden;
+  width: var(--support-orb-size);
+  height: var(--support-orb-size);
+  flex: none;
+  overflow: visible;
+  border: 2px solid var(--border-gold-strong);
+  border-radius: var(--radius-orb);
+  background:
+    radial-gradient(
+      circle at 50% 32%,
+      color-mix(in srgb, var(--color-red-600) 34%, transparent),
+      transparent 68%
+    ),
+    linear-gradient(165deg, var(--color-surface-700), var(--color-surface-950));
+  box-shadow: var(--shadow-md), var(--shadow-inset-light);
+}
+
+.orb::after {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border: 1px solid color-mix(in srgb, var(--color-gold-300) 24%, transparent);
+  border-radius: var(--radius-orb);
+  pointer-events: none;
+}
+
+.slot:hover .orb,
+.slot:focus-visible .orb,
+.slotOpen .orb {
+  border-color: var(--color-gold-300);
+  box-shadow:
+    var(--shadow-md),
+    0 0 18px color-mix(in srgb, var(--color-gold-400) 34%, transparent);
+}
+
+.orbEmpty {
+  place-items: center;
+  border-style: dashed;
+  color: var(--color-gold-500);
+  background: color-mix(in srgb, var(--color-surface-950) 72%, transparent);
 }
 
 .thumb {
-  height: 76px;
-  max-width: 100%;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius-orb);
+  overflow: hidden;
+}
+
+.levelBadge,
+.cooldownBadge,
+.typeBadge {
+  position: absolute;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-orb);
+  font-family: var(--font-title);
+  font-weight: 800;
+  line-height: 1;
+}
+
+.levelBadge {
+  top: 0;
+  right: 0;
+  width: var(--support-badge-size);
+  height: var(--support-badge-size);
+  transform: translate(38%, -38%);
+  border: 1px solid var(--grade-badge-border);
+  background: var(--grade-badge-bg);
+  box-shadow: var(--grade-badge-shadow);
+  color: var(--grade-badge-text);
+  font-size: 0.82rem;
+}
+
+.cooldownBadge {
+  right: 0;
+  bottom: 0;
+  min-width: var(--support-badge-size);
+  height: var(--support-badge-size);
+  padding: 0 4px;
+  transform: translate(38%, 38%);
+  border: 1px solid var(--color-gold-700);
+  background: radial-gradient(
+    circle at 38% 30%,
+    var(--turn-amber),
+    var(--turn-amber-dark) 82%
+  );
+  box-shadow: var(--grade-badge-shadow);
+  color: var(--color-gold-950);
+  font-size: 0.78rem;
+}
+
+.typeBadge {
+  left: 0;
+  bottom: 0;
+  width: var(--support-badge-size);
+  height: var(--support-badge-size);
+  transform: translate(-38%, 38%);
+  border: 1px solid var(--border-gold-strong);
+  background: var(--grade-badge-bg);
+  box-shadow: var(--grade-badge-shadow);
+  color: var(--color-gold-300);
+}
+
+.slotText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  text-shadow: 0 2px 8px var(--color-black);
 }
 
 .slotName {
   font-family: var(--font-display);
-  font-size: 0.92rem;
-  font-weight: 700;
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.12;
   color: var(--color-text-strong);
-  line-height: 1.1;
 }
 
-.slotAction {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 0.68rem;
+.slotSub {
+  font-size: 0.74rem;
   font-weight: 700;
+  letter-spacing: 0.4px;
   color: var(--color-gold-400);
-  line-height: 1.2;
-}
-
-.slotMeta {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  font-size: 0.66rem;
-  color: var(--color-text-dim);
-}
-
-.emptyIcon {
-  display: grid;
-  place-items: center;
-  width: 52px;
-  height: 52px;
-  margin: 8px 0 2px;
-  border: 1px dashed var(--chip-border);
-  border-radius: var(--radius-orb);
-  color: var(--color-gold-500);
 }
 
 .homeNotice {
   position: absolute;
-  left: 14px;
+  left: 16px;
   bottom: 12px;
-  max-width: 280px;
+  max-width: 300px;
   margin: 0;
   padding: 7px 10px;
   border: 1px solid var(--box-border);
   border-radius: var(--box-radius);
   background: var(--popup-bg);
   color: var(--color-text-soft);
-  font-size: 0.74rem;
+  font-size: 0.76rem;
   pointer-events: auto;
 }
 
+/* Seleção: um painel só, sem caixinha dentro de caixinha. */
 .selector {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 14px;
+  gap: 10px;
+  padding: 14px 16px;
   border: 1px solid var(--popup-border);
   border-radius: var(--popup-radius);
   background: var(--popup-bg);
@@ -144,10 +196,10 @@
 
 .homeWrap .selector {
   position: absolute;
-  left: 162px;
-  top: 14px;
-  width: min(600px, calc(100% - 330px));
-  max-height: calc(100% - 28px);
+  left: 238px;
+  top: 16px;
+  width: min(620px, calc(100% - 262px));
+  max-height: calc(100% - 32px);
   overflow-y: auto;
   overflow-x: hidden;
   pointer-events: auto;
@@ -156,20 +208,47 @@
 .selectorHead {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
 }
 
 .selectorHead strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   font-family: var(--font-display);
-  letter-spacing: 1.6px;
+  letter-spacing: 1.5px;
   text-transform: uppercase;
   color: var(--color-gold-500);
 }
 
-.close {
+.steps {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   margin-left: auto;
+  font-family: var(--font-title);
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--color-text-faint);
+}
+
+.steps button {
+  padding: 2px 0;
+  cursor: pointer;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+.steps .stepActive {
+  color: var(--color-gold-300);
+}
+
+.close {
   width: 32px;
   height: 32px;
+  flex: none;
   cursor: pointer;
   border: 1px solid var(--box-border);
   border-radius: var(--button-radius);
@@ -177,250 +256,317 @@
   color: var(--button-ghost-text);
 }
 
-.groupLabel {
-  font-family: var(--font-title);
-  font-size: 0.68rem;
-  font-weight: 800;
-  letter-spacing: 1.3px;
-  text-transform: uppercase;
-  color: var(--color-gold-500);
-}
-
-.nexianGrid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 7px;
-}
-
-.nexianOption,
-.skillOption {
-  position: relative;
+.stepTitle {
   display: flex;
   align-items: center;
   gap: 8px;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.08rem;
+  color: var(--color-text-strong);
+}
+
+.stepTitle svg {
+  color: var(--color-gold-400);
+}
+
+.stepTitle span {
+  font-family: var(--font-ui);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--color-text-dim);
+}
+
+.typeGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px 10px;
+}
+
+.statGrid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px 8px;
+}
+
+.typeItem,
+.statItem {
+  position: relative;
+}
+
+.typeMain,
+.statItem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  width: 100%;
   min-height: 44px;
-  padding: 7px 9px;
+  padding: 6px 4px 8px;
   cursor: pointer;
-  border: 1px solid var(--box-border);
-  border-radius: var(--box-radius);
-  background: var(--box-bg-soft);
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: var(--radius-box);
+  background: transparent;
+  color: var(--color-text-soft);
+  font-family: var(--font-ui);
+  text-align: center;
+}
+
+.typeMain:hover,
+.statItem:hover {
+  background: color-mix(in srgb, var(--color-surface-700) 58%, transparent);
+}
+
+.itemActive .typeMain,
+.statItem.itemActive {
+  border-bottom-color: var(--color-gold-400);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-red-800) 58%, transparent),
+    transparent
+  );
+}
+
+.typeOrb {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border: 1px solid var(--border-gold-strong);
+  border-radius: var(--radius-orb);
+  background: radial-gradient(
+    circle at 38% 30%,
+    var(--color-surface-650),
+    var(--color-surface-950) 78%
+  );
+  box-shadow: var(--shadow-sm), var(--shadow-inset-light);
+  color: var(--color-gold-300);
+}
+
+.itemActive .typeOrb {
+  border-color: var(--color-gold-300);
+  color: var(--color-gold-100);
+  box-shadow:
+    var(--shadow-sm),
+    0 0 16px color-mix(in srgb, var(--color-gold-400) 36%, transparent);
+}
+
+.typeName {
+  font-family: var(--font-title);
+  font-size: 0.82rem;
+  font-weight: 800;
+  line-height: 1.15;
+  color: var(--color-text-strong);
+}
+
+.typeShort {
+  font-size: 0.66rem;
+  line-height: 1.25;
+  color: var(--color-text-dim);
+}
+
+.detailButton {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  cursor: pointer;
+  border: 1px solid var(--chip-border);
+  border-radius: var(--radius-orb);
+  background: var(--chip-bg);
+  color: var(--color-gold-300);
+  font-family: var(--font-title);
+  font-size: 0.76rem;
+  font-weight: 800;
+}
+
+.detail {
+  grid-column: 1 / -1;
+  margin: 2px 0 0;
+  padding: 8px 2px 2px;
+  border-top: 1px solid var(--border-soft);
+  font-size: 0.76rem;
+  line-height: 1.45;
+  color: var(--color-text-dim);
+}
+
+.typeItem .detail {
+  display: flex;
+  gap: 7px;
+}
+
+.detail svg {
+  flex: none;
+  color: var(--color-gold-400);
+}
+
+.detail p {
+  display: flex;
+  gap: 7px;
+  margin: 0;
+}
+
+.candidateGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px 14px;
+  padding: 8px 10px 4px 2px;
+}
+
+.candidate {
+  position: relative;
+  min-width: 0;
+}
+
+.candidateMain {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 4px 26px 8px 2px;
+  cursor: pointer;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: var(--radius-box);
+  background: transparent;
   color: var(--color-text-soft);
   font-family: var(--font-ui);
   text-align: left;
 }
 
-.nexianOption {
-  flex-direction: column;
-  gap: 1px;
-  text-align: center;
+.candidateMain:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--color-surface-700) 58%, transparent);
 }
 
-.nexianOption:hover:not(:disabled),
-.skillOption:hover {
-  border-color: var(--border-gold-strong);
-}
-
-.nexianOption:disabled {
-  background: var(--button-disabled-bg);
-  border-color: var(--button-disabled-border);
-  color: var(--button-disabled-text);
-  cursor: not-allowed;
-}
-
-.optionActive {
-  border-color: var(--border-gold-strong);
+.candidate.itemActive .candidateMain {
+  border-bottom-color: var(--color-gold-400);
   background: linear-gradient(
-    135deg,
-    var(--color-red-800),
-    var(--color-red-600)
+    180deg,
+    color-mix(in srgb, var(--color-red-800) 58%, transparent),
+    transparent
   );
-  color: var(--color-gold-100);
 }
 
-.optionFigure {
+.candidateMain:disabled {
+  cursor: not-allowed;
+  color: var(--button-disabled-text);
+}
+
+.candidateBlocked .candidateOrb {
+  border-color: var(--button-disabled-border);
+  background: var(--button-disabled-bg);
+  filter: grayscale(0.75);
+}
+
+.candidateOrb {
+  position: relative;
   display: grid;
   place-items: end center;
-  height: 58px;
-  overflow: hidden;
+  width: 64px;
+  height: 64px;
+  flex: none;
+  border: 2px solid var(--border-gold-strong);
+  border-radius: var(--radius-orb);
+  background: linear-gradient(
+    165deg,
+    var(--color-surface-700),
+    var(--color-surface-950)
+  );
+  box-shadow: var(--shadow-sm);
 }
 
 .thumbSmall {
-  height: 58px;
-  max-width: 100%;
-}
-
-.optionName {
-  font-family: var(--font-display);
-  font-weight: 700;
-  line-height: 1.1;
-}
-
-.optionMeta {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 0.66rem;
-  color: var(--color-text-dim);
-}
-
-.nexianOption:disabled .optionMeta {
-  color: var(--button-disabled-text);
-}
-
-.blocked {
-  font-size: 0.64rem;
-  font-weight: 800;
-  line-height: 1.2;
-  color: var(--color-gold-200);
-}
-
-.skillList {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px 10px;
-  padding-top: 8px;
-}
-
-.skillOrb {
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  flex: none;
-  border: 1px solid currentColor;
+  width: 100%;
+  height: 100%;
   border-radius: var(--radius-orb);
-  background: var(--color-surface-900);
+  overflow: hidden;
 }
 
-.skillBody {
+.candidateOrb .levelBadge,
+.candidateOrb .cooldownBadge {
+  width: var(--support-badge-size-compact);
+  height: var(--support-badge-size-compact);
+  min-width: var(--support-badge-size-compact);
+  font-size: 0.7rem;
+}
+
+.candidateText {
   display: flex;
   flex-direction: column;
   gap: 2px;
   min-width: 0;
 }
 
-.skillName {
-  font-family: var(--font-title);
-  font-size: 0.8rem;
+.candidateName {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-display);
+  font-size: 0.94rem;
   font-weight: 800;
-  line-height: 1.15;
+  line-height: 1.12;
+  color: var(--color-text-strong);
 }
 
-.skillMeta {
+.candidateName em {
+  padding: 1px 6px;
+  border: 1px solid var(--chip-border);
+  border-radius: var(--chip-radius);
+  background: var(--chip-bg-active);
+  color: var(--color-gold-100);
+  font-family: var(--font-title);
+  font-size: 0.6rem;
+  font-style: normal;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+}
+
+.candidateMeta {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  flex-wrap: wrap;
-  font-size: 0.66rem;
-  color: var(--color-text-dim);
+  font-size: 0.72rem;
+  font-weight: 700;
 }
 
-.optionActive .skillMeta {
+.blocked {
+  font-size: 0.66rem;
+  font-weight: 800;
+  line-height: 1.25;
   color: var(--color-gold-200);
 }
 
-.chips {
+.variantRow {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
+  margin-top: 8px;
 }
 
-.chip {
+.variantRow button {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  min-height: 36px;
-  padding: 6px 11px;
+  gap: 5px;
+  min-height: 34px;
+  padding: 5px 9px;
   cursor: pointer;
   border: 1px solid var(--chip-border);
   border-radius: var(--chip-radius);
   background: var(--chip-bg);
   color: var(--chip-text);
   font-family: var(--font-title);
-  font-size: 0.74rem;
+  font-size: 0.7rem;
   font-weight: 700;
 }
 
-.chipActive {
-  background: var(--chip-bg-active);
-  border-color: var(--border-gold-strong);
-  color: var(--color-gold-100);
-}
-
-.summary {
-  display: flex;
-  gap: 7px;
-  margin: 2px 0 0;
-  font-size: 0.78rem;
-  line-height: 1.45;
-  color: var(--color-text-soft);
-}
-
-.summary strong {
-  color: var(--color-gold-400);
-}
-
-.warning {
-  margin: 0;
-  font-size: 0.78rem;
-  font-weight: 800;
-  color: var(--color-red-200);
-}
-
-.actions {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.actions > button {
-  flex: 1;
-}
-
-/* Habilidades: configuração completa abaixo do cabeçalho. */
-.skillsBox {
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
-  padding: 12px;
-  border: 1px solid var(--box-border);
-  border-radius: var(--box-radius);
-  background: var(--box-bg);
-  box-shadow: var(--box-shadow);
-}
-
-.skillsHead {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--color-text-dim);
-  font-size: 0.76rem;
-}
-
-.skillsHead strong {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-family: var(--font-display);
-  letter-spacing: 1.6px;
-  text-transform: uppercase;
-  color: var(--color-gold-500);
-}
-
-.skillsSlots {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-}
-
-.skillsSlots .slotFigure {
-  height: 88px;
-}
-
-.skillsSlots .thumb {
-  height: 88px;
-}
-
+.empty,
+.warning,
 .notice {
   margin: 0;
   font-size: 0.8rem;
@@ -428,65 +574,113 @@
   color: var(--color-gold-400);
 }
 
+.warning {
+  color: var(--color-red-200);
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* Habilidades: mesmos círculos, sem caixa ao redor. */
+.skillsWrap {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 14px 8px 4px;
+}
+
+.skillsSlots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px calc(var(--support-orb-gap) + 72px);
+  padding: 12px 14px 12px 16px;
+}
+
 @media (max-height: 500px) and (orientation: landscape) {
   .homeRail {
-    left: 8px;
-    width: 108px;
-    gap: 7px;
+    left: 10px;
+    top: 10px;
+    gap: calc(var(--support-badge-size-compact) + 0.85rem);
   }
 
   .slot {
-    padding: 6px;
+    gap: 8px;
   }
 
-  .slotFigure,
-  .thumb {
-    height: 52px;
+  .orb {
+    width: var(--support-orb-size-compact);
+    height: var(--support-orb-size-compact);
   }
 
-  .emptyIcon {
-    width: 40px;
-    height: 40px;
-    margin: 4px 0 0;
+  .levelBadge,
+  .cooldownBadge,
+  .typeBadge {
+    width: var(--support-badge-size-compact);
+    height: var(--support-badge-size-compact);
+    min-width: var(--support-badge-size-compact);
+    font-size: 0.68rem;
   }
 
   .slotName {
-    font-size: 0.8rem;
+    font-size: 0.82rem;
   }
 
-  .slotAction,
-  .slotMeta {
-    font-size: 0.6rem;
+  .slotSub {
+    font-size: 0.64rem;
   }
 
   .homeWrap .selector {
-    left: 124px;
+    left: 168px;
     top: 8px;
-    width: min(560px, calc(100% - 270px));
+    width: min(590px, calc(100% - 180px));
     max-height: calc(100% - 16px);
-    padding: 10px;
+    padding: 10px 12px;
   }
 
-  .nexianGrid {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+  .typeGrid {
+    gap: 10px 6px;
   }
 
-  .optionFigure,
-  .thumbSmall {
+  .typeOrb {
+    width: 42px;
     height: 42px;
   }
 
-  .skillsSlots .slotFigure,
-  .skillsSlots .thumb {
-    height: 62px;
+  .typeName {
+    font-size: 0.72rem;
+  }
+
+  .typeShort {
+    font-size: 0.58rem;
+  }
+
+  .candidateGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 10px;
+  }
+
+  .candidateOrb {
+    width: 50px;
+    height: 50px;
+  }
+
+  .candidateName {
+    font-size: 0.82rem;
+  }
+
+  .skillsSlots {
+    gap: 12px 72px;
+    padding: 10px 12px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .slot,
-  .nexianOption,
-  .skillOption,
-  .chip {
+  .typeMain,
+  .statItem,
+  .candidateMain {
     transition: none;
   }
 }

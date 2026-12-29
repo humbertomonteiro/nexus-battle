@@ -9,7 +9,6 @@ import type {
   SupportSlotState,
 } from "../types/NexianTypes";
 import {
-  CATEGORY_LABELS,
   MANIPULATION_STATS,
   SKILL_CATEGORIES,
   SKILL_RARITIES,
@@ -56,9 +55,103 @@ export const SUPPORT_FIELD_ACTIONS: SupportFieldAction[] = [
 
 export const SUPPORT_FIELD_ACTION_LABELS: Record<SupportFieldAction, string> = {
   restoration: "Restauração",
-  debuff: "Debuff elemental",
+  debuff: "Debuff Elemental",
   rhythm: "Ritmo",
 };
+
+/**
+ * Tipos de suporte que o jogador escolhe primeiro (Humberto,
+ * 29/12): o nome do suporte é o que aparece na tela -- a
+ * categoria da habilidade é detalhe escondido. Campo abre em
+ * três tipos porque cada ação é um suporte diferente.
+ */
+export interface SupportType {
+  id: string;
+  category: SkillCategory;
+  fieldAction?: SupportFieldAction;
+  name: string;
+  short: string;
+  description: string;
+}
+
+export const SUPPORT_TYPES: SupportType[] = [
+  {
+    id: "disparo-elemental",
+    category: "projection",
+    name: "Disparo Elemental",
+    short: "Dano + efeito do elemento",
+    description:
+      "Atira no inimigo: dano elemental menor, com chance do efeito do elemento.",
+  },
+  {
+    id: "quebra",
+    category: "coating",
+    name: "Quebra",
+    short: "Dano físico + desgaste",
+    description:
+      "Bate de perto: dano físico menor e chance de desgastar uma peça do inimigo.",
+  },
+  {
+    id: "muralha",
+    category: "construction",
+    name: "Muralha",
+    short: "Escudo no principal",
+    description: "Levanta um escudo temporário no principal.",
+  },
+  {
+    id: "restauracao",
+    category: "field",
+    fieldAction: "restoration",
+    name: "Restauração",
+    short: "Cura leve",
+    description:
+      "Cura leve no principal. Habilidade lendária/elite também limpa 1 efeito negativo.",
+  },
+  {
+    id: "debuff-elemental",
+    category: "field",
+    fieldAction: "debuff",
+    name: "Debuff Elemental",
+    short: "Efeito no inimigo",
+    description: "Aplica o efeito do elemento no inimigo, sem dano direto.",
+  },
+  {
+    id: "ritmo",
+    category: "field",
+    fieldAction: "rhythm",
+    name: "Ritmo",
+    short: "Velocidade, Precisão e Crítico",
+    description:
+      "Velocidade, Precisão e Crítico do principal por 2 rounds.",
+  },
+  {
+    id: "impulso",
+    category: "propulsion",
+    name: "Impulso",
+    short: "Velocidade temporária",
+    description: "Velocidade temporária do principal por 2 rounds.",
+  },
+  {
+    id: "ajuste",
+    category: "manipulation",
+    name: "Ajuste",
+    short: "Buff + recarga menor",
+    description:
+      "Buff temporário de 1 atributo e -1 de cooldown numa habilidade relacionada.",
+  },
+];
+
+/** Tipo de suporte de uma configuração já montada. */
+export function supportTypeFor(support: SupportSlotState): SupportType {
+  return (
+    SUPPORT_TYPES.find(
+      (type) =>
+        type.category === support.skill.category &&
+        (type.category !== "field" ||
+          type.fieldAction === (support.fieldAction ?? "restoration"))
+    ) ?? SUPPORT_TYPES[0]
+  );
+}
 
 const SUPPORT_LEVEL_BASE: Record<SkillRarity, number> = {
   common: 1,
@@ -103,25 +196,26 @@ export function supportActionKey(support: SupportSlotState): string {
   return `${category}:${element}`;
 }
 
-/** Nome curto da ação de suporte, para slot e seletor. */
+/**
+ * Nome do suporte (Humberto, 29/12): é o que aparece no slot
+ * do início, nunca a categoria. Ajuste leva o atributo porque
+ * dois Ajustes só se distinguem por ele.
+ */
+export function supportName(support: SupportSlotState): string {
+  const type = supportTypeFor(support);
+  if (type.category === "manipulation")
+    return `${type.name} · ${
+      SKILL_STAT_LABELS[support.stat ?? support.skill.stat ?? "elementalAtk"]
+    }`;
+  return type.name;
+}
+
+/** Nome com elemento, para detalhe e confirmação curta. */
 export function supportActionLabel(support: SupportSlotState): string {
   const { category, element } = support.skill;
-  switch (category) {
-    case "field":
-      return SUPPORT_FIELD_ACTION_LABELS[support.fieldAction ?? "restoration"];
-    case "manipulation":
-      return `Manipulação · ${
-        SKILL_STAT_LABELS[support.stat ?? support.skill.stat ?? "elementalAtk"]
-      }`;
-    case "coating":
-      return `${CATEGORY_LABELS[category]} de ${ELEMENT_LABELS[element]} · quebra`;
-    case "construction":
-      return `${CATEGORY_LABELS[category]} de ${ELEMENT_LABELS[element]} · escudo`;
-    case "propulsion":
-      return `${CATEGORY_LABELS[category]} de ${ELEMENT_LABELS[element]} · velocidade`;
-    default:
-      return `${CATEGORY_LABELS[category]} de ${ELEMENT_LABELS[element]}`;
-  }
+  if (category === "field" || category === "manipulation")
+    return supportName(support);
+  return `${supportName(support)} de ${ELEMENT_LABELS[element]}`;
 }
 
 /** O que a ação faz, curto, para a configuração completa. */

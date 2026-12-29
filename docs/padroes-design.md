@@ -326,21 +326,30 @@ Antes de escrever CSS novo, procure o componente que já resolve:
   menu lateral direito do player também nunca rola no eixo
   x -- só o y rola e os títulos cabem na lateral compacta
   sem corte;
-- Esquadra de suportes (Fase 9, 29/12): dois slots no lado
-  esquerdo do painel central do início (imagem, nome, ação e
-  nível/recarga; vazio é slot tracejado com +) abrindo a seleção
-  simples, e botão **Suporte** em Nexian > Habilidades abrindo a
-  configuração completa no mesmo componente
-  (`SupportSquadPanel`). Principal aparece bloqueado como
-  "Principal", nexian do outro slot como "Suporte em uso em
-  outro nexian" (cinza desabilitado do root); habilidade mostra
-  raridade à esquerda e grau à direita nos selos compartilhados.
-  Campo escolhe Restauração/Debuff elemental/Ritmo e Manipulação
-  o atributo na montagem; mesma categoria só com ação/elemento/
-  atributo diferente. Nível do suporte: base da raridade
-  (comum 1, rara 3, lendária 5, elite 7) + grau - 1, explicado
-  no `?`. Sem trava de nível/build por enquanto; o uso em
-  batalha (botões entre principal e mana) é a Fase 10;
+- Esquadra de suportes (Fase 9, 29/12): no início, dois
+  círculos a partir do canto superior esquerdo do painel
+  central -- só imagem redonda, nome do suporte ao lado (nunca
+  a categoria), nível no selo do canto superior direito do
+  círculo e cooldown no inferior direito, meio fora, com gap
+  maior que os meios selos somados para nunca se tocarem
+  (`--support-orb-*` no root); vazio é círculo tracejado com +.
+  Botão **Suporte** em Nexian > Habilidades abre o mesmo
+  componente (`SupportSquadPanel`), sem caixa ao redor dos
+  círculos. Seleção em dois passos, menos boxes: primeiro o
+  tipo de suporte -- Disparo Elemental, Quebra, Muralha,
+  Restauração, Debuff Elemental, Ritmo, Impulso e Ajuste, cada
+  um com ícone SVG próprio reutilizável (`SupportIcon`,
+  currentColor) usado na seleção, no slot do início e no
+  detalhe --, depois só os nexians que têm esse suporte;
+  Ajuste escolhe o atributo entre os passos. Ícone, título e
+  frase curta; categoria, raridade/grau e explicação ficam
+  escondidos atrás do clique no `?`. Principal aparece
+  bloqueado como "Principal", nexian do outro slot como
+  "Suporte em uso em outro nexian"; mesma categoria só com
+  ação/elemento/atributo diferente. Nível do suporte: base da
+  raridade (comum 1, rara 3, lendária 5, elite 7) + grau - 1.
+  Sem trava de nível/build por enquanto; o uso em batalha
+  (botões entre principal e mana) é a Fase 10;
 - `HelpTip` — `?` de explicação curta e setorizada;
 - `ManaOrb` — cristal/orbe de mana;
 - `src/ui/icons.tsx` — ícones SVG do game (elemento, povo, raridade,

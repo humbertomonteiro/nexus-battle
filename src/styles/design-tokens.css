@@ -383,6 +383,16 @@
   --evolution-light: var(--color-gold-300);
   --evolution-fx-duration: 3.4s;
   --evolution-fx-duration-reduced: 1.9s;
+  /* Esquadra de suportes (Fase 9): círculo do suporte no canto
+     superior esquerdo do início, nível no selo superior direito
+     e cooldown no inferior direito, meio fora. O gap entre os
+     dois círculos é maior que os dois meios selos somados para
+     selo de um nunca tocar o do outro (Humberto, 29/12). */
+  --support-orb-size: 84px;
+  --support-orb-size-compact: 62px;
+  --support-orb-gap: calc(var(--grade-badge-size-md) + 1.1rem);
+  --support-badge-size: var(--grade-badge-size-md);
+  --support-badge-size-compact: var(--grade-badge-size-sm);
   --grade-badge-size-sm: 24px;
   --grade-badge-size-md: 30px;
   --grade-badge-size-lg: 36px;

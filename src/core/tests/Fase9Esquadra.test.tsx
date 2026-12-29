@@ -14,7 +14,10 @@ import {
   supportActionKey,
   supportCooldownRounds,
   supportLevel,
+  supportName,
+  SUPPORT_TYPES,
 } from "../services/SupportSquad";
+import { SupportIcon, type SupportIconKind } from "../../ui/icons";
 
 /**
  * Fase 9 (Humberto, 29/12): esquadra de suportes, configuração
@@ -191,8 +194,42 @@ describe("fase 9: modelo da esquadra", () => {
   });
 });
 
+describe("fase 9: nomes e ícones do suporte", () => {
+  test("oito tipos com nome próprio e ícone SVG distinto", async () => {
+    expect(SUPPORT_TYPES.map((type) => type.name)).toEqual([
+      "Disparo Elemental",
+      "Quebra",
+      "Muralha",
+      "Restauração",
+      "Debuff Elemental",
+      "Ritmo",
+      "Impulso",
+      "Ajuste",
+    ]);
+    const { host } = await renderWithSave(() => (
+      <>
+        {SUPPORT_TYPES.map((type) => (
+          <SupportIcon key={type.id} kind={type.id as SupportIconKind} />
+        ))}
+      </>
+    ));
+    const drawings = [...host.querySelectorAll("svg")].map(
+      (svg) => svg.innerHTML
+    );
+    expect(drawings).toHaveLength(8);
+    expect(new Set(drawings).size).toBe(8);
+    // Nome do suporte, nunca a categoria.
+    expect(supportName(makeSupportConfig(byName("Storm"), 0)!)).toBe(
+      "Disparo Elemental"
+    );
+    expect(
+      supportName(makeSupportConfig(byName("Lykara"), 0, { stat: "def" })!)
+    ).toBe("Ajuste · Defesa");
+  });
+});
+
 describe("fase 9: telas da esquadra", () => {
-  test("início tem dois slots à esquerda e a seleção simples salva", async () => {
+  test("início: tipo primeiro, depois só quem tem o suporte", async () => {
     const { host, getPlayer } = await renderWithSave((player, createPlayer) => (
       <NexianPanel player={player} createPlayer={createPlayer} />
     ));
@@ -204,20 +241,33 @@ describe("fase 9: telas da esquadra", () => {
     ).toBeTruthy();
 
     await clickLabel(host, "Suporte 1 vazio. Escolher suporte");
+    expect(host.textContent).toContain("Qual suporte?");
+    // Detalhe escondido: categoria só aparece no clique do ?.
+    expect(host.textContent).not.toContain("Categoria Projeção");
+    await clickLabel(host, "Detalhes de Disparo Elemental");
+    expect(host.textContent).toContain("Categoria Projeção");
+
+    await clickLabel(host, "Escolher suporte Disparo Elemental");
+    expect(host.textContent).toContain("quem faz?");
     const mainOption = host.querySelector(
       '[aria-label="Ignis, principal, não pode ser suporte"]'
     ) as HTMLButtonElement;
     expect(mainOption.disabled).toBe(true);
     expect(host.textContent).toContain("Principal");
-    // Primeiro livre já vem escolhido: Storm, Projeção de Raio.
-    expect(host.textContent).toContain("Storm · Projeção de Raio");
-    await clickText(host, "Salvar suporte");
+    // Quem não tem Projeção nem aparece na lista.
+    expect(
+      host.querySelector('[aria-label="Escolher Jeneryn para Disparo Elemental"]')
+    ).toBeNull();
+
+    await clickLabel(host, "Escolher Storm para Disparo Elemental");
     expect(getPlayer().supportSquad[0]?.nexianName).toBe("Storm");
-    expect(host.textContent).toContain("Storm no suporte 1");
+    expect(host.textContent).toContain("Disparo Elemental");
+    expect(host.textContent).toContain("Storm · Disparo Elemental no suporte 1");
 
     // O outro slot mostra o nexian em uso bloqueado, com o texto
     // combinado.
     await clickLabel(host, "Suporte 2 vazio. Escolher suporte");
+    await clickLabel(host, "Escolher suporte Disparo Elemental");
     const blocked = host.querySelector(
       '[aria-label="Storm, suporte em uso em outro nexian"]'
     ) as HTMLButtonElement;
@@ -225,40 +275,35 @@ describe("fase 9: telas da esquadra", () => {
     expect(host.textContent).toContain("Suporte em uso em outro nexian");
   });
 
-  test("Habilidades tem botão Suporte e configura Campo com ação", async () => {
+  test("Habilidades: Debuff Elemental é tipo próprio do Campo", async () => {
     const { host, getPlayer } = await renderWithSave((player, createPlayer) => (
       <SkillPanel player={player} createPlayer={createPlayer} />
     ));
     await clickText(host, "Suporte");
-    expect(host.textContent).toContain("2 slots ao lado do principal");
-
     await clickLabel(host, "Suporte 1 vazio. Escolher suporte");
-    await clickLabel(host, "Escolher Jeneryn como suporte");
-    await clickLabel(host, "Usar Campo de Terra raro III como suporte");
-    expect(host.textContent).toContain("Ação do Campo");
-    await clickText(host, "Debuff elemental");
-    expect(host.textContent).toContain("Jeneryn · Debuff elemental");
-    await clickText(host, "Salvar suporte");
+    await clickLabel(host, "Escolher suporte Debuff Elemental");
+    await clickLabel(host, "Escolher Jeneryn para Debuff Elemental");
 
     const support = getPlayer().supportSquad[0];
     expect(support?.nexianName).toBe("Jeneryn");
     expect(support?.skill.category).toBe("field");
     expect(support?.fieldAction).toBe("debuff");
-    expect(supportLevel(support!.skill)).toBe(5);
+    // Sem escolher variante, entra a habilidade mais forte dele.
+    expect(supportLevel(support!.skill)).toBe(8);
+    expect(host.textContent).toContain("Debuff Elemental");
   });
 
-  test("Manipulação escolhe o atributo na montagem", async () => {
+  test("Ajuste escolhe o atributo antes do nexian", async () => {
     const { host, getPlayer } = await renderWithSave((player, createPlayer) => (
       <SkillPanel player={player} createPlayer={createPlayer} />
     ));
     await clickText(host, "Suporte");
     await clickLabel(host, "Suporte 2 vazio. Escolher suporte");
-    await clickLabel(host, "Escolher Lykara como suporte");
-    await clickLabel(host, "Usar Manipulação de Floresta I como suporte");
-    expect(host.textContent).toContain("Atributo do buff");
-    await clickText(host, "Defesa");
-    await clickText(host, "Salvar suporte");
+    await clickLabel(host, "Escolher suporte Ajuste");
+    expect(host.textContent).toContain("Ajuste de quê?");
+    await clickLabel(host, "Ajuste de Defesa");
+    await clickLabel(host, "Escolher Lykara para Ajuste");
     expect(getPlayer().supportSquad[1]?.stat).toBe("def");
-    expect(host.textContent).toContain("Manipulação · Defesa");
+    expect(host.textContent).toContain("Ajuste · Defesa");
   });
 });

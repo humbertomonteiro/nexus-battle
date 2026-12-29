@@ -381,6 +381,99 @@ export function SkillCategoryIcon({
 }
 
 /**
+ * Support action glyphs (Fase 9, Humberto 29/12): one reusable
+ * currentColor SVG per support name -- Disparo Elemental,
+ * Quebra, Muralha, Restauração, Debuff Elemental, Ritmo,
+ * Impulso and Ajuste. Selection, home slot and hidden detail
+ * all draw the same glyph; color comes from the caller/tokens.
+ */
+export type SupportIconKind =
+  | "disparo-elemental"
+  | "quebra"
+  | "muralha"
+  | "restauracao"
+  | "debuff-elemental"
+  | "ritmo"
+  | "impulso"
+  | "ajuste";
+
+export function SupportIcon({
+  kind,
+  size,
+  className,
+}: { kind: SupportIconKind } & IconProps) {
+  switch (kind) {
+    case "disparo-elemental": // orb shot with elemental trails
+      return (
+        <Base size={size} className={className}>
+          <circle cx="16.8" cy="7.2" r="3.6" />
+          <circle cx="16.8" cy="7.2" r="1.1" fill="currentColor" stroke="none" />
+          <path d="M13.8 10.2 4.5 19.5M16.4 11.2 9 20M12.4 7.8 4 11.8" />
+          <path d="M19.8 3.2v2M18.8 4.2h2" opacity=".7" />
+        </Base>
+      );
+    case "quebra": // cracked armor plate
+      return (
+        <Base size={size} className={className}>
+          <path d="M12 3 5.5 5.5v5.4c0 4.4 2.8 7.4 6.5 9.6 3.7-2.2 6.5-5.2 6.5-9.6V5.5L12 3Z" />
+          <path d="m13.8 5.8-2.2 3.4 2.6 2-3 3.2 2 2.6-1.8 2.8" />
+          <path d="m11.6 9.2-3 .8M14.2 11.2l2.8-.6M11.2 14.4l-2.6 1.4" opacity=".7" />
+        </Base>
+      );
+    case "muralha": // battlement wall
+      return (
+        <Base size={size} className={className}>
+          <path d="M4 20.5v-11h3.2V6h3.4v3.5h2.8V6h3.4v3.5H20v11" />
+          <path d="M4 14.2h16M4 17.4h16" opacity=".65" />
+          <path d="M8.6 9.5v4.7M15.4 9.5v4.7M12 14.2v3.2M7.4 17.4v3.1M16.6 17.4v3.1" opacity=".65" />
+        </Base>
+      );
+    case "restauracao": // droplet with cross
+      return (
+        <Base size={size} className={className}>
+          <path d="M12 3.2c2.8 3.7 5.4 7 5.4 10.2a5.4 5.4 0 1 1-10.8 0C6.6 10.2 9.2 6.9 12 3.2Z" />
+          <path d="M12 10.2v6M9 13.2h6" />
+        </Base>
+      );
+    case "debuff-elemental": // hex sigil sinking down
+      return (
+        <Base size={size} className={className}>
+          <path d="M12 3.2 18.6 7v7.6L12 18.4 5.4 14.6V7L12 3.2Z" />
+          <path d="M12 7.2v6.2M8.9 10.6 12 13.7l3.1-3.1" />
+          <path d="M7.5 20.6h9" opacity=".7" />
+        </Base>
+      );
+    case "ritmo": // pulse over ground rings
+      return (
+        <Base size={size} className={className}>
+          <path d="M3.5 12h4l2-5 3.4 9 2.2-4h5.4" />
+          <path d="M5 19.2a8.5 2.6 0 0 0 14 0" opacity=".65" />
+          <circle cx="12" cy="4.2" r="1" fill="currentColor" stroke="none" />
+        </Base>
+      );
+    case "impulso": // forward chevrons with wind
+      return (
+        <Base size={size} className={className}>
+          <path d="m11 5 6.5 7L11 19M17.5 5 24 12l-6.5 7" transform="translate(-3.5 0)" />
+          <path d="M2.8 8.5h5M2.8 15.5h5" opacity=".7" />
+        </Base>
+      );
+    case "ajuste": // tuning sliders
+      return (
+        <Base size={size} className={className}>
+          <path d="M5 6.5h14M5 12h14M5 17.5h14" opacity=".65" />
+          <circle cx="9" cy="6.5" r="2.4" />
+          <circle cx="15.5" cy="12" r="2.4" />
+          <circle cx="7.5" cy="17.5" r="2.4" />
+          <circle cx="9" cy="6.5" r=".8" fill="currentColor" stroke="none" />
+          <circle cx="15.5" cy="12" r=".8" fill="currentColor" stroke="none" />
+          <circle cx="7.5" cy="17.5" r=".8" fill="currentColor" stroke="none" />
+        </Base>
+      );
+  }
+}
+
+/**
  * People glyphs (Fase 1.4, Humberto): one monochrome symbol per
  * people from the guides, so an active effect reads by its origin —
  * Drakony horned dragon, Nharuk void eye, Kheprid scarab, Thalassai
