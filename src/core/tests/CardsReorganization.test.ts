@@ -207,7 +207,7 @@ describe("precisão (accuracy)", () => {
     expect(nexian.getEffectiveStat("vel")).toBeLessThan(velBefore);
   });
 
-  test("precisão baixa aumenta a chance de errar; alta reduz", () => {
+  test("precisão baixa aumenta a chance de errar; acima de 100 é reserva (teto suave 28/12)", () => {
     const attacker = freshNexian(0);
     const defender = freshNexian(1);
     const actor = new BattleActor(new EffectManager(), new PassiveManager());
@@ -215,7 +215,8 @@ describe("precisão (accuracy)", () => {
     attacker.stats.accuracy = 70;
     expect(actor.missChance(attacker, defender)).toBeGreaterThan(base);
     attacker.stats.accuracy = 130;
-    expect(actor.missChance(attacker, defender)).toBeLessThan(base);
+    expect(attacker.getEffectiveStat("accuracy")).toBe(120);
+    expect(actor.missChance(attacker, defender)).toBe(base);
     attacker.stats.accuracy = 10;
     expect(actor.missChance(attacker, defender)).toBeLessThanOrEqual(50);
   });

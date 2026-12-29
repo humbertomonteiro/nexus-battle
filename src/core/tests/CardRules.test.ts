@@ -320,9 +320,14 @@ describe("reações 26/12 em batalha", () => {
   });
 
   test("elmo do atacante anula o desvio pagando duração e sinergia", () => {
-    jest.spyOn(Math, "random").mockReturnValue(0.01);
+    // 0,29: perneira rara desvia (30%) e a evasão por velocidade
+    // não salva depois -- precisão acima de 100 é só reserva
+    // contra debuff desde o teto suave (28/12).
+    jest.spyOn(Math, "random").mockReturnValue(0.29);
     const p1 = makeNexian("Atacante", "drakony", 19);
-    const p2 = makeNexian("Defensor", "kheprid", 10);
+    // Drakony, não Kheprid: o Veneno derrubaria a vel do atacante
+    // e trocaria a ordem do round 3.
+    const p2 = makeNexian("Defensor", "drakony", 10);
     const battle = new Battle(
       makeProps("P1", p1, ["Lente de Mira"]),
       makeProps("P2", p2, ["Botas de Impulso"])

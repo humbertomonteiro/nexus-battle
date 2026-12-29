@@ -217,7 +217,8 @@ describe("reação de armadura (25/12)", () => {
   });
 
   test("crítico derruba 1 de duração da armadura, sem desgaste por pressão", () => {
-    (Math.random as jest.Mock).mockReturnValue(0.4);
+    // Teto suave: crítico efetivo máximo 31,25; sorteio abaixo disso.
+    (Math.random as jest.Mock).mockReturnValue(0.2);
     const p1 = makeNexian("Atacante", "drakony", 19);
     p1.stats.critical = 100;
     const p2 = makeNexian("Defensor", "ferani", 10);

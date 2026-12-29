@@ -29,11 +29,13 @@ describe("Fase 5.5 atributos", () => {
     expect(getElementMultiplier("fire", "wind", 100).multiplier).toBeCloseTo(0.7);
   });
 
-  test("defesa tem teto de 50", () => {
+  test("defesa tem teto suave (28/12): bruta 90 -> 48,75 efetiva", () => {
     const props = JSON.parse(JSON.stringify(Nexians[0])) as NexianProps;
     props.stats.def = 90;
+    props.skillKit = undefined;
     const nexian = new Nexian(props);
-    expect(nexian.getEffectiveStat("def")).toBe(50);
+    expect(nexian.getRawStat("def")).toBe(90);
+    expect(nexian.getEffectiveStat("def")).toBe(48.75);
   });
 
   test("save antigo migra: agilidade vira metade em velocidade", () => {

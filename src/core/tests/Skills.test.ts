@@ -170,13 +170,15 @@ describe("categorias e stats (Guia 3, tabela de partes 28/12)", () => {
       })),
     };
     const tank = new Nexian(capped);
-    expect(tank.getEffectiveStat("def")).toBe(50);
+    // Teto suave (28/12): defesa bruta 68 -> 43,25 efetiva.
+    expect(tank.getRawStat("def")).toBe(68);
+    expect(tank.getEffectiveStat("def")).toBe(43.25);
     const critter = clone(capped);
     critter.skillKit!.slots = critter.skillKit!.slots.map((s) => ({
       ...s,
       category: "projection" as const,
     }));
-    expect(new Nexian(critter).getEffectiveStat("critical")).toBe(50);
+    expect(new Nexian(critter).getEffectiveStat("critical")).toBe(31.25);
   });
 });
 

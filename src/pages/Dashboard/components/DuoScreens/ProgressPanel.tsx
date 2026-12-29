@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { Player } from "../../../../core/entities/Player";
 import { buildSummary, type BuildStatRow } from "../../../../core/services/BuildSummary";
+import { formatStatValue } from "../../../../core/services/SoftCaps";
 import { peoplePassives } from "../../../../data/PeoplePassives";
 import HelpTip from "../../../../ui/HelpTip";
 import {
@@ -128,8 +129,13 @@ export default function ProgressPanel({ player }: { player: Player }) {
           <strong>Build</strong> mostra a origem de cada bônus:
           habilidades, relíquias, pontos e treinamento.{" "}
           <strong>Final</strong> é base + build, antes de cards,
-          sinergia e efeitos da batalha. Poder resume a build para
-          comparar montagens do mesmo nexian.
+          sinergia e efeitos da batalha. Quando aparece{" "}
+          <strong>bruto → efetivo</strong>, o teto suave amoleceu o
+          excesso: Defesa/Crítico/Resistência e o % de ATK valem
+          menos depois da faixa cheia, Precisão para em 120
+          (reserva contra debuff) e a ação extra amolece o bônus
+          de Velocidade acima de +30% da base. Poder resume a
+          build para comparar montagens do mesmo nexian.
         </HelpTip>
       </div>
 
@@ -203,7 +209,18 @@ export default function ProgressPanel({ player }: { player: Player }) {
             </span>
             <span className={styles.baseValue}>{row.base}</span>
             <OriginChips row={row} />
-            <strong className={styles.finalValue}>{row.final}</strong>
+            <strong
+              className={styles.finalValue}
+              title={
+                row.rawFinal !== row.final
+                  ? `Bruto ${formatStatValue(row.rawFinal)} → efetivo ${formatStatValue(row.final)} (teto suave)`
+                  : undefined
+              }
+            >
+              {row.rawFinal !== row.final
+                ? `${formatStatValue(row.rawFinal)} → ${formatStatValue(row.final)}`
+                : formatStatValue(row.final)}
+            </strong>
           </div>
         ))}
       </div>

@@ -6,6 +6,13 @@ import { Nexian } from "../entities/Nexian";
 import { Player, type PlayerProps } from "../entities/Player";
 import { CardManager } from "../services/CardManager";
 import { EffectManager } from "../services/EffectManager";
+import {
+  softAccuracy,
+  softAtkPercent,
+  softCritical,
+  softDefense,
+  softResistance,
+} from "../services/SoftCaps";
 import { isCorruptedCard, type NexianCard } from "../types/CardsTypes";
 import type { NexianProps, Skill } from "../types/NexianTypes";
 import type { Stats, StatType } from "../types/Types";
@@ -107,11 +114,20 @@ function expectedStat(card: NexianCard, stat: StatType): number {
   const fixedTotal = changes
     .filter((c) => c.type === "fixed")
     .reduce((sum, c) => sum + c.value, 0);
+  // Teto suave (28/12) sobre o valor que o card promete.
   if (stat === "critical" || stat === "resistance") {
-    return Math.max(0, Math.round(BASE[stat] + pctTotal + fixedTotal));
+    const points = Math.max(0, Math.round(BASE[stat] + pctTotal + fixedTotal));
+    return stat === "critical" ? softCritical(points) : softResistance(points);
   }
-  const multiplier = Math.min(3, Math.max(0.25, 1 + pctTotal / 100));
-  return Math.max(1, Math.round((BASE[stat] + fixedTotal) * multiplier));
+  const percent =
+    stat === "physicalAtk" || stat === "elementalAtk"
+      ? softAtkPercent(pctTotal)
+      : pctTotal;
+  const multiplier = Math.min(3, Math.max(0.25, 1 + percent / 100));
+  const value = Math.max(1, Math.round((BASE[stat] + fixedTotal) * multiplier));
+  if (stat === "def") return softDefense(value);
+  if (stat === "accuracy") return softAccuracy(value);
+  return value;
 }
 
 describe("Fase 1.2 — auditoria de efeitos dos 56 cards", () => {

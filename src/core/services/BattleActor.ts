@@ -427,7 +427,10 @@ export class BattleActor {
     // calibrated to land near the old 0.4*agility + 0.2*vel feel.
     const dodgeChance =
       0.34 * target.getEffectiveStat("vel") * (1 + target.level / 100);
-    const accuracyShift = (100 - attacker.getEffectiveStat("accuracy")) * 0.7;
+    // Precisão acima de 100 é reserva contra debuff (teto suave
+    // 28/12): não reduz a chance de errar, só absorve redução.
+    const accuracyShift =
+      (100 - Math.min(100, attacker.getEffectiveStat("accuracy"))) * 0.7;
     return Math.max(0, Math.min(50, dodgeChance + accuracyShift));
   }
 

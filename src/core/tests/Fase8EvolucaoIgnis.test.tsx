@@ -435,7 +435,15 @@ describe("Fase 8 — sinergia 100 em batalha", () => {
     ]);
     expect(state.player1.activeNexian.stats.hp).toBe(hpBefore);
     expect(state.player1.activeNexian.getEffectiveStat("vel")).toBe(velBefore);
-    expect(state.player1.activeNexian.getEffectiveStat("critical")).toBe(
+    // +5 pontos brutos; o teto suave amolece e a Sobrecarga fura
+    // um pouco (28/12): efetivo sobe, mas menos que 5 no crítico.
+    expect(state.player1.activeNexian.getRawStat("critical")).toBe(
+      critBefore + 5
+    );
+    expect(state.player1.activeNexian.getEffectiveStat("critical")).toBeGreaterThan(
+      critBefore
+    );
+    expect(state.player1.activeNexian.getEffectiveStat("critical")).toBeLessThan(
       critBefore + 5
     );
     expect(state.player1.activeNexian.getEffectiveStat("resistance")).toBe(

@@ -24,6 +24,13 @@ import {
   type AttributeTrainingState,
   type TrainableStat,
 } from "../services/AttributeTraining";
+import {
+  softAccuracy,
+  softAtkPercent,
+  softCritical,
+  softDefense,
+  softResistance,
+} from "../services/SoftCaps";
 
 export class Nexian {
   /**
@@ -357,7 +364,27 @@ export class Nexian {
     return this.synergyPowerPercent;
   }
 
+  /**
+   * Evolução temporária / Sobrecarga Nex em vigor: fura um pouco
+   * o teto suave enquanto dura (2 rounds, Humberto 28/12).
+   */
+  get softCapPierceActive(): boolean {
+    return (
+      Boolean(this.props.temporaryStats) ||
+      this.props.activeEffects.some((effect) => effect.name === "Sobrecarga Nex")
+    );
+  }
+
+  /** Stat bruto, antes do teto suave (Progresso/detalhes). */
+  getRawStat(stat: StatType): number {
+    return this.computeStat(stat).raw;
+  }
+
   getEffectiveStat(stat: StatType): number {
+    return this.computeStat(stat).effective;
+  }
+
+  private computeStat(stat: StatType): { raw: number; effective: number } {
     // Obtém o valor base do stat (respeita temporaryStats da Nex Evolution)
     const base = this.stats[stat] || 0;
 
@@ -417,37 +444,62 @@ export class Nexian {
     // Multiplying the tiny base made most of those cards do almost
     // nothing (+15% resistance on base 3 rounded back to 3) — audit
     // finding, Fase 1.2. Percentage changes add as points here.
+    const pierces = this.softCapPierceActive;
     if (stat === "critical" || stat === "resistance") {
       const points = Math.max(
         reductionFloor,
         Math.round(base + percentageTotal + fixedTotal)
       );
-      // Critical cap 50 (25/12): corrupted cards alone add +20/+30
-      // points (+48 forged), so stacking them with legendary cards,
-      // human points and skill buffs passed 100% — guaranteed crit
-      // on every attack. Same ceiling as defense (Fase 5.5).
-      return stat === "critical" ? Math.min(50, points) : points;
+      // Teto suave (28/12): crítico bruto 50 -> 31,25 efetivo;
+      // resistência amolece na redução elemental (30% -> 17,5%).
+      const effective =
+        stat === "critical"
+          ? softCritical(points, pierces)
+          : softResistance(points, pierces);
+      return { raw: points, effective };
     }
 
     // Percent multiplier capped at 3x up and 0.5x down (reduction cap).
     // Percentage applies over the CURRENT battle stat — base plus
     // fixed equipment/build bonuses — not the bare base (Humberto,
-    // 25/12, same rule as biological/elemental effects). The caps
-    // (defense 50, critical 50%, reduction floor) keep stacking sane.
-    const multiplier = Math.min(3, Math.max(0.5, 1 + percentageTotal / 100));
+    // 25/12, same rule as biological/elemental effects).
     const battleStat = base + fixedTotal;
+    const rawMultiplier = Math.min(
+      3,
+      Math.max(0.5, 1 + percentageTotal / 100)
+    );
+    const raw = Math.max(
+      reductionFloor,
+      Math.max(1, Math.round(battleStat * rawMultiplier))
+    );
 
-    // Defense cap (Fase 5.5): direct percent reduction tops at 50,
-    // so cards + level cannot flatten every hit.
-    if (stat === "def") {
-      return Math.min(
-        50,
-        Math.max(reductionFloor, Math.round(battleStat * multiplier))
-      );
+    // ATK: fixo sem teto, bônus percentual total com teto suave
+    // (+20 cheio, +20-40 metade, efetivo máximo +30).
+    if (stat === "physicalAtk" || stat === "elementalAtk") {
+      const softPercent = softAtkPercent(percentageTotal, pierces);
+      const multiplier = Math.min(3, Math.max(0.5, 1 + softPercent / 100));
+      return {
+        raw,
+        effective: Math.max(
+          reductionFloor,
+          Math.max(1, Math.round(battleStat * multiplier))
+        ),
+      };
     }
 
-    const effectiveValue = battleStat * multiplier;
-    return Math.max(reductionFloor, Math.max(1, Math.round(effectiveValue)));
+    // Defesa: teto suave sobre o total (bruta 50 -> 38,75).
+    if (stat === "def") {
+      return { raw, effective: softDefense(raw, pierces) };
+    }
+
+    // Precisão: teto efetivo 120, reserva contra debuff.
+    if (stat === "accuracy") {
+      return { raw, effective: softAccuracy(raw) };
+    }
+
+    // HP e velocidade (ordem de turno) sem teto suave; a ação
+    // extra amolece o bônus de velocidade no Battle.
+    return { raw, effective: raw };
   }
 
   /** Elemental technique power % from catalysts/colete (damage + heal). */
