@@ -99,11 +99,11 @@ export default function SupportSquadPanel({
     () =>
       Nexians.map((template) => {
         const acquired = player.nexiansAcquired.find(
-          (entry) => entry.name === template.name
+          (entry) => entry.name === template.name,
         );
         return acquired ? { ...template, ...acquired } : template;
       }),
-    [player]
+    [player],
   );
 
   const open = (slotIndex: number) => {
@@ -137,7 +137,7 @@ export default function SupportSquadPanel({
     }
     createPlayer(player.toProps());
     setNotice(
-      `${candidate.nexianName} · ${supportName(candidate)} no suporte ${openSlot + 1}.`
+      `${candidate.nexianName} · ${supportName(candidate)} no suporte ${openSlot + 1}.`,
     );
     setOpenSlot(null);
   };
@@ -185,7 +185,7 @@ export default function SupportSquadPanel({
                 squad,
                 openSlot,
                 config,
-                mainName
+                mainName,
               ),
               isCurrent:
                 current?.nexianName === nexian.name &&
@@ -230,7 +230,6 @@ export default function SupportSquadPanel({
                 {supportLevel(support.skill)}
               </span>
               <span className={styles.cooldownBadge} aria-hidden="true">
-                <HourglassIcon size={11} />
                 {supportCooldownRounds(support.skill.category)}
               </span>
               <span className={styles.typeBadge} aria-hidden="true">
@@ -274,11 +273,10 @@ export default function SupportSquadPanel({
           </span>
         </span>
         <HelpTip label="Como funciona o suporte" align="center">
-          Escolha o tipo e depois um nexian que tenha esse suporte. O
-          principal não é suporte e o mesmo nexian não ocupa os dois
-          slots. Mesma categoria só com ação, elemento ou atributo
-          diferente. Nível: base da raridade (1/3/5/7) + grau - 1.
-          Sem custo, só cooldown.
+          Escolha o tipo e depois um nexian que tenha esse suporte. O principal
+          não é suporte e o mesmo nexian não ocupa os dois slots. Mesma
+          categoria só com ação, elemento ou atributo diferente. Nível: base da
+          raridade (1/3/5/7) + grau - 1. Sem custo, só cooldown.
         </HelpTip>
         <button
           type="button"
@@ -372,144 +370,150 @@ export default function SupportSquadPanel({
       {step === "nexian" && selectedType && (
         <>
           <h3 className={styles.stepTitle}>
-            <SupportIcon
-              kind={selectedType.id as SupportIconKind}
-              size={20}
-            />
+            <SupportIcon kind={selectedType.id as SupportIconKind} size={20} />
             {selectedType.name}
             {selectedType.category === "manipulation" &&
               ` · ${SKILL_STAT_LABELS[draftStat]}`}
             <span>quem faz?</span>
           </h3>
           <div className={styles.candidateGrid}>
-            {candidates.map(({ nexian, skillIndexes, config, blockReason, isCurrent }) => {
-              const detailOpen = detailNexian === nexian.name;
-              const blockedLabel =
-                nexian.name === mainName
-                  ? `${nexian.name}, principal, não pode ser suporte`
-                  : blockReason ===
-                      "Suporte em uso em outro nexian."
-                    ? `${nexian.name}, suporte em uso em outro nexian`
-                    : blockReason
-                      ? `${nexian.name}, ${blockReason}`
-                      : null;
-              return (
-                <div
-                  key={nexian.name}
-                  className={`${styles.candidate} ${isCurrent ? styles.itemActive : ""} ${blockReason ? styles.candidateBlocked : ""}`}
-                >
-                  <button
-                    type="button"
-                    className={styles.candidateMain}
-                    disabled={Boolean(blockReason)}
-                    aria-label={
-                      blockedLabel ??
-                      `Escolher ${nexian.name} para ${selectedType.name}`
-                    }
-                    onClick={() => save(config)}
+            {candidates.map(
+              ({ nexian, skillIndexes, config, blockReason, isCurrent }) => {
+                const detailOpen = detailNexian === nexian.name;
+                const blockedLabel =
+                  nexian.name === mainName
+                    ? `${nexian.name}, principal, não pode ser suporte`
+                    : blockReason === "Suporte em uso em outro nexian."
+                      ? `${nexian.name}, suporte em uso em outro nexian`
+                      : blockReason
+                        ? `${nexian.name}, ${blockReason}`
+                        : null;
+                return (
+                  <div
+                    key={nexian.name}
+                    className={`${styles.candidate} ${isCurrent ? styles.itemActive : ""} ${blockReason ? styles.candidateBlocked : ""}`}
                   >
-                    <span className={styles.candidateOrb}>
-                      <NexianFigure
-                        name={nexian.name}
-                        stage={nexian.stage}
-                        element={nexian.element}
-                        className={styles.thumbSmall}
-                      />
-                      <span className={styles.levelBadge} aria-hidden="true">
-                        {supportLevel(config.skill)}
-                      </span>
-                      <span
-                        className={styles.cooldownBadge}
-                        aria-hidden="true"
-                      >
-                        <HourglassIcon size={10} />
-                        {supportCooldownRounds(config.skill.category)}
-                      </span>
-                    </span>
-                    <span className={styles.candidateText}>
-                      <span className={styles.candidateName}>
-                        {nexian.name}
-                        {isCurrent && <em>Atual</em>}
-                      </span>
-                      <span
-                        className={styles.candidateMeta}
-                        style={{ color: ELEMENT_COLORS[config.skill.element] }}
-                      >
-                        <ElementIcon element={config.skill.element} size={13} />
-                        {ELEMENT_LABELS[config.skill.element]}
-                      </span>
-                      {blockReason && (
-                        <span className={styles.blocked}>
-                          {nexian.name === mainName
-                            ? "Principal"
-                            : blockReason.replace(/\.$/, "")}
-                        </span>
-                      )}
-                    </span>
-                  </button>
-                  <button
-                    type="button"
-                    className={styles.detailButton}
-                    aria-label={`Detalhes de ${nexian.name} como ${selectedType.name}`}
-                    aria-expanded={detailOpen}
-                    onClick={() =>
-                      setDetailNexian(detailOpen ? null : nexian.name)
-                    }
-                  >
-                    ?
-                  </button>
-                  {detailOpen && (
-                    <div className={styles.detail}>
-                      <p>
-                        <SupportIcon
-                          kind={selectedType.id as SupportIconKind}
-                          size={15}
+                    <button
+                      type="button"
+                      className={styles.candidateMain}
+                      disabled={Boolean(blockReason)}
+                      aria-label={
+                        blockedLabel ??
+                        `Escolher ${nexian.name} para ${selectedType.name}`
+                      }
+                      onClick={() => save(config)}
+                    >
+                      <span className={styles.candidateOrb}>
+                        <NexianFigure
+                          name={nexian.name}
+                          stage={nexian.stage}
+                          element={nexian.element}
+                          className={styles.thumbSmall}
                         />
-                        <span>
-                          {supportActionDescription(config)} Categoria{" "}
-                          {CATEGORY_LABELS[config.skill.category]} ·{" "}
-                          <PeopleIcon people={nexian.people} size={12} />{" "}
-                          {PEOPLE_LABELS[nexian.people]} · nível{" "}
-                          {supportLevel(config.skill)} · cooldown{" "}
-                          {supportCooldownRounds(config.skill.category)}.
+                        <span className={styles.levelBadge} aria-hidden="true">
+                          {supportLevel(config.skill)}
                         </span>
-                      </p>
-                      {skillIndexes.length > 1 && !blockReason && (
-                        <div className={styles.variantRow}>
-                          {skillIndexes.map((skillIndex) => {
-                            const variant = makeSupportConfig(
-                              nexian,
-                              skillIndex,
-                              {
-                                fieldAction: selectedType.fieldAction,
-                                stat: draftStat,
-                              }
-                            )!;
-                            return (
-                              <button
-                                key={skillIndex}
-                                type="button"
-                                aria-label={`Usar ${equippedSkillName(variant.skill)} de ${nexian.name}`}
-                                onClick={() => save(variant)}
-                              >
-                                <ElementIcon
-                                  element={variant.skill.element}
-                                  size={13}
-                                />
-                                {ELEMENT_LABELS[variant.skill.element]} ·{" "}
-                                {RARITY_LABELS[variant.skill.rarity]}{" "}
-                                {GRADE_LABELS[variant.skill.grade].split(" ")[0]}{" "}
-                                · Nv. {supportLevel(variant.skill)}
-                              </button>
-                            );
-                          })}
-                        </div>
-                      )}
-                    </div>
-                  )}
-                </div>
-              );
-            })}
+                        <span
+                          className={styles.cooldownBadge}
+                          aria-hidden="true"
+                        >
+                          {supportCooldownRounds(config.skill.category)}
+                        </span>
+                      </span>
+                      <span className={styles.candidateText}>
+                        <span className={styles.candidateName}>
+                          {nexian.name}
+                          {isCurrent && <em>Atual</em>}
+                        </span>
+                        <span
+                          className={styles.candidateMeta}
+                          style={{
+                            color: ELEMENT_COLORS[config.skill.element],
+                          }}
+                        >
+                          <ElementIcon
+                            element={config.skill.element}
+                            size={13}
+                          />
+                          {ELEMENT_LABELS[config.skill.element]}
+                        </span>
+                        {blockReason && (
+                          <span className={styles.blocked}>
+                            {nexian.name === mainName
+                              ? "Principal"
+                              : blockReason.replace(/\.$/, "")}
+                          </span>
+                        )}
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      className={styles.detailButton}
+                      aria-label={`Detalhes de ${nexian.name} como ${selectedType.name}`}
+                      aria-expanded={detailOpen}
+                      onClick={() =>
+                        setDetailNexian(detailOpen ? null : nexian.name)
+                      }
+                    >
+                      ?
+                    </button>
+                    {detailOpen && (
+                      <div className={styles.detail}>
+                        <p>
+                          <SupportIcon
+                            kind={selectedType.id as SupportIconKind}
+                            size={15}
+                          />
+                          <span>
+                            {supportActionDescription(config)} Categoria{" "}
+                            {CATEGORY_LABELS[config.skill.category]} ·{" "}
+                            <PeopleIcon people={nexian.people} size={12} />{" "}
+                            {PEOPLE_LABELS[nexian.people]} · nível{" "}
+                            {supportLevel(config.skill)} · cooldown{" "}
+                            {supportCooldownRounds(config.skill.category)}.
+                          </span>
+                        </p>
+                        {skillIndexes.length > 1 && !blockReason && (
+                          <div className={styles.variantRow}>
+                            {skillIndexes.map((skillIndex) => {
+                              const variant = makeSupportConfig(
+                                nexian,
+                                skillIndex,
+                                {
+                                  fieldAction: selectedType.fieldAction,
+                                  stat: draftStat,
+                                },
+                              )!;
+                              return (
+                                <button
+                                  key={skillIndex}
+                                  type="button"
+                                  aria-label={`Usar ${equippedSkillName(variant.skill)} de ${nexian.name}`}
+                                  onClick={() => save(variant)}
+                                >
+                                  <ElementIcon
+                                    element={variant.skill.element}
+                                    size={13}
+                                  />
+                                  {ELEMENT_LABELS[variant.skill.element]} ·{" "}
+                                  {RARITY_LABELS[variant.skill.rarity]}{" "}
+                                  {
+                                    GRADE_LABELS[variant.skill.grade].split(
+                                      " ",
+                                    )[0]
+                                  }{" "}
+                                  · Nv. {supportLevel(variant.skill)}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                );
+              },
+            )}
           </div>
           {!candidates.length && (
             <p className={styles.empty}>Nenhum nexian tem esse suporte.</p>

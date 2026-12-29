@@ -13,8 +13,8 @@
 
 .homeRail {
   position: absolute;
-  left: 16px;
-  top: 16px;
+  left: 30px;
+  top: 30px;
   display: flex;
   flex-direction: column;
   gap: var(--support-orb-gap);
@@ -126,7 +126,7 @@
     var(--turn-amber-dark) 82%
   );
   box-shadow: var(--grade-badge-shadow);
-  color: var(--color-gold-950);
+  color: var(--color-black);
   font-size: 0.78rem;
 }
 
@@ -593,7 +593,6 @@
 
 .skillsSlots {
   display: flex;
-  flex-wrap: wrap;
   gap: 18px calc(var(--support-orb-gap) + 72px);
   padding: 12px 14px 12px 16px;
 }
