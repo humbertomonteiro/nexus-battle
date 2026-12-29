@@ -95,6 +95,7 @@ import GameButton from "../../ui/GameButton";
 import GradeBadge from "../../ui/GradeBadge";
 import { forgeEffectLines } from "../../core/services/Forge";
 import { CATEGORY_LABELS } from "../../core/services/Skills";
+import { formatStatValue } from "../../core/services/SoftCaps";
 
 /**
  * BattleArena — medieval dark layout from Humberto's reference:
@@ -259,6 +260,8 @@ const EFFECT_FX_META: Record<
   ventoOlhos: { label: "Vento nos Olhos!", className: "fxVentoOlhos" },
   peleTerra: { label: "Pele de Terra!", className: "fxPeleTerra" },
   seivaViva: { label: "Seiva Viva", className: "fxSeivaViva" },
+  desgaste: { label: "Desgaste! −1 duração", className: "fxDesgaste" },
+  interrupcao: { label: "Interrupção! Campo −1", className: "fxInterrupcao" },
 };
 
 /** Active status name -> persistent overlay kind, while it lasts. */
@@ -1414,7 +1417,10 @@ function BattleArenaInner({
           </span>
           <span className={styles.plateChip}>
             <StatIcon stat="accuracy" size={15} />
-            precisão {nexian.getEffectiveStat("accuracy")}
+            precisão{" "}
+            {nexian.getRawStat("accuracy") !== nexian.getEffectiveStat("accuracy")
+              ? `${formatStatValue(nexian.getRawStat("accuracy"))} → ${formatStatValue(nexian.getEffectiveStat("accuracy"))}`
+              : formatStatValue(nexian.getEffectiveStat("accuracy"))}
           </span>
           <span className={styles.plateChip}>
             <WarningIcon size={15} />
@@ -1443,9 +1449,9 @@ function BattleArenaInner({
             running text. */}
         <div className={styles.detailStats}>
           {[
-            { label: "ATK F", icon: "physicalAtk" as const, value: nexian.getEffectiveStat("physicalAtk") },
-            { label: "ATK E", icon: "elementalAtk" as const, value: nexian.getEffectiveStat("elementalAtk") },
-            { label: "DEF", icon: "def" as const, value: nexian.getEffectiveStat("def") },
+            { label: "ATK F", icon: "physicalAtk" as const, value: nexian.getRawStat("physicalAtk") !== nexian.getEffectiveStat("physicalAtk") ? `${formatStatValue(nexian.getRawStat("physicalAtk"))} → ${formatStatValue(nexian.getEffectiveStat("physicalAtk"))}` : formatStatValue(nexian.getEffectiveStat("physicalAtk")) },
+            { label: "ATK E", icon: "elementalAtk" as const, value: nexian.getRawStat("elementalAtk") !== nexian.getEffectiveStat("elementalAtk") ? `${formatStatValue(nexian.getRawStat("elementalAtk"))} → ${formatStatValue(nexian.getEffectiveStat("elementalAtk"))}` : formatStatValue(nexian.getEffectiveStat("elementalAtk")) },
+            { label: "DEF", icon: "def" as const, value: nexian.getRawStat("def") !== nexian.getEffectiveStat("def") ? `${formatStatValue(nexian.getRawStat("def"))} → ${formatStatValue(nexian.getEffectiveStat("def"))}` : formatStatValue(nexian.getEffectiveStat("def")) },
             { label: "VEL", icon: "vel" as const, value: nexian.getEffectiveStat("vel") },
             { label: "SIN", icon: null, value: `+${Math.floor(synVal / 10)}%` },
             { label: "AMP E", icon: "elementalAtk" as const, value: `+${amp.elementalPercent}%`, human: true },

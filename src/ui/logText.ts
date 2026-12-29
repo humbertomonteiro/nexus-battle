@@ -168,6 +168,31 @@ export function parseBattleLogMessage(raw: string): BattleLogLine {
       element: "darkness",
     };
 
+  // Pressão física (28/12): desgaste de equipamento e
+  // interrupção do Campo.
+  if (
+    (m = text.match(
+      /^Desgaste: (?:o Revestimento derrubou a última duração de (.+)|(.+?) perdeu 1 de duração)/
+    ))
+  )
+    return {
+      kind: "break",
+      title: m[1] ?? m[2],
+      detail: m[1] ? "desgaste · caiu" : "desgaste do Revestimento",
+      value: "-1 duração",
+    };
+  if (
+    (m = text.match(
+      /^Interrupção: (?:a Propulsão encerrou o Campo de (.+)|o Campo de (.+?) perdeu 1 de duração)/
+    ))
+  )
+    return {
+      kind: "break",
+      title: "Campo interrompido",
+      detail: m[1] ?? m[2],
+      value: m[1] ? "encerrou" : "-1 duração",
+    };
+
   // Quebra: peitoral pelo crítico, duração derrubada/gasta.
   if ((m = text.match(/^(.+?) quebrou para evitar o crítico/)))
     return {

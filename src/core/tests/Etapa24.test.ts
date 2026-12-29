@@ -263,8 +263,8 @@ describe("cura biológica thalassai (Fase 3: humano amplifica)", () => {
       .find((s) => s.healPercent)!;
     const result = battle.executeSkillAction("player1", heal);
     expect(result.messages.join(" ")).toContain("restaurou 23 de HP");
-    // 15% de 150 = 22,5, amplificado +3% (round 1: 1 cristal).
-    expect(battle.getBattleState().player1.activeNexian.stats.hp).toBeCloseTo(123.175);
+    // 15% de 150 = 22,5, amplificado +2,5% (round 1: 1 cristal, 28/12).
+    expect(battle.getBattleState().player1.activeNexian.stats.hp).toBeCloseTo(123.0625);
     // Cooldown 3: some das disponíveis.
     battle.executePassAction("player2");
     expect(

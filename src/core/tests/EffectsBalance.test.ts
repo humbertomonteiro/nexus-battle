@@ -317,7 +317,7 @@ describe("correções e teto (25/12)", () => {
 });
 
 describe("teto de crítico (25/12)", () => {
-  test("corrompido forjado empilhado não passa de 50% de crítico", () => {
+  test("corrompido forjado empilhado cai no teto suave de crítico (28/12)", () => {
     const nexian = makeNexian("Harold", "etheren", "light");
     nexian.stats.critical = 16;
     nexian.setHumanStatBonus({ accuracy: 0, resistance: 0, critical: 10 });
@@ -331,8 +331,9 @@ describe("teto de crítico (25/12)", () => {
         remainingTurns: 4,
         statsChanges: [{ stat: "critical", value: 22, type: "percentage" }] },
     ]);
-    // 16 base + 10 humano + 48 + 22 = 96 sem teto; com teto, 50.
-    expect(nexian.getEffectiveStat("critical")).toBe(50);
+    // 16 base + 10 humano + 48 + 22 = 96 bruto; teto suave -> 31,25.
+    expect(nexian.getRawStat("critical")).toBe(96);
+    expect(nexian.getEffectiveStat("critical")).toBe(31.25);
   });
 });
 

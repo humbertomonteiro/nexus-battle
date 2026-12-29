@@ -618,6 +618,16 @@ export function playEffectSound(kind: EffectAnimationKind): void {
         tone({ from: 98, to: 147, dur: 0.5, type: "triangle", gain: 0.24, delay: d });
         noise({ dur: 0.35, filterFrom: 500, filterTo: 180, gain: 0.14, delay: d });
         break;
+      case "desgaste":
+        // Metal pressure: short crack over a low clang.
+        crackle(7, d, 0.32, 2600, 0.1);
+        tone({ from: 220, to: 147, dur: 0.42, type: "triangle", gain: 0.2, delay: d });
+        break;
+      case "interrupcao":
+        // Momentum cut: fast sweep down, field ring breaks.
+        noise({ dur: 0.34, filterFrom: 3400, filterTo: 700, type: "bandpass", gain: 0.18, delay: d, q: 2.2 });
+        tone({ from: 784, to: 392, dur: 0.34, type: "sine", gain: 0.12, delay: d });
+        break;
     }
   } catch {
     /* silent */

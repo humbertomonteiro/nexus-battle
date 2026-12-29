@@ -1,7 +1,7 @@
 /**
  * The human alchemist (Fase 3, Humberto 24/12): no longer a target.
  * The human amplifies the partner nexian as the mana reserve grows —
- * condensed mana feeds the partner's techniques, elemental ones most.
+ * condensed mana feeds the partner's techniques, elemental ones a little most (25/20 caps, Humberto 28/12).
  * The human's level follows the nexian's level; it is the base the
  * forge (later phases) will gate on. No HP, no defense, no weapon,
  * no speed: outside the turn queue, never attacked.
@@ -13,11 +13,11 @@
  */
 export const HUMAN_AMPLIFICATION = {
   /** +% elemental technique damage/healing per mana crystal. */
-  elementalPerCrystal: 3,
-  elementalCap: 30,
+  elementalPerCrystal: 2.5,
+  elementalCap: 25,
   /** +% physical technique damage per mana crystal. */
-  physicalPerCrystal: 1.5,
-  physicalCap: 15,
+  physicalPerCrystal: 2,
+  physicalCap: 20,
 } as const;
 
 export interface Amplification {

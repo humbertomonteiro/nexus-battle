@@ -5,6 +5,7 @@ import {
   catalogSkillName,
   equippedSkillName,
   MANIPULATION_STATS,
+  normalizeSkillKit,
   resolveEquippedSkill,
   SKILL_CATEGORIES,
   SKILLS,
@@ -54,75 +55,61 @@ const equipped = (partial: Partial<EquippedSkill>): EquippedSkill => ({
   ...partial,
 });
 
-describe("categorias e stats (Guia 3)", () => {
-  test("cada categoria dá os stats decididos", () => {
+describe("categorias e stats (Guia 3, tabela de partes 28/12)", () => {
+  test("cada categoria dá os stats decididos, 3 partes por habilidade", () => {
     const statsOf = (category: EquippedSkill["category"], stat?: EquippedSkill["stat"]) =>
       skillStatBonuses(equipped({ category, stat, grade: 4 })).map((b) => b.stat);
-    expect(statsOf("projection")).toEqual(["critical", "elementalAtk"]);
-    expect(statsOf("coating")).toEqual(["resistance", "def"]);
-    expect(statsOf("construction")).toEqual(["elementalAtk", "physicalAtk", "def", "resistance"]);
+    expect(statsOf("projection")).toEqual(["elementalAtk", "critical"]);
+    expect(statsOf("coating")).toEqual(["physicalAtk", "def"]);
+    expect(statsOf("construction")).toEqual(["elementalAtk", "physicalAtk", "def"]);
     expect(statsOf("field")).toEqual(["vel", "accuracy", "elementalAtk", "critical"]);
-    expect(statsOf("propulsion")).toEqual(["critical", "physicalAtk", "elementalAtk", "vel"]);
+    expect(statsOf("propulsion")).toEqual(["elementalAtk", "physicalAtk", "vel"]);
+    expect(MANIPULATION_STATS).toEqual([
+      "physicalAtk",
+      "elementalAtk",
+      "def",
+      "resistance",
+      "accuracy",
+    ]);
     for (const stat of MANIPULATION_STATS)
       expect(statsOf("manipulation", stat)).toEqual([stat]);
   });
 
-  test("propulsão dá velocidade abaixo do Campo, especialista nela", () => {
-    const velOf = (category: EquippedSkill["category"], grade: SkillGrade) =>
-      skillStatBonuses(equipped({ category, grade })).find((b) => b.stat === "vel");
-    // Inteiros I-II, percentual contido III-IV (Humberto, 26/12).
-    expect(velOf("propulsion", 1)).toEqual({ stat: "vel", fixed: 1 });
-    expect(velOf("propulsion", 2)).toEqual({ stat: "vel", fixed: 1 });
-    expect(velOf("propulsion", 3)).toEqual({ stat: "vel", fixed: 1, percent: 1 });
-    expect(velOf("propulsion", 4)).toEqual({ stat: "vel", fixed: 1, percent: 2 });
-    for (const grade of [2, 3, 4] as SkillGrade[]) {
-      const campo = velOf("field", grade)!;
-      const propulsao = velOf("propulsion", grade)!;
-      expect(propulsao.fixed).toBeLessThan(campo.fixed);
-      expect(propulsao.percent ?? 0).toBeLessThanOrEqual(campo.percent ?? 0);
-    }
-  });
-
-  test("construção protege e campo bate, abaixo dos especialistas", () => {
+  test("parte vale +1/+2/+2+2%/+3+3% e x2/x3 multiplicam a parte", () => {
     const bonusOf = (
       category: EquippedSkill["category"],
       grade: SkillGrade,
-      stat: string
+      stat: string,
+      chosen?: EquippedSkill["stat"]
     ) =>
-      skillStatBonuses(equipped({ category, grade })).find((b) => b.stat === stat);
-    // Construção def/res: inteiros I-II, def percentual contido
-    // III-IV, sempre abaixo do Revestimento (Humberto, 26/12).
-    expect(bonusOf("construction", 1, "def")).toEqual({ stat: "def", fixed: 1 });
-    expect(bonusOf("construction", 4, "def")).toEqual({ stat: "def", fixed: 1, percent: 2 });
-    expect(bonusOf("construction", 4, "resistance")).toEqual({ stat: "resistance", fixed: 2 });
-    // Campo ATK elemental abaixo de Projeção e Construção.
-    expect(bonusOf("field", 1, "elementalAtk")).toEqual({ stat: "elementalAtk", fixed: 1 });
-    expect(bonusOf("field", 4, "elementalAtk")).toEqual({ stat: "elementalAtk", fixed: 2, percent: 2 });
-    for (const grade of [1, 2, 3, 4] as SkillGrade[]) {
-      for (const stat of ["def", "resistance"]) {
-        const construcao = bonusOf("construction", grade, stat)!;
-        const revestimento = bonusOf("coating", grade, stat)!;
-        // Igual só no grau I de defesa (+1, mínimo inteiro);
-        // abaixo do especialista em todo o resto.
-        expect(construcao.fixed + (construcao.percent ?? 0)).toBeLessThanOrEqual(
-          revestimento.fixed + (revestimento.percent ?? 0)
-        );
-        if (!(grade === 1 && stat === "def"))
-          expect(construcao.fixed + (construcao.percent ?? 0)).toBeLessThan(
-            revestimento.fixed + (revestimento.percent ?? 0)
-          );
-      }
-      const campo = bonusOf("field", grade, "elementalAtk")!;
-      for (const specialist of ["projection", "construction"] as const) {
-        const spec = bonusOf(specialist, grade, "elementalAtk")!;
-        expect(campo.fixed + (campo.percent ?? 0)).toBeLessThanOrEqual(
-          spec.fixed + (spec.percent ?? 0)
-        );
-      }
-    }
+      skillStatBonuses(equipped({ category, grade, stat: chosen })).find(
+        (b) => b.stat === stat
+      );
+    // Construção grau I: +1 de ATK elemental; Projeção +2;
+    // Manipulação +3 (exemplo do Humberto, 28/12).
+    expect(bonusOf("construction", 1, "elementalAtk")).toEqual({ stat: "elementalAtk", fixed: 1 });
+    expect(bonusOf("projection", 1, "elementalAtk")).toEqual({ stat: "elementalAtk", fixed: 2 });
+    expect(bonusOf("manipulation", 1, "elementalAtk", "elementalAtk")).toEqual({ stat: "elementalAtk", fixed: 3 });
+    // Grau IV: parte +3/+3%, então x2 = +6/+6% e x3 = +9/+9%.
+    expect(bonusOf("projection", 4, "elementalAtk")).toEqual({ stat: "elementalAtk", fixed: 6, percent: 6 });
+    expect(bonusOf("coating", 4, "physicalAtk")).toEqual({ stat: "physicalAtk", fixed: 6, percent: 6 });
+    expect(bonusOf("manipulation", 4, "def", "def")).toEqual({ stat: "def", fixed: 9, percent: 9 });
+    // Parte de crítico/resistência/precisão: +1/+2/+3/+4 pontos.
+    expect(bonusOf("projection", 1, "critical")).toEqual({ stat: "critical", fixed: 1 });
+    expect(bonusOf("projection", 4, "critical")).toEqual({ stat: "critical", fixed: 4 });
+    expect(bonusOf("manipulation", 4, "resistance", "resistance")).toEqual({ stat: "resistance", fixed: 12 });
+    expect(bonusOf("manipulation", 4, "accuracy", "accuracy")).toEqual({ stat: "accuracy", fixed: 12 });
+    // Propulsão velocidade é meia parte (28/12): ordem, esquiva
+    // e ação extra fazem ela valer mais que uma parte comum.
+    expect(bonusOf("propulsion", 1, "vel")).toEqual({ stat: "vel", fixed: 1 });
+    expect(bonusOf("propulsion", 2, "vel")).toEqual({ stat: "vel", fixed: 1 });
+    expect(bonusOf("propulsion", 3, "vel")).toEqual({ stat: "vel", fixed: 1, percent: 1 });
+    expect(bonusOf("propulsion", 4, "vel")).toEqual({ stat: "vel", fixed: 2, percent: 2 });
+    expect(bonusOf("field", 4, "vel")).toEqual({ stat: "vel", fixed: 3, percent: 3 });
+    expect(bonusOf("field", 4, "accuracy")).toEqual({ stat: "accuracy", fixed: 6 });
   });
 
-  test("graus I-II só inteiros; III-IV percentual contido", () => {
+  test("graus I-II só inteiros; percentual só em atk/def/vel", () => {
     for (const category of SKILL_CATEGORIES) {
       for (const grade of [1, 2] as SkillGrade[]) {
         for (const bonus of skillStatBonuses(
@@ -134,10 +121,8 @@ describe("categorias e stats (Guia 3)", () => {
       }
       for (const grade of [3, 4] as SkillGrade[]) {
         for (const bonus of skillStatBonuses(
-          equipped({ category, grade, stat: "elementalAtk" })
+          equipped({ category, grade, stat: "resistance" })
         )) {
-          expect(bonus.percent ?? 0).toBeLessThanOrEqual(3);
-          // Percentual só em atk/def/vel; pontos nunca multiplicam.
           if (bonus.percent)
             expect(["physicalAtk", "elementalAtk", "def", "vel"]).toContain(bonus.stat);
         }
@@ -145,42 +130,35 @@ describe("categorias e stats (Guia 3)", () => {
     }
   });
 
-  test("manipulação fica abaixo da categoria especializada", () => {
-    const total = (skill: EquippedSkill, stat: string) =>
-      skillStatBonuses(skill)
-        .filter((b) => b.stat === stat)
-        .reduce((sum, b) => sum + b.fixed + (b.percent ?? 0), 0);
-    const specialist: Record<string, EquippedSkill["category"]> = {
-      critical: "projection",
-      resistance: "coating",
-      def: "coating",
-      vel: "field",
-      accuracy: "field",
-      elementalAtk: "construction",
-      physicalAtk: "construction",
-    };
-    for (const stat of MANIPULATION_STATS) {
-      const manipulation = total(
-        equipped({ category: "manipulation", stat, grade: 4 }),
-        stat
-      );
-      const specialized = total(
-        equipped({ category: specialist[stat], grade: 4 }),
-        stat
-      );
-      expect(manipulation).toBeLessThan(specialized);
-    }
+  test("manipulação antiga de velocidade/crítico migra no save", () => {
+    const starter = clone(Nexians[0]).skillKit!;
+    const kit = normalizeSkillKit(
+      {
+        slots: [
+          { element: "fire", category: "manipulation", rarity: "common", grade: 1, stat: "vel" },
+          { element: "lightning", category: "manipulation", rarity: "common", grade: 1, stat: "critical" },
+          { element: "fire", category: "manipulation", rarity: "common", grade: 1, stat: "def" },
+          { element: "fire", category: "projection", rarity: "common", grade: 1 },
+        ],
+      },
+      ["fire", "lightning"],
+      starter
+    );
+    expect(kit.slots[0].stat).toBe("accuracy");
+    expect(kit.slots[1].stat).toBe("elementalAtk");
+    expect(kit.slots[2].stat).toBe("def");
+    expect(kit.slots[3].stat).toBeUndefined();
   });
 
   test("bônus da habilidade entra no stat efetivo, respeitando tetos", () => {
     const player = makePlayer("Ignis");
     const nexian = player.activeNexian;
     // Estágio I: slots 1-2 valem (projeção fogo I + revestimento raio II).
-    expect(nexian.skillBonus("critical")).toEqual({ fixed: 2, percent: 0 });
-    expect(nexian.skillBonus("resistance")).toEqual({ fixed: 3, percent: 0 });
+    expect(nexian.skillBonus("critical")).toEqual({ fixed: 1, percent: 0 });
+    expect(nexian.skillBonus("elementalAtk")).toEqual({ fixed: 2, percent: 0 });
+    expect(nexian.skillBonus("physicalAtk")).toEqual({ fixed: 4, percent: 0 });
     // Slot 4 (lendária IV) ainda fechado: bônus não conta.
-    expect(nexian.skillBonus("physicalAtk").fixed).toBe(0);
-    expect(nexian.getEffectiveStat("critical")).toBe(nexian.stats.critical + 2);
+    expect(nexian.getEffectiveStat("critical")).toBe(nexian.stats.critical + 1);
 
     const capped = clone(Nexians[0]);
     capped.stage = 3;
@@ -195,13 +173,15 @@ describe("categorias e stats (Guia 3)", () => {
       })),
     };
     const tank = new Nexian(capped);
-    expect(tank.getEffectiveStat("def")).toBe(50);
+    // Teto suave (28/12): defesa bruta 68 -> 43,25 efetiva.
+    expect(tank.getRawStat("def")).toBe(68);
+    expect(tank.getEffectiveStat("def")).toBe(43.25);
     const critter = clone(capped);
     critter.skillKit!.slots = critter.skillKit!.slots.map((s) => ({
       ...s,
       category: "projection" as const,
     }));
-    expect(new Nexian(critter).getEffectiveStat("critical")).toBe(50);
+    expect(new Nexian(critter).getEffectiveStat("critical")).toBe(31.25);
   });
 });
 
@@ -253,23 +233,26 @@ describe("raridade, grau e efeito elemental", () => {
     );
     expect(eliteI.name).toBe("Projeção de Raio elite I");
     expect(eliteI.turnCooldown).toBe(2);
-    // Graus acima já esperam mais; o piso não encurta nada.
+    // Projeção paga +1 de recarga pelo dano 115% (28/12), então
+    // até o grau I já espera 2; graus acima somam o perfil.
     for (const grade of [2, 3, 4] as SkillGrade[]) {
       const skill = resolveEquippedSkill(
         "drakony",
         equipped({ element: "lightning", rarity: "elite", grade }),
         0
       );
-      expect(skill.turnCooldown).toBe(SKILLS.cooldownByGrade[grade]);
+      expect(skill.turnCooldown).toBe(
+        SKILLS.cooldownByGrade[grade] + SKILLS.categoryCooldownBonus.projection
+      );
     }
-    // Sem elite, grau I continua recarga 1.
     expect(
       resolveEquippedSkill("drakony", equipped({ grade: 1 }), 0).turnCooldown
-    ).toBe(1);
+    ).toBe(2);
+    // Categoria sem bônus de recarga: grau I continua recarga 1.
     expect(
       resolveEquippedSkill(
         "drakony",
-        equipped({ rarity: "legendary", grade: 1 }),
+        equipped({ category: "coating", grade: 1 }),
         0
       ).turnCooldown
     ).toBe(1);
@@ -348,10 +331,10 @@ describe("subir grau com essência e trocar com cristal", () => {
 
   test("manipulação guarda o atributo escolhido", () => {
     const player = makePlayer("Ignis", { "crystal-fire": 1 });
-    const result = player.swapSkill(1, "fire", "manipulation", "vel", () => 0.1);
+    const result = player.swapSkill(1, "fire", "manipulation", "accuracy", () => 0.1);
     expect(result.ok).toBe(true);
     if (result.ok) {
-      expect(result.skill.stat).toBe("vel");
+      expect(result.skill.stat).toBe("accuracy");
       expect(result.skill.rarity).toBe("common");
     }
   });

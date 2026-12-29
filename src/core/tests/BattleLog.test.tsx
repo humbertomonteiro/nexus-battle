@@ -95,6 +95,10 @@ describe("histórico legível: ícone + nome + valor (27/12)", () => {
         "overload",
       ],
       ["🌀 Ignis abriu Campo de Fogo I: buff de área por 3 rounds!", "effect"],
+      ["🔨 Desgaste: Elmo de Ferro perdeu 1 de duração (2 restante(s)).", "break"],
+      ["🔨 Desgaste: o Revestimento derrubou a última duração de Elmo de Ferro!", "break"],
+      ["💨 Interrupção: o Campo de Varkoth perdeu 1 de duração (2 restante(s)).", "break"],
+      ["💨 Interrupção: a Propulsão encerrou o Campo de Varkoth!", "break"],
       ["🔥 Ímpeto: a habilidade de Ignis saiu 15% mais forte!", "effect"],
     ];
     for (const [msg, kind] of cases)

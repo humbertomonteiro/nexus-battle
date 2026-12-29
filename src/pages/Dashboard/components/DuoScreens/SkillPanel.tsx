@@ -9,6 +9,7 @@ import type {
 import type { NexianElement } from "../../../../core/types/Types";
 import {
   bonusText,
+  categoryProfileText,
   equippedSkillName,
   fieldSkillShortText,
   CATEGORY_LABELS,
@@ -57,13 +58,13 @@ import styles from "./SkillPanel.module.css";
  */
 
 const CATEGORY_SUMMARY: Record<SkillCategory, string> = {
-  projection: "Crítico + ATK elemental",
-  coating: "Resistência + Defesa",
-  construction: "ATK elemental + ATK físico + Defesa + Resistência",
+  projection: "ATK elemental x2 + Crítico",
+  coating: "ATK físico x2 + Defesa",
+  construction: "ATK elemental + ATK físico + Defesa",
   field:
     "Velocidade + Precisão + ATK elemental + Crítico, sem dano: buff de área ao usar (lendária/elite limpa negativos e cura leve)",
-  propulsion: "Crítico + ATK físico + ATK elemental + Velocidade",
-  manipulation: "Um atributo à escolha, menor que o especialista",
+  propulsion: "ATK elemental + ATK físico + Velocidade (meia parte)",
+  manipulation: "Um atributo à escolha x3 (sem Velocidade nem Crítico)",
 };
 
 /**
@@ -75,12 +76,14 @@ const CATEGORY_SUMMARY: Record<SkillCategory, string> = {
  * balloon so physical vs elemental builds are a visible choice.
  */
 const CATEGORY_ATTACK_LINE: Record<SkillCategory, string> = {
-  projection: "Usa ataque elemental — elemento e efeito.",
-  coating: "Usa ataque físico — corpo e contato.",
-  construction: "Usa ataque elemental — elemento e efeito.",
+  projection: "Golpe elemental — elemento e efeito.",
+  coating: "Golpe físico — corpo e contato.",
+  construction:
+    "Usa o maior ATK, mas o golpe é elemental — elemento e efeito, sem contato.",
   field: "Sem dano direto — buff de área e efeito elemental.",
-  propulsion: "Usa ataque físico — corpo e contato.",
-  manipulation: "Usa ataque elemental — elemento e efeito.",
+  propulsion:
+    "Usa o maior ATK, mas o golpe é físico — corpo e contato, ignora Resistência.",
+  manipulation: "Golpe elemental — elemento e efeito.",
 };
 
 /** Same element colors as the battle plaques (BattleArena). */
@@ -115,10 +118,12 @@ function plaqueStyle(color: string): React.CSSProperties {
 function CategoryTip({
   category,
   stat,
+  grade,
   color,
 }: {
   category: SkillCategory;
   stat?: SkillStat;
+  grade: SkillGrade;
   color: string;
 }) {
   return (
@@ -130,12 +135,14 @@ function CategoryTip({
         </span>
       }
       buttonClassName={styles.categoryButton}
+      align="center"
     >
       <strong>{CATEGORY_LABELS[category]}</strong> —{" "}
       {category === "manipulation" && stat
-        ? `um atributo à escolha, menor que o especialista; nesta habilidade: ${SKILL_STAT_LABELS[stat]}.`
-        : `${CATEGORY_SUMMARY[category].charAt(0).toLowerCase()}${CATEGORY_SUMMARY[category].slice(1)}.`}{" "}
-      {CATEGORY_ATTACK_LINE[category]}
+        ? `um atributo à escolha x3, sem Velocidade nem Crítico; nesta habilidade: ${SKILL_STAT_LABELS[stat]}.`
+        : `${CATEGORY_SUMMARY[category]}.`}{" "}
+      {CATEGORY_ATTACK_LINE[category]} Perfil:{" "}
+      {categoryProfileText(category, grade)}.
     </HelpTip>
   );
 }
@@ -393,6 +400,7 @@ export default function SkillPanel({
                   <CategoryTip
                     category={slot.category}
                     stat={slot.stat}
+                    grade={slot.grade}
                     color={color}
                   />
                   <SkillSeals cooldown={resolved.turnCooldown} />
@@ -506,7 +514,7 @@ export default function SkillPanel({
                   <span className={styles.boxHelp}>
                     <HelpTip
                       label="Como funciona trocar habilidade"
-                      align="right"
+                      align="center"
                     >
                       Trocar substitui esta habilidade por outra do elemento e
                       da categoria escolhidos. Custa 1 cristal do elemento novo,
@@ -678,7 +686,7 @@ export default function SkillPanel({
                   <span className={styles.boxHelp}>
                     <HelpTip
                       label="Como funciona treinar habilidade"
-                      align="right"
+                      align="center"
                     >
                       Treinar sobe o grau da habilidade gastando Essência
                       Elemental. Grau maior aumenta o efeito e o bônus; a

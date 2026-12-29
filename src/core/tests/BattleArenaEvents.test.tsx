@@ -310,6 +310,6 @@ describe("campo de batalha (captura anotada 23/12)", () => {
     ).toBeUndefined();
 
     // The discreet feed line names the outcome instead.
-    expect(container.textContent).toMatch(/dano|errou|crítico/i);
+    expect(container.textContent).toMatch(/dano|errou|crítico|desviou/i);
   });
 });

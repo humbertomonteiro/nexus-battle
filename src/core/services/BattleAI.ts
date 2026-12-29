@@ -141,7 +141,7 @@ export class BattleAI {
 
     if (availableSkills.length > 0) {
       const skillPower = (skill: Skill) =>
-        activeNexian.getEffectiveStat(BattleActor.attackStatFor(skill)) +
+        BattleActor.attackValueFor(activeNexian, skill) +
         skill.damage;
       const damaging = availableSkills.filter(
         (skill) => skill.damage > 0 && !skill.field

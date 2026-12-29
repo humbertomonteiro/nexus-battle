@@ -5,6 +5,13 @@ import {
   type HumanStatKey,
 } from "../entities/Human";
 import type { RelicBonuses } from "./Relics";
+import {
+  softAccuracy,
+  softAtkPercent,
+  softCritical,
+  softDefense,
+  softResistance,
+} from "./SoftCaps";
 
 /**
  * Build summary for Progresso (Humberto, 28/12): the nexian's own
@@ -13,8 +20,9 @@ import type { RelicBonuses } from "./Relics";
  * build value before battle-only effects (cards, synergy power,
  * elemental effects). Mirrors Nexian.getEffectiveStat without
  * mutating the nexian: percent applies over base + fixed build,
- * critical/resistance read percent as points, defense caps at
- * 50 and critical at 50.
+ * critical/resistance read percent as points, and the soft caps
+ * (28/12) turn the raw final into the effective final -- the
+ * panel shows bruto -> efetivo when they differ.
  */
 
 export interface BuildStatRow {
@@ -30,7 +38,9 @@ export interface BuildStatRow {
   points: number;
   /** Points distributed into this stat. */
   pointsSpent: number;
-  /** Base + every build layer, before battle effects. */
+  /** Base + every build layer, before battle effects (bruto). */
+  rawFinal: number;
+  /** Raw final after the soft cap -- what battle reads. */
   final: number;
 }
 
@@ -43,16 +53,38 @@ export interface BuildSummary {
   pointsUnspent: number;
 }
 
-function finalOf(row: Omit<BuildStatRow, "final">): number {
+function finalOf(row: Omit<BuildStatRow, "final" | "rawFinal">): {
+  rawFinal: number;
+  final: number;
+} {
   const fixed =
     row.base + row.training + row.skillFixed + row.relicFixed + row.points;
   const percent = row.skillPercent + row.relicPercent;
   if (row.stat === "critical" || row.stat === "resistance") {
     const points = Math.round(fixed + percent);
-    return row.stat === "critical" ? Math.min(50, points) : points;
+    return {
+      rawFinal: points,
+      final:
+        row.stat === "critical"
+          ? softCritical(points)
+          : softResistance(points),
+    };
   }
-  const value = Math.round(fixed * (1 + percent / 100));
-  return row.stat === "def" ? Math.min(50, value) : Math.max(1, value);
+  const rawFinal = Math.max(1, Math.round(fixed * (1 + percent / 100)));
+  if (row.stat === "physicalAtk" || row.stat === "elementalAtk") {
+    return {
+      rawFinal,
+      final: Math.max(
+        1,
+        Math.round(fixed * (1 + softAtkPercent(percent) / 100))
+      ),
+    };
+  }
+  if (row.stat === "def") return { rawFinal, final: softDefense(rawFinal) };
+  if (row.stat === "accuracy")
+    return { rawFinal, final: softAccuracy(rawFinal) };
+  // HP e velocidade (ordem de turno) sem teto suave.
+  return { rawFinal, final: rawFinal };
 }
 
 /**
@@ -80,7 +112,7 @@ export function buildSummary(player: Player): BuildSummary {
   const human = player.humanStats;
   const rows = HUMAN_STAT_KEYS.map((stat) => {
     const skill = stat === "hpMax" ? { fixed: 0, percent: 0 } : nexian.skillBonus(stat);
-    const row: Omit<BuildStatRow, "final"> = {
+    const row: Omit<BuildStatRow, "final" | "rawFinal"> = {
       stat,
       base: nexian.stats[stat] ?? 0,
       training: nexian.trainingBonus(stat),
@@ -101,7 +133,7 @@ export function buildSummary(player: Player): BuildSummary {
       points: human[stat] * HUMAN_STAT_POINT_VALUES[stat],
       pointsSpent: human[stat],
     };
-    return { ...row, final: finalOf(row) };
+    return { ...row, ...finalOf(row) };
   });
   return {
     rows,

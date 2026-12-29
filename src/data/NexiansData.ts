@@ -215,7 +215,7 @@ export const Nexians: NexianProps[] = [
     stats(141, 27, 23, 16, 26, 14, 4), "Ferrão", [
       ["wind", "projection"],
       ["wind", "propulsion"],
-      ["wind", "manipulation", "vel"],
+      ["wind", "manipulation", "accuracy"],
       ["wind", "field"],
     ]),
 ];

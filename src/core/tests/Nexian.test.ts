@@ -614,7 +614,9 @@ describe("Nexian", () => {
         },
       ];
       const nexian = createNexian({ physicalAtk: 50, elementalAtk: 50 }, effects);
-      expect(nexian.getEffectiveStat("physicalAtk")).toBe(75); // 50 * (1 + (20 + 30)/100) = 75
+      // Teto suave (28/12): +50% bruto -> +30% efetivo; 50 * 1,3 = 65.
+      expect(nexian.getRawStat("physicalAtk")).toBe(75);
+      expect(nexian.getEffectiveStat("physicalAtk")).toBe(65);
     });
 
     test("should apply single fixed effect correctly", () => {
@@ -695,7 +697,7 @@ describe("Nexian", () => {
       expect(nexian.getEffectiveStat("physicalAtk")).toBe(25); // -80% limitado a -50%: 50 * 0.5
     });
 
-    test("should limit multiplier to maximum 3", () => {
+    test("should soft-cap the ATK percent bonus (28/12)", () => {
       const effect: ActiveEffect = {
         name: "SuperBoost",
         target: "self",
@@ -706,7 +708,9 @@ describe("Nexian", () => {
         remainingTurns: 2,
       };
       const nexian = createNexian({ physicalAtk: 50, elementalAtk: 50 }, [effect]);
-      expect(nexian.getEffectiveStat("physicalAtk")).toBe(150); // 50 * 3 = 150
+      // +250% bruto -> +30% efetivo (teto suave); bruto segue 50 * 3.
+      expect(nexian.getRawStat("physicalAtk")).toBe(150);
+      expect(nexian.getEffectiveStat("physicalAtk")).toBe(65);
     });
 
     test("should handle zero base stat correctly", () => {

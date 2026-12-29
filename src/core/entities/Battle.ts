@@ -13,6 +13,7 @@ import {
 } from "../services/ElementalEffects";
 import { CardManager, cardSynergyGain } from "../services/CardManager";
 import { NEX_OVERLOAD } from "../services/NexianEvolution";
+import { extraActionSpeed, formatStatValue } from "../services/SoftCaps";
 import {
   armorReactionForEffect,
   type ArmorReaction,
@@ -441,6 +442,13 @@ export class Battle {
       );
       return draw;
     });
+    // Teto suave (28/12): ordem usa velocidade cheia; a ação
+    // extra amolece o bônus acima de +30% da base (metade) e
+    // continua exigindo o dobro efetivo, 1 por round.
+    const extraVel = (side: BattleSide) => {
+      const nexian = this.sidePlayer(side).activeNexian;
+      return extraActionSpeed(vel(side), nexian.stats.vel);
+    };
     this.extraAction = { player1: false, player2: false };
     for (const side of sides) {
       const foe = this.sidePlayer(this.otherSide(side)).activeNexian;
@@ -448,7 +456,7 @@ export class Battle {
       if (
         own.stats.hp > 0 &&
         foe.stats.hp > 0 &&
-        vel(side) >= 2 * vel(this.otherSide(side))
+        extraVel(side) >= 2 * extraVel(this.otherSide(side))
       ) {
         this.extraAction[side] = true;
       }
@@ -473,7 +481,7 @@ export class Battle {
     for (const side of sides) {
       if (this.extraAction[side]) {
         messages.push(
-          `⚡ ${this.sidePlayer(side).activeNexian.name} tem o dobro da velocidade (vel ${vel(side)} ≥ 2×${vel(this.otherSide(side))}): ação extra no fim do round!`
+          `⚡ ${this.sidePlayer(side).activeNexian.name} tem o dobro da velocidade efetiva (vel ${formatStatValue(extraVel(side))} ≥ 2×${formatStatValue(extraVel(this.otherSide(side)))}): ação extra no fim do round!`
         );
       }
     }
@@ -526,7 +534,7 @@ export class Battle {
   /** Amplification % that applies to a technique of this side. */
   amplificationPercentFor(side: BattleSide, skill: Skill): number {
     const amp = this.amplificationFor(side);
-    return BattleActor.attackStatFor(skill) === "elementalAtk"
+    return BattleActor.attackTypeFor(skill) === "elementalAtk"
       ? amp.elementalPercent
       : amp.physicalPercent;
   }
