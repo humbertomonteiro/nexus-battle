@@ -59,6 +59,25 @@ export interface SkillKitState {
   slots: EquippedSkill[];
 }
 
+/** Campo support action chosen while mounting the squad (Fase 9). */
+export type SupportFieldAction = "restoration" | "debuff" | "rhythm";
+
+/**
+ * One configured support (Fase 9): an existing nexian plus one of
+ * its existing skills, snapshotted so later kit swaps on that
+ * nexian never silently rewrite the squad. Battle use is Fase 10.
+ */
+export interface SupportSlotState {
+  nexianName: string;
+  /** Slot the skill came from in that nexian's kit (0-3). */
+  skillIndex: number;
+  skill: EquippedSkill;
+  /** Campo only: restoration, elemental debuff or rhythm. */
+  fieldAction?: SupportFieldAction;
+  /** Manipulação only: stat chosen while mounting. */
+  stat?: SkillStat;
+}
+
 export type SkillAnimationKind =
   | "physical"
   | "projectile"

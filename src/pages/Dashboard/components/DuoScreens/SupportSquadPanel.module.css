@@ -1,0 +1,492 @@
+/* Esquadra de suportes (Fase 9): slots dark sólidos do root,
+   imagem do nexian como identidade, pouca escrita. No início os
+   dois slots moram no lado esquerdo do painel central; em
+   Habilidades a configuração completa abre abaixo dos slots. */
+
+.homeWrap {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+}
+
+.homeRail {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 136px;
+  pointer-events: auto;
+}
+
+.slot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-height: 44px;
+  padding: 8px 8px 9px;
+  cursor: pointer;
+  border: 1px solid var(--box-border);
+  border-radius: var(--box-radius);
+  background: var(--box-bg);
+  box-shadow: var(--box-shadow);
+  color: var(--color-text-soft);
+  font-family: var(--font-ui);
+  text-align: center;
+}
+
+.slot:hover,
+.slot:focus-visible {
+  border-color: var(--border-gold-strong);
+}
+
+.slotOpen {
+  border-color: var(--border-gold-strong);
+  background: var(--box-bg-soft);
+}
+
+.slotEmpty {
+  border-style: dashed;
+  background: color-mix(in srgb, var(--color-surface-950) 82%, transparent);
+}
+
+.slotLabel {
+  font-family: var(--font-title);
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: var(--color-gold-500);
+}
+
+.slotFigure {
+  display: grid;
+  place-items: end center;
+  height: 76px;
+  width: 100%;
+  overflow: hidden;
+}
+
+.thumb {
+  height: 76px;
+  max-width: 100%;
+}
+
+.slotName {
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--color-text-strong);
+  line-height: 1.1;
+}
+
+.slotAction {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--color-gold-400);
+  line-height: 1.2;
+}
+
+.slotMeta {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 0.66rem;
+  color: var(--color-text-dim);
+}
+
+.emptyIcon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  margin: 8px 0 2px;
+  border: 1px dashed var(--chip-border);
+  border-radius: var(--radius-orb);
+  color: var(--color-gold-500);
+}
+
+.homeNotice {
+  position: absolute;
+  left: 14px;
+  bottom: 12px;
+  max-width: 280px;
+  margin: 0;
+  padding: 7px 10px;
+  border: 1px solid var(--box-border);
+  border-radius: var(--box-radius);
+  background: var(--popup-bg);
+  color: var(--color-text-soft);
+  font-size: 0.74rem;
+  pointer-events: auto;
+}
+
+.selector {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  border: 1px solid var(--popup-border);
+  border-radius: var(--popup-radius);
+  background: var(--popup-bg);
+  box-shadow: var(--popup-shadow);
+  color: var(--color-text-soft);
+  text-align: left;
+}
+
+.homeWrap .selector {
+  position: absolute;
+  left: 162px;
+  top: 14px;
+  width: min(600px, calc(100% - 330px));
+  max-height: calc(100% - 28px);
+  overflow-y: auto;
+  overflow-x: hidden;
+  pointer-events: auto;
+}
+
+.selectorHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.selectorHead strong {
+  font-family: var(--font-display);
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  color: var(--color-gold-500);
+}
+
+.close {
+  margin-left: auto;
+  width: 32px;
+  height: 32px;
+  cursor: pointer;
+  border: 1px solid var(--box-border);
+  border-radius: var(--button-radius);
+  background: var(--button-ghost-bg);
+  color: var(--button-ghost-text);
+}
+
+.groupLabel {
+  font-family: var(--font-title);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 1.3px;
+  text-transform: uppercase;
+  color: var(--color-gold-500);
+}
+
+.nexianGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.nexianOption,
+.skillOption {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 7px 9px;
+  cursor: pointer;
+  border: 1px solid var(--box-border);
+  border-radius: var(--box-radius);
+  background: var(--box-bg-soft);
+  color: var(--color-text-soft);
+  font-family: var(--font-ui);
+  text-align: left;
+}
+
+.nexianOption {
+  flex-direction: column;
+  gap: 1px;
+  text-align: center;
+}
+
+.nexianOption:hover:not(:disabled),
+.skillOption:hover {
+  border-color: var(--border-gold-strong);
+}
+
+.nexianOption:disabled {
+  background: var(--button-disabled-bg);
+  border-color: var(--button-disabled-border);
+  color: var(--button-disabled-text);
+  cursor: not-allowed;
+}
+
+.optionActive {
+  border-color: var(--border-gold-strong);
+  background: linear-gradient(
+    135deg,
+    var(--color-red-800),
+    var(--color-red-600)
+  );
+  color: var(--color-gold-100);
+}
+
+.optionFigure {
+  display: grid;
+  place-items: end center;
+  height: 58px;
+  overflow: hidden;
+}
+
+.thumbSmall {
+  height: 58px;
+  max-width: 100%;
+}
+
+.optionName {
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.optionMeta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.66rem;
+  color: var(--color-text-dim);
+}
+
+.nexianOption:disabled .optionMeta {
+  color: var(--button-disabled-text);
+}
+
+.blocked {
+  font-size: 0.64rem;
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--color-gold-200);
+}
+
+.skillList {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 10px;
+  padding-top: 8px;
+}
+
+.skillOrb {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  flex: none;
+  border: 1px solid currentColor;
+  border-radius: var(--radius-orb);
+  background: var(--color-surface-900);
+}
+
+.skillBody {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.skillName {
+  font-family: var(--font-title);
+  font-size: 0.8rem;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.skillMeta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+  font-size: 0.66rem;
+  color: var(--color-text-dim);
+}
+
+.optionActive .skillMeta {
+  color: var(--color-gold-200);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 11px;
+  cursor: pointer;
+  border: 1px solid var(--chip-border);
+  border-radius: var(--chip-radius);
+  background: var(--chip-bg);
+  color: var(--chip-text);
+  font-family: var(--font-title);
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.chipActive {
+  background: var(--chip-bg-active);
+  border-color: var(--border-gold-strong);
+  color: var(--color-gold-100);
+}
+
+.summary {
+  display: flex;
+  gap: 7px;
+  margin: 2px 0 0;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--color-text-soft);
+}
+
+.summary strong {
+  color: var(--color-gold-400);
+}
+
+.warning {
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--color-red-200);
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.actions > button {
+  flex: 1;
+}
+
+/* Habilidades: configuração completa abaixo do cabeçalho. */
+.skillsBox {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 12px;
+  border: 1px solid var(--box-border);
+  border-radius: var(--box-radius);
+  background: var(--box-bg);
+  box-shadow: var(--box-shadow);
+}
+
+.skillsHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-text-dim);
+  font-size: 0.76rem;
+}
+
+.skillsHead strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-display);
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  color: var(--color-gold-500);
+}
+
+.skillsSlots {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.skillsSlots .slotFigure {
+  height: 88px;
+}
+
+.skillsSlots .thumb {
+  height: 88px;
+}
+
+.notice {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--color-gold-400);
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .homeRail {
+    left: 8px;
+    width: 108px;
+    gap: 7px;
+  }
+
+  .slot {
+    padding: 6px;
+  }
+
+  .slotFigure,
+  .thumb {
+    height: 52px;
+  }
+
+  .emptyIcon {
+    width: 40px;
+    height: 40px;
+    margin: 4px 0 0;
+  }
+
+  .slotName {
+    font-size: 0.8rem;
+  }
+
+  .slotAction,
+  .slotMeta {
+    font-size: 0.6rem;
+  }
+
+  .homeWrap .selector {
+    left: 124px;
+    top: 8px;
+    width: min(560px, calc(100% - 270px));
+    max-height: calc(100% - 16px);
+    padding: 10px;
+  }
+
+  .nexianGrid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .optionFigure,
+  .thumbSmall {
+    height: 42px;
+  }
+
+  .skillsSlots .slotFigure,
+  .skillsSlots .thumb {
+    height: 62px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slot,
+  .nexianOption,
+  .skillOption,
+  .chip {
+    transition: none;
+  }
+}

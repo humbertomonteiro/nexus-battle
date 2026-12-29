@@ -641,6 +641,7 @@ describe("Player", () => {
         },
         skillSwapWarningDisabled: false,
         fuseWarningDisabled: false,
+        supportSquad: [null, null],
         humanStats: { hpMax: 0, physicalAtk: 0, elementalAtk: 0, def: 0, vel: 0, resistance: 0, critical: 0, accuracy: 0, unspent: 0 },
         economy: expect.objectContaining({
           coins: 0,

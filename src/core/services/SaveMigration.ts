@@ -10,6 +10,7 @@ import { normalizeCardForge } from "./Forge";
 import { normalizeRelics } from "./Relics";
 import { normalizeAttributeTraining } from "./AttributeTraining";
 import { normalizeSkillKit } from "./Skills";
+import { normalizeSupportSquad } from "./SupportSquad";
 import type { NexianCard } from "../types/CardsTypes";
 import {
   CREATION,
@@ -417,6 +418,12 @@ export function migrateSavedPlayer(parsed: Record<string, unknown>) {
     fuseWarningDisabled: parsed.fuseWarningDisabled === true,
     // Fase 5.6: relics; old saves start empty, prepared artifacts
     // (if any) convert so nothing is lost.
+    // Fase 9: esquadra de suportes; save antigo abre com os
+    // dois slots vazios, inválido/repetido/principal cai p/ vazio.
+    supportSquad: normalizeSupportSquad(
+      parsed.supportSquad,
+      squad[0]?.name ?? "Ignis"
+    ),
     relics: normalizeRelics(
       parsed.relics,
       normalizeEconomy(

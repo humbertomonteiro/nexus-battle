@@ -144,6 +144,8 @@ export default function UserPage() {
       cardsAcquired: starterCards,
       deckBattle: starterCards,
       devAllCards: player.devAllCards,
+      // Fase 9: começar do zero também zera a esquadra.
+      supportSquad: [null, null],
       battleWins: 0,
       humanGender: player.humanGender,
     });

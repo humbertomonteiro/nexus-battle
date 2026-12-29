@@ -796,3 +796,31 @@
     padding-right: 18px;
   }
 }
+
+/* Botão Suporte (Fase 9): abre a configuração completa da
+   esquadra dentro de Habilidades, principal vivo quando aberto. */
+.supportButton {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 7px 14px;
+  cursor: pointer;
+  border: 1px solid var(--button-secondary-border);
+  border-radius: var(--button-radius);
+  background: var(--button-secondary-bg);
+  box-shadow: var(--button-secondary-shadow);
+  color: var(--button-secondary-text);
+  font-family: var(--font-title);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+}
+.supportButtonActive {
+  border-color: var(--button-primary-border);
+  background: var(--button-primary-bg);
+  box-shadow: var(--button-primary-shadow);
+  color: var(--button-primary-text);
+}

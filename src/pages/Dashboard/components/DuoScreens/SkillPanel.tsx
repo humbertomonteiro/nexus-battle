@@ -41,12 +41,14 @@ import {
   ElementIcon,
   GearIcon,
   HourglassIcon,
+  NexianIcon,
   SkillCategoryIcon,
   SparkIcon,
   SwapIcon,
   SwordsIcon,
   TargetIcon,
 } from "../../../../ui/icons";
+import SupportSquadPanel from "./SupportSquadPanel";
 import styles from "./SkillPanel.module.css";
 
 /**
@@ -190,6 +192,7 @@ export default function SkillPanel({
   const [swapStat, setSwapStat] = useState<SkillStat>("elementalAtk");
   const [trainSlot, setTrainSlot] = useState<number | null>(null);
   const [pendingSwapSlot, setPendingSwapSlot] = useState<number | null>(null);
+  const [supportOpen, setSupportOpen] = useState(false);
   const [dontWarnSwapAgain, setDontWarnSwapAgain] = useState(false);
 
   if (!kit) return null;
@@ -287,7 +290,24 @@ export default function SkillPanel({
             </HelpTip>
           ))}
         </span>
+        <button
+          type="button"
+          className={`${styles.supportButton} ${supportOpen ? styles.supportButtonActive : ""}`}
+          aria-expanded={supportOpen}
+          aria-pressed={supportOpen}
+          onClick={() => setSupportOpen((open) => !open)}
+        >
+          <NexianIcon size={16} />
+          Suporte
+        </button>
       </div>
+      {supportOpen && (
+        <SupportSquadPanel
+          player={player}
+          createPlayer={createPlayer}
+          mode="skills"
+        />
+      )}
       <p className={styles.passive}>
         Passiva {PASSIVE_LABELS[nexian.people]} ({PEOPLE_LABELS[nexian.people]}
         ): {peoplePassives[nexian.people].description}

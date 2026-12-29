@@ -14,6 +14,7 @@ import NexianFigure from "../../../../ui/NexianFigure";
 import { STAT_LABELS } from "../../../../ui/labels";
 import { StatIcon, TargetIcon } from "../../../../ui/icons";
 import GameButton from "../../../../ui/GameButton";
+import SupportSquadPanel from "../DuoScreens/SupportSquadPanel";
 
 interface Props {
   player: Player;
@@ -102,6 +103,10 @@ export default function NexianPanel({ player, createPlayer }: Props) {
           </p>
         </section>
       )}
+
+      {/* Esquadra (Fase 9): dois slots de suporte no lado
+          esquerdo do painel central, seleção simples. */}
+      <SupportSquadPanel player={player} createPlayer={createPlayer} mode="home" />
 
       {/* Center: nexian + human together in the scene, same
           background, filling the panel. */}

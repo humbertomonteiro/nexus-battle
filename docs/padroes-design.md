@@ -326,6 +326,21 @@ Antes de escrever CSS novo, procure o componente que já resolve:
   menu lateral direito do player também nunca rola no eixo
   x -- só o y rola e os títulos cabem na lateral compacta
   sem corte;
+- Esquadra de suportes (Fase 9, 29/12): dois slots no lado
+  esquerdo do painel central do início (imagem, nome, ação e
+  nível/recarga; vazio é slot tracejado com +) abrindo a seleção
+  simples, e botão **Suporte** em Nexian > Habilidades abrindo a
+  configuração completa no mesmo componente
+  (`SupportSquadPanel`). Principal aparece bloqueado como
+  "Principal", nexian do outro slot como "Suporte em uso em
+  outro nexian" (cinza desabilitado do root); habilidade mostra
+  raridade à esquerda e grau à direita nos selos compartilhados.
+  Campo escolhe Restauração/Debuff elemental/Ritmo e Manipulação
+  o atributo na montagem; mesma categoria só com ação/elemento/
+  atributo diferente. Nível do suporte: base da raridade
+  (comum 1, rara 3, lendária 5, elite 7) + grau - 1, explicado
+  no `?`. Sem trava de nível/build por enquanto; o uso em
+  batalha (botões entre principal e mana) é a Fase 10;
 - `HelpTip` — `?` de explicação curta e setorizada;
 - `ManaOrb` — cristal/orbe de mana;
 - `src/ui/icons.tsx` — ícones SVG do game (elemento, povo, raridade,

@@ -6,6 +6,7 @@ import type {
   SkillGrade,
   SkillRarity,
   SkillStat,
+  SupportSlotState,
 } from "../types/NexianTypes";
 import {
   cloneSkillKit,
@@ -84,6 +85,10 @@ import {
   type RelicState,
   type RelicType,
 } from "../services/Relics";
+import {
+  normalizeSupportSquad,
+  supportSlotBlockReason,
+} from "../services/SupportSquad";
 import {
   rollAttributeTraining,
   toggleTrainingLock,
@@ -178,6 +183,8 @@ export interface PlayerProps {
   skillSwapWarningDisabled?: boolean;
   /** Player chose "não mostrar novamente" on the risky fuse popup. */
   fuseWarningDisabled?: boolean;
+  /** Esquadra de suportes (Fase 9): 2 slots, configuração apenas. */
+  supportSquad?: (SupportSlotState | null)[];
 }
 
 export interface PlayerDTO {
@@ -201,6 +208,7 @@ export interface PlayerDTO {
   relics?: RelicState;
   skillSwapWarningDisabled?: boolean;
   fuseWarningDisabled?: boolean;
+  supportSquad?: (SupportSlotState | null)[];
 }
 
 export class Player {
@@ -270,6 +278,10 @@ export class Player {
       devAllCards: props.devAllCards === true,
       skillSwapWarningDisabled: props.skillSwapWarningDisabled === true,
       fuseWarningDisabled: props.fuseWarningDisabled === true,
+      supportSquad: normalizeSupportSquad(
+        props.supportSquad,
+        this.nexians[0].name
+      ),
       relics: normalizeRelics(
         props.relics,
         (props.economy ? normalizeEconomy(props.economy, undefined, props.battleWins ?? 0) : emptyEconomy()).artifacts
@@ -381,6 +393,41 @@ export class Player {
 
   setFuseWarningDisabled(disabled: boolean): void {
     this.props.fuseWarningDisabled = disabled;
+  }
+
+  /** Esquadra de suportes (Fase 9): sempre 2 slots. */
+  get supportSquad(): (SupportSlotState | null)[] {
+    return (this.props.supportSquad ?? [null, null]).map((support) =>
+      support ? { ...support, skill: { ...support.skill } } : null
+    );
+  }
+
+  /**
+   * Configura (ou limpa, com null) um slot de suporte. Principal,
+   * nexian repetido e ação repetida na mesma categoria recusam
+   * com o motivo, sem tocar no slot.
+   */
+  setSupport(
+    slotIndex: number,
+    support: SupportSlotState | null
+  ): { ok: true } | { ok: false; reason: string } {
+    if (slotIndex < 0 || slotIndex > 1)
+      return { ok: false, reason: "Slot de suporte inválido." };
+    const squad = this.supportSquad;
+    if (support) {
+      const reason = supportSlotBlockReason(
+        squad,
+        slotIndex,
+        support,
+        this.mainNexian.name
+      );
+      if (reason) return { ok: false, reason };
+    }
+    squad[slotIndex] = support
+      ? { ...support, skill: { ...support.skill } }
+      : null;
+    this.props.supportSquad = squad;
+    return { ok: true };
   }
 
   /** Spends materials from the real save, unless DEV overlay pays. */
@@ -1328,6 +1375,7 @@ export class Player {
       relics: this.relics,
       skillSwapWarningDisabled: this.skillSwapWarningDisabled,
       fuseWarningDisabled: this.fuseWarningDisabled,
+      supportSquad: this.supportSquad,
     };
   }
 
@@ -1570,6 +1618,7 @@ export class Player {
       relics: this.relics,
       skillSwapWarningDisabled: this.skillSwapWarningDisabled,
       fuseWarningDisabled: this.fuseWarningDisabled,
+      supportSquad: this.supportSquad,
     };
   }
 }

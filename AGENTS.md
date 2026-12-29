@@ -97,6 +97,14 @@ Não faça design “de qualquer jeito” nem recrie um padrão local para uma t
   canto (sem duplicar a evolução no centro); com a chave DEV, o
   controle de nível de teste (presets 1/15/35/60/80 máx, overlay
   sem tocar no save real) aparece na Evolução e no player.
+  Esquadra de suportes (Fase 9): dois slots no lado esquerdo
+  do painel central do início com seleção simples e botão
+  Suporte em Nexian > Habilidades com a configuração completa;
+  principal não é suporte, mesmo nexian não repete ("Suporte em
+  uso em outro nexian") e mesma categoria só com ação/elemento/
+  atributo diferente; Campo escolhe Restauração/Debuff/Ritmo e
+  Manipulação o atributo na montagem; nível do suporte é base
+  da raridade (1/3/5/7) + grau - 1. Uso em batalha é a Fase 10.
   Reação do elmo sempre
   "Anular desvio das perneiras" (só perneiras, não
   Instinto/Ilusão/escudo). Menu lateral direito do player sem scroll no
