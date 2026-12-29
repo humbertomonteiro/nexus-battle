@@ -99,8 +99,22 @@
   padding: 12px 14px;
   border-top: 1px solid var(--border-soft);
 }
-.row:first-child {
+.table > .row:first-child {
   border-top: none;
+}
+.statBlock {
+  min-width: 0;
+}
+.statHelp {
+  margin: 0;
+  padding: 0 14px 12px calc(var(--stat-icon-orb) + 23px);
+  color: var(--color-text-muted);
+  font-size: 0.78rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.statHelp strong {
+  color: var(--color-gold-300);
 }
 .head {
   padding-top: 8px;
@@ -122,11 +136,26 @@
   align-items: center;
   gap: 9px;
   min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
   color: var(--color-text-soft);
   font-family: var(--font-title);
   font-size: 0.82rem;
   font-weight: 700;
   white-space: nowrap;
+  text-align: left;
+  cursor: pointer;
+}
+.statName:hover,
+.statName:focus-visible,
+.statNameOpen {
+  color: var(--color-gold-300);
+}
+.statNameOpen .statIcon {
+  border-color: var(--color-gold-300);
+  background: var(--chip-bg-active);
+  color: var(--color-gold-100);
 }
 .statIcon {
   width: var(--stat-icon-orb);
@@ -282,4 +311,12 @@
   .origins { flex-wrap: nowrap; overflow: hidden; }
   .originChip { padding: 0.06rem 0.3rem; font-size: 0.52rem; gap: 2px; }
   .originChip svg { width: 11px; height: 11px; }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .statHelp {
+    padding: 0 0.55rem 0.35rem calc(var(--stat-icon-orb-compact) + 0.95rem);
+    font-size: 0.62rem;
+    line-height: 1.4;
+  }
 }

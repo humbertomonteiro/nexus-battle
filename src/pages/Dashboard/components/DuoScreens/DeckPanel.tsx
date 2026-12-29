@@ -72,6 +72,91 @@ const TYPE_SLOTS: EquipmentSlot[] = [
   "leftHand",
 ];
 
+/** Guia de equipamentos acima dos boxes (Humberto, 28/12):
+ * ícone de cada peça abre balão curto, igual categoria/? --
+ * stats que a peça pode ter e a reação dela. */
+const EQUIPMENT_HELP: {
+  slot: EquipmentSlot;
+  label: string;
+  align: "left" | "center" | "right";
+  text: React.ReactNode;
+}[] = [
+  {
+    slot: "head",
+    label: "Elmo",
+    align: "left",
+    text: (
+      <>
+        <strong>Elmo.</strong> Stats: Precisão, Resistência e Crítico.
+        Reação: anula desvio das perneiras, gastando 1 de duração e
+        sinergia. Só perneiras — não anula Instinto, Ilusão nem escudo.
+      </>
+    ),
+  },
+  {
+    slot: "chest",
+    label: "Peitoral",
+    align: "center",
+    text: (
+      <>
+        <strong>Peitoral.</strong> Stats: Defesa e Resistência, com a
+        maior capacidade de Defesa. Reação: quebra para evitar o
+        crítico; o aviso mostra o crítico vindo e você decide.
+      </>
+    ),
+  },
+  {
+    slot: "arms",
+    label: "Manoplas",
+    align: "center",
+    text: (
+      <>
+        <strong>Manoplas.</strong> Stats: ATK físico ou ATK elemental,
+        nunca os dois, e Resistência. Reação: contra-ataque, gastando
+        1 de duração e sinergia.
+      </>
+    ),
+  },
+  {
+    slot: "legs",
+    label: "Perneiras",
+    align: "center",
+    text: (
+      <>
+        <strong>Perneiras.</strong> Stats: Velocidade, Precisão e
+        Resistência. Reação: chance de desviar do ataque inteiro —
+        20/30/40/45% por raridade — gastando 1 de duração e sinergia.
+      </>
+    ),
+  },
+  {
+    slot: "rightHand",
+    label: "Arma",
+    align: "center",
+    text: (
+      <>
+        <strong>Arma.</strong> Stats: ATK físico, ATK elemental e
+        Crítico; híbrida tem os dois ATKs. Duas mãos ocupa também o
+        escudo e vale 120% de duas armas de uma mão. Sem reação
+        própria.
+      </>
+    ),
+  },
+  {
+    slot: "leftHand",
+    label: "Escudo",
+    align: "right",
+    text: (
+      <>
+        <strong>Escudo.</strong> Só pool de resistência, sem stat
+        passivo equipado. Reação: materializa no turno do oponente
+        pagando a mana guardada, descontada do próximo round, e
+        absorve dano antes do HP.
+      </>
+    ),
+  },
+];
+
 function typeCounts(cards: NexianCard[]): Map<EquipmentSlot, number> {
   const counts = new Map<EquipmentSlot, number>();
   for (const card of cards) {
@@ -292,6 +377,32 @@ export default function DeckPanel({
         Toque num deck para montar
         {player.devAllCards ? " · DEV ligado" : ""}
       </p>
+
+      <div
+        className={styles.equipmentGuide}
+        role="group"
+        aria-label="Equipamentos: toque num ícone para explicar"
+        data-equipment-guide=""
+      >
+        <span className={styles.equipmentGuideLabel}>Equipamentos</span>
+        {EQUIPMENT_HELP.map((item) => (
+          <HelpTip
+            key={item.slot}
+            label={`${item.label}: stats e reação`}
+            align={item.align}
+            trigger={<SlotIcon slot={item.slot} size={22} />}
+            buttonClassName={styles.equipmentGuideButton}
+          >
+            {item.text}
+          </HelpTip>
+        ))}
+      </div>
+
+      {notice && !editing && (
+        <p className={styles.notice} role="status">
+          {notice}
+        </p>
+      )}
 
       <div className={styles.deckBoxes} role="group" aria-label="Seus decks">
         {decks.map((deck) => {

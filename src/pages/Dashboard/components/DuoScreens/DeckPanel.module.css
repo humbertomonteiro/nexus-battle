@@ -30,6 +30,37 @@
   font-size: 0.76rem;
   color: var(--color-text-dim);
 }
+.equipmentGuide {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.equipmentGuideLabel {
+  font-family: var(--font-title);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--color-text-faint);
+}
+.equipmentGuideButton {
+  width: 38px;
+  height: 38px;
+  min-width: 38px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-orb);
+  border-color: var(--chip-border);
+  background: var(--box-bg-soft);
+  color: var(--color-gold-300);
+  font-size: 1rem;
+}
+.equipmentGuideButton:hover,
+.equipmentGuideButton:focus-visible {
+  background: var(--chip-bg-active);
+  color: var(--color-gold-100);
+}
 .notice {
   margin: 0;
   font-size: 0.82rem;
@@ -580,4 +611,15 @@
   .pickCard:hover {
     transform: none;
   }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .equipmentGuide { gap: 5px; }
+  .equipmentGuideLabel { font-size: 0.56rem; }
+  .equipmentGuideButton {
+    width: 28px;
+    height: 28px;
+    min-width: 28px;
+  }
+  .equipmentGuideButton svg { width: 17px; height: 17px; }
 }

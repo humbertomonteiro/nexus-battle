@@ -457,9 +457,31 @@ describe("telas da dupla", () => {
 
     await click(host, "Decks");
     expect(host.textContent).toContain("Montagem de Deck");
-    expect(host.textContent).toContain("Deck Iniciante");
-    expect(host.textContent).toContain("Deck 2");
-    expect(host.textContent).toContain("Deck 3");
+    // Boxes dizem só "Deck" (ajuste do Humberto, 28/12); o nome
+    // de cada um vive no aria-label do box.
+    expect(
+      host.querySelector('[aria-label^="Montar Deck Iniciante"]')
+    ).toBeTruthy();
+    expect(host.querySelector('[aria-label^="Montar Deck 2"]')).toBeTruthy();
+    expect(host.querySelector('[aria-label^="Montar Deck 3"]')).toBeTruthy();
+    // Guia de equipamentos acima dos boxes (28/12): ícone abre
+    // balão com stats permitidos e reação; elmo só perneiras.
+    const guide = host.querySelector("[data-equipment-guide]");
+    expect(guide).toBeTruthy();
+    expect(guide!.querySelectorAll("button")).toHaveLength(6);
+    const helmet = guide!.querySelector(
+      '[aria-label="Elmo: stats e reação"]'
+    ) as HTMLButtonElement;
+    await act(async () => { helmet.click(); });
+    expect(host.textContent).toContain("anula desvio das perneiras");
+    expect(host.textContent).toContain(
+      "Só perneiras — não anula Instinto, Ilusão nem escudo"
+    );
+    const shield = guide!.querySelector(
+      '[aria-label="Escudo: stats e reação"]'
+    ) as HTMLButtonElement;
+    await act(async () => { shield.click(); });
+    expect(host.textContent).toContain("Só pool de resistência");
   });
 
   test("forja mobile: clique escolhe direto; detalhe só pressionando, com mana", async () => {
@@ -647,6 +669,27 @@ describe("telas da dupla", () => {
     });
     expect(buffChip!.getAttribute("aria-pressed")).toBe("true");
     expect(buffChip!.textContent).toContain("Pontos");
+    // Clicar num stat abre embaixo o que ele faz (28/12);
+    // clicar noutro troca, no mesmo fecha.
+    const speed = host.querySelector(
+      '[aria-label="Velocidade: o que faz"]'
+    ) as HTMLButtonElement;
+    await act(async () => { speed.click(); });
+    const speedHelp = host.querySelector('[data-stat-help="vel"]');
+    expect(speedHelp).toBeTruthy();
+    expect(speedHelp!.textContent).toContain("ordem do turno");
+    expect(speedHelp!.textContent).toContain("bruto");
+    expect(speedHelp!.textContent).toContain("efetivo");
+    const resistance = host.querySelector(
+      '[aria-label="Resistência: o que faz"]'
+    ) as HTMLButtonElement;
+    await act(async () => { resistance.click(); });
+    expect(host.querySelector('[data-stat-help="vel"]')).toBeNull();
+    expect(
+      host.querySelector('[data-stat-help="resistance"]')!.textContent
+    ).toContain("Dano físico ignora Resistência");
+    await act(async () => { resistance.click(); });
+    expect(host.querySelector("[data-stat-help]")).toBeNull();
   });
 
   test("life aos 80% celebra com selo, mesmo trancada", async () => {
