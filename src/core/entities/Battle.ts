@@ -10,7 +10,22 @@ import {
 import {
   ELECTROCUTED_CHANCE,
   ELEMENTAL_EFFECT_CHANCE,
+  applyElementalEffect,
 } from "../services/ElementalEffects";
+import {
+  supportBattleDescription,
+  supportBattlePower,
+  supportCooldownRounds,
+  supportLevel,
+  supportName,
+  supportRelatedCategories,
+  supportTypeFor,
+} from "../services/SupportSquad";
+import { SKILL_STAT_LABELS } from "../services/Skills";
+import type {
+  SkillCategory,
+  SupportSlotState,
+} from "../types/NexianTypes";
 import { CardManager, cardSynergyGain } from "../services/CardManager";
 import { NEX_OVERLOAD } from "../services/NexianEvolution";
 import { extraActionSpeed, formatStatValue } from "../services/SoftCaps";
@@ -96,6 +111,41 @@ export interface BiologicalSkillOption {
   samePeople: boolean;
   sameElement: boolean;
   affordable: boolean;
+}
+
+/** One configured support in battle (Fase 10). */
+export interface SupportOption {
+  slot: number;
+  support: SupportSlotState | null;
+  name: string;
+  typeId: string;
+  level: number;
+  cooldownRounds: number;
+  cooldownLeft: number;
+  ready: boolean;
+  usedThisTurn: boolean;
+  /** Ajuste: related main skills cooling down, for plaque choice. */
+  relatedSkillIds: string[];
+  muralhaShield: number;
+}
+
+export interface SupportActionResult {
+  messages: string[];
+  success: boolean;
+  target: BattleSide;
+  needsChoice?: boolean;
+  relatedSkillIds?: string[];
+  support?: SupportSlotState;
+  supportName?: string;
+  supportLevel?: number;
+  typeId?: string;
+  damage?: number;
+  heal?: number;
+  shield?: number;
+  missed?: boolean;
+  defenseAbsorbed?: number;
+  defenseWear?: number;
+  effectAnimations?: EffectAnimationEvent[];
 }
 
 export interface PendingReaction {
@@ -196,6 +246,12 @@ export interface BattleState {
     player1: BiologicalSkillOption[];
     player2: BiologicalSkillOption[];
   };
+  /** Support squad in battle, both sides (Fase 10). */
+  supports: {
+    player1: SupportOption[];
+    player2: SupportOption[];
+  };
+  supportUsedThisTurn: { player1: boolean; player2: boolean };
 }
 
 export class Battle {
@@ -249,6 +305,16 @@ export class Battle {
     player1: null,
     player2: null,
   };
+  /** Support cooldown ready round per slot (Fase 10). */
+  private supportReadyRound: {
+    player1: number[];
+    player2: number[];
+  } = { player1: [0, 0], player2: [0, 0] };
+  /** One support per turn per pair (Fase 10). */
+  private supportUsedTurn: { player1: string | null; player2: string | null } = {
+    player1: null,
+    player2: null,
+  };
   /** Mana spent on reactive cards since that player's last turn. */
   private reactiveSpent = { player1: 0, player2: 0 };
   private evolvedThisBattle = { player1: false, player2: false };
@@ -288,6 +354,11 @@ export class Battle {
       humanLevel: props.humanLevel ?? 0,
       humanStats: props.humanStats ? { ...props.humanStats } : undefined,
       relics: props.relics,
+      supportSquad: (props.supportSquad ?? [null, null]).map((support) =>
+        support
+          ? { ...support, skill: { ...support.skill } }
+          : null
+      ),
       devAllCards: props.devAllCards,
       economy: props.economy,
       nexianSquad: props.nexianSquad.map((n) => {
@@ -841,6 +912,14 @@ export class Battle {
         player1: this.biologicalSkillOptions("player1"),
         player2: this.biologicalSkillOptions("player2"),
       },
+      supports: {
+        player1: this.supportOptions("player1"),
+        player2: this.supportOptions("player2"),
+      },
+      supportUsedThisTurn: {
+        player1: this.supportUsedTurn.player1 === this.turnKey(),
+        player2: this.supportUsedTurn.player2 === this.turnKey(),
+      },
     };
   }
 
@@ -1291,6 +1370,532 @@ export class Battle {
     };
   }
 
+
+  /** Configured supports with live cooldown/choice state (Fase 10). */
+  supportOptions(side: BattleSide): SupportOption[] {
+    const main = this.sidePlayer(side).activeNexian;
+    const cooldowns = side === "player1" ? this.p1Cooldowns : this.p2Cooldowns;
+    return this.sidePlayer(side).supportSquad.map((support, slot) => {
+      if (!support) {
+        return {
+          slot,
+          support: null,
+          name: "",
+          typeId: "",
+          level: 0,
+          cooldownRounds: 0,
+          cooldownLeft: 0,
+          ready: false,
+          usedThisTurn: false,
+          relatedSkillIds: [],
+          muralhaShield: 0,
+        };
+      }
+      const readyRound = this.supportReadyRound[side][slot] ?? 0;
+      const cooldownLeft = Math.max(0, readyRound - this.round);
+      const usedThisTurn = this.supportUsedTurn[side] === this.turnKey();
+      const stat = support.stat ?? support.skill.stat ?? "elementalAtk";
+      const related =
+        support.skill.category === "manipulation"
+          ? main.skills.filter((skill) => {
+              if (!skill.category || skill.category === "field") return false;
+              if (
+                !supportRelatedCategories(stat).includes(
+                  skill.category as SkillCategory
+                )
+              )
+                return false;
+              const left = cooldowns.get(skill.id ?? skill.name) ?? 0;
+              const floor = skill.rarity === "elite" ? 2 : 1;
+              return left > floor;
+            })
+          : [];
+      const muralha = main.activeEffects.find((e) => e.supportShield);
+      return {
+        slot,
+        support,
+        name: supportName(support),
+        typeId: supportTypeFor(support).id,
+        level: supportLevel(support.skill),
+        cooldownRounds: supportCooldownRounds(support.skill.category),
+        cooldownLeft,
+        ready:
+          cooldownLeft === 0 &&
+          !usedThisTurn &&
+          this.currentTurn === side &&
+          !this.isExtraActionTurn &&
+          !this.pending &&
+          !this.isBattleOver() &&
+          !this.hasUsedSkillOrPassed[side],
+        usedThisTurn,
+        relatedSkillIds: related.map((skill) => skill.id ?? skill.name),
+        muralhaShield: Math.round(muralha?.resistance ?? 0),
+      };
+    });
+  }
+
+  private applySupportStatus(
+    bearer: Nexian,
+    name: string,
+    description: string,
+    statsChanges: {
+      stat: "physicalAtk" | "elementalAtk" | "def" | "vel" | "critical" | "resistance" | "accuracy";
+      value: number;
+      type: "fixed" | "percentage";
+    }[],
+    negative = false
+  ): void {
+    this.effectManager.applyEffect(
+      {
+        name,
+        target: negative ? "enemy" : "self",
+        duration: 2,
+        chance: 100,
+        kind: "status",
+        refreshable: true,
+        negative,
+        description,
+        statsChanges,
+      },
+      bearer
+    );
+  }
+
+  /**
+   * One support per turn, before the main skill, no cost but
+   * cooldown (Fase 10, Humberto 29/12). The support nexian enters,
+   * applies its action and leaves; the turn only passes on the
+   * main skill. Race passive never enters; Disparo rolls the
+   * element effect, Quebra wears equipment on clean contact.
+   */
+  executeSupportAction(
+    player: BattleSide,
+    slot: number,
+    targetSkillId?: string
+  ): SupportActionResult {
+    const targetPlayer = this.otherSide(player);
+    const fail = (
+      message: string,
+      extra: Partial<SupportActionResult> = {}
+    ): SupportActionResult => {
+      this.messages = [message];
+      return {
+        messages: [message],
+        success: false,
+        target: targetPlayer,
+        ...extra,
+      };
+    };
+    if (this.isBattleOver()) return fail("A batalha já acabou.");
+    if (this.pending) return fail("Aguardando a decisão de reação.");
+    if (this.currentTurn !== player) return fail("Não é a vez da sua dupla.");
+    if (this.isExtraActionTurn)
+      return fail("Ação extra é só do nexian principal: sem suporte.");
+    if (this.hasUsedSkillOrPassed[player])
+      return fail("Suporte é antes da habilidade principal.");
+    if (this.supportUsedTurn[player] === this.turnKey())
+      return fail("Já houve um suporte neste turno.");
+    const option = this.supportOptions(player)[slot];
+    if (!option?.support) return fail("Esse slot de suporte está vazio.");
+    if (option.cooldownLeft > 0)
+      return fail(
+        `${option.name} em recarga por ${option.cooldownLeft} round(s).`
+      );
+    const support = option.support;
+    const type = supportTypeFor(support);
+    const power = supportBattlePower(support);
+    const main = this.sidePlayer(player).activeNexian;
+    const foe = this.sidePlayer(targetPlayer).activeNexian;
+    const stat = support.stat ?? support.skill.stat ?? "elementalAtk";
+
+    // Ajuste with several related skills cooling down: the player
+    // chooses on the skill plaques themselves, no popup. Nothing
+    // is consumed until the choice lands.
+    if (
+      type.id === "ajuste" &&
+      option.relatedSkillIds.length > 1 &&
+      !targetSkillId
+    ) {
+      return fail("Escolha a habilidade relacionada nas placas.", {
+        needsChoice: true,
+        relatedSkillIds: option.relatedSkillIds,
+        support,
+        supportName: option.name,
+        typeId: type.id,
+      });
+    }
+
+    this.supportUsedTurn[player] = this.turnKey();
+    this.supportReadyRound[player][slot] =
+      this.round + option.cooldownRounds;
+    const messages: string[] = [
+      `🤝 ${support.nexianName} entrou com ${option.name} (Nv. ${option.level})!`,
+    ];
+    const animations: EffectAnimationEvent[] = [];
+    let damage = 0;
+    let heal = 0;
+    let shield = 0;
+    let missed = false;
+    let defenseAbsorbed = 0;
+    let defenseWear = 0;
+
+    const strike = (elemental: boolean) => {
+      const baseChance =
+        support.skill.element === "lightning"
+          ? ELECTROCUTED_CHANCE
+          : ELEMENTAL_EFFECT_CHANCE;
+      const skill: Skill = {
+        id: `support-${slot}-${type.id}`,
+        name: option.name,
+        animation: elemental ? "projectile" : "physical",
+        damage: power.damage,
+        element: elemental ? support.skill.element : "physical",
+        grade: support.skill.grade,
+        category: elemental ? "projection" : "coating",
+        rarity: "common",
+        elementalChanceBonus: elemental
+          ? Math.max(0, power.elementalChance - baseChance)
+          : 0,
+        turnCooldown: option.cooldownRounds,
+        effect: {
+          name: option.name,
+          chance: power.elementalChance,
+          statsChanges: [],
+          duration: 0,
+          target: "enemy",
+          description: supportBattleDescription(support),
+        },
+      };
+      const result = this.battleActor.attack(
+        main,
+        foe,
+        skill,
+        this.amplificationPercentFor(player, skill),
+        { fixedBaseDamage: power.damage, suppressAttackerPassive: true }
+      );
+      // The support struck, not the main: rewrite the actor name.
+      messages.push(
+        ...result.messages.map((message) =>
+          message.replace(`${main.name} usou ${option.name}`, `${support.nexianName} usou ${option.name}`)
+        )
+      );
+      animations.push(
+        ...result.effectAnimations.map((e) => ({
+          kind: e.kind,
+          side: e.bearer === "attacker" ? player : targetPlayer,
+        }))
+      );
+      damage = Math.round(result.finalDamage);
+      missed = Boolean(result.missed);
+      defenseAbsorbed = result.defenseAbsorbed;
+      if (result.synergySteal > 0) {
+        const stolen = Math.min(
+          result.synergySteal,
+          this.battleSynergy[targetPlayer]
+        );
+        if (stolen > 0) {
+          this.battleSynergy[targetPlayer] -= stolen;
+          this.syncSynergyPower();
+          this.addBattleSynergy(player, stolen, messages);
+        }
+      }
+      if (result.defenseBlockedAll)
+        this.addBattleSynergy(targetPlayer, 4, messages);
+      return result;
+    };
+
+    switch (type.id) {
+      case "disparo-elemental":
+        strike(true);
+        break;
+      case "quebra": {
+        const result = strike(false);
+        // Clean contact only: a shield absorbing everything blocks
+        // the wear, same rule as physical pressure.
+        if (result.finalDamage > 0 && foe.stats.hp > 0) {
+          const pieces = foe.activeEffects.filter(
+            (e) => e.slot && e.remainingTurns !== "all"
+          );
+          if (pieces.length > 0 && Math.random() * 100 < power.wearChance) {
+            const piece = pieces[Math.floor(Math.random() * pieces.length)];
+            const label = piece.cardName ?? piece.name;
+            piece.defenseWear = (piece.defenseWear ?? 0) + 1;
+            piece.remainingTurns = (piece.remainingTurns as number) - 1;
+            defenseWear = 1;
+            animations.push({ kind: "desgaste", side: targetPlayer });
+            if (piece.remainingTurns <= 0) {
+              foe.setEffects(foe.activeEffects.filter((e) => e !== piece));
+              messages.push(
+                `🔨 Quebra derrubou a última duração de ${label}!`
+              );
+            } else {
+              messages.push(
+                `🔨 Quebra: ${label} perdeu 1 de duração (${piece.remainingTurns} restante(s)).`
+              );
+            }
+          }
+        }
+        break;
+      }
+      case "muralha": {
+        shield = Math.max(
+          1,
+          Math.round((main.stats.hpMax * power.shieldPercent) / 100)
+        );
+        this.effectManager.applyEffect(
+          {
+            name: "Muralha",
+            target: "self",
+            duration: 2,
+            chance: 100,
+            kind: "status",
+            refreshable: true,
+            supportShield: true,
+            resistance: shield,
+            resistanceMax: shield,
+            statsChanges: [],
+            description: `Vida extra de ${support.nexianName} ao lado do HP: absorve depois do escudo de card, não acumula outra Muralha.`,
+          },
+          main
+        );
+        const active = main.activeEffects.find((e) => e.supportShield);
+        shield = Math.round(active?.resistance ?? shield);
+        messages.push(
+          `🧱 Muralha de ${support.nexianName}: +${shield} de vida extra ao lado do HP de ${main.name} por 2 rounds!`
+        );
+        break;
+      }
+      case "restauracao": {
+        const before = main.stats.hp;
+        main.stats.hp = Math.min(
+          main.stats.hpMax,
+          main.stats.hp + (main.stats.hpMax * power.healPercent) / 100
+        );
+        heal = Math.round(main.stats.hp - before);
+        messages.push(
+          `💚 Restauração de ${support.nexianName} curou ${heal} de HP de ${main.name}!`
+        );
+        animations.push({ kind: "cura", side: player });
+        if (
+          support.skill.rarity === "legendary" ||
+          support.skill.rarity === "elite"
+        ) {
+          messages.push(...this.effectManager.removeNegativeEffects(main, 1));
+        }
+        break;
+      }
+      case "debuff-elemental": {
+        const element = support.skill.element;
+        const selfElement = ["water", "light", "earth", "forest"].includes(
+          element
+        );
+        if (!selfElement) {
+          const baseChance =
+            element === "lightning"
+              ? ELECTROCUTED_CHANCE
+              : ELEMENTAL_EFFECT_CHANCE;
+          const skill: Skill = {
+            id: `support-debuff-${slot}`,
+            name: option.name,
+            animation: "projectile",
+            damage: 0,
+            element,
+            grade: support.skill.grade,
+            category: "field",
+            rarity: support.skill.rarity,
+            elementalChanceBonus: Math.max(
+              0,
+              power.elementalChance - baseChance
+            ),
+            turnCooldown: option.cooldownRounds,
+            effect: {
+              name: option.name,
+              chance: power.elementalChance,
+              statsChanges: [],
+              duration: 0,
+              target: "enemy",
+              description: supportBattleDescription(support),
+            },
+          };
+          const result = applyElementalEffect(
+            this.effectManager,
+            main,
+            foe,
+            skill,
+            0,
+            { ignoreHpGate: true }
+          );
+          if (result.procced) {
+            messages.push(...result.messages);
+            if (result.animation)
+              animations.push({ kind: result.animation, side: targetPlayer });
+            if (result.synergySteal > 0) {
+              const stolen = Math.min(
+                result.synergySteal,
+                this.battleSynergy[targetPlayer]
+              );
+              if (stolen > 0) {
+                this.battleSynergy[targetPlayer] -= stolen;
+                this.syncSynergyPower();
+                this.addBattleSynergy(player, stolen, messages);
+              }
+            }
+          } else {
+            messages.push(
+              `❌ Debuff Elemental de ${support.nexianName} não pegou em ${foe.name}.`
+            );
+          }
+        } else if (
+          support.skill.rarity === "elite" ||
+          Math.random() * 100 < power.elementalChance
+        ) {
+          // Self elements invert on the enemy: the debuff is still
+          // that element's identity, pointed the other way.
+          const strong = support.skill.rarity === "elite" ? 1.5 : 1;
+          const inverse: Record<
+            string,
+            { name: string; stat: "vel" | "def" | "accuracy"; value: number; type: "fixed" | "percentage"; kind: EffectAnimationEvent["kind"] }
+          > = {
+            water: {
+              name: "Maré Pesada",
+              stat: "accuracy",
+              value: -Math.round((6 + option.level) * strong),
+              type: "fixed",
+              kind: "purificacao",
+            },
+            light: {
+              name: "Clarão Cegante",
+              stat: "vel",
+              value: -Math.round((5 + option.level) * strong),
+              type: "percentage",
+              kind: "luzVeloz",
+            },
+            earth: {
+              name: "Peso de Terra",
+              stat: "def",
+              value: -Math.round((6 + option.level) * strong),
+              type: "percentage",
+              kind: "peleTerra",
+            },
+            forest: {
+              name: "Raízes",
+              stat: "vel",
+              value: -Math.round((4 + option.level) * strong),
+              type: "percentage",
+              kind: "seivaViva",
+            },
+          };
+          const debuff = inverse[element];
+          this.applySupportStatus(
+            foe,
+            debuff.name,
+            `${debuff.name}: ${debuff.value}${debuff.type === "percentage" ? "%" : ""} de ${debuff.stat} por 2 rounds.`,
+            [{ stat: debuff.stat, value: debuff.value, type: debuff.type }],
+            true
+          );
+          messages.push(
+            `🌿 ${debuff.name}: ${foe.name} sofreu o Debuff Elemental de ${support.nexianName}!`
+          );
+          animations.push({ kind: debuff.kind, side: targetPlayer });
+        } else {
+          messages.push(
+            `❌ Debuff Elemental de ${support.nexianName} não pegou em ${foe.name}.`
+          );
+        }
+        break;
+      }
+      case "ritmo":
+        this.applySupportStatus(
+          main,
+          "Ritmo",
+          `+${power.velPercent}% Velocidade, +${power.accuracyPoints} Precisão e +${power.criticalPoints} Crítico por 2 rounds. Não acumula outro Ritmo.`,
+          [
+            { stat: "vel", value: power.velPercent, type: "percentage" },
+            { stat: "accuracy", value: power.accuracyPoints, type: "fixed" },
+            { stat: "critical", value: power.criticalPoints, type: "fixed" },
+          ]
+        );
+        messages.push(
+          `🎵 Ritmo de ${support.nexianName}: ${main.name} ficou mais rápido, preciso e crítico por 2 rounds!`
+        );
+        animations.push({ kind: "luzVeloz", side: player });
+        break;
+      case "impulso":
+        this.applySupportStatus(
+          main,
+          "Impulso",
+          `+${power.velPercent}% Velocidade por 2 rounds. Não acumula outro Impulso.`,
+          [{ stat: "vel", value: power.velPercent, type: "percentage" }]
+        );
+        messages.push(
+          `💨 Impulso de ${support.nexianName}: +${power.velPercent}% de Velocidade para ${main.name} por 2 rounds!`
+        );
+        animations.push({ kind: "interrupcao", side: player });
+        break;
+      case "ajuste": {
+        const label = SKILL_STAT_LABELS[stat];
+        this.applySupportStatus(
+          main,
+          `Ajuste · ${label}`,
+          `+${power.statPoints} de ${label} por 2 rounds. Não acumula outro Ajuste do mesmo atributo.`,
+          [{ stat, value: power.statPoints, type: "fixed" }]
+        );
+        messages.push(
+          `🛠️ Ajuste de ${support.nexianName}: +${power.statPoints} de ${label} para ${main.name} por 2 rounds!`
+        );
+        const chosenId =
+          targetSkillId && option.relatedSkillIds.includes(targetSkillId)
+            ? targetSkillId
+            : option.relatedSkillIds[0];
+        if (chosenId) {
+          const cooldowns =
+            player === "player1" ? this.p1Cooldowns : this.p2Cooldowns;
+          const skill = main.skills.find(
+            (entry) => (entry.id ?? entry.name) === chosenId
+          );
+          const floor = skill?.rarity === "elite" ? 2 : 1;
+          const beforeCd = cooldowns.get(chosenId) ?? 0;
+          const afterCd = Math.max(floor, beforeCd - 1);
+          cooldowns.set(chosenId, afterCd);
+          messages.push(
+            `⏳ Ajuste reduziu o cooldown de ${skill?.name ?? chosenId}: ${beforeCd} → ${afterCd} round(s).`
+          );
+        }
+        animations.push({ kind: "interrupcao", side: player });
+        break;
+      }
+      default:
+        break;
+    }
+
+    this.addBattleSynergy(player, power.synergyGain, messages);
+    if (this.isBattleOver()) {
+      this.endReason = this.derivedEndReason();
+      if (this.endReason) messages.push(`☠️ ${this.endReason}`);
+    }
+    this.messages = messages;
+    return {
+      messages,
+      success: true,
+      target:
+        type.id === "disparo-elemental" ||
+        type.id === "quebra" ||
+        type.id === "debuff-elemental"
+          ? targetPlayer
+          : player,
+      support,
+      supportName: option.name,
+      supportLevel: option.level,
+      typeId: type.id,
+      damage,
+      heal,
+      shield,
+      missed,
+      defenseAbsorbed,
+      defenseWear,
+      effectAnimations: animations,
+    };
+  }
 
   /**
    * Equipped biological pieces and the new skill each opens

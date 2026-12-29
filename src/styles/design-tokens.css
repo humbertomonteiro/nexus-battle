@@ -393,6 +393,13 @@
   --support-orb-gap: calc(var(--grade-badge-size-md) + 1.1rem);
   --support-badge-size: var(--grade-badge-size-md);
   --support-badge-size-compact: var(--grade-badge-size-sm);
+  /* Batalha (Fase 10): mesmo círculo do início, menor para caber
+     abaixo dos efeitos e acima da mana nos dois lados. */
+  --support-orb-size-battle: 64px;
+  --support-orb-size-battle-compact: 46px;
+  --support-rail-top: 9.35rem;
+  --support-rail-top-compact: 6.15rem;
+  --support-entrance-duration: 1.65s;
   --grade-badge-size-sm: 24px;
   --grade-badge-size-md: 30px;
   --grade-badge-size-lg: 36px;

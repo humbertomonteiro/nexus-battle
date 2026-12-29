@@ -19,8 +19,10 @@ export class BattleAI {
     battle: Battle,
     playerId: "player1" | "player2"
   ): {
-    type: "skill" | "card" | "pass" | "biological";
+    type: "skill" | "card" | "pass" | "biological" | "support";
     data?: Skill | NexianCard | string;
+    supportSlot?: number;
+    targetSkillId?: string;
   }[] {
     if (battle.isBattleOver()) return [];
     const state = battle.getBattleState();
@@ -43,8 +45,10 @@ export class BattleAI {
     });
 
     const actions: {
-      type: "skill" | "card" | "pass" | "biological";
+      type: "skill" | "card" | "pass" | "biological" | "support";
       data?: Skill | NexianCard | string;
+      supportSlot?: number;
+      targetSkillId?: string;
     }[] = [];
 
     const ownNexianDown = activeNexian.stats.hp <= 0;
@@ -98,6 +102,83 @@ export class BattleAI {
     if (ownNexianDown) {
       // Defensive only: a fallen nexian ends the one-duo battle above.
       return actions;
+    }
+
+
+    // Support (Fase 10): after cards, before the main skill, one
+    // per turn, same rules as the player. Timing by need: heal and
+    // wall wait for damage, the rest enter when ready.
+    if (!isExtraTurn) {
+      const foe = state[playerId === "player1" ? "player2" : "player1"]
+        .activeNexian;
+      const negative = activeNexian.activeEffects.some(
+        (e) => !e.slot && (e.negative || e.statsChanges.some((c) => c.value < 0))
+      );
+      const muralha = activeNexian.activeEffects.find((e) => e.supportShield);
+      const foePieces = foe.activeEffects.filter(
+        (e) => e.slot && e.remainingTurns !== "all"
+      ).length;
+      const scored = state.supports[playerId]
+        .filter((option) => option.support && option.cooldownLeft === 0)
+        .map((option) => {
+          let score = option.level;
+          switch (option.typeId) {
+            case "restauracao":
+              score =
+                healthPercentage < 45
+                  ? 100
+                  : healthPercentage < 72 || negative
+                    ? 70
+                    : -1;
+              break;
+            case "muralha":
+              score = muralha
+                ? -1
+                : healthPercentage < 55
+                  ? 90
+                  : healthPercentage < 88
+                    ? 55
+                    : 25;
+              break;
+            case "quebra":
+              score = foePieces > 0 ? 45 + option.level : 30;
+              break;
+            case "ajuste":
+              // Wait for a related skill to cool down: buff alone
+              // early wastes the cooldown reduction.
+              score =
+                option.relatedSkillIds.length > 0
+                  ? 70
+                  : state.round >= 4
+                    ? 35
+                    : -1;
+              break;
+            case "debuff-elemental":
+              score = foe.activeEffects.some((e) => e.negative) ? 20 : 50;
+              break;
+            case "ritmo":
+            case "impulso":
+              score =
+                activeNexian.getEffectiveStat("vel") <
+                foe.getEffectiveStat("vel")
+                  ? 58
+                  : 42;
+              break;
+            default:
+              score = 48 + option.level;
+          }
+          return { option, score };
+        })
+        .filter((entry) => entry.score >= 0)
+        .sort((a, b) => b.score - a.score);
+      const chosen = scored[0]?.option;
+      if (chosen) {
+        actions.push({
+          type: "support",
+          supportSlot: chosen.slot,
+          targetSkillId: chosen.relatedSkillIds[0],
+        });
+      }
     }
 
     // Biological piece skill (26/12): ready and the HP parcel

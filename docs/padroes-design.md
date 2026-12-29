@@ -348,8 +348,22 @@ Antes de escrever CSS novo, procure o componente que já resolve:
   "Suporte em uso em outro nexian"; mesma categoria só com
   ação/elemento/atributo diferente. Nível do suporte: base da
   raridade (comum 1, rara 3, lendária 5, elite 7) + grau - 1.
-  Sem trava de nível/build por enquanto; o uso em batalha
-  (botões entre principal e mana) é a Fase 10;
+  Sem trava de nível/build por enquanto;
+- Suporte em batalha (Fase 10, 29/12): mesmos círculos do
+  início abaixo dos efeitos ativos e acima da mana, nos dois
+  lados (`--support-orb-size-battle*`, `--support-rail-top*` no
+  root), nome ao lado, nível superior direito, cooldown
+  inferior direito, tipo inferior esquerdo, gap sem selos se
+  tocarem. Pronto brilha dourado vivo; recarga/espera é cinza
+  explícito, nunca só opacidade. Clique ativa, pressionar
+  (mobile) ou hover (desktop) mostra balão curto com números
+  reais do nível. O nexian de suporte entra em cena ao lado do
+  principal, aplica o efeito com ícone/nome e sai; som por tipo
+  de ação; reduced-motion mantém entrada/efeito/saída. Muralha
+  aparece como chip de vida extra ao lado do HP na placa e
+  cúpula no principal, separada do escudo de card. Ajuste com
+  várias relacionadas acende as próprias placas para escolher,
+  sem popup;
 - `HelpTip` — `?` de explicação curta e setorizada;
 - `ManaOrb` — cristal/orbe de mana;
 - `src/ui/icons.tsx` — ícones SVG do game (elemento, povo, raridade,
