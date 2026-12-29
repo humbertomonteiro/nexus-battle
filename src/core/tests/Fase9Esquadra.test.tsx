@@ -249,11 +249,15 @@ describe("fase 9: telas da esquadra", () => {
 
     await clickLabel(host, "Escolher suporte Disparo Elemental");
     expect(host.textContent).toContain("quem faz?");
-    const mainOption = host.querySelector(
-      '[aria-label="Ignis, principal, não pode ser suporte"]'
-    ) as HTMLButtonElement;
-    expect(mainOption.disabled).toBe(true);
-    expect(host.textContent).toContain("Principal");
+    // Ajuste do Humberto (29/12): principal nem aparece nas opções.
+    expect(
+      host.querySelector(
+        '[aria-label="Ignis, principal, não pode ser suporte"]'
+      )
+    ).toBeNull();
+    expect(
+      host.querySelector('[aria-label="Escolher Ignis para Disparo Elemental"]')
+    ).toBeNull();
     // Quem não tem Projeção nem aparece na lista.
     expect(
       host.querySelector('[aria-label="Escolher Jeneryn para Disparo Elemental"]')

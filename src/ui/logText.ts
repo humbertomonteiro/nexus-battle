@@ -39,6 +39,7 @@ export type BattleLogKind =
   | "overload"
   | "fall"
   | "round"
+  | "support"
   | "generic";
 
 export interface BattleLogLine {
@@ -86,6 +87,36 @@ export function parseBattleLogMessage(raw: string): BattleLogLine {
     .trim();
 
   let m: RegExpMatchArray | null;
+
+  // Suporte em batalha (Fase 10): entrada, Muralha e Ajuste.
+  if ((m = text.match(/^(.+?) entrou com (.+?) \(Nv\. (\d+)\)$/)))
+    return {
+      kind: "support",
+      title: m[2],
+      detail: `${m[1]} entrou e saiu`,
+      value: `Nv. ${m[3]}`,
+    };
+  if ((m = text.match(/^Muralha de (.+?): \+(\d+) de vida extra/)))
+    return {
+      kind: "shield",
+      title: "Muralha",
+      detail: `${m[1]} · ao lado do HP`,
+      value: `+${m[2]}`,
+    };
+  if ((m = text.match(/^Muralha absorveu (\d+) de dano \((\d+)\/(\d+)/)))
+    return {
+      kind: "shield",
+      title: "Muralha",
+      detail: "vida extra absorveu",
+      value: `-${m[1]} · ${m[2]}/${m[3]}`,
+    };
+  if ((m = text.match(/^Ajuste reduziu o cooldown de (.+?): (\d+) → (\d+)/)))
+    return {
+      kind: "support",
+      title: "Ajuste",
+      detail: m[1],
+      value: `${m[2]} → ${m[3]}`,
+    };
 
   // Eletrocutado bloqueando o ataque (o aviso que o Humberto não
   // via, 27/12): linha própria no histórico, cards liberados.

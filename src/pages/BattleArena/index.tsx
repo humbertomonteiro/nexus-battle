@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, useRef, type CSSProperties } from "react";
+import { useCallback, useEffect, useMemo, useState, useRef, type CSSProperties, type ReactNode } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import styles from "./BattleArena.module.css";
 import { useBattle } from "../../hooks/useBattle";
@@ -37,7 +37,13 @@ import {
   ReactionIcon,
   CoinIcon,
   MaterialIcon,
+  SupportIcon,
+  type SupportIconKind,
 } from "../../ui/icons";
+import NexianFigure from "../../ui/NexianFigure";
+import { Nexians } from "../../data/NexiansData";
+import { supportBattleDescription } from "../../core/services/SupportSquad";
+import type { SupportOption } from "../../core/entities/Battle";
 import {
   parseBattleLogMessage,
   stripEmoji,
@@ -215,6 +221,8 @@ function LogLineIcon({
       return <SkullIcon size={size} />;
     case "round":
       return <HourglassIcon size={size} />;
+    case "support":
+      return <SupportIcon kind="ajuste" size={size} />;
     case "effect":
     case "evolution":
     case "overload":
@@ -403,6 +411,12 @@ function BattleArenaInner({
   >(null);
   /** Pressionar p/ detalhes (27/12 noite): clicar materializa
    *  direto; detalhe no mobile é só segurando, soltou fechou. */
+  /** Ajuste choice on the skill plaques themselves (Fase 10). */
+  const [supportChoiceSlot, setSupportChoiceSlot] = useState<number | null>(
+    null
+  );
+  const [hoverSupport, setHoverSupport] = useState<string | null>(null);
+  const supportPress = usePressPreview<string>();
   const cardPress = usePressPreview<{
     card: NexianCard;
     disabled: boolean;
@@ -678,7 +692,9 @@ function BattleArenaInner({
           ? 320
           : lastAction.kind === "card"
             ? 1050
-            : 1180;
+            : lastAction.kind === "support"
+              ? 1650
+              : 1180;
     const t = setTimeout(() => setAnim(null), duration);
     return () => clearTimeout(t);
   }, [lastAction, reducedMotion]);
@@ -801,7 +817,23 @@ function BattleArenaInner({
     if (!lastAction) return;
     // Effect proc sounds land with their field animation (25/12).
     lastAction.effectAnimations?.forEach((e) => playEffectSound(e.kind));
-    if (lastAction.kind === "card") {
+    if (lastAction.kind === "support") {
+      // Entrance cue, then the action's own timbre (Fase 10).
+      playBattleSound("click");
+      if (lastAction.supportTypeId === "muralha")
+        playBattleSound("construction");
+      else if (lastAction.supportTypeId === "restauracao")
+        playBattleSound("heal");
+      else if (lastAction.supportTypeId === "quebra")
+        playBattleSound("physical");
+      else if (
+        lastAction.element &&
+        lastAction.element !== "physical"
+      )
+        playElementSound(lastAction.element, lastAction.grade ?? 1);
+      else playBattleSound("defensive");
+      if ((lastAction.defenseAbsorbed ?? 0) > 0) playBattleSound("shield");
+    } else if (lastAction.kind === "card") {
       // Metal condensing into the slot, timbre by type (Fase 1.2).
       playCardUseSound(lastAction.cardType ?? "armor", lastAction.cardCorrupted);
     } else if (lastAction.kind === "evolution" || lastAction.evolvedSide)
@@ -1072,9 +1104,47 @@ function BattleArenaInner({
   const pending = battleState.pendingReaction;
   const pendingForPlayer = pending?.decisionSide === "player1" ? pending : null;
 
+  const animating = anim !== null;
+  const handleSupportClick = (option: SupportOption) => {
+    if (
+      battleState.currentTurn !== "player1" ||
+      isAITThinking ||
+      battleOver ||
+      animating ||
+      !option.ready
+    )
+      return;
+    setHandDrawerOpen(false);
+    if (option.typeId === "ajuste" && option.relatedSkillIds.length > 1) {
+      setSupportChoiceSlot(option.slot);
+      return;
+    }
+    setSupportChoiceSlot(null);
+    executeAction({
+      type: "support",
+      player: "player1",
+      supportSlot: option.slot,
+      targetSkillId: option.relatedSkillIds[0],
+    });
+  };
+
   const handleSkillClick = (skill: Skill) => {
     if (battleState.currentTurn !== "player1" || isAITThinking || battleOver)
       return;
+    if (supportChoiceSlot !== null) {
+      const option = battleState.supports.player1[supportChoiceSlot];
+      const skillId = skill.id ?? skill.name;
+      setSupportChoiceSlot(null);
+      if (option?.relatedSkillIds.includes(skillId)) {
+        executeAction({
+          type: "support",
+          player: "player1",
+          supportSlot: supportChoiceSlot,
+          targetSkillId: skillId,
+        });
+      }
+      return;
+    }
     // Clicar na habilidade fecha o selecionador de cards antes da
     // ação, para a cena ficar livre (Humberto, 27/12).
     setHandDrawerOpen(false);
@@ -1129,7 +1199,6 @@ function BattleArenaInner({
     executeAction({ type: "biological", player: "player1", cardName });
   };
 
-  const animating = anim !== null;
   const isPlayerTurn =
     battleState.currentTurn === "player1" &&
     !isAITThinking &&
@@ -1177,15 +1246,21 @@ function BattleArenaInner({
 
   // ── Choreography derived from the last action ──────────────────
   const animTargetSide: "player1" | "player2" | null = anim
-    ? anim.heal || anim.kind === "card" || anim.kind === "evolution"
-      ? anim.actor
-      : anim.actor === "player1"
-        ? "player2"
-        : "player1"
+    ? anim.kind === "support"
+      ? (anim.supportTarget ?? anim.actor)
+      : anim.heal || anim.kind === "card" || anim.kind === "evolution"
+        ? anim.actor
+        : anim.actor === "player1"
+          ? "player2"
+          : "player1"
     : null;
   const animSkill = anim?.kind === "skill" || anim?.kind === "reaction";
   const animPhysical = animSkill && anim?.animation === "physical";
-  const animProjectile = animSkill && anim?.animation === "projectile" && !anim?.heal;
+  const animProjectile =
+    (animSkill && anim?.animation === "projectile" && !anim?.heal) ||
+    (anim?.kind === "support" &&
+      (anim.supportTypeId === "disparo-elemental" ||
+        anim.supportTypeId === "debuff-elemental"));
   const animDefensive = animSkill && anim?.animation === "defensive";
   const animConstruction = animSkill && anim?.animation === "construction";
   const animElemental = animProjectile;
@@ -1196,7 +1271,7 @@ function BattleArenaInner({
   const feedMessages = (() => {
     if (!lastLog || feedLogId !== lastLog.id) return [];
     const interesting = lastLog.messages.filter((m) =>
-      /dano|curou|defendeu|errou|desviou|ilusão|crítico|escudo|absorv|rach|resistência|materializ|evoluiu|evolução|declarou|passou a vez|caiu/i.test(
+      /dano|curou|defendeu|errou|desviou|ilusão|crítico|escudo|absorv|rach|resistência|materializ|evoluiu|evolução|declarou|passou a vez|caiu|entrou com|Muralha|Restauração|Ritmo|Impulso|Ajuste|Quebra|Debuff/i.test(
         m
       )
     );
@@ -1210,12 +1285,14 @@ function BattleArenaInner({
     max,
     fillClass,
     text,
+    extra,
   }: {
     label: string;
     value: number;
     max: number;
     fillClass: string;
     text?: string;
+    extra?: ReactNode;
   }) => (
     <div className={styles.plateBarRow}>
       <span className={styles.plateBarLabel}>{label}</span>
@@ -1230,6 +1307,7 @@ function BattleArenaInner({
           {text ?? `${Math.ceil(value)} / ${max}`}
         </span>
       </div>
+      {extra}
     </div>
   );
 
@@ -1295,6 +1373,21 @@ function BattleArenaInner({
             fillClass={`${styles.hpFill} ${
               hpRatio < 0.25 ? styles.hpLow : hpRatio < 0.5 ? styles.hpMid : ""
             }`}
+            extra={
+              battleState.supports[side][0]?.muralhaShield ||
+              battleState.supports[side][1]?.muralhaShield ? (
+                <span
+                  className={styles.muralhaChip}
+                  title="Muralha: vida extra ao lado do HP, separada do escudo de card"
+                >
+                  <SupportIcon kind="muralha" size={13} />
+                  {Math.max(
+                    battleState.supports[side][0]?.muralhaShield ?? 0,
+                    battleState.supports[side][1]?.muralhaShield ?? 0
+                  )}
+                </span>
+              ) : undefined
+            }
           />
           <PlateBar
             label="SIN"
@@ -1753,6 +1846,145 @@ function BattleArenaInner({
   };
 
   /**
+   * Support circles in battle (Fase 10, Humberto 29/12): below the
+   * active effects and above the mana, same circles as home --
+   * round nexian image, support name beside it, level badge
+   * upper-right, cooldown badge lower-right. Click activates;
+   * press-and-hold (mobile) or hover (desktop) shows details.
+   * Opponent circles are read-only.
+   */
+  const SupportRail = ({ side }: { side: "player1" | "player2" }) => {
+    const options = battleState.supports[side].filter(
+      (option) => option.support
+    );
+    if (options.length === 0) return null;
+    return (
+      <div
+        className={`${styles.supportRail} ${
+          side === "player1" ? styles.supportRailPlayer : styles.supportRailOpponent
+        }`}
+        aria-label={
+          side === "player1" ? "Seus suportes" : "Suportes do oponente"
+        }
+      >
+        {options.map((option) => {
+          const support = option.support!;
+          const template = Nexians.find(
+            (entry) => entry.name === support.nexianName
+          );
+          const key = `${side}-${option.slot}`;
+          const detailOpen =
+            hoverSupport === key || supportPress.pressItem === key;
+          const choosing = side === "player1" && supportChoiceSlot === option.slot;
+          return (
+            <div key={key} className={styles.supportItem}>
+              <button
+                type="button"
+                data-support-side={side}
+                data-support-slot={option.slot}
+                className={`${styles.supportButton} ${
+                  option.ready && side === "player1"
+                    ? styles.supportReady
+                    : styles.supportWaiting
+                } ${choosing ? styles.supportChoosing : ""}`}
+                aria-disabled={side !== "player1" || !option.ready}
+                aria-label={`${option.name}, ${support.nexianName}, nível ${option.level}, ${
+                  option.cooldownLeft > 0
+                    ? `recarga ${option.cooldownLeft} round(s)`
+                    : option.usedThisTurn
+                      ? "já usado neste turno"
+                      : side === "player1"
+                        ? "pronto. Clique para ativar, pressione para detalhes"
+                        : "pronto"
+                }`}
+                title={`${option.name} · ${support.nexianName} Nv. ${option.level} — ${supportBattleDescription(support)}`}
+                {...supportPress.pressHandlers(key)}
+                onMouseEnter={() => setHoverSupport(key)}
+                onMouseLeave={() => setHoverSupport(null)}
+                onFocus={() => setHoverSupport(key)}
+                onBlur={() => setHoverSupport(null)}
+                onClick={() => {
+                  if (supportPress.consumePressClick()) return;
+                  if (side === "player1") handleSupportClick(option);
+                }}
+              >
+                <span className={styles.supportOrb}>
+                  <NexianFigure
+                    name={support.nexianName}
+                    stage={template?.stage ?? 1}
+                    element={template?.element ?? support.skill.element}
+                    flip={side === "player2"}
+                    className={styles.supportThumb}
+                  />
+                  <span className={styles.supportLevelBadge} aria-hidden="true">
+                    {option.level}
+                  </span>
+                  <span
+                    className={`${styles.supportCooldownBadge} ${
+                      option.cooldownLeft > 0
+                        ? styles.supportCooldownActive
+                        : ""
+                    }`}
+                    aria-hidden="true"
+                  >
+                    <HourglassIcon size={11} />
+                    {option.cooldownLeft > 0
+                      ? option.cooldownLeft
+                      : option.cooldownRounds}
+                  </span>
+                  <span className={styles.supportTypeBadge} aria-hidden="true">
+                    <SupportIcon
+                      kind={option.typeId as SupportIconKind}
+                      size={15}
+                    />
+                  </span>
+                </span>
+                <span className={styles.supportText}>
+                  <span className={styles.supportName}>{option.name}</span>
+                  <span className={styles.supportSub}>
+                    {choosing
+                      ? "Escolha a habilidade"
+                      : support.nexianName}
+                  </span>
+                </span>
+              </button>
+              {detailOpen && (
+                <div
+                  className={`${styles.supportDetail} ${
+                    side === "player1"
+                      ? styles.supportDetailPlayer
+                      : styles.supportDetailOpponent
+                  }`}
+                  role="tooltip"
+                >
+                  <strong>
+                    <SupportIcon
+                      kind={option.typeId as SupportIconKind}
+                      size={16}
+                    />{" "}
+                    {option.name}
+                  </strong>
+                  <span>
+                    {support.nexianName} · Nv. {option.level}
+                  </span>
+                  <span>{supportBattleDescription(support)}</span>
+                  <span>
+                    {option.cooldownLeft > 0
+                      ? `Recarga: ${option.cooldownLeft} round(s)`
+                      : option.usedThisTurn
+                        ? "Já usado neste turno"
+                        : "1 por turno, antes da habilidade principal"}
+                  </span>
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    );
+  };
+
+  /**
    * His elemental skills in the bottom-right zone (red in Humberto's
    * annotated capture, 23/12), with his active effects above them;
    * hand + mana crystals own the bottom-left. Turn reads from the
@@ -1799,6 +2031,11 @@ function BattleArenaInner({
               ELEMENT_META.fire;
             const isPhysical = skill.grade === 0;
             const onCooldown = !availableSkillIds.has(skill.id ?? skill.name);
+            const ajusteTarget =
+              supportChoiceSlot !== null &&
+              battleState.supports.player1[
+                supportChoiceSlot
+              ]?.relatedSkillIds.includes(skill.id ?? skill.name);
             const attackKind =
               skill.grade === 0 || skill.category === "coating" || skill.category === "propulsion"
                 ? "físico"
@@ -1818,9 +2055,11 @@ function BattleArenaInner({
                 key={skill.id ?? skill.name}
                 className={`${styles.skillPlaque} ${
                   styles[`skillRarity-${skill.rarity}`] ?? ""
-                } ${onCooldown ? styles.skillCooldown : ""}`}
+                } ${onCooldown && !ajusteTarget ? styles.skillCooldown : ""} ${
+                  ajusteTarget ? styles.skillAjusteTarget : ""
+                }`}
                 onClick={() => handleSkillClick(skill)}
-                disabled={!isPlayerTurn || onCooldown}
+                disabled={!isPlayerTurn || (onCooldown && !ajusteTarget)}
                 title={
                   onCooldown
                     ? `${skill.name} em recarga`
@@ -1851,11 +2090,13 @@ function BattleArenaInner({
                       : `${skill.category === "physical" || skill.category === "support" ? "Golpe" : CATEGORY_LABELS[skill.category]} de ${ELEMENT_LABELS[skill.element as NexianElement] ?? skill.element}`}
                   </span>
                   <span className={styles.skillPlaqueDetail}>
-                    {skill.healPercent
-                      ? `cura ${skill.healPercent}%`
-                      : skill.field
-                        ? "campo"
-                        : attackKind}
+                    {ajusteTarget
+                      ? "-1 cooldown"
+                      : skill.healPercent
+                        ? `cura ${skill.healPercent}%`
+                        : skill.field
+                          ? "campo"
+                          : attackKind}
                   </span>
                 </span>
                 <span
@@ -2767,6 +3008,13 @@ function BattleArenaInner({
                   <span />
                 </div>
               )}
+              {nexian.activeEffects.some((e) => e.supportShield) && (
+                <div className={styles.muralhaDome} aria-hidden="true">
+                  <span />
+                  <span />
+                  <span />
+                </div>
+              )}
               <div className={styles.floaterLayer} aria-hidden="true">
                 <AnimatePresence>
                   {floaters
@@ -2818,8 +3066,53 @@ function BattleArenaInner({
           );
         })}
 
+        {anim?.kind === "support" && anim.supportNexianName && (
+          <div
+            key={`support-${anim.id}`}
+            data-support-entrance={anim.supportTypeId}
+            className={`${styles.supportEntrance} ${
+              anim.actor === "player1"
+                ? styles.supportEntrancePlayer
+                : styles.supportEntranceOpponent
+            }`}
+            style={{ "--fx": animColor } as CSSProperties}
+            aria-hidden="true"
+          >
+            <NexianFigure
+              name={anim.supportNexianName}
+              stage={
+                Nexians.find((entry) => entry.name === anim.supportNexianName)
+                  ?.stage ?? 1
+              }
+              element={
+                Nexians.find((entry) => entry.name === anim.supportNexianName)
+                  ?.element ?? "fire"
+              }
+              flip={shouldFlipArt(anim.supportNexianName, anim.actor)}
+              className={styles.supportEntranceImg}
+            />
+            <span className={styles.supportEntranceName}>
+              <SupportIcon
+                kind={anim.supportTypeId as SupportIconKind}
+                size={18}
+              />
+              {anim.supportName}
+            </span>
+            <span className={styles.supportEntranceFx}>
+              <span />
+              <span />
+              <span />
+              <span />
+              <span />
+              <span />
+            </span>
+          </div>
+        )}
+
         <ActiveEffects side="player1" />
         <ActiveEffects side="player2" />
+        <SupportRail side="player1" />
+        <SupportRail side="player2" />
         <ManaCrystals side="player1" />
         <ManaCrystals side="player2" />
         <EquipmentSlots

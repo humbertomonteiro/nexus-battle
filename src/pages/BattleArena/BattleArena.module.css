@@ -11050,3 +11050,505 @@
 @media (max-height: 500px) and (orientation: landscape) {
   .skillZone .skillBarSkills { padding-right: 16px; }
 }
+
+/* ── Fase 10: suportes em batalha ─────────────────────────────
+   Abaixo dos efeitos ativos, acima da mana, mesmos círculos do
+   início: imagem redonda, nome ao lado, nível no selo superior
+   direito e cooldown no inferior direito, meio fora e com gap
+   maior que os meios selos somados. Clique ativa; pressionar ou
+   hover mostra o detalhe. O suporte entra em cena, aplica e sai. */
+.supportRail {
+  position: absolute;
+  top: var(--support-rail-top);
+  z-index: 19;
+  display: flex;
+  flex-direction: column;
+  gap: var(--support-orb-gap);
+}
+.supportRailPlayer {
+  left: max(0.85rem, env(safe-area-inset-left));
+}
+.supportRailOpponent {
+  right: max(0.85rem, env(safe-area-inset-right));
+  align-items: flex-end;
+}
+.supportItem {
+  position: relative;
+}
+.supportButton {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text-soft);
+  font-family: var(--font-ui);
+  text-align: left;
+  cursor: pointer;
+}
+.supportRailOpponent .supportButton {
+  flex-direction: row-reverse;
+  text-align: right;
+}
+.supportOrb {
+  position: relative;
+  display: grid;
+  place-items: end center;
+  width: var(--support-orb-size-battle);
+  height: var(--support-orb-size-battle);
+  flex: none;
+  border: 2px solid var(--border-gold-strong);
+  border-radius: var(--radius-orb);
+  background:
+    radial-gradient(
+      circle at 50% 32%,
+      color-mix(in srgb, var(--color-red-600) 34%, transparent),
+      transparent 68%
+    ),
+    linear-gradient(165deg, var(--color-surface-700), var(--color-surface-950));
+  box-shadow: var(--shadow-md), var(--shadow-inset-light);
+}
+.supportOrb::after {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border: 1px solid color-mix(in srgb, var(--color-gold-300) 24%, transparent);
+  border-radius: var(--radius-orb);
+  pointer-events: none;
+}
+.supportReady .supportOrb {
+  border-color: var(--color-gold-300);
+  box-shadow:
+    var(--shadow-md),
+    0 0 18px color-mix(in srgb, var(--color-gold-400) 42%, transparent);
+  animation: supportReadyPulse 1.8s ease-in-out infinite;
+}
+.supportWaiting .supportOrb {
+  border-color: var(--button-disabled-border, var(--color-surface-500));
+  background: linear-gradient(
+    165deg,
+    var(--button-disabled-bg),
+    var(--color-surface-950)
+  );
+  filter: grayscale(0.72);
+}
+.supportChoosing .supportOrb {
+  border-color: var(--color-gold-200);
+  box-shadow:
+    var(--shadow-md),
+    0 0 24px color-mix(in srgb, var(--color-gold-300) 62%, transparent);
+}
+@keyframes supportReadyPulse {
+  0%,
+  100% {
+    box-shadow:
+      var(--shadow-md),
+      0 0 12px color-mix(in srgb, var(--color-gold-400) 30%, transparent);
+  }
+  50% {
+    box-shadow:
+      var(--shadow-md),
+      0 0 22px color-mix(in srgb, var(--color-gold-400) 55%, transparent);
+  }
+}
+.supportThumb {
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius-orb);
+  overflow: hidden;
+}
+.supportLevelBadge,
+.supportCooldownBadge,
+.supportTypeBadge {
+  position: absolute;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-orb);
+  font-family: var(--font-title);
+  font-weight: 800;
+  line-height: 1;
+}
+.supportLevelBadge {
+  top: 0;
+  right: 0;
+  width: var(--support-badge-size-compact);
+  height: var(--support-badge-size-compact);
+  transform: translate(38%, -38%);
+  border: 1px solid var(--grade-badge-border);
+  background: var(--grade-badge-bg);
+  box-shadow: var(--grade-badge-shadow);
+  color: var(--grade-badge-text);
+  font-size: 0.78rem;
+}
+.supportCooldownBadge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  right: 0;
+  bottom: 0;
+  min-width: var(--support-badge-size-compact);
+  height: var(--support-badge-size-compact);
+  padding: 0 3px;
+  transform: translate(38%, 38%);
+  border: 1px solid var(--color-gold-700);
+  background: radial-gradient(
+    circle at 38% 30%,
+    var(--turn-amber),
+    var(--turn-amber-dark) 82%
+  );
+  box-shadow: var(--grade-badge-shadow);
+  color: var(--color-black);
+  font-size: 0.74rem;
+}
+.supportCooldownActive {
+  background: var(--button-disabled-bg);
+  color: var(--color-text-strong);
+}
+.supportTypeBadge {
+  left: 0;
+  bottom: 0;
+  width: var(--support-badge-size-compact);
+  height: var(--support-badge-size-compact);
+  transform: translate(-38%, 38%);
+  border: 1px solid var(--border-gold-strong);
+  background: var(--grade-badge-bg);
+  box-shadow: var(--grade-badge-shadow);
+  color: var(--color-gold-300);
+}
+.supportText {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  max-width: 9.5rem;
+  text-shadow: 0 2px 8px var(--color-black);
+}
+.supportName {
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--color-text-strong);
+}
+.supportSub {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.35px;
+  color: var(--color-gold-400);
+}
+.supportWaiting .supportName,
+.supportWaiting .supportSub {
+  color: var(--color-text-muted);
+}
+.supportDetail {
+  position: absolute;
+  top: 50%;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  gap: 0.22rem;
+  width: min(240px, 62vw);
+  padding: 0.65rem 0.75rem;
+  transform: translateY(-50%);
+  border: 1px solid var(--box-border);
+  border-radius: var(--box-radius);
+  background: var(--popup-bg);
+  box-shadow: var(--shadow-lg);
+  color: var(--color-text-soft);
+  font-size: 0.78rem;
+  line-height: 1.35;
+  pointer-events: none;
+}
+.supportDetail strong {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--color-text-strong);
+  font-family: var(--font-display);
+}
+.supportDetailPlayer {
+  left: calc(100% + 0.8rem);
+}
+.supportDetailOpponent {
+  right: calc(100% + 0.8rem);
+}
+.muralhaChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  flex: none;
+  padding: 0.12rem 0.42rem;
+  border: 1px solid var(--border-gold-strong);
+  border-radius: var(--radius-chip);
+  background: linear-gradient(
+    165deg,
+    var(--color-surface-700),
+    var(--color-surface-950)
+  );
+  color: var(--color-gold-200);
+  font-family: var(--font-title);
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+.skillAjusteTarget {
+  outline: 2px solid var(--color-gold-300);
+  outline-offset: 2px;
+  box-shadow:
+    0 0 18px color-mix(in srgb, var(--color-gold-400) 52%, transparent);
+  animation: supportReadyPulse 1.2s ease-in-out infinite;
+}
+.muralhaDome {
+  position: absolute;
+  inset: 4% -4% 0;
+  z-index: 4;
+  border: 2px solid color-mix(in srgb, var(--color-gold-300) 58%, transparent);
+  border-bottom-color: transparent;
+  border-radius: 50% 50% 46% 46%;
+  background: radial-gradient(
+    ellipse at 50% 88%,
+    transparent 52%,
+    color-mix(in srgb, var(--color-gold-400) 13%, transparent) 78%,
+    transparent 92%
+  );
+  pointer-events: none;
+}
+.muralhaDome span {
+  position: absolute;
+  inset: 7px;
+  border: 1px solid color-mix(in srgb, var(--color-gold-200) 28%, transparent);
+  border-bottom-color: transparent;
+  border-radius: var(--radius-orb);
+}
+.muralhaDome span:nth-child(2) {
+  inset: 16px 24px 0;
+}
+.muralhaDome span:nth-child(3) {
+  inset: 28px 48px 0;
+}
+.supportEntrance {
+  position: absolute;
+  bottom: 21%;
+  z-index: 18;
+  width: min(250px, 27vw);
+  aspect-ratio: 1;
+  pointer-events: none;
+  animation: supportEntrancePlayer var(--support-entrance-duration)
+    cubic-bezier(0.22, 0.9, 0.28, 1) both;
+}
+.supportEntrancePlayer {
+  left: 13%;
+}
+.supportEntranceOpponent {
+  right: 13%;
+  animation-name: supportEntranceOpponent;
+}
+.supportEntranceImg {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter:
+    drop-shadow(0 18px 18px color-mix(in srgb, var(--color-black) 72%, transparent))
+    drop-shadow(0 0 22px color-mix(in srgb, var(--fx) 48%, transparent));
+}
+.supportEntranceName {
+  position: absolute;
+  left: 50%;
+  bottom: -0.4rem;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.28rem 0.65rem;
+  transform: translateX(-50%);
+  border: 1px solid var(--border-gold-strong);
+  border-radius: var(--radius-chip);
+  background: var(--popup-bg);
+  box-shadow: var(--shadow-md);
+  color: var(--color-text-strong);
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.supportEntranceFx {
+  position: absolute;
+  inset: 8%;
+  border: 2px solid color-mix(in srgb, var(--fx) 58%, transparent);
+  border-radius: var(--radius-orb);
+  animation: supportEntranceRing var(--support-entrance-duration) ease-out both;
+}
+.supportEntranceFx span {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  border-radius: var(--radius-orb);
+  background: var(--fx);
+  box-shadow: 0 0 12px var(--fx);
+  animation: supportEntranceSpark var(--support-entrance-duration) ease-out both;
+}
+.supportEntranceFx span:nth-child(1) { --spark-x: -86px; --spark-y: -58px; }
+.supportEntranceFx span:nth-child(2) { --spark-x: 82px; --spark-y: -70px; animation-delay: 0.05s; }
+.supportEntranceFx span:nth-child(3) { --spark-x: -104px; --spark-y: 18px; animation-delay: 0.1s; }
+.supportEntranceFx span:nth-child(4) { --spark-x: 104px; --spark-y: 22px; animation-delay: 0.12s; }
+.supportEntranceFx span:nth-child(5) { --spark-x: -42px; --spark-y: 82px; animation-delay: 0.16s; }
+.supportEntranceFx span:nth-child(6) { --spark-x: 48px; --spark-y: 86px; animation-delay: 0.18s; }
+@keyframes supportEntrancePlayer {
+  0% {
+    opacity: 0;
+    transform: translate(-72%, 18%) scale(0.72);
+  }
+  28% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
+  52% {
+    transform: translate(13%, -3%) scale(1.05);
+  }
+  72% {
+    opacity: 1;
+    transform: translate(4%, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-58%, 12%) scale(0.78);
+  }
+}
+@keyframes supportEntranceOpponent {
+  0% {
+    opacity: 0;
+    transform: translate(72%, 18%) scale(0.72);
+  }
+  28% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
+  52% {
+    transform: translate(-13%, -3%) scale(1.05);
+  }
+  72% {
+    opacity: 1;
+    transform: translate(-4%, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(58%, 12%) scale(0.78);
+  }
+}
+@keyframes supportEntranceRing {
+  0% {
+    opacity: 0;
+    transform: scale(0.62);
+  }
+  32% {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  72% {
+    opacity: 0.45;
+    transform: scale(1.12);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.24);
+  }
+}
+@keyframes supportEntranceSpark {
+  0%,
+  24% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.4);
+  }
+  42% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform:
+      translate(calc(-50% + var(--spark-x)), calc(-50% + var(--spark-y)))
+      scale(1.15);
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .supportRail {
+    top: var(--support-rail-top-compact);
+    gap: calc(var(--support-badge-size-compact) + 0.45rem);
+  }
+  .supportRailPlayer {
+    left: max(0.45rem, env(safe-area-inset-left));
+  }
+  .supportRailOpponent {
+    right: max(0.45rem, env(safe-area-inset-right));
+  }
+  .supportButton {
+    gap: 0.45rem;
+  }
+  .supportOrb {
+    width: var(--support-orb-size-battle-compact);
+    height: var(--support-orb-size-battle-compact);
+    border-width: 1.5px;
+  }
+  .supportName {
+    font-size: 0.76rem;
+  }
+  .supportSub {
+    font-size: 0.62rem;
+  }
+  .supportText {
+    max-width: 7.2rem;
+  }
+  .supportEntrance {
+    bottom: 18%;
+    width: min(168px, 24vw);
+  }
+  .supportEntrancePlayer {
+    left: 10%;
+  }
+  .supportEntranceOpponent {
+    right: 10%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  /* Essential motion stays: support still enters, applies and
+     leaves -- only the aggressive travel/pulse softens. */
+  .supportReady .supportOrb,
+  .skillAjusteTarget {
+    animation: none;
+  }
+  .supportEntrance,
+  .supportEntranceFx,
+  .supportEntranceFx span {
+    animation-duration: 1.25s !important;
+  }
+  @keyframes supportEntrancePlayer {
+    0% {
+      opacity: 0;
+      transform: translate(-18%, 4%) scale(0.92);
+    }
+    30%,
+    72% {
+      opacity: 1;
+      transform: translate(0, 0) scale(1);
+    }
+    100% {
+      opacity: 0;
+      transform: translate(-14%, 3%) scale(0.94);
+    }
+  }
+  @keyframes supportEntranceOpponent {
+    0% {
+      opacity: 0;
+      transform: translate(18%, 4%) scale(0.92);
+    }
+    30%,
+    72% {
+      opacity: 1;
+      transform: translate(0, 0) scale(1);
+    }
+    100% {
+      opacity: 0;
+      transform: translate(14%, 3%) scale(0.94);
+    }
+  }
+}

@@ -111,7 +111,19 @@ Não faça design “de qualquer jeito” nem recrie um padrão local para uma t
   Principal não é suporte, mesmo nexian não repete ("Suporte em
   uso em outro nexian") e mesma categoria só com ação/elemento/
   atributo diferente; nível do suporte é base da raridade
-  (1/3/5/7) + grau - 1. Uso em batalha é a Fase 10.
+  (1/3/5/7) + grau - 1. Em batalha (Fase 10): mesmos círculos
+  abaixo dos efeitos ativos e acima da mana, nos dois lados;
+  clique ativa, pressionar/hover mostra detalhe; um suporte por
+  turno antes da habilidade principal, sem custo, cooldown 3
+  (Ajuste 4), turno só passa na habilidade principal. O nexian
+  de suporte entra em cena, aplica o efeito e sai, com animação
+  e som; reduced-motion suaviza o trajeto, nunca apaga a entrada.
+  Muralha é vida extra ao lado do HP do principal, separada do
+  escudo de card e sem acumular outra Muralha. Ajuste com várias
+  habilidades relacionadas em cooldown escolhe nas próprias
+  placas, sem popup. IA usa suporte depois dos cards e antes da
+  habilidade; inimigo de treinamento espelha a esquadra do
+  jogador (sem suporte do jogador, sem suporte inimigo).
   Reação do elmo sempre
   "Anular desvio das perneiras" (só perneiras, não
   Instinto/Ilusão/escudo). Menu lateral direito do player sem scroll no

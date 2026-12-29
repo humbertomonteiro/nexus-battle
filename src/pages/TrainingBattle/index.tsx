@@ -24,6 +24,7 @@ import {
   type TrainingDifficultyId,
 } from "../../core/services/TrainingDifficulty";
 import type { NexianProps } from "../../core/types/NexianTypes";
+import { trainingOpponentSupportSquad } from "../../core/services/SupportSquad";
 
 /** Difficulty stat scaling on top of the level (felt even at Lv.1). */
 function applyStatMultiplier(
@@ -309,9 +310,15 @@ export default function TrainingBattle() {
       battleWins: 0,
       // Opponent human with the equivalent balanced distribution.
       humanStats: balancedHumanStatPoints(opponentLevel),
+      // Training enemy mirrors the player's support squad (Fase
+      // 10): no player support, no enemy support.
+      supportSquad: trainingOpponentSupportSquad(
+        player?.supportSquad ?? [null, null],
+        selectedOpponent.name
+      ),
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedOpponent, battleKey, opponentLevel, trainingDifficulty]);
+  }, [selectedOpponent, battleKey, opponentLevel, trainingDifficulty, player]);
 
   if (!player) {
     return (

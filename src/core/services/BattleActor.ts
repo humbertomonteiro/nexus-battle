@@ -82,7 +82,14 @@ export class BattleActor {
     target: Nexian,
     skill: Skill,
     amplificationPercent = 0,
-    options: { forcedCritical?: boolean } = {}
+    options: {
+      forcedCritical?: boolean;
+      /** Support strike: base is the support level's power alone,
+       *  never the main nexian's attack stat (Fase 10). */
+      fixedBaseDamage?: number;
+      /** Support strike: the support's race passive never enters. */
+      suppressAttackerPassive?: boolean;
+    } = {}
   ): BattleResult {
     const result: BattleResult = {
       finalDamage: 0,
@@ -222,6 +229,7 @@ export class BattleActor {
           : { multiplier: 1, message: "" };
     result.criticalMultiplier = checkedCritical.multiplier;
     const baseDamage =
+      options.fixedBaseDamage ??
       BattleActor.attackValueFor(attacker, skill) + skill.damage;
 
     const elementMatchup = getElementMultiplier(
@@ -235,7 +243,10 @@ export class BattleActor {
     const executeBoost =
       1 + attacker.executeBonusPercent((target.stats.hp / target.stats.hpMax) * 100) / 100;
     // Ímpeto charge intensifies this skill, whatever its kind (25/12).
-    const charge = this.consumeCharge(attacker, result);
+    // Support strikes never consume it: race passive stays out.
+    const charge = options.suppressAttackerPassive
+      ? 0
+      : this.consumeCharge(attacker, result);
     let finalDamage = Math.max(
       1,
       baseDamage *
@@ -316,7 +327,12 @@ export class BattleActor {
     // random equipped piece, Propulsão interrupts the target Campo.
     // A shield absorbing everything blocks it -- finalDamage > 0 is
     // the clean-contact gate, same as the people passives below.
-    if (finalDamage > 0 && skill.grade >= 1 && skill.grade <= 4) {
+    if (
+      finalDamage > 0 &&
+      skill.grade >= 1 &&
+      skill.grade <= 4 &&
+      options.fixedBaseDamage === undefined
+    ) {
       const pressure = this.applyCategoryPressure(target, skill);
       result.messages.push(...pressure.messages);
       result.defenseWear += pressure.wear;
@@ -346,7 +362,7 @@ export class BattleActor {
           });
       }
     }
-    if (finalDamage > 0) {
+    if (finalDamage > 0 && !options.suppressAttackerPassive) {
       const passiveResultOnHit = this.passiveManager.applyPeoplePassive(
         "onHit",
         attacker,

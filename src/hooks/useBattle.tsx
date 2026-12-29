@@ -23,7 +23,7 @@ import { BattleAI } from "../core/services/BattleAI";
 export interface BattleActionEvent {
   id: number;
   actor: "player1" | "player2";
-  kind: "skill" | "card" | "pass" | "evolution" | "reaction";
+  kind: "skill" | "card" | "pass" | "evolution" | "reaction" | "support";
   skillName?: string;
   element?: Element;
   /** 0 = physical body strike; I+ = elemental technique. */
@@ -52,6 +52,15 @@ export interface BattleActionEvent {
   evolvedSide?: "player1" | "player2";
   /** Biological/elemental procs to animate on the field (25/12). */
   effectAnimations?: EffectAnimationEvent[];
+  /** Support entrance (Fase 10): who enters, with what action. */
+  supportNexianName?: string;
+  supportName?: string;
+  supportTypeId?: string;
+  supportLevel?: number;
+  supportTarget?: "player1" | "player2";
+  supportDamage?: number;
+  supportHeal?: number;
+  supportShield?: number;
 }
 
 export interface BattleLog {
@@ -160,11 +169,13 @@ export const useBattle = (p1Props: PlayerProps, p2Props: PlayerProps) => {
   // --- Execução genérica de ações (player1) ---
   const executeAction = useCallback(
     (action: {
-      type: "skill" | "card" | "pass" | "biological";
+      type: "skill" | "card" | "pass" | "biological" | "support";
       player: "player1" | "player2";
       skill?: Skill;
       card?: NexianCard;
       cardName?: string;
+      supportSlot?: number;
+      targetSkillId?: string;
     }) => {
       if (!battle || !isBattleActive || battle.isBattleOver()) return;
 
@@ -210,6 +221,12 @@ export const useBattle = (p1Props: PlayerProps, p2Props: PlayerProps) => {
         result = battle.executeCardAction(action.player, action.card);
       } else if (action.type === "biological" && action.cardName) {
         result = battle.executeBiologicalSkillAction(action.player, action.cardName);
+      } else if (action.type === "support" && action.supportSlot !== undefined) {
+        result = battle.executeSupportAction(
+          action.player,
+          action.supportSlot,
+          action.targetSkillId
+        );
       } else if (action.type === "pass") {
         result = battle.executePassAction(action.player);
       }
@@ -259,6 +276,31 @@ export const useBattle = (p1Props: PlayerProps, p2Props: PlayerProps) => {
           animation: "projectile",
           criticalMultiplier: result?.criticalMultiplier,
           effectAnimations: result?.effectAnimations ?? [],
+        });
+      } else if (action.type === "support" && result?.success) {
+        emitAction({
+          actor: action.player,
+          kind: "support",
+          skillName: result.supportName,
+          element: result.support?.skill.element,
+          grade: result.support?.skill.grade,
+          animation:
+            result.typeId === "quebra" ? "physical" : "projectile",
+          category: result.support?.skill.category,
+          defenseAbsorbed: result.defenseAbsorbed,
+          defenseWear: result.defenseWear,
+          heal: (result.heal ?? 0) > 0,
+          missed: Boolean(result.missed),
+          evolvedSide: evolvedSideSince(battle, stagesBefore),
+          effectAnimations: result.effectAnimations ?? [],
+          supportNexianName: result.support?.nexianName,
+          supportName: result.supportName,
+          supportTypeId: result.typeId,
+          supportLevel: result.supportLevel,
+          supportTarget: result.target,
+          supportDamage: result.damage,
+          supportHeal: result.heal,
+          supportShield: result.shield,
         });
       } else if (action.type === "pass") {
         emitAction({ actor: action.player, kind: "pass", effectAnimations: battle.drainEffectAnimations() });
@@ -336,6 +378,38 @@ export const useBattle = (p1Props: PlayerProps, p2Props: PlayerProps) => {
               ...battle.drainEffectAnimations(),
             ],
           });
+        } else if (decision.type === "support" && decision.supportSlot !== undefined) {
+          result = battle.executeSupportAction(
+            "player2",
+            decision.supportSlot,
+            decision.targetSkillId
+          );
+          if (result?.success) {
+            emitAction({
+              actor: "player2",
+              kind: "support",
+              skillName: result.supportName,
+              element: result.support?.skill.element,
+              grade: result.support?.skill.grade,
+              animation:
+                result.typeId === "quebra" ? "physical" : "projectile",
+              category: result.support?.skill.category,
+              defenseAbsorbed: result.defenseAbsorbed,
+              defenseWear: result.defenseWear,
+              heal: (result.heal ?? 0) > 0,
+              missed: Boolean(result.missed),
+              evolvedSide: evolvedSideSince(battle, stagesBefore),
+              effectAnimations: result.effectAnimations ?? [],
+              supportNexianName: result.support?.nexianName,
+              supportName: result.supportName,
+              supportTypeId: result.typeId,
+              supportLevel: result.supportLevel,
+              supportTarget: result.target,
+              supportDamage: result.damage,
+              supportHeal: result.heal,
+              supportShield: result.shield,
+            });
+          }
         } else if (decision.type === "biological" && decision.data) {
           result = battle.executeBiologicalSkillAction("player2", decision.data as string);
           emitAction({
@@ -359,7 +433,11 @@ export const useBattle = (p1Props: PlayerProps, p2Props: PlayerProps) => {
         // Let the action animate before the next one; an automatic
         // evolution is an epic ~2.4s moment, never cut short.
         await wait(
-          evolvedSideSince(battle, stagesBefore) ? 2500 : 1200
+          evolvedSideSince(battle, stagesBefore)
+            ? 2500
+            : decision.type === "support"
+              ? 1750
+              : 1200
         );
       }
       if (aiGenerationRef.current === generation) setIsAITThinking(false);

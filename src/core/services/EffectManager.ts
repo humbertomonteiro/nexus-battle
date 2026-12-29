@@ -13,7 +13,8 @@ export class EffectManager {
       effect.blocksAttack ||
       effect.kind === "charge" ||
       effect.kind === "cooldown" ||
-      effect.slot !== undefined;
+      effect.slot !== undefined ||
+      (effect.resistance ?? 0) > 0;
     if (!hasEffect || effect.duration === 0) {
       return { success: false, messages };
     }
@@ -36,6 +37,15 @@ export class EffectManager {
         existing.duration = effect.duration;
         existing.statsChanges = effect.statsChanges;
         existing.description = effect.description;
+        if (effect.supportShield) {
+          // Muralha não acumula: renova até o teto da nova, nunca soma.
+          existing.resistanceMax = effect.resistanceMax ?? effect.resistance;
+          existing.resistance = Math.max(
+            existing.resistance ?? 0,
+            effect.resistance ?? 0
+          );
+          existing.supportShield = true;
+        }
         return { success: true, messages };
       }
       if (effect.kind !== "cooldown") {
@@ -131,7 +141,12 @@ export class EffectManager {
     let remaining = damage;
     let absorbed = 0;
     let wear = 0;
-    for (const effect of [...bearer.activeEffects]) {
+    // Escudo de card absorve primeiro; a Muralha de suporte é a
+    // segunda camada, ao lado do HP (Fase 10).
+    const pools = [...bearer.activeEffects].sort(
+      (a, b) => Number(Boolean(a.supportShield)) - Number(Boolean(b.supportShield))
+    );
+    for (const effect of pools) {
       if (remaining <= 0) break;
       if (!effect.resistance || effect.resistance <= 0) continue;
       const taken = Math.min(effect.resistance, remaining);
@@ -144,7 +159,9 @@ export class EffectManager {
       if (effect.resistance <= 0) {
         bearer.setEffects(bearer.activeEffects.filter((e) => e !== effect));
         messages.push(
-          `🛡️ ${label} (escudo) absorveu ${Math.round(taken)} e quebrou!`
+          effect.supportShield
+            ? `🧱 Muralha absorveu ${Math.round(taken)} e caiu!`
+            : `🛡️ ${label} (escudo) absorveu ${Math.round(taken)} e quebrou!`
         );
       } else if (effect.remainingTurns !== "all" && effect.remainingTurns <= 0) {
         bearer.setEffects(bearer.activeEffects.filter((e) => e !== effect));
@@ -153,7 +170,9 @@ export class EffectManager {
         );
       } else {
         messages.push(
-          `🛡️ ${label} (escudo) absorveu ${Math.round(taken)} de dano (${Math.round(effect.resistance)}/${Math.round(maxPool)} de resistência).`
+          effect.supportShield
+            ? `🧱 Muralha absorveu ${Math.round(taken)} de dano (${Math.round(effect.resistance)}/${Math.round(maxPool)} de vida extra).`
+            : `🛡️ ${label} (escudo) absorveu ${Math.round(taken)} de dano (${Math.round(effect.resistance)}/${Math.round(maxPool)} de resistência).`
         );
       }
     }

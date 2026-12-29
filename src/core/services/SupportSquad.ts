@@ -17,8 +17,7 @@ import {
 } from "./Skills";
 
 /**
- * Esquadra de suportes (Fase 9, Humberto 29/12): configuração
- * apenas -- a batalha entra na Fase 10. Dois slots ao lado do
+ * Esquadra de suportes (Fases 9-10, Humberto 29/12): dois slots ao lado do
  * principal; cada suporte é um nexian existente (sem trava de
  * nível/build por enquanto) com UMA habilidade existente dele, e
  * a categoria da habilidade define a ação de suporte:
@@ -37,8 +36,9 @@ import {
  * não ocupa os dois slots ("Suporte em uso em outro nexian"); a
  * mesma categoria só entra com ação/elemento/atributo diferente
  * (Campo cura + Campo debuff pode, cura + cura não). Sem custo,
- * só cooldown: 3 rounds, Manipulação 4. Um suporte por round e o
- * uso antes do ataque do principal são regra da Fase 10.
+ * só cooldown: 3 rounds, Manipulação 4. Em batalha, um suporte
+ * por turno, antes da habilidade principal; o turno só passa na
+ * habilidade principal.
  *
  * Nível próprio do suporte, derivado da habilidade escolhida:
  * base da raridade (comum 1, rara 3, lendária 5, elite 7) + grau
@@ -243,6 +243,174 @@ export function supportActionDescription(support: SupportSlotState): string {
         SKILL_STAT_LABELS[support.stat ?? support.skill.stat ?? "elementalAtk"]
       } e -1 de cooldown numa habilidade relacionada.`;
   }
+}
+
+
+/**
+ * Força de batalha por nível próprio do suporte (Fase 10).
+ * Uma régua só: quanto de HP a ação movimenta por uso, contando
+ * dano/cura/escudo que realmente entra e a chance do efeito.
+ * Dano pode errar ou ser absorvido, então pode ser maior; cura é
+ * garantida, então é menor; escudo fica no meio porque pode
+ * expirar sem uso. Valores simulados em AI×AI trocando só o
+ * suporte; nenhum tipo pode passar de ~55% contra os outros.
+ */
+export interface SupportBattlePower {
+  level: number;
+  /** Disparo/Quebra: dano-base antes de def/resistência/escudo. */
+  damage: number;
+  /** Disparo/Debuff: chance do efeito do elemento. */
+  elementalChance: number;
+  /** Quebra: chance de desgastar 1 duração de uma peça. */
+  wearChance: number;
+  /** Muralha: escudo em % do HP máximo do principal. */
+  shieldPercent: number;
+  /** Restauração: cura em % do HP máximo do principal. */
+  healPercent: number;
+  /** Ritmo/Impulso: velocidade temporária em %. */
+  velPercent: number;
+  /** Ritmo: precisão temporária em pontos. */
+  accuracyPoints: number;
+  /** Ritmo: crítico temporário em pontos. */
+  criticalPoints: number;
+  /** Ajuste: pontos temporários no atributo escolhido. */
+  statPoints: number;
+  /** Cooperação da esquadra: sinergia por uso. */
+  synergyGain: number;
+}
+
+export function supportBattlePower(
+  support: SupportSlotState
+): SupportBattlePower {
+  const level = supportLevel(support.skill);
+  const type = supportTypeFor(support).id;
+  return {
+    level,
+    damage:
+      type === "quebra"
+        ? Math.round(8 + level * 1.8)
+        : Math.round(10 + level * 2.2),
+    elementalChance: Math.min(90, 45 + level * 5),
+    wearChance: 22 + level * 3,
+    shieldPercent: Math.round((4.5 + level * 0.8) * 10) / 10,
+    healPercent: Math.round((3.5 + level * 0.65) * 10) / 10,
+    velPercent:
+      type === "impulso"
+        ? Math.round((5 + level * 1.1) * 10) / 10
+        : Math.round((2.5 + level * 0.7) * 10) / 10,
+    accuracyPoints: 1 + Math.ceil(level * 0.4),
+    criticalPoints: Math.ceil(level * 0.4),
+    statPoints: 3 + Math.ceil(level * 0.8),
+    synergyGain: 2,
+  };
+}
+
+/** Texto curto com os números reais do nível, para hover/press. */
+export function supportBattleDescription(
+  support: SupportSlotState
+): string {
+  const power = supportBattlePower(support);
+  const type = supportTypeFor(support).id;
+  const stat =
+    SKILL_STAT_LABELS[support.stat ?? support.skill.stat ?? "elementalAtk"];
+  switch (type) {
+    case "disparo-elemental":
+      return `${power.damage} de dano elemental · ${power.elementalChance}% do efeito do elemento · recarga 3`;
+    case "quebra":
+      return `${power.damage} de dano físico · ${power.wearChance}% de desgastar 1 peça · recarga 3`;
+    case "muralha":
+      return `Escudo de ${power.shieldPercent}% do HP ao lado do HP · 2 rounds · não acumula outra Muralha · recarga 3`;
+    case "restauracao":
+      return `Cura ${power.healPercent}% do HP${
+        support.skill.rarity === "legendary" ||
+        support.skill.rarity === "elite"
+          ? " e limpa 1 efeito negativo"
+          : ""
+      } · recarga 3`;
+    case "debuff-elemental":
+      return `${
+        support.skill.rarity === "elite"
+          ? "Efeito do elemento garantido e mais forte"
+          : `${power.elementalChance}% do efeito do elemento`
+      } no inimigo, sem dano direto · recarga 3`;
+    case "ritmo":
+      return `+${power.velPercent}% Velocidade · +${power.accuracyPoints} Precisão · +${power.criticalPoints} Crítico por 2 rounds · recarga 3`;
+    case "impulso":
+      return `+${power.velPercent}% Velocidade por 2 rounds · recarga 3`;
+    case "ajuste":
+      return `+${power.statPoints} de ${stat} por 2 rounds · -1 de cooldown numa habilidade relacionada · recarga 4`;
+    default:
+      return supportActionDescription(support);
+  }
+}
+
+/**
+ * Categorias relacionadas ao atributo do Ajuste: as que recebem
+ * aquele atributo no bônus da habilidade. Campo entra no ATK
+ * elemental/Precisão porque o buff de área mexe nos dois.
+ */
+export function supportRelatedCategories(
+  stat: SkillStat
+): SkillCategory[] {
+  switch (stat) {
+    case "physicalAtk":
+      return ["coating", "propulsion", "construction"];
+    case "elementalAtk":
+      return ["projection", "construction", "field"];
+    case "def":
+      return ["coating", "construction"];
+    case "resistance":
+      return ["manipulation"];
+    case "accuracy":
+      return ["field"];
+    default:
+      return [];
+  }
+}
+
+/**
+ * Esquadra do inimigo de treinamento (Fase 10): espelha os tipos
+ * e níveis que o jogador montou, com nexians diferentes do
+ * principal inimigo. Sem suporte do jogador, sem suporte inimigo;
+ * fases de história decidem a própria esquadra depois.
+ */
+export function trainingOpponentSupportSquad(
+  playerSquad: (SupportSlotState | null)[],
+  opponentMainName: string
+): (SupportSlotState | null)[] {
+  const used = new Set<string>([opponentMainName]);
+  return playerSquad.map((wanted) => {
+    if (!wanted) return null;
+    const candidates = Nexians.filter((nexian) => !used.has(nexian.name));
+    const withCategory = candidates.find((nexian) =>
+      supportSkillOptions(nexian).some(
+        (skill) => skill.category === wanted.skill.category
+      )
+    );
+    const nexian = withCategory ?? candidates[0];
+    if (!nexian) return null;
+    used.add(nexian.name);
+    const options = supportSkillOptions(nexian);
+    const skillIndex = Math.max(
+      0,
+      options.findIndex((skill) => skill.category === wanted.skill.category)
+    );
+    const base = options[skillIndex] ?? options[0];
+    if (!base) return null;
+    return {
+      nexianName: nexian.name,
+      skillIndex,
+      skill: {
+        ...base,
+        category: wanted.skill.category,
+        rarity: wanted.skill.rarity,
+        grade: wanted.skill.grade,
+        stat: wanted.stat ?? wanted.skill.stat,
+      },
+      fieldAction: wanted.fieldAction,
+      stat: wanted.stat,
+    };
+  });
 }
 
 /** Habilidades existentes do nexian (kit salvo ou kit inicial). */

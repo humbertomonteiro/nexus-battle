@@ -67,6 +67,8 @@ export interface Effect {
   nextSkillBoostPercent?: number;
   /** Campo ativo: +% damage on the bearer's elemental effects. */
   elementalEffectDamagePercent?: number;
+  /** Muralha de suporte: pool separado do escudo de card. */
+  supportShield?: boolean;
 }
 
 export interface StatsChanges {
