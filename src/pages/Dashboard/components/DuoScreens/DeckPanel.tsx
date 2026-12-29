@@ -115,7 +115,7 @@ export default function DeckPanel({
   const [pending, setPending] = useState<NexianCard[]>([]);
   const [search, setSearch] = useState("");
   const [filters, setFilters] = useState<CardFilters>(() =>
-    defaultCardFilters("cost")
+    defaultCardFilters("cost"),
   );
   const [notice, setNotice] = useState("");
   const [preview, setPreview] = useState<NexianCard | null>(null);
@@ -154,7 +154,7 @@ export default function DeckPanel({
     return [...byName.values()].sort(
       (a, b) =>
         a.card.manaCost - b.card.manaCost ||
-        a.card.name.localeCompare(b.card.name)
+        a.card.name.localeCompare(b.card.name),
     );
   }, [pending]);
 
@@ -162,8 +162,10 @@ export default function DeckPanel({
     pending.filter((c) => c.name === name).length;
   const dirty =
     editing != null &&
-    pending.map((c) => c.name).sort().join("|") !==
-      [...editing.cards].sort().join("|");
+    pending
+      .map((c) => c.name)
+      .sort()
+      .join("|") !== [...editing.cards].sort().join("|");
   const filterApplied =
     search.trim() !== "" ||
     filters.type !== "all" ||
@@ -176,13 +178,13 @@ export default function DeckPanel({
   const spareCount = (card: NexianCard) => {
     if (card.devOnly) return 0;
     const owned = player.cardsAcquired.filter(
-      (c) => c.name === card.name
+      (c) => c.name === card.name,
     ).length;
     const inSavedDecks = Math.max(
       0,
       ...player.decks.map(
-        (deck) => deck.cards.filter((name) => name === card.name).length
-      )
+        (deck) => deck.cards.filter((name) => name === card.name).length,
+      ),
     );
     return owned - Math.max(1, inSavedDecks, inPending(card.name));
   };
@@ -211,13 +213,13 @@ export default function DeckPanel({
   const addOne = (card: NexianCard) => {
     if (inPending(card.name) >= player.usableCopies(card.name)) {
       setNotice(
-        `Você só tem ${player.usableCopies(card.name)} cópia(s) de ${card.name}.`
+        `Você só tem ${player.usableCopies(card.name)} cópia(s) de ${card.name}.`,
       );
       return;
     }
     if (pending.length >= MAX_DECK_CARDS) {
       setNotice(
-        `Deck cheio (${MAX_DECK_CARDS}/${MAX_DECK_CARDS}). Remova uma carta para adicionar outra.`
+        `Deck cheio (${MAX_DECK_CARDS}/${MAX_DECK_CARDS}). Remova uma carta para adicionar outra.`,
       );
       return;
     }
@@ -247,9 +249,9 @@ export default function DeckPanel({
       `${card.name} desmontada: ${gained.materials
         .map(
           (material) =>
-            `+${material.quantity} ${materialById(material.materialId)?.name ?? material.materialId}`
+            `+${material.quantity} ${materialById(material.materialId)?.name ?? material.materialId}`,
         )
-        .join(" · ")}.`
+        .join(" · ")}.`,
     );
   };
 
@@ -277,10 +279,10 @@ export default function DeckPanel({
       <div className={styles.headRow}>
         <h3 className={styles.title}>Montagem de Deck</h3>
         <HelpTip label="Como funciona a montagem de deck">
-          Três decks: o iniciante e dois seus. Toque num deck para
-          montar: embaixo ficam os cards para escolher e tirar a
-          seleção, em cima o deck sendo montado em cards. Salvar fecha os dois
-          mostradores. O botão Usar faz do deck o de batalha.
+          Três decks: o iniciante e dois seus. Toque num deck para montar:
+          embaixo ficam os cards para escolher e tirar a seleção, em cima o deck
+          sendo montado em cards. Salvar fecha os dois mostradores. O botão Usar
+          faz do deck o de batalha.
           {player.devAllCards
             ? " A chave DEV está ligada: todos os cards liberados para teste."
             : ""}
@@ -303,6 +305,20 @@ export default function DeckPanel({
               key={deck.id}
               className={`${styles.deckBox} ${isActive ? styles.deckBoxActive : ""}`}
             >
+              <span className={styles.deckBoxFoot}>
+                {isActive ? (
+                  <span className={styles.activeBadge}>Em batalha</span>
+                ) : (
+                  <GameButton
+                    variant="primary"
+                    small
+                    onClick={() => activate(deck.id)}
+                    aria-label={`Usar ${deck.name} em batalha`}
+                  >
+                    Usar
+                  </GameButton>
+                )}
+              </span>
               <button
                 type="button"
                 className={styles.deckBoxMain}
@@ -311,7 +327,7 @@ export default function DeckPanel({
               >
                 <span className={styles.deckBoxHead}>
                   <DeckIcon size={20} />
-                  <span className={styles.deckBoxName}>{deck.name}</span>
+                  <span className={styles.deckBoxName}>Deck</span>
                   <span className={styles.deckBoxTotal}>
                     {cards.length}
                     <small>/{MAX_DECK_CARDS}</small>
@@ -369,30 +385,10 @@ export default function DeckPanel({
                   </span>
                 </span>
               </button>
-              <span className={styles.deckBoxFoot}>
-                {isActive ? (
-                  <span className={styles.activeBadge}>Em batalha</span>
-                ) : (
-                  <GameButton
-                    variant="primary"
-                    small
-                    onClick={() => activate(deck.id)}
-                    aria-label={`Usar ${deck.name} em batalha`}
-                  >
-                    Usar
-                  </GameButton>
-                )}
-              </span>
             </div>
           );
         })}
       </div>
-
-      {notice && !editing && (
-        <p className={styles.notice} role="status">
-          {notice}
-        </p>
-      )}
 
       {editing && (
         <>
@@ -469,9 +465,7 @@ export default function DeckPanel({
                       >
                         <Card card={card} variant="plain" inDeck />
                         {count > 1 && (
-                          <span className={styles.topCardCount}>
-                            ×{count}
-                          </span>
+                          <span className={styles.topCardCount}>×{count}</span>
                         )}
                       </button>
                     </li>
@@ -528,15 +522,18 @@ export default function DeckPanel({
               const count = inPending(card.name);
               const usable = player.usableCopies(card.name);
               const spare = spareCount(card);
-              const full =
-                count >= usable || pending.length >= MAX_DECK_CARDS;
+              const full = count >= usable || pending.length >= MAX_DECK_CARDS;
               return (
                 <li key={card.name} className={styles.pickItem}>
                   <button
                     type="button"
                     data-card-name={card.name}
                     className={`${styles.pickCard} ${count > 0 ? styles.pickCardIn : ""}`}
-                    aria-label={count > 0 ? `Tirar ${card.name} do deck` : `Pôr ${card.name} no deck`}
+                    aria-label={
+                      count > 0
+                        ? `Tirar ${card.name} do deck`
+                        : `Pôr ${card.name} no deck`
+                    }
                     onMouseEnter={(event) =>
                       setHover({
                         card,
