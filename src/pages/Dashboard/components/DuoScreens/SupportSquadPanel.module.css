@@ -113,6 +113,9 @@
 }
 
 .cooldownBadge {
+  display: flex;
+  justify-content: center;
+  align-items: center;
   right: 0;
   bottom: 0;
   min-width: var(--support-badge-size);

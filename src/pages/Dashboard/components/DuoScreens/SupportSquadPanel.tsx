@@ -153,48 +153,50 @@ export default function SupportSquadPanel({
   const candidates: Candidate[] =
     openSlot === null || !selectedType
       ? []
-      : roster.flatMap((nexian) => {
-          const skillIndexes = supportSkillOptions(nexian)
-            .map((skill, index) => ({ skill, index }))
-            .filter(({ skill }) => skill.category === selectedType.category)
-            .map(({ index }) => index);
-          if (!skillIndexes.length) return [];
-          const current = squad[openSlot];
-          const preferred =
-            current?.nexianName === nexian.name &&
-            skillIndexes.includes(current.skillIndex)
-              ? current.skillIndex
-              : [...skillIndexes].sort((a, b) => {
-                  const skills = supportSkillOptions(nexian);
-                  return (
-                    supportLevel(skills[b]) - supportLevel(skills[a]) ||
-                    skills[b].grade - skills[a].grade
-                  );
-                })[0];
-          const config = makeSupportConfig(nexian, preferred, {
-            fieldAction: selectedType.fieldAction,
-            stat: draftStat,
-          });
-          if (!config) return [];
-          return [
-            {
-              nexian,
-              skillIndexes,
-              config,
-              blockReason: supportSlotBlockReason(
-                squad,
-                openSlot,
+      : roster
+          .filter((nexian) => nexian.name !== mainName)
+          .flatMap((nexian) => {
+            const skillIndexes = supportSkillOptions(nexian)
+              .map((skill, index) => ({ skill, index }))
+              .filter(({ skill }) => skill.category === selectedType.category)
+              .map(({ index }) => index);
+            if (!skillIndexes.length) return [];
+            const current = squad[openSlot];
+            const preferred =
+              current?.nexianName === nexian.name &&
+              skillIndexes.includes(current.skillIndex)
+                ? current.skillIndex
+                : [...skillIndexes].sort((a, b) => {
+                    const skills = supportSkillOptions(nexian);
+                    return (
+                      supportLevel(skills[b]) - supportLevel(skills[a]) ||
+                      skills[b].grade - skills[a].grade
+                    );
+                  })[0];
+            const config = makeSupportConfig(nexian, preferred, {
+              fieldAction: selectedType.fieldAction,
+              stat: draftStat,
+            });
+            if (!config) return [];
+            return [
+              {
+                nexian,
+                skillIndexes,
                 config,
-                mainName,
-              ),
-              isCurrent:
-                current?.nexianName === nexian.name &&
-                supportTypeFor(current).id === selectedType.id &&
-                (selectedType.category !== "manipulation" ||
-                  (current.stat ?? current.skill.stat) === draftStat),
-            },
-          ];
-        });
+                blockReason: supportSlotBlockReason(
+                  squad,
+                  openSlot,
+                  config,
+                  mainName,
+                ),
+                isCurrent:
+                  current?.nexianName === nexian.name &&
+                  supportTypeFor(current).id === selectedType.id &&
+                  (selectedType.category !== "manipulation" ||
+                    (current.stat ?? current.skill.stat) === draftStat),
+              },
+            ];
+          });
 
   const slotCard = (slotIndex: number) => {
     const support = squad[slotIndex];
@@ -230,6 +232,7 @@ export default function SupportSquadPanel({
                 {supportLevel(support.skill)}
               </span>
               <span className={styles.cooldownBadge} aria-hidden="true">
+                <HourglassIcon size={11} />
                 {supportCooldownRounds(support.skill.category)}
               </span>
               <span className={styles.typeBadge} aria-hidden="true">
@@ -272,11 +275,11 @@ export default function SupportSquadPanel({
             2 · Nexian
           </span>
         </span>
-        <HelpTip label="Como funciona o suporte" align="center">
-          Escolha o tipo e depois um nexian que tenha esse suporte. O principal
-          não é suporte e o mesmo nexian não ocupa os dois slots. Mesma
-          categoria só com ação, elemento ou atributo diferente. Nível: base da
-          raridade (1/3/5/7) + grau - 1. Sem custo, só cooldown.
+        <HelpTip label="Como funciona o suporte" align="right">
+          Escolha o tipo e depois um nexian que tenha esse suporte. O mesmo
+          nexian não ocupa os dois slots. Mesma categoria só com ação diferente,
+          elemento ou atributo diferente. Nível: base da raridade (1/3/5/7) +
+          grau - 1. Sem custo, só cooldown.
         </HelpTip>
         <button
           type="button"
@@ -417,6 +420,8 @@ export default function SupportSquadPanel({
                           className={styles.cooldownBadge}
                           aria-hidden="true"
                         >
+                          <HourglassIcon size={11} />
+
                           {supportCooldownRounds(config.skill.category)}
                         </span>
                       </span>
