@@ -84,7 +84,12 @@ Não faça design “de qualquer jeito” nem recrie um padrão local para uma t
   4 linhas com boxes mais altos. Progresso com linhas um
   pouco mais altas, chip de buff clicável mostrando a origem
   e ícone de stat maior (`--stat-icon-orb`) no Progresso e
-  no Treinar. Aba Evolução do nexian (Fase 8): centro é só
+  no Treinar; clicar num stat do Progresso abre embaixo o que
+  ele faz (dano/esquiva/ordem/resistência e bruto → efetivo do
+  teto suave), clicar noutro troca e no mesmo fecha. Acima dos
+  boxes de deck, ícones de equipamento (elmo, peitoral,
+  manoplas, perneiras, arma e escudo) abrem balão curto com
+  stats permitidos e reação da peça. Aba Evolução do nexian (Fase 8): centro é só
   preview de todos os estágios (não alcançados em silhueta),
   stats numa caixa só, requisitos noutra caixa só e botão
   apenas "Evoluir"; quem evolui é o nexian da esquerda, que

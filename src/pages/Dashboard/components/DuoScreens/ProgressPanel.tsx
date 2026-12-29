@@ -31,6 +31,28 @@ import styles from "./ProgressPanel.module.css";
 
 const signed = (value: number) => (value > 0 ? `+${value}` : `${value}`);
 
+/** Explicação curta de cada stat (Humberto, 28/12): clicar na
+ * linha do Progresso abre embaixo o que o stat faz na batalha,
+ * com a faixa do teto suave quando ela existe. */
+const STAT_HELP: Record<BuildStatRow["stat"], string> = {
+  hpMax:
+    "Vida máxima. Chegou a 0, o nexian cai. Sem teto suave: HP empilhado vale cheio.",
+  physicalAtk:
+    "Dano do golpe físico, do Revestimento e da Propulsão. Ignora Resistência e é contato: dispara Dreno e Veneno. Construção e Propulsão usam o maior número entre ATK físico e elemental, com o tipo fixo da categoria. Bônus percentual total vale cheio até +20%, metade de +20 a +40%, teto efetivo +30%.",
+  elementalAtk:
+    "Dano da Projeção, da Construção e da Manipulação. Tem vantagem de elemento e chance de efeito, mas a Resistência do alvo reduz. Construção e Propulsão usam o maior número entre ATK físico e elemental, com o tipo fixo da categoria. Bônus percentual total vale cheio até +20%, metade de +20 a +40%, teto efetivo +30%.",
+  def:
+    "Reduz dano físico e elemental na porcentagem efetiva. Teto suave: até 30 vale cheio, 31–45 vale metade e acima vale um quarto; redução máxima de 50%.",
+  vel:
+    "Manda na ordem do turno com o valor cheio e na esquiva: 0,34 × Velocidade × (1 + nível/100). Dobro efetivo do oponente mais lento dá ação extra, 1 por round e com sinergia pela metade; no cálculo da ação extra, bônus acima de +30% da base vale metade.",
+  accuracy:
+    "100 é o normal. Abaixo de 100, cada ponto soma 0,7% de chance de errar. Acima de 100 é reserva contra debuff, teto efetivo 120: não reduz a esquiva do alvo.",
+  critical:
+    "Chance efetiva de crítico, que causa 1,5× o dano. Teto suave: até 20 vale cheio, 21–35 vale metade e 36–50 vale um quarto.",
+  resistance:
+    "Reduz só dano elemental: metade dos pontos vira redução e também amolece a vantagem de elemento. Teto suave na redução: até 10% vale cheia, 10–20% vale metade e 20–30% vale um quarto. Dano físico ignora Resistência.",
+};
+
 function OriginChips({ row }: { row: BuildStatRow }) {
   // Chip de buff clicável (Humberto, 28/12): clicar mostra
   // pequeno de onde vem o buff, clicar de novo esconde.
@@ -89,6 +111,7 @@ function OriginChips({ row }: { row: BuildStatRow }) {
 }
 
 export default function ProgressPanel({ player }: { player: Player }) {
+  const [openStat, setOpenStat] = useState<BuildStatRow["stat"] | null>(null);
   const nexian = player.activeNexian;
   const summary = buildSummary(player);
   const expNeeded = nexian.level * 50 + 100;
@@ -200,27 +223,50 @@ export default function ProgressPanel({ player }: { player: Player }) {
           <span>Final</span>
         </div>
         {summary.rows.map((row) => (
-          <div key={row.stat} className={styles.row} role="row">
-            <span className={styles.statName}>
-              <span className={styles.statIcon}>
-                <StatIcon stat={row.stat} size={20} />
-              </span>
-              {STAT_LABELS[row.stat]}
-            </span>
-            <span className={styles.baseValue}>{row.base}</span>
-            <OriginChips row={row} />
-            <strong
-              className={styles.finalValue}
-              title={
-                row.rawFinal !== row.final
-                  ? `Bruto ${formatStatValue(row.rawFinal)} → efetivo ${formatStatValue(row.final)} (teto suave)`
-                  : undefined
-              }
-            >
-              {row.rawFinal !== row.final
-                ? `${formatStatValue(row.rawFinal)} → ${formatStatValue(row.final)}`
-                : formatStatValue(row.final)}
-            </strong>
+          <div key={row.stat} className={styles.statBlock}>
+            <div className={styles.row} role="row">
+              <button
+                type="button"
+                className={`${styles.statName} ${openStat === row.stat ? styles.statNameOpen : ""}`}
+                aria-expanded={openStat === row.stat}
+                aria-controls={`stat-help-${row.stat}`}
+                aria-label={`${STAT_LABELS[row.stat]}: o que faz`}
+                onClick={() =>
+                  setOpenStat(openStat === row.stat ? null : row.stat)
+                }
+              >
+                <span className={styles.statIcon}>
+                  <StatIcon stat={row.stat} size={20} />
+                </span>
+                {STAT_LABELS[row.stat]}
+              </button>
+              <span className={styles.baseValue}>{row.base}</span>
+              <OriginChips row={row} />
+              <strong
+                className={styles.finalValue}
+                title={
+                  row.rawFinal !== row.final
+                    ? `Bruto ${formatStatValue(row.rawFinal)} → efetivo ${formatStatValue(row.final)} (teto suave)`
+                    : undefined
+                }
+              >
+                {row.rawFinal !== row.final
+                  ? `${formatStatValue(row.rawFinal)} → ${formatStatValue(row.final)}`
+                  : formatStatValue(row.final)}
+              </strong>
+            </div>
+            {openStat === row.stat && (
+              <p
+                className={styles.statHelp}
+                id={`stat-help-${row.stat}`}
+                role="note"
+                data-stat-help={row.stat}
+              >
+                <strong>{STAT_LABELS[row.stat]}.</strong> {STAT_HELP[row.stat]}{" "}
+                Agora: bruto {formatStatValue(row.rawFinal)} → efetivo{" "}
+                {formatStatValue(row.final)}.
+              </p>
+            )}
           </div>
         ))}
       </div>

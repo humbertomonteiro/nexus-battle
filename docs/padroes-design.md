@@ -134,8 +134,11 @@ Antes de escrever CSS novo, procure o componente que já resolve:
   materializar, nenhum card mostrado continua jogável
   (mana para card de mana, HP para o pacto biológico —
   card de outro slot fora do filtro não segura aberto);
-- Aba Decks: três boxes do mesmo tamanho usando todo o
-  espaço do painel central, um por deck, com
+- Aba Decks: acima dos boxes, ícones de equipamento (elmo,
+  peitoral, manoplas, perneiras, arma e escudo) abrem balão
+  curto com stats permitidos e reação da peça. Três boxes do
+  mesmo tamanho usando todo o espaço do painel central, um
+  por deck, com
   total de cards, quantos de cada tipo (ícones dos slots
   maiores em 3 colunas x 2 linhas, zero apagado) e quantos
   de cada custo de mana igual aos tipos: grade fixa de
@@ -249,7 +252,10 @@ Antes de escrever CSS novo, procure o componente que já resolve:
   pequeno de onde vem o buff; ícone de stat um pouco maior no
   Progresso e no Treinar (`--stat-icon-orb`),
   com poder, nível/EXP, identidade/passiva, evolução,
-  sinergia e deck ativo em chips. **Evolução** (Fase 8, 28/12)
+  sinergia e deck ativo em chips. Clicar num stat abre embaixo
+  da linha o que ele faz (dano/esquiva/ordem/resistência e
+  bruto → efetivo do teto suave); clicar noutro troca, no mesmo
+  fecha. **Evolução** (Fase 8, 28/12)
   é aba do nexian: a lateral esquerda continua só o nexian e
   é nele que a evolução acontece -- ele vem para a frente da
   tela com luzes, troca de arte e volta ao canto. O centro é

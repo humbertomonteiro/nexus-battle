@@ -177,12 +177,17 @@ describe("telas principais", () => {
     await clickByText("ALQUIMISTA");
     await clickByText("Decks");
     expect(container.textContent).toContain("Montagem de Deck");
-    expect(container.textContent).toContain("Deck Iniciante");
+    // Boxes dizem só "Deck" (ajuste do Humberto, 28/12); nomes
+    // vivem no aria-label.
     expect(
       container.querySelector('[aria-label="Montar Deck Iniciante, 5 de 14 cards"]')
     ).toBeTruthy();
-    expect(container.textContent).toContain("Deck 2");
-    expect(container.textContent).toContain("Deck 3");
+    expect(
+      container.querySelector('[aria-label^="Montar Deck 2"]')
+    ).toBeTruthy();
+    expect(
+      container.querySelector('[aria-label^="Montar Deck 3"]')
+    ).toBeTruthy();
   });
 
   test("escolher oponente tem botão voltar para a tela principal", async () => {
