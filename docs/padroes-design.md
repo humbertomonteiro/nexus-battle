@@ -388,23 +388,38 @@ Antes de escrever CSS novo, procure o componente que já resolve:
   em tela com nome (`StoryCharacterFigure`), no prólogo, no
   diálogo e no box de fim de missão. Recompensa de missão não
   informa moeda (padrão), só materiais diferentes/desbloqueio.
-  Batalha: aviso de ordem a cada round ("nexian mais veloz
-  começa"), visualizador de turno maior com retrato/vel e
-  marcador animado sobre o nexian da vez; efeito com cor/ícone
-  da raça ou elemento de origem (Instinto Ferani verde + garra,
-  Ilusão Etheren com clone + ícone/nome); evolução temporária e
-  Sobrecarga Nex vêm à frente da tela no padrão da aba Evolução
-  (`src/ui/EvolutionFx`); card ocupa todo o slot equipado e o
-  slot mobile é menos esticado; slots do oponente só no turno
-  dele, entrando da direita e saindo para a direita; seta no
-  canto superior direito da skill (cima = super eficaz, baixo =
-  pouco eficaz, ao lado do selo de grau); detalhe de card/efeito
-  no visualizador novo (`CardZoom` do inventário); detalhes do
-  nexian só com amplificação elemental/física do alquimista,
-  stats base → buffado e clique mostra quem buffa; reação no
-  próprio slot (brilha, ícone central, "Ver mais" acima detalha,
-  clique no slot reage, "Não reagir" à direita da mana); box de
+  Batalha: aviso de velocidade sem valor acima dos cards/skills,
+  só quando a ordem muda por velocidade ("Ordem alterada: X
+  agora está mais rápido") ou no movimento extra ("X tem mais
+  um movimento por causa de sua velocidade superior"), fechando
+  sozinho — nunca todo round; sem ícones flutuantes sobre o
+  nexian (sem marcador de turno, sem efeito orbitando): efeito
+  explícito no corpo ao aplicar e a cada tick (veneno,
+  queimadura e todos os contínuos, cor/ícone de origem + nome;
+  Instinto Ferani verde + garra, Ilusão Etheren com clone) e
+  ícone abaixo do life; evolução temporária e Sobrecarga Nex
+  vêm à frente da tela no padrão da aba Evolução
+  (`src/ui/EvolutionFx`); card ocupa todo o slot equipado;
+  slots do oponente no turno dele (entra/sai pela direita) e
+  sob demanda fora dele pelo botão minimalista de olho
+  (`EyeIcon`), mana dele escondida junto, horizontal acima dos
+  slots; mana do jogador horizontal logo acima dos slots dele,
+  cristais ~dobro (`--battle-mana-crystal-*`); seta de eficácia
+  dentro/no ícone do elemento, canto superior esquerdo do orbe
+  (cima = super eficaz, baixo = pouco eficaz, sem tocar o selo
+  de grau); detalhe de card/efeito no `CardZoom`; detalhes do
+  nexian só com amplificação elemental/física, stats
+  base → buffado clicável, sem negrito e menores, sem precisão
+  nos chips de cima (só PRE); reação no próprio slot (ícone da
+  peça pulsando junto do nome mais baixo, sem detalhe de card
+  durante a reação, clique reage, "Não reagir" mantém); box de
   fim (derrota incluída) tem botão Histórico acima do overlay;
+  mobile com slots, skills e ordem do turno menores;
+- Fechar box (30/12): **sempre o ✕ no canto superior direito**
+  do box/popup/detalhe (`--box-close-*` no root), em todo lugar
+  — efeito, CardZoom, detalhes da placa, histórico, sair.
+  Sair da batalha é ghost minimalista no padrão atual, sem
+  competir com a ação principal (Continuar é o principal vivo);
 - `HelpTip` — `?` de explicação curta e setorizada;
 - `ManaOrb` — cristal/orbe de mana;
 - `src/ui/icons.tsx` — ícones SVG do game (elemento, povo, raridade,

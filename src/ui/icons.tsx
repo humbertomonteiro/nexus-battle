@@ -1199,6 +1199,22 @@ export function ArrowUpIcon({ size, className }: IconProps) {
   );
 }
 
+/** Olho minimalista: mostrar/esconder os slots do oponente sob
+ *  demanda (Humberto 30/12); riscado quando escondidos. */
+export function EyeIcon({
+  size,
+  className,
+  off = false,
+}: IconProps & { off?: boolean }) {
+  return (
+    <Base size={size} className={className}>
+      <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" />
+      <circle cx="12" cy="12" r="3.2" />
+      {off && <path d="m4 20 16-16" strokeWidth="2.2" />}
+    </Base>
+  );
+}
+
 export function ArrowDownIcon({ size, className }: IconProps) {
   return (
     <Base size={size} className={className}>

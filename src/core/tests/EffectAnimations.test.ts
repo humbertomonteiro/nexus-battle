@@ -144,4 +144,50 @@ describe("eventos de animação dos efeitos (25/12)", () => {
     ];
     expect(queued.some((e) => e.kind === "cura")).toBe(true);
   });
+
+  test("tick de qualquer efeito contínuo emite evento com nome (30/12)", () => {
+    const props = (name: string, nexian: Nexian): PlayerProps => ({
+      id: name, name, mana: 0, nexianSquad: [nexian],
+      nexiansAcquired: [], cardsAcquired: [], deckBattle: [], bag: [],
+      battleWins: 0,
+    });
+    const a = makeNexian("A", "drakony");
+    const b = makeNexian("B", "ferani", "forest");
+    a.stats.vel = 30;
+    const battle = new Battle(props("A", a), props("B", b));
+    const state = battle.getBattleState();
+    // DoT genérico (não é veneno/queimadura) no nexian da vez.
+    state.player1.activeNexian.activeEffects.push({
+      name: "Espinhos da Floresta", target: "self", kind: "status",
+      negative: true, hpPerTurn: true, duration: 3, remainingTurns: 3,
+      chance: 100, description: "dano por turno",
+      statsChanges: [{ stat: "hp", value: -5, type: "fixed" }],
+    });
+    battle.drainEffectAnimations();
+    // Passa o round inteiro: no próximo turno do A o tick dispara.
+    let guard = 0;
+    let queued = battle.drainEffectAnimations();
+    while (
+      !queued.some((e) => e.kind === "tick") &&
+      guard++ < 8 &&
+      !battle.isBattleOver()
+    ) {
+      const turn = battle.getCurrentTurnPlayer();
+      const result = battle.executeSkillAction(
+        turn,
+        (turn === "player1" ? state.player1 : state.player2).activeNexian
+          .skills[0]
+      );
+      queued = [
+        ...queued,
+        ...(result.effectAnimations ?? []),
+        ...battle.drainEffectAnimations(),
+      ];
+    }
+    expect(queued).toContainEqual({
+      kind: "tick",
+      side: "player1",
+      name: "Espinhos da Floresta",
+    });
+  });
 });

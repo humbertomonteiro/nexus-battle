@@ -142,15 +142,31 @@ Não faça design “de qualquer jeito” nem recrie um padrão local para uma t
   (canteiro/Ronan/Aren/Ignis/Edran+Tharok); quem fala ou é
   mencionado aparece em tela com nome; recompensa de missão
   não informa moeda, só materiais diferentes. Batalha 30/12:
-  aviso de ordem/mais veloz, visualizador de turno maior +
-  marcador no nexian, efeito com cor/ícone de origem, evolução
-  temporária à frente no padrão da aba Evolução, card em todo
-  o slot, slots do oponente só no turno dele (entra da
-  direita, sai para a direita), seta de eficácia no canto
-  superior direito da skill, detalhe no CardZoom, detalhes do
-  nexian só amplificação E/F + base→buffado clicável, reação
-  no slot com Ver mais acima e Não reagir à direita da mana,
-  sem detalhe de suporte em batalha, histórico no box de fim. Reação do elmo sempre
+  aviso de velocidade sem valor acima dos cards/skills, só
+  quando a ordem muda por velocidade ("Ordem alterada: X agora
+  está mais rápido") ou no movimento extra ("X tem mais um
+  movimento por causa de sua velocidade superior"), fechando
+  sozinho — nunca todo round; sem ícones flutuantes sobre o
+  nexian (sem marcador de turno, sem efeito orbitando): efeito
+  explícito no corpo ao aplicar e a cada tick (todos, cor/ícone
+  de origem + nome) e ícone abaixo do life; evolução temporária
+  à frente no padrão da aba Evolução, card em todo o slot,
+  slots do oponente no turno dele (entra/sai pela direita) e
+  sob demanda fora dele pelo botão minimalista de olho — mana
+  do oponente escondida junto, horizontal acima dos slots;
+  mana do jogador horizontal logo acima dos slots dele,
+  cristais ~dobro; seta de eficácia dentro/no ícone do
+  elemento (canto superior esquerdo do orbe, sem tocar o selo
+  de grau); detalhe no CardZoom, detalhes do nexian só
+  amplificação E/F + base→buffado clicável, stats sem negrito
+  menores e sem precisão nos chips de cima (só PRE); reação no
+  slot com ícone da peça pulsando junto do nome mais baixo,
+  sem detalhe de card durante a reação, clique reage e Não
+  reagir mantém; sem detalhe de suporte em batalha, histórico
+  no box de fim; mobile com slots, skills e ordem menores.
+  Fechar box é sempre o ✕ no canto superior direito
+  (`--box-close-*`); sair da batalha é ghost minimalista, sem
+  competir com a ação principal. Reação do elmo sempre
   "Anular desvio das perneiras" (só perneiras, não
   Instinto/Ilusão/escudo). Menu lateral direito do player sem scroll no
   eixo x: só o y rola e os títulos cabem na lateral compacta

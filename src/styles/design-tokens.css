@@ -493,6 +493,22 @@
     transparent
   );
 
+  /* ── Batalha (30/12): mana perto dos slots, fechar no canto ──
+     Cristal do jogador ~dobro do trilho antigo (21px), horizontal
+     acima dos slots; o do oponente menor, acima dos slots dele.
+     Fechar box é sempre o ✕ no canto superior direito. */
+  --battle-mana-crystal-w: 42px;
+  --battle-mana-crystal-h: 29px;
+  --battle-mana-crystal-w-compact: 30px;
+  --battle-mana-crystal-h-compact: 21px;
+  --battle-mana-crystal-opp-w: 30px;
+  --battle-mana-crystal-opp-h: 21px;
+  --box-close-size: 38px;
+  --box-close-size-compact: 34px;
+  --box-close-bg: color-mix(in srgb, var(--color-black) 70%, transparent);
+  --box-close-border: color-mix(in srgb, var(--color-gold-300) 55%, transparent);
+  --box-close-text: var(--color-gold-300);
+
   /* ── Cenários e toque ───────────────────────────────────── */
   --arena-bg: url("/assets/arena-castle-dark.jpg");
   --nexian-scene-bg: url("/assets/nexian-scene-dark.webp");

@@ -39,6 +39,7 @@ import {
   StarIcon,
   ArrowUpIcon,
   ArrowDownIcon,
+  EyeIcon,
   MapIcon,
   type SupportIconKind,
 } from "../../ui/icons";
@@ -318,6 +319,7 @@ const EFFECT_FX_META: Record<
   seivaViva: { label: "Seiva Viva", className: "fxSeivaViva", element: "forest", originLabel: "Floresta" },
   desgaste: { label: "Desgaste! −1 duração", className: "fxDesgaste", element: "earth", originLabel: "Terra" },
   interrupcao: { label: "Interrupção! Campo −1", className: "fxInterrupcao", element: "wind", originLabel: "Vento" },
+  tick: { label: "Efeito!", className: "fxTick", originLabel: "Efeito" },
 };
 
 /** Active status name -> persistent overlay kind, while it lasts. */
@@ -338,21 +340,34 @@ function EffectFx({
   ghostArt,
   ghostFlip = false,
   ghostSide = "player1",
+  label,
+  people,
 }: {
   kind: EffectAnimationKind;
   persistent?: boolean;
+  /** Nome do efeito (tick/aplicação genérica, 30/12): rótulo e
+   *  cor/ícone de origem vêm do nome, explícitos no corpo. */
+  label?: string;
+  people?: People;
   /** Ilusão: the nexian's own art as the fading double. */
   ghostArt?: string;
   ghostFlip?: boolean;
   ghostSide?: "player1" | "player2";
 }) {
   const meta = EFFECT_FX_META[kind];
+  const origin = label ? effectOrigin(label, people) : null;
   return (
     <div
       className={`${styles.effectFx} ${styles[meta.className]} ${
         persistent ? styles.effectFxPersistent : ""
       }`}
+      style={
+        origin
+          ? ({ "--fxc": origin.color } as CSSProperties)
+          : undefined
+      }
       data-effect-fx={kind}
+      data-effect-fx-name={label}
       data-effect-fx-persistent={persistent || undefined}
       aria-hidden="true"
     >
@@ -379,13 +394,15 @@ function EffectFx({
       ))}
       {!persistent && (
         <em className={styles.effectFxLabel}>
-          {meta.people ? (
+          {label ? (
+            <EffectGlyph name={label} people={people} size={18} />
+          ) : meta.people ? (
             <PeopleIcon people={meta.people} size={18} />
           ) : meta.element ? (
             <ElementIcon element={meta.element} size={18} />
           ) : null}
-          {meta.label}
-          <small>{meta.originLabel}</small>
+          {label ? `${label}!` : meta.label}
+          <small>{origin?.label ?? meta.originLabel}</small>
         </em>
       )}
     </div>
@@ -466,8 +483,10 @@ function BattleArenaInner({
   const [selectedEffect, setSelectedEffect] = useState<ActiveEffect | null>(
     null
   );
-  const [reactionDetailCard, setReactionDetailCard] =
-    useState<NexianCard | null>(null);
+  /** Slots do oponente sob demanda (30/12): botão minimalista
+   *  mostra/esconde fora do turno dele; no turno dele a entrada/
+   *  saída automática continua mandando. */
+  const [showOpponentSlots, setShowOpponentSlots] = useState(false);
   const [nexEvoDisplay, setNexEvoDisplay] = useState<{
     side: "player1" | "player2";
     nexianName: string;
@@ -631,8 +650,18 @@ function BattleArenaInner({
     []
   );
   const [historyOpen, setHistoryOpen] = useState(false);
-  const [turnOrderNotice, setTurnOrderNotice] = useState<number | null>(null);
-  const prevRoundRef = useRef<number | null>(null);
+  /** Aviso de velocidade (30/12): só quando a ordem muda por
+   *  velocidade ou no movimento extra — sem valor, acima dos
+   *  cards/skills, fechando sozinho. */
+  const [speedNotice, setSpeedNotice] = useState<{
+    id: number;
+    text: string;
+  } | null>(null);
+  const prevOrderRef = useRef<{
+    round: number;
+    first: "player1" | "player2";
+  } | null>(null);
+  const prevExtraKeyRef = useRef<string | null>(null);
   const [rewards, setRewards] = useState<{
     xp: number;
     coins: number;
@@ -1137,8 +1166,14 @@ function BattleArenaInner({
   // drawer closes so the popover anchors on the resting hand.
   const pendingReactionKey = battleState?.pendingReaction?.id ?? null;
   useEffect(() => {
-    if (pendingReactionKey) setHandDrawerOpen(false);
-  }, [pendingReactionKey]);
+    if (pendingReactionKey) {
+      setHandDrawerOpen(false);
+      // Sem detalhe de card durante a reação (30/12): hover e
+      // pressionar fecham; clique no slot reage, Não reagir fica.
+      setHoverCard(null);
+      setPressItem(null);
+    }
+  }, [pendingReactionKey, setPressItem]);
 
   // Drawer closes by itself when no available card can still be
   // used (Humberto, 24/12 + 27/12): chaining cards keeps it open
@@ -1298,16 +1333,107 @@ function BattleArenaInner({
       historyEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [battleLogs, historyOpen]);
 
-  // Aviso de ordem (Humberto 30/12): a cada round, quem é mais
-  // veloz começa — banner na cena por alguns segundos.
+  // Aviso de velocidade (Humberto 30/12): NÃO avisa todo round.
+  // Só quando quem abre o round muda E é por velocidade maior:
+  // "Ordem alterada: Ignis agora está mais rápido" (sem valor).
+  // O fechamento mora em efeito próprio (só depende do aviso):
+  // o bug antigo cancelava o timer a cada mudança de estado e o
+  // banner ficava a batalha inteira.
   useEffect(() => {
     if (!battleState || battleOver) return;
-    if (prevRoundRef.current === battleState.round) return;
-    prevRoundRef.current = battleState.round;
-    setTurnOrderNotice(battleState.round);
-    const t = setTimeout(() => setTurnOrderNotice(null), 2800);
-    return () => clearTimeout(t);
+    const first = battleState.turnQueue[0]?.side;
+    if (!first) return;
+    const prev = prevOrderRef.current;
+    if (prev && prev.round !== battleState.round && prev.first !== first) {
+      const starter =
+        first === "player1"
+          ? battleState.player1.activeNexian
+          : battleState.player2.activeNexian;
+      const other =
+        first === "player1"
+          ? battleState.player2.activeNexian
+          : battleState.player1.activeNexian;
+      if (starter.getEffectiveStat("vel") > other.getEffectiveStat("vel")) {
+        setSpeedNotice({
+          id: battleState.round * 10 + 1,
+          text: `Ordem alterada: ${starter.name} agora está mais rápido`,
+        });
+      }
+    }
+    if (!prev || prev.round !== battleState.round)
+      prevOrderRef.current = { round: battleState.round, first };
   }, [battleState, battleOver]);
+
+  // Segundo movimento por velocidade superior: mesmo aviso, uma
+  // vez ao entrar no turno extra.
+  useEffect(() => {
+    if (!battleState || battleOver) return;
+    const extraKey = battleState.isExtraActionTurn
+      ? `${battleState.round}-${battleState.currentTurn}`
+      : null;
+    if (extraKey && prevExtraKeyRef.current !== extraKey) {
+      const nexian =
+        battleState.currentTurn === "player1"
+          ? battleState.player1.activeNexian
+          : battleState.player2.activeNexian;
+      setSpeedNotice({
+        id: battleState.round * 10 + 2,
+        text: `${nexian.name} tem mais um movimento por causa de sua velocidade superior`,
+      });
+    }
+    prevExtraKeyRef.current = extraKey;
+  }, [battleState, battleOver]);
+
+  // Fecha sozinho: timer só do aviso, nunca cancelado por
+  // mudança de estado da batalha.
+  useEffect(() => {
+    if (!speedNotice) return;
+    const t = setTimeout(() => setSpeedNotice(null), 3200);
+    return () => clearTimeout(t);
+  }, [speedNotice]);
+
+  // Efeito explícito ao aplicar (Humberto 30/12): sem ícone
+  // flutuante permanente sobre o nexian — quando um efeito novo
+  // entra no corpo, ele estoura com cor/ícone de origem e nome;
+  // depois mora só no ícone abaixo do life. Os procs que já têm
+  // animação própria (passiva/elemental) não duplicam.
+  const [appliedFx, setAppliedFx] = useState<
+    { id: number; side: "player1" | "player2"; name: string }[]
+  >([]);
+  const prevEffectNamesRef = useRef<Record<
+    "player1" | "player2",
+    Set<string>
+  > | null>(null);
+  const appliedFxIdRef = useRef(0);
+  useEffect(() => {
+    if (!battleState) return;
+    const namesOf = (side: "player1" | "player2") =>
+      new Set(
+        (side === "player1" ? battleState.player1 : battleState.player2)
+          .activeNexian.activeEffects.filter((e) => !e.slot)
+          .map((e) => e.name)
+      );
+    const current = { player1: namesOf("player1"), player2: namesOf("player2") };
+    const prev = prevEffectNamesRef.current;
+    prevEffectNamesRef.current = current;
+    if (!prev) return;
+    const knownProc =
+      /^(Ímpeto|Dreno|Veneno|Instinto|Cura|Ilusão|Queimadura|Lentidão|Eletrocutado|Purificação|Luz Veloz|Vento nos Olhos|Pele de Terra|Seiva Viva)/;
+    const fresh: typeof appliedFx = [];
+    (["player1", "player2"] as const).forEach((side) => {
+      current[side].forEach((name) => {
+        if (!prev[side].has(name) && !knownProc.test(name))
+          fresh.push({ id: ++appliedFxIdRef.current, side, name });
+      });
+    });
+    if (fresh.length === 0) return;
+    const ids = new Set(fresh.map((f) => f.id));
+    setAppliedFx((cur) => [...cur.slice(-4), ...fresh]);
+    setTimeout(
+      () => setAppliedFx((cur) => cur.filter((f) => !ids.has(f.id))),
+      1700
+    );
+  }, [battleState]);
 
   // A declared winner closes every combat prompt immediately.
   useEffect(() => {
@@ -1382,15 +1508,7 @@ function BattleArenaInner({
   // slot dela; escudo reativo da mão brilha no slot da mão
   // esquerda (destino dele), segundo escudo na direita.
   const reactionSlotActions: Partial<
-    Record<
-      EquipmentSlot,
-      {
-        label: string;
-        detail: string;
-        react: () => void;
-        detailAction: () => void;
-      }
-    >
+    Record<EquipmentSlot, { label: string; react: () => void }>
   > = {};
   if (pendingForPlayer && showReaction && !battleOver) {
     const slotBySubclass: Record<string, EquipmentSlot> = {
@@ -1411,19 +1529,8 @@ function BattleArenaInner({
               : "Anular desvio das perneiras";
       reactionSlotActions[slot] = {
         label: verb,
-        detail: `${reaction.cardName} — ${reaction.label}${reaction.help ? ` ${reaction.help}` : ""}`,
         react: () =>
           resolveReaction({ type: "armor", cardName: reaction.cardName }),
-        detailAction: () => {
-          const item = battleState.equipment.player1.find(
-            (e) => e.cardName === reaction.cardName
-          );
-          if (item) setSelectedEffect(item);
-          else {
-            const card = cardByName(reaction.cardName);
-            if (card) setReactionDetailCard(card);
-          }
-        },
       };
     }
     pendingForPlayer.reactiveCards.slice(0, 2).forEach((card, i) => {
@@ -1431,18 +1538,16 @@ function BattleArenaInner({
       if (reactionSlotActions[slot]) return;
       reactionSlotActions[slot] = {
         label: "Absorver",
-        detail: `${card.name} — absorve até ${card.resistancePool ?? 0} de dano, ${card.manaCost} de mana, ${card.durationTurns} rounds`,
         react: () => resolveReaction({ type: "reactive", card }),
-        detailAction: () => setReactionDetailCard(card),
       };
     });
   }
   const reactionBySlot = Object.fromEntries(
     Object.entries(reactionSlotActions).map(([slot, action]) => [
       slot,
-      { label: action.label, detail: action.detail },
+      { label: action.label },
     ])
-  ) as Partial<Record<EquipmentSlot, { label: string; detail: string }>>;
+  ) as Partial<Record<EquipmentSlot, { label: string }>>;
 
   const animating = anim !== null;
   const handleSupportClick = (option: SupportOption) => {
@@ -1746,7 +1851,7 @@ function BattleArenaInner({
 
   /**
    * Plate details panel (23/12): everything that left the lean plate
-   * — people/passive/elements/precision, split attack/def/vel, the
+   * — people/passive/elements/weakness, split attack/def/vel, the
    * human amplifier and the skills. Opens under the plate,
    * closes on its button or by tapping the plate again; the battle
    * keeps running behind it.
@@ -1832,7 +1937,8 @@ function BattleArenaInner({
           </button>
         </div>
         {/* Identity as icon chips (Humberto, 27/12): people, element,
-            weakness and precision read by shape, not by sentence. */}
+            weakness read by shape, not by sentence. Precision lives
+            only in the stats below (Humberto 30/12). */}
         <div className={styles.plateChips}>
           <span className={styles.plateChip}>
             <PeopleIcon people={nexian.people} size={15} />
@@ -1847,13 +1953,6 @@ function BattleArenaInner({
             {nexian.secondaryElement
               ? ` + ${ELEMENT_META[nexian.secondaryElement]?.label}`
               : ""}
-          </span>
-          <span className={styles.plateChip}>
-            <StatIcon stat="accuracy" size={15} />
-            precisão{" "}
-            {nexian.getRawStat("accuracy") !== nexian.getEffectiveStat("accuracy")
-              ? `${formatStatValue(nexian.getRawStat("accuracy"))} → ${formatStatValue(nexian.getEffectiveStat("accuracy"))}`
-              : formatStatValue(nexian.getEffectiveStat("accuracy"))}
           </span>
           <span className={styles.plateChip}>
             <WarningIcon size={15} />
@@ -2172,24 +2271,27 @@ function BattleArenaInner({
     );
   };
 
-  const ManaCrystals = ({ side }: { side: "player1" | "player2" }) => {
+  /** Barra horizontal de mana (30/12): a do jogador mora logo
+   *  acima dos slots dele, cristais ~dobro; a do oponente só
+   *  aparece junto dos slots dele, horizontal acima deles. */
+  const ManaBar = ({
+    side,
+    className,
+  }: {
+    side: "player1" | "player2";
+    className: string;
+  }) => {
     const owner = side === "player1" ? p1 : p2;
     return (
       <div
-        className={`${styles.manaSideRail} ${
-          side === "player1" ? styles.manaSidePlayer : styles.manaSideOpponent
-        }`}
+        className={className}
         role="img"
         aria-label={
           side === "player1"
             ? `Sua mana ${owner.mana} de ${battleState.manaCaps[side]}`
             : `Mana do oponente ${owner.mana} de ${battleState.manaCaps[side]}`
         }
-        title={`Mana ${owner.mana}/${battleState.manaCaps[side]}${
-          battleState.manaCaps[side] < MAX_MANA_DISPLAY
-            ? ` · próximo round ${battleState.manaCaps[side] + 1}`
-            : ""
-        }`}
+        title={`Mana ${owner.mana}/${battleState.manaCaps[side]}${battleState.manaCaps[side] < MAX_MANA_DISPLAY ? ` · próximo round ${battleState.manaCaps[side] + 1}` : ""}`}
       >
         <ManaCrystalRow side={side} idSuffix={side} />
       </div>
@@ -2447,6 +2549,17 @@ function BattleArenaInner({
                 {!isPhysical && (
                   <GradeBadge grade={skill.grade} size="sm" />
                 )}
+                <span className={styles.skillOrbWrap}>
+                <span
+                  className={styles.skillOrb}
+                  style={{
+                    color: meta.color,
+                    borderColor: meta.color,
+                    boxShadow: `0 0 14px color-mix(in srgb, ${meta.color} 40%, transparent), inset 0 0 12px color-mix(in srgb, ${meta.color} 27%, transparent)`,
+                  }}
+                >
+                  {isPhysical ? <SwordsIcon size={30} /> : <ElementIcon element={skill.element as NexianElement} size={30} />}
+                </span>
                 {matchup?.label && (
                   <span
                     className={`${styles.skillEfficacy} ${
@@ -2458,21 +2571,12 @@ function BattleArenaInner({
                     aria-label={`${matchup.label} contra ${p2.activeNexian.name}`}
                   >
                     {matchup.multiplier > 1 ? (
-                      <ArrowUpIcon size={15} />
+                      <ArrowUpIcon size={13} />
                     ) : (
-                      <ArrowDownIcon size={15} />
+                      <ArrowDownIcon size={13} />
                     )}
                   </span>
                 )}
-                <span
-                  className={styles.skillOrb}
-                  style={{
-                    color: meta.color,
-                    borderColor: meta.color,
-                    boxShadow: `0 0 14px color-mix(in srgb, ${meta.color} 40%, transparent), inset 0 0 12px color-mix(in srgb, ${meta.color} 27%, transparent)`,
-                  }}
-                >
-                  {isPhysical ? <SwordsIcon size={30} /> : <ElementIcon element={skill.element as NexianElement} size={30} />}
                 </span>
                 <span className={styles.skillPlaqueBody}>
                   <span className={styles.skillPlaqueName}>
@@ -2553,23 +2657,7 @@ function BattleArenaInner({
                       : `Habilidade biológica de ${category} de ${option.cardName} — ${option.skillName}, ${option.damage} de dano, cooldown ${option.cooldownRounds}, ${option.effectChance}% de chance de ativar ${option.kind === "people" ? "a passiva" : option.kind === "element" ? "o efeito do elemento" : "a passiva e o efeito do elemento"}, usar paga ${option.hpCost} de HP (${option.hpCostPercent}%)${option.samePeople && option.sameElement ? ", mesma raça e elemento: HP extra" : option.samePeople ? ", mesma raça: HP extra" : option.sameElement ? ", mesmo elemento: HP extra" : ""}`
                 }
               >
-                {bioMatchup?.label && (
-                  <span
-                    className={`${styles.skillEfficacy} ${
-                      bioMatchup.multiplier > 1
-                        ? styles.skillEfficacyUp
-                        : styles.skillEfficacyDown
-                    }`}
-                    title={`${bioMatchup.label} contra ${p2.activeNexian.name}`}
-                    aria-label={`${bioMatchup.label} contra ${p2.activeNexian.name}`}
-                  >
-                    {bioMatchup.multiplier > 1 ? (
-                      <ArrowUpIcon size={15} />
-                    ) : (
-                      <ArrowDownIcon size={15} />
-                    )}
-                  </span>
-                )}
+                <span className={styles.skillOrbWrap}>
                 <span
                   className={styles.skillOrb}
                   style={
@@ -2593,6 +2681,24 @@ function BattleArenaInner({
                     kind={option.kind}
                     size={27}
                   />
+                </span>
+                {bioMatchup?.label && (
+                  <span
+                    className={`${styles.skillEfficacy} ${
+                      bioMatchup.multiplier > 1
+                        ? styles.skillEfficacyUp
+                        : styles.skillEfficacyDown
+                    }`}
+                    title={`${bioMatchup.label} contra ${p2.activeNexian.name}`}
+                    aria-label={`${bioMatchup.label} contra ${p2.activeNexian.name}`}
+                  >
+                    {bioMatchup.multiplier > 1 ? (
+                      <ArrowUpIcon size={13} />
+                    ) : (
+                      <ArrowDownIcon size={13} />
+                    )}
+                  </span>
+                )}
                 </span>
                 <span className={styles.skillPlaqueBody}>
                   <span className={styles.skillPlaqueName}>
@@ -3038,9 +3144,10 @@ function BattleArenaInner({
               onClick={(e) => e.stopPropagation()}
             >
               <button
-                className={styles.popupClose}
+                type="button"
+                className={styles.boxClose}
                 onClick={() => setSelectedEffect(null)}
-                aria-label="Fechar"
+                aria-label="Fechar efeito"
               >
                 ✕
               </button>
@@ -3076,6 +3183,14 @@ function BattleArenaInner({
               transition={{ type: "spring", stiffness: 300, damping: 24 }}
               onClick={(e) => e.stopPropagation()}
             >
+              <button
+                type="button"
+                className={styles.boxClose}
+                aria-label="Fechar"
+                onClick={() => setLeaveConfirmOpen(false)}
+              >
+                ✕
+              </button>
               <div className={styles.resultIcon}>
                 <ExitIcon size={38} />
               </div>
@@ -3086,19 +3201,24 @@ function BattleArenaInner({
                 Você volta para a escolha de oponente sem recompensa e sem
                 registrar vitória ou derrota.
               </p>
+              {/* Sair minimalista no padrão atual (30/12): quem
+                  compete é Continuar (principal vivo); sair é
+                  ghost pequeno, sem roubar a ação principal. */}
               <div className={styles.battleEndActions}>
-                <button
-                  className={styles.ghostButton}
+                <GameButton
+                  variant="primary"
                   onClick={() => setLeaveConfirmOpen(false)}
                 >
                   Continuar batalha
-                </button>
-                <button
+                </GameButton>
+                <GameButton
+                  variant="ghost"
+                  small
                   className={styles.leaveConfirmButton}
                   onClick={() => (onLeaveBattle ?? onChooseOpponent)?.()}
                 >
-                  <ExitIcon size={16} /> Sair da partida
-                </button>
+                  <ExitIcon size={15} /> Sair da partida
+                </GameButton>
               </div>
             </motion.div>
           </motion.div>
@@ -3313,39 +3433,15 @@ function BattleArenaInner({
           </button>
         </div>
 
-        {turnOrderNotice !== null && !battleOver && (() => {
-          const first = battleState.turnQueue[0];
-          if (!first) return null;
-          const starter =
-            first.side === "player1" ? p1.activeNexian : p2.activeNexian;
-          const other =
-            first.side === "player1" ? p2.activeNexian : p1.activeNexian;
-          const starterVel = starter.getEffectiveStat("vel");
-          const otherVel = other.getEffectiveStat("vel");
-          return (
-            <div className={styles.turnOrderBanner} role="status">
-              <HourglassIcon size={18} />{" "}
-              {starterVel === otherVel ? (
-                <>
-                  Empate de velocidade — <strong>{starter.name}</strong> começa
-                </>
-              ) : (
-                <>
-                  <strong>{starter.name}</strong> mais veloz (vel{" "}
-                  {formatStatValue(starterVel)}) começa
-                </>
-              )}
-            </div>
-          );
-        })()}
-
-        {battleState.isExtraActionTurn && !battleOver && (
-          <div className={styles.extraActionBanner}>
-            <SparkIcon size={14} /> Ação extra de{" "}
-            {battleState.currentTurn === "player1"
-              ? p1.activeNexian.name
-              : p2.activeNexian.name}{" "}
-            (velocidade dobrada — sinergia gerada pela metade)
+        {/* Aviso de velocidade acima dos cards/skills (30/12),
+            sem valor e fechando sozinho. */}
+        {speedNotice && !battleOver && (
+          <div
+            key={speedNotice.id}
+            className={styles.speedNotice}
+            role="status"
+          >
+            <HourglassIcon size={16} /> {speedNotice.text}
           </div>
         )}
 
@@ -3436,12 +3532,8 @@ function BattleArenaInner({
                 }`}
               />
               <div className={styles.groundShadow} aria-hidden="true" />
-              {battleState.currentTurn === side && !battleOver && (
-                <div className={styles.turnMarker} aria-hidden="true">
-                  <HourglassIcon size={22} />
-                  <span>{nexian.name}</span>
-                </div>
-              )}
+              {/* Sem marcador flutuante de turno sobre o nexian
+                  (30/12): a vez lê na placa acesa e na ordem. */}
               {isHit && (
                 <div
                   className={styles.impactFlash}
@@ -3543,6 +3635,8 @@ function BattleArenaInner({
                   <EffectFx
                     key={`fx-${anim.id}-${e.kind}-${i}`}
                     kind={e.kind}
+                    label={e.name}
+                    people={nexian.people}
                     ghostArt={
                       e.kind === "ilusao"
                         ? nexianArt(nexian.name, nexian.stage)
@@ -3608,29 +3702,18 @@ function BattleArenaInner({
                   <span />
                 </div>
               )}
-              {nexian.activeEffects
-                .filter((e) => !e.slot && !e.supportShield)
-                .slice(0, 3)
-                .map((e, i) => (
-                  <span
-                    key={`aura-${e.name}`}
-                    className={`${styles.statusAura} ${
-                      e.negative ||
-                      e.statsChanges.some((c) => c.value < 0)
-                        ? styles.statusAuraDebuff
-                        : styles.statusAuraBuff
-                    }`}
-                    style={
-                      {
-                        animationDelay: `${i * 0.45}s`,
-                        "--effect-origin": effectOrigin(e.name, nexian.people)
-                          .color,
-                      } as CSSProperties
-                    }
-                    aria-hidden="true"
-                  >
-                    <EffectGlyph name={e.name} people={nexian.people} size={21} />
-                  </span>
+              {/* Sem ícone orbitando sobre a cabeça (30/12): o
+                  efeito mora no ícone abaixo do life e aparece
+                  explícito ao aplicar e a cada tick. */}
+              {appliedFx
+                .filter((f) => f.side === side)
+                .map((f) => (
+                  <EffectFx
+                    key={`fx-applied-${f.id}`}
+                    kind="tick"
+                    label={f.name}
+                    people={nexian.people}
+                  />
                 ))}
               {nexian.stats.hp <= 0 && (
                 <div className={styles.koDust} aria-hidden="true">
@@ -3749,10 +3832,33 @@ function BattleArenaInner({
         <ActiveEffects side="player2" />
         <SupportRail side="player1" />
         <SupportRail side="player2" />
-        <ManaCrystals side="player1" />
-        <ManaCrystals side="player2" />
+        {/* Botão minimalista (30/12): ver os slots do oponente
+            sob demanda fora do turno dele. */}
+        {!battleOver && (
+          <button
+            type="button"
+            className={`${styles.opponentSlotsToggle} ${
+              showOpponentSlots ? styles.opponentSlotsToggleOn : ""
+            }`}
+            aria-pressed={showOpponentSlots}
+            aria-label={
+              showOpponentSlots
+                ? "Esconder equipamentos do oponente"
+                : "Mostrar equipamentos do oponente"
+            }
+            title={
+              showOpponentSlots
+                ? "Esconder equipamentos do oponente"
+                : "Mostrar equipamentos do oponente"
+            }
+            onClick={() => setShowOpponentSlots((open) => !open)}
+          >
+            <EyeIcon size={19} off={!showOpponentSlots} />
+          </button>
+        )}
         <AnimatePresence>
-          {(battleState.currentTurn === "player2" ||
+          {(showOpponentSlots ||
+            battleState.currentTurn === "player2" ||
             battleState.pendingReaction?.decisionSide === "player2" ||
             anim?.actor === "player2") &&
             !battleOver && (
@@ -3764,6 +3870,12 @@ function BattleArenaInner({
                 exit={{ x: 140, opacity: 0 }}
                 transition={{ type: "spring", stiffness: 260, damping: 26 }}
               >
+                {/* Mana do oponente escondida junto dos slots:
+                    horizontal, acima deles, só quando aparecem. */}
+                <ManaBar
+                  side="player2"
+                  className={styles.opponentManaBar}
+                />
                 <EquipmentSlots
                   side="player2"
                   label={`Equipamentos · ${p2.activeNexian.name}`}
@@ -3892,7 +4004,9 @@ function BattleArenaInner({
             <span>Deck</span>
             <span className={styles.cardsDrawerCount}>{allCards.length}</span>
           </button>
-          <EquipmentSlots
+          <div className={styles.playerSlotsColumn}>
+            <ManaBar side="player1" className={styles.playerManaBar} />
+            <EquipmentSlots
             side="player1"
             variant="strip"
             label={`Equipamentos · ${p1.activeNexian.name}`}
@@ -3903,11 +4017,11 @@ function BattleArenaInner({
             onSelect={setSelectedEffect}
             reactionBySlot={reactionBySlot}
             onReactSlot={(slot) => reactionSlotActions[slot]?.react()}
-            onDetailSlot={(slot) => reactionSlotActions[slot]?.detailAction()}
             onEmptySlot={openCardSlide}
             onHoverCard={openHoverCard}
             onHoverEnd={() => setHoverCard(null)}
-          />
+            />
+          </div>
         </div>
 
         <div className={styles.skillZone}>
@@ -4054,15 +4168,6 @@ function BattleArenaInner({
         )}
       </AnimatePresence>
 
-      {reactionDetailCard && (
-        <CardZoom
-          card={reactionDetailCard}
-          heading={reactionDetailCard.name}
-          meta={`${cardTypeLabel(reactionDetailCard)} · ${RARITY_LABELS[reactionDetailCard.rarity]} · ${SLOT_LABELS[reactionDetailCard.slot]}`}
-          effects={forgeEffectLines(reactionDetailCard)}
-          onClose={() => setReactionDetailCard(null)}
-        />
-      )}
 
       {dropZoom && cardDrop && (
         <CardZoom

@@ -671,3 +671,40 @@
     animation-duration: 2.2s;
   }
 }
+
+/* Ajustes 30/12: reação com ícone da peça pulsando junto do
+   nome (nome mais baixo, sem ofuscar o slot); mobile menor. */
+.slotReactionOverlay {
+  justify-content: flex-end;
+  gap: 0.22rem;
+  padding-bottom: 0.45rem;
+  background: color-mix(in srgb, var(--color-black) 22%, transparent);
+}
+.slotReactionOrb {
+  width: 46px;
+  height: 46px;
+  animation: slotReactionPulse 0.95s ease-in-out infinite;
+}
+.slotReactionLabel {
+  font-weight: 700;
+  font-size: 0.64rem;
+  background: color-mix(in srgb, var(--color-black) 68%, transparent);
+  animation: slotReactionPulse 0.95s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .slotReactionLabel { animation-duration: 2.2s; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  /* Slots menores no mobile (jogador e oponente). */
+  .fieldSlotsStrip .equipmentSlot { min-height: 62px; --mini-card-width: 38px; }
+  .fieldSlotsStrip .equipmentSlotGlyph { width: 32px; height: 32px; }
+  .fieldSlotsStrip .equipmentSlotFilled .equipmentSlotGlyph { width: 22px; height: 22px; }
+  .equipmentSlot { min-height: 50px; --mini-card-width: 28px; }
+  .slotReactionOrb { width: 36px; height: 36px; }
+  .slotReactionLabel { font-size: 0.56rem; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .fieldSlotsStrip { min-height: 0; }
+  .fieldSlotsStrip .equipmentSlots { min-height: 0; }
+  .fieldSlotsStrip .equipmentSlot { min-height: 0; height: 100%; }
+}

@@ -12364,3 +12364,237 @@
     padding: 0.4rem 1rem;
   }
 }
+
+/* ══ Ajustes Humberto 30/12 (PR #46) ═══════════════════════
+   Slots do oponente sob demanda, mana perto dos slots, sem
+   ícones flutuantes sobre o nexian, aviso de velocidade acima
+   dos cards/skills, seta dentro do ícone da skill, detalhes
+   minimalistas, fechar sempre no canto superior direito e
+   mobile menor (slots, skills e ordem do turno). */
+
+/* Fechar box: sempre ✕ no canto superior direito (padrão). */
+.boxClose {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.6rem;
+  z-index: 6;
+  width: var(--box-close-size);
+  height: var(--box-close-size);
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-orb);
+  border: 1px solid var(--box-close-border);
+  background: var(--box-close-bg);
+  color: var(--box-close-text);
+  font-size: 1rem;
+  cursor: pointer;
+}
+.boxClose:hover { filter: brightness(1.3); }
+.effectDetailCard { position: relative; }
+.leaveCard { position: relative; }
+/* Consumidores próximos no mesmo padrão (auditoria 30/12):
+   detalhes da placa e histórico já fecham no canto superior
+   direito; só alinham tamanho/cor ao token. */
+.plateDetailsClose,
+.popupClose {
+  width: var(--box-close-size);
+  height: var(--box-close-size);
+  min-width: var(--box-close-size);
+  border-radius: var(--radius-orb);
+  border: 1px solid var(--box-close-border);
+  background: var(--box-close-bg);
+  color: var(--box-close-text);
+}
+/* Sair minimalista: ghost pequeno, sem competir com a ação
+   principal (Continuar batalha). */
+.leaveConfirmButton {
+  clip-path: none;
+  min-height: 0;
+  border-color: color-mix(in srgb, var(--color-red-400) 45%, transparent);
+  color: var(--color-red-200);
+  font-weight: 600;
+  letter-spacing: 0.3px;
+}
+.battleMenuLeave { color: var(--color-red-200); font-weight: 600; }
+
+/* Botão minimalista dos slots do oponente: olho discreto na
+   borda direita, fora do caminho da ação principal. */
+.opponentSlotsToggle {
+  position: absolute;
+  right: max(0.55rem, env(safe-area-inset-right));
+  top: 44%;
+  z-index: 14;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-orb);
+  border: 1px solid var(--box-border);
+  background: var(--panel-soft);
+  box-shadow: var(--shadow-sm);
+  color: var(--color-text-dim);
+  cursor: pointer;
+}
+.opponentSlotsToggle:hover { color: var(--color-gold-200); }
+.opponentSlotsToggleOn {
+  border-color: var(--border-gold-strong);
+  color: var(--color-gold-200);
+  box-shadow: var(--shadow-sm), 0 0 14px color-mix(in srgb, var(--color-gold-400) 40%, transparent);
+}
+
+/* Mana do jogador: horizontal, logo acima dos slots, ~dobro. */
+.playerSlotsColumn {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.18rem;
+}
+.playerManaBar {
+  display: flex;
+  justify-content: flex-start;
+  padding-left: 0.1rem;
+}
+.playerManaBar .manaCrystals { flex-direction: row; gap: 3px; }
+.playerManaBar .manaCrystal {
+  width: var(--battle-mana-crystal-w);
+  height: var(--battle-mana-crystal-h);
+}
+.playerManaBar .manaCrystalFuture { opacity: 0.38; }
+.playerManaBar .manaCrystalSpent { opacity: 0.55; }
+/* Mana do oponente: horizontal acima dos slots dele, só junto. */
+.opponentManaBar {
+  position: absolute;
+  right: max(0.6rem, env(safe-area-inset-right));
+  bottom: calc(0.55rem + 122px);
+  width: min(460px, 40vw);
+  display: flex;
+  justify-content: flex-end;
+  pointer-events: none;
+}
+.opponentManaBar .manaCrystals { flex-direction: row; gap: 2px; }
+.opponentManaBar .manaCrystal {
+  width: var(--battle-mana-crystal-opp-w);
+  height: var(--battle-mana-crystal-opp-h);
+}
+.opponentManaBar .manaCrystalFuture { opacity: 0.38; }
+.opponentManaBar .manaCrystalSpent { opacity: 0.55; }
+
+/* Aviso de velocidade: acima dos cards/skills, sem valor. */
+.speedNotice {
+  position: absolute;
+  bottom: 0.7rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 32;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  max-width: min(92vw, 640px);
+  padding: 0.45rem 1.1rem;
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius-chip);
+  background: var(--panel-soft);
+  box-shadow: var(--shadow-md);
+  color: var(--color-text-strong);
+  font-family: var(--font-title);
+  font-size: clamp(0.82rem, 2vw, 1.05rem);
+  text-align: center;
+  pointer-events: none;
+  animation: speedNoticeIn 320ms ease both;
+}
+.speedNotice svg { color: var(--color-gold-200); flex-shrink: 0; }
+@keyframes speedNoticeIn {
+  from { opacity: 0; transform: translate(-50%, 12px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .speedNotice { animation: none; }
+}
+
+/* Seta de eficácia dentro/no ícone do elemento, canto superior
+   esquerdo do orbe — longe do selo de grau (superior direito). */
+.skillOrbWrap {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.skillEfficacy {
+  top: -5px;
+  right: auto;
+  left: -5px;
+  transform: none;
+  width: 19px;
+  height: 19px;
+  z-index: 6;
+}
+
+/* Detalhes do nexian: stats sem negrito, menores, minimalistas. */
+.detailStat { padding: 0.32rem 0.2rem; gap: 0.08rem; }
+.detailStatIcon svg { width: 16px; height: 16px; }
+.detailStatValue {
+  font-size: 0.82rem;
+  font-weight: 400;
+  letter-spacing: 0.2px;
+}
+.detailStatLabel { font-size: 0.56rem; font-weight: 500; }
+.detailStatSource { font-weight: 400; }
+.detailStatSource strong { font-weight: 500; }
+.detailStatSource em { font-weight: 500; }
+.platePassive strong { font-weight: 600; }
+
+/* Tick/aplicação genérica: mesma explosão no corpo, cor da
+   origem via --fxc (inline), essencial no reduced-motion. */
+.fxTick { --fxc: var(--color-gold-300); }
+
+/* Mobile paisagem: slots, skills e ordem do turno menores. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .boxClose, .plateDetailsClose, .popupClose {
+    width: var(--box-close-size-compact);
+    height: var(--box-close-size-compact);
+    min-width: var(--box-close-size-compact);
+  }
+  .opponentSlotsToggle { width: 34px; height: 34px; top: 40%; }
+  .playerManaBar .manaCrystal {
+    width: var(--battle-mana-crystal-w-compact);
+    height: var(--battle-mana-crystal-h-compact);
+  }
+  .opponentManaBar { bottom: calc(0.55rem + 82px); width: min(330px, 39vw); }
+  .opponentManaBar .manaCrystal { width: 22px; height: 15px; }
+  .speedNotice { bottom: 0.4rem; font-size: 0.8rem; padding: 0.32rem 0.8rem; }
+  /* Ordem do turno menor */
+  .turnQueue { font-size: 0.72rem; gap: 0.3rem; }
+  .turnQueueItem { padding: 0.16rem 0.5rem; gap: 0.28rem; }
+  .turnQueuePortrait { width: 20px; height: 20px; }
+  .turnQueueVel { font-size: 0.72em; }
+  /* Skills menores */
+  .skillZone .skillPlaque { min-height: 38px; }
+  .skillZone .skillOrb { width: 34px; height: 34px; }
+  .skillZone .skillOrb svg { width: 17px; height: 17px; }
+  .skillZone .skillPlaqueName { font-size: 0.54rem; }
+  .skillZone .skillPlaqueDetail { font-size: 0.52rem; }
+  .skillZone .skillDamage { font-size: 0.72rem; }
+  .skillEfficacy { width: 16px; height: 16px; top: -4px; left: -4px; }
+}
+
+/* Mobile: faixa inferior mais baixa — slots e skills encolhem
+   de verdade, campo ganha altura (30/12). */
+@media (max-height: 500px) and (orientation: landscape) {
+  .handStrip { height: 100px; }
+  .playerSlotsColumn { min-height: 0; }
+  .cardsDrawerButton { min-height: 0; }
+}
+
+/* Sair ghost de verdade (sem fundo vermelho competindo) e
+   faixa mobile sem cortar a segunda linha de skills. */
+.leaveConfirmButton {
+  background: var(--button-ghost-bg);
+  box-shadow: none;
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .handStrip { height: 112px; }
+  .skillZone .skillPlaque { min-height: 34px; }
+  .skillZone .skillOrb { width: 30px; height: 30px; }
+}

@@ -2682,13 +2682,20 @@ export class Battle {
         if (passive.animation)
           this.effectAnimationQueue.push({ kind: passive.animation, side });
       }
-      // Continuous damage ticks show on the body (25/12).
+      // Tick de qualquer efeito contínuo aparece no corpo a cada
+      // turno (Humberto 30/12): veneno, queimadura e os demais
+      // DoT/cura por turno, com o nome do efeito no evento.
       for (const effect of nexian.activeEffects) {
         if (!effect.hpPerTurn) continue;
-        if (effect.name === "Queimadura")
-          this.effectAnimationQueue.push({ kind: "queimadura", side });
-        else if (effect.name === "Veneno")
-          this.effectAnimationQueue.push({ kind: "veneno", side });
+        const kind =
+          effect.name === "Queimadura"
+            ? "queimadura"
+            : effect.name === "Veneno"
+              ? "veneno"
+              : effect.name === "Seiva Viva"
+                ? "seivaViva"
+                : "tick";
+        this.effectAnimationQueue.push({ kind, side, name: effect.name });
       }
       messages.push(...this.effectManager.processActiveEffects(nexian));
     }
