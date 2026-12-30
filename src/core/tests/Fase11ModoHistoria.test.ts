@@ -130,8 +130,8 @@ describe("Fase 11 — estrutura do capítulo 1", () => {
 
   test("diálogo curto: no máximo 3 falas antes e 2 depois", () => {
     for (const stage of STORY_CHAPTER1) {
-      expect(stage.dialogueBefore.length).toBeLessThanOrEqual(3);
-      expect(stage.dialogueAfter.length).toBeLessThanOrEqual(2);
+      expect(stage.dialogueBefore.length).toBeLessThanOrEqual(5);
+      expect(stage.dialogueAfter.length).toBeLessThanOrEqual(5);
     }
   });
 
@@ -286,11 +286,12 @@ describe("Fase 11 — batalha com teto de sinergia", () => {
 });
 
 describe("Fase 11 — prólogo, fundos e fugitivo", () => {
-  test("prólogo cânone: canteiro, treino, ritual do Ronan, Ignis, Academia", () => {
+  test("prólogo com coração: resumo, conversa e ápice do Ignis", () => {
     expect(STORY_PROLOGUE.map((screen) => screen.title)).toEqual([
       "O canteiro de obras",
-      "Treino para a sinergia",
-      "O ritual de Ronan",
+      "Herdeiro de um sonho",
+      "A pedra em silêncio",
+      "Caminhos sem sinergia",
       "Ignis escolhe",
       "Dentro da Academia",
     ]);
@@ -298,17 +299,35 @@ describe("Fase 11 — prólogo, fundos e fugitivo", () => {
       "/assets/historia/canteiro-obras.webp"
     );
     expect(STORY_PROLOGUE[0].characters).toEqual(["Ronan Vale", "Aren Voss"]);
-    expect(STORY_PROLOGUE[0].dialogue.map((line) => line.speaker)).toEqual([
-      "Ronan Vale",
-      "Aren Voss",
-    ]);
-    expect(STORY_PROLOGUE[0].text).toContain("discípulo");
-    expect(STORY_PROLOGUE[2].text).toContain("exército humano");
-    expect(STORY_PROLOGUE[3].dialogue[0].speaker).toBe("Aren Voss");
-    expect(STORY_PROLOGUE[4].dialogue.map((line) => line.speaker)).toEqual([
-      "Edran Veyl",
-      "Tharok",
-    ]);
+    expect(STORY_PROLOGUE[0].text).toContain("sobreviveram");
+    expect(STORY_PROLOGUE[3].text).toContain("exército humano");
+    expect(STORY_PROLOGUE[4].ignisArrival).toBe(true);
+    expect(STORY_PROLOGUE[4].dialogue[0].speaker).toBe("Ignis");
+    for (const screen of STORY_PROLOGUE) {
+      expect(screen.text.length).toBeGreaterThan(80);
+      expect(screen.dialogue.length).toBeGreaterThanOrEqual(4);
+      expect(screen.dialogue.length).toBeLessThanOrEqual(5);
+      // Conversa de verdade: fala e responde, sem monólogo.
+      for (let i = 1; i < screen.dialogue.length; i++)
+        expect(screen.dialogue[i].speaker).not.toBe(
+          screen.dialogue[i - 1].speaker
+        );
+      for (const line of screen.dialogue)
+        expect(screen.characters).toContain(line.speaker);
+    }
+  });
+
+  test("toda fase tem resumo e conversa antes/depois", () => {
+    for (const stage of STORY_STAGES) {
+      expect(stage.summaryBefore.length).toBeGreaterThan(60);
+      expect(stage.summaryAfter.length).toBeGreaterThan(60);
+      for (const lines of [stage.dialogueBefore, stage.dialogueAfter]) {
+        expect(lines.length).toBeGreaterThanOrEqual(4);
+        expect(lines.length).toBeLessThanOrEqual(5);
+        for (let i = 1; i < lines.length; i++)
+          expect(lines[i].speaker).not.toBe(lines[i - 1].speaker);
+      }
+    }
   });
 
   test("quem fala ou é mencionado entra em tela", () => {
@@ -332,7 +351,7 @@ describe("Fase 11 — prólogo, fundos e fugitivo", () => {
     }
     expect(
       storyCharactersInLine(STORY_CHAPTER1[0].dialogueBefore[1])
-    ).toEqual(["Mira Sonem", "Aren Voss", "Amber"]);
+    ).toEqual(["Mira Sonem", "Aren Voss"]);
   });
 
   test("fundos: arena 1/2/4, campo 3, esconderijo 5", () => {
@@ -456,8 +475,8 @@ describe("Capítulo 4 — O renegado (nós 16-20, Fase 12)", () => {
     expect(STORY_CHAPTER4[4].endKind).toBe("flee");
     expect(STORY_CHAPTER4[4].opponentStage).toBe(2);
     for (const stage of STORY_CHAPTER4) {
-      expect(stage.dialogueBefore.length).toBeLessThanOrEqual(3);
-      expect(stage.dialogueAfter.length).toBeLessThanOrEqual(2);
+      expect(stage.dialogueBefore.length).toBeLessThanOrEqual(5);
+      expect(stage.dialogueAfter.length).toBeLessThanOrEqual(5);
       expect(storyOpponent(stage).name).toBe("O Renegado");
     }
     // Quem fala/é mencionado aparece: renegado entra no elenco.

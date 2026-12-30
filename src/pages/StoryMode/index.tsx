@@ -29,6 +29,7 @@ import {
   storyEnergyCost,
   storyOpponent,
   storyPlayerDeck,
+  storyCastOf,
   storyStageUnlocked,
   type StoryStageDef,
 } from "../../core/services/StoryMode";
@@ -54,8 +55,8 @@ export default function StoryMode() {
     "prologue" | "map" | "dialogue" | "battle"
   >(() => (player && !player.story.prologueSeen ? "prologue" : "map"));
   const [prologueIndex, setPrologueIndex] = useState(0);
-  const [prologueLine, setPrologueLine] = useState(0);
-  const [dialogueIndex, setDialogueIndex] = useState(0);
+  const [prologueLine, setPrologueLine] = useState(-1);
+  const [dialogueIndex, setDialogueIndex] = useState(-1);
   const [battleKey, setBattleKey] = useState(0);
   const [notice, setNotice] = useState<string | null>(null);
   const playerLoadedRef = useRef(false);
@@ -114,7 +115,7 @@ export default function StoryMode() {
     setNotice(null);
     if (!payEnergy(stage)) return;
     setSelected(stage);
-    setDialogueIndex(0);
+    setDialogueIndex(-1);
     setPhase("dialogue");
   };
 
@@ -135,18 +136,28 @@ export default function StoryMode() {
 
   if (phase === "prologue") {
     const screen = STORY_PROLOGUE[prologueIndex];
-    const line = screen.dialogue[Math.min(prologueLine, screen.dialogue.length - 1)];
+    const line =
+      prologueLine >= 0
+        ? screen.dialogue[Math.min(prologueLine, screen.dialogue.length - 1)]
+        : null;
     const lastScene = prologueIndex >= STORY_PROLOGUE.length - 1;
     const lastLine = prologueLine >= screen.dialogue.length - 1;
     const last = lastScene && lastLine;
     return (
       <div
         className={styles.prologue}
-        style={{ backgroundImage: `url(${screen.background})` }}
+        style={{
+          backgroundImage: `url(${screen.background}), url(/assets/historia/arena-academia.webp)`,
+        }}
       >
         <div className={styles.prologueShade} />
         <div className={styles.prologueStage}>
-          {line && <StorySpeech line={line} cast={screen.characters} />}
+          <StorySpeech
+            key={screen.title}
+            line={line}
+            cast={screen.characters}
+            arrivalName={screen.ignisArrival ? "Ignis" : undefined}
+          />
           <div className={styles.prologueCard}>
           <div className={styles.prologueDots} aria-hidden="true">
             {STORY_PROLOGUE.map((item, i) => (
@@ -161,7 +172,9 @@ export default function StoryMode() {
             ))}
           </div>
           <h2 className={styles.prologueTitle}>{screen.title}</h2>
-          <p className={styles.prologueText}>{screen.text}</p>
+          {prologueLine < 0 && (
+            <p className={styles.prologueText}>{screen.text}</p>
+          )}
           <div className={styles.dialogueActions}>
             <GameButton variant="ghost" onClick={finishPrologue}>
               Pular prólogo
@@ -172,12 +185,12 @@ export default function StoryMode() {
                 if (last) finishPrologue();
                 else if (!lastLine) setPrologueLine((index) => index + 1);
                 else {
-                  setPrologueLine(0);
+                  setPrologueLine(-1);
                   setPrologueIndex((index) => index + 1);
                 }
               }}
             >
-              {last ? "Começar capítulo 1" : "Continuar"}
+              {last ? "Começar capítulo 1" : prologueLine < 0 ? "Ouvir a conversa" : "Continuar"}
             </GameButton>
           </div>
           </div>
@@ -217,7 +230,10 @@ export default function StoryMode() {
   }
 
   const dialogue = selected.dialogueBefore;
-  const line = dialogue[Math.min(dialogueIndex, dialogue.length - 1)];
+  const line =
+    dialogueIndex >= 0
+      ? dialogue[Math.min(dialogueIndex, dialogue.length - 1)]
+      : null;
 
   return (
     <div className={styles.container}>
@@ -296,7 +312,7 @@ export default function StoryMode() {
               className={styles.prologueReplay}
               onClick={() => {
                 setPrologueIndex(0);
-                setPrologueLine(0);
+                setPrologueLine(-1);
                 setPhase("prologue");
               }}
             >
@@ -398,21 +414,34 @@ export default function StoryMode() {
         </motion.section>
       </main>
 
-      {phase === "dialogue" && line && (
+      {phase === "dialogue" && (
         <div
           className={styles.dialogueOverlay}
           role="dialog"
           aria-modal="true"
           aria-label={`Diálogo da fase ${selected.number}`}
+          style={{
+            backgroundImage: `linear-gradient(180deg, transparent 20%, rgba(0,0,0,0.72)), url(${selected.background}), url(/assets/historia/arena-academia.webp)`,
+            backgroundSize: "cover",
+            backgroundPosition: "center",
+          }}
         >
           <div className={styles.dialogueStage}>
-            <StorySpeech line={line} />
+            <StorySpeech line={line} cast={storyCastOf(dialogue)} />
             <motion.div
               className={styles.dialogueCard}
               initial={{ opacity: 0, y: 24 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.3 }}
             >
+            {dialogueIndex < 0 && (
+              <>
+                <h2 className={styles.dialogueTitle}>
+                  Fase {selected.number} · {selected.title}
+                </h2>
+                <p className={styles.dialogueSummary}>{selected.summaryBefore}</p>
+              </>
+            )}
             <div className={styles.dialogueActions}>
               <GameButton
                 variant="ghost"
@@ -432,6 +461,8 @@ export default function StoryMode() {
                   <>
                     <SwordsIcon size={16} /> Lutar
                   </>
+                ) : dialogueIndex < 0 ? (
+                  "Ouvir a conversa"
                 ) : (
                   "Continuar"
                 )}

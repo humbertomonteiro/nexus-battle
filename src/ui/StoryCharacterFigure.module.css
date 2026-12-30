@@ -74,7 +74,100 @@
   width: min(150px, 70%);
   display: grid;
   place-items: end center;
-  color: var(--color-neutral-500);
-  opacity: 0.75;
+  color: var(--color-neutral-400);
+  opacity: 0.92;
   filter: drop-shadow(0 14px 18px color-mix(in srgb, var(--color-black) 62%, transparent));
+}
+
+.initials {
+  margin-top: -2.2rem;
+  font-family: var(--font-title);
+  font-size: 1rem;
+  letter-spacing: 2px;
+  color: var(--color-gold-200);
+}
+
+/* Ápice do prólogo: Ignis surge descendo com aura de fogo.
+   Movimento essencial — reduced-motion só encurta e suaviza. */
+.arrival {
+  animation: storyIgnisArrival 1600ms cubic-bezier(0.16, 0.84, 0.3, 1) both;
+}
+
+.arrivalAura {
+  position: absolute;
+  inset: 4% -12% 8%;
+  z-index: 0;
+  border-radius: var(--radius-orb);
+  background:
+    radial-gradient(circle at 50% 72%, color-mix(in srgb, var(--color-gold-300) 52%, transparent), transparent 34%),
+    radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--color-red-500) 58%, transparent), transparent 62%);
+  filter: blur(6px);
+  animation: storyIgnisAura 1600ms ease both;
+  pointer-events: none;
+}
+
+.arrival .nexian,
+.arrival .name {
+  position: relative;
+  z-index: 1;
+}
+
+@keyframes storyIgnisArrival {
+  0% {
+    opacity: 0;
+    transform: translateY(-34%) scale(0.84);
+    filter: brightness(1.8) saturate(1.35);
+  }
+  55% {
+    opacity: 1;
+    filter: brightness(1.35) saturate(1.2);
+  }
+  78% {
+    transform: translateY(1.5%) scale(1.02);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(-2%) scale(1);
+    filter: none;
+  }
+}
+
+@keyframes storyIgnisAura {
+  0% {
+    opacity: 0;
+    transform: scale(0.55);
+  }
+  45% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.95;
+    transform: scale(1.08);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arrival {
+    animation: storyIgnisArrivalReduced 420ms ease both;
+  }
+
+  .arrivalAura {
+    animation: storyIgnisAura 420ms ease both;
+  }
+}
+
+@keyframes storyIgnisArrivalReduced {
+  from {
+    opacity: 0;
+    transform: translateY(-6%);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(-2%);
+  }
+}
+
+.silhouette svg {
+  width: min(190px, 78%);
+  height: auto;
 }

@@ -286,6 +286,15 @@ export function storyCharactersInLine(line: StoryDialogueLine): string[] {
   return found;
 }
 
+/** Elenco fixo de uma conversa: todos que falam, em ordem. */
+export function storyCastOf(lines: StoryDialogueLine[]): string[] {
+  const cast: string[] = [];
+  for (const line of lines)
+    for (const name of storyCharactersInLine(line))
+      if (!cast.includes(name)) cast.push(name);
+  return cast.slice(0, 4);
+}
+
 export type StoryEndKind =
   | "interrupt" // professor interrompe (fase 1)
   | "draw" // empate roteirizado (fase 2)
@@ -323,6 +332,9 @@ export interface StoryStageDef {
   unlockLabel: string | null;
   /** Fundo da batalha da fase (Fase 11). */
   background: string;
+  /** Resumo da cena antes da conversa (Humberto 30/12). */
+  summaryBefore: string;
+  summaryAfter: string;
   dialogueBefore: StoryDialogueLine[];
   dialogueAfter: StoryDialogueLine[];
 }
@@ -355,14 +367,20 @@ export const STORY_CHAPTER1: StoryStageDef[] = [
     ],
     unlockLabel: null,
     background: "/assets/historia/arena-academia.webp",
+    summaryBefore: "Primeiro dia na Academia. Edran limita o treino a arma e escudo para Aren e Mira aprenderem a proteger os parceiros antes de tentar vencer.",
+    summaryAfter: "Edran encerra antes que o orgulho transforme treino em ferimento. O escudo de Aren segurou; Mira percebeu.",
     dialogueBefore: [
-      { speaker: "Edran Veyl", text: "Primeiro treino: só arma e escudo. Quero ver defesa, não força." },
-      { speaker: "Mira Sonem", text: "Não vou pegar leve, Aren. Amber também não." },
-      { speaker: "Amber", text: "Mostre que consegue proteger o Ignis." },
+      { speaker: "Edran Veyl", text: "Arma e escudo. Hoje ninguém prova força; prova que sabe proteger o parceiro." },
+      { speaker: "Mira Sonem", text: "Ouviu, Aren? Não vou pegar leve só porque é o primeiro dia." },
+      { speaker: "Aren Voss", text: "Não pega. Se eu cair no treino, aprendo antes de cair de verdade." },
+      { speaker: "Amber", text: "Então fique entre mim e o Ignis. Quero ver essa coragem de perto." },
+      { speaker: "Ignis", text: "Ele fica. E eu não pretendo facilitar para nenhum dos dois." },
     ],
     dialogueAfter: [
-      { speaker: "Edran Veyl", text: "Chega. Vocês dois já mostraram o que eu precisava ver." },
-      { speaker: "Mira Sonem", text: "Nada mal para o primeiro dia." },
+      { speaker: "Edran Veyl", text: "Chega. O escudo entrou na hora certa e ninguém saiu ferido." },
+      { speaker: "Mira Sonem", text: "Nada mal, Aren. Você protegeu o Ignis sem hesitar." },
+      { speaker: "Aren Voss", text: "Quase perdi o tempo da reação. Preciso treinar mais." },
+      { speaker: "Amber", text: "Reconhecer isso já é começo. Amanhã, tente me acompanhar." },
     ],
   },
   {
@@ -388,14 +406,20 @@ export const STORY_CHAPTER1: StoryStageDef[] = [
     ],
     unlockLabel: "Decks abertos",
     background: "/assets/historia/arena-academia.webp",
+    summaryBefore: "Kael ainda lembra do ritual: Storm o escolheu diante da arena inteira. Agora quer mostrar que Aren não é o único nome comentado na Academia.",
+    summaryAfter: "Nenhum dos dois cede. O empate irrita Kael, mas Edran enxerga dois rivais que vão empurrar um ao outro para cima.",
     dialogueBefore: [
-      { speaker: "Kael Adller", text: "Prestem atenção. Storm e eu vamos dominar os céus." },
-      { speaker: "Storm", text: "Lute ao meu lado, humano — e tente acompanhar.", mentions: ["Kael Adller"] },
-      { speaker: "Edran Veyl", text: "Agora vale o deck inteiro: armadura e reação também." },
+      { speaker: "Kael Adller", text: "No ritual, Storm desceu para mim diante de todos. Hoje você vai entender por quê." },
+      { speaker: "Aren Voss", text: "Eu estava lá, Kael. Também vi o Ignis escolher alguém sem clã." },
+      { speaker: "Storm", text: "Palavras bonitas. Consegue acompanhar quando o céu começar a cair?" },
+      { speaker: "Ignis", text: "Tente me atingir primeiro. Depois falamos de céu." },
+      { speaker: "Edran Veyl", text: "Deck inteiro, armadura e reação. Sem destruir a arena, por favor." },
     ],
     dialogueAfter: [
-      { speaker: "Edran Veyl", text: "Empate. Dois rivais do mesmo tamanho — isso é raro." },
-      { speaker: "Kael Adller", text: "Da próxima vez eu ganho, Aren." },
+      { speaker: "Edran Veyl", text: "Empate. Dois rivais do mesmo tamanho — e nenhum dos dois satisfeito." },
+      { speaker: "Kael Adller", text: "Não comemora, Aren. Da próxima vez, um de nós cai." },
+      { speaker: "Aren Voss", text: "Então treina. Eu não vou ficar esperando você melhorar sozinho." },
+      { speaker: "Storm", text: "Gostei dele, Kael. Pena que o parceiro dele também não recua." },
     ],
   },
   {
@@ -421,13 +445,19 @@ export const STORY_CHAPTER1: StoryStageDef[] = [
     ],
     unlockLabel: "Forja aberta: aprimorar",
     background: "/assets/historia/campo-missao.webp",
+    summaryBefore: "Pegadas recentes cercam os muros da Academia. Um Drakony estágio II, sem parceiro humano, observa os cadetes de longe demais para ser coincidência.",
+    summaryAfter: "O fugitivo recua, mas para no alto da trilha e olha para Ignis antes de sumir. Não parecia medo; parecia reconhecimento.",
     dialogueBefore: [
-      { speaker: "Edran Veyl", text: "Um drakony sem parceiro rondando a Academia. Afastem ele.", mentions: ["Drakony Fugitivo", "Aren Voss", "Ignis"] },
-      { speaker: "Ignis", text: "Sem humano, sem cards. Só o corpo dele contra nós dois.", mentions: ["Drakony Fugitivo", "Aren Voss"] },
+      { speaker: "Edran Veyl", text: "Ele não tem parceiro, então não materializa cards. Mas o corpo dele basta para matar um cadete distraído." },
+      { speaker: "Aren Voss", text: "A gente afasta ele sem encurralar. Se fugir, seguimos o rastro." },
+      { speaker: "Ignis", text: "Ele está olhando para mim, Aren. Não para a Academia." },
+      { speaker: "Aren Voss", text: "Então fica perto. Se ele veio por você, vai ter que passar por nós dois." },
     ],
     dialogueAfter: [
-      { speaker: "Ignis", text: "Ele fugiu... mas olhou para trás. Vai voltar.", mentions: ["Drakony Fugitivo"] },
-      { speaker: "Edran Veyl", text: "Bom trabalho. Pegue esse metal e aprenda a aprimorar na forja." },
+      { speaker: "Ignis", text: "Ele fugiu... mas olhou para trás. Como se quisesse confirmar quem eu sou." },
+      { speaker: "Aren Voss", text: "Você conhece aquele Drakony?" },
+      { speaker: "Ignis", text: "Não. E é isso que me incomoda." },
+      { speaker: "Edran Veyl", text: "Guardem a pergunta. Por enquanto, peguem o metal e aprendam a aprimorar na forja." },
     ],
   },
   {
@@ -453,13 +483,19 @@ export const STORY_CHAPTER1: StoryStageDef[] = [
     ],
     unlockLabel: "Sinergia destravada · Relíquias abertas",
     background: "/assets/historia/arena-academia.webp",
+    summaryBefore: "Edran coloca Aren diante de Tharok, estágio III, sem prometer vitória. A lição é sobreviver quando a diferença de estágio fecha todas as saídas fáceis.",
+    summaryAfter: "Aren aguenta os três rounds. Edran finalmente destrava a sinergia e entrega a primeira relíquia: confiança também se conquista em pé.",
     dialogueBefore: [
-      { speaker: "Tharok", text: "Estágio III, garoto. Não confunda desenvolvimento com invencibilidade.", mentions: ["Aren Voss"] },
-      { speaker: "Edran Veyl", text: "Sobreviva três rounds. Quero ver como você luta sem saída.", mentions: ["Aren Voss", "Ignis", "Tharok"] },
+      { speaker: "Tharok", text: "Estágio III, garoto. Não confunda ter sido escolhido com estar pronto." },
+      { speaker: "Aren Voss", text: "Não confundo. Só não vou baixar a cabeça antes da primeira pancada." },
+      { speaker: "Edran Veyl", text: "Sobreviva três rounds. Quero ver o que você faz quando vencer não é opção." },
+      { speaker: "Ignis", text: "Então ele aprende comigo. Ninguém encosta no Aren sem passar pelo fogo." },
     ],
     dialogueAfter: [
-      { speaker: "Edran Veyl", text: "Contra um estágio maior, a saída é a evolução temporária: sinergia cheia." },
-      { speaker: "Tharok", text: "Agora a sinergia de vocês está destravada. Use com cabeça.", mentions: ["Aren Voss", "Ignis"] },
+      { speaker: "Edran Veyl", text: "Você ficou de pé. Agora entende: sinergia cheia abre a evolução temporária." },
+      { speaker: "Aren Voss", text: "É o que faltava contra o fugitivo." },
+      { speaker: "Tharok", text: "Use com cabeça. Poder emprestado cobra o corpo depois." },
+      { speaker: "Ignis", text: "Quando chegar a hora, eu aguento. Confia em mim, Aren." },
     ],
   },
   {
@@ -485,13 +521,19 @@ export const STORY_CHAPTER1: StoryStageDef[] = [
     ],
     unlockLabel: "Receita de arma comum",
     background: "/assets/historia/esconderijo-fugitivo.webp",
+    summaryBefore: "O rastro termina num esconderijo entre rochas queimadas. O fugitivo voltou mais forte, e desta vez não pretende apenas observar Ignis.",
+    summaryAfter: "O fugitivo cai. Na parede do esconderijo, marcas antigas cercam um símbolo que ninguém da Academia reconhece.",
     dialogueBefore: [
-      { speaker: "Ignis", text: "Ele voltou. Mais forte — e sem medo dessa vez.", mentions: ["Drakony Fugitivo"] },
-      { speaker: "Aren Voss", text: "Então é agora: sinergia cheia e evolução temporária." },
+      { speaker: "Ignis", text: "Ele voltou. E agora não está só olhando." },
+      { speaker: "Aren Voss", text: "Sinergia destravada, relíquia no braço e você comigo. A gente termina isso." },
+      { speaker: "Edran Veyl", text: "Cuidado: estágio II encurralado luta pior que estágio II com saída." },
+      { speaker: "Aren Voss", text: "Então não damos saída. Ignis, quando eu chamar, evolui." },
     ],
     dialogueAfter: [
-      { speaker: "Edran Veyl", text: "Vocês venceram um estágio II sozinhos. A Academia viu isso.", mentions: ["Aren Voss", "Ignis", "Drakony Fugitivo"] },
-      { speaker: "Ignis", text: "Que venha o próximo capítulo." },
+      { speaker: "Edran Veyl", text: "Vocês venceram um estágio II sozinhos. A Academia inteira vai ouvir isso." },
+      { speaker: "Ignis", text: "E o símbolo na parede? Alguém marcou este lugar antes dele." },
+      { speaker: "Aren Voss", text: "Então o fugitivo não era o começo. Era só o mensageiro." },
+      { speaker: "Mira Sonem", text: "Seja quem for, agora sabe que vocês dois não recuam." },
     ],
   },
 ];
@@ -531,13 +573,19 @@ export const STORY_CHAPTER2: StoryStageDef[] = [
     ],
     unlockLabel: "Forja: Construir aberto",
     background: "/assets/historia/arena-academia.webp",
+    summaryBefore: "O empate com Kael virou conversa nos corredores. Ele pede revanche sem professor para interromper e sem desculpa para o resultado.",
+    summaryAfter: "Aren vence. Kael demora a baixar a manopla, mas reconhece: a forja da Academia também pertence a quem chegou sem sobrenome.",
     dialogueBefore: [
       { speaker: "Kael Adller", text: "Empate não me serve, Aren. Hoje um dos dois cai." },
-      { speaker: "Storm", text: "Sem professor para interromper desta vez.", mentions: ["Edran Veyl"] },
+      { speaker: "Storm", text: "Sem Edran para encerrar quando ficar interessante." },
+      { speaker: "Aren Voss", text: "Você pediu a revanche. Não reclama quando eu aceitar de verdade." },
+      { speaker: "Ignis", text: "Fala menos, Storm. O céu também queima." },
     ],
     dialogueAfter: [
-      { speaker: "Kael Adller", text: "Você ganhou... A forja da Academia é sua também, então." },
-      { speaker: "Ignis", text: "Construir o próprio equipamento. Era o que faltava." },
+      { speaker: "Kael Adller", text: "Você ganhou. Sem interrupção, sem desculpa... ganhou." },
+      { speaker: "Aren Voss", text: "E você me obrigou a lutar melhor. Isso também conta." },
+      { speaker: "Ignis", text: "Construir o próprio equipamento agora. Era o que faltava." },
+      { speaker: "Kael Adller", text: "Constrói bem, então. Quero perder para uma arma decente na próxima." },
     ],
   },
   {
@@ -563,13 +611,19 @@ export const STORY_CHAPTER2: StoryStageDef[] = [
     ],
     unlockLabel: "Forja: Fundir aberto",
     background: "/assets/historia/arena-academia.webp",
+    summaryBefore: "Mira não esqueceu o primeiro treino interrompido. Desta vez Amber luta sem segurar a luz, e Aren precisa provar que aprendeu a reagir.",
+    summaryAfter: "Mira aceita a derrota com um sorriso raro. Os fragmentos de relíquia nas mãos de Aren apontam o próximo passo: fundir.",
     dialogueBefore: [
-      { speaker: "Mira Sonem", text: "No primeiro treino o professor parou. Hoje, não." },
-      { speaker: "Amber", text: "Luz e gelo, Aren. Mostre que aprendeu." },
+      { speaker: "Mira Sonem", text: "No primeiro treino, Edran parou a luta. Hoje ele só assiste." },
+      { speaker: "Aren Voss", text: "Então mostra tudo, Mira. Não quero vencer uma versão contida de vocês." },
+      { speaker: "Amber", text: "Luz e gelo, Aren. Se piscar, perde o Ignis de vista." },
+      { speaker: "Ignis", text: "Pode vir. Eu enxergo no escuro e no brilho." },
     ],
     dialogueAfter: [
-      { speaker: "Mira Sonem", text: "Você venceu de verdade. Fundir relíquias é o próximo passo." },
-      { speaker: "Amber", text: "Guarde esses fragmentos. Vai precisar deles." },
+      { speaker: "Mira Sonem", text: "Você venceu de verdade. Sem professor, sem sorte." },
+      { speaker: "Amber", text: "Guarde os fragmentos. Fundir relíquias exige paciência, não pressa." },
+      { speaker: "Aren Voss", text: "Você está me ensinando depois de perder?" },
+      { speaker: "Ignis", text: "Ela está. Presta atenção antes que ela mude de ideia." },
     ],
   },
   {
@@ -595,13 +649,19 @@ export const STORY_CHAPTER2: StoryStageDef[] = [
     ],
     unlockLabel: null,
     background: "/assets/historia/campo-missao.webp",
+    summaryBefore: "Trabalhadores abandonaram a trilha depois de ouvir rosnados entre as árvores. Uma Lykara sem parceiro caça perto demais da estrada da Academia.",
+    summaryAfter: "A Lykara recua para a mata. A trilha reabre, mas as marcas nas árvores mostram que ela também fugia de alguma coisa.",
     dialogueBefore: [
-      { speaker: "Edran Veyl", text: "Uma Lykara sem parceiro atacando a trilha. Sem cards do lado dela." },
-      { speaker: "Ignis", text: "Rápida e brava. Não deixa ela ditar o ritmo.", mentions: ["Lykara"] },
+      { speaker: "Edran Veyl", text: "Lykara sem parceiro: rápida, territorial e sem cards do lado dela." },
+      { speaker: "Aren Voss", text: "A gente expulsa sem matar. Ela não escolheu essa trilha à toa." },
+      { speaker: "Ignis", text: "Ela está com medo, Aren. Medo deixa qualquer fera mais perigosa." },
+      { speaker: "Aren Voss", text: "Então fica entre ela e a estrada. Eu cuido do resto." },
     ],
     dialogueAfter: [
-      { speaker: "Ignis", text: "Ela recuou para a mata. A trilha está livre.", mentions: ["Lykara"] },
-      { speaker: "Edran Veyl", text: "Bom. Amanhã é a minha prova — descanse." },
+      { speaker: "Ignis", text: "Ela recuou. Mas olha as marcas: não era só território." },
+      { speaker: "Aren Voss", text: "Algo maior passou por aqui e empurrou ela para a trilha." },
+      { speaker: "Edran Veyl", text: "Anotado. Amanhã é minha prova; não chegue quebrado." },
+      { speaker: "Ignis", text: "Ele chega inteiro. Eu garanto." },
     ],
   },
   {
@@ -628,13 +688,19 @@ export const STORY_CHAPTER2: StoryStageDef[] = [
     ],
     unlockLabel: null,
     background: "/assets/historia/arena-academia.webp",
+    summaryBefore: "A prova de Edran não pede vitória, pede permanência: quatro rounds contra Tharok, estágio III, sem fugir da arena nem da própria limitação.",
+    summaryAfter: "Aren passa. Tharok reconhece a mudança e Edran marca o exame final contra Mira e Amber já no estágio II.",
     dialogueBefore: [
-      { speaker: "Tharok", text: "Quatro rounds contra um estágio III. Sem fugir." },
-      { speaker: "Edran Veyl", text: "Se passar, o exame final é contra a Mira." },
+      { speaker: "Tharok", text: "Quatro rounds contra um estágio III. Sem fugir, sem implorar pausa." },
+      { speaker: "Aren Voss", text: "Da última vez foram três. Você está aumentando a lição ou a confiança?" },
+      { speaker: "Edran Veyl", text: "Os dois. Se passar, enfrenta Mira no exame final." },
+      { speaker: "Ignis", text: "Então passamos. E depois buscamos a Amber para o nosso lado." },
     ],
     dialogueAfter: [
       { speaker: "Edran Veyl", text: "Passou. Amanhã, Mira e Amber sem segurar a mão." },
-      { speaker: "Tharok", text: "E se vencer... a Amber luta ao seu lado como suporte.", mentions: ["Aren Voss"] },
+      { speaker: "Aren Voss", text: "E se eu vencer?" },
+      { speaker: "Tharok", text: "A Amber luta ao seu lado como suporte. Se merecer." },
+      { speaker: "Ignis", text: "Merecemos. Só falta provar na arena." },
     ],
   },
   {
@@ -664,14 +730,20 @@ export const STORY_CHAPTER2: StoryStageDef[] = [
     ],
     unlockLabel: "Suporte aberto · Amber na esquadra",
     background: "/assets/historia/arena-academia.webp",
+    summaryBefore: "Exame final. Mira e Amber chegam em estágio II, e a recompensa não é só aprovação: é Amber lutando ao lado de Ignis como suporte.",
+    summaryAfter: "A arena aplaude de pé. Amber atravessa o campo e para ao lado de Ignis: a esquadra de Aren finalmente começa.",
     dialogueBefore: [
-      { speaker: "Mira Sonem", text: "Exame final, Aren. Amber já está no estágio II." },
-      { speaker: "Amber", text: "Vença, e eu luto ao lado do Ignis como suporte.", mentions: ["Aren Voss"] },
-      { speaker: "Ignis", text: "Então não vou decepcionar." },
+      { speaker: "Mira Sonem", text: "Exame final, Aren. Amber já está no estágio II e eu não vou facilitar." },
+      { speaker: "Aren Voss", text: "Não facilita. Se eu passar, quero saber que foi de verdade." },
+      { speaker: "Amber", text: "Vença, e eu luto ao lado do Ignis como suporte." },
+      { speaker: "Ignis", text: "Então vem, Amber. Mostra essa luz toda." },
+      { speaker: "Edran Veyl", text: "Comecem. E lembrem: exame também é caráter." },
     ],
     dialogueAfter: [
       { speaker: "Edran Veyl", text: "Aprovado. A esquadra de suporte está aberta para você." },
-      { speaker: "Amber", text: "Conte comigo, Aren. E com o Ignis." },
+      { speaker: "Amber", text: "Conte comigo, Aren. E você também, Ignis." },
+      { speaker: "Aren Voss", text: "Bem-vinda à equipe, Amber." },
+      { speaker: "Ignis", text: "Só não tenta me apagar com esse brilho todo." },
     ],
   },
 ];
@@ -710,13 +782,19 @@ export const STORY_CHAPTER3: StoryStageDef[] = [
     ],
     unlockLabel: "Receita biológica de arma",
     background: "/assets/historia/esconderijo-fugitivo.webp",
+    summaryBefore: "No esconderijo do fugitivo, um cheiro novo mistura trevas e fogo. Varkoth vigia a Academia, e no chão há fragmentos que não deveriam existir.",
+    summaryAfter: "Varkoth foge deixando fragmento biológico para trás. Alguém está transformando partes de nexians em arma — e quer ser notado.",
     dialogueBefore: [
       { speaker: "Ignis", text: "Trevas e fogo... alguém mandou esse Varkoth vigiar a Academia." },
-      { speaker: "Aren Voss", text: "Então ele vai nos dizer quem. Depois da luta.", mentions: ["Varkoth", "Ignis"] },
+      { speaker: "Aren Voss", text: "Então ele responde depois da luta. Quem mandou você?" },
+      { speaker: "Edran Veyl", text: "Cuidado. Nexian sem parceiro encurralado não negocia, morde." },
+      { speaker: "Aren Voss", text: "Não vou encurralar. Só vou fechar a saída até ele falar." },
     ],
     dialogueAfter: [
-      { speaker: "Edran Veyl", text: "Fragmento biológico no rastro dele. Isso é arma de gente grande.", mentions: ["Varkoth"] },
-      { speaker: "Ignis", text: "E ele não estava sozinho. Tem mais cheiro na mata.", mentions: ["Varkoth"] },
+      { speaker: "Edran Veyl", text: "Fragmento biológico no rastro dele. Isso é arma de gente grande." },
+      { speaker: "Aren Voss", text: "Alguém está usando nexians como mensageiros e material." },
+      { speaker: "Ignis", text: "E ele não estava sozinho. Tem mais cheiro na mata." },
+      { speaker: "Edran Veyl", text: "Então seguimos o rastro antes que apaguem o resto." },
     ],
   },
   {
@@ -742,13 +820,19 @@ export const STORY_CHAPTER3: StoryStageDef[] = [
     ],
     unlockLabel: null,
     background: "/assets/historia/campo-missao.webp",
+    summaryBefore: "A trilha amanhece com marcas de ferrão nas árvores. Mentis, um Kheprid de veneno e vento, espera onde a estrada estreita.",
+    summaryAfter: "Mentis cai e deixa núcleos elementais. Não é saque comum: é matéria-prima para armas biológicas.",
     dialogueBefore: [
-      { speaker: "Edran Veyl", text: "Kheprid na trilha: veneno e vento. Não deixe o ferrão encostar.", mentions: ["Mentis", "Aren Voss", "Ignis"] },
-      { speaker: "Ignis", text: "Rápido ele é. Mas eu também sou.", mentions: ["Mentis"] },
+      { speaker: "Edran Veyl", text: "Kheprid na trilha: veneno, vento e ferrão rápido. Não deixe encostar." },
+      { speaker: "Ignis", text: "Rápido ele é. Mas eu também sou." },
+      { speaker: "Aren Voss", text: "Amber cobre o lado cego. Ignis, não persegue sozinho." },
+      { speaker: "Edran Veyl", text: "Boa. Quem manda neles quer vocês separados." },
     ],
     dialogueAfter: [
       { speaker: "Ignis", text: "Núcleo elemental... estão montando armas biológicas." },
       { speaker: "Edran Veyl", text: "E usando nexians sem parceiro como mensageiros." },
+      { speaker: "Aren Voss", text: "Mensageiro de quem, Edran?" },
+      { speaker: "Ignis", text: "De alguém que conhece a Academia por dentro." },
     ],
   },
   {
@@ -774,13 +858,19 @@ export const STORY_CHAPTER3: StoryStageDef[] = [
     ],
     unlockLabel: "Segundo slot de suporte aberto",
     background: "/assets/historia/arena-academia.webp",
+    summaryBefore: "Uma Etheren surge dentro da própria arena, entre os alvos de treino. Sylphira não veio lutar por território; veio testar a esquadra de Aren.",
+    summaryAfter: "Sylphira desaparece na ilusão, mas Aren lutou com Amber ao lado sem perder o ritmo. Edran libera o segundo slot de suporte.",
     dialogueBefore: [
-      { speaker: "Mira Sonem", text: "Uma Etheren dentro da arena, Aren. Ilusão é o truque dela.", mentions: ["Sylphira"] },
-      { speaker: "Amber", text: "Eu seguro um lado. Você precisa de outro suporte.", mentions: ["Aren Voss", "Ignis", "Sylphira"] },
+      { speaker: "Mira Sonem", text: "Uma Etheren dentro da arena, Aren. Ilusão é o truque dela." },
+      { speaker: "Aren Voss", text: "Amber, fica no meu lado esquerdo. Ignis, não ataca o primeiro vulto." },
+      { speaker: "Amber", text: "Eu seguro um lado. Você precisa aprender a confiar em dois suportes." },
+      { speaker: "Ignis", text: "Confio. Só não gosto de lutar contra sombra." },
     ],
     dialogueAfter: [
-      { speaker: "Edran Veyl", text: "Você lutou com a Amber ao lado e venceu. Segundo slot liberado.", mentions: ["Aren Voss"] },
+      { speaker: "Edran Veyl", text: "Você lutou com a Amber ao lado e venceu. Segundo slot liberado." },
       { speaker: "Mira Sonem", text: "Agora sua esquadra é de verdade." },
+      { speaker: "Aren Voss", text: "Então quem mandou a Sylphira já sabe disso também." },
+      { speaker: "Amber", text: "Que saiba. Não estamos mais sozinhos." },
     ],
   },
   {
@@ -806,13 +896,19 @@ export const STORY_CHAPTER3: StoryStageDef[] = [
     ],
     unlockLabel: null,
     background: "/assets/historia/campo-missao.webp",
+    summaryBefore: "Jeneryn bloqueia a estrada como uma muralha viva. Terra pura, defesa absurda e o mesmo cheiro de fragmento biológico no rastro.",
+    summaryAfter: "A muralha quebra, mas o rastro esfria. Ignis sente o corpo mudar: nível quinze não é só número, é porta.",
     dialogueBefore: [
-      { speaker: "Ignis", text: "Terra pura, defesa de muralha. Isso vai demorar.", mentions: ["Jeneryn"] },
-      { speaker: "Aren Voss", text: "Então a gente quebra a muralha com calma.", mentions: ["Jeneryn", "Ignis"] },
+      { speaker: "Ignis", text: "Terra pura, defesa de muralha. Isso vai demorar." },
+      { speaker: "Aren Voss", text: "Então quebramos com calma. Sem gastar tudo no primeiro golpe." },
+      { speaker: "Edran Veyl", text: "Quem manda neles está comprando tempo com o corpo dos outros." },
+      { speaker: "Ignis", text: "Tempo para quê? É isso que eu quero saber." },
     ],
     dialogueAfter: [
       { speaker: "Edran Veyl", text: "O rastro esfriou. Quem manda neles sabe se esconder." },
       { speaker: "Ignis", text: "Mas eu sinto... estou perto de mudar de verdade." },
+      { speaker: "Aren Voss", text: "Evolução permanente?" },
+      { speaker: "Edran Veyl", text: "Antes, um duelo de verdade. Contra mim e o Tharok." },
     ],
   },
   {
@@ -838,13 +934,19 @@ export const STORY_CHAPTER3: StoryStageDef[] = [
     ],
     unlockLabel: "Ignis nível 15: evolução permanente",
     background: "/assets/historia/arena-academia.webp",
+    summaryBefore: "Sem sobreviver, sem interrupção: Aren precisa vencer Edran e Tharok, estágio III, para provar que Ignis está pronto para evoluir de verdade.",
+    summaryAfter: "Tharok baixa a cabeça em respeito. Ignis sente as escamas pedirem outra forma: o estágio II espera na tela de evolução.",
     dialogueBefore: [
-      { speaker: "Tharok", text: "Sem sobreviver desta vez, garoto. Vença um estágio III.", mentions: ["Aren Voss", "Ignis"] },
-      { speaker: "Edran Veyl", text: "Se vencer, o Ignis está pronto para evoluir de verdade.", mentions: ["Aren Voss"] },
+      { speaker: "Tharok", text: "Sem sobreviver desta vez, garoto. Vença um estágio III." },
+      { speaker: "Aren Voss", text: "Você me ensinou a ficar de pé. Agora vou mostrar que aprendi a avançar." },
+      { speaker: "Edran Veyl", text: "Se vencer, o Ignis está pronto para evoluir de verdade." },
+      { speaker: "Ignis", text: "Então não segura a mão, Tharok. Eu também não vou segurar." },
     ],
     dialogueAfter: [
       { speaker: "Tharok", text: "Você venceu. O estágio II espera o Ignis na tela de evolução." },
       { speaker: "Ignis", text: "Aren... eu sinto o corpo pedindo a mudança." },
+      { speaker: "Aren Voss", text: "Então mudamos juntos. Como sempre." },
+      { speaker: "Edran Veyl", text: "E depois voltamos ao rastro. Quem usa nexians não parou." },
     ],
   },
 ];
@@ -872,13 +974,19 @@ export const STORY_CHAPTER4: StoryStageDef[] = [
     materials: { "corrupted-fragment": 3, "relic-fragment": 2 },
     starObjectives: ["Vencer Varkoth", "Vencer com Ignis acima de metade do HP", "Usar uma reação"],
     unlockLabel: null, background: "/assets/historia/esconderijo-fugitivo.webp",
+    summaryBefore: "Varkoth voltou ao esconderijo, mas agora um humano materializa cards para ele. Não há sinergia ali; há contrato, preço e um informante testando Aren.",
+    summaryAfter: "O homem se apresenta como o informante procurado. Não foge: sorri, como quem já vendeu a próxima informação antes de entregá-la.",
     dialogueBefore: [
       { speaker: "Ignis", text: "O Varkoth voltou — e agora tem um humano materializando cards para ele." },
-      { speaker: "O Renegado", text: "Não é parceiro, garoto. É contrato. Mostre se vale o preço.", mentions: ["Aren Voss", "Varkoth"] },
+      { speaker: "O Renegado", text: "Não é parceiro, garoto. É contrato. Mostre se vale o preço." },
+      { speaker: "Aren Voss", text: "Você usa nexian como ferramenta e ainda quer cobrar?" },
+      { speaker: "O Renegado", text: "Ferramenta não escolhe. Eu escolhi sair da Academia; ele escolheu o pagamento." },
     ],
     dialogueAfter: [
-      { speaker: "O Renegado", text: "Interessante. O informante que vocês procuram... sou eu.", mentions: ["Aren Voss", "Ignis"] },
-      { speaker: "Aren Voss", text: "Então para de fugir e fala quem mandou os nexians.", mentions: ["O Renegado"] },
+      { speaker: "O Renegado", text: "Interessante. O informante que vocês procuram... sou eu." },
+      { speaker: "Aren Voss", text: "Então para de fugir e fala quem mandou os nexians." },
+      { speaker: "Ignis", text: "Ele não vai falar de graça, Aren. Dá para sentir o preço no ar." },
+      { speaker: "O Renegado", text: "Seu parceiro entende de mercado melhor que você, garoto." },
     ],
   },
   {
@@ -890,13 +998,19 @@ export const STORY_CHAPTER4: StoryStageDef[] = [
     materials: { "elemental-core": 3, "fiber-rare": 2 },
     starObjectives: ["Vencer Mentis", "Evoluir temporariamente", "Vencer com Ignis acima de metade do HP"],
     unlockLabel: null, background: "/assets/historia/campo-missao.webp",
+    summaryBefore: "O renegado chama Mentis como quem chama um funcionário atrasado. Cada teste aumenta o preço da informação e a raiva de Aren.",
+    summaryAfter: "Ele admite que deixou a receita biológica cair no esconderijo. Não foi descuido; foi isca para ver quem a Academia mandaria.",
     dialogueBefore: [
-      { speaker: "O Renegado", text: "Um teste só não paga informação. Mentis, ferrão nele.", mentions: ["Aren Voss", "Ignis"] },
-      { speaker: "Ignis", text: "Ele está medindo a gente, Aren. Não entra no jogo dele.", mentions: ["O Renegado", "Aren Voss"] },
+      { speaker: "O Renegado", text: "Um teste só não paga informação. Mentis, ferrão nele." },
+      { speaker: "Aren Voss", text: "Você fala de nexian como se fosse peça de tabuleiro." },
+      { speaker: "Ignis", text: "Ele está medindo a gente, Aren. Não entra no jogo dele." },
+      { speaker: "O Renegado", text: "Todo mundo está num jogo, Ignis. Alguns só não sabem o preço." },
     ],
     dialogueAfter: [
-      { speaker: "O Renegado", text: "A receita biológica que caiu no esconderijo? Fui eu que deixei cair.", mentions: ["Aren Voss"] },
-      { speaker: "Edran Veyl", text: "Arma biológica não é brinquedo, renegado. Você sabe o risco.", mentions: ["O Renegado"] },
+      { speaker: "O Renegado", text: "A receita biológica que caiu no esconderijo? Fui eu que deixei cair." },
+      { speaker: "Edran Veyl", text: "Arma biológica não é brinquedo, renegado. Você sabe o risco." },
+      { speaker: "Aren Voss", text: "Você plantou aquilo para nos atrair?" },
+      { speaker: "O Renegado", text: "Plantei para ver se a Academia mandava alguém que presta. Mandou você." },
     ],
   },
   {
@@ -908,13 +1022,19 @@ export const STORY_CHAPTER4: StoryStageDef[] = [
     materials: { "elemental-essence": 3, "relic-fragment": 2 },
     starObjectives: ["Vencer Sylphira", "Usar uma reação", "Evoluir temporariamente"],
     unlockLabel: null, background: "/assets/historia/arena-academia.webp",
+    summaryBefore: "Sylphira reaparece dentro da arena, mas agora com cards materializados pelo renegado. A ilusão ganhou equipamento e intenção.",
+    summaryAfter: "Amber desconfia do acordo antes de Aren. O renegado vende para os dois lados, mas pela primeira vez parece escolher um.",
     dialogueBefore: [
-      { speaker: "Mira Sonem", text: "Ele trouxe a Sylphira para dentro da arena de novo, Aren.", mentions: ["O Renegado", "Aren Voss"] },
-      { speaker: "O Renegado", text: "Ilusão separa quem enxerga de quem só bate forte.", mentions: ["Sylphira", "Aren Voss", "Ignis"] },
+      { speaker: "Mira Sonem", text: "Ele trouxe a Sylphira para dentro da arena de novo, Aren." },
+      { speaker: "O Renegado", text: "Ilusão separa quem enxerga de quem só bate forte." },
+      { speaker: "Aren Voss", text: "Amber, marca o vulto verdadeiro. Ignis, espera meu sinal." },
+      { speaker: "Amber", text: "Espero. Mas não confia nele ainda, Aren." },
     ],
     dialogueAfter: [
-      { speaker: "Amber", text: "Ele vende para os dois lados, Aren. Não confia nele ainda.", mentions: ["O Renegado", "Aren Voss"] },
-      { speaker: "O Renegado", text: "Confiança é cara. Informação, nem tanto.", mentions: ["Aren Voss"] },
+      { speaker: "Amber", text: "Ele vende para os dois lados. Não confia nele ainda." },
+      { speaker: "O Renegado", text: "Confiança é cara. Informação, nem tanto." },
+      { speaker: "Mira Sonem", text: "Então entrega uma informação de verdade, sem teste." },
+      { speaker: "Aren Voss", text: "Amanhã. No esconderijo. Sem mercenário entre a gente." },
     ],
   },
   {
@@ -926,13 +1046,19 @@ export const STORY_CHAPTER4: StoryStageDef[] = [
     materials: { "metal-rare": 2, "vigor-crystal": 1, "corrupted-fragment": 2 },
     starObjectives: ["Vencer Jeneryn", "Vencer com Ignis acima de metade do HP", "Evoluir temporariamente"],
     unlockLabel: null, background: "/assets/historia/campo-missao.webp",
+    summaryBefore: "Jeneryn volta com cards e a estrada vira muralha outra vez. O renegado chama de último teste; Edran chama de armadilha com hora marcada.",
+    summaryAfter: "A muralha quebra. O renegado marca o encontro no esconderijo e desaparece antes que Edran decida prendê-lo.",
     dialogueBefore: [
-      { speaker: "Ignis", text: "Jeneryn de novo, agora com cards. A muralha ficou pior.", mentions: ["O Renegado"] },
-      { speaker: "O Renegado", text: "Último teste, garoto. Quebra a muralha e a gente conversa.", mentions: ["Aren Voss", "Jeneryn"] },
+      { speaker: "Ignis", text: "Jeneryn de novo, agora com cards. A muralha ficou pior." },
+      { speaker: "O Renegado", text: "Último teste, garoto. Quebra a muralha e a gente conversa." },
+      { speaker: "Aren Voss", text: "Você sempre conversa depois de mandar alguém lutar por você." },
+      { speaker: "Edran Veyl", text: "E sempre some antes de responder. Desta vez, não." },
     ],
     dialogueAfter: [
-      { speaker: "O Renegado", text: "Você passou. Amanhã, no esconderijo, eu apareço de verdade.", mentions: ["Aren Voss", "Ignis"] },
-      { speaker: "Edran Veyl", text: "Vamos juntos, Aren. Renegado encurralado morde.", mentions: ["Aren Voss", "O Renegado"] },
+      { speaker: "O Renegado", text: "Você passou. Amanhã, no esconderijo, eu apareço de verdade." },
+      { speaker: "Edran Veyl", text: "Vamos juntos, Aren. Renegado encurralado morde." },
+      { speaker: "Aren Voss", text: "Se ele quisesse morder, já tinha mordido." },
+      { speaker: "O Renegado", text: "Escuta o garoto, professor. Ele está aprendendo." },
     ],
   },
   {
@@ -945,14 +1071,20 @@ export const STORY_CHAPTER4: StoryStageDef[] = [
     starObjectives: ["Fazer o renegado recuar", "Vencer com Ignis acima de metade do HP", "Evoluir temporariamente"],
     unlockLabel: "Receita biológica de armadura",
     background: "/assets/historia/esconderijo-fugitivo.webp",
+    summaryBefore: "No esconderijo, o renegado espera sem esconder o rosto. Varkoth já está em estágio II, e a receita biológica de armadura pesa entre os dois lados.",
+    summaryAfter: "Ele recua e deixa a receita, mas não o nome que Aren procura. O rastro continua aberto — e agora aponta para dentro da Academia.",
     dialogueBefore: [
-      { speaker: "O Renegado", text: "Eu larguei a Academia, Aren. Mas não larguei o que aprendi nela.", mentions: ["Aren Voss"] },
-      { speaker: "Aren Voss", text: "Então prova: quem está montando as armas biológicas?", mentions: ["O Renegado"] },
-      { speaker: "Ignis", text: "Cuidado. O Varkoth dele já está em estágio II.", mentions: ["O Renegado", "Aren Voss"] },
+      { speaker: "O Renegado", text: "Eu larguei a Academia, Aren. Mas não larguei o que aprendi nela." },
+      { speaker: "Aren Voss", text: "Então prova: quem está montando as armas biológicas?" },
+      { speaker: "Ignis", text: "Cuidado. O Varkoth dele já está em estágio II." },
+      { speaker: "O Renegado", text: "Nome tem preço maior que receita, garoto. Primeiro mostra que aguenta o peso." },
+      { speaker: "Aren Voss", text: "Aguento. E depois você fala." },
     ],
     dialogueAfter: [
-      { speaker: "O Renegado", text: "Acordo: eu sumo, vocês ficam com a receita. O nome que procuram vem depois.", mentions: ["Aren Voss", "Ignis"] },
-      { speaker: "Ignis", text: "Ele fugiu de novo... mas deixou o rastro aberto.", mentions: ["O Renegado"] },
+      { speaker: "O Renegado", text: "Acordo: eu sumo, vocês ficam com a receita. O nome vem depois." },
+      { speaker: "Ignis", text: "Ele fugiu de novo... mas deixou o rastro aberto." },
+      { speaker: "Aren Voss", text: "Rastro para onde, Ignis?" },
+      { speaker: "Edran Veyl", text: "Para dentro da Academia. E isso muda tudo." },
     ],
   },
 ];
@@ -1417,6 +1549,8 @@ export interface PrologueScreen {
   characters: string[];
   /** Falas da cena — quem fala aparece em destaque. */
   dialogue: StoryDialogueLine[];
+  /** Ápice do prólogo: Ignis surge descendo para a cena. */
+  ignisArrival?: boolean;
 }
 
 /**
@@ -1431,49 +1565,81 @@ export interface PrologueScreen {
 export const STORY_PROLOGUE: PrologueScreen[] = [
   {
     title: "O canteiro de obras",
-    text: "Uma viga desabou no canteiro. Ronan segurou o peso com alquimia e tirou Aren debaixo dos escombros. Depois daquele dia, Aren virou discípulo dele.",
+    text: "Ronan tinha quinze anos e treinava alquimia todos os dias. Quando a estrutura do canteiro cedeu, ele não esperou ajuda: deformou vigas, criou escoras e se jogou sobre Aren, um garoto de catorze anos preso entre as ferragens. A plataforma caiu. Os dois sobreviveram.",
     background: "/assets/historia/canteiro-obras.webp",
     characters: ["Ronan Vale", "Aren Voss"],
     dialogue: [
-      { speaker: "Ronan Vale", text: "Segura firme, Aren. A alquimia aguenta — você só precisa sair daí.", mentions: ["Aren Voss"] },
-      { speaker: "Aren Voss", text: "Você... segurou a viga inteira sozinho?", mentions: ["Ronan Vale"] },
+      { speaker: "Aren Voss", text: "Você... me salvou? Podia ter morrido." },
+      { speaker: "Ronan Vale", text: "Mas não morri. Consegue mexer a perna, Aren?" },
+      { speaker: "Aren Voss", text: "Você sustentou a plataforma inteira com alquimia. Quero aprender a fazer isso." },
+      { speaker: "Ronan Vale", text: "Então vai precisar treinar bastante. Eu treino todo dia e ainda improvisei." },
+      { speaker: "Aren Voss", text: "Então me ensina. Não vou ficar parado enquanto outros precisam de ajuda." },
     ],
   },
   {
-    title: "Treino para a sinergia",
-    text: "Na Academia das Escamas Eternas, os dois treinaram para alcançar a sinergia com um Drakony.",
+    title: "Herdeiro de um sonho",
+    text: "Aren virou discípulo de Ronan. No caminho para o ritual da sinergia, Ronan carregava mais que a manopla construída pelas próprias mãos: carregava o fracasso do pai, que também tentara ser escolhido e voltara sem parceiro.",
     background: "/assets/historia/mapa-academia.webp",
     characters: ["Ronan Vale", "Aren Voss"],
     dialogue: [
-      { speaker: "Ronan Vale", text: "De novo, Aren. Sinergia não se pede — se constrói, todo dia.", mentions: ["Aren Voss"] },
+      { speaker: "Aren Voss", text: "Está nervoso, mestre?" },
+      { speaker: "Ronan Vale", text: "Já falei mil vezes para não me chamar assim." },
+      { speaker: "Aren Voss", text: "Certo, mestre. Hoje você entra para a Academia." },
+      { speaker: "Ronan Vale", text: "Meu pai veio aqui aos dezesseis e não conseguiu. Disse que sinergia era privilégio dos grandes clãs." },
+      { speaker: "Aren Voss", text: "E você treinou demais para acreditar nisso agora." },
     ],
   },
   {
-    title: "O ritual de Ronan",
-    text: "No ritual, Ronan não foi escolhido. Ele entrou para o exército humano e, quando dava, voltava para continuar treinando Aren.",
+    title: "A pedra em silêncio",
+    text: "Ronan tocou a Pedra da Sinergia diante de milhares de pessoas. Nenhum Drakony desceu. A pedra nem sequer respondeu, e o sonho de entrar para a Academia das Escamas Eternas pareceu acabar ali.",
     background: "/assets/historia/arena-academia.webp",
     characters: ["Ronan Vale", "Aren Voss"],
     dialogue: [
-      { speaker: "Ronan Vale", text: "Nenhum Drakony me escolheu, Aren. Mas eu ainda posso te preparar para o seu dia.", mentions: ["Aren Voss"] },
+      { speaker: "Aren Voss", text: "Eu sinto muito, Ronan." },
+      { speaker: "Ronan Vale", text: "Pelo quê? Você não fez nada. A pedra nem respondeu." },
+      { speaker: "Aren Voss", text: "Eu vi você no canteiro. Não precisei de manopla para saber que você era um herói." },
+      { speaker: "Ronan Vale", text: "Isso não muda o que aconteceu hoje, Aren." },
+      { speaker: "Aren Voss", text: "Não muda. Mas eu ainda quero que você me ensine até chegar a minha vez." },
+    ],
+  },
+  {
+    title: "Caminhos sem sinergia",
+    text: "Sem parceiro, Ronan procurou outro caminho: pesquisa, formação militar e o exército humano. Nas folgas, voltava para treinar Aren. Cada retorno era mais curto; cada promessa, mais pesada.",
+    background: "/assets/historia/campo-missao.webp",
+    characters: ["Ronan Vale", "Aren Voss"],
+    dialogue: [
+      { speaker: "Aren Voss", text: "Você vai voltar para o meu ritual, não vai?" },
+      { speaker: "Ronan Vale", text: "Quando der, treino você. E no seu dia, estarei lá." },
+      { speaker: "Aren Voss", text: "Promete? Sem missão, sem atraso, sem desculpa." },
+      { speaker: "Ronan Vale", text: "Prometo. Agora levanta essa guarda, Voss. Drakony nenhum escolhe preguiçoso." },
+      { speaker: "Aren Voss", text: "Então treina comigo até eu merecer ser escolhido." },
     ],
   },
   {
     title: "Ignis escolhe",
-    text: "Aren chegou à idade do ritual e foi abençoado com a sinergia: Ignis o escolheu.",
+    text: "Aos dezesseis anos, Aren ajoelhou diante da Pedra da Sinergia lembrando de Ronan: das correções, das críticas e da promessa. A pedra tremeu. Rachaduras de magma riscaram a rocha, o calor tomou o anfiteatro e um rugido atravessou o céu.",
     background: "/assets/historia/arena-academia.webp",
     characters: ["Aren Voss", "Ignis"],
+    ignisArrival: true,
     dialogue: [
-      { speaker: "Aren Voss", text: "Ignis... você me escolheu de verdade?", mentions: ["Ignis"] },
+      { speaker: "Ignis", text: "Você encara o fogo sem recuar. Mas entende o preço que ele cobra?" },
+      { speaker: "Aren Voss", text: "Não sei se entendo. Só sei que não quero ficar parado enquanto outros precisam de ajuda." },
+      { speaker: "Ignis", text: "Sou Ignis. E eu escolho você, Aren Voss." },
+      { speaker: "Aren Voss", text: "Então lutamos juntos. Como parceiros." },
+      { speaker: "Ignis", text: "Não confunda parceria com obediência, humano. Não tolerarei fraqueza diante do perigo." },
     ],
   },
   {
     title: "Dentro da Academia",
-    text: "Com a sinergia nascida, Aren e Ignis entraram para a Academia das Escamas Eternas.",
+    text: "Aren entrou para a Academia das Escamas Eternas com Ignis ao lado, mas Ronan não estava nas arquibancadas. A manopla rubra ainda queimava no braço quando Edran e Tharok receberam os dois.",
     background: "/assets/historia/arena-academia.webp",
     characters: ["Edran Veyl", "Tharok", "Aren Voss", "Ignis"],
     dialogue: [
-      { speaker: "Edran Veyl", text: "Aren, Ignis: aqui dentro, sinergia sem treino não vale nada.", mentions: ["Aren Voss", "Ignis"] },
-      { speaker: "Tharok", text: "Mostrem do que são capazes, os dois.", mentions: ["Aren Voss", "Ignis"] },
+      { speaker: "Edran Veyl", text: "Aren, Ignis: aqui dentro, sinergia sem treino não vale nada." },
+      { speaker: "Aren Voss", text: "Ronan devia estar aqui. Ele prometeu assistir ao ritual." },
+      { speaker: "Tharok", text: "Então treine como quem quer dar a ele uma boa notícia." },
+      { speaker: "Ignis", text: "Ele vai ouvir falar de nós. Nem que seja pelo rugido." },
+      { speaker: "Aren Voss", text: "Então começamos agora. Por ele também." },
     ],
   },
 ];

@@ -504,13 +504,15 @@ mesmo PR.
   gota na testa, Etheren cabeça alongada, olhos vazios e
   chifres de fumaça (`PeopleIcon` único).
 
-## História: fala acima da caixa (30/12)
+## História: resumo, conversa e balão para quem fala (30/12)
 
-Diálogo da história nunca fica no meio do box narrativo. O
-componente `StorySpeech` põe o elenco em pé **sobre** a caixa
-e o balão de fala fora dela, encostando na borda superior com
-cauda apontando para a caixa — prólogo, diálogo pré-batalha e
-fim de missão (compacto) usam o mesmo padrão. Quem fala vem em
-destaque com nome; quem é mencionado aparece ao lado. Personagem
-sem arte ainda (O Renegado, capítulo 4) é silhueta honesta com
-nome, nunca arte de outro.
+História (revisão 30/12): primeiro o fundo com o resumo na
+caixa; depois a conversa de 4-5 falas em que um responde ao
+outro, sem monólogo aleatório. O balão fica **acima** do
+elenco e a cauda aponta para quem está falando — nunca para
+baixo, onde não há personagem. Elenco fixo da conversa em
+cena, quem fala em destaque com nome; arte faltante (patch
+binário pendente ou O Renegado) vira silhueta honesta com
+nome, personagem nunca some. Prólogo em 6 cenas até o ápice
+do ritual de Aren, com Ignis surgindo descendo com aura de
+fogo; reduced-motion encurta a descida, não apaga.

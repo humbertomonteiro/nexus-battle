@@ -137,6 +137,7 @@ import {
   type StoryBattleSnapshot,
   type StoryFlags,
   type StoryStageDef,
+  storyCastOf,
 } from "../../core/services/StoryMode";
 
 /**
@@ -804,6 +805,8 @@ function BattleArenaInner({
     null,
   );
   const [storyObjectivesOpen, setStoryObjectivesOpen] = useState(false);
+  /** Fim de missão: -1 resumo do desfecho, depois conversa. */
+  const [storyAfterIndex, setStoryAfterIndex] = useState(-1);
   const [storyRewardInfo, setStoryRewardInfo] = useState<{
     coins: number;
     xp: number;
@@ -3005,10 +3008,42 @@ function BattleArenaInner({
             transition={{ duration: 0.5 }}
           >
             <div className={styles.battleEndStage}>
-              {story && storyResult === "completed" &&
-                story.stage.dialogueAfter.map((line) => (
-                  <StorySpeech key={line.text} line={line} compact />
-                ))}
+              {story &&
+                storyResult === "completed" &&
+                storyAfterIndex < story.stage.dialogueAfter.length && (
+                  <div className={styles.storyAfterScene}>
+                    <StorySpeech
+                      line={
+                        storyAfterIndex >= 0
+                          ? story.stage.dialogueAfter[storyAfterIndex]
+                          : null
+                      }
+                      cast={storyCastOf(story.stage.dialogueAfter)}
+                      compact
+                    />
+                    <div className={styles.storyAfterCard}>
+                      {storyAfterIndex < 0 && (
+                        <p className={styles.storyAfterSummary}>
+                          {story.stage.summaryAfter}
+                        </p>
+                      )}
+                      <button
+                        type="button"
+                        className={styles.storyAfterNext}
+                        onClick={() =>
+                          setStoryAfterIndex((index) => index + 1)
+                        }
+                      >
+                        {storyAfterIndex < 0
+                          ? "Ouvir a conversa"
+                          : storyAfterIndex >=
+                              story.stage.dialogueAfter.length - 1
+                            ? "Ver recompensa"
+                            : "Continuar"}
+                      </button>
+                    </div>
+                  </div>
+                )}
             <motion.div
               className={`${styles.battleEndCard} ${
                 winner === "player1"
@@ -3025,6 +3060,13 @@ function BattleArenaInner({
                   : winner === "player2"
                     ? "Derrota"
                     : "Empate"
+              }
+              style={
+                story &&
+                storyResult === "completed" &&
+                storyAfterIndex < story.stage.dialogueAfter.length
+                  ? { display: "none" }
+                  : undefined
               }
               initial={{ scale: 0.4, y: 80 }}
               animate={{ scale: 1, y: 0 }}

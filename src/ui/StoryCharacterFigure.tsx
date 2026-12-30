@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type { NexianElement } from "../core/types/Types";
 import { humanArt } from "./nexianArt";
 import NexianFigure from "./NexianFigure";
@@ -7,8 +8,9 @@ import styles from "./StoryCharacterFigure.module.css";
 /**
  * Personagem da história em tela com nome (padrão Humberto
  * 30/12): quem fala ou é mencionado aparece — humano com o
- * recorte dele, nexian com a arte dele. Quem fala vem em
- * destaque (active), mencionado vem menor ao lado.
+ * recorte dele, nexian com a arte dele. Se a arte ainda não
+ * foi aplicada (patch binário pendente), entra silhueta
+ * honesta com nome: personagem nunca some da cena.
  */
 const NEXIAN_LOOK: Record<string, { stage: number; element: NexianElement }> = {
   Ignis: { stage: 1, element: "fire" },
@@ -28,6 +30,8 @@ interface Props {
   /** Quem está falando: maior e aceso. */
   active?: boolean;
   flip?: boolean;
+  /** Surge em cena descendo com aura (Ignis no ritual). */
+  arrival?: boolean;
   className?: string;
 }
 
@@ -35,25 +39,34 @@ export default function StoryCharacterFigure({
   name,
   active = false,
   flip = false,
+  arrival = false,
   className = "",
 }: Props) {
   const human = humanArt(name);
   const nexian = NEXIAN_LOOK[name];
+  const [artFailed, setArtFailed] = useState(false);
+  const initials = name
+    .split(" ")
+    .map((part) => part[0])
+    .slice(0, 2)
+    .join("");
   return (
     <figure
-      className={`${styles.figure} ${active ? styles.active : ""} ${className}`}
+      className={`${styles.figure} ${active ? styles.active : ""} ${
+        arrival ? styles.arrival : ""
+      } ${className}`}
       data-story-character={name}
       data-active={active ? "true" : "false"}
+      data-arrival={arrival ? "true" : "false"}
     >
-      {human ? (
+      {arrival && <span className={styles.arrivalAura} aria-hidden="true" />}
+      {human && !artFailed ? (
         <img
           src={human}
           alt={name}
           draggable={false}
           className={`${styles.human} ${flip ? styles.flip : ""}`}
-          onError={(e) => {
-            e.currentTarget.style.visibility = "hidden";
-          }}
+          onError={() => setArtFailed(true)}
         />
       ) : nexian ? (
         <NexianFigure
@@ -64,10 +77,9 @@ export default function StoryCharacterFigure({
           className={styles.nexian}
         />
       ) : (
-        // Sem arte ainda (O Renegado, Fase 12): silhueta honesta
-        // com nome, nunca arte de outro personagem.
         <div className={styles.silhouette} aria-hidden="true">
           <HumanIcon size={72} />
+          <span className={styles.initials}>{initials}</span>
         </div>
       )}
       <figcaption className={styles.name}>{name}</figcaption>

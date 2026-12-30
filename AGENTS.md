@@ -146,10 +146,14 @@ Não faça design “de qualquer jeito” nem recrie um padrão local para uma t
   mercenários e foge no acordo do nó 20; nome/arte dele ficam
   para criar com Humberto (silhueta honesta) e a criação
   biológica continua nível 30 até ele decidir antecipar.
-  Fala da história mora FORA e ACIMA da caixa narrativa
-  (`StorySpeech`: elenco em pé sobre a caixa + balão
-  encostando na borda superior, cauda para a caixa) — prólogo,
-  pré-batalha e fim de missão; diálogo nunca no meio do box. Prólogo cânone 30/12
+  História (revisão 30/12): fundo + resumo primeiro na caixa;
+  depois conversa de 4-5 falas que respondem uma à outra
+  (sem monólogo), balão ACIMA do elenco com cauda para quem
+  fala (`StorySpeech`), elenco fixo da conversa em cena e
+  silhueta com nome se a arte do patch faltar — prólogo,
+  pré-batalha e fim de missão. Prólogo em 6 cenas até o ápice
+  do ritual, com Ignis surgindo descendo com aura (reduced-
+  motion encurta, não apaga). Prólogo cânone 30/12
   (canteiro/Ronan/Aren/Ignis/Edran+Tharok); quem fala ou é
   mencionado aparece em tela com nome; recompensa de missão
   não informa moeda, só materiais diferentes. Batalha 30/12:

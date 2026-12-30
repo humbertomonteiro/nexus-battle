@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import {
   storyCharactersInLine,
   type StoryDialogueLine,
@@ -6,41 +7,57 @@ import StoryCharacterFigure from "./StoryCharacterFigure";
 import styles from "./StorySpeech.module.css";
 
 /**
- * Fala da história FORA e ACIMA da caixa narrativa (Humberto
- * 30/12): personagens em cena sobre a caixa e o balão de fala
- * encostando na borda superior dela — nunca diálogo no meio
- * do box. Quem fala em destaque, mencionado ao lado, com nome.
- * Usado no prólogo, no diálogo pré-batalha e no fim de missão.
+ * Cena da história (revisão Humberto 30/12): primeiro o fundo
+ * com o resumo na caixa; depois a conversa. Na conversa, o
+ * balão fica ACIMA dos personagens e a cauda aponta para quem
+ * está falando — nunca para baixo, onde não há ninguém.
+ * Sem line, só o elenco em cena (fase do resumo).
  */
 interface Props {
-  line: StoryDialogueLine;
-  /** Elenco fixo da cena (prólogo); padrão: quem a fala cita. */
+  line?: StoryDialogueLine | null;
+  /** Elenco fixo da conversa/cena; padrão: quem a fala cita. */
   cast?: string[];
   /** Versão baixa para o fim de missão. */
   compact?: boolean;
+  /** Personagem que surge em cena (Ignis no ritual). */
+  arrivalName?: string;
 }
 
-export default function StorySpeech({ line, cast, compact = false }: Props) {
-  const characters = cast ?? storyCharactersInLine(line);
+export default function StorySpeech({
+  line,
+  cast,
+  compact = false,
+  arrivalName,
+}: Props) {
+  const characters = cast ?? (line ? storyCharactersInLine(line) : []);
+  const speakerIndex = line ? Math.max(0, characters.indexOf(line.speaker)) : 0;
+  const tailLeft =
+    characters.length > 0
+      ? ((speakerIndex + 0.5) / characters.length) * 100
+      : 50;
   return (
     <div
       className={`${styles.speech} ${compact ? styles.compact : ""}`}
-      data-story-speech={line.speaker}
+      data-story-speech={line?.speaker ?? "resumo"}
+      style={{ "--story-tail-left": `${tailLeft}%` } as CSSProperties}
     >
+      {line && (
+        <p className={styles.bubble} key={`${line.speaker}-${line.text}`}>
+          <strong>{line.speaker}:</strong> “{line.text}”
+        </p>
+      )}
       <div className={styles.cast} aria-label="Personagens em cena">
         {characters.map((name, i) => (
           <StoryCharacterFigure
             key={name}
             name={name}
-            active={name === line.speaker}
+            active={!line || name === line.speaker}
             flip={i % 2 === 1}
+            arrival={name === arrivalName}
             className={styles.character}
           />
         ))}
       </div>
-      <p className={styles.bubble}>
-        <strong>{line.speaker}:</strong> “{line.text}”
-      </p>
     </div>
   );
 }
