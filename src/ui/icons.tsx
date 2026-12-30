@@ -813,6 +813,42 @@ export function MapIcon({ size, className }: IconProps) {
   );
 }
 
+/** Estrela de fase da história (Fase 11): cheia ou vazia. */
+export function StarIcon({
+  size,
+  className,
+  filled = false,
+}: IconProps & { filled?: boolean }) {
+  return (
+    <svg
+      width={size ?? 20}
+      height={size ?? 20}
+      viewBox="0 0 24 24"
+      fill={filled ? "currentColor" : "none"}
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path d="M12 3.2l2.7 5.5 6 .9-4.3 4.2 1 6-5.4-2.9-5.4 2.9 1-6L3.3 9.6l6-.9L12 3.2Z" />
+    </svg>
+  );
+}
+
+/** Cadeado de sistema ainda travado na história (Fase 11). */
+export function LockIcon({ size, className }: IconProps) {
+  return (
+    <Base size={size} className={className}>
+      <rect x="5" y="10.5" width="14" height="9.5" rx="1.5" />
+      <path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" />
+      <circle cx="12" cy="15.2" r="1.4" />
+    </Base>
+  );
+}
+
 export function ExitIcon({ size, className }: IconProps) {
   return (
     <Base size={size} className={className}>

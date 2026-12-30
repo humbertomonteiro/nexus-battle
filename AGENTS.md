@@ -124,7 +124,16 @@ Não faça design “de qualquer jeito” nem recrie um padrão local para uma t
   placas, sem popup. IA usa suporte depois dos cards e antes da
   habilidade; inimigo de treinamento espelha a esquadra do
   jogador (sem suporte do jogador, sem suporte inimigo).
-  Reação do elmo sempre
+  Modo História (Fase 11): botão História no menu da direita
+  do início, ao lado de Batalha; mapa de nós do capítulo
+  (atual dourado, concluída com estrelas, bloqueada cinza com
+  cadeado), diálogo curto pulável (máx. 3 falas antes, 2
+  depois), estrelas ao vivo no topo da batalha (tocar mostra
+  objetivos), fim roteirizado por fase e recompensa no cartão
+  de fim. Progressão trava deck/forja/relíquias/suporte até a
+  fase que abre cada um (save antigo e DEV não fecham nada);
+  elenco sem arte usa placeholder honesto de silhueta +
+  elemento, nunca arte de outro nexian. Reação do elmo sempre
   "Anular desvio das perneiras" (só perneiras, não
   Instinto/Ilusão/escudo). Menu lateral direito do player sem scroll no
   eixo x: só o y rola e os títulos cabem na lateral compacta

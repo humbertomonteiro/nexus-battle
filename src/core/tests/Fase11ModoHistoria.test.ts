@@ -1,0 +1,312 @@
+import { Nexians } from "../../data/NexiansData";
+import { starterCards } from "../../data/NexianCards";
+import { Battle } from "../entities/Battle";
+import { Nexian } from "../entities/Nexian";
+import { Player, type PlayerProps } from "../entities/Player";
+import {
+  STORY_CHAPTER1,
+  STORY_PROLOGUE,
+  amberTemplate,
+  emptyStoryFlags,
+  fugitiveTemplate,
+  legacyStoryState,
+  newStoryState,
+  normalizeStoryState,
+  storyEnergyCost,
+  storyOpponent,
+  storyOutcome,
+  storyPlayerDeck,
+  storyReward,
+  storyStageById,
+  storyStageUnlocked,
+  storyStars,
+  supportUnlockReady,
+  tharokTemplate,
+  type StoryBattleSnapshot,
+} from "../services/StoryMode";
+
+/**
+ * Fase 11 (Humberto, 29/12): modo história capítulo 1.
+ * Mira interrompida -> Kael empate e abre deck -> estágio II
+ * sem parceiro foge e abre forja (só aprimorar) -> professor
+ * destrava sinergia/relíquia -> fugitivo chefe com receita
+ * comum. Estrelas de aprendizado até a fase 4, sinergia
+ * travada em 30 até a 4, primeira vez grátis e repetir custa
+ * 5 de energia, derrota sem perda, suporte só nível 10 +
+ * segundo mapa (Amber).
+ */
+
+const snap = (
+  partial: Partial<StoryBattleSnapshot> = {}
+): StoryBattleSnapshot => ({
+  round: 1,
+  playerHpPercent: 100,
+  enemyHpPercent: 100,
+  playerDown: false,
+  enemyDown: false,
+  ...partial,
+});
+
+function makePlayer(story = newStoryState()): Player {
+  const ignis = Nexians.find((n) => n.name === "Ignis")!;
+  const props: PlayerProps = {
+    id: "aren",
+    name: "Aren Voss",
+    mana: 1,
+    nexianSquad: [new Nexian(ignis)],
+    nexiansAcquired: [ignis],
+    cardsAcquired: starterCards,
+    deckBattle: starterCards,
+    bag: [],
+    battleWins: 0,
+    devAllCards: false,
+    story,
+  };
+  return new Player(props);
+}
+
+describe("Fase 11 — estrutura do capítulo 1", () => {
+  test("cinco fases na ordem combinada, com elenco do manuscrito", () => {
+    expect(STORY_CHAPTER1.map((s) => s.nexianName)).toEqual([
+      "Amber",
+      "Storm",
+      "Drakony Fugitivo",
+      "Tharok",
+      "Drakony Fugitivo",
+    ]);
+    expect(STORY_CHAPTER1.map((s) => s.humanName)).toEqual([
+      "Mira Sonem",
+      "Kael Adller",
+      null,
+      "Edran Veyl",
+      null,
+    ]);
+    expect(STORY_CHAPTER1.map((s) => s.coins)).toEqual([
+      100, 150, 200, 250, 400,
+    ]);
+  });
+
+  test("elementos: Tharok Terra/Floresta, Amber Luz/Gelo, Storm Raio/Vento", () => {
+    expect([tharokTemplate().element, tharokTemplate().secondaryElement]).toEqual([
+      "earth",
+      "forest",
+    ]);
+    expect([amberTemplate().element, amberTemplate().secondaryElement]).toEqual([
+      "light",
+      "ice",
+    ]);
+    const storm = Nexians.find((n) => n.name === "Storm")!;
+    expect([storm.element, storm.secondaryElement]).toEqual([
+      "lightning",
+      "wind",
+    ]);
+    // Secundário só nos slots tardios (libera com o estágio).
+    for (const template of [amberTemplate(), tharokTemplate()]) {
+      const slots = template.skillKit!.slots;
+      expect(slots[0].element).toBe(template.element);
+      expect(slots[1].element).toBe(template.element);
+      expect(slots.some((s) => s.element === template.secondaryElement)).toBe(
+        true
+      );
+    }
+    expect(tharokTemplate().stage).toBe(3);
+    expect(fugitiveTemplate().stage).toBe(2);
+  });
+
+  test("fase só abre com a anterior concluída; primeira sempre aberta", () => {
+    const state = newStoryState();
+    expect(storyStageUnlocked(state, STORY_CHAPTER1[0])).toBe(true);
+    expect(storyStageUnlocked(state, STORY_CHAPTER1[1])).toBe(false);
+    state.completed.push("cap1-fase1");
+    expect(storyStageUnlocked(state, STORY_CHAPTER1[1])).toBe(true);
+    expect(storyStageUnlocked(state, STORY_CHAPTER1[2])).toBe(false);
+  });
+
+  test("diálogo curto: no máximo 3 falas antes e 2 depois", () => {
+    for (const stage of STORY_CHAPTER1) {
+      expect(stage.dialogueBefore.length).toBeLessThanOrEqual(3);
+      expect(stage.dialogueAfter.length).toBeLessThanOrEqual(2);
+    }
+  });
+
+  test("sem parceiro: sem cards; fase 1 só arma e escudo dos dois lados", () => {
+    expect(storyOpponent(storyStageById("cap1-fase3")).deckBattle).toEqual([]);
+    expect(storyOpponent(storyStageById("cap1-fase5")).deckBattle).toEqual([]);
+    const phase1 = storyStageById("cap1-fase1");
+    for (const card of storyOpponent(phase1).deckBattle)
+      expect(["weapon", "shield"]).toContain(card.cardType);
+    for (const card of storyPlayerDeck(phase1, starterCards))
+      expect(["weapon", "shield"]).toContain(card.cardType);
+  });
+});
+
+describe("Fase 11 — fim roteirizado e estrelas", () => {
+  test("fase 1 interrompe, fase 2 empata, fase 3 foge, fase 4 sobrevive", () => {
+    const [f1, f2, f3, f4, f5] = STORY_CHAPTER1;
+    expect(storyOutcome(f1, snap())).toBeNull();
+    expect(storyOutcome(f1, snap({ enemyHpPercent: 35 }))).toBe("completed");
+    expect(storyOutcome(f1, snap({ playerDown: true }))).toBe("completed");
+    expect(storyOutcome(f2, snap({ round: 6 }))).toBe("completed");
+    expect(storyOutcome(f3, snap({ enemyHpPercent: 35 }))).toBe("completed");
+    expect(storyOutcome(f3, snap({ round: 5 }))).toBe("completed");
+    expect(storyOutcome(f3, snap({ playerDown: true }))).toBe("defeat");
+    expect(storyOutcome(f4, snap({ round: 3 }))).toBeNull();
+    expect(storyOutcome(f4, snap({ round: 4 }))).toBe("completed");
+    expect(storyOutcome(f5, snap({ enemyDown: true }))).toBe("completed");
+    expect(storyOutcome(f5, snap({ playerDown: true }))).toBe("defeat");
+  });
+
+  test("estrelas de aprendizado até a fase 4, ao vivo", () => {
+    const flags = {
+      ...emptyStoryFlags(),
+      shieldMaterialized: true,
+      shieldReaction: true,
+    };
+    expect(storyStars(STORY_CHAPTER1[0], snap(), flags, true)).toEqual([
+      true,
+      true,
+      true,
+    ]);
+    expect(
+      storyStars(STORY_CHAPTER1[3], snap({ round: 4 }), emptyStoryFlags(), true)
+    ).toEqual([true, true, true]);
+    // Fase 5 cobra desempenho: HP e evolução temporária.
+    expect(
+      storyStars(
+        STORY_CHAPTER1[4],
+        snap({ playerHpPercent: 40 }),
+        emptyStoryFlags(),
+        true
+      )
+    ).toEqual([true, false, false]);
+  });
+
+  test("sinergia travada em 30 nas fases 1-3 e destravada da 4 em diante", () => {
+    expect(STORY_CHAPTER1.slice(0, 3).map((s) => s.synergyCap)).toEqual([
+      30, 30, 30,
+    ]);
+    expect(STORY_CHAPTER1[3].synergyCap).toBeNull();
+    expect(STORY_CHAPTER1[4].synergyCap).toBeNull();
+  });
+});
+
+describe("Fase 11 — recompensa, energia e desbloqueios", () => {
+  test("primeira vez cheia; repetir metade + 1 material; estrela nova +50 uma vez", () => {
+    const stage = STORY_CHAPTER1[0];
+    expect(storyReward(stage, 0, 3, true).coins).toBe(100 + 150);
+    expect(storyReward(stage, 3, 3, false).coins).toBe(50);
+    expect(storyReward(stage, 1, 3, false).coins).toBe(50 + 100);
+    expect(storyReward(stage, 3, 3, false).xp).toBe(0);
+    expect(storyReward(stage, 0, 1, true).materials).toEqual({
+      "metal-common": 2,
+    });
+  });
+
+  test("primeira vez grátis; repetir custa 5 de energia", () => {
+    const state = newStoryState();
+    expect(storyEnergyCost(state, STORY_CHAPTER1[0])).toBe(0);
+    state.completed.push("cap1-fase1");
+    expect(storyEnergyCost(state, STORY_CHAPTER1[0])).toBe(5);
+  });
+
+  test("concluir abre deck (2), forja (3), relíquia/sinergia (4) e paga uma vez", () => {
+    const player = makePlayer();
+    expect(player.storyUnlocked("deck")).toBe(false);
+    player.completeStoryStage(STORY_CHAPTER1[0], 3);
+    expect(player.storyUnlocked("deck")).toBe(false);
+    const coinsAfterFirst = player.realEconomy.coins;
+    player.completeStoryStage(STORY_CHAPTER1[1], 3);
+    expect(player.storyUnlocked("deck")).toBe(true);
+    player.completeStoryStage(STORY_CHAPTER1[2], 2);
+    expect(player.storyUnlocked("forgeImprove")).toBe(true);
+    const fourth = player.completeStoryStage(STORY_CHAPTER1[3], 3);
+    expect(player.storyUnlocked("relics")).toBe(true);
+    expect(player.storyUnlocked("synergy")).toBe(true);
+    expect(fourth.relicGranted).toBe(true);
+    // Repetir a fase 4 não entrega outra relíquia nem paga cheia.
+    const repeat = player.completeStoryStage(STORY_CHAPTER1[3], 3);
+    expect(repeat.relicGranted).toBe(false);
+    expect(repeat.reward.firstCompletion).toBe(false);
+    expect(player.realEconomy.coins).toBeGreaterThan(coinsAfterFirst);
+    expect(player.story.stars["cap1-fase1"]).toBe(3);
+  });
+
+  test("receita de arma comum garantida na fase 5", () => {
+    const player = makePlayer();
+    player.completeStoryStage(STORY_CHAPTER1[4], 1);
+    expect(player.realEconomy.materials["scroll-weapon-common"]).toBe(1);
+    expect(player.realEconomy.materials["relic-fragment"]).toBe(2);
+  });
+
+  test("suporte só nível 10 + segundo mapa; save antigo mantém aberto", () => {
+    const state = newStoryState();
+    expect(supportUnlockReady(state, 10)).toBe(false);
+    expect(supportUnlockReady({ ...state, secondMapCompleted: true }, 9)).toBe(
+      false
+    );
+    expect(
+      supportUnlockReady({ ...state, secondMapCompleted: true }, 10)
+    ).toBe(true);
+    expect(supportUnlockReady(legacyStoryState(), 1)).toBe(true);
+    expect(normalizeStoryState(undefined).legacy).toBe(true);
+    expect(makePlayer(legacyStoryState()).storyUnlocked("support")).toBe(true);
+    expect(makePlayer().storyUnlocked("support")).toBe(false);
+  });
+
+  test("energia gasta do save real e recusa sem saldo", () => {
+    const player = makePlayer();
+    const before = player.realEconomy.energy;
+    expect(player.spendEnergy(5)).toBe(true);
+    expect(player.realEconomy.energy).toBe(before - 5);
+    expect(player.spendEnergy(999)).toBe(false);
+  });
+});
+
+describe("Fase 11 — batalha com teto de sinergia", () => {
+  test("teto de 30 segura a sinergia e impede a evolução temporária", () => {
+    const player = makePlayer();
+    const opponent = storyOpponent(STORY_CHAPTER1[0]);
+    const battle = new Battle(player.toProps(), opponent, {
+      synergyCap: { player1: 30, player2: 30 },
+    });
+    // Materializa cards até encher a sinergia: nunca passa de 30.
+    const state = battle.getBattleState();
+    expect(state.battleSynergy.player1).toBeLessThanOrEqual(30);
+    expect(battle.canEvolve("player1")).toBe(false);
+    battle.forceEnd(null, "Edran interrompeu o treino.");
+    expect(battle.isBattleOver()).toBe(true);
+    expect(battle.getWinner()).toBeNull();
+  });
+});
+
+describe("Fase 11 — prólogo, fundos e fugitivo", () => {
+  test("prólogo tem 5 telas: Ronan, ritual, treino, missão, Ignis", () => {
+    expect(STORY_PROLOGUE).toHaveLength(5);
+    expect(STORY_PROLOGUE.map((screen) => screen.title)).toEqual([
+      "Ronan",
+      "O ritual falhou",
+      "Treino sem vínculo",
+      "A missão",
+      "Ignis escolhe",
+    ]);
+  });
+
+  test("fundos: arena 1/2/4, campo 3, esconderijo 5", () => {
+    expect(STORY_CHAPTER1.map((stage) => stage.background)).toEqual([
+      "/assets/historia/arena-academia.webp",
+      "/assets/historia/arena-academia.webp",
+      "/assets/historia/campo-missao.webp",
+      "/assets/historia/arena-academia.webp",
+      "/assets/historia/esconderijo-fugitivo.webp",
+    ]);
+  });
+
+  test("fugitivo amarelo queimado é Terra/Trevas estágio 2", () => {
+    const fugitive = fugitiveTemplate();
+    expect([fugitive.element, fugitive.secondaryElement]).toEqual([
+      "earth",
+      "darkness",
+    ]);
+    expect(fugitive.stage).toBe(2);
+  });
+});

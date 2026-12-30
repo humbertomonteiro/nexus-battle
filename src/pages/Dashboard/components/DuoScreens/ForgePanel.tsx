@@ -28,6 +28,7 @@ import {
   FuseIcon,
   HammerIcon,
   JewelIcon,
+  LockIcon,
   MaterialIcon,
   PeopleIcon,
   RarityIcon,
@@ -152,6 +153,12 @@ export default function ForgePanel({
   const [action, setAction] = useState<"improve" | "create" | "fuse">(
     "improve",
   );
+  // História (Fase 11): a forja abre só aprimorando na fase 3;
+  // construir/fundir liberam ao fechar o capítulo 1.
+  const fullForge =
+    player.devAllCards ||
+    player.story.legacy ||
+    player.story.completed.includes("cap1-fase5");
   // Which source list is open: a deck id, "all", or none.
   const [listSource, setListSource] = useState<string | null>(null);
   // Search + filter button live inside the card list (26/12).
@@ -708,20 +715,24 @@ export default function ForgePanel({
         </button>
         <button
           type="button"
+          disabled={!fullForge}
+          title={fullForge ? undefined : "Abre ao fechar o capítulo 1"}
           className={`${styles.forgeActionButton} ${action === "create" ? styles.forgeActionActive : ""}`}
           aria-pressed={action === "create"}
           onClick={() => setAction("create")}
         >
-          <CreateCardIcon size={20} />
+          {fullForge ? <CreateCardIcon size={20} /> : <LockIcon size={20} />}
           Construir
         </button>
         <button
           type="button"
+          disabled={!fullForge}
+          title={fullForge ? undefined : "Abre ao fechar o capítulo 1"}
           className={`${styles.forgeActionButton} ${action === "fuse" ? styles.forgeActionActive : ""}`}
           aria-pressed={action === "fuse"}
           onClick={() => setAction("fuse")}
         >
-          <FuseIcon size={20} />
+          {fullForge ? <FuseIcon size={20} /> : <LockIcon size={20} />}
           Fundir
         </button>
       </div>

@@ -364,6 +364,21 @@ Antes de escrever CSS novo, procure o componente que já resolve:
   cúpula no principal, separada do escudo de card. Ajuste com
   várias relacionadas acende as próprias placas para escolher,
   sem popup;
+- Modo História (Fase 11, 29/12): botão **História** no menu
+  da direita do início, ao lado de Batalha. Mapa de nós do
+  capítulo sobre a Academia: fase atual em círculo dourado
+  vivo, concluída com as estrelas embaixo, bloqueada cinza
+  explícita com cadeado (`LockIcon`); detalhe da fase ao lado
+  com oponente, objetivos das estrelas, recompensa em chips e
+  custo de energia acima do botão. Diálogo curto pulável
+  (máx. 3 falas antes, 2 depois no cartão de fim). Na batalha,
+  life de estrelas no topo (`StarIcon` cheia/vazia) acende ao
+  vivo; tocar mostra os objetivos. Sistema travado mostra
+  cadeado honesto com a fase que abre (deck 2, forja 3,
+  relíquias/sinergia 4, suporte Nv.10 + capítulo 2); save
+  antigo e chave DEV não fecham nada. Personagem sem arte é
+  placeholder de silhueta + ícone do elemento, nunca arte de
+  outro nexian;
 - `HelpTip` — `?` de explicação curta e setorizada;
 - `ManaOrb` — cristal/orbe de mana;
 - `src/ui/icons.tsx` — ícones SVG do game (elemento, povo, raridade,

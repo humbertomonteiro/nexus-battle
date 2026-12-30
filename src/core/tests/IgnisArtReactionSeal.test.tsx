@@ -18,9 +18,22 @@ describe("arte recortada do Ignis", () => {
     expect(hasCutoutArt("Ignis")).toBe(true);
   });
 
-  it("outros nexians mantêm o JPG pintado", () => {
-    expect(nexianArt("Storm", 1)).toBe("/assets/nexians/storm-stage-1.jpg");
-    expect(hasCutoutArt("Storm")).toBe(false);
+  it("Fase 11: Amber, Tharok e Storm ganham os 4 estágios recortados", () => {
+    for (const name of ["Amber", "Tharok", "Storm"]) {
+      for (let stage = 1; stage <= 4; stage++)
+        expect(nexianArt(name, stage)).toBe(
+          `/assets/nexians/${name.toLowerCase()}-stage-${stage}.webp`
+        );
+      expect(hasCutoutArt(name)).toBe(true);
+    }
+    expect(nexianArt("Drakony Fugitivo", 2)).toBe(
+      "/assets/historia/drakony-fugitivo-stage-2.webp"
+    );
+  });
+
+  it("quem ainda não tem linha nova mantém o JPG pintado", () => {
+    expect(nexianArt("Lykara", 1)).toBe("/assets/nexians/lykara-stage-1.jpg");
+    expect(hasCutoutArt("Lykara")).toBe(false);
   });
 });
 

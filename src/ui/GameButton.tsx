@@ -1,4 +1,5 @@
 import type { ButtonHTMLAttributes, ReactNode } from "react";
+import { playBattleSound, unlockAudio } from "./battleSounds";
 import styles from "./GameButton.module.css";
 
 /**
@@ -18,6 +19,7 @@ export default function GameButton({
   small = false,
   className = "",
   children,
+  onClick,
   ...rest
 }: {
   variant?: GameButtonVariant;
@@ -28,6 +30,12 @@ export default function GameButton({
     <button
       type="button"
       {...rest}
+      onClick={(event) => {
+        // Clique de metal tangendo (Fase 11); falha nunca bloqueia.
+        unlockAudio();
+        playBattleSound("metalClick");
+        onClick?.(event);
+      }}
       className={`${styles.button} ${styles[variant]} ${small ? styles.small : ""} ${className}`}
     >
       {children}

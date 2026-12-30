@@ -1,6 +1,10 @@
 // hooks/useBattle.tsx
 import { useState, useEffect, useCallback, useRef } from "react";
-import { Battle, type BattleState } from "../core/entities/Battle";
+import {
+  Battle,
+  type BattleOptions,
+  type BattleState,
+} from "../core/entities/Battle";
 import type { Skill, SkillAnimationKind } from "../core/types/NexianTypes";
 import {
   isCorruptedCard,
@@ -71,7 +75,11 @@ export interface BattleLog {
   timestamp: number;
 }
 
-export const useBattle = (p1Props: PlayerProps, p2Props: PlayerProps) => {
+export const useBattle = (
+  p1Props: PlayerProps,
+  p2Props: PlayerProps,
+  options: BattleOptions = {}
+) => {
   const [battle, setBattle] = useState<Battle | null>(null);
   const [battleState, setBattleState] = useState<BattleState | null>(null);
   const [isBattleActive, setIsBattleActive] = useState(false);
@@ -128,6 +136,8 @@ export const useBattle = (p1Props: PlayerProps, p2Props: PlayerProps) => {
   const p2Ref = useRef(p2Props);
   p1Ref.current = p1Props;
   p2Ref.current = p2Props;
+  const optionsRef = useRef(options);
+  optionsRef.current = options;
 
   // --- Inicializa a batalha ---
   const startBattle = useCallback(() => {
@@ -135,7 +145,7 @@ export const useBattle = (p1Props: PlayerProps, p2Props: PlayerProps) => {
     if (aiTimeoutRef.current) clearTimeout(aiTimeoutRef.current);
     aiTimeoutRef.current = null;
     setIsAITThinking(false);
-    const newBattle = new Battle(p1Ref.current, p2Ref.current);
+    const newBattle = new Battle(p1Ref.current, p2Ref.current, optionsRef.current);
     setBattle(newBattle);
     setBattleState(newBattle.getBattleState());
     setIsBattleActive(true);
@@ -579,6 +589,16 @@ export const useBattle = (p1Props: PlayerProps, p2Props: PlayerProps) => {
   );
 
   // --- Alternar visão do histórico ---
+  /** Fim roteirizado da história (Fase 11). */
+  const forceEnd = useCallback(
+    (winner: "player1" | "player2" | null, reason: string) => {
+      if (!battle || battle.isBattleOver()) return;
+      battle.forceEnd(winner, reason);
+      updateBattleState();
+    },
+    [battle, updateBattleState]
+  );
+
   const toggleHistoryView = () => {
     setShowFullHistory((prev) => !prev);
   };
@@ -595,6 +615,7 @@ export const useBattle = (p1Props: PlayerProps, p2Props: PlayerProps) => {
     isBattleOver,
     getWinner,
     resolveReaction,
+    forceEnd,
     battleLogs: battleLogs,
     lastAction,
     showFullHistory,

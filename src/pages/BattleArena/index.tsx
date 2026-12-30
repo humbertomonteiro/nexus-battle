@@ -38,6 +38,8 @@ import {
   CoinIcon,
   MaterialIcon,
   SupportIcon,
+  StarIcon,
+  MapIcon,
   type SupportIconKind,
 } from "../../ui/icons";
 import NexianFigure from "../../ui/NexianFigure";
@@ -102,6 +104,14 @@ import GradeBadge from "../../ui/GradeBadge";
 import { forgeEffectLines } from "../../core/services/Forge";
 import { CATEGORY_LABELS } from "../../core/services/Skills";
 import { formatStatValue } from "../../core/services/SoftCaps";
+import {
+  emptyStoryFlags,
+  storyOutcome,
+  storyStars,
+  type StoryBattleSnapshot,
+  type StoryFlags,
+  type StoryStageDef,
+} from "../../core/services/StoryMode";
 
 /**
  * BattleArena — medieval dark layout from Humberto's reference:
@@ -334,6 +344,13 @@ const MAX_MANA_DISPLAY = 10;
 
 interface BattleArenaProps {
   opponent: PlayerProps;
+  /** Props do jogador ajustadas p/ a fase (deck filtrado). */
+  playerOverride?: PlayerProps;
+  /** Modo História (Fase 11): fase, estrelas ao vivo e roteiro. */
+  story?: {
+    stage: StoryStageDef;
+    onNextStage?: () => void;
+  };
   onRematch?: () => void;
   onChooseOpponent?: () => void;
   /** Leave mid-battle without reward or recorded result. */
@@ -350,6 +367,8 @@ export default function BattleArena(props: BattleArenaProps) {
 
 function BattleArenaInner({
   opponent,
+  playerOverride,
+  story,
   onRematch,
   onChooseOpponent,
   onLeaveBattle,
@@ -358,7 +377,10 @@ function BattleArenaInner({
 }: BattleArenaProps & { player: Player }) {
   const { createPlayer } = usePlayer();
 
-  const playerDTO = useMemo(() => player, [player]);
+  const playerDTO = useMemo(
+    () => playerOverride ?? player,
+    [playerOverride, player]
+  );
 
   const {
     battleState,
@@ -372,10 +394,19 @@ function BattleArenaInner({
     isBattleOver,
     getWinner,
     resolveReaction,
+    forceEnd,
     battleLogs,
     clearLogs,
     lastAction,
-  } = useBattle(playerDTO, opponent);
+  } = useBattle(playerDTO, opponent, {
+    synergyCap:
+      story?.stage.synergyCap != null
+        ? {
+            player1: story.stage.synergyCap,
+            player2: story.stage.synergyCap,
+          }
+        : undefined,
+  });
 
   const [hitEffect, setHitEffect] = useState<Set<"player1" | "player2">>(
     new Set()
@@ -558,6 +589,124 @@ function BattleArenaInner({
   );
   const historyEndRef = useRef<HTMLDivElement>(null);
   const rewardsApplied = useRef(false);
+
+  // ── Modo História (Fase 11): flags dos objetivos, desfecho
+  // roteirizado e recompensa da fase no lugar da de treino.
+  const [storyFlags, setStoryFlags] = useState<StoryFlags>(emptyStoryFlags);
+  const [storyResult, setStoryResult] = useState<
+    "completed" | "defeat" | null
+  >(null);
+  const [storyObjectivesOpen, setStoryObjectivesOpen] = useState(false);
+  const [storyRewardInfo, setStoryRewardInfo] = useState<{
+    coins: number;
+    xp: number;
+    drops: { name: string; quantity: number }[];
+    stars: number;
+    newStars: number;
+    levelsGained: number;
+    relicGranted: boolean;
+  } | null>(null);
+
+  useEffect(() => {
+    if (!story || !lastAction) return;
+    setStoryFlags((flags) => {
+      const next = { ...flags };
+      if (lastAction.actor === "player1" && lastAction.kind === "card") {
+        next.anyCardMaterialized = true;
+        if (lastAction.cardType === "shield") next.shieldMaterialized = true;
+        if (lastAction.cardType === "armor") next.armorMaterialized = true;
+      }
+      if (lastAction.kind === "reaction" && lastAction.reactiveCardName) {
+        // Reação do jogador: escudo reativo ou peça de armadura.
+        next.anyReaction = true;
+        if (lastAction.reactiveCardType === "shield")
+          next.shieldReaction = true;
+      }
+      if (lastAction.evolvedSide === "player1") next.evolved = true;
+      return next;
+    });
+  }, [story, lastAction]);
+
+  const storySnapshot: StoryBattleSnapshot | null = battleState
+    ? {
+        round: battleState.round,
+        playerHpPercent:
+          (battleState.player1.activeNexian.stats.hp /
+            Math.max(1, battleState.player1.activeNexian.stats.hpMax)) *
+          100,
+        enemyHpPercent:
+          (battleState.player2.activeNexian.stats.hp /
+            Math.max(1, battleState.player2.activeNexian.stats.hpMax)) *
+          100,
+        playerDown: battleState.player1.activeNexian.stats.hp <= 0,
+        enemyDown: battleState.player2.activeNexian.stats.hp <= 0,
+      }
+    : null;
+
+  useEffect(() => {
+    if (!story || !storySnapshot || storyResult) return;
+    const outcome = storyOutcome(story.stage, storySnapshot);
+    if (!outcome) return;
+    setStoryResult(outcome);
+    if (!battleOver) {
+      const reason =
+        story.stage.endKind === "interrupt"
+          ? "Edran interrompeu o treino."
+          : story.stage.endKind === "draw"
+            ? "Empate: nenhum dos dois cedeu."
+            : story.stage.endKind === "flee"
+              ? "O fugitivo recuou para as montanhas."
+              : story.stage.endKind === "survive"
+                ? "Edran parou a lição."
+                : "Fase completa.";
+      forceEnd(outcome === "defeat" ? "player2" : null, reason);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [story, battleState, storyResult]);
+
+  const liveStars =
+    story && storySnapshot
+      ? storyStars(
+          story.stage,
+          storySnapshot,
+          storyFlags,
+          storyResult === "completed"
+        )
+      : null;
+
+  // Estrela acende ao vivo: sino dourado a cada nova.
+  const prevStarsRef = useRef(0);
+  useEffect(() => {
+    const count = liveStars ? liveStars.filter(Boolean).length : 0;
+    if (count > prevStarsRef.current) playBattleSound("star");
+    prevStarsRef.current = count;
+  }, [liveStars]);
+
+  useEffect(() => {
+    if (!story || storyResult !== "completed" || rewardsApplied.current)
+      return;
+    rewardsApplied.current = true;
+    const earned = liveStars ? liveStars.filter(Boolean).length : 1;
+    const { reward, stars, levelsGained, relicGranted } =
+      player.completeStoryStage(story.stage, Math.max(1, earned));
+    player.grantHumanStatPoints(levelsGained);
+    setStoryRewardInfo({
+      coins: reward.coins,
+      xp: reward.xp,
+      drops: Object.entries(reward.materials).map(([id, quantity]) => ({
+        name: materialById(id)?.name ?? id,
+        quantity,
+      })),
+      stars,
+      newStars: reward.newStars,
+      levelsGained,
+      relicGranted,
+    });
+    createPlayer(player.toProps());
+    if (levelsGained > 0)
+      setTimeout(() => playBattleSound("levelUp"), 900);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [story, storyResult]);
 
   const battleOver = isBattleOver();
   const winner = battleOver ? getWinner() : null;
@@ -864,7 +1013,12 @@ function BattleArenaInner({
 
   // Result sting when the victory/defeat card lands.
   useEffect(() => {
-    if (!showEnd || !winner) return;
+    if (!showEnd) return;
+    if (story && storyResult) {
+      playBattleSound(storyResult === "completed" ? "victory" : "defeat");
+      return;
+    }
+    if (!winner) return;
     playBattleSound(
       winner === "player1" ? "victory" : winner === "player2" ? "defeat" : "draw"
     );
@@ -1044,7 +1198,8 @@ function BattleArenaInner({
   }, [battleOver, setPressItem]);
 
   useEffect(() => {
-    if (winner !== "player1" || !player || rewardsApplied.current) return;
+    if (story || winner !== "player1" || !player || rewardsApplied.current)
+      return;
     rewardsApplied.current = true;
 
     // Training difficulty scales the reward (24/12): lower
@@ -2215,7 +2370,56 @@ function BattleArenaInner({
   };
 
   return (
-    <div className={styles.arenaContainer}>
+    <div
+      className={styles.arenaContainer}
+      style={
+        story
+          ? ({
+              "--arena-bg": `url(${story.stage.background})`,
+            } as React.CSSProperties)
+          : undefined
+      }
+    >
+      {/* Estrelas ao vivo da história (Fase 11): acendem quando
+          o objetivo completa; tocar mostra os objetivos. */}
+      {story && liveStars && (
+        <div className={styles.storyStarsHud}>
+          <button
+            type="button"
+            className={styles.storyStarsButton}
+            aria-expanded={storyObjectivesOpen}
+            aria-label={`Objetivos da fase ${story.stage.number}`}
+            onClick={() => setStoryObjectivesOpen((open) => !open)}
+          >
+            {liveStars.map((earned, i) => (
+              <span
+                key={i}
+                className={
+                  earned ? styles.storyStarOn : styles.storyStarOff
+                }
+              >
+                <StarIcon size={20} filled={earned} />
+              </span>
+            ))}
+          </button>
+          {storyObjectivesOpen && (
+            <ul className={styles.storyObjectives}>
+              {story.stage.starObjectives.map((objective, i) => (
+                <li
+                  key={objective}
+                  className={
+                    liveStars[i]
+                      ? styles.storyObjectiveDone
+                      : styles.storyObjectiveTodo
+                  }
+                >
+                  <StarIcon size={14} filled={liveStars[i]} /> {objective}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
       {/* ── Battle end / rewards ─────────────────── */}
       <AnimatePresence>
         {battleOver && showEnd && (
@@ -2246,7 +2450,98 @@ function BattleArenaInner({
               animate={{ scale: 1, y: 0 }}
               transition={{ type: "spring", stiffness: 220, damping: 18 }}
             >
-              {winner === "player1" ? (
+              {story ? (
+                <>
+                  <div
+                    className={`${styles.resultIcon} ${
+                      storyResult === "completed"
+                        ? styles.resultIconVictory
+                        : styles.resultIconDefeat
+                    }`}
+                  >
+                    {storyResult === "completed" ? (
+                      <StarIcon size={40} filled />
+                    ) : (
+                      <SkullIcon size={40} />
+                    )}
+                  </div>
+                  <h2
+                    className={
+                      storyResult === "completed"
+                        ? styles.victoryText
+                        : styles.defeatText
+                    }
+                  >
+                    {storyResult === "completed"
+                      ? "FASE COMPLETA!"
+                      : "DERROTA!"}
+                  </h2>
+                  <p className={styles.resultSub}>
+                    Fase {story.stage.number} · {story.stage.title}
+                  </p>
+                  {storyResult === "completed" && liveStars && (
+                    <div
+                      className={styles.storyEndStars}
+                      aria-label={`${liveStars.filter(Boolean).length} de 3 estrelas`}
+                    >
+                      {liveStars.map((earned, i) => (
+                        <span
+                          key={i}
+                          className={
+                            earned
+                              ? styles.storyStarOn
+                              : styles.storyStarOff
+                          }
+                        >
+                          <StarIcon size={34} filled={earned} />
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                  {storyResult === "completed" &&
+                    story.stage.dialogueAfter.map((line) => (
+                      <p key={line.text} className={styles.storyDialogueLine}>
+                        <strong>{line.speaker}:</strong> {line.text}
+                      </p>
+                    ))}
+                  {storyResult === "defeat" && (
+                    <p className={styles.resultSub}>
+                      Sem perda: tente de novo quando quiser.
+                    </p>
+                  )}
+                  {storyRewardInfo && (
+                    <div className={styles.rewardSection}>
+                      <h3 className={styles.rewardTitle}>RECOMPENSAS</h3>
+                      <div className={styles.rewardItems}>
+                        {storyRewardInfo.xp > 0 && (
+                          <span className={styles.rewardChip}>
+                            <SparkIcon size={15} /> +{storyRewardInfo.xp} EXP
+                          </span>
+                        )}
+                        <span className={styles.rewardChip} title="Moedas">
+                          <CoinIcon size={15} /> +{storyRewardInfo.coins}
+                        </span>
+                        {storyRewardInfo.drops.map((drop) => (
+                          <span key={drop.name} className={styles.rewardChip}>
+                            <MaterialIcon size={15} /> {drop.name}
+                            {drop.quantity > 1 ? ` ×${drop.quantity}` : ""}
+                          </span>
+                        ))}
+                        {storyRewardInfo.relicGranted && (
+                          <span className={styles.rewardChip}>
+                            <SparkIcon size={15} /> Manopla da Sinergia
+                          </span>
+                        )}
+                        {story.stage.unlockLabel && (
+                          <span className={styles.rewardChip}>
+                            <MapIcon size={15} /> {story.stage.unlockLabel}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </>
+              ) : winner === "player1" ? (
                 <>
                   <div className={`${styles.resultIcon} ${styles.resultIconVictory}`}><CrownIcon size={40} /></div>
                   <h2 className={styles.victoryText}>VITÓRIA!</h2>
@@ -2334,12 +2629,40 @@ function BattleArenaInner({
                 </span>
               </div>
               <div className={styles.battleEndActions}>
-                <GameButton variant="primary" onClick={onRematch}>
-                  <RotateIcon size={16} /> Revanche
-                </GameButton>
-                <GameButton variant="ghost" onClick={onChooseOpponent}>
-                  <TargetIcon size={16} /> Outro oponente
-                </GameButton>
+                {story ? (
+                  <>
+                    {storyResult === "completed" && story.onNextStage && (
+                      <GameButton variant="primary" onClick={story.onNextStage}>
+                        <MapIcon size={16} /> Próxima fase
+                      </GameButton>
+                    )}
+                    <GameButton
+                      variant={
+                        storyResult === "completed" && story.onNextStage
+                          ? "ghost"
+                          : "primary"
+                      }
+                      onClick={onRematch}
+                    >
+                      <RotateIcon size={16} />{" "}
+                      {storyResult === "defeat"
+                        ? "Tentar de novo"
+                        : "Repetir fase"}
+                    </GameButton>
+                    <GameButton variant="ghost" onClick={onChooseOpponent}>
+                      <MapIcon size={16} /> Mapa
+                    </GameButton>
+                  </>
+                ) : (
+                  <>
+                    <GameButton variant="primary" onClick={onRematch}>
+                      <RotateIcon size={16} /> Revanche
+                    </GameButton>
+                    <GameButton variant="ghost" onClick={onChooseOpponent}>
+                      <TargetIcon size={16} /> Outro oponente
+                    </GameButton>
+                  </>
+                )}
               </div>
             </motion.div>
           </motion.div>

@@ -10,6 +10,7 @@ import HumanGenderChoice from "../../ui/HumanGenderChoice";
 import type { HumanGender } from "../../core/entities/Human";
 import { Nexian } from "../../core/entities/Nexian";
 import { starterCards } from "../../data/NexianCards";
+import { newStoryState } from "../../core/services/StoryMode";
 import { PEOPLE_LABELS, ELEMENT_LABELS, PASSIVE_LABELS } from "../../ui/labels";
 
 export default function CreatePlayer({
@@ -68,6 +69,8 @@ export default function CreatePlayer({
       devAllCards: true,
       battleWins: 0,
       humanGender,
+      // Fase 11: jogo novo começa a história travada.
+      story: newStoryState(),
     };
 
     onCreatePlayer(player);

@@ -642,6 +642,22 @@ describe("Player", () => {
         skillSwapWarningDisabled: false,
         fuseWarningDisabled: false,
         supportSquad: [null, null],
+        // Sem história no save = save antigo, tudo aberto (Fase 11).
+        story: {
+          stars: {},
+          completed: [],
+          unlocks: {
+            deck: true,
+            forgeImprove: true,
+            relics: true,
+            synergy: true,
+            support: true,
+          },
+          secondMapCompleted: false,
+          prologueSeen: true,
+          amberGranted: false,
+          legacy: true,
+        },
         humanStats: { hpMax: 0, physicalAtk: 0, elementalAtk: 0, def: 0, vel: 0, resistance: 0, critical: 0, accuracy: 0, unspent: 0 },
         economy: expect.objectContaining({
           coins: 0,

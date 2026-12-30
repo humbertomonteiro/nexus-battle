@@ -34,6 +34,7 @@ import { ELEMENT_LABELS, PEOPLE_LABELS } from "../../../../ui/labels";
 import {
   ElementIcon,
   HourglassIcon,
+  LockIcon,
   NexianIcon,
   PeopleIcon,
   PlusIcon,
@@ -105,6 +106,17 @@ export default function SupportSquadPanel({
       }),
     [player],
   );
+
+  // Suporte só no nível 10 ao terminar o segundo mapa, com a
+  // Amber (Fase 11) -- antes disso, cadeado honesto.
+  if (!player.storyUnlocked("support")) {
+    return (
+      <div className={styles.supportLocked} role="note">
+        <LockIcon size={22} />
+        <span>Suporte · Nv. 10 + capítulo 2</span>
+      </div>
+    );
+  }
 
   const open = (slotIndex: number) => {
     if (openSlot === slotIndex) {

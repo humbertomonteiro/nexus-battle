@@ -3418,3 +3418,39 @@
 @media (max-height: 500px) and (orientation: landscape) {
   .homeMenu .trainingLink { min-height: 72px; }
 }
+
+/* Sistema travado na história (Fase 11): cadeado cinza honesto,
+   sem simular desabilitado só com opacidade. */
+.storyLocked {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 240px;
+  text-align: center;
+  padding: 24px;
+}
+
+.storyLockedIcon {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border-radius: var(--radius-orb);
+  border: 1px solid var(--button-disabled-border);
+  background: var(--button-disabled-bg);
+  color: var(--button-disabled-text);
+}
+
+.storyLockedTitle {
+  margin: 0;
+  font-family: var(--font-title);
+  color: var(--color-text-soft);
+}
+
+.storyLockedHint {
+  margin: 0;
+  color: var(--color-text-dim);
+  font-family: var(--font-body);
+}

@@ -9,6 +9,7 @@
    actions are one tap with >=44px targets on desktop and mobile. */
 
 .arenaContainer {
+  position: relative;
   display: flex;
   flex-direction: column;
   height: 100dvh;
@@ -11551,4 +11552,75 @@
       transform: translate(14%, 3%) scale(0.94);
     }
   }
+}
+
+/* ── Modo História (Fase 11): estrelas ao vivo no topo ── */
+.storyStarsHud {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.storyStarsButton {
+  display: flex;
+  gap: 4px;
+  padding: 6px 12px;
+  border-radius: var(--radius-chip);
+  border: 1px solid var(--border-gold);
+  background: var(--box-bg);
+  box-shadow: var(--shadow-md);
+  cursor: pointer;
+}
+
+.storyStarOn {
+  color: var(--color-gold-300);
+  filter: drop-shadow(0 0 6px var(--border-gold-strong));
+}
+
+.storyStarOff {
+  color: var(--color-neutral-500);
+}
+
+.storyObjectives {
+  margin: 0;
+  padding: 10px 14px;
+  list-style: none;
+  border-radius: var(--radius-box);
+  border: 1px solid var(--box-border);
+  background: var(--box-bg);
+  box-shadow: var(--box-shadow);
+  font-family: var(--font-ui);
+  font-size: 0.82rem;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.storyObjectiveDone {
+  color: var(--color-gold-200);
+}
+
+.storyObjectiveTodo {
+  color: var(--color-text-dim);
+}
+
+.storyEndStars {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin: 6px 0 2px;
+}
+
+.storyDialogueLine {
+  margin: 2px 18px;
+  color: var(--color-text-soft);
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  text-align: center;
 }
