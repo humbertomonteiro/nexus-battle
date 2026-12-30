@@ -139,8 +139,12 @@ export default function StoryMode() {
     // Quadro só de diálogo entra direto na fala; quadro com
     // resumo mostra a caixa primeiro (roteiro do Humberto).
     const summaryPhase = Boolean(screen.text) && prologueLine < 0;
+    // Resumo de fechamento (parte 3, o vínculo): depois da fala.
+    const closingPhase =
+      Boolean(screen.closingText) &&
+      prologueLine >= screen.dialogue.length;
     const line =
-      !summaryPhase && screen.dialogue.length > 0
+      !summaryPhase && !closingPhase && screen.dialogue.length > 0
         ? screen.dialogue[
             Math.min(Math.max(prologueLine, 0), screen.dialogue.length - 1)
           ]
@@ -149,7 +153,11 @@ export default function StoryMode() {
     const lastLine =
       screen.dialogue.length === 0 ||
       Math.max(prologueLine, 0) >= screen.dialogue.length - 1;
-    const last = lastScene && !summaryPhase && lastLine;
+    const last =
+      lastScene &&
+      lastLine &&
+      !(summaryPhase && screen.dialogue.length > 0) &&
+      (!screen.closingText || closingPhase);
     return (
       <div
         className={styles.prologue}
@@ -181,6 +189,9 @@ export default function StoryMode() {
           {summaryPhase && (
             <p className={styles.prologueText}>{screen.text}</p>
           )}
+          {closingPhase && (
+            <p className={styles.prologueText}>{screen.closingText}</p>
+          )}
           <div className={styles.dialogueActions}>
             <GameButton variant="ghost" onClick={finishPrologue}>
               Pular introdução
@@ -191,6 +202,8 @@ export default function StoryMode() {
                 if (last) finishPrologue();
                 else if (summaryPhase && screen.dialogue.length > 0)
                   setPrologueLine(0);
+                else if (!closingPhase && screen.closingText && lastLine)
+                  setPrologueLine(screen.dialogue.length);
                 else if (!lastLine)
                   setPrologueLine((index) => Math.max(index, 0) + 1);
                 else {

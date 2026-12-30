@@ -151,14 +151,16 @@ Não faça design “de qualquer jeito” nem recrie um padrão local para uma t
   (sem monólogo), balão ACIMA do elenco com cauda para quem
   fala (`StorySpeech`), elenco fixo da conversa em cena e
   silhueta com nome se a arte do patch faltar — introdução,
-  pré-batalha e fim de missão. Introdução no roteiro exato
-  do Humberto (30/12, sem Ronan): Aren construindo a manopla
-  no treino falando sozinho, resumo do ritual anual, resumo
-  do grande dia, conversa com Mira, resumo do ritual com
-  Ignis surgindo descendo com aura (reduced-motion encurta,
-  não apaga), resposta de Aren, sinergia estabelecida e dia
-  seguinte com Edran/Tharok/Mira. Caixa de resumo só onde ele
-  indicou; o resto é só diálogo. Aren é um só (30/12): a arte
+  pré-batalha e fim de missão. Introdução nova em 4 partes
+  do Humberto (30/12, sem Ronan): o dia do ritual (resumo do
+  grande dia + conversa com Mira), o chamado (resumo do ritual
+  com Ignis surgindo descendo com aura; reduced-motion encurta,
+  não apaga), o vínculo (resposta de Aren + resumo de
+  fechamento `closingText`: sinergia estabelecida, sonho como
+  primeiro passo) e a transição para a Academia (só resumo:
+  destino, desafios, alianças, perigos, verdadeiro significado
+  da sinergia). Caixa de resumo só onde ele indicou; o resto
+  é só diálogo. Aren é um só (30/12): a arte
   nova (`AREN_ART` em `src/ui/nexianArt.ts`) vale para história,
   início, batalha (orbe humano dos detalhes), header e perfil;
   o Aren antigo (`alchemist-male`) saiu e ninguém referencia

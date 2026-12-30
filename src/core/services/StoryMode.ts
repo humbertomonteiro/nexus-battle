@@ -1536,16 +1536,18 @@ export function storyReward(
 }
 
 /**
- * Introdução (roteiro exato do Humberto, 30/12): Aren
- * construindo a manopla, o ritual, Mira, Ignis e o dia
- * seguinte na Academia. Sem Ronan — o encontro dos dois
- * fica para o futuro. Caixa de resumo só onde ele indicou;
- * o resto é só diálogo.
+ * Introdução em 4 partes (roteiro novo do Humberto, 30/12):
+ * o dia do ritual, o chamado, o vínculo e a transição para a
+ * Academia. Substitui a introdução anterior (manopla, ritual
+ * anual e dia seguinte saíram). Caixa de resumo só onde ele
+ * indicou; o resto é diálogo.
  */
 export interface PrologueScreen {
   title: string;
   /** Caixa de resumo — só nos quadros que o Humberto pediu. */
   text?: string;
+  /** Resumo de fechamento, depois do diálogo da cena. */
+  closingText?: string;
   background: string;
   /** Quem está em tela na cena (com nome). */
   characters: string[];
@@ -1555,41 +1557,10 @@ export interface PrologueScreen {
   ignisArrival?: boolean;
 }
 
-/**
- * Quadros exatos do Humberto (30/12): manopla no treino,
- * resumo do ritual anual, resumo do grande dia, conversa
- * com Mira, resumo do ritual com Ignis surgindo, a resposta
- * de Aren, a sinergia estabelecida e o dia seguinte com
- * Edran, Tharok e Mira. Nada além disso.
- */
 export const STORY_PROLOGUE: PrologueScreen[] = [
   {
-    title: "A manopla",
-    background: "/assets/historia/campo-missao.webp",
-    characters: ["Aren Voss"],
-    dialogue: [
-      {
-        speaker: "Aren Voss",
-        text: "Vou entrar para a Academia das Escamas Eternas de qualquer jeito.",
-      },
-    ],
-  },
-  {
-    title: "O ritual da sinergia",
-    text: "O ritual da sinergia acontece todo ano. É onde jovens humanos tentam fazer sinergia com um Nexian e entrar para a Academia das Escamas Eternas, para treinar e entrar para a tropa de elite do exército.",
-    background: "/assets/historia/mapa-academia.webp",
-    characters: [],
-    dialogue: [],
-  },
-  {
-    title: "O grande dia",
+    title: "O dia do ritual",
     text: "Hoje é o grande dia. Aren vai descobrir se vai ou não entrar para a Academia e realizar seu sonho.",
-    background: "/assets/historia/arena-academia.webp",
-    characters: [],
-    dialogue: [],
-  },
-  {
-    title: "Mira Sonem",
     background: "/assets/historia/arena-academia.webp",
     characters: ["Aren Voss", "Mira Sonem"],
     dialogue: [
@@ -1600,7 +1571,7 @@ export const STORY_PROLOGUE: PrologueScreen[] = [
       },
       {
         speaker: "Aren Voss",
-        text: "Eu sei, estou apenas me motivando, hahaha.",
+        text: "Eu sei. É só confiança, hahaha.",
       },
       {
         speaker: "Mira Sonem",
@@ -1610,12 +1581,12 @@ export const STORY_PROLOGUE: PrologueScreen[] = [
         speaker: "Aren Voss",
         text: "Sonem... Você é da realeza. Também vai participar do ritual, né? Boa sorte para você.",
       },
-      { speaker: "Mira Sonem", text: "Boa sorte para nós." },
+      { speaker: "Mira Sonem", text: "Boa sorte para nós dois." },
     ],
   },
   {
-    title: "A Pedra da Sinergia",
-    text: "O ritual já tinha começado, e Aren viu muitos participantes saindo de lá com lágrimas nos olhos. Seu nome foi anunciado. Apenas subiu os degraus. Parou diante da Pedra da Sinergia. Colocou a mão sobre a pedra. Liberou sua mana. O brilho surgiu quase imediatamente. Os veios avermelhados se acenderam, e uma onda de energia atravessou a plataforma. Uma figura surgiu sobre uma formação rochosa próxima à arena. Suas escamas tinham tonalidades avermelhadas, e o calor parecia acompanhar cada movimento de seu corpo.",
+    title: "O chamado",
+    text: "O ritual já tinha começado, e Aren viu muitos participantes saindo de lá com lágrimas nos olhos. Então chegou a vez dele: seu nome foi anunciado. Apenas subiu os degraus. Parou diante da Pedra da Sinergia. Colocou a mão sobre a pedra. Liberou sua mana. O brilho surgiu quase imediatamente. Os veios avermelhados se acenderam, e uma onda de energia atravessou a plataforma. Uma figura surgiu sobre uma formação rochosa próxima à arena. Suas escamas tinham tonalidades avermelhadas, e o calor parecia acompanhar cada movimento de seu corpo.",
     background: "/assets/historia/arena-academia.webp",
     characters: ["Aren Voss", "Ignis"],
     ignisArrival: true,
@@ -1627,50 +1598,24 @@ export const STORY_PROLOGUE: PrologueScreen[] = [
     ],
   },
   {
-    title: "A resposta de Aren",
+    title: "O vínculo",
     text: "Aren ergueu o rosto. Por um instante, não soube o que responder.",
+    closingText:
+      "A energia envolveu o braço de Aren, e o calor do fogo subiu pela manopla — mas ele não recuou. A sinergia havia sido estabelecida. O sonho de entrar para a Academia era só o primeiro passo de uma jornada muito maior.",
     background: "/assets/historia/arena-academia.webp",
     characters: ["Aren Voss", "Ignis"],
     dialogue: [
       {
         speaker: "Aren Voss",
-        text: "Não sei se entendo. Mas sei que não quero ficar parado enquanto outros precisam de ajuda.",
+        text: "Não sei se compreendo. Mas sei que não quero ficar parado enquanto outros precisam de ajuda.",
       },
     ],
   },
   {
-    title: "Sinergia estabelecida",
-    text: "A energia envolveu o braço de Aren. A sinergia havia sido estabelecida.",
-    background: "/assets/historia/arena-academia.webp",
+    title: "A Academia",
+    text: "Na Academia das Escamas Eternas, o destino de Aren começava a se desenhar: um caminho de desafios, alianças e perigos, onde ele descobriria o verdadeiro significado da sinergia. A jornada estava apenas começando.",
+    background: "/assets/historia/mapa-academia.webp",
     characters: ["Aren Voss", "Ignis"],
     dialogue: [],
-  },
-  {
-    title: "O dia seguinte",
-    text: "No dia seguinte, os que conseguiram estabelecer sinergia estavam na Academia das Escamas Eternas.",
-    background: "/assets/historia/arena-academia.webp",
-    characters: [
-      "Edran Veyl",
-      "Tharok",
-      "Aren Voss",
-      "Ignis",
-      "Mira Sonem",
-      "Amber",
-    ],
-    dialogue: [
-      {
-        speaker: "Edran Veyl",
-        text: "Aqui é onde vamos descobrir quem realmente vai poder entrar para o esquadrão de elite do exército. Nossa primeira aula vai ser sobre equipamentos que a sinergia nos permite evocar em nossos parceiros. Vamos começar por escudos e armas.",
-      },
-      { speaker: "Tharok", text: "Ignis vai treinar contra Amber." },
-      {
-        speaker: "Mira Sonem",
-        text: "Oi, Aren... Tivemos sorte, né? Mas agora você não vai poder contar com ela.",
-      },
-      {
-        speaker: "Aren Voss",
-        text: "Você estabeleceu sinergia com uma Drakony de luz. Isso é bem raro, mas vamos ver quem vence.",
-      },
-    ],
   },
 ];

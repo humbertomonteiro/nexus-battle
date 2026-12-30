@@ -286,36 +286,21 @@ describe("Fase 11 — batalha com teto de sinergia", () => {
 });
 
 describe("Fase 11 — prólogo, fundos e fugitivo", () => {
-  test("introdução no roteiro exato do Humberto, sem Ronan", () => {
+  test("introdução nova em 4 partes do Humberto, sem Ronan", () => {
     expect(STORY_PROLOGUE.map((screen) => screen.title)).toEqual([
-      "A manopla",
-      "O ritual da sinergia",
-      "O grande dia",
-      "Mira Sonem",
-      "A Pedra da Sinergia",
-      "A resposta de Aren",
-      "Sinergia estabelecida",
-      "O dia seguinte",
+      "O dia do ritual",
+      "O chamado",
+      "O vínculo",
+      "A Academia",
     ]);
-    // Sem Ronan na introdução; encontro fica para o futuro.
     const intro = JSON.stringify(STORY_PROLOGUE);
     expect(intro).not.toContain("Ronan");
-    expect(intro).not.toContain("canteiro");
-    // Quadro 1: só diálogo, Aren falando sozinho no treino.
-    expect(STORY_PROLOGUE[0].text).toBeUndefined();
-    expect(STORY_PROLOGUE[0].characters).toEqual(["Aren Voss"]);
-    expect(STORY_PROLOGUE[0].dialogue).toEqual([
-      {
-        speaker: "Aren Voss",
-        text: "Vou entrar para a Academia das Escamas Eternas de qualquer jeito.",
-      },
-    ]);
-    // Resumos só onde o Humberto indicou.
-    expect(STORY_PROLOGUE[1].text).toContain("ritual da sinergia acontece todo ano");
-    expect(STORY_PROLOGUE[1].dialogue).toEqual([]);
-    expect(STORY_PROLOGUE[2].text).toContain("Hoje é o grande dia");
-    expect(STORY_PROLOGUE[3].text).toBeUndefined();
-    expect(STORY_PROLOGUE[3].dialogue.map((line) => line.speaker)).toEqual([
+    expect(intro).not.toContain("manopla no treino");
+    expect(intro).not.toContain("No dia seguinte");
+    // Parte 1: resumo do grande dia + conversa Aren/Mira.
+    expect(STORY_PROLOGUE[0].text).toContain("Hoje é o grande dia");
+    expect(STORY_PROLOGUE[0].characters).toEqual(["Aren Voss", "Mira Sonem"]);
+    expect(STORY_PROLOGUE[0].dialogue.map((line) => line.speaker)).toEqual([
       "Aren Voss",
       "Mira Sonem",
       "Aren Voss",
@@ -323,23 +308,35 @@ describe("Fase 11 — prólogo, fundos e fugitivo", () => {
       "Aren Voss",
       "Mira Sonem",
     ]);
-    expect(STORY_PROLOGUE[3].dialogue[5].text).toBe("Boa sorte para nós.");
-    // Ápice: resumo do ritual, Ignis surge e pergunta o preço.
-    expect(STORY_PROLOGUE[4].text).toContain("Pedra da Sinergia");
-    expect(STORY_PROLOGUE[4].ignisArrival).toBe(true);
-    expect(STORY_PROLOGUE[4].dialogue[0].speaker).toBe("Ignis");
-    expect(STORY_PROLOGUE[5].dialogue[0].text).toContain(
+    expect(STORY_PROLOGUE[0].dialogue[1].text).toContain(
+      "compatibilidade verdadeira"
+    );
+    expect(STORY_PROLOGUE[0].dialogue[2].text).toContain("confiança, hahaha");
+    expect(STORY_PROLOGUE[0].dialogue[5].text).toBe(
+      "Boa sorte para nós dois."
+    );
+    // Parte 2: o chamado, Ignis surge e pergunta o preço do fogo.
+    expect(STORY_PROLOGUE[1].text).toContain("lágrimas nos olhos");
+    expect(STORY_PROLOGUE[1].text).toContain("Pedra da Sinergia");
+    expect(STORY_PROLOGUE[1].ignisArrival).toBe(true);
+    expect(STORY_PROLOGUE[1].dialogue[0].speaker).toBe("Ignis");
+    expect(STORY_PROLOGUE[1].dialogue[0].text).toContain("preço que ele cobra");
+    // Parte 3: o vínculo — resposta de Aren e resumo de fechamento.
+    expect(STORY_PROLOGUE[2].text).toContain("Aren ergueu o rosto");
+    expect(STORY_PROLOGUE[2].dialogue[0].text).toContain(
+      "Não sei se compreendo"
+    );
+    expect(STORY_PROLOGUE[2].dialogue[0].text).toContain(
       "não quero ficar parado"
     );
-    expect(STORY_PROLOGUE[6].text).toContain("sinergia havia sido estabelecida");
-    // Dia seguinte: Edran, Tharok, Mira e Aren fecham a intro.
-    expect(STORY_PROLOGUE[7].text).toContain("No dia seguinte");
-    expect(STORY_PROLOGUE[7].dialogue.map((line) => line.speaker)).toEqual([
-      "Edran Veyl",
-      "Tharok",
-      "Mira Sonem",
-      "Aren Voss",
-    ]);
+    expect(STORY_PROLOGUE[2].closingText).toContain(
+      "sinergia havia sido estabelecida"
+    );
+    expect(STORY_PROLOGUE[2].closingText).toContain("primeiro passo");
+    // Parte 4: transição para a Academia, só resumo.
+    expect(STORY_PROLOGUE[3].text).toContain("verdadeiro significado da sinergia");
+    expect(STORY_PROLOGUE[3].text).toContain("jornada estava apenas começando");
+    expect(STORY_PROLOGUE[3].dialogue).toEqual([]);
     for (const screen of STORY_PROLOGUE)
       for (const line of screen.dialogue)
         expect(screen.characters).toContain(line.speaker);

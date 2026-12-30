@@ -395,9 +395,10 @@ Antes de escrever CSS novo, procure o componente que já resolve:
   antigo e chave DEV não fecham nada. Personagem sem arte é
   placeholder de silhueta + ícone do elemento, nunca arte de
   outro nexian;
-- Ajustes de batalha/história (30/12): introdução no roteiro
-  exato do Humberto, sem Ronan (Aren construindo a manopla,
-  ritual, Mira, Ignis, dia seguinte com Edran/Tharok/Mira;
+- Ajustes de batalha/história (30/12): introdução nova em 4 partes
+  do Humberto, sem Ronan (dia do ritual com Mira, chamado com
+  Ignis surgindo, vínculo com resumo de fechamento depois da
+  fala, transição para a Academia só em resumo; caixa de
   resumo só onde ele indicou). Aren é um só (30/12): arte nova
   única (`AREN_ART`/`playerHumanArt` em `src/ui/nexianArt.ts`)
   na história, no início, na batalha (orbe humano dos detalhes,
