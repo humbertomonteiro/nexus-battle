@@ -315,13 +315,26 @@ describe("Fase 11 — prólogo, fundos e fugitivo", () => {
     expect(STORY_PROLOGUE[0].dialogue[5].text).toBe(
       "Boa sorte para nós dois."
     );
-    // Parte 2: o chamado, Ignis surge e pergunta o preço do fogo.
+    // Parte 2: o chamado com suspense (30/12) — o resumo
+    // termina na onda de energia, sem Ignis ainda; a descida
+    // pegando fogo tem caixa separada e só então ele fala.
     expect(STORY_PROLOGUE[1].text).toContain("lágrimas nos olhos");
     expect(STORY_PROLOGUE[1].text).toContain("Pedra da Sinergia");
+    expect(STORY_PROLOGUE[1].text).toContain(
+      "onda de energia percorreu toda a plataforma"
+    );
+    expect(STORY_PROLOGUE[1].text).not.toContain("figura surgiu");
+    expect(STORY_PROLOGUE[1].arrivalText).toContain(
+      "uma figura surgiu sobre uma formação rochosa"
+    );
+    expect(STORY_PROLOGUE[1].arrivalText).toContain(
+      "intensos tons avermelhados"
+    );
     expect(STORY_PROLOGUE[1].ignisArrival).toBe(true);
     expect(STORY_PROLOGUE[1].dialogue[0].speaker).toBe("Ignis");
     expect(STORY_PROLOGUE[1].dialogue[0].text).toContain("preço que ele cobra");
-    // Parte 3: o vínculo — resposta de Aren e resumo de fechamento.
+    // Parte 3: o vínculo — resposta de Aren, brilho com a
+    // energia no braço e resumo final depois do brilho.
     expect(STORY_PROLOGUE[2].text).toContain("Aren ergueu o rosto");
     expect(STORY_PROLOGUE[2].dialogue[0].text).toContain(
       "Não sei se compreendo"
@@ -329,9 +342,14 @@ describe("Fase 11 — prólogo, fundos e fugitivo", () => {
     expect(STORY_PROLOGUE[2].dialogue[0].text).toContain(
       "não quero ficar parado"
     );
-    expect(STORY_PROLOGUE[2].closingText).toContain(
+    expect(STORY_PROLOGUE[2].glowName).toBe("Aren Voss");
+    expect(STORY_PROLOGUE[2].glowText).toContain(
+      "energia começou a envolver seu braço"
+    );
+    expect(STORY_PROLOGUE[2].glowText).toContain(
       "sinergia havia sido estabelecida"
     );
+    expect(STORY_PROLOGUE[2].closingText).toContain("havia conseguido");
     expect(STORY_PROLOGUE[2].closingText).toContain("primeiro passo");
     // Parte 4: transição para a Academia, só resumo.
     expect(STORY_PROLOGUE[3].text).toContain("verdadeiro significado da sinergia");

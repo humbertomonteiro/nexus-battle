@@ -87,10 +87,12 @@
   color: var(--color-gold-200);
 }
 
-/* Ápice do prólogo: Ignis surge descendo com aura de fogo.
-   Movimento essencial — reduced-motion só encurta e suaviza. */
+/* Ápice do prólogo (suspense Humberto 30/12): caixa separada
+   para a descida — Ignis desce pegando fogo, pousa na rocha
+   e só então fala. Movimento essencial — reduced-motion só
+   encurta e suaviza, nunca apaga a chegada. */
 .arrival {
-  animation: storyIgnisArrival 1600ms cubic-bezier(0.16, 0.84, 0.3, 1) both;
+  animation: storyIgnisArrival 1900ms cubic-bezier(0.16, 0.84, 0.3, 1) both;
 }
 
 .arrivalAura {
@@ -102,7 +104,23 @@
     radial-gradient(circle at 50% 72%, color-mix(in srgb, var(--color-gold-300) 52%, transparent), transparent 34%),
     radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--color-red-500) 58%, transparent), transparent 62%);
   filter: blur(6px);
-  animation: storyIgnisAura 1600ms ease both;
+  animation: storyIgnisAura 1900ms ease both;
+  pointer-events: none;
+}
+
+/* Chamas da descida: rastro acima e labaredas no corpo,
+   tremulando enquanto ele pousa e depois acalmando. */
+.arrivalFlames {
+  position: absolute;
+  inset: -38% -18% 4%;
+  z-index: 0;
+  background:
+    radial-gradient(ellipse 34% 46% at 50% 8%, color-mix(in srgb, var(--color-gold-175) 44%, transparent), transparent 70%),
+    radial-gradient(ellipse 46% 58% at 38% 30%, color-mix(in srgb, var(--color-red-400) 48%, transparent), transparent 72%),
+    radial-gradient(ellipse 46% 58% at 64% 34%, color-mix(in srgb, var(--color-red-500) 52%, transparent), transparent 72%),
+    radial-gradient(ellipse 62% 40% at 50% 88%, color-mix(in srgb, var(--color-gold-300) 48%, transparent), transparent 74%);
+  filter: blur(12px);
+  animation: storyIgnisFlames 1900ms ease both;
   pointer-events: none;
 }
 
@@ -115,15 +133,19 @@
 @keyframes storyIgnisArrival {
   0% {
     opacity: 0;
-    transform: translateY(-34%) scale(0.84);
-    filter: brightness(1.8) saturate(1.35);
+    transform: translateY(-58%) scale(0.8);
+    filter: brightness(2) saturate(1.45);
   }
-  55% {
+  45% {
     opacity: 1;
-    filter: brightness(1.35) saturate(1.2);
+    filter: brightness(1.55) saturate(1.3);
   }
-  78% {
-    transform: translateY(1.5%) scale(1.02);
+  72% {
+    transform: translateY(2%) scale(1.03);
+    filter: brightness(1.25) saturate(1.15);
+  }
+  86% {
+    transform: translateY(-0.5%) scale(1);
   }
   100% {
     opacity: 1;
@@ -146,13 +168,109 @@
   }
 }
 
+@keyframes storyIgnisFlames {
+  0% {
+    opacity: 0;
+    transform: translateY(-16%) scaleY(1.25);
+  }
+  18% {
+    opacity: 1;
+  }
+  38% {
+    transform: translateY(-4%) scaleY(1.08) scaleX(1.05);
+  }
+  55% {
+    transform: translateY(2%) scaleY(0.96) scaleX(0.97);
+  }
+  74% {
+    opacity: 0.9;
+    transform: translateY(5%) scaleY(0.9);
+  }
+  100% {
+    opacity: 0.55;
+    transform: translateY(8%) scaleY(0.84);
+  }
+}
+
+/* Vínculo: Aren brilha com a energia subindo pelo braço,
+   sem recuar — aura dourada/vermelha pulsando e luz no corpo.
+   O resumo final entra depois do brilho. */
+.glow {
+  animation: storyArenGlow 1800ms ease both;
+}
+
+.glowAura {
+  position: absolute;
+  inset: 2% -16% 6%;
+  z-index: 0;
+  border-radius: var(--radius-orb);
+  background:
+    radial-gradient(circle at 50% 78%, color-mix(in srgb, var(--color-gold-175) 66%, transparent), transparent 36%),
+    radial-gradient(circle at 50% 46%, color-mix(in srgb, var(--color-gold-300) 46%, transparent), transparent 58%),
+    radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--color-red-500) 42%, transparent), transparent 66%);
+  filter: blur(6px);
+  animation: storyArenAura 1800ms ease both;
+  pointer-events: none;
+}
+
+.glow .human,
+.glow .silhouette,
+.glow .name {
+  position: relative;
+  z-index: 1;
+}
+
+@keyframes storyArenGlow {
+  0% {
+    filter: brightness(1) saturate(1);
+  }
+  35% {
+    filter: brightness(1.5) saturate(1.25)
+      drop-shadow(0 0 22px color-mix(in srgb, var(--color-gold-300) 72%, transparent));
+  }
+  65% {
+    filter: brightness(1.32) saturate(1.16)
+      drop-shadow(0 0 30px color-mix(in srgb, var(--color-red-400) 58%, transparent));
+  }
+  100% {
+    filter: brightness(1.16) saturate(1.08)
+      drop-shadow(0 0 16px color-mix(in srgb, var(--color-gold-300) 52%, transparent));
+  }
+}
+
+@keyframes storyArenAura {
+  0% {
+    opacity: 0;
+    transform: scale(0.6) translateY(6%);
+  }
+  40% {
+    opacity: 1;
+  }
+  70% {
+    transform: scale(1.1) translateY(-2%);
+  }
+  100% {
+    opacity: 0.9;
+    transform: scale(1.04) translateY(0);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .arrival {
     animation: storyIgnisArrivalReduced 420ms ease both;
   }
 
-  .arrivalAura {
+  .arrivalAura,
+  .arrivalFlames {
     animation: storyIgnisAura 420ms ease both;
+  }
+
+  .glow {
+    animation: storyArenGlow 420ms ease both;
+  }
+
+  .glowAura {
+    animation: storyArenAura 420ms ease both;
   }
 }
 

@@ -21,6 +21,8 @@ interface Props {
   compact?: boolean;
   /** Personagem que surge em cena (Ignis no ritual). */
   arrivalName?: string;
+  /** Personagem brilhando com a sinergia (Aren no vínculo). */
+  glowName?: string;
 }
 
 export default function StorySpeech({
@@ -28,6 +30,7 @@ export default function StorySpeech({
   cast,
   compact = false,
   arrivalName,
+  glowName,
 }: Props) {
   const characters = cast ?? (line ? storyCharactersInLine(line) : []);
   const speakerIndex = line ? Math.max(0, characters.indexOf(line.speaker)) : 0;
@@ -54,6 +57,7 @@ export default function StorySpeech({
             active={!line || name === line.speaker}
             flip={i % 2 === 1}
             arrival={name === arrivalName}
+            glow={name === glowName}
             className={styles.character}
           />
         ))}

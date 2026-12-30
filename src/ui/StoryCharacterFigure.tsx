@@ -30,8 +30,10 @@ interface Props {
   /** Quem está falando: maior e aceso. */
   active?: boolean;
   flip?: boolean;
-  /** Surge em cena descendo com aura (Ignis no ritual). */
+  /** Surge em cena descendo pegando fogo (Ignis no ritual). */
   arrival?: boolean;
+  /** Brilha com a sinergia nascendo (Aren no vínculo). */
+  glow?: boolean;
   className?: string;
 }
 
@@ -40,6 +42,7 @@ export default function StoryCharacterFigure({
   active = false,
   flip = false,
   arrival = false,
+  glow = false,
   className = "",
 }: Props) {
   const human = humanArt(name);
@@ -54,12 +57,15 @@ export default function StoryCharacterFigure({
     <figure
       className={`${styles.figure} ${active ? styles.active : ""} ${
         arrival ? styles.arrival : ""
-      } ${className}`}
+      } ${glow ? styles.glow : ""} ${className}`}
       data-story-character={name}
       data-active={active ? "true" : "false"}
       data-arrival={arrival ? "true" : "false"}
+      data-glow={glow ? "true" : "false"}
     >
       {arrival && <span className={styles.arrivalAura} aria-hidden="true" />}
+      {arrival && <span className={styles.arrivalFlames} aria-hidden="true" />}
+      {glow && <span className={styles.glowAura} aria-hidden="true" />}
       {human && !artFailed ? (
         <img
           src={human}

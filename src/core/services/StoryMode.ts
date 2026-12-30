@@ -1546,7 +1546,17 @@ export interface PrologueScreen {
   title: string;
   /** Caixa de resumo — só nos quadros que o Humberto pediu. */
   text?: string;
-  /** Resumo de fechamento, depois do diálogo da cena. */
+  /**
+   * Caixa separada da descida (suspense 30/12): depois do
+   * resumo, Ignis desce pegando fogo e só então fala.
+   */
+  arrivalText?: string;
+  /**
+   * Caixa do brilho do vínculo: depois da fala de Aren, a
+   * energia envolve o braço e ele brilha sem recuar.
+   */
+  glowText?: string;
+  /** Resumo de fechamento, depois do brilho/diálogo da cena. */
   closingText?: string;
   background: string;
   /** Quem está em tela na cena (com nome). */
@@ -1555,6 +1565,8 @@ export interface PrologueScreen {
   dialogue: StoryDialogueLine[];
   /** Ápice do prólogo: Ignis surge descendo para a cena. */
   ignisArrival?: boolean;
+  /** Quem brilha no vínculo (Aren, com a sinergia nascendo). */
+  glowName?: string;
 }
 
 export const STORY_PROLOGUE: PrologueScreen[] = [
@@ -1586,28 +1598,36 @@ export const STORY_PROLOGUE: PrologueScreen[] = [
   },
   {
     title: "O chamado",
-    text: "O ritual já tinha começado, e Aren viu muitos participantes saindo de lá com lágrimas nos olhos. Então chegou a vez dele: seu nome foi anunciado. Apenas subiu os degraus. Parou diante da Pedra da Sinergia. Colocou a mão sobre a pedra. Liberou sua mana. O brilho surgiu quase imediatamente. Os veios avermelhados se acenderam, e uma onda de energia atravessou a plataforma. Uma figura surgiu sobre uma formação rochosa próxima à arena. Suas escamas tinham tonalidades avermelhadas, e o calor parecia acompanhar cada movimento de seu corpo.",
+    // Suspense (Humberto 30/12): o resumo termina na onda de
+    // energia — cena escurece, só a Pedra brilha, Ignis ainda
+    // não está em tela. A descida tem caixa separada.
+    text: "O ritual já havia começado. Um após outro, os participantes deixavam a arena. Alguns sorrindo, outros com lágrimas nos olhos. Até que chegou a vez de Aren. Seu nome ecoou pela arena. Ele respirou fundo e subiu os degraus. Parou diante da Pedra da Sinergia e pousou a mão sobre sua superfície. Liberou sua mana. Quase imediatamente, um brilho surgiu. Veios avermelhados se acenderam pela pedra, e uma onda de energia percorreu toda a plataforma.",
+    arrivalText:
+      "Então, uma figura surgiu sobre uma formação rochosa próxima à arena. Suas escamas tinham intensos tons avermelhados, e o calor parecia acompanhar cada movimento de seu corpo.",
     background: "/assets/historia/arena-academia.webp",
     characters: ["Aren Voss", "Ignis"],
     ignisArrival: true,
     dialogue: [
       {
         speaker: "Ignis",
-        text: "Você encara o fogo sem recuar. Mas entende o preço que ele cobra?",
+        text: "Você encara o fogo sem recuar... Mas me diga, humano: compreende o preço que ele cobra?",
       },
     ],
   },
   {
     title: "O vínculo",
     text: "Aren ergueu o rosto. Por um instante, não soube o que responder.",
+    glowText:
+      "A energia começou a envolver seu braço. O calor aumentou, mas Aren não recuou. A sinergia havia sido estabelecida.",
     closingText:
-      "A energia envolveu o braço de Aren, e o calor do fogo subiu pela manopla — mas ele não recuou. A sinergia havia sido estabelecida. O sonho de entrar para a Academia era só o primeiro passo de uma jornada muito maior.",
+      "Aren havia conseguido. Seu sonho acabara de se tornar realidade. Mas aquele era apenas o primeiro passo de uma jornada muito maior.",
     background: "/assets/historia/arena-academia.webp",
     characters: ["Aren Voss", "Ignis"],
+    glowName: "Aren Voss",
     dialogue: [
       {
         speaker: "Aren Voss",
-        text: "Não sei se compreendo. Mas sei que não quero ficar parado enquanto outros precisam de ajuda.",
+        text: "Não sei se compreendo... Mas sei que não quero ficar parado enquanto outros precisam de ajuda.",
       },
     ],
   },

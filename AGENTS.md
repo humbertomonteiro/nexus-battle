@@ -153,11 +153,15 @@ Não faça design “de qualquer jeito” nem recrie um padrão local para uma t
   silhueta com nome se a arte do patch faltar — introdução,
   pré-batalha e fim de missão. Introdução nova em 4 partes
   do Humberto (30/12, sem Ronan): o dia do ritual (resumo do
-  grande dia + conversa com Mira), o chamado (resumo do ritual
-  com Ignis surgindo descendo com aura; reduced-motion encurta,
-  não apaga), o vínculo (resposta de Aren + resumo de
-  fechamento `closingText`: sinergia estabelecida, sonho como
-  primeiro passo) e a transição para a Academia (só resumo:
+  grande dia + conversa com Mira), o chamado com suspense
+  (resumo termina na onda de energia: cena escurece, só a
+  Pedra brilha e Ignis fora de tela; caixa separada
+  `arrivalText` para a descida pegando fogo, pousa e só então
+  fala; reduced-motion encurta, não apaga), o vínculo
+  (resposta de Aren, caixa `glowText` com Aren brilhando sem
+  recuar e resumo de fechamento `closingText` depois do
+  brilho: sonho como primeiro passo) e a transição para a
+  Academia (só resumo:
   destino, desafios, alianças, perigos, verdadeiro significado
   da sinergia). Caixa de resumo só onde ele indicou; o resto
   é só diálogo. Aren é um só (30/12): a arte

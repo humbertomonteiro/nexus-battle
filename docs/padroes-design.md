@@ -396,10 +396,13 @@ Antes de escrever CSS novo, procure o componente que já resolve:
   placeholder de silhueta + ícone do elemento, nunca arte de
   outro nexian;
 - Ajustes de batalha/história (30/12): introdução nova em 4 partes
-  do Humberto, sem Ronan (dia do ritual com Mira, chamado com
-  Ignis surgindo, vínculo com resumo de fechamento depois da
-  fala, transição para a Academia só em resumo; caixa de
-  resumo só onde ele indicou). Aren é um só (30/12): arte nova
+  do Humberto, sem Ronan (dia do ritual com Mira; chamado com
+  suspense em três tempos — resumo termina na onda de energia
+  com a cena escurecendo e só a Pedra brilhando, caixa separada
+  para Ignis descer pegando fogo e pousar, só então a fala;
+  vínculo com Aren respondendo, brilhando sem recuar e resumo
+  final depois do brilho; transição para a Academia só em
+  resumo; caixa de resumo só onde ele indicou). Aren é um só (30/12): arte nova
   única (`AREN_ART`/`playerHumanArt` em `src/ui/nexianArt.ts`)
   na história, no início, na batalha (orbe humano dos detalhes,
   rosto no topo do círculo), no header e no perfil; o Aren

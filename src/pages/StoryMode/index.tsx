@@ -55,7 +55,9 @@ export default function StoryMode() {
     "prologue" | "map" | "dialogue" | "battle"
   >(() => (player && !player.story.prologueSeen ? "prologue" : "map"));
   const [prologueIndex, setPrologueIndex] = useState(0);
-  const [prologueLine, setPrologueLine] = useState(-1);
+  // Passo dentro da cena: resumo, descida, falas, brilho e
+  // fechamento são caixas separadas (suspense Humberto 30/12).
+  const [prologueStep, setPrologueStep] = useState(0);
   const [dialogueIndex, setDialogueIndex] = useState(-1);
   const [battleKey, setBattleKey] = useState(0);
   const [notice, setNotice] = useState<string | null>(null);
@@ -74,11 +76,17 @@ export default function StoryMode() {
     if (!player.story.prologueSeen) setPhase("prologue");
   }, [player]);
 
-  // Música da história: calma no mapa/prólogo, tensão no diálogo.
+  // Música da história: calma no mapa/prólogo, tensão no
+  // diálogo e no suspense do ritual (chamado e vínculo).
   useEffect(() => {
-    if (phase === "prologue" || phase === "map") setMusicTheme("story");
-    else if (phase === "dialogue") setMusicTheme("tension");
-  }, [phase]);
+    if (phase === "dialogue") setMusicTheme("tension");
+    else if (phase === "prologue") {
+      const screen = STORY_PROLOGUE[prologueIndex];
+      setMusicTheme(
+        screen.ignisArrival || screen.glowName ? "tension" : "story"
+      );
+    } else if (phase === "map") setMusicTheme("story");
+  }, [phase, prologueIndex]);
 
   const opponent = useMemo(
     () => storyOpponent(selected),
@@ -136,28 +144,37 @@ export default function StoryMode() {
 
   if (phase === "prologue") {
     const screen = STORY_PROLOGUE[prologueIndex];
-    // Quadro só de diálogo entra direto na fala; quadro com
-    // resumo mostra a caixa primeiro (roteiro do Humberto).
-    const summaryPhase = Boolean(screen.text) && prologueLine < 0;
-    // Resumo de fechamento (parte 3, o vínculo): depois da fala.
-    const closingPhase =
-      Boolean(screen.closingText) &&
-      prologueLine >= screen.dialogue.length;
-    const line =
-      !summaryPhase && !closingPhase && screen.dialogue.length > 0
-        ? screen.dialogue[
-            Math.min(Math.max(prologueLine, 0), screen.dialogue.length - 1)
-          ]
-        : null;
+    // Caixas separadas por tempo da cena (suspense 30/12):
+    // resumo -> descida do Ignis -> falas -> brilho do Aren ->
+    // resumo de fechamento. Quadro só de diálogo entra na fala.
+    type PrologueBeat =
+      | { kind: "summary" | "arrival" | "glow" | "closing"; text: string }
+      | { kind: "line"; line: (typeof screen.dialogue)[number] };
+    const beats: PrologueBeat[] = [
+      ...(screen.text
+        ? [{ kind: "summary" as const, text: screen.text }]
+        : []),
+      ...(screen.arrivalText
+        ? [{ kind: "arrival" as const, text: screen.arrivalText }]
+        : []),
+      ...screen.dialogue.map((line) => ({ kind: "line" as const, line })),
+      ...(screen.glowText
+        ? [{ kind: "glow" as const, text: screen.glowText }]
+        : []),
+      ...(screen.closingText
+        ? [{ kind: "closing" as const, text: screen.closingText }]
+        : []),
+    ];
+    const beat = beats[Math.min(prologueStep, beats.length - 1)];
+    const line = beat.kind === "line" ? beat.line : null;
+    // Suspense: no resumo do chamado a cena escurece, só a
+    // Pedra brilha e o Ignis ainda não entrou em tela.
+    const suspense = Boolean(screen.ignisArrival) && beat.kind === "summary";
+    const cast = suspense
+      ? screen.characters.filter((name) => name !== "Ignis")
+      : screen.characters;
     const lastScene = prologueIndex >= STORY_PROLOGUE.length - 1;
-    const lastLine =
-      screen.dialogue.length === 0 ||
-      Math.max(prologueLine, 0) >= screen.dialogue.length - 1;
-    const last =
-      lastScene &&
-      lastLine &&
-      !(summaryPhase && screen.dialogue.length > 0) &&
-      (!screen.closingText || closingPhase);
+    const last = lastScene && prologueStep >= beats.length - 1;
     return (
       <div
         className={styles.prologue}
@@ -165,13 +182,28 @@ export default function StoryMode() {
           backgroundImage: `url(${screen.background}), url(/assets/historia/arena-academia.webp)`,
         }}
       >
-        <div className={styles.prologueShade} />
+        <div
+          className={`${styles.prologueShade} ${
+            suspense ? styles.prologueShadeSuspense : ""
+          }`}
+        />
+        {suspense && <div className={styles.stoneGlow} aria-hidden="true" />}
         <div className={styles.prologueStage}>
           <StorySpeech
             key={screen.title}
             line={line}
-            cast={screen.characters}
-            arrivalName={screen.ignisArrival ? "Ignis" : undefined}
+            cast={cast}
+            arrivalName={
+              screen.ignisArrival && beat.kind !== "summary"
+                ? "Ignis"
+                : undefined
+            }
+            glowName={
+              screen.glowName &&
+              (beat.kind === "glow" || beat.kind === "closing")
+                ? screen.glowName
+                : undefined
+            }
           />
           <div className={styles.prologueCard}>
           <div className={styles.prologueDots} aria-hidden="true">
@@ -186,11 +218,13 @@ export default function StoryMode() {
               />
             ))}
           </div>
-          {summaryPhase && (
-            <p className={styles.prologueText}>{screen.text}</p>
-          )}
-          {closingPhase && (
-            <p className={styles.prologueText}>{screen.closingText}</p>
+          {beat.kind !== "line" && (
+            <p
+              className={styles.prologueText}
+              data-prologue-beat={beat.kind}
+            >
+              {beat.text}
+            </p>
           )}
           <div className={styles.dialogueActions}>
             <GameButton variant="ghost" onClick={finishPrologue}>
@@ -200,14 +234,10 @@ export default function StoryMode() {
               variant="primary"
               onClick={() => {
                 if (last) finishPrologue();
-                else if (summaryPhase && screen.dialogue.length > 0)
-                  setPrologueLine(0);
-                else if (!closingPhase && screen.closingText && lastLine)
-                  setPrologueLine(screen.dialogue.length);
-                else if (!lastLine)
-                  setPrologueLine((index) => Math.max(index, 0) + 1);
+                else if (prologueStep < beats.length - 1)
+                  setPrologueStep((step) => step + 1);
                 else {
-                  setPrologueLine(-1);
+                  setPrologueStep(0);
                   setPrologueIndex((index) => index + 1);
                 }
               }}
@@ -334,7 +364,7 @@ export default function StoryMode() {
               className={styles.prologueReplay}
               onClick={() => {
                 setPrologueIndex(0);
-                setPrologueLine(-1);
+                setPrologueStep(0);
                 setPhase("prologue");
               }}
             >
