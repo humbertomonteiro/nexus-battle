@@ -4,9 +4,10 @@ import HumanFigure from "../../../../ui/HumanFigure";
 import NexianFigure from "../../../../ui/NexianFigure";
 import { ELEMENT_LABELS, PEOPLE_LABELS } from "../../../../ui/labels";
 import {
-  GearIcon,
+  DeckIcon,
   LockIcon,
   MapIcon,
+  RelicTypeIcon,
   SparkIcon,
   SwordsIcon,
   GradeIcon,
@@ -220,9 +221,9 @@ export function AlchemistScreen({
         active={section}
         onSelect={(id) => setSection(id as AlchemistSection)}
         options={[
-          { id: "relics", label: "Relíquias", icon: <SparkIcon size={22} /> },
-          { id: "forge", label: "Forja", icon: <GearIcon size={22} /> },
-          { id: "decks", label: "Decks", icon: <SwordsIcon size={22} /> },
+          { id: "relics", label: "Relíquias", icon: <RelicTypeIcon type="gauntlet" size={22} /> },
+          { id: "forge", label: "Forja", icon: <RelicTypeIcon type="hammer" size={22} /> },
+          { id: "decks", label: "Decks", icon: <DeckIcon size={22} /> },
         ]}
       />
     </>

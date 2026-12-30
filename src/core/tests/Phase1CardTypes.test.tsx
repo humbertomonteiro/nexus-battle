@@ -93,7 +93,8 @@ describe("Fase 1 — três tipos, subclasses de armadura", () => {
     expect(stat("Coroa de Guerra", "critical")).toBe(2);
     expect(stat("Colete Elemental", "resistance")).toBe(3);
     expect(stat("Manoplas de Ferro", "physicalAtk")).toBe(6);
-    expect(stat("Perneiras de Ferro", "resistance")).toBe(3);
+    // Perneira sem debuff de velocidade (30/12): só dá vel.
+    expect(stat("Perneiras de Ferro", "vel")).toBe(5);
     expect(stat("Lente de Mira", "accuracy")).toBe(12);
     expect(stat("Manto Reforçado", "resistance")).toBe(4);
     expect(stat("Passos Sincronizados", "vel")).toBe(6);

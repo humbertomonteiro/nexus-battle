@@ -13,7 +13,78 @@ export const BIOLOGICAL_GUARDS = {
   etheren: "Ilusão biológica",
 } as const;
 
+/**
+ * Natural dodge pre-rolled at attack declaration (Humberto,
+ * 30/12), like the critical: the defender decides the reaction
+ * without knowing it, but if the hit would already miss by
+ * Instinto, Ilusão or the speed/precision calculation, the armor
+ * reaction is not spent. Rolling has NO side effect; the guard
+ * consumption / Ilusão cooldown only commit when the hit resolves.
+ */
+export interface NaturalDodge {
+  kind: "guard" | "passive" | "evasion";
+  people?: People;
+  message: string;
+  animation?: string;
+  reflectPercent?: number;
+}
+
 export class PassiveManager {
+  /** Pre-roll Instinto/Ilusão (guard first) without side effects. */
+  rollNaturalDodge(nexian: Nexian): NaturalDodge | null {
+    for (const [people, name] of Object.entries(BIOLOGICAL_GUARDS)) {
+      if (!nexian.activeEffects.some((e) => e.name === name)) continue;
+      const ferani = people === "ferani";
+      return {
+        kind: "guard",
+        people: people as People,
+        message: ferani
+          ? `[Instinto] 🐾 ${nexian.name} desviou pelo Instinto da peça biológica e devolveu parte do golpe!`
+          : `[Ilusão] ✨ O golpe atingiu a ilusão da peça biológica de ${nexian.name}!`,
+        animation: ferani ? "instinto" : "ilusao",
+        reflectPercent: ferani ? 30 : undefined,
+      };
+    }
+    const peoples: People[] = [nexian.people];
+    for (const effect of nexian.activeEffects) {
+      const people =
+        effect.biological?.people ?? effect.modifiers?.biologicalSkill?.people;
+      if (people && !peoples.includes(people)) peoples.push(people);
+    }
+    for (const people of peoples) {
+      const passive = peoplePassives[people];
+      if (!passive || passive.trigger !== "beforeHit") continue;
+      if (nexian.hasEffect(`${passive.name}: recarga`)) continue;
+      if (Math.random() * 100 >= passiveDodgeChance(nexian, people)) continue;
+      return {
+        kind: "passive",
+        people,
+        message:
+          people === "ferani"
+            ? `[Instinto] 🐾 ${nexian.name} desviou por reflexo e devolveu parte do golpe!`
+            : `[Ilusão] ✨ ${nexian.name} trocou de lugar com a ilusão!`,
+        animation: people === "ferani" ? "instinto" : "ilusao",
+        reflectPercent: people === "ferani" ? 30 : undefined,
+      };
+    }
+    return null;
+  }
+
+  /** Commit a pre-rolled dodge: spend the guard / start Ilusão cooldown. */
+  commitNaturalDodge(nexian: Nexian, dodge: NaturalDodge): void {
+    if (dodge.kind === "guard" && dodge.people) {
+      const name =
+        BIOLOGICAL_GUARDS[dodge.people as keyof typeof BIOLOGICAL_GUARDS];
+      if (name)
+        nexian.setEffects(nexian.activeEffects.filter((e) => e.name !== name));
+    }
+    if (dodge.kind === "passive" && dodge.people === "etheren") {
+      // Same cooldown the passive itself would start (2 rounds).
+      const passive = peoplePassives.etheren;
+      passive.apply(nexian);
+    }
+  }
+
   /**
    * Fires the nexian's biological passive for a trigger -- and
    * the passive of any biological piece of another people it

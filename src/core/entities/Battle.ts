@@ -1,7 +1,11 @@
 import { BattleActor } from "../services/BattleActor";
 import { HUMAN_STAT_POINT_VALUES } from "./Human";
 import { EffectManager } from "../services/EffectManager";
-import { BIOLOGICAL_GUARDS, PassiveManager } from "../services/PassiveManager";
+import {
+  BIOLOGICAL_GUARDS,
+  PassiveManager,
+  type NaturalDodge,
+} from "../services/PassiveManager";
 import {
   biologicalMatchExtraPercent,
   biologicalSkillFor,
@@ -333,6 +337,14 @@ export class Battle {
     /** Critical pre-rolled at declaration so the chestplate warning
      *  is honest: the player decides knowing a critical is coming. */
     critical: boolean;
+    /**
+     * Natural dodge pre-rolled at declaration (Humberto, 30/12),
+     * hidden from the decider: if the hit would already miss by
+     * Instinto, Ilusão or speed/precision, the armor reaction is
+     * refunded whole -- duration, synergy, the broken chestplate
+     * and the reaction slot itself.
+     */
+    naturalDodge: NaturalDodge | null;
   } | null = null;
   private pendingSeq = 0;
   private endReason: string | null = null;
@@ -1057,12 +1069,25 @@ export class Battle {
         this.reactiveOptions(targetPlayer).length > 0 ||
         this.armorReactionOptions(targetPlayer, critical, "defense").length > 0
       ) {
+        // Natural dodge pre-rolled with the critical (30/12):
+        // Instinto/Ilusão first, then speed/precision evasion --
+        // same order the hit would resolve in, stats as declared.
+        const naturalDodge =
+          this.passiveManager.rollNaturalDodge(defender) ??
+          (Math.random() * 100 <
+          this.battleActor.missChance(attacker, defender, skill)
+            ? {
+                kind: "evasion" as const,
+                message: `💨 ${defender.name} desviou do ataque ${skill.name}!`,
+              }
+            : null);
         this.pending = {
           id: ++this.pendingSeq,
           attacker: player,
           skill,
           stage: "defense",
           critical,
+          naturalDodge,
         };
         messages.push(
           `⚠️ ${attacker.name} declarou ${skill.name} contra ${defender.name} (dano estimado ~${estimated}). Janela de reação!`
@@ -1111,6 +1136,7 @@ export class Battle {
     const { attacker, skill } = this.pending;
     const defender = this.otherSide(attacker);
     let critical = this.pending.critical;
+    const naturalDodge = this.pending.naturalDodge;
 
     // Stage 2 (26/12 order): greaves dodged; the attacker's helmet
     // may annul the dodge paying duration + synergy.
@@ -1123,7 +1149,7 @@ export class Battle {
           return { messages, success: false, target: defender, pendingReaction: true };
         }
         this.pending = null;
-        const resolved = this.resolveSkill(attacker, skill, critical);
+        const resolved = this.resolveSkill(attacker, skill, critical, naturalDodge);
         return {
           messages: [...messages, ...resolved.messages],
           success: resolved.success,
@@ -1157,8 +1183,13 @@ export class Battle {
         return { messages, success: false, target: defender, pendingReaction: true };
       }
       counter = result.counter;
-      if (result.kind === "breakCritical") critical = false;
-      if (result.kind === "dodge" && result.dodged) {
+      if (naturalDodge && result.spent) {
+        // 30/12: já desviaria sozinho -- reação não gasta nada,
+        // nem contra-ataque, nem peitoral quebrado, nem o slot.
+        this.refundArmorReaction(defender, choice.cardName, result.spent, messages);
+        counter = null;
+      } else if (result.kind === "breakCritical") critical = false;
+      if (!naturalDodge && result.kind === "dodge" && result.dodged) {
         // Dodge succeeded: attacker's helmet may annul it.
         if (this.armorReactionOptions(attacker, critical, "annulDodge").length > 0) {
           this.pending = { ...this.pending, stage: "annulDodge", critical };
@@ -1180,7 +1211,7 @@ export class Battle {
     }
 
     this.pending = null;
-    const resolved = this.resolveSkill(attacker, skill, critical);
+    const resolved = this.resolveSkill(attacker, skill, critical, naturalDodge);
     if (counter && !this.isBattleOver()) {
       const defenderNexian = this.sidePlayer(defender).activeNexian;
       const attackerNexian = this.sidePlayer(attacker).activeNexian;
@@ -1213,6 +1244,42 @@ export class Battle {
       defenseWear: resolved.defenseWear,
       effectAnimations: resolved.effectAnimations,
     };
+  }
+
+  /**
+   * Refund an armor reaction whole (Humberto, 30/12): the hit
+   * would already miss naturally, so duration, synergy, the
+   * broken chestplate and the reaction slot all come back.
+   */
+  private refundArmorReaction(
+    side: BattleSide,
+    cardName: string,
+    spent: { effect: ActiveEffect; synergyCost: number; durationCost: 0 | 1 },
+    messages: string[]
+  ): void {
+    const nexian = this.sidePlayer(side).activeNexian;
+    if (!nexian.activeEffects.includes(spent.effect)) {
+      // Chestplate broke / last duration fell: the piece returns.
+      if (spent.durationCost === 1 && spent.effect.remainingTurns !== "all")
+        spent.effect.remainingTurns += 1;
+      nexian.setEffects([...nexian.activeEffects, spent.effect]);
+    } else if (
+      spent.durationCost === 1 &&
+      spent.effect.remainingTurns !== "all"
+    ) {
+      spent.effect.remainingTurns += 1;
+    }
+    if (spent.synergyCost > 0) {
+      this.battleSynergy[side] = Math.min(
+        EVOLUTION_SYNERGY,
+        this.battleSynergy[side] + spent.synergyCost
+      );
+      this.syncSynergyPower();
+    }
+    this.reactionUsedTurn[side] = null;
+    messages.push(
+      `↩️ O golpe já desviaria sozinho: a reação de ${cardName} não gastou nada.`
+    );
   }
 
   /** Greaves dodge stood: skill is spent, no damage, turn passes. */
@@ -1254,7 +1321,8 @@ export class Battle {
   private resolveSkill(
     player: BattleSide,
     skill: Skill,
-    forcedCritical?: boolean
+    forcedCritical?: boolean,
+    forcedDodge?: NaturalDodge | null
   ): {
     messages: string[];
     success: boolean;
@@ -1278,7 +1346,7 @@ export class Battle {
       defender,
       skill,
       this.amplificationPercentFor(player, skill),
-      { forcedCritical }
+      { forcedCritical, forcedDodge }
     );
     messages.push(...battleResult.messages);
 
@@ -2372,6 +2440,12 @@ export class Battle {
     kind?: ArmorReaction["kind"];
     dodged?: boolean;
     counter: { damage: number; percent: number; cardName: string } | null;
+    /** What was spent, so a natural dodge can refund it whole. */
+    spent?: {
+      effect: ActiveEffect;
+      synergyCost: number;
+      durationCost: 0 | 1;
+    };
   } {
     const messages: string[] = [];
     const fail = (message: string) => {
@@ -2407,7 +2481,13 @@ export class Battle {
       messages.push(
         `💥 ${cardName} quebrou para evitar o crítico! O golpe vira normal.`
       );
-      return { messages, success: true, kind: reaction.kind, counter: null };
+      return {
+        messages,
+        success: true,
+        kind: reaction.kind,
+        counter: null,
+        spent: { effect, synergyCost: 0, durationCost: 0 },
+      };
     }
     // Standard cost: 1 duration + synergy slice.
     if (effect.remainingTurns !== "all") {
@@ -2429,16 +2509,42 @@ export class Battle {
           ? `💨 ${nexian.name} desviou com ${cardName}!`
           : `💨 ${cardName} não conseguiu desviar.`
       );
-      return { messages, success: true, kind: reaction.kind, dodged, counter: null };
+      return {
+        messages,
+        success: true,
+        kind: reaction.kind,
+        dodged,
+        counter: null,
+        spent: {
+          effect,
+          synergyCost: reaction.synergyCost,
+          durationCost: reaction.durationCost,
+        },
+      };
     }
     if (reaction.kind === "annulDodge") {
       messages.push(`🪖 ${cardName} anulou o desvio das perneiras: o golpe acerta!`);
-      return { messages, success: true, kind: reaction.kind, counter: null };
+      return {
+        messages,
+        success: true,
+        kind: reaction.kind,
+        counter: null,
+        spent: {
+          effect,
+          synergyCost: reaction.synergyCost,
+          durationCost: reaction.durationCost,
+        },
+      };
     }
     return {
       messages,
       success: true,
       kind: reaction.kind,
+      spent: {
+        effect,
+        synergyCost: reaction.synergyCost,
+        durationCost: reaction.durationCost,
+      },
       counter:
         reaction.counterDamage > 0 || reaction.counterPercent > 0
           ? {

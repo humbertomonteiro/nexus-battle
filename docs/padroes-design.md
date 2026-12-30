@@ -467,3 +467,19 @@ estilo para uma tela é o que faz cada espaço parecer feito por outra pessoa.
 
 Quando o padrão mudar, atualize este arquivo, os tokens e os testes no
 mesmo PR.
+- Reação e ícones (30/12, 4ª rodada): reação de armadura não
+  gasta nada (duração, sinergia, peça quebrada e o slot voltam)
+  se o golpe já desviaria por cálculo, Instinto ou Ilusão —
+  desvio natural pré-rolado na declaração, escondido de quem
+  decide; escudo equipado usa o pool sem reação (escolha do
+  jogador: mana sobrando materializa na janela, duas armas
+  descartam uma) e não leva símbolo de reação no card;
+  perneira é o único equipamento sem debuff de velocidade
+  (catálogo, criação e migração). Ícones de menu: Relíquias =
+  manopla da relíquia, Forja = martelo da relíquia, Decks =
+  cards, inventário Relíquias = manopla, Nexian = cabeça do
+  Drakony. Raças são cabeças: Drakony dragão, Ferani lobo,
+  Kheprid inseto alienígena (olhos menores, ferrões embaixo),
+  Nharuk cabeça com chifres, Thalassai guelras/barbatana +
+  gota na testa, Etheren cabeça alongada, olhos vazios e
+  chifres de fumaça (`PeopleIcon` único).

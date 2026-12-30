@@ -234,9 +234,11 @@ export const ALL_CARDS: NexianCard[] = [
   card({ name: "Manoplas Primordiais", art: "equipment/catalyst", cardType: "armor", armorSubclass: "gauntlets", slot: "arms",
     rarity: "rare", manaCost: 3, durationTurns: 4,
     statsChanges: [flat("elementalAtk", 9), flat("resistance", 2)], description: "" }),
+  // Perneira nunca tem debuff de velocidade (Humberto, 30/12):
+  // a função dela é dar velocidade, tirar e dar é contradição.
   card({ name: "Perneiras de Ferro", art: "equipment/greaves", cardType: "armor", armorSubclass: "greaves", slot: "legs",
     rarity: "common", manaCost: 1, durationTurns: 4,
-    statsChanges: [flat("resistance", 3), flat("vel", -2)], description: "" }),
+    statsChanges: [flat("vel", 5)], description: "" }),
   card({ name: "Passos Sincronizados", art: "equipment/greaves", cardType: "armor", armorSubclass: "greaves", slot: "legs",
     rarity: "common", manaCost: 1, durationTurns: 4,
     statsChanges: [flat("vel", 6)], description: "" }),
