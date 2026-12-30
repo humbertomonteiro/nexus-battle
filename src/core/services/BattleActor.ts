@@ -1,7 +1,7 @@
 import type { Nexian } from "../entities/Nexian";
 import type { Skill } from "../types/NexianTypes";
 import type { EffectManager } from "./EffectManager";
-import type { PassiveManager } from "./PassiveManager";
+import type { NaturalDodge, PassiveManager } from "./PassiveManager";
 import { getElementMultiplier } from "../utils/elementChart";
 import { applyElementalEffect } from "./ElementalEffects";
 import { SKILLS } from "./Skills";
@@ -89,6 +89,13 @@ export class BattleActor {
       fixedBaseDamage?: number;
       /** Support strike: the support's race passive never enters. */
       suppressAttackerPassive?: boolean;
+      /**
+       * Natural dodge pre-rolled at declaration (30/12): a dodge
+       * object misses exactly that way, null lands for sure --
+       * neither re-rolls Instinto/Ilusão/evasion. Undefined keeps
+       * the old in-attack rolls (no reaction window).
+       */
+      forcedDodge?: NaturalDodge | null;
     } = {}
   ): BattleResult {
     const result: BattleResult = {
@@ -265,7 +272,40 @@ export class BattleActor {
 
     // Dodge passives roll before the hit lands: Ilusão negates it,
     // Instinto negates and returns part of the would-be damage
-    // (through the attacker's shield, like any hit).
+    // (through the attacker's shield, like any hit). With a
+    // pre-rolled natural dodge (reaction window, 30/12) nothing
+    // re-rolls: the committed outcome is the declared one.
+    if (options.forcedDodge !== undefined) {
+      const forced = options.forcedDodge;
+      if (forced) {
+        this.passiveManager.commitNaturalDodge(target, forced);
+        result.messages.push(forced.message);
+        if (forced.animation)
+          result.effectAnimations.push({
+            kind: forced.animation as EffectAnimationKind,
+            bearer: "defender",
+          });
+        if (forced.reflectPercent) {
+          const reflected = Math.max(
+            1,
+            Math.round((finalDamage * forced.reflectPercent) / 100)
+          );
+          const absorbed = this.effectManager.absorbDefense(
+            attacker,
+            reflected
+          );
+          result.messages.push(...absorbed.messages);
+          attacker.stats.hp = Math.max(
+            0,
+            attacker.stats.hp - absorbed.remaining
+          );
+          result.messages.push(
+            `🐾 ${attacker.name} sofreu ${Math.round(absorbed.remaining)} de dano devolvido pelo Instinto!`
+          );
+        }
+        return { ...result, finalDamage: 0, missed: true };
+      }
+    } else {
     const dodge = this.passiveManager.applyPeoplePassive(
       "beforeHit",
       target,
@@ -291,9 +331,13 @@ export class BattleActor {
       return { ...result, finalDamage: 0, missed: true };
     }
 
+    }
     // Speed evasion rolls after the dodge passives: Instinto/Ilusão
     // are the defender's identity and get first claim on the miss.
-    if (this.checkEvasion(attacker, target, skill)) {
+    if (
+      options.forcedDodge === undefined &&
+      this.checkEvasion(attacker, target, skill)
+    ) {
       return {
         ...result,
         messages: [

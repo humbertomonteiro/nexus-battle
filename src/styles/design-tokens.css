@@ -396,10 +396,43 @@
   /* Batalha (Fase 10): mesmo círculo do início, menor para caber
      abaixo dos efeitos e acima da mana nos dois lados. */
   --support-orb-size-battle: 64px;
-  --support-orb-size-battle-compact: 46px;
-  --support-rail-top: 9.35rem;
-  --support-rail-top-compact: 6.15rem;
+  --support-orb-size-battle-compact: 38px;
+  /* Um pouco mais para baixo (Humberto, 30/12 playtest). */
+  --support-rail-top: 10.6rem;
+  --support-rail-top-compact: 6.9rem;
   --support-entrance-duration: 1.65s;
+  /* Início (Humberto, 30/12): o humano tem o tamanho do nexian
+     em estágio I e o nexian cresce a cada estágio, pés sempre
+     no chão do painel. O humano fica um pouco abaixo da altura
+     do estágio I porque a arte dele ocupa o quadro inteiro e a
+     do Ignis estágio I tem respiro no topo -- visualmente os
+     dois têm a mesma altura. */
+  --home-duo-human-height: 84%;
+  --home-duo-stage1-height: 90%;
+  --home-duo-stage2-height: 100%;
+  --home-duo-stage3-height: 110%;
+  --home-duo-stage4-height: 120%;
+  --home-duo-human-height-compact: 72%;
+  --home-duo-stage1-height-compact: 78%;
+  --home-duo-stage2-height-compact: 88%;
+  --home-duo-stage3-height-compact: 98%;
+  --home-duo-stage4-height-compact: 108%;
+  /* Tela Nexian lateral (Humberto, 30/12): estágio I dentro do
+     espaço, evoluindo vaza do painel progressivamente. Largura
+     da arte em % da cena; opções clicáveis ficam acima da arte. */
+  --nexian-side-stage1-width: 100%;
+  --nexian-side-stage2-width: 130%;
+  --nexian-side-stage3-width: 165%;
+  --nexian-side-stage4-width: 205%;
+  --nexian-side-stage1-width-compact: 100%;
+  --nexian-side-stage2-width-compact: 116%;
+  --nexian-side-stage3-width-compact: 134%;
+  --nexian-side-stage4-width-compact: 150%;
+  /* No mobile a cena é baixa: a altura também cresce para a
+     arte vazar de verdade, não só alargar o quadro. */
+  --nexian-side-stage2-height-compact: 104%;
+  --nexian-side-stage3-height-compact: 110%;
+  --nexian-side-stage4-height-compact: 118%;
   --grade-badge-size-sm: 24px;
   --grade-badge-size-md: 30px;
   --grade-badge-size-lg: 36px;
@@ -492,6 +525,47 @@
     var(--color-gold-300) 30%,
     transparent
   );
+
+  /* ── Batalha (30/12): mana perto dos slots, fechar no canto ──
+     Cristal do jogador ~dobro do trilho antigo (21px), horizontal
+     acima dos slots; o do oponente menor, acima dos slots dele.
+     Fechar box é sempre o ✕ no canto superior direito. */
+  --battle-mana-crystal-w: 42px;
+  --battle-mana-crystal-h: 29px;
+  --battle-mana-crystal-w-compact: 30px;
+  --battle-mana-crystal-h-compact: 21px;
+  --battle-mana-crystal-opp-w: 30px;
+  --battle-mana-crystal-opp-h: 21px;
+  --box-close-size: 38px;
+  --box-close-size-compact: 34px;
+  --box-close-bg: color-mix(in srgb, var(--color-black) 70%, transparent);
+  --box-close-border: color-mix(in srgb, var(--color-gold-300) 55%, transparent);
+  --box-close-text: var(--color-gold-300);
+
+  /* ── Espaçamento padrão (30/12): escala única de padding/
+     margin/gap — nada de valor solto por tela. Faixa inferior
+     da batalha usa estes tokens (deck, slots, mana, skills e
+     botão de olho dos slots do oponente). ── */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --battle-strip-gap: var(--space-3);
+  --battle-strip-pad-x: var(--space-3);
+  --battle-strip-pad-y: var(--space-2);
+  --battle-eye-size: 40px;
+  --battle-eye-size-compact: 36px;
+  /* Skill contida (30/12, 3ª rodada): orbe dentro do box,
+     nome/detalhe no meio, dano+cooldown à direita sem tocar
+     o selo de grau do canto. Efeito sob o life menor e
+     começando da lateral da tela. */
+  --battle-skill-orb: 40px;
+  --battle-skill-orb-compact: 32px;
+  --battle-effect-badge: 40px;
+  --battle-effect-badge-compact: 34px;
+  --battle-effect-icon: 24px;
+  --battle-effect-icon-compact: 20px;
 
   /* ── Cenários e toque ───────────────────────────────────── */
   --arena-bg: url("/assets/arena-castle-dark.jpg");

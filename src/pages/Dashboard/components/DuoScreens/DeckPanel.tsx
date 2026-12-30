@@ -149,9 +149,10 @@ const EQUIPMENT_HELP: {
     text: (
       <>
         <strong>Escudo.</strong> Só pool de resistência, sem stat
-        passivo equipado. Reação: materializa no turno do oponente
-        pagando a mana guardada, descontada do próximo round, e
-        absorve dano antes do HP.
+        passivo: equipado, o pool absorve dano antes do HP.
+        Reação só de escudo não equipado, com mana sobrando e sem
+        comer o próximo turno; ativa com espaço ou arma para
+        descartar, inativa com escudo nos dois slots.
       </>
     ),
   },

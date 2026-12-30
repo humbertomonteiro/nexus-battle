@@ -510,3 +510,207 @@
   .equipmentResistance { bottom: 25px; }
   .fieldSlotsStrip .equipmentResistance { bottom: 30px; }
 }
+
+/* Card ocupando todo o slot equipado (Humberto 30/12): sem
+   padding, miniatura de ponta a ponta; glifo vira selo pequeno
+   no canto, contador/resistência sobre o card. */
+.equipmentSlotFilled {
+  padding: 0;
+  overflow: hidden;
+}
+
+.equipmentSlotMiniature {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+.equipmentSlotMiniature > * {
+  width: 100% !important;
+  height: 100% !important;
+  aspect-ratio: auto !important;
+  border-radius: var(--radius-none);
+}
+
+.equipmentSlotFilled .equipmentSlotGlyph {
+  left: 3px;
+  right: auto;
+  top: 3px;
+  bottom: auto;
+  transform: none;
+  width: 26px;
+  height: 26px;
+  padding: 3px;
+}
+
+.equipmentResistance {
+  bottom: 4px;
+}
+
+.fieldSlotsStrip .equipmentResistance {
+  bottom: 4px;
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .equipmentSlot {
+    aspect-ratio: 1011 / 1450;
+    min-height: 0;
+  }
+
+  .fieldSlotsStrip .equipmentSlot {
+    height: 100%;
+    aspect-ratio: auto;
+  }
+
+  .equipmentSlotFilled .equipmentSlotGlyph {
+    width: 21px;
+    height: 21px;
+  }
+}
+
+.equipmentSlotWrap {
+  position: relative;
+  min-width: 0;
+  height: 100%;
+}
+
+.equipmentSlotWrap > .equipmentSlot {
+  width: 100%;
+  height: 100%;
+}
+
+.slotDetailButton {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  transform: translate(-50%, -115%);
+  z-index: 8;
+  padding: 0.28rem 0.7rem;
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius-chip);
+  background: var(--panel-soft);
+  box-shadow: var(--shadow-md);
+  color: var(--color-gold-200);
+  font-family: var(--font-title);
+  font-size: 0.72rem;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.equipmentSlotReaction {
+  border-color: var(--color-gold-200) !important;
+  box-shadow:
+    0 0 0 2px var(--color-gold-300),
+    0 0 28px color-mix(in srgb, var(--color-gold-400) 75%, transparent) !important;
+  animation: slotReactionGlow 0.95s ease-in-out infinite;
+}
+
+@keyframes slotReactionGlow {
+  0%,
+  100% {
+    filter: brightness(1);
+  }
+  50% {
+    filter: brightness(1.45);
+  }
+}
+
+.slotReactionOverlay {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  padding: 0.3rem;
+  background: color-mix(in srgb, var(--color-black) 34%, transparent);
+  pointer-events: none;
+}
+
+.slotReactionOrb {
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-orb);
+  border: 2px solid var(--color-gold-200);
+  background: var(--panel-soft);
+  color: var(--color-gold-200);
+  box-shadow: 0 0 24px color-mix(in srgb, var(--color-gold-400) 70%, transparent);
+  animation: slotReactionPulse 0.95s ease-in-out infinite;
+}
+
+@keyframes slotReactionPulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.12);
+  }
+}
+
+.slotReactionLabel {
+  padding: 0.14rem 0.5rem;
+  border-radius: var(--radius-chip);
+  background: color-mix(in srgb, var(--color-black) 82%, transparent);
+  color: var(--color-text-bright);
+  font-family: var(--font-title);
+  font-size: 0.68rem;
+  font-weight: 900;
+  line-height: 1.1;
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .equipmentSlotReaction,
+  .slotReactionOrb {
+    animation-duration: 2.2s;
+  }
+}
+
+/* Ajustes 30/12: reação com ícone da peça pulsando junto do
+   nome (nome mais baixo, sem ofuscar o slot); mobile menor. */
+.slotReactionOverlay {
+  justify-content: flex-end;
+  gap: 0.22rem;
+  padding-bottom: 0.45rem;
+  background: color-mix(in srgb, var(--color-black) 22%, transparent);
+}
+.slotReactionOrb {
+  width: 46px;
+  height: 46px;
+  animation: slotReactionPulse 0.95s ease-in-out infinite;
+}
+.slotReactionLabel {
+  font-weight: 700;
+  font-size: 0.64rem;
+  background: color-mix(in srgb, var(--color-black) 68%, transparent);
+  animation: slotReactionPulse 0.95s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .slotReactionLabel { animation-duration: 2.2s; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  /* Slots menores no mobile (jogador e oponente). */
+  .fieldSlotsStrip .equipmentSlot { min-height: 62px; --mini-card-width: 38px; }
+  .fieldSlotsStrip .equipmentSlotGlyph { width: 32px; height: 32px; }
+  .fieldSlotsStrip .equipmentSlotFilled .equipmentSlotGlyph { width: 22px; height: 22px; }
+  .equipmentSlot { min-height: 50px; --mini-card-width: 28px; }
+  .slotReactionOrb { width: 36px; height: 36px; }
+  .slotReactionLabel { font-size: 0.56rem; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .fieldSlotsStrip { min-height: 0; }
+  .fieldSlotsStrip .equipmentSlots { min-height: 0; }
+  .fieldSlotsStrip .equipmentSlot { min-height: 0; height: 100%; }
+}
+
+/* Mobile paisagem (30/12): slot da faixa encolhe para caber
+   com a mana centralizada acima de deck+slots. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .fieldSlotsStrip .equipmentSlot { min-height: 68px; }
+}

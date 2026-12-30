@@ -3454,3 +3454,63 @@
   color: var(--color-text-dim);
   font-family: var(--font-body);
 }
+
+/* ── Nexian lateral vazando (Humberto, 30/12) ─────────────────
+   Só o painel do nexian (alquimista normal, sem mexer):
+   estágio I dentro do espaço da cena; evoluindo, a arte cresce
+   e vaza do painel progressivamente (larguras --nexian-side-*
+   no root), pés no chão da cena. Opções clicáveis sempre
+   visíveis acima da arte: rail (GameNav z6), menu direito,
+   nome/meta e header ficam sobre o vazamento; o centro fica
+   abaixo para a asa/cauda aparecerem sobre a borda dele. */
+.nexianCharacterPanel {
+  position: relative;
+  z-index: 3;
+  overflow: visible;
+}
+.nexianCharacterPanel .characterScene {
+  position: relative;
+  overflow: visible;
+}
+.nexianFigureWrap {
+  height: 100%;
+  width: 100%;
+  overflow: visible;
+}
+.nexianFigureWrap .characterFigure {
+  height: 100%;
+  width: var(--nexian-side-stage1-width);
+  max-width: none;
+  flex: none;
+}
+.nexianSideStage2 .characterFigure { width: var(--nexian-side-stage2-width); }
+.nexianSideStage3 .characterFigure { width: var(--nexian-side-stage3-width); }
+.nexianSideStage4 .characterFigure { width: var(--nexian-side-stage4-width); }
+.nexianCharacterPanel .characterName,
+.nexianCharacterPanel .characterMeta {
+  position: relative;
+  z-index: 6;
+}
+.sideMenu {
+  position: relative;
+  z-index: 6;
+}
+.centerContent {
+  position: relative;
+  z-index: 1;
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .nexianFigureWrap .characterFigure { width: var(--nexian-side-stage1-width-compact); }
+  .nexianSideStage2 .characterFigure {
+    width: var(--nexian-side-stage2-width-compact);
+    height: var(--nexian-side-stage2-height-compact);
+  }
+  .nexianSideStage3 .characterFigure {
+    width: var(--nexian-side-stage3-width-compact);
+    height: var(--nexian-side-stage3-height-compact);
+  }
+  .nexianSideStage4 .characterFigure {
+    width: var(--nexian-side-stage4-width-compact);
+    height: var(--nexian-side-stage4-height-compact);
+  }
+}

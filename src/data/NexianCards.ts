@@ -85,7 +85,7 @@ function describe(spec: CardSpec): string {
   if (spec.twoHanded) parts.push("Duas mãos");
   if (spec.resistancePool)
     parts.push(
-      `Reação: escudo com resistência ${spec.resistancePool} — absorve o dano antes do HP`
+      `Escudo com resistência ${spec.resistancePool} — equipado, o pool absorve o dano antes do HP; não equipado, reage com mana sobrando`
     );
   for (const change of spec.statsChanges) {
     const sign = change.value >= 0 ? "+" : "";
@@ -234,9 +234,11 @@ export const ALL_CARDS: NexianCard[] = [
   card({ name: "Manoplas Primordiais", art: "equipment/catalyst", cardType: "armor", armorSubclass: "gauntlets", slot: "arms",
     rarity: "rare", manaCost: 3, durationTurns: 4,
     statsChanges: [flat("elementalAtk", 9), flat("resistance", 2)], description: "" }),
+  // Perneira nunca tem debuff de velocidade (Humberto, 30/12):
+  // a função dela é dar velocidade, tirar e dar é contradição.
   card({ name: "Perneiras de Ferro", art: "equipment/greaves", cardType: "armor", armorSubclass: "greaves", slot: "legs",
     rarity: "common", manaCost: 1, durationTurns: 4,
-    statsChanges: [flat("resistance", 3), flat("vel", -2)], description: "" }),
+    statsChanges: [flat("vel", 5)], description: "" }),
   card({ name: "Passos Sincronizados", art: "equipment/greaves", cardType: "armor", armorSubclass: "greaves", slot: "legs",
     rarity: "common", manaCost: 1, durationTurns: 4,
     statsChanges: [flat("vel", 6)], description: "" }),

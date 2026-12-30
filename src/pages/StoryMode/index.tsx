@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { usePlayer } from "../../contexts/PlayerContext";
@@ -6,10 +6,10 @@ import BattleArena from "../BattleArena";
 import GameHeader from "../../ui/GameHeader";
 import GameButton from "../../ui/GameButton";
 import NexianFigure from "../../ui/NexianFigure";
+import StoryCharacterFigure from "../../ui/StoryCharacterFigure";
 import { humanArt } from "../../ui/nexianArt";
 import { setMusicTheme } from "../../ui/battleSounds";
 import {
-  CoinIcon,
   EnergyIcon,
   ExitIcon,
   LockIcon,
@@ -28,6 +28,7 @@ import {
   storyEnergyCost,
   storyOpponent,
   storyPlayerDeck,
+  storyCharactersInLine,
   storyStageUnlocked,
   type StoryStageDef,
 } from "../../core/services/StoryMode";
@@ -53,9 +54,24 @@ export default function StoryMode() {
     "prologue" | "map" | "dialogue" | "battle"
   >(() => (player && !player.story.prologueSeen ? "prologue" : "map"));
   const [prologueIndex, setPrologueIndex] = useState(0);
+  const [prologueLine, setPrologueLine] = useState(0);
   const [dialogueIndex, setDialogueIndex] = useState(0);
   const [battleKey, setBattleKey] = useState(0);
   const [notice, setNotice] = useState<string | null>(null);
+  const playerLoadedRef = useRef(false);
+
+  // O save carrega depois do primeiro render: sem isto, jogo novo
+  // caía direto no mapa e pulava o prólogo cânone.
+  useEffect(() => {
+    if (!player || playerLoadedRef.current) return;
+    playerLoadedRef.current = true;
+    const firstOpen =
+      STORY_STAGES.find(
+        (stage) => !player.story.completed.includes(stage.id)
+      ) ?? STORY_STAGES[STORY_STAGES.length - 1];
+    setSelected(firstOpen);
+    if (!player.story.prologueSeen) setPhase("prologue");
+  }, [player]);
 
   // Música da história: calma no mapa/prólogo, tensão no diálogo.
   useEffect(() => {
@@ -119,21 +135,27 @@ export default function StoryMode() {
 
   if (phase === "prologue") {
     const screen = STORY_PROLOGUE[prologueIndex];
-    const last = prologueIndex >= STORY_PROLOGUE.length - 1;
+    const line = screen.dialogue[Math.min(prologueLine, screen.dialogue.length - 1)];
+    const lastScene = prologueIndex >= STORY_PROLOGUE.length - 1;
+    const lastLine = prologueLine >= screen.dialogue.length - 1;
+    const last = lastScene && lastLine;
     return (
       <div
         className={styles.prologue}
         style={{ backgroundImage: `url(${screen.background})` }}
       >
         <div className={styles.prologueShade} />
-        {screen.figure && (
-          <NexianFigure
-            name={screen.figure.name}
-            stage={screen.figure.stage}
-            element={screen.figure.element}
-            className={styles.prologueFigure}
-          />
-        )}
+        <div className={styles.prologueCast} aria-label="Personagens em cena">
+          {screen.characters.map((name, i) => (
+            <StoryCharacterFigure
+              key={name}
+              name={name}
+              active={line?.speaker === name}
+              flip={i % 2 === 1}
+              className={styles.prologueCharacter}
+            />
+          ))}
+        </div>
         <div className={styles.prologueCard}>
           <div className={styles.prologueDots} aria-hidden="true">
             {STORY_PROLOGUE.map((item, i) => (
@@ -149,17 +171,25 @@ export default function StoryMode() {
           </div>
           <h2 className={styles.prologueTitle}>{screen.title}</h2>
           <p className={styles.prologueText}>{screen.text}</p>
+          {line && (
+            <p className={styles.prologueSpeech}>
+              <strong>{line.speaker}:</strong> “{line.text}”
+            </p>
+          )}
           <div className={styles.dialogueActions}>
             <GameButton variant="ghost" onClick={finishPrologue}>
               Pular prólogo
             </GameButton>
             <GameButton
               variant="primary"
-              onClick={() =>
-                last
-                  ? finishPrologue()
-                  : setPrologueIndex((index) => index + 1)
-              }
+              onClick={() => {
+                if (last) finishPrologue();
+                else if (!lastLine) setPrologueLine((index) => index + 1);
+                else {
+                  setPrologueLine(0);
+                  setPrologueIndex((index) => index + 1);
+                }
+              }}
             >
               {last ? "Começar capítulo 1" : "Continuar"}
             </GameButton>
@@ -278,6 +308,7 @@ export default function StoryMode() {
               className={styles.prologueReplay}
               onClick={() => {
                 setPrologueIndex(0);
+                setPrologueLine(0);
                 setPhase("prologue");
               }}
             >
@@ -340,9 +371,6 @@ export default function StoryMode() {
           </ul>
 
           <div className={styles.rewards}>
-            <span className={styles.rewardChip}>
-              <CoinIcon size={15} /> {selected.coins}
-            </span>
             {Object.entries(selected.materials).map(([id, quantity]) => (
               <span key={id} className={styles.rewardChip}>
                 {materialById(id)?.name ?? id}
@@ -395,14 +423,17 @@ export default function StoryMode() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.3 }}
           >
-            {humanArt(line.speaker) && (
-              <img
-                src={humanArt(line.speaker)!}
-                alt={line.speaker}
-                draggable={false}
-                className={styles.dialogueFigure}
-              />
-            )}
+            <div className={styles.dialogueCast} aria-label="Personagens em cena">
+              {storyCharactersInLine(line).map((name, i) => (
+                <StoryCharacterFigure
+                  key={name}
+                  name={name}
+                  active={name === line.speaker}
+                  flip={i % 2 === 1}
+                  className={styles.dialogueCharacter}
+                />
+              ))}
+            </div>
             <p className={styles.dialogueSpeaker}>{line.speaker}</p>
             <p className={styles.dialogueText}>{line.text}</p>
             <div className={styles.dialogueActions}>

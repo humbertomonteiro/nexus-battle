@@ -149,7 +149,22 @@ export const useBattle = (
     setBattle(newBattle);
     setBattleState(newBattle.getBattleState());
     setIsBattleActive(true);
-    setBattleLogs([]); // Limpa logs ao iniciar nova batalha
+    // A ordem do round 1 nasce no construtor: sem semear, ela
+    // nunca aparece no histórico (Humberto 30/12).
+    const initial = newBattle.getBattleState();
+    setBattleLogs(
+      initial.messages.length
+        ? [
+            {
+              id: crypto.randomUUID(),
+              turn: initial.currentTurn,
+              round: initial.round,
+              messages: initial.messages.filter((m) => m.trim() !== ""),
+              timestamp: Date.now(),
+            },
+          ]
+        : []
+    );
     setLastAction(null);
   }, []);
 
@@ -520,7 +535,11 @@ export const useBattle = (
   const resolveReaction = useCallback(
     (
       choice:
-        | { type: "reactive"; card: NexianCard }
+        | {
+            type: "reactive";
+            card: NexianCard;
+            slot?: "rightHand" | "leftHand";
+          }
         | { type: "armor"; cardName: string }
         | { type: "pass" }
     ) => {

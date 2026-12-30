@@ -10,14 +10,19 @@ export type EffectAnimationKind =
   | "impeto" | "dreno" | "veneno" | "instinto" | "cura" | "ilusao"
   | "queimadura" | "lentidao" | "eletrocutado" | "drenoSinergia"
   | "purificacao" | "luzVeloz" | "ventoOlhos" | "peleTerra" | "seivaViva"
-  | "desgaste" | "interrupcao";
+  | "desgaste" | "interrupcao"
+  /** Tick de dano/cura contínua de qualquer efeito (30/12):
+   *  o nome do efeito viaja no evento para a arena rotular. */
+  | "tick";
 
 /** One effect proc to show on the field, on the bearer's side. */
 export interface EffectAnimationEvent {
   kind: EffectAnimationKind;
   side: "player1" | "player2";
+  /** Nome do efeito (tick genérico): a arena mostra no corpo. */
+  name?: string;
 }
-import type { ArmorSubclass, BiologicalIdentity, CardModifiers, CardRarity, EquipmentSlot } from "./CardsTypes";
+import type { ArmorSubclass, BiologicalIdentity, CardModifiers, CardRarity, CardType, EquipmentSlot } from "./CardsTypes";
 
 export interface Effect {
   name: string;
@@ -32,6 +37,8 @@ export interface Effect {
   slot?: EquipmentSlot;
   /** Name of the card that materialized this equipment. */
   cardName?: string;
+  /** Type of the card that materialized this equipment. */
+  cardType?: CardType;
   /** Two-handed weapon: occupies rightHand + leftHand. */
   twoHanded?: boolean;
   /** Remaining shield resistance; damage hits this before HP. */

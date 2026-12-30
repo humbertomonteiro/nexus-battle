@@ -52,13 +52,12 @@ describe("selo de reação em SVG", () => {
     container.remove();
   });
 
-  it("escudo reativo mostra o selo SVG, sem escrita REAÇÃO", async () => {
+  it("escudo reativo não mostra selo de reação (30/12)", async () => {
     const shield = ALL_CARDS.find((c) => c.reactive);
     expect(shield).toBeDefined();
     await act(async () => root.render(<Card card={shield!} />));
     const seal = container.querySelector('[aria-label="Carta de reação"]');
-    expect(seal).not.toBeNull();
-    expect(seal!.querySelector("svg")).not.toBeNull();
+    expect(seal).toBeNull();
     expect(container.textContent).not.toContain("REAÇÃO");
   });
 

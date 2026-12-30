@@ -4,9 +4,10 @@ import HumanFigure from "../../../../ui/HumanFigure";
 import NexianFigure from "../../../../ui/NexianFigure";
 import { ELEMENT_LABELS, PEOPLE_LABELS } from "../../../../ui/labels";
 import {
-  GearIcon,
+  DeckIcon,
   LockIcon,
   MapIcon,
+  RelicTypeIcon,
   SparkIcon,
   SwordsIcon,
   GradeIcon,
@@ -18,7 +19,8 @@ import AttributePanel from "./AttributePanel";
 import SkillPanel from "./SkillPanel";
 import ProgressPanel from "./ProgressPanel";
 import EvolutionPanel from "./EvolutionPanel";
-import EvolutionFx, { type EvolutionFxState } from "./EvolutionFx";
+import EvolutionFx from "./EvolutionFx";
+import type { EvolutionFxState } from "../../../../ui/EvolutionFx";
 import styles from "./DuoScreens.module.css";
 
 /**
@@ -219,9 +221,9 @@ export function AlchemistScreen({
         active={section}
         onSelect={(id) => setSection(id as AlchemistSection)}
         options={[
-          { id: "relics", label: "Relíquias", icon: <SparkIcon size={22} /> },
-          { id: "forge", label: "Forja", icon: <GearIcon size={22} /> },
-          { id: "decks", label: "Decks", icon: <SwordsIcon size={22} /> },
+          { id: "relics", label: "Relíquias", icon: <RelicTypeIcon type="gauntlet" size={22} /> },
+          { id: "forge", label: "Forja", icon: <RelicTypeIcon type="hammer" size={22} /> },
+          { id: "decks", label: "Decks", icon: <DeckIcon size={22} /> },
         ]}
       />
     </>
@@ -279,13 +281,17 @@ export function NexianScreen({
 
   return (
     <>
-      <section className={styles.characterPanel} aria-label={nexian.name}>
+      <section
+        className={`${styles.characterPanel} ${styles.nexianCharacterPanel}`}
+        aria-label={nexian.name}
+        data-nexian-side-stage={nexian.stage}
+      >
         <div className={styles.characterScene}>
           <div
             ref={characterFigureRef}
-            className={`${styles.characterFigureWrap} ${
-              evolutionFx ? styles.characterFigureHidden : ""
-            }`}
+            className={`${styles.characterFigureWrap} ${styles.nexianFigureWrap} ${
+              styles[`nexianSideStage${Math.min(4, Math.max(1, nexian.stage))}`]
+            } ${evolutionFx ? styles.characterFigureHidden : ""}`}
             data-evolving={evolutionFx ? "true" : undefined}
           >
             <NexianFigure

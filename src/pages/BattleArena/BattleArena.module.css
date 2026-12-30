@@ -55,7 +55,11 @@
       transparent 55%,
       color-mix(in srgb, var(--color-black) 55%, transparent) 100%
     ),
-    linear-gradient(180deg, color-mix(in srgb, var(--color-black) 35%, transparent), transparent 18%);
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--color-black) 35%, transparent),
+      transparent 18%
+    );
 }
 
 /* ── Corner plates ─────────────────────────────── */
@@ -67,17 +71,20 @@
   gap: 0.6rem;
   width: min(440px, 44vw);
   padding: 0.55rem 0.7rem 0.6rem;
-  background: linear-gradient(
+  /* background: linear-gradient(
     165deg,
     rgba(20, 17, 20, 0.92),
     color-mix(in srgb, var(--color-surface-950) 94%, transparent)
-  );
-  border: 1px solid var(--border-gold);
-  border-radius: var(--radius-none) var(--radius-sm) var(--radius-sm) var(--radius-sm);
+  ); */
+  background-color: transparent;
+  /* border: 1px solid var(--border-gold); */
+  border: 0;
+  /* border-radius: var(--radius-none) var(--radius-sm) var(--radius-sm)
+    var(--radius-sm);
   box-shadow:
     0 14px 34px color-mix(in srgb, var(--color-black) 80%, transparent),
     inset 0 0 0 1px color-mix(in srgb, var(--color-black) 80%, transparent),
-    inset 0 1px 0 color-mix(in srgb, var(--color-gold-300) 18%, transparent);
+    inset 0 1px 0 color-mix(in srgb, var(--color-gold-300) 18%, transparent); */
 }
 .plateLeft {
   left: 0.7rem;
@@ -99,12 +106,12 @@
 .plateRight .effectsList {
   justify-content: flex-end;
 }
-.plateActive {
+/* .plateActive {
   border-color: var(--gold-light);
   box-shadow:
     0 14px 34px color-mix(in srgb, var(--color-black) 80%, transparent),
     0 0 20px color-mix(in srgb, var(--color-gold-300) 35%, transparent);
-}
+} */
 .portraitFrame {
   position: relative;
   flex-shrink: 0;
@@ -205,7 +212,8 @@
   border: 1px solid color-mix(in srgb, var(--color-gold-300) 50%, transparent);
   clip-path: polygon(7px 0, 100% 0, calc(100% - 7px) 100%, 0 100%);
   overflow: hidden;
-  box-shadow: inset 0 2px 5px color-mix(in srgb, var(--color-black) 90%, transparent);
+  box-shadow: inset 0 2px 5px
+    color-mix(in srgb, var(--color-black) 90%, transparent);
 }
 .plateBarTrack > div {
   height: 100%;
@@ -218,7 +226,7 @@
   place-items: center;
   font-family: var(--font-title);
   font-size: 0.7rem;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-white);
   text-shadow:
     0 1px 3px var(--color-black),
@@ -233,7 +241,12 @@
   background: linear-gradient(180deg, #ffb703, #d97706 60%, #92400e);
 }
 .hpLow {
-  background: linear-gradient(180deg, #ff8fa3, var(--color-red-400) 55%, #6a040f);
+  background: linear-gradient(
+    180deg,
+    #ff8fa3,
+    var(--color-red-400) 55%,
+    #6a040f
+  );
   animation: torchFlicker 0.9s infinite;
 }
 .synergyFill {
@@ -260,6 +273,10 @@
   overflow: hidden;
   text-overflow: ellipsis;
   max-width: 46%;
+}
+
+.humanName small {
+  font-weight: 300;
 }
 .humanHpTrack {
   flex: 1;
@@ -397,7 +414,9 @@
 .turnAmber {
   display: inline-flex;
   color: var(--turn-amber);
-  filter: drop-shadow(0 1px 2px color-mix(in srgb, var(--color-black) 90%, transparent));
+  filter: drop-shadow(
+    0 1px 2px color-mix(in srgb, var(--color-black) 90%, transparent)
+  );
 }
 .roundBadge {
   display: inline-flex;
@@ -447,7 +466,11 @@
   clip-path: polygon(7px 0, 100% 0, calc(100% - 7px) 100%, 0 100%);
 }
 .turnQueueCurrent {
-  background: linear-gradient(180deg, var(--color-red-700), var(--color-red-900));
+  background: linear-gradient(
+    180deg,
+    var(--color-red-700),
+    var(--color-red-900)
+  );
   color: var(--color-text-rose);
   font-weight: 900;
   box-shadow: 0 0 14px color-mix(in srgb, var(--color-red-400) 55%, transparent);
@@ -523,10 +546,10 @@
   pointer-events: none;
 }
 .figurePlayer {
-  left: 15%;
+  left: 17%;
 }
 .figureOpponent {
-  right: 15%;
+  right: 17%;
 }
 .nexianImg {
   width: 100%;
@@ -544,15 +567,22 @@
     var(--color-black) 48%,
     transparent 92%
   );
-  filter: drop-shadow(0 22px 26px color-mix(in srgb, var(--color-black) 85%, transparent)) saturate(1.07)
-    contrast(1.04);
+  filter: drop-shadow(
+      0 22px 26px color-mix(in srgb, var(--color-black) 85%, transparent)
+    )
+    saturate(1.07) contrast(1.04);
 }
 .nexianImgFlipped {
   transform: scaleX(-1);
 }
 .figureActive .nexianImg {
-  filter: drop-shadow(0 22px 26px color-mix(in srgb, var(--color-black) 85%, transparent))
-    drop-shadow(0 0 26px color-mix(in srgb, var(--color-red-400) 35%, transparent)) saturate(1.12) contrast(1.05);
+  filter: drop-shadow(
+      0 22px 26px color-mix(in srgb, var(--color-black) 85%, transparent)
+    )
+    drop-shadow(
+      0 0 26px color-mix(in srgb, var(--color-red-400) 35%, transparent)
+    )
+    saturate(1.12) contrast(1.05);
 }
 .groundShadow {
   position: absolute;
@@ -876,7 +906,8 @@
     color-mix(in srgb, var(--color-bg) 55%, transparent),
     color-mix(in srgb, var(--color-bg) 94%, transparent) 38%
   );
-  border-top: 1px solid color-mix(in srgb, var(--color-gold-300) 30%, transparent);
+  border-top: 1px solid
+    color-mix(in srgb, var(--color-gold-300) 30%, transparent);
 }
 .turnIndicator {
   display: flex;
@@ -903,12 +934,15 @@
 }
 .turnMine {
   border-color: var(--gold-light);
-  box-shadow: 0 0 18px color-mix(in srgb, var(--color-gold-300) 35%, transparent);
+  box-shadow: 0 0 18px
+    color-mix(in srgb, var(--color-gold-300) 35%, transparent);
 }
 .turnHourglass {
   font-size: 1.35rem;
   line-height: 1;
-  filter: drop-shadow(0 2px 6px color-mix(in srgb, var(--color-black) 90%, transparent));
+  filter: drop-shadow(
+    0 2px 6px color-mix(in srgb, var(--color-black) 90%, transparent)
+  );
 }
 .turnMine .turnHourglass {
   animation: torchFlicker 1.4s infinite;
@@ -1036,7 +1070,11 @@
   font-weight: 900;
   letter-spacing: 1px;
   color: var(--color-text-rose);
-  background: linear-gradient(180deg, var(--color-red-700), var(--color-red-900) 72%);
+  background: linear-gradient(
+    180deg,
+    var(--color-red-700),
+    var(--color-red-900) 72%
+  );
   border: 1.5px solid var(--color-red-400);
   clip-path: polygon(
     16px 0,
@@ -1091,7 +1129,8 @@
     color-mix(in srgb, var(--color-surface-950) 99%, transparent)
   );
   border-top: 2px solid var(--gold);
-  box-shadow: 0 -24px 60px color-mix(in srgb, var(--color-black) 90%, transparent);
+  box-shadow: 0 -24px 60px
+    color-mix(in srgb, var(--color-black) 90%, transparent);
   padding-bottom: env(safe-area-inset-bottom);
 }
 .handHeader {
@@ -1100,7 +1139,8 @@
   gap: 1rem;
   flex-wrap: wrap;
   padding: 0.7rem 1rem 0.55rem;
-  border-bottom: 1px solid color-mix(in srgb, var(--color-gold-300) 30%, transparent);
+  border-bottom: 1px solid
+    color-mix(in srgb, var(--color-gold-300) 30%, transparent);
 }
 .handTitleBlock {
   display: flex;
@@ -1148,7 +1188,11 @@
   );
 }
 .wearerBtnActive {
-  background: linear-gradient(180deg, var(--color-red-700), var(--color-red-900));
+  background: linear-gradient(
+    180deg,
+    var(--color-red-700),
+    var(--color-red-900)
+  );
   color: var(--color-text-rose);
   border-color: var(--crimson-bright);
 }
@@ -1381,7 +1425,8 @@
 }
 .defeatText {
   color: var(--crimson-bright);
-  text-shadow: 0 0 24px color-mix(in srgb, var(--color-red-400) 60%, transparent);
+  text-shadow: 0 0 24px
+    color-mix(in srgb, var(--color-red-400) 60%, transparent);
 }
 .resultSub {
   color: var(--ink-dim);
@@ -1487,7 +1532,11 @@
 }
 .rematchButton {
   border: 1.5px solid var(--crimson-bright);
-  background: linear-gradient(180deg, var(--color-red-700), var(--color-red-900));
+  background: linear-gradient(
+    180deg,
+    var(--color-red-700),
+    var(--color-red-900)
+  );
   color: var(--color-text-rose);
 }
 .ghostButton {
@@ -1581,7 +1630,8 @@
     color-mix(in srgb, var(--color-surface-950) 99%, transparent)
   );
   border-left: 2px solid var(--gold-dark);
-  box-shadow: -24px 0 60px color-mix(in srgb, var(--color-black) 90%, transparent);
+  box-shadow: -24px 0 60px
+    color-mix(in srgb, var(--color-black) 90%, transparent);
 }
 .historyHeader {
   display: flex;
@@ -1594,7 +1644,8 @@
   font-weight: 700;
   letter-spacing: 1.5px;
   color: var(--gold-light);
-  border-bottom: 1px solid color-mix(in srgb, var(--color-gold-300) 32%, transparent);
+  border-bottom: 1px solid
+    color-mix(in srgb, var(--color-gold-300) 32%, transparent);
 }
 .historyContent {
   flex: 1;
@@ -2509,7 +2560,8 @@
     9px 100%,
     0 50%
   );
-  box-shadow: 0 0 22px color-mix(in srgb, var(--color-gold-300) 45%, transparent);
+  box-shadow: 0 0 22px
+    color-mix(in srgb, var(--color-gold-300) 45%, transparent);
 }
 
 .floaterSynergy {
@@ -2596,7 +2648,8 @@
     color-mix(in srgb, var(--color-surface-950) 99%, transparent)
   );
   border-top: 2px solid var(--gold);
-  box-shadow: 0 -24px 60px color-mix(in srgb, var(--color-black) 90%, transparent);
+  box-shadow: 0 -24px 60px
+    color-mix(in srgb, var(--color-black) 90%, transparent);
   padding-bottom: env(safe-area-inset-bottom);
 }
 .equipmentSheetBody {
@@ -2822,11 +2875,13 @@
 .railActive .railTitle {
   color: var(--gold-light);
   border-color: var(--gold-light);
-  box-shadow: 0 0 16px color-mix(in srgb, var(--color-gold-300) 40%, transparent);
+  box-shadow: 0 0 16px
+    color-mix(in srgb, var(--color-gold-300) 40%, transparent);
 }
 .railActive .skillPlaque:not(:disabled) {
   border-color: color-mix(in srgb, var(--color-gold-300) 75%, transparent);
-  box-shadow: 0 0 12px color-mix(in srgb, var(--color-gold-300) 22%, transparent);
+  box-shadow: 0 0 12px
+    color-mix(in srgb, var(--color-gold-300) 22%, transparent);
 }
 .endTurnButton {
   align-self: stretch;
@@ -3062,7 +3117,11 @@
   justify-content: center;
   gap: 0.45rem;
   border: 1.5px solid var(--crimson-bright);
-  background: linear-gradient(180deg, var(--color-red-700), var(--color-red-900));
+  background: linear-gradient(
+    180deg,
+    var(--color-red-700),
+    var(--color-red-900)
+  );
   color: var(--color-text-rose);
   font-family: var(--font-title);
   font-weight: 900;
@@ -3187,7 +3246,8 @@
       color-mix(in srgb, var(--color-surface-950) 96%, transparent)
     );
     border: 1px solid color-mix(in srgb, var(--color-gold-300) 55%, transparent);
-    box-shadow: 0 14px 34px color-mix(in srgb, var(--color-black) 78%, transparent);
+    box-shadow: 0 14px 34px
+      color-mix(in srgb, var(--color-black) 78%, transparent);
     clip-path: polygon(
       12px 0,
       calc(100% - 12px) 0,
@@ -3665,7 +3725,8 @@
 .railActive .skillBarTitle {
   color: var(--gold-light);
   border-color: var(--gold-light);
-  box-shadow: 0 0 16px color-mix(in srgb, var(--color-gold-300) 40%, transparent);
+  box-shadow: 0 0 16px
+    color-mix(in srgb, var(--color-gold-300) 40%, transparent);
 }
 .skillBarSkills {
   display: flex;
@@ -3732,7 +3793,8 @@
     color-mix(in srgb, var(--color-surface-950) 97%, transparent)
   );
   border: 1px solid var(--border-gold);
-  box-shadow: 0 18px 44px color-mix(in srgb, var(--color-black) 85%, transparent);
+  box-shadow: 0 18px 44px
+    color-mix(in srgb, var(--color-black) 85%, transparent);
 }
 .opponentSkillRow {
   display: flex;
@@ -4051,9 +4113,13 @@
   animation: castPulse 0.8s ease;
 }
 .castPulse .nexianImg {
-  filter: drop-shadow(0 22px 26px color-mix(in srgb, var(--color-black) 85%, transparent))
-    drop-shadow(0 0 34px color-mix(in srgb, var(--color-amber-light) 55%, transparent)) saturate(1.2)
-    brightness(1.12);
+  filter: drop-shadow(
+      0 22px 26px color-mix(in srgb, var(--color-black) 85%, transparent)
+    )
+    drop-shadow(
+      0 0 34px color-mix(in srgb, var(--color-amber-light) 55%, transparent)
+    )
+    saturate(1.2) brightness(1.12);
 }
 @keyframes castPulse {
   0%,
@@ -4281,7 +4347,9 @@
 
 /* Heal: green glow + rising sparkles. */
 .healGlow .nexianImg {
-  filter: drop-shadow(0 22px 26px color-mix(in srgb, var(--color-black) 85%, transparent))
+  filter: drop-shadow(
+      0 22px 26px color-mix(in srgb, var(--color-black) 85%, transparent)
+    )
     drop-shadow(0 0 36px rgba(120, 220, 120, 0.6)) saturate(1.15)
     brightness(1.1);
 }
@@ -4325,8 +4393,12 @@
   position: fixed;
   z-index: 80;
   pointer-events: none;
-  filter: drop-shadow(0 18px 30px color-mix(in srgb, var(--color-black) 85%, transparent))
-    drop-shadow(0 0 18px color-mix(in srgb, var(--color-gold-300) 55%, transparent));
+  filter: drop-shadow(
+      0 18px 30px color-mix(in srgb, var(--color-black) 85%, transparent)
+    )
+    drop-shadow(
+      0 0 18px color-mix(in srgb, var(--color-gold-300) 55%, transparent)
+    );
   animation: cardFlightToSlot 0.98s cubic-bezier(0.35, 0.65, 0.3, 1) forwards;
   will-change: transform, opacity;
 }
@@ -4384,7 +4456,9 @@
 
 /* Evolution glow + expanding ring (art swaps to the new stage). */
 .evoGlow .nexianImg {
-  filter: drop-shadow(0 22px 26px color-mix(in srgb, var(--color-black) 85%, transparent))
+  filter: drop-shadow(
+      0 22px 26px color-mix(in srgb, var(--color-black) 85%, transparent)
+    )
     drop-shadow(0 0 48px rgba(196, 120, 255, 0.85)) saturate(1.3)
     brightness(1.22);
 }
@@ -4673,7 +4747,11 @@
   height: 26px;
   translate: 0 -50%;
   border-radius: var(--radius-round);
-  background: linear-gradient(90deg, transparent, var(--fx, var(--color-red-200)));
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--fx, var(--color-red-200))
+  );
   opacity: 0.55;
   filter: blur(6px);
 }
@@ -4682,7 +4760,11 @@
 }
 .projectileLeft::before {
   left: 55%;
-  background: linear-gradient(270deg, transparent, var(--fx, var(--color-red-200)));
+  background: linear-gradient(
+    270deg,
+    transparent,
+    var(--fx, var(--color-red-200))
+  );
 }
 @keyframes projectileRight {
   0% {
@@ -4814,7 +4896,9 @@
 }
 .manaCrystalFull {
   filter: drop-shadow(0 0 5px rgba(87, 182, 255, 0.95))
-    drop-shadow(0 2px 3px color-mix(in srgb, var(--color-black) 80%, transparent));
+    drop-shadow(
+      0 2px 3px color-mix(in srgb, var(--color-black) 80%, transparent)
+    );
 }
 .manaCrystalSpent {
   opacity: 0.32;
@@ -4850,7 +4934,8 @@
     color-mix(in srgb, var(--color-bg) 62%, transparent),
     color-mix(in srgb, var(--color-bg) 96%, transparent) 34%
   );
-  border-top: 1px solid color-mix(in srgb, var(--color-gold-300) 32%, transparent);
+  border-top: 1px solid
+    color-mix(in srgb, var(--color-gold-300) 32%, transparent);
 }
 .handStripInfo {
   display: flex;
@@ -4933,7 +5018,8 @@
   );
   border: 1px solid color-mix(in srgb, var(--color-gold-300) 45%, transparent);
   border-radius: var(--radius-md);
-  box-shadow: 0 14px 34px color-mix(in srgb, var(--color-black) 65%, transparent);
+  box-shadow: 0 14px 34px
+    color-mix(in srgb, var(--color-black) 65%, transparent);
 }
 .battleMenuItem {
   display: flex;
@@ -5611,7 +5697,9 @@
 }
 .dodgeLeft .nexianImg,
 .dodgeRight .nexianImg {
-  filter: drop-shadow(0 22px 26px color-mix(in srgb, var(--color-black) 85%, transparent))
+  filter: drop-shadow(
+      0 22px 26px color-mix(in srgb, var(--color-black) 85%, transparent)
+    )
     drop-shadow(0 0 26px rgba(190, 225, 255, 0.45)) brightness(1.08);
 }
 .dodgeTrail {
@@ -5755,7 +5843,9 @@
   bottom: 10px;
   z-index: 3000;
   pointer-events: none;
-  filter: drop-shadow(0 24px 48px color-mix(in srgb, var(--color-black) 92%, transparent));
+  filter: drop-shadow(
+    0 24px 48px color-mix(in srgb, var(--color-black) 92%, transparent)
+  );
 }
 
 /* ── Mechanics round (Humberto, 23/12): split attack, absorbing
@@ -5785,7 +5875,9 @@
 .cardReactionUsable {
   outline: 2px solid color-mix(in srgb, var(--color-gold-175) 95%, transparent);
   outline-offset: 3px;
-  filter: drop-shadow(0 0 16px color-mix(in srgb, var(--color-amber-light) 75%, transparent));
+  filter: drop-shadow(
+    0 0 16px color-mix(in srgb, var(--color-amber-light) 75%, transparent)
+  );
   animation: reactionCardPulse 1.15s ease-in-out infinite alternate;
 }
 @keyframes reactionCardPulse {
@@ -5836,8 +5928,10 @@
   translate: -50% 0;
   rotate: 45deg;
   background: color-mix(in srgb, var(--color-surface-950) 98%, transparent);
-  border-right: 1.5px solid color-mix(in srgb, var(--color-gold-300) 90%, transparent);
-  border-bottom: 1.5px solid color-mix(in srgb, var(--color-gold-300) 90%, transparent);
+  border-right: 1.5px solid
+    color-mix(in srgb, var(--color-gold-300) 90%, transparent);
+  border-bottom: 1.5px solid
+    color-mix(in srgb, var(--color-gold-300) 90%, transparent);
 }
 .reactionPopoverTitle {
   display: flex;
@@ -5953,8 +6047,10 @@
     transparent 58%
   );
   box-shadow:
-    0 0 38px var(--fx, color-mix(in srgb, var(--color-gold-300) 65%, transparent)),
-    inset 0 0 34px var(--fx, color-mix(in srgb, var(--color-gold-300) 35%, transparent));
+    0 0 38px
+      var(--fx, color-mix(in srgb, var(--color-gold-300) 65%, transparent)),
+    inset 0 0 34px
+      var(--fx, color-mix(in srgb, var(--color-gold-300) 35%, transparent));
   pointer-events: none;
   animation: guardDomeRise 0.95s ease-out forwards;
 }
@@ -6182,7 +6278,9 @@
     color-mix(in srgb, var(--color-amber-light) 90%, transparent),
     transparent
   );
-  filter: drop-shadow(0 0 10px color-mix(in srgb, var(--color-amber-light) 90%, transparent));
+  filter: drop-shadow(
+    0 0 10px color-mix(in srgb, var(--color-amber-light) 90%, transparent)
+  );
   opacity: 0;
   rotate: -18deg;
   animation: slashLine 0.62s ease-out 0.34s forwards;
@@ -6243,7 +6341,9 @@
 .shieldWallCracked span {
   border-left-color: rgba(255, 243, 218, 0.9);
   transform: skewX(-18deg);
-  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--color-gold-175) 90%, transparent));
+  filter: drop-shadow(
+    0 0 5px color-mix(in srgb, var(--color-gold-175) 90%, transparent)
+  );
 }
 .shieldWallCracked span:nth-child(2) {
   inset: 20% 34%;
@@ -6311,7 +6411,9 @@
   box-shadow: 0 0 20px #ffbe28;
 }
 .criticalTarget .nexianImg {
-  filter: drop-shadow(0 22px 26px color-mix(in srgb, var(--color-black) 85%, transparent))
+  filter: drop-shadow(
+      0 22px 26px color-mix(in srgb, var(--color-black) 85%, transparent)
+    )
     drop-shadow(0 0 42px rgba(255, 190, 40, 0.82)) brightness(1.18)
     saturate(1.18);
 }
@@ -6643,7 +6745,12 @@
   width: 9px;
   height: 9px;
   border-radius: var(--radius-round);
-  background: radial-gradient(circle, var(--color-white) 0%, #e0aaff 45%, transparent 72%);
+  background: radial-gradient(
+    circle,
+    var(--color-white) 0%,
+    #e0aaff 45%,
+    transparent 72%
+  );
   box-shadow: 0 0 10px rgba(224, 170, 255, 0.95);
   opacity: 0;
   animation: synergyParticleRise 2.4s ease-in infinite;
@@ -6988,7 +7095,9 @@
 }
 .evoEpicArtNew {
   opacity: 0;
-  filter: drop-shadow(0 24px 30px color-mix(in srgb, var(--color-black) 85%, transparent))
+  filter: drop-shadow(
+      0 24px 30px color-mix(in srgb, var(--color-black) 85%, transparent)
+    )
     drop-shadow(0 0 54px rgba(255, 205, 120, 0.85)) saturate(1.18);
   animation: evoEpicNewForm 2.45s ease forwards;
 }
@@ -7061,7 +7170,8 @@
     #ffb347 55%,
     rgba(196, 120, 255, 0.85) 100%
   );
-  box-shadow: 0 0 10px color-mix(in srgb, var(--color-amber-light) 90%, transparent);
+  box-shadow: 0 0 10px
+    color-mix(in srgb, var(--color-amber-light) 90%, transparent);
   opacity: 0;
   animation: evoEpicEmber 1.05s ease-in forwards;
   animation-delay: calc(1.35s + var(--ember-delay, 0s));
@@ -7286,7 +7396,9 @@
   z-index: 6;
 }
 .evoShowcase .nexianImg {
-  filter: drop-shadow(0 22px 26px color-mix(in srgb, var(--color-black) 85%, transparent))
+  filter: drop-shadow(
+      0 22px 26px color-mix(in srgb, var(--color-black) 85%, transparent)
+    )
     drop-shadow(0 0 44px rgba(255, 205, 120, 0.75)) saturate(1.15);
 }
 @media (prefers-reduced-motion: reduce) {
@@ -7318,7 +7430,8 @@
   touch-action: pan-x;
   cursor: grab;
   scrollbar-width: thin;
-  scrollbar-color: var(--color-gold-600) color-mix(in srgb, var(--color-surface-900) 90%, transparent);
+  scrollbar-color: var(--color-gold-600)
+    color-mix(in srgb, var(--color-surface-900) 90%, transparent);
   scroll-behavior: smooth;
 }
 .handStrip .handScroll:active {
@@ -7332,7 +7445,12 @@
   border-radius: var(--radius-sm);
 }
 .handStrip .handScroll::-webkit-scrollbar-thumb {
-  background: linear-gradient(90deg, var(--color-gold-650), var(--color-gold-300), var(--color-gold-650));
+  background: linear-gradient(
+    90deg,
+    var(--color-gold-650),
+    var(--color-gold-300),
+    var(--color-gold-650)
+  );
   border-radius: var(--radius-sm);
   border: 1px solid color-mix(in srgb, var(--color-black) 60%, transparent);
 }
@@ -7458,7 +7576,8 @@
   padding: 0.6rem 0.75rem 0.7rem;
   color: var(--ink);
   border: 1px solid var(--border-gold);
-  box-shadow: 0 18px 40px color-mix(in srgb, var(--color-black) 85%, transparent);
+  box-shadow: 0 18px 40px
+    color-mix(in srgb, var(--color-black) 85%, transparent);
   clip-path: polygon(
     0 0,
     calc(100% - 14px) 0,
@@ -7681,7 +7800,7 @@
   .nexianFigure {
     width: min(27vw, 300px);
     height: 98%;
-    bottom: 0;
+    bottom: -0%;
   }
   .figurePlayer {
     left: 6%;
@@ -7974,7 +8093,11 @@
   flex-direction: column;
   align-items: center;
   padding: 0.4rem 0.28rem;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--color-bg) 55%, transparent), color-mix(in srgb, var(--color-bg) 82%, transparent));
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-bg) 55%, transparent),
+    color-mix(in srgb, var(--color-bg) 82%, transparent)
+  );
   border: 1px solid rgba(87, 182, 255, 0.35);
   clip-path: polygon(
     0 8px,
@@ -8146,7 +8269,9 @@
   border: none;
   border-radius: var(--radius-none);
   background: none;
-  filter: drop-shadow(0 1px 3px color-mix(in srgb, var(--color-black) 90%, transparent));
+  filter: drop-shadow(
+    0 1px 3px color-mix(in srgb, var(--color-black) 90%, transparent)
+  );
 }
 .effectPositive .effectIcon,
 .effectNegative .effectIcon,
@@ -8219,7 +8344,8 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
-  scrollbar-color: var(--color-gold-300) color-mix(in srgb, var(--color-surface-900) 90%, transparent);
+  scrollbar-color: var(--color-gold-300)
+    color-mix(in srgb, var(--color-surface-900) 90%, transparent);
   touch-action: pan-y;
   scrollbar-gutter: stable;
   -webkit-overflow-scrolling: touch;
@@ -8237,13 +8363,18 @@
   border-radius: var(--radius-sm);
 }
 .plateDetails::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, var(--color-gold-650), var(--color-gold-300), var(--color-gold-650));
+  background: linear-gradient(
+    180deg,
+    var(--color-gold-650),
+    var(--color-gold-300),
+    var(--color-gold-650)
+  );
   border-radius: var(--radius-sm);
   border: 1px solid color-mix(in srgb, var(--color-black) 60%, transparent);
 }
 .detailStats {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 0.32rem;
   margin: 0.35rem 0 0.2rem;
 }
@@ -8274,7 +8405,6 @@
 }
 .detailStatValue {
   font-family: var(--font-title);
-  font-size: 0.86rem;
   font-weight: 800;
   color: var(--color-gold-200);
 }
@@ -8326,8 +8456,10 @@
     rgba(16, 11, 14, 0.97),
     color-mix(in srgb, var(--color-surface-950) 98%, transparent)
   );
-  border-top: 1px solid color-mix(in srgb, var(--color-gold-300) 55%, transparent);
-  box-shadow: 0 -18px 44px color-mix(in srgb, var(--color-black) 80%, transparent);
+  border-top: 1px solid
+    color-mix(in srgb, var(--color-gold-300) 55%, transparent);
+  box-shadow: 0 -18px 44px
+    color-mix(in srgb, var(--color-black) 80%, transparent);
   padding: 0.35rem 0.6rem calc(0.5rem + env(safe-area-inset-bottom));
 }
 .cardDrawerHead {
@@ -8372,7 +8504,8 @@
   overflow-y: hidden;
   touch-action: pan-x;
   scrollbar-width: thin;
-  scrollbar-color: var(--color-gold-600) color-mix(in srgb, var(--color-surface-900) 90%, transparent);
+  scrollbar-color: var(--color-gold-600)
+    color-mix(in srgb, var(--color-surface-900) 90%, transparent);
   -webkit-overflow-scrolling: touch;
 }
 .cardDrawerScroll::-webkit-scrollbar {
@@ -8383,7 +8516,12 @@
   border-radius: var(--radius-sm);
 }
 .cardDrawerScroll::-webkit-scrollbar-thumb {
-  background: linear-gradient(90deg, var(--color-gold-650), var(--color-gold-300), var(--color-gold-650));
+  background: linear-gradient(
+    90deg,
+    var(--color-gold-650),
+    var(--color-gold-300),
+    var(--color-gold-650)
+  );
   border-radius: var(--radius-sm);
 }
 .cardDrawerCards {
@@ -8444,7 +8582,8 @@
   );
   border: 1px solid color-mix(in srgb, var(--color-gold-300) 55%, transparent);
   border-left: 3px solid var(--gold-light);
-  box-shadow: 0 16px 40px color-mix(in srgb, var(--color-black) 85%, transparent);
+  box-shadow: 0 16px 40px
+    color-mix(in srgb, var(--color-black) 85%, transparent);
 }
 .plateSkillEffect strong {
   color: var(--color-gold-200);
@@ -8658,7 +8797,12 @@
   width: 15px;
   height: 15px;
   border-radius: var(--radius-round);
-  background: radial-gradient(circle, var(--color-text-bright), var(--fxc) 62%, transparent);
+  background: radial-gradient(
+    circle,
+    var(--color-text-bright),
+    var(--fxc) 62%,
+    transparent
+  );
   box-shadow:
     0 0 18px var(--fxc),
     0 0 6px var(--color-text-bright);
@@ -9317,7 +9461,8 @@
   max-width: min(840px, 97vw);
   bottom: 134px;
   border: 1px solid color-mix(in srgb, var(--color-gold-300) 55%, transparent);
-  box-shadow: 0 18px 44px color-mix(in srgb, var(--color-black) 85%, transparent);
+  box-shadow: 0 18px 44px
+    color-mix(in srgb, var(--color-black) 85%, transparent);
 }
 @media (max-height: 500px) and (orientation: landscape) {
   .cardDrawer {
@@ -9339,7 +9484,8 @@
    Plaque: rarity gradient, gold hairline, notched right edge,
    double-ring element orb, damage in a dark notch. ── */
 .skillZone .skillPlaque {
-  border-radius: var(--radius-md) var(--radius-sm) var(--radius-sm) var(--radius-md);
+  border-radius: var(--radius-md) var(--radius-sm) var(--radius-sm)
+    var(--radius-md);
   box-shadow:
     inset 0 1px 0 color-mix(in srgb, var(--color-gold-300) 35%, transparent),
     inset 0 -10px 18px color-mix(in srgb, var(--color-black) 55%, transparent),
@@ -9539,7 +9685,7 @@
   }
   .skillCooldownOrb {
     top: -7px;
-    right: -4px;
+    right: 4px;
   }
 }
 
@@ -9867,7 +10013,8 @@
     ),
     linear-gradient(165deg, rgba(26, 18, 20, 0.98), color-mix(in srgb, var(--color-surface-950) 99%, transparent)); */
   border: 1px solid color-mix(in srgb, var(--color-gold-300) 55%, transparent);
-  border-radius: var(--radius-none) var(--radius-md) var(--radius-md) var(--radius-md);
+  border-radius: var(--radius-none) var(--radius-md) var(--radius-md)
+    var(--radius-md);
   box-shadow:
     0 22px 48px color-mix(in srgb, var(--color-black) 90%, transparent),
     inset 0 1px 0 rgba(255, 233, 184, 0.14);
@@ -9985,7 +10132,7 @@
   place-items: center;
 }
 .detailStatValue {
-  font-size: 1rem;
+  font-size: 0.8rem;
   line-height: 1.1;
 }
 .detailStatLabel {
@@ -10051,7 +10198,11 @@
   content: "";
   flex: 1;
   height: 1px;
-  background: linear-gradient(90deg, color-mix(in srgb, var(--color-gold-300) 55%, transparent), transparent);
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--color-gold-300) 55%, transparent),
+    transparent
+  );
 }
 .plateSkills .opponentSkillRow {
   border-radius: var(--radius-sm);
@@ -10078,7 +10229,7 @@
     padding: 0.3rem 0.1rem 0.24rem;
   }
   .detailStatValue {
-    font-size: 0.86rem;
+    font-size: 0.74rem;
   }
 }
 
@@ -10094,7 +10245,11 @@
       rgba(140, 22, 34, 0.55),
       transparent 62%
     ),
-    linear-gradient(165deg, rgba(28, 19, 22, 0.98), color-mix(in srgb, var(--color-surface-950) 99%, transparent));
+    linear-gradient(
+      165deg,
+      rgba(28, 19, 22, 0.98),
+      color-mix(in srgb, var(--color-surface-950) 99%, transparent)
+    );
   border: 1.5px solid color-mix(in srgb, var(--color-gold-300) 75%, transparent);
   border-radius: var(--radius-lg);
   clip-path: none;
@@ -10351,14 +10506,15 @@
 .battleMenuFloat {
   position: absolute;
   z-index: 35;
-  top: 3.72rem;
-  left: calc(min(300px, 36vw) - 1.55rem);
+  top: 4rem;
+  left: calc(min(20px, 30vw) - 1.55rem);
   animation: none;
 }
 .battleMenuFloat .soundButton {
   animation: none;
   background: linear-gradient(165deg, #241d20, #080609);
-  box-shadow: 0 10px 24px color-mix(in srgb, var(--color-black) 78%, transparent);
+  box-shadow: 0 10px 24px
+    color-mix(in srgb, var(--color-black) 78%, transparent);
 }
 .battleMenuFloat .soundButton:hover {
   transform: none;
@@ -10573,7 +10729,11 @@
   margin-left: 0.85rem;
   border-color: color-mix(in srgb, var(--color-gold-600) 72%, transparent);
   background:
-    linear-gradient(165deg, color-mix(in srgb, var(--color-red-925) 94%, transparent), color-mix(in srgb, var(--color-surface-950) 97%, transparent) 58%),
+    linear-gradient(
+      165deg,
+      color-mix(in srgb, var(--color-red-925) 94%, transparent),
+      color-mix(in srgb, var(--color-surface-950) 97%, transparent) 58%
+    ),
     #050406;
   box-shadow:
     0 16px 38px color-mix(in srgb, var(--color-black) 92%, transparent),
@@ -10738,16 +10898,28 @@
 .resultIconVictory {
   color: var(--color-gold-300);
   border-color: var(--color-gold-800);
-  background: linear-gradient(165deg, var(--rarity-legacy), var(--color-surface-950));
+  background: linear-gradient(
+    165deg,
+    var(--rarity-legacy),
+    var(--color-surface-950)
+  );
 }
 .resultIconDefeat {
   color: var(--color-red-300);
   border-color: var(--color-red-800);
-  background: linear-gradient(165deg, var(--color-red-950), var(--color-surface-950));
+  background: linear-gradient(
+    165deg,
+    var(--color-red-950),
+    var(--color-surface-950)
+  );
 }
 .resultIconDraw {
   color: var(--color-text-muted);
-  background: linear-gradient(165deg, var(--color-surface-750), var(--color-surface-950));
+  background: linear-gradient(
+    165deg,
+    var(--color-surface-750),
+    var(--color-surface-950)
+  );
 }
 .victoryText,
 .defeatText {
@@ -10865,7 +11037,11 @@
 .reactionTitleOrb {
   color: var(--color-gold-200);
   border: 1px solid var(--color-gold-800);
-  background: linear-gradient(165deg, var(--color-red-950), var(--color-surface-950));
+  background: linear-gradient(
+    165deg,
+    var(--color-red-950),
+    var(--color-surface-950)
+  );
   box-shadow: var(--shadow-inset-light), var(--shadow-sm);
 }
 .reactionIncoming {
@@ -10924,7 +11100,11 @@
 .reactionOptionOrb {
   color: var(--color-gold-200);
   border: 1px solid var(--color-gold-800);
-  background: linear-gradient(165deg, var(--color-surface-750), var(--color-surface-950));
+  background: linear-gradient(
+    165deg,
+    var(--color-surface-750),
+    var(--color-surface-950)
+  );
   box-shadow: var(--shadow-inset-light);
 }
 .reactionOptionBody strong {
@@ -11047,9 +11227,13 @@
   }
 }
 
-.skillZone .skillBarSkills { padding-right: 18px; }
+.skillZone .skillBarSkills {
+  padding-right: 18px;
+}
 @media (max-height: 500px) and (orientation: landscape) {
-  .skillZone .skillBarSkills { padding-right: 16px; }
+  .skillZone .skillBarSkills {
+    padding-right: 16px;
+  }
 }
 
 /* ── Fase 10: suportes em batalha ─────────────────────────────
@@ -11065,6 +11249,18 @@
   display: flex;
   flex-direction: column;
   gap: var(--support-orb-gap);
+  transition:
+    opacity 0.22s ease,
+    transform 0.22s ease,
+    visibility 0.22s;
+}
+/* Slots do oponente abertos no mobile: suportes dele somem
+     (ficavam no meio dos slots) e voltam ao fechar. */
+.supportRailConcealed {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateX(var(--space-3));
 }
 .supportRailPlayer {
   left: max(0.85rem, env(safe-area-inset-left));
@@ -11295,8 +11491,8 @@
 .skillAjusteTarget {
   outline: 2px solid var(--color-gold-300);
   outline-offset: 2px;
-  box-shadow:
-    0 0 18px color-mix(in srgb, var(--color-gold-400) 52%, transparent);
+  box-shadow: 0 0 18px
+    color-mix(in srgb, var(--color-gold-400) 52%, transparent);
   animation: supportReadyPulse 1.2s ease-in-out infinite;
 }
 .muralhaDome {
@@ -11348,8 +11544,9 @@
   width: 100%;
   height: 100%;
   object-fit: contain;
-  filter:
-    drop-shadow(0 18px 18px color-mix(in srgb, var(--color-black) 72%, transparent))
+  filter: drop-shadow(
+      0 18px 18px color-mix(in srgb, var(--color-black) 72%, transparent)
+    )
     drop-shadow(0 0 22px color-mix(in srgb, var(--fx) 48%, transparent));
 }
 .supportEntranceName {
@@ -11389,12 +11586,35 @@
   box-shadow: 0 0 12px var(--fx);
   animation: supportEntranceSpark var(--support-entrance-duration) ease-out both;
 }
-.supportEntranceFx span:nth-child(1) { --spark-x: -86px; --spark-y: -58px; }
-.supportEntranceFx span:nth-child(2) { --spark-x: 82px; --spark-y: -70px; animation-delay: 0.05s; }
-.supportEntranceFx span:nth-child(3) { --spark-x: -104px; --spark-y: 18px; animation-delay: 0.1s; }
-.supportEntranceFx span:nth-child(4) { --spark-x: 104px; --spark-y: 22px; animation-delay: 0.12s; }
-.supportEntranceFx span:nth-child(5) { --spark-x: -42px; --spark-y: 82px; animation-delay: 0.16s; }
-.supportEntranceFx span:nth-child(6) { --spark-x: 48px; --spark-y: 86px; animation-delay: 0.18s; }
+.supportEntranceFx span:nth-child(1) {
+  --spark-x: -86px;
+  --spark-y: -58px;
+}
+.supportEntranceFx span:nth-child(2) {
+  --spark-x: 82px;
+  --spark-y: -70px;
+  animation-delay: 0.05s;
+}
+.supportEntranceFx span:nth-child(3) {
+  --spark-x: -104px;
+  --spark-y: 18px;
+  animation-delay: 0.1s;
+}
+.supportEntranceFx span:nth-child(4) {
+  --spark-x: 104px;
+  --spark-y: 22px;
+  animation-delay: 0.12s;
+}
+.supportEntranceFx span:nth-child(5) {
+  --spark-x: -42px;
+  --spark-y: 82px;
+  animation-delay: 0.16s;
+}
+.supportEntranceFx span:nth-child(6) {
+  --spark-x: 48px;
+  --spark-y: 86px;
+  animation-delay: 0.18s;
+}
 @keyframes supportEntrancePlayer {
   0% {
     opacity: 0;
@@ -11466,8 +11686,10 @@
   }
   100% {
     opacity: 0;
-    transform:
-      translate(calc(-50% + var(--spark-x)), calc(-50% + var(--spark-y)))
+    transform: translate(
+        calc(-50% + var(--spark-x)),
+        calc(-50% + var(--spark-y))
+      )
       scale(1.15);
   }
 }
@@ -11651,17 +11873,30 @@
   animation: impactScreenFlash 0.22s ease-out forwards;
 }
 @keyframes impactScreenFlash {
-  from { opacity: 1; }
-  to { opacity: 0; }
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
 }
 .fieldShake {
   animation: fieldShakeShort 0.38s ease;
 }
 @keyframes fieldShakeShort {
-  0%, 100% { translate: 0 0; }
-  25% { translate: -9px 4px; }
-  55% { translate: 7px -3px; }
-  80% { translate: -3px 1px; }
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  25% {
+    translate: -9px 4px;
+  }
+  55% {
+    translate: 7px -3px;
+  }
+  80% {
+    translate: -3px 1px;
+  }
 }
 
 /* Projétil em arco com rastro de orbes que apagam atrás. */
@@ -11673,8 +11908,12 @@
   animation: projectileSpin 0.62s linear;
 }
 @keyframes projectileSpin {
-  from { rotate: 0deg; }
-  to { rotate: 260deg; }
+  from {
+    rotate: 0deg;
+  }
+  to {
+    rotate: 260deg;
+  }
 }
 .projectileTrail {
   position: absolute;
@@ -11694,32 +11933,111 @@
   );
   translate: -50% -50%;
 }
-.projectileRight .projectileTrail span:nth-child(1) { width: 44px; height: 44px; opacity: 0.55; margin-left: -34px; }
-.projectileRight .projectileTrail span:nth-child(2) { width: 36px; height: 36px; opacity: 0.42; margin-left: -64px; }
-.projectileRight .projectileTrail span:nth-child(3) { width: 28px; height: 28px; opacity: 0.3; margin-left: -92px; }
-.projectileRight .projectileTrail span:nth-child(4) { width: 20px; height: 20px; opacity: 0.2; margin-left: -116px; }
-.projectileRight .projectileTrail span:nth-child(5) { width: 13px; height: 13px; opacity: 0.12; margin-left: -136px; }
-.projectileLeft .projectileTrail span:nth-child(1) { width: 44px; height: 44px; opacity: 0.55; margin-left: 34px; }
-.projectileLeft .projectileTrail span:nth-child(2) { width: 36px; height: 36px; opacity: 0.42; margin-left: 64px; }
-.projectileLeft .projectileTrail span:nth-child(3) { width: 28px; height: 28px; opacity: 0.3; margin-left: 92px; }
-.projectileLeft .projectileTrail span:nth-child(4) { width: 20px; height: 20px; opacity: 0.2; margin-left: 116px; }
-.projectileLeft .projectileTrail span:nth-child(5) { width: 13px; height: 13px; opacity: 0.12; margin-left: 136px; }
+.projectileRight .projectileTrail span:nth-child(1) {
+  width: 44px;
+  height: 44px;
+  opacity: 0.55;
+  margin-left: -34px;
+}
+.projectileRight .projectileTrail span:nth-child(2) {
+  width: 36px;
+  height: 36px;
+  opacity: 0.42;
+  margin-left: -64px;
+}
+.projectileRight .projectileTrail span:nth-child(3) {
+  width: 28px;
+  height: 28px;
+  opacity: 0.3;
+  margin-left: -92px;
+}
+.projectileRight .projectileTrail span:nth-child(4) {
+  width: 20px;
+  height: 20px;
+  opacity: 0.2;
+  margin-left: -116px;
+}
+.projectileRight .projectileTrail span:nth-child(5) {
+  width: 13px;
+  height: 13px;
+  opacity: 0.12;
+  margin-left: -136px;
+}
+.projectileLeft .projectileTrail span:nth-child(1) {
+  width: 44px;
+  height: 44px;
+  opacity: 0.55;
+  margin-left: 34px;
+}
+.projectileLeft .projectileTrail span:nth-child(2) {
+  width: 36px;
+  height: 36px;
+  opacity: 0.42;
+  margin-left: 64px;
+}
+.projectileLeft .projectileTrail span:nth-child(3) {
+  width: 28px;
+  height: 28px;
+  opacity: 0.3;
+  margin-left: 92px;
+}
+.projectileLeft .projectileTrail span:nth-child(4) {
+  width: 20px;
+  height: 20px;
+  opacity: 0.2;
+  margin-left: 116px;
+}
+.projectileLeft .projectileTrail span:nth-child(5) {
+  width: 13px;
+  height: 13px;
+  opacity: 0.12;
+  margin-left: 136px;
+}
 @keyframes projectileRight {
-  0% { left: 24%; top: 44%; scale: 0.55; opacity: 0; }
-  16% { opacity: 1; }
-  52% { top: 30%; }
-  100% { left: 66%; top: 38%; scale: 1.3; opacity: 0; }
+  0% {
+    left: 24%;
+    top: 44%;
+    scale: 0.55;
+    opacity: 0;
+  }
+  16% {
+    opacity: 1;
+  }
+  52% {
+    top: 30%;
+  }
+  100% {
+    left: 66%;
+    top: 38%;
+    scale: 1.3;
+    opacity: 0;
+  }
 }
 @keyframes projectileLeft {
-  0% { left: 68%; top: 44%; scale: 0.55; opacity: 0; }
-  16% { opacity: 1; }
-  52% { top: 30%; }
-  100% { left: 26%; top: 38%; scale: 1.3; opacity: 0; }
+  0% {
+    left: 68%;
+    top: 44%;
+    scale: 0.55;
+    opacity: 0;
+  }
+  16% {
+    opacity: 1;
+  }
+  52% {
+    top: 30%;
+  }
+  100% {
+    left: 26%;
+    top: 38%;
+    scale: 1.3;
+    opacity: 0;
+  }
 }
 
 /* Números de dano/cura grandes, com contorno escuro legível. */
 .floater {
-  -webkit-text-stroke: 1.5px color-mix(in srgb, var(--color-black) 72%, transparent);
+  -webkit-text-stroke: 1.5px
+    color-mix(in srgb, var(--color-black) 72%, transparent);
   paint-order: stroke fill;
   text-shadow:
     0 3px 0 color-mix(in srgb, var(--color-black) 85%, transparent),
@@ -11761,8 +12079,15 @@
   animation: muralhaDomePulse 2.4s ease-in-out infinite;
 }
 @keyframes muralhaDomePulse {
-  0%, 100% { opacity: 0.82; scale: 1; }
-  50% { opacity: 1; scale: 1.015; }
+  0%,
+  100% {
+    opacity: 0.82;
+    scale: 1;
+  }
+  50% {
+    opacity: 1;
+    scale: 1.015;
+  }
 }
 
 /* Aura de buff/debuff: ícone orbitando sobre a cabeça. */
@@ -11784,17 +12109,25 @@
   color: var(--color-gold-200);
   border: 1.5px solid color-mix(in srgb, var(--color-gold-300) 75%, transparent);
   background: color-mix(in srgb, var(--color-gold-950) 72%, transparent);
-  box-shadow: 0 0 18px color-mix(in srgb, var(--color-gold-400) 55%, transparent);
+  box-shadow: 0 0 18px
+    color-mix(in srgb, var(--color-gold-400) 55%, transparent);
 }
 .statusAuraDebuff {
   color: var(--element-darkness);
-  border: 1.5px solid color-mix(in srgb, var(--element-darkness) 80%, transparent);
+  border: 1.5px solid
+    color-mix(in srgb, var(--element-darkness) 80%, transparent);
   background: color-mix(in srgb, var(--color-black) 78%, transparent);
-  box-shadow: 0 0 18px color-mix(in srgb, var(--element-darkness) 60%, transparent);
+  box-shadow: 0 0 18px
+    color-mix(in srgb, var(--element-darkness) 60%, transparent);
 }
 @keyframes statusAuraFloat {
-  0%, 100% { translate: 0 0; }
-  50% { translate: 0 -9px; }
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -9px;
+  }
 }
 
 /* KO: queda mais marcada com poeira no chão. */
@@ -11802,9 +12135,20 @@
   animation: figureFallKo 1.25s cubic-bezier(0.3, 0.7, 0.4, 1) forwards;
 }
 @keyframes figureFallKo {
-  0% { translate: 0 0; rotate: 0deg; opacity: 1; }
-  38% { translate: 0 2%; rotate: -5deg; }
-  100% { translate: 0 9%; rotate: -11deg; opacity: 0.45; }
+  0% {
+    translate: 0 0;
+    rotate: 0deg;
+    opacity: 1;
+  }
+  38% {
+    translate: 0 2%;
+    rotate: -5deg;
+  }
+  100% {
+    translate: 0 9%;
+    rotate: -11deg;
+    opacity: 0.45;
+  }
 }
 .koDust {
   position: absolute;
@@ -11828,16 +12172,43 @@
   opacity: 0;
   animation: koDustPuff 1.15s ease-out 0.55s forwards;
 }
-.koDust span:nth-child(1) { --dust-x: -88px; }
-.koDust span:nth-child(2) { --dust-x: -48px; animation-delay: 0.62s; }
-.koDust span:nth-child(3) { --dust-x: -14px; animation-delay: 0.58s; }
-.koDust span:nth-child(4) { --dust-x: 22px; animation-delay: 0.66s; }
-.koDust span:nth-child(5) { --dust-x: 58px; animation-delay: 0.6s; }
-.koDust span:nth-child(6) { --dust-x: 96px; animation-delay: 0.7s; }
+.koDust span:nth-child(1) {
+  --dust-x: -88px;
+}
+.koDust span:nth-child(2) {
+  --dust-x: -48px;
+  animation-delay: 0.62s;
+}
+.koDust span:nth-child(3) {
+  --dust-x: -14px;
+  animation-delay: 0.58s;
+}
+.koDust span:nth-child(4) {
+  --dust-x: 22px;
+  animation-delay: 0.66s;
+}
+.koDust span:nth-child(5) {
+  --dust-x: 58px;
+  animation-delay: 0.6s;
+}
+.koDust span:nth-child(6) {
+  --dust-x: 96px;
+  animation-delay: 0.7s;
+}
 @keyframes koDustPuff {
-  0% { opacity: 0; translate: 0 0; scale: 0.5; }
-  30% { opacity: 0.9; }
-  100% { opacity: 0; translate: var(--dust-x) -16px; scale: 1.9; }
+  0% {
+    opacity: 0;
+    translate: 0 0;
+    scale: 0.5;
+  }
+  30% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    translate: var(--dust-x) -16px;
+    scale: 1.9;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -11853,5 +12224,1470 @@
   .statusAura,
   .muralhaDome {
     animation-duration: 4s;
+  }
+}
+
+/* Fim de missão da história: quem fala/mencionado em tela. */
+.storyDialogueBlock {
+  width: 100%;
+}
+
+.storyDialogueCast {
+  height: 150px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: clamp(4px, 2vw, 20px);
+  overflow: hidden;
+}
+
+.storyDialogueCharacter {
+  flex: 1 1 0;
+  max-width: 170px;
+  height: 100%;
+}
+
+@media (max-height: 500px) {
+  .storyDialogueCast {
+    height: 92px;
+  }
+}
+
+/* Ajustes 30/12: seta de eficácia no canto superior direito da
+   skill (à esquerda do selo de grau), histórico acima do box
+   de fim e visualizador de turno maior. */
+.skillEfficacy {
+  position: absolute;
+  top: 0;
+  right: calc(var(--grade-badge-size-sm) + 6px);
+  transform: translateY(-50%);
+  z-index: 5;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-orb);
+  border: 1px solid var(--box-border);
+  background: var(--color-surface-900);
+  box-shadow: var(--shadow-sm);
+  pointer-events: none;
+}
+
+.skillEfficacyUp {
+  color: var(--color-success);
+  border-color: var(--color-success-edge);
+}
+
+.skillEfficacyDown {
+  color: var(--color-red-300);
+  border-color: var(--color-red-700);
+}
+
+.historyDrawer {
+  z-index: 95;
+}
+
+.turnQueue {
+  font-size: 0.92rem;
+  gap: 0.45rem;
+}
+
+.turnQueueItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.32rem 0.85rem;
+  border-radius: var(--radius-chip);
+  clip-path: none;
+}
+
+.turnQueuePortrait {
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-orb);
+  object-fit: cover;
+  object-position: center 18%;
+  border: 1px solid var(--border-gold);
+  background: var(--color-surface-900);
+}
+
+.turnQueueVel {
+  color: var(--color-gold-200);
+  font-size: 0.8em;
+}
+
+.turnOrderBanner {
+  position: absolute;
+  top: 16%;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 30;
+  padding: 0.55rem 1.4rem;
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius-chip);
+  background: var(--panel-soft);
+  box-shadow: var(--shadow-md);
+  color: var(--color-text-strong);
+  font-family: var(--font-title);
+  font-size: clamp(0.95rem, 2.4vw, 1.35rem);
+  letter-spacing: 0.4px;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: turnOrderIn 420ms ease both;
+}
+
+.turnOrderBanner strong {
+  color: var(--color-gold-200);
+}
+
+@keyframes turnOrderIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -18px) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .turnOrderBanner {
+    animation: none;
+  }
+}
+
+.turnMarker {
+  position: absolute;
+  left: 50%;
+  top: -8%;
+  transform: translateX(-50%);
+  z-index: 12;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.34rem 0.9rem;
+  border: 1px solid var(--color-gold-300);
+  border-radius: var(--radius-chip);
+  background: var(--panel-soft);
+  box-shadow:
+    var(--shadow-md),
+    0 0 22px color-mix(in srgb, var(--color-gold-400) 45%, transparent);
+  color: var(--color-text-bright);
+  font-family: var(--font-title);
+  font-size: clamp(0.85rem, 2vw, 1.1rem);
+  font-weight: 900;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: turnMarkerPulse 1.15s ease-in-out infinite;
+}
+
+.turnMarker svg {
+  color: var(--color-gold-200);
+}
+
+@keyframes turnMarkerPulse {
+  0%,
+  100% {
+    transform: translateX(-50%) translateY(0) scale(1);
+  }
+  50% {
+    transform: translateX(-50%) translateY(-9px) scale(1.05);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .turnMarker {
+    animation-duration: 2.4s;
+  }
+}
+
+/* Efeitos com origem clara (30/12): cor da raça/elemento do
+   root, ícone grande no disco e nome da origem no rótulo. */
+.fxImpeto {
+  --fxc: var(--people-drakony);
+}
+.fxDreno {
+  --fxc: var(--people-nharuk);
+}
+.fxVeneno {
+  --fxc: var(--people-kheprid);
+}
+.fxInstinto {
+  --fxc: var(--people-ferani);
+}
+.fxCura {
+  --fxc: var(--people-thalassai);
+}
+.fxIlusao {
+  --fxc: var(--people-etheren);
+}
+.fxQueimadura {
+  --fxc: var(--element-fire);
+}
+.fxLentidao {
+  --fxc: var(--element-ice);
+}
+.fxEletrocutado {
+  --fxc: var(--element-lightning);
+}
+.fxDrenoSinergia {
+  --fxc: var(--element-darkness);
+}
+.fxPurificacao {
+  --fxc: var(--element-water);
+}
+.fxLuzVeloz {
+  --fxc: var(--element-light);
+}
+.fxVentoOlhos {
+  --fxc: var(--element-wind);
+}
+.fxPeleTerra,
+.fxDesgaste {
+  --fxc: var(--element-earth);
+}
+.fxSeivaViva {
+  --fxc: var(--element-forest);
+}
+.fxInterrupcao {
+  --fxc: var(--element-wind);
+}
+
+.effectFxLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--color-text-bright);
+}
+
+.effectFxLabel svg {
+  color: var(--fxc);
+  filter: drop-shadow(0 0 8px var(--fxc));
+}
+
+.effectFxLabel small {
+  color: var(--fxc);
+  font-size: 0.78em;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.fxGhost {
+  object-fit: contain;
+  object-position: center bottom;
+  filter: brightness(1.55) saturate(0.45)
+    drop-shadow(0 0 26px var(--people-etheren));
+}
+
+.fxGhostLeft {
+  animation-name: effectFxGhostLeft;
+}
+
+@keyframes effectFxGhostLeft {
+  0% {
+    opacity: 0.85;
+    translate: 0 0;
+  }
+  55% {
+    opacity: 0.55;
+    translate: -13% -2%;
+  }
+  100% {
+    opacity: 0;
+    translate: -24% -4%;
+    scale: 1.04;
+  }
+}
+
+.activeEffects .effectBadge {
+  width: 62px;
+  max-width: 62px;
+}
+
+.effectIcon {
+  width: 38px;
+  height: 38px;
+  border: 2px solid var(--effect-origin, var(--color-gold-300));
+  background: radial-gradient(
+    circle at 50% 38%,
+    color-mix(
+      in srgb,
+      var(--effect-origin, var(--color-gold-300)) 42%,
+      transparent
+    ),
+    color-mix(in srgb, var(--color-black) 78%, transparent) 74%
+  );
+  color: var(--effect-origin, var(--color-gold-200));
+  box-shadow: 0 0 16px
+    color-mix(
+      in srgb,
+      var(--effect-origin, var(--color-gold-300)) 55%,
+      transparent
+    );
+}
+
+.effectName {
+  font-size: 0.62rem;
+  color: var(--color-text-soft);
+}
+
+.statusAura {
+  width: 38px;
+  height: 38px;
+  margin-left: -19px;
+  color: var(--effect-origin, var(--color-gold-200));
+  border: 2px solid var(--effect-origin, var(--color-gold-300));
+  background: color-mix(in srgb, var(--color-black) 76%, transparent);
+  box-shadow: 0 0 20px
+    color-mix(
+      in srgb,
+      var(--effect-origin, var(--color-gold-300)) 65%,
+      transparent
+    );
+}
+
+.opponentSlotsMotion {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.opponentSlotsMotion > * {
+  pointer-events: auto;
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .handStrip {
+    grid-template-columns: minmax(0, 1.16fr) minmax(0, 0.94fr);
+  }
+}
+
+.effectDetailCard {
+  position: relative;
+  width: min(460px, 100%);
+  max-height: 92dvh;
+  overflow-y: auto;
+  padding: 1.2rem;
+  border: 1px solid var(--popup-border);
+  border-top: 3px solid var(--effect-origin, var(--color-gold-600));
+  border-radius: var(--popup-radius);
+  background: var(--popup-bg);
+  box-shadow: var(--popup-shadow);
+  color: var(--color-text);
+  text-align: center;
+}
+
+.effectDetailOrb {
+  width: 84px;
+  height: 84px;
+  margin: 0 auto 0.6rem;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-orb);
+  border: 2px solid var(--effect-origin, var(--color-gold-300));
+  background: radial-gradient(
+    circle at 50% 38%,
+    color-mix(
+      in srgb,
+      var(--effect-origin, var(--color-gold-300)) 38%,
+      transparent
+    ),
+    color-mix(in srgb, var(--color-black) 80%, transparent) 74%
+  );
+  color: var(--effect-origin, var(--color-gold-200));
+  box-shadow: 0 0 26px
+    color-mix(
+      in srgb,
+      var(--effect-origin, var(--color-gold-300)) 55%,
+      transparent
+    );
+}
+
+.effectDetailName {
+  margin: 0;
+  font-family: var(--font-title);
+  color: var(--color-text-strong);
+}
+
+.effectDetailOrigin {
+  margin: 0.2rem 0 0.8rem;
+  color: var(--effect-origin, var(--color-gold-200));
+  font-family: var(--font-title);
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  font-size: 0.78rem;
+}
+
+.effectDetailInfo {
+  text-align: left;
+}
+
+.effectDetailDesc {
+  margin: 0 0 0.8rem;
+  font-family: var(--font-body);
+  line-height: 1.5;
+  color: var(--color-text-soft);
+}
+
+.effectDetailChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.effectDetailChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.32rem 0.7rem;
+  border: 1px solid var(--chip-border);
+  border-radius: var(--chip-radius);
+  background: var(--chip-bg);
+  color: var(--chip-text);
+  font-size: 0.84rem;
+}
+
+.effectDetailPos {
+  color: var(--color-success);
+  border-color: var(--color-success-edge);
+}
+
+.effectDetailNeg {
+  color: var(--color-red-300);
+  border-color: var(--color-red-700);
+}
+
+.reactionPassWrap {
+  position: fixed;
+  left: calc(max(0.55rem, env(safe-area-inset-left)) + 52px);
+  bottom: 8.6rem;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.reactionIncomingChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.42rem 0.85rem;
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius-chip);
+  background: var(--panel-soft);
+  box-shadow: var(--shadow-md);
+  color: var(--color-text-strong);
+  font-family: var(--font-title);
+  font-size: 0.92rem;
+}
+
+.reactionPassButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 52px;
+  padding: 0.6rem 1.2rem;
+  border: 1px solid var(--box-border);
+  border-radius: var(--radius-box);
+  background: var(--panel);
+  box-shadow: var(--shadow-md);
+  color: var(--color-text-soft);
+  font-family: var(--font-title);
+  font-size: 1rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.reactionPassButton:hover {
+  border-color: var(--color-red-400);
+  color: var(--color-text-bright);
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .reactionPassWrap {
+    bottom: 6.4rem;
+    left: calc(max(0.35rem, env(safe-area-inset-left)) + 44px);
+  }
+
+  .reactionPassButton {
+    min-height: 44px;
+    padding: 0.45rem 0.95rem;
+  }
+}
+
+.detailStats {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.detailStat:nth-last-child(-n + 2) {
+  grid-column: span 2;
+}
+
+.detailStatWrap {
+  min-width: 0;
+}
+
+.detailStatWrap > .detailStat {
+  width: 100%;
+  height: 100%;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.detailStatOpen {
+  border-color: var(--color-gold-200);
+  box-shadow: 0 0 18px
+    color-mix(in srgb, var(--color-gold-400) 45%, transparent);
+}
+
+.detailStatValue small {
+  color: var(--color-gold-200);
+  font-size: 0.74rem;
+}
+
+.detailStatSources {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.4rem;
+  padding: 0.55rem;
+  border: 1px solid var(--box-border);
+  border-radius: var(--radius-box);
+  background: var(--box-bg-soft);
+  color: var(--color-text-dim);
+  font-size: 0.82rem;
+}
+
+.detailStatSource {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.28rem 0.65rem;
+  border: 1px solid var(--chip-border);
+  border-radius: var(--chip-radius);
+  background: var(--chip-bg);
+  color: var(--chip-text);
+}
+
+.detailStatSource em {
+  color: var(--color-success);
+  font-style: normal;
+  font-weight: 900;
+}
+
+.figureEvolvingHidden {
+  opacity: 0;
+}
+
+/* Banner de ordem abaixo do visualizador de turno, sem cobrir
+   fila/intenção/histórico (conferência visual 30/12). */
+.turnOrderBanner {
+  top: 31%;
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .turnOrderBanner {
+    top: 58%;
+    font-size: 1rem;
+    padding: 0.4rem 1rem;
+  }
+}
+
+/* ══ Ajustes Humberto 30/12 (PR #46) ═══════════════════════
+   Slots do oponente sob demanda, mana perto dos slots, sem
+   ícones flutuantes sobre o nexian, aviso de velocidade acima
+   dos cards/skills, seta dentro do ícone da skill, detalhes
+   minimalistas, fechar sempre no canto superior direito e
+   mobile menor (slots, skills e ordem do turno). */
+
+/* Fechar box: sempre ✕ no canto superior direito (padrão). */
+.boxClose {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.6rem;
+  z-index: 6;
+  width: var(--box-close-size);
+  height: var(--box-close-size);
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-orb);
+  border: 1px solid var(--box-close-border);
+  background: var(--box-close-bg);
+  color: var(--box-close-text);
+  font-size: 1rem;
+  cursor: pointer;
+}
+.boxClose:hover {
+  filter: brightness(1.3);
+}
+.effectDetailCard {
+  position: relative;
+}
+.leaveCard {
+  position: relative;
+}
+/* Consumidores próximos no mesmo padrão (auditoria 30/12):
+   detalhes da placa e histórico já fecham no canto superior
+   direito; só alinham tamanho/cor ao token. */
+.plateDetailsClose,
+.popupClose {
+  width: var(--box-close-size);
+  height: var(--box-close-size);
+  min-width: var(--box-close-size);
+  border-radius: var(--radius-orb);
+  border: 1px solid var(--box-close-border);
+  background: var(--box-close-bg);
+  color: var(--box-close-text);
+}
+/* Sair minimalista: ghost pequeno, sem competir com a ação
+   principal (Continuar batalha). */
+.leaveConfirmButton {
+  clip-path: none;
+  min-height: 0;
+  border-color: color-mix(in srgb, var(--color-red-400) 45%, transparent);
+  color: var(--color-red-200);
+  font-weight: 600;
+  letter-spacing: 0.3px;
+}
+.battleMenuLeave {
+  color: var(--color-red-200);
+  font-weight: 600;
+}
+
+/* Botão minimalista dos slots do oponente: olho discreto na
+   borda direita, fora do caminho da ação principal. */
+.opponentSlotsToggle {
+  position: absolute;
+  right: max(0.55rem, env(safe-area-inset-right));
+  top: 44%;
+  z-index: 14;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-orb);
+  border: 1px solid var(--box-border);
+  background: var(--panel-soft);
+  box-shadow: var(--shadow-sm);
+  color: var(--color-text-dim);
+  cursor: pointer;
+}
+.opponentSlotsToggle:hover {
+  color: var(--color-gold-200);
+}
+.opponentSlotsToggleOn {
+  border-color: var(--border-gold-strong);
+  color: var(--color-gold-200);
+  box-shadow:
+    var(--shadow-sm),
+    0 0 14px color-mix(in srgb, var(--color-gold-400) 40%, transparent);
+}
+
+/* Mana do jogador: horizontal, logo acima dos slots, ~dobro. */
+.playerSlotsColumn {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.18rem;
+}
+.playerManaBar {
+  display: flex;
+  justify-content: flex-start;
+  padding-left: 0.1rem;
+}
+.playerManaBar .manaCrystals {
+  flex-direction: row;
+  gap: 3px;
+}
+.playerManaBar .manaCrystal {
+  width: var(--battle-mana-crystal-w);
+  height: var(--battle-mana-crystal-h);
+}
+.playerManaBar .manaCrystalFuture {
+  opacity: 0.38;
+}
+.playerManaBar .manaCrystalSpent {
+  opacity: 0.55;
+}
+/* Mana do oponente: horizontal acima dos slots dele, só junto. */
+.opponentManaBar {
+  position: absolute;
+  right: max(0.6rem, env(safe-area-inset-right));
+  bottom: calc(0.55rem + 122px);
+  width: min(460px, 40vw);
+  display: flex;
+  justify-content: flex-end;
+  pointer-events: none;
+}
+.opponentManaBar .manaCrystals {
+  flex-direction: row;
+  gap: 2px;
+}
+.opponentManaBar .manaCrystal {
+  width: var(--battle-mana-crystal-opp-w);
+  height: var(--battle-mana-crystal-opp-h);
+}
+.opponentManaBar .manaCrystalFuture {
+  opacity: 0.38;
+}
+.opponentManaBar .manaCrystalSpent {
+  opacity: 0.55;
+}
+
+/* Aviso de velocidade: acima dos cards/skills, sem valor. */
+.speedNotice {
+  position: absolute;
+  bottom: 0.7rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 32;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  max-width: min(92vw, 640px);
+  padding: 0.45rem 1.1rem;
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius-chip);
+  background: var(--panel-soft);
+  box-shadow: var(--shadow-md);
+  color: var(--color-text-strong);
+  font-family: var(--font-title);
+  font-size: clamp(0.82rem, 2vw, 1.05rem);
+  text-align: center;
+  pointer-events: none;
+  animation: speedNoticeIn 320ms ease both;
+}
+.speedNotice svg {
+  color: var(--color-gold-200);
+  flex-shrink: 0;
+}
+@keyframes speedNoticeIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 12px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .speedNotice {
+    animation: none;
+  }
+}
+
+/* Seta de eficácia dentro/no ícone do elemento, canto superior
+   esquerdo do orbe — longe do selo de grau (superior direito). */
+.skillOrbWrap {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.skillEfficacy {
+  top: -5px;
+  right: auto;
+  left: -5px;
+  transform: none;
+  width: 19px;
+  height: 19px;
+  z-index: 6;
+}
+
+/* Detalhes do nexian: stats sem negrito, menores, minimalistas. */
+.detailStat {
+  padding: 0.32rem 0.2rem;
+  gap: 0.08rem;
+}
+.detailStatIcon svg {
+  width: 16px;
+  height: 16px;
+}
+.detailStatValue {
+  font-size: 0.8rem;
+  font-weight: 400;
+  letter-spacing: 0.2px;
+}
+.detailStatLabel {
+  font-size: 0.56rem;
+  font-weight: 500;
+}
+.detailStatSource {
+  font-weight: 400;
+}
+.detailStatSource strong {
+  font-weight: 500;
+}
+.detailStatSource em {
+  font-weight: 500;
+}
+.platePassive strong {
+  font-weight: 600;
+}
+
+/* Tick/aplicação genérica: mesma explosão no corpo, cor da
+   origem via --fxc (inline), essencial no reduced-motion. */
+.fxTick {
+  --fxc: var(--color-gold-300);
+}
+
+/* Mobile paisagem: slots, skills e ordem do turno menores. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .boxClose,
+  .plateDetailsClose,
+  .popupClose {
+    width: var(--box-close-size-compact);
+    height: var(--box-close-size-compact);
+    min-width: var(--box-close-size-compact);
+  }
+  .opponentSlotsToggle {
+    width: 34px;
+    height: 34px;
+    top: 40%;
+  }
+  .playerManaBar .manaCrystal {
+    width: var(--battle-mana-crystal-w-compact);
+    height: var(--battle-mana-crystal-h-compact);
+  }
+  .opponentManaBar {
+    bottom: calc(0.55rem + 82px);
+    width: min(330px, 39vw);
+  }
+  .opponentManaBar .manaCrystal {
+    width: 22px;
+    height: 15px;
+  }
+  .speedNotice {
+    bottom: 0.4rem;
+    font-size: 0.8rem;
+    padding: 0.32rem 0.8rem;
+  }
+  /* Ordem do turno menor */
+  .turnQueue {
+    font-size: 0.72rem;
+    gap: 0.3rem;
+  }
+  .turnQueueItem {
+    padding: 0.16rem 0.5rem;
+    gap: 0.28rem;
+  }
+  .turnQueuePortrait {
+    width: 20px;
+    height: 20px;
+  }
+  .turnQueueVel {
+    font-size: 0.72em;
+  }
+  /* Skills menores */
+  .skillZone .skillPlaque {
+    min-height: 38px;
+  }
+  .skillZone .skillOrb {
+    width: 34px;
+    height: 34px;
+  }
+  .skillZone .skillOrb svg {
+    width: 17px;
+    height: 17px;
+  }
+  .skillZone .skillPlaqueName {
+    font-size: 0.54rem;
+  }
+  .skillZone .skillPlaqueDetail {
+    font-size: 0.52rem;
+  }
+  .skillZone .skillDamage {
+    font-size: 0.72rem;
+  }
+  .skillEfficacy {
+    width: 16px;
+    height: 16px;
+    top: -4px;
+    left: -4px;
+  }
+}
+
+/* Mobile: faixa inferior mais baixa — slots e skills encolhem
+   de verdade, campo ganha altura (30/12). */
+@media (max-height: 500px) and (orientation: landscape) {
+  .handStrip {
+    height: 100px;
+  }
+  .playerSlotsColumn {
+    min-height: 0;
+  }
+  .cardsDrawerButton {
+    min-height: 0;
+  }
+}
+
+/* Sair ghost de verdade (sem fundo vermelho competindo) e
+   faixa mobile sem cortar a segunda linha de skills. */
+.leaveConfirmButton {
+  background: var(--button-ghost-bg);
+  box-shadow: none;
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .handStrip {
+    height: 120px;
+  }
+  .skillZone .skillPlaque {
+    min-height: 34px;
+  }
+  .skillZone .skillOrb {
+    width: 30px;
+    height: 30px;
+  }
+}
+
+/* ══ Ajustes playtest 30/12 (PR #46, 2ª rodada) ═════════════
+   Suportes um pouco mais para baixo (token --support-rail-top);
+   ícone de elemento da skill como antes, só a seta no canto
+   superior esquerdo dele; deck na altura dos slots com a mana
+   centralizada acima de deck+slots; olho dos slots do inimigo
+   acima das skills no canto direito; Instinto Ferani óbvio;
+   box de sair no design padrão; paddings/margins na escala
+   --space-* do root. */
+
+/* Faixa inferior: padding/gap padronizados. */
+.handStrip {
+  gap: var(--battle-strip-gap);
+  padding: var(--battle-strip-pad-y) var(--battle-strip-pad-x)
+    calc(var(--battle-strip-pad-y) + env(safe-area-inset-bottom));
+}
+.handZone {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-2);
+  min-width: 0;
+  height: 100%;
+}
+.handZoneRow {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: stretch;
+  gap: var(--space-2);
+}
+/* Deck na altura dos slots (não da faixa inteira). */
+.handZoneRow .cardsDrawerButton {
+  align-self: stretch;
+  height: auto;
+  min-height: 0;
+}
+/* Mana centralizada acima de deck + slots, mesmo cristal. */
+.playerManaBar {
+  justify-content: center;
+  padding-left: 0;
+}
+.playerManaBar .manaCrystals {
+  gap: var(--space-1);
+}
+
+/* Skills: respiro padronizado, selo de grau sem corte. */
+.skillZone {
+  position: relative;
+}
+.skillZone .skillBarSkills {
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-3) 18px var(--space-2) var(--space-3);
+}
+
+/* Olho dos slots do inimigo: acima das skills, canto direito,
+   margem pequena sem colar — apertável (30/12). */
+.opponentSlotsToggle {
+  position: absolute;
+  top: calc(-1 * (var(--battle-eye-size) + var(--space-2)));
+  right: var(--space-1);
+  z-index: 20;
+  width: var(--battle-eye-size);
+  height: var(--battle-eye-size);
+}
+
+/* Ícone de elemento como antes (orbe grande vazando da placa);
+   o wrap só carrega a seta no canto superior esquerdo dele. */
+.skillZone .skillOrbWrap {
+  grid-row: 1 / span 2;
+  margin: -11px 0 -11px -15px;
+}
+.skillZone .skillOrb {
+  margin: 0;
+}
+.skillEfficacy {
+  top: -4px;
+  left: -4px;
+  width: 18px;
+  height: 18px;
+}
+
+/* Instinto Ferani óbvio: disco grande com a pata, garras
+   grossas e rótulo maior — o desvio tem dono visível. */
+.fxOriginDisc {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  translate: -50% -50%;
+  width: 84px;
+  height: 84px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-orb);
+  border: 2px solid var(--fxc);
+  background: radial-gradient(
+    circle at 50% 38%,
+    color-mix(in srgb, var(--fxc) 42%, transparent),
+    color-mix(in srgb, var(--color-black) 78%, transparent) 74%
+  );
+  color: var(--fxc);
+  box-shadow: 0 0 30px color-mix(in srgb, var(--fxc) 65%, transparent);
+  opacity: 0;
+  animation: fxOriginDiscIn 1.25s ease 0.3s forwards;
+}
+@keyframes fxOriginDiscIn {
+  0% {
+    opacity: 0;
+    scale: 0.55;
+  }
+  22%,
+  74% {
+    opacity: 1;
+    scale: 1;
+  }
+  100% {
+    opacity: 0;
+    scale: 1.12;
+  }
+}
+.fxInstinto::before {
+  animation: effectFxRing 0.95s ease-out 0.32s forwards;
+}
+.fxInstinto span {
+  width: 56px;
+  height: 7px;
+}
+.fxInstinto .effectFxLabel {
+  top: 6%;
+  padding: var(--space-1) var(--space-3);
+  font-size: 1.05rem;
+  border-radius: var(--radius-chip);
+  background: color-mix(in srgb, var(--color-black) 82%, transparent);
+  border: 1px solid var(--fxc);
+}
+@media (prefers-reduced-motion: reduce) {
+  .fxOriginDisc {
+    animation-duration: 1.6s;
+  }
+}
+
+/* Box de sair no design padrão dos outros boxes/popups:
+   mesmo fundo, borda, radius, sombra e padding do root —
+   sem canto cortado nem borda dourada antiga. */
+.leaveCard {
+  width: min(420px, 100%);
+  padding: var(--space-5);
+  clip-path: none;
+  border: 1px solid var(--popup-border);
+  border-top: 3px solid var(--crimson-dark);
+  border-radius: var(--popup-radius);
+  background: var(--popup-bg);
+  box-shadow: var(--popup-shadow);
+  color: var(--color-text);
+}
+.leaveTitle {
+  margin: var(--space-2) 0 var(--space-1);
+}
+.leaveCard .battleEndActions {
+  margin-top: var(--space-4);
+  gap: var(--space-3);
+}
+
+/* Mobile paisagem: mesma escala, olho menor e faixa contida. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .handStrip {
+    gap: var(--space-2);
+    padding: var(--space-1) var(--space-2)
+      calc(var(--space-1) + env(safe-area-inset-bottom));
+  }
+  .handZone {
+    gap: var(--space-1);
+  }
+  .handZoneRow {
+    gap: var(--space-2);
+  }
+  .skillZone .skillBarSkills {
+    gap: var(--space-1) var(--space-2);
+    padding: var(--space-2) 16px var(--space-1) var(--space-2);
+  }
+  .opponentSlotsToggle {
+    top: calc(-1 * (var(--battle-eye-size-compact) + var(--space-1)));
+    right: var(--space-1);
+    width: var(--battle-eye-size-compact);
+    height: var(--battle-eye-size-compact);
+  }
+  .skillZone .skillOrbWrap {
+    margin: -6px 0 -6px -10px;
+  }
+  .skillEfficacy {
+    width: 15px;
+    height: 15px;
+    top: -3px;
+    left: -3px;
+  }
+  .fxOriginDisc {
+    width: 58px;
+    height: 58px;
+  }
+  .fxInstinto .effectFxLabel {
+    font-size: 0.85rem;
+  }
+  .leaveCard {
+    padding: var(--space-4);
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  /* Faixa mobile sem cortar o fundo (conferência 30/12):
+     mana acima + deck/slots e skills cabem sem cortar. */
+  .handStrip {
+    height: 120px;
+  }
+  .handZone {
+    min-height: 0;
+  }
+}
+
+/* ══ Ajustes playtest mobile 30/12 (PR #46, 3ª rodada) ═══════
+   Skill redesenhada com tudo dentro do box: orbe do elemento
+   contido à esquerda (seta de eficácia no canto superior
+   esquerdo dele), nome + detalhe no meio, dano em cima e
+   cooldown embaixo à direita, com respiro para o selo de
+   grau do canto nunca encostar no dano. Nexians um pouco
+   mais perto no mobile; suportes menores com margin da
+   lateral; efeitos sob o life menores, começando sempre da
+   lateral da tela (jogador da esquerda, oponente da direita),
+   nunca do centro do mostrador. Desktop mantém a escala. */
+.skillZone .skillPlaque {
+  display: grid;
+  grid-template-columns: var(--battle-skill-orb) minmax(0, 1fr) auto;
+  grid-template-rows: auto auto;
+  align-items: center;
+  column-gap: var(--space-2);
+  row-gap: 1px;
+  padding: var(--space-1) 20px var(--space-1) var(--space-2);
+  min-height: calc(var(--battle-skill-orb) + var(--space-2));
+}
+.skillZone .skillOrbWrap {
+  grid-row: 1 / span 2;
+  margin: 0;
+  width: var(--battle-skill-orb);
+  height: var(--battle-skill-orb);
+}
+.skillZone .skillOrb {
+  width: var(--battle-skill-orb);
+  height: var(--battle-skill-orb);
+  margin: 0;
+}
+.skillZone .skillOrb svg {
+  width: 21px;
+  height: 21px;
+}
+.skillEfficacy {
+  top: -3px;
+  left: -3px;
+  width: 16px;
+  height: 16px;
+}
+.skillZone .skillPlaqueBody {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1px;
+  padding: 0;
+}
+.skillZone .skillPlaqueName {
+  font-size: 0.72rem;
+  line-height: 1.08;
+  white-space: normal;
+  overflow-wrap: normal;
+}
+.skillZone .skillPlaqueDetail {
+  font-size: 0.56rem;
+  line-height: 1.1;
+}
+.skillZone .skillDamage {
+  grid-column: 3;
+  grid-row: 1;
+  justify-self: end;
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1;
+}
+.skillZone .skillCooldownOrb {
+  position: static;
+  grid-column: 3;
+  grid-row: 2;
+  justify-self: end;
+  min-width: 32px;
+  padding: 1px var(--space-1);
+  font-size: 0.7rem;
+}
+.skillZone .skillCooldownOrb svg {
+  width: 11px;
+  height: 11px;
+}
+
+/* Efeitos sob o life: menores, da lateral para dentro. */
+.activeEffects {
+  gap: var(--space-1);
+  min-height: calc(var(--battle-effect-badge) + 12px);
+  max-width: min(300px, 38vw);
+}
+.activeEffectsPlayer {
+  left: max(var(--space-3), env(safe-area-inset-left));
+  justify-content: flex-start;
+}
+.activeEffectsOpponent {
+  right: max(var(--space-3), env(safe-area-inset-right));
+  justify-content: flex-end;
+}
+.activeEffects .effectBadge {
+  width: var(--battle-effect-badge);
+  min-width: var(--battle-effect-badge);
+  max-width: var(--battle-effect-badge);
+  min-height: calc(var(--battle-effect-badge) + 12px);
+  padding: 2px 0 0;
+  gap: 1px;
+}
+.effectIcon {
+  width: var(--battle-effect-icon);
+  height: var(--battle-effect-icon);
+}
+.effectIcon svg {
+  width: 15px;
+  height: 15px;
+}
+.effectName {
+  font-size: 0.5rem;
+  line-height: 1.05;
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  /* Nexians mais perto um do outro no mobile. */
+  .figurePlayer {
+    left: 13%;
+  }
+  .figureOpponent {
+    right: 15%;
+  }
+  /* Suportes menores, com margin da lateral da tela. */
+  .supportRail {
+    gap: calc(var(--support-badge-size-compact) + var(--space-1));
+  }
+  .supportRailPlayer {
+    left: max(var(--space-3), env(safe-area-inset-left));
+  }
+  .supportRailOpponent {
+    right: max(var(--space-3), env(safe-area-inset-right));
+  }
+
+  .supportButton {
+    gap: var(--space-2);
+  }
+  .supportName {
+    font-size: 0.68rem;
+  }
+  .supportSub {
+    font-size: 0.56rem;
+  }
+  .supportText {
+    max-width: 6.4rem;
+  }
+  .supportLevelBadge,
+  .supportTypeBadge {
+    width: 18px;
+    height: 18px;
+    font-size: 0.6rem;
+  }
+  .supportCooldownBadge {
+    min-width: 18px;
+    height: 18px;
+    font-size: 0.58rem;
+    padding: 0 2px;
+  }
+  .supportCooldownBadge svg {
+    width: 9px;
+    height: 9px;
+  }
+  /* Skill mobile: mesma distribuição, escala menor. */
+  .skillZone .skillPlaque {
+    grid-template-columns: var(--battle-skill-orb-compact) minmax(0, 1fr) auto;
+    column-gap: 6px;
+    padding: 3px 16px 3px 6px;
+    min-height: calc(var(--battle-skill-orb-compact) + 6px);
+  }
+  .skillZone .skillOrbWrap,
+  .skillZone .skillOrb {
+    width: var(--battle-skill-orb-compact);
+    height: var(--battle-skill-orb-compact);
+  }
+  .skillZone .skillOrb svg {
+    width: 17px;
+    height: 17px;
+  }
+  .skillEfficacy {
+    width: 14px;
+    height: 14px;
+    top: -2px;
+    left: -2px;
+  }
+  .skillZone .skillPlaqueName {
+    font-size: 0.52rem;
+    font-weight: 400;
+  }
+  .skillZone .skillPlaqueDetail {
+    font-size: 0.5rem;
+  }
+  .skillZone .skillDamage {
+    font-size: 0.86rem;
+    margin-top: 0;
+  }
+  .skillZone .skillCooldownOrb {
+    min-width: 28px;
+    padding: 0 3px;
+    font-size: 0.62rem;
+  }
+  .skillZone .skillCooldownOrb svg {
+    width: 10px;
+    height: 10px;
+  }
+  /* Efeitos mobile: menores ainda, sempre da lateral. */
+  .activeEffects {
+    min-height: calc(var(--battle-effect-badge-compact) + 10px);
+    max-width: 36vw;
+  }
+  .activeEffectsPlayer {
+    left: max(var(--space-2), env(safe-area-inset-left));
+  }
+  .activeEffectsOpponent {
+    right: max(var(--space-2), env(safe-area-inset-right));
+  }
+  .activeEffects .effectBadge {
+    width: var(--battle-effect-badge-compact);
+    min-width: var(--battle-effect-badge-compact);
+    max-width: var(--battle-effect-badge-compact);
+    min-height: calc(var(--battle-effect-badge-compact) + 10px);
+  }
+  .effectIcon {
+    width: var(--battle-effect-icon-compact);
+    height: var(--battle-effect-icon-compact);
+  }
+  .effectIcon svg {
+    width: 13px;
+    height: 13px;
+  }
+  .effectName {
+    font-size: 0.44rem;
+  }
+  .effectTurns {
+    min-width: 12px;
+    height: 12px;
+    font-size: 0.46rem;
+    top: -3px;
+    right: -6px;
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  /* 4 skills no mobile: 2x2 largo em vez de 3+1 apertado —
+     nome inteiro sem encostar no dano (conferência 30/12).
+     Com 5 (biológicas) mantém 3+2. */
+  .skillZone .skillBarSkills[data-skill-slots="4"],
+  .skillZone .skillBarSkills[data-skill-slots="3"],
+  .skillZone .skillBarSkills[data-skill-slots="2"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .supportRail {
+    transition: none;
+  }
+  .supportRailConcealed {
+    transform: none;
+  }
+}
+
+/* ══ Selos da skill no mobile (Humberto, 30/12, 4ª rodada) ══
+   Grau, dano e cooldown no mesmo padrão: selo meio fora /
+   meio dentro, um pouco mais para dentro que o selo comum,
+   para precisar de pouco gap entre skills. Dano do mesmo
+   jeito (número), à esquerda do grau na borda superior;
+   cooldown na ponta inferior esquerda. Nome ganha a largura
+   que dano/cooldown ocupavam dentro do box. Desktop intacto. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .skillZone .skillBarSkills {
+    gap: var(--space-2) 6px;
+    padding: 6px 10px var(--space-1) var(--space-2);
+  }
+  .skillZone .skillPlaque {
+    grid-template-columns: var(--battle-skill-orb-compact) minmax(0, 1fr);
+    padding: 3px var(--space-2) 3px 6px;
+  }
+  .skillZone .skillPlaqueBody {
+    padding-right: 46px;
+  }
+  /* Grau: meio fora/meio dentro, mais para dentro. */
+  .skillZone [data-grade-badge] {
+    transform: translate(30%, -30%);
+  }
+  /* Dano: selo na borda superior, à esquerda do grau. */
+  .skillZone .skillDamage {
+    position: absolute;
+    grid-column: auto;
+    grid-row: auto;
+    justify-self: auto;
+    bottom: -10px;
+    right: -8px;
+    z-index: 4;
+    min-width: 26px;
+    height: 20px;
+    display: grid;
+    place-items: center;
+    padding: 0 var(--space-1);
+    font-size: 0.8rem;
+    color: var(--grade-badge-text);
+    background: var(--grade-badge-bg);
+    border: 1px solid var(--grade-badge-border);
+    border-radius: var(--radius-pill);
+    box-shadow: var(--grade-badge-shadow);
+    transform: translateY(-28%);
+    pointer-events: none;
+  }
+  /* .skillZone .skillPlaque:has([data-grade-badge]) .skillDamage {
+    right: 24px;
+  } */
+  /* Cooldown: selo na ponta inferior esquerda. */
+  .skillZone .skillCooldownOrb {
+    position: absolute;
+    grid-column: auto;
+    grid-row: auto;
+    justify-self: auto;
+    left: 16px;
+    right: auto;
+    top: 24px;
+    z-index: 4;
+    min-width: 28px;
+    height: 20px;
+    padding: 0 3px;
+    border-radius: var(--radius-pill);
+    transform: translate(-28%, 28%);
+    pointer-events: none;
   }
 }

@@ -306,8 +306,14 @@ describe("reações 26/12 em batalha", () => {
   afterEach(() => jest.restoreAllMocks());
 
   test("perneira desvia com chance e o golpe não acerta", () => {
-    jest.spyOn(Math, "random").mockReturnValue(0.01);
     const { battle, p1 } = battleWithDefenderGear(["Botas de Impulso"]);
+    // Solicitação útil (30/12): sem crítico e sem desvio natural,
+    // a janela abre; aí a perneira desvia no dado dela.
+    jest
+      .spyOn(Math, "random")
+      .mockReturnValueOnce(0.99)
+      .mockReturnValueOnce(0.99)
+      .mockReturnValue(0.01);
     const hpBefore = battle.getBattleState().player2.activeNexian.stats.hp;
     const declared = battle.executeSkillAction("player1", p1.skills[0]);
     expect(declared.pendingReaction).toBe(true);

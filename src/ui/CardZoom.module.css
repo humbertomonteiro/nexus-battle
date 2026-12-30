@@ -5,7 +5,8 @@
    narrow portrait stacks info ABOVE the card (Humberto, 27/12). */
 .backdrop{position:fixed;inset:0;z-index:2000;background:var(--backdrop);display:grid;place-items:safe center;padding:1rem;overflow-y:auto}
 .box{position:relative;display:flex;gap:1.4rem;align-items:center;max-width:680px;width:100%;max-height:94dvh;overflow-y:auto;padding:1.2rem;border:1px solid color-mix(in srgb, var(--color-gold-300) 55%, transparent);border-radius:var(--popup-radius);background:var(--popup-bg);box-shadow:var(--popup-shadow)}
-.close{position:absolute;top:.6rem;right:.6rem;width:48px;height:48px;border-radius:var(--radius-orb);border:1px solid color-mix(in srgb, var(--color-gold-300) 60%, transparent);background:color-mix(in srgb, var(--color-black) 70%, transparent);color:var(--color-gold-400);font-size:1.1rem;cursor:pointer;z-index:2}
+/* Fechar sempre no canto superior direito (padrão 30/12). */
+.close{position:absolute;top:.6rem;right:.6rem;width:var(--box-close-size);height:var(--box-close-size);display:grid;place-items:center;border-radius:var(--radius-orb);border:1px solid var(--box-close-border);background:var(--box-close-bg);color:var(--box-close-text);font-size:1rem;cursor:pointer;z-index:6}
 .cardWrap{flex-shrink:0;display:grid;place-items:center}
 .info{flex:1;min-width:0;display:flex;flex-direction:column;gap:.55rem}
 .name{margin:0;font-family: var(--font-display);font-size:1.5rem;color:var(--color-gold-400);line-height:1.15;padding-right:2.6rem}

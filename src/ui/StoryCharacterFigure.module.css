@@ -1,0 +1,69 @@
+.figure {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 0;
+  height: 100%;
+  margin: 0;
+  opacity: 0.82;
+  filter: saturate(0.82) brightness(0.86);
+  transition: opacity 220ms ease, filter 220ms ease, transform 220ms ease;
+}
+
+.active {
+  opacity: 1;
+  filter: none;
+  transform: translateY(-2%);
+  z-index: 2;
+}
+
+.human,
+.nexian {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-width: 100%;
+}
+
+.human {
+  width: auto;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+  filter: drop-shadow(0 14px 18px color-mix(in srgb, var(--color-black) 62%, transparent));
+  user-select: none;
+}
+
+.flip {
+  scale: -1 1;
+}
+
+.name {
+  position: relative;
+  z-index: 3;
+  margin-top: -0.35rem;
+  padding: 0.18rem 0.62rem;
+  border: 1px solid var(--chip-border);
+  border-radius: var(--chip-radius);
+  background: var(--panel-soft);
+  box-shadow: var(--shadow-sm);
+  color: var(--color-text-dim);
+  font-family: var(--font-ui);
+  font-size: clamp(0.62rem, 1.5vw, 0.82rem);
+  line-height: 1.15;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.active .name {
+  border-color: var(--color-gold-300);
+  background: var(--chip-bg-active);
+  color: var(--color-text-bright);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .figure {
+    transition: none;
+  }
+}

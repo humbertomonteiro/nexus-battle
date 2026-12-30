@@ -131,6 +131,13 @@ function createdObeysCardRules(card: NexianCard): boolean {
   const percent = positives.filter((c) => c.type === "percentage");
   if (card.statsChanges.some((c) => c.value < 0 && c.stat !== "vel"))
     return false;
+  // Perneira nunca tem debuff de velocidade (Humberto, 30/12):
+  // peça antiga assim re-forja pelas regras atuais, sem perder nada.
+  if (
+    card.armorSubclass === "greaves" &&
+    card.statsChanges.some((c) => c.stat === "vel" && c.value < 0)
+  )
+    return false;
   if (card.cardType === "shield")
     return positives.length === 0 && (card.resistancePool ?? 0) > 0;
   const allowed: Record<string, string[]> = {

@@ -1,7 +1,11 @@
 import { BattleActor } from "../services/BattleActor";
 import { HUMAN_STAT_POINT_VALUES } from "./Human";
 import { EffectManager } from "../services/EffectManager";
-import { BIOLOGICAL_GUARDS, PassiveManager } from "../services/PassiveManager";
+import {
+  BIOLOGICAL_GUARDS,
+  PassiveManager,
+  type NaturalDodge,
+} from "../services/PassiveManager";
 import {
   biologicalMatchExtraPercent,
   biologicalSkillFor,
@@ -26,7 +30,11 @@ import type {
   SkillCategory,
   SupportSlotState,
 } from "../types/NexianTypes";
-import { CardManager, cardSynergyGain } from "../services/CardManager";
+import {
+  CardManager,
+  cardSynergyGain,
+  isShieldEffect,
+} from "../services/CardManager";
 import { NEX_OVERLOAD } from "../services/NexianEvolution";
 import { extraActionSpeed, formatStatValue } from "../services/SoftCaps";
 import {
@@ -34,7 +42,11 @@ import {
   type ArmorReaction,
 } from "../services/ArmorReaction";
 import type { Skill } from "../types/NexianTypes";
-import type { BiologicalKind, NexianCard } from "../types/CardsTypes";
+import type {
+  BiologicalKind,
+  EquipmentSlot,
+  NexianCard,
+} from "../types/CardsTypes";
 import type { NexianElement, People } from "../types/Types";
 import type {
   ActiveEffect,
@@ -321,8 +333,6 @@ export class Battle {
     player1: null,
     player2: null,
   };
-  /** Mana spent on reactive cards since that player's last turn. */
-  private reactiveSpent = { player1: 0, player2: 0 };
   private evolvedThisBattle = { player1: false, player2: false };
   private humans: { player1: Human; player2: Human };
   private pending: {
@@ -333,6 +343,15 @@ export class Battle {
     /** Critical pre-rolled at declaration so the chestplate warning
      *  is honest: the player decides knowing a critical is coming. */
     critical: boolean;
+    /**
+     * Natural dodge pre-rolled at declaration (Humberto, 30/12),
+     * BEFORE any reaction is requested: only useful reactions are
+     * solicited, so a hit that would already miss by Instinto,
+     * Ilusão or speed/precision opens no defense window at all.
+     * Kept on the pending hit so resolution uses the same roll;
+     * the refund below stays as a safety net.
+     */
+    naturalDodge: NaturalDodge | null;
   } | null = null;
   private pendingSeq = 0;
   private endReason: string | null = null;
@@ -674,10 +693,32 @@ export class Battle {
       .filter((r) => this.battleSynergy[side] >= r.synergyCost);
   }
 
+  /**
+   * Shield reaction gate (Humberto, 30/12): the equipped shield
+   * already uses its pool, so reaction is only for an unequipped
+   * shield paid with leftover mana. It stays active with a free
+   * hand or a weapon to discard (even two weapons / two-handed),
+   * and goes inactive only when both hands already hold shields.
+   */
+  shieldReactionActive(side: BattleSide): boolean {
+    const nexian = this.sidePlayer(side).activeNexian;
+    const handOccupant = (slot: EquipmentSlot) =>
+      nexian.activeEffects.find(
+        (e) =>
+          e.slot === slot ||
+          (e.twoHanded && (slot === "rightHand" || slot === "leftHand"))
+      );
+    const left = handOccupant("leftHand");
+    const right = handOccupant("rightHand");
+    return !(left && right && isShieldEffect(left) && isShieldEffect(right));
+  }
+
   private reactiveOptions(side: BattleSide): NexianCard[] {
     if (!this.reactionAvailable(side)) return [];
+    if (!this.shieldReactionActive(side)) return [];
     const owner = this.sidePlayer(side);
-    // Only shields react, always on the partner nexian.
+    // Only unequipped shields react (available = not yet used),
+    // always on the partner nexian, paid with leftover mana.
     return this.getAvailableCards(side).filter(
       (card) =>
         card.reactive &&
@@ -736,7 +777,7 @@ export class Battle {
 
   /**
    * Start of a player's turn: effects/passives tick, mana refills to the
-   * round cap (minus reactive spend) and an expired evolution reverts
+   * round cap and an expired evolution reverts
    * into overload. Evolution is automatic at synergy 100, both sides.
    */
   private beginTurn(player: "player1" | "player2"): string[] {
@@ -798,17 +839,15 @@ export class Battle {
   }
 
   /**
-   * Support phase refill: reserve fills to the round cap minus what was
-   * spent on reactive cards since this player's last turn (whoever
-   * reacted does not start with full mana). Unspent mana never stacks
-   * above the cap; a drain bonus above it is kept.
+   * Support phase refill: reserve fills to the round cap. A shield
+   * reaction pays only the leftover mana it used (Humberto,
+   * 30/12) -- it never eats next turn's mana. Unspent mana never
+   * stacks above the cap; a drain bonus above it is kept.
    */
   private refillMana(player: "player1" | "player2"): void {
     const target = player === "player1" ? this.player1 : this.player2;
     const cap = this.manaCapFor(player);
-    const refillTo = Math.max(0, cap - this.reactiveSpent[player]);
-    target.setMana(Math.max(target.mana, refillTo));
-    this.reactiveSpent[player] = 0;
+    target.setMana(Math.max(target.mana, cap));
   }
 
   private switchTurn(): string[] {
@@ -1043,19 +1082,31 @@ export class Battle {
       };
     }
 
-    // Reaction window (Humberto, 23/12): whenever the defender holds
-    // a reactive card their mana can pay for, they are asked — on any
-    // damaging hit, not only strong ones.
+    // Useful solicitations only (Humberto, 30/12): critical and
+    // natural dodge are verified BEFORE asking for any reaction.
+    // Instinto/Ilusão first, then speed/precision evasion -- same
+    // order the hit resolves in, stats as declared. If the hit
+    // would already miss, no defense reaction is requested at all;
+    // chestplate is only asked on a critical that would land, and
+    // greaves/gauntlets/shield only on a hit that would land.
     if (!skill.healPercent && skill.damage > 0) {
       const estimated = this.estimateFor(player, skill);
-      // Critical is pre-rolled at declaration (26/12) so a
-      // chestplate warning only appears when a critical is truly
-      // coming, and the player decides knowing it.
       const critical =
         Math.random() * 100 < attacker.getEffectiveStat("critical");
+      const naturalDodge =
+        this.passiveManager.rollNaturalDodge(defender) ??
+        (Math.random() * 100 <
+        this.battleActor.missChance(attacker, defender, skill)
+          ? {
+              kind: "evasion" as const,
+              message: `💨 ${defender.name} desviou do ataque ${skill.name}!`,
+            }
+          : null);
       if (
-        this.reactiveOptions(targetPlayer).length > 0 ||
-        this.armorReactionOptions(targetPlayer, critical, "defense").length > 0
+        !naturalDodge &&
+        (this.reactiveOptions(targetPlayer).length > 0 ||
+          this.armorReactionOptions(targetPlayer, critical, "defense")
+            .length > 0)
       ) {
         this.pending = {
           id: ++this.pendingSeq,
@@ -1063,6 +1114,7 @@ export class Battle {
           skill,
           stage: "defense",
           critical,
+          naturalDodge,
         };
         messages.push(
           `⚠️ ${attacker.name} declarou ${skill.name} contra ${defender.name} (dano estimado ~${estimated}). Janela de reação!`
@@ -1074,6 +1126,9 @@ export class Battle {
         this.messages = messages;
         return { messages, success: false, target: targetPlayer, pendingReaction: true };
       }
+      // No useful reaction to ask: resolve with the same rolls,
+      // never re-rolling critical/Instinto/Ilusão/evasion.
+      return this.resolveSkill(player, skill, critical, naturalDodge);
     }
 
     return this.resolveSkill(player, skill);
@@ -1087,7 +1142,7 @@ export class Battle {
   resolveReaction(
     decider: BattleSide,
     choice:
-      | { type: "reactive"; card: NexianCard }
+      | { type: "reactive"; card: NexianCard; slot?: EquipmentSlot }
       | { type: "armor"; cardName: string }
       | { type: "pass" }
   ): {
@@ -1111,6 +1166,7 @@ export class Battle {
     const { attacker, skill } = this.pending;
     const defender = this.otherSide(attacker);
     let critical = this.pending.critical;
+    const naturalDodge = this.pending.naturalDodge;
 
     // Stage 2 (26/12 order): greaves dodged; the attacker's helmet
     // may annul the dodge paying duration + synergy.
@@ -1123,7 +1179,7 @@ export class Battle {
           return { messages, success: false, target: defender, pendingReaction: true };
         }
         this.pending = null;
-        const resolved = this.resolveSkill(attacker, skill, critical);
+        const resolved = this.resolveSkill(attacker, skill, critical, naturalDodge);
         return {
           messages: [...messages, ...resolved.messages],
           success: resolved.success,
@@ -1143,7 +1199,11 @@ export class Battle {
     let counter: { damage: number; percent: number; cardName: string } | null =
       null;
     if (choice.type === "reactive") {
-      const result = this.executeReactiveCardAction(defender, choice.card);
+      const result = this.executeReactiveCardAction(
+        defender,
+        choice.card,
+        choice.slot
+      );
       messages.push(...result.messages);
       if (!result.success) {
         this.messages = messages;
@@ -1157,8 +1217,13 @@ export class Battle {
         return { messages, success: false, target: defender, pendingReaction: true };
       }
       counter = result.counter;
-      if (result.kind === "breakCritical") critical = false;
-      if (result.kind === "dodge" && result.dodged) {
+      if (naturalDodge && result.spent) {
+        // 30/12: já desviaria sozinho -- reação não gasta nada,
+        // nem contra-ataque, nem peitoral quebrado, nem o slot.
+        this.refundArmorReaction(defender, choice.cardName, result.spent, messages);
+        counter = null;
+      } else if (result.kind === "breakCritical") critical = false;
+      if (!naturalDodge && result.kind === "dodge" && result.dodged) {
         // Dodge succeeded: attacker's helmet may annul it.
         if (this.armorReactionOptions(attacker, critical, "annulDodge").length > 0) {
           this.pending = { ...this.pending, stage: "annulDodge", critical };
@@ -1180,7 +1245,7 @@ export class Battle {
     }
 
     this.pending = null;
-    const resolved = this.resolveSkill(attacker, skill, critical);
+    const resolved = this.resolveSkill(attacker, skill, critical, naturalDodge);
     if (counter && !this.isBattleOver()) {
       const defenderNexian = this.sidePlayer(defender).activeNexian;
       const attackerNexian = this.sidePlayer(attacker).activeNexian;
@@ -1213,6 +1278,42 @@ export class Battle {
       defenseWear: resolved.defenseWear,
       effectAnimations: resolved.effectAnimations,
     };
+  }
+
+  /**
+   * Refund an armor reaction whole (Humberto, 30/12): the hit
+   * would already miss naturally, so duration, synergy, the
+   * broken chestplate and the reaction slot all come back.
+   */
+  private refundArmorReaction(
+    side: BattleSide,
+    cardName: string,
+    spent: { effect: ActiveEffect; synergyCost: number; durationCost: 0 | 1 },
+    messages: string[]
+  ): void {
+    const nexian = this.sidePlayer(side).activeNexian;
+    if (!nexian.activeEffects.includes(spent.effect)) {
+      // Chestplate broke / last duration fell: the piece returns.
+      if (spent.durationCost === 1 && spent.effect.remainingTurns !== "all")
+        spent.effect.remainingTurns += 1;
+      nexian.setEffects([...nexian.activeEffects, spent.effect]);
+    } else if (
+      spent.durationCost === 1 &&
+      spent.effect.remainingTurns !== "all"
+    ) {
+      spent.effect.remainingTurns += 1;
+    }
+    if (spent.synergyCost > 0) {
+      this.battleSynergy[side] = Math.min(
+        EVOLUTION_SYNERGY,
+        this.battleSynergy[side] + spent.synergyCost
+      );
+      this.syncSynergyPower();
+    }
+    this.reactionUsedTurn[side] = null;
+    messages.push(
+      `↩️ O golpe já desviaria sozinho: a reação de ${cardName} não gastou nada.`
+    );
   }
 
   /** Greaves dodge stood: skill is spent, no damage, turn passes. */
@@ -1254,7 +1355,8 @@ export class Battle {
   private resolveSkill(
     player: BattleSide,
     skill: Skill,
-    forcedCritical?: boolean
+    forcedCritical?: boolean,
+    forcedDodge?: NaturalDodge | null
   ): {
     messages: string[];
     success: boolean;
@@ -1278,7 +1380,7 @@ export class Battle {
       defender,
       skill,
       this.amplificationPercentFor(player, skill),
-      { forcedCritical }
+      { forcedCritical, forcedDodge }
     );
     messages.push(...battleResult.messages);
 
@@ -2305,14 +2407,16 @@ export class Battle {
   }
 
   /**
-   * Reactive shield on the opponent's turn (design v3, section 5):
-   * pays mana from the reserve now; that mana is deducted from the
-   * refill at this player's next support phase. One per round,
-   * shields only, always on the partner nexian.
+   * Reactive shield on the opponent's turn (Humberto, 30/12): only
+   * an unequipped shield, paid with leftover mana now and never
+   * eating next turn's mana. Active with a free hand or a weapon
+   * to discard; inactive with shields in both hands (the equipped
+   * ones already use their pools). One reaction per turn.
    */
   executeReactiveCardAction(
     player: "player1" | "player2",
-    card: NexianCard
+    card: NexianCard,
+    slot?: EquipmentSlot
   ): { messages: string[]; success: boolean; target: "player1" | "player2" } {
     const messages: string[] = [];
     if (this.isBattleOver()) {
@@ -2335,7 +2439,29 @@ export class Battle {
       this.messages = messages;
       return { messages, success: false, target: player };
     }
+    if (!this.shieldReactionActive(player)) {
+      messages.push(
+        "Dois escudos equipados: reação de escudo inativa (o pool equipado já absorve)."
+      );
+      this.messages = messages;
+      return { messages, success: false, target: player };
+    }
     const cardManager = this.getCardManager(player);
+    if (slot && slot !== "rightHand" && slot !== "leftHand") {
+      messages.push("Escudo reativo só entra numa mão.");
+      this.messages = messages;
+      return { messages, success: false, target: player };
+    }
+    const slotOccupant = slot
+      ? cardManager.equipmentInSlot(slot)
+      : undefined;
+    if (slotOccupant && isShieldEffect(slotOccupant)) {
+      messages.push(
+        "Esse slot já tem escudo equipado: o pool dele já absorve."
+      );
+      this.messages = messages;
+      return { messages, success: false, target: player };
+    }
     const validation = cardManager.canUseCard(card);
     if (!validation.canUse) {
       messages.push(validation.reason!);
@@ -2343,11 +2469,10 @@ export class Battle {
       return { messages, success: false, target: player };
     }
     const wearer = this.sidePlayer(player).activeNexian;
-    const cardResult = cardManager.useCard(card, wearer);
+    const cardResult = cardManager.useCard(card, wearer, slot);
     messages.push(cardResult.message);
     if (cardResult.success) {
       this.reactionUsedTurn[player] = this.turnKey();
-      this.reactiveSpent[player] += card.manaCost;
       const gain = cardSynergyGain(card);
       this.addBattleSynergy(player, gain, messages);
       messages.push(`💜 +${gain} de sinergia da dupla.`);
@@ -2372,6 +2497,12 @@ export class Battle {
     kind?: ArmorReaction["kind"];
     dodged?: boolean;
     counter: { damage: number; percent: number; cardName: string } | null;
+    /** What was spent, so a natural dodge can refund it whole. */
+    spent?: {
+      effect: ActiveEffect;
+      synergyCost: number;
+      durationCost: 0 | 1;
+    };
   } {
     const messages: string[] = [];
     const fail = (message: string) => {
@@ -2407,7 +2538,13 @@ export class Battle {
       messages.push(
         `💥 ${cardName} quebrou para evitar o crítico! O golpe vira normal.`
       );
-      return { messages, success: true, kind: reaction.kind, counter: null };
+      return {
+        messages,
+        success: true,
+        kind: reaction.kind,
+        counter: null,
+        spent: { effect, synergyCost: 0, durationCost: 0 },
+      };
     }
     // Standard cost: 1 duration + synergy slice.
     if (effect.remainingTurns !== "all") {
@@ -2429,16 +2566,42 @@ export class Battle {
           ? `💨 ${nexian.name} desviou com ${cardName}!`
           : `💨 ${cardName} não conseguiu desviar.`
       );
-      return { messages, success: true, kind: reaction.kind, dodged, counter: null };
+      return {
+        messages,
+        success: true,
+        kind: reaction.kind,
+        dodged,
+        counter: null,
+        spent: {
+          effect,
+          synergyCost: reaction.synergyCost,
+          durationCost: reaction.durationCost,
+        },
+      };
     }
     if (reaction.kind === "annulDodge") {
       messages.push(`🪖 ${cardName} anulou o desvio das perneiras: o golpe acerta!`);
-      return { messages, success: true, kind: reaction.kind, counter: null };
+      return {
+        messages,
+        success: true,
+        kind: reaction.kind,
+        counter: null,
+        spent: {
+          effect,
+          synergyCost: reaction.synergyCost,
+          durationCost: reaction.durationCost,
+        },
+      };
     }
     return {
       messages,
       success: true,
       kind: reaction.kind,
+      spent: {
+        effect,
+        synergyCost: reaction.synergyCost,
+        durationCost: reaction.durationCost,
+      },
       counter:
         reaction.counterDamage > 0 || reaction.counterPercent > 0
           ? {
@@ -2682,13 +2845,20 @@ export class Battle {
         if (passive.animation)
           this.effectAnimationQueue.push({ kind: passive.animation, side });
       }
-      // Continuous damage ticks show on the body (25/12).
+      // Tick de qualquer efeito contínuo aparece no corpo a cada
+      // turno (Humberto 30/12): veneno, queimadura e os demais
+      // DoT/cura por turno, com o nome do efeito no evento.
       for (const effect of nexian.activeEffects) {
         if (!effect.hpPerTurn) continue;
-        if (effect.name === "Queimadura")
-          this.effectAnimationQueue.push({ kind: "queimadura", side });
-        else if (effect.name === "Veneno")
-          this.effectAnimationQueue.push({ kind: "veneno", side });
+        const kind =
+          effect.name === "Queimadura"
+            ? "queimadura"
+            : effect.name === "Veneno"
+              ? "veneno"
+              : effect.name === "Seiva Viva"
+                ? "seivaViva"
+                : "tick";
+        this.effectAnimationQueue.push({ kind, side, name: effect.name });
       }
       messages.push(...this.effectManager.processActiveEffects(nexian));
     }

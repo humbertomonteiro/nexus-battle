@@ -49,6 +49,13 @@ interface Props {
    *  "strip": the player's larger slots beside the deck button
    *  (Humberto, 27/12), where the fixed hand used to rest. */
   variant?: "field" | "drawer" | "strip";
+  /** Reação no slot (Humberto 30/12): slot brilha com o ícone
+   *  da própria peça, clique no slot reage; sem detalhe de card
+   *  durante a reação (sem "Ver mais", sem hover). */
+  reactionBySlot?: Partial<
+    Record<EquipmentSlot, { label: string; glyphSlot?: EquipmentSlot }>
+  >;
+  onReactSlot?: (slot: EquipmentSlot) => void;
 }
 
 export default function EquipmentSlots({
@@ -61,6 +68,8 @@ export default function EquipmentSlots({
   onHoverCard,
   onHoverEnd,
   variant = "field",
+  reactionBySlot,
+  onReactSlot,
 }: Props) {
   return (
     <div
@@ -88,7 +97,9 @@ export default function EquipmentSlots({
             item?.remainingTurns === "all" ? "∞" : item?.remainingTurns;
           const card = item?.cardName ? cardByName(item.cardName) : undefined;
           const corrupted = card ? isCorruptedCard(card) : false;
+          const reaction = reactionBySlot?.[slot];
           return (
+            <div key={slot} className={styles.equipmentSlotWrap}>
             <button
               key={slot}
               data-slot={slot}
@@ -100,17 +111,21 @@ export default function EquipmentSlots({
                 item && recentGearName === item.cardName
                   ? styles.slotFlash
                   : ""
-              }`}
+              } ${reaction ? styles.equipmentSlotReaction : ""}`}
               onClick={() =>
-                item ? onSelect(item) : onEmptySlot?.(slot)
+                reaction && onReactSlot
+                  ? onReactSlot(slot)
+                  : item
+                    ? onSelect(item)
+                    : onEmptySlot?.(slot)
               }
               onMouseEnter={(e) => {
-                if (card && onHoverCard) {
+                if (!reaction && card && onHoverCard) {
                   onHoverCard(card, e.currentTarget.getBoundingClientRect());
                 }
               }}
               onMouseLeave={() => onHoverEnd?.()}
-              disabled={!item && !onEmptySlot}
+              disabled={!item && !onEmptySlot && !reaction}
               title={
                 item
                   ? undefined
@@ -119,11 +134,13 @@ export default function EquipmentSlots({
                     : `${SLOT_LABELS[slot]} vazio`
               }
               aria-label={
-                item
-                  ? `${item.cardName} em ${SLOT_LABELS[slot]}, ${counter} rounds restantes`
-                  : onEmptySlot
-                    ? `${SLOT_LABELS[slot]} vazio, ver cartas deste slot`
-                    : `${SLOT_LABELS[slot]} vazio`
+                reaction
+                  ? `Reagir: ${reaction.label}. Clique no slot para reagir`
+                  : item
+                    ? `${item.cardName} em ${SLOT_LABELS[slot]}, ${counter} rounds restantes`
+                    : onEmptySlot
+                      ? `${SLOT_LABELS[slot]} vazio, ver cartas deste slot`
+                      : `${SLOT_LABELS[slot]} vazio`
               }
             >
               <span
@@ -144,6 +161,16 @@ export default function EquipmentSlots({
               ) : (
                 <span className={styles.equipmentSlotName}>
                   {item ? item.cardName : SLOT_LABELS[slot]}
+                </span>
+              )}
+              {reaction && (
+                <span className={styles.slotReactionOverlay} aria-hidden="true">
+                  <span className={styles.slotReactionOrb}>
+                    <SlotGlyph slot={reaction.glyphSlot ?? slot} size={34} />
+                  </span>
+                  <span className={styles.slotReactionLabel}>
+                    {reaction.label}
+                  </span>
                 </span>
               )}
               {item && (
@@ -172,6 +199,7 @@ export default function EquipmentSlots({
                 </span>
               )}
             </button>
+            </div>
           );
         })}
       </div>

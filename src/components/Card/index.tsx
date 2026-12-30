@@ -156,7 +156,9 @@ export default function Card({ card, disabled, variant, inDeck, silhouette, aria
           />
         </div>
       )}
-      {card.reactive && (
+      {/* Sem símbolo de reação no escudo (Humberto, 30/12): todo
+          slot sem arma reage; o escudo só materializa na janela. */}
+      {card.reactive && card.cardType !== "shield" && (
         <div
           className={styles.reactiveBadge}
           title="Carta de reação — pode ser usada no turno do oponente"

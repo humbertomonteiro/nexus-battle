@@ -5,6 +5,7 @@ import { Nexian } from "../entities/Nexian";
 import { PlayerContext } from "../../contexts/PlayerContext";
 import { Nexians } from "../../data/NexiansData";
 import { ignisStageStats } from "../services/NexianEvolution";
+import { makeSupportConfig } from "../services/SupportSquad";
 
 // UI test for Humberto's annotated-capture adjustments (23/12) and
 // his follow-up the same day: opponent skills hidden behind a toggle,
@@ -64,7 +65,7 @@ describe("campo de batalha (captura anotada 23/12)", () => {
     container.remove();
   });
 
-  async function renderArena() {
+  async function renderArena(opponentSupport = false) {
     const { default: BattleArena } = await import(
       "../../pages/BattleArena/index"
     );
@@ -79,17 +80,32 @@ describe("campo de batalha (captura anotada 23/12)", () => {
             createPlayer: jest.fn(),
           }}
         >
-          <BattleArena opponent={playerProps("Storm", "Storm")} />
+          <BattleArena
+            opponent={{
+              ...playerProps("Storm", "Storm"),
+              supportSquad: opponentSupport
+                ? [
+                    makeSupportConfig(
+                      Nexians.find((entry) => entry.name === "Jeneryn")!,
+                      0,
+                      { fieldAction: "rhythm" }
+                    ),
+                    null,
+                  ]
+                : undefined,
+            }}
+          />
         </PlayerContext.Provider>
       );
     });
   }
 
 
-  test("habilidades do oponente escondidas nos detalhes da placa; slots dos dois lados visíveis", async () => {
+  test("habilidades do oponente escondidas nos detalhes da placa; slots do jogador visíveis; oponente só no turno dele", async () => {
     await renderArena();
 
-    // Slots on the field, both corners, no sheet needed.
+    // Slots do jogador sempre; do oponente só no turno dele
+    // (Humberto 30/12) — aqui é o turno do jogador.
     expect(
       container.querySelector(
         '[aria-label="Slots de equipamento do seu personagem"]'
@@ -99,7 +115,7 @@ describe("campo de batalha (captura anotada 23/12)", () => {
       container.querySelector(
         '[aria-label="Slots de equipamento do oponente"]'
       )
-    ).not.toBeNull();
+    ).toBeNull();
 
     // Opponent skills hide inside his plate details (Fase 1.4
     // refinement): no toggle over his mana rail anymore.
@@ -148,8 +164,8 @@ describe("campo de batalha (captura anotada 23/12)", () => {
       container.querySelector('[role="dialog"][aria-label="Suas cartas"]')
     ).not.toBeNull();
 
-    // Mana crystals on the plate, growing round by round.
-    expect(container.querySelector('[aria-label^="Mana "]')).not.toBeNull();
+    // Mana horizontal acima dos slots do jogador (30/12).
+    expect(container.querySelector('[aria-label^="Sua mana "]')).not.toBeNull();
 
     // Hamburger (27/12): exit and sounds live inside the menu.
     expect(
@@ -175,23 +191,21 @@ describe("campo de batalha (captura anotada 23/12)", () => {
     );
   });
 
-  test("Fase 1.4: mana nas laterais, efeitos em ícone sob as placas, habilidades à direita", async () => {
+  test("mana perto dos slots (30/12), efeitos em ícone sob as placas, habilidades à direita", async () => {
     await renderArena();
 
     const hand = container.querySelector(
       '[aria-label="Deck, equipamentos e habilidades"]'
     );
     expect(hand).not.toBeNull();
-    // Mana left the hand zone: vertical rails beside each nexian.
-    expect(hand!.querySelector('[aria-label^="Sua mana "]')).toBeNull();
-    const mana = container.querySelector('[aria-label^="Sua mana "]');
+    // Mana do jogador horizontal logo acima dos slots dele, na
+    // faixa; a do oponente escondida junto dos slots dele.
+    const mana = hand!.querySelector('[aria-label^="Sua mana "]');
     expect(mana).not.toBeNull();
-    expect(mana!.className).toContain("manaSidePlayer");
-    const oppMana = container.querySelector(
-      '[aria-label^="Mana do oponente "]'
-    );
-    expect(oppMana).not.toBeNull();
-    expect(oppMana!.className).toContain("manaSideOpponent");
+    expect(mana!.className).toContain("playerManaBar");
+    expect(
+      container.querySelector('[aria-label^="Mana do oponente "]')
+    ).toBeNull();
     // Skills stay in the bottom strip (right); effects left it too.
     expect(
       hand!.querySelector('[aria-label="Suas habilidades elementais"]')
@@ -216,10 +230,38 @@ describe("campo de batalha (captura anotada 23/12)", () => {
       expect(plate).not.toBeNull();
       expect(plate!.querySelector('[aria-label*="mana"]')).toBeNull();
     }
-    // Opponent mana stays near the opponent, outside his plate.
+    // Botão minimalista mostra slots + mana do oponente sob
+    // demanda, fora do turno dele; clicar de novo esconde.
+    const toggle = container.querySelector<HTMLButtonElement>(
+      'button[aria-label="Mostrar equipamentos do oponente"]'
+    );
+    expect(toggle).not.toBeNull();
+    await act(async () => toggle!.click());
+    expect(
+      container.querySelector(
+        '[aria-label="Slots de equipamento do oponente"]'
+      )
+    ).not.toBeNull();
+    const oppMana = container.querySelector(
+      '[aria-label^="Mana do oponente "]'
+    );
+    expect(oppMana).not.toBeNull();
+    expect(oppMana!.className).toContain("opponentManaBar");
+    const hide = container.querySelector<HTMLButtonElement>(
+      'button[aria-label="Esconder equipamentos do oponente"]'
+    );
+    expect(hide).not.toBeNull();
+    await act(async () => hide!.click());
+    // Saída animada: aguarda o AnimatePresence desmontar.
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 700));
+    });
     expect(
       container.querySelector('[aria-label^="Mana do oponente "]')
-    ).not.toBeNull();
+    ).toBeNull();
+    // Sem ícones flutuantes sobre o nexian (turno/efeito orbitando).
+    expect(container.querySelector(".turnMarker")).toBeNull();
+    expect(container.querySelector(".statusAura")).toBeNull();
 
     // The "Seu turno" label is gone; skills sit in a two-row grid
     // with room for five (three techniques + two from cards), each
@@ -245,6 +287,27 @@ describe("campo de batalha (captura anotada 23/12)", () => {
     expect(
       skillGrid!.querySelectorAll('[aria-label^="Recarga "]').length
     ).toBe(plaques.length);
+  });
+
+  test("slots do oponente abertos escondem os suportes dele (mobile); fechar traz de volta", async () => {
+    await renderArena(true);
+    const rail = () =>
+      container.querySelector('[aria-label="Suportes do oponente"]');
+    expect(rail()).not.toBeNull();
+    expect(rail()!.getAttribute("data-support-concealed")).toBeNull();
+
+    const toggle = container.querySelector<HTMLButtonElement>(
+      'button[aria-label="Mostrar equipamentos do oponente"]'
+    );
+    await act(async () => toggle!.click());
+    expect(rail()!.getAttribute("data-support-concealed")).toBe("true");
+    expect(rail()!.className).toContain("supportRailConcealed");
+
+    const hide = container.querySelector<HTMLButtonElement>(
+      'button[aria-label="Esconder equipamentos do oponente"]'
+    );
+    await act(async () => hide!.click());
+    expect(rail()!.getAttribute("data-support-concealed")).toBeNull();
   });
 
   test("placas enxutas: só HP e sinergia; detalhes no toque; sem contagem de mana", async () => {
@@ -281,12 +344,39 @@ describe("campo de batalha (captura anotada 23/12)", () => {
     expect(details).not.toBeNull();
     expect(details!.textContent).toContain("ATK F");
     expect(details!.textContent).toContain("AMP E");
-    expect(details!.textContent).toContain("precisão");
+    // Precisão fora dos chips de cima; só no stat PRE abaixo.
+    expect(details!.textContent).not.toContain("precisão");
+    expect(details!.textContent).toContain("PRE");
     const close = details!.querySelector<HTMLButtonElement>(
       'button[aria-label="Fechar detalhes"]'
     );
     await act(async () => close!.click());
     expect(container.querySelector('[aria-label^="Detalhes de "]')).toBeNull();
+  });
+
+  test("sair minimalista e fechar box no canto superior direito (30/12)", async () => {
+    await renderArena();
+    const menu = container.querySelector<HTMLButtonElement>(
+      'button[aria-label="Menu da batalha"]'
+    );
+    await act(async () => menu!.click());
+    const leave = container.querySelector<HTMLButtonElement>(
+      'button[aria-label="Sair da partida"]'
+    );
+    expect(leave).not.toBeNull();
+    await act(async () => leave!.click());
+    expect(container.textContent).toContain("Sair da partida?");
+    // Fechar ✕ do box (canto superior direito) cancela a saída.
+    const close = container.querySelector<HTMLButtonElement>(
+      'button[aria-label="Fechar"]'
+    );
+    expect(close).not.toBeNull();
+    expect(close!.className).toContain("boxClose");
+    await act(async () => close!.click());
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 500));
+    });
+    expect(container.textContent).not.toContain("Sair da partida?");
   });
 
   test("ação anima no campo sem diálogo gigante e o jogo flui", async () => {

@@ -124,12 +124,12 @@ export default function NexianPanel({ player, createPlayer }: Props) {
           animate={{ opacity: 1 }}
           transition={{ duration: 0.3 }}
         >
-          <div className={styles.duo}>
+          <div className={styles.duo} data-home-stage={nexian.stage}>
             <NexianFigure
               name={nexian.name}
               stage={nexian.stage}
               element={nexian.element}
-              className={`${styles.figure} ${styles[`stage${Math.min(3, nexian.stage)}`]}`}
+              className={`${styles.figure} ${styles[`stage${Math.min(4, Math.max(1, nexian.stage))}`]}`}
             />
             {player.humanGender && (
               <HumanFigure gender={player.humanGender} className={styles.humanFigure} />

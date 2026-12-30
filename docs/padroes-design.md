@@ -276,7 +276,18 @@ Antes de escrever CSS novo, procure o componente que já resolve:
   8 stats, com teto por stat (HP paga 2 por ponto). Início
   (28/12): centro sem nome nem stats, personagens maiores e
   só o botão de pontos; menu da direita do início só com o
-  botão de Batalha;
+  botão de Batalha; na dupla do início o humano tem o
+  tamanho do nexian em estágio I e o nexian cresce a cada
+  estágio (I–IV, alturas `--home-duo-*` no root, estágio IV
+  com tamanho próprio), pés sempre ancorados no chão do
+  painel no web e no mobile paisagem -- a cena usa a altura
+  toda do palco, sem teto prendendo a dupla no topo (30/12).
+  Na tela Nexian, o painel lateral segue a mesma ideia: estágio
+  I dentro do espaço, evoluindo a arte vaza do painel
+  progressivamente (larguras `--nexian-side-*` no root), com
+  rail, menu de opções, nome/meta e header sempre visíveis e
+  clicáveis acima da arte; o painel do alquimista fica normal,
+  sem vazamento (30/12);
 - `GradeBadge` — grau sempre num círculo meio dentro / meio fora do
   canto superior direito da placa, do box ou do círculo (relíquias no
   Fundir/alquimista/inventário/criada e habilidades no kit e na
@@ -285,6 +296,9 @@ Antes de escrever CSS novo, procure o componente que já resolve:
   o numeral romano e toda grade reserva respiro no topo/direita para
   o selo não ser cortado nem escondido -- no mobile, os círculos de
   relíquia encolhem e os anexos ficam abaixo da principal, visíveis.
+  Na skill de batalha no mobile, grau/dano/cooldown são selos
+  meio fora/meio dentro um pouco mais para dentro (pouco gap):
+  dano à esquerda do grau, cooldown na ponta inferior esquerda.
   Painel central nunca rola no eixo x: só o y rola, conteúdo largo
   encolhe/quebra dentro dele. No Aprimorar, o deck ativo em batalha
   leva um ícone pequeno de deck no canto do botão da fonte;
@@ -356,8 +370,8 @@ Antes de escrever CSS novo, procure o componente que já resolve:
   inferior direito, tipo inferior esquerdo, gap sem selos se
   tocarem. Pronto brilha dourado vivo; recarga/espera é cinza
   explícito, nunca só opacidade. Clique ativa, pressionar
-  (mobile) ou hover (desktop) mostra balão curto com números
-  reais do nível. O nexian de suporte entra em cena ao lado do
+  (mobile) ou hover (desktop) mostrava balão curto — removido
+  em batalha em 30/12: sem detalhe de suporte na batalha. O nexian de suporte entra em cena ao lado do
   principal, aplica o efeito com ícone/nome e sai; som por tipo
   de ação; reduced-motion mantém entrada/efeito/saída. Muralha
   aparece como chip de vida extra ao lado do HP na placa e
@@ -381,6 +395,71 @@ Antes de escrever CSS novo, procure o componente que já resolve:
   antigo e chave DEV não fecham nada. Personagem sem arte é
   placeholder de silhueta + ícone do elemento, nunca arte de
   outro nexian;
+- Ajustes de batalha/história (30/12): prólogo cânone (canteiro
+  de obras, Ronan salva Aren com alquimia e vira mentor; ritual
+  sem escolha, exército humano; Aren abençoado, Ignis escolhe;
+  Edran + Tharok na Academia). Quem fala ou é mencionado aparece
+  em tela com nome (`StoryCharacterFigure`), no prólogo, no
+  diálogo e no box de fim de missão. Recompensa de missão não
+  informa moeda (padrão), só materiais diferentes/desbloqueio.
+  Batalha: aviso de velocidade sem valor acima dos cards/skills,
+  só quando a ordem muda por velocidade ("Ordem alterada: X
+  agora está mais rápido") ou no movimento extra ("X tem mais
+  um movimento por causa de sua velocidade superior"), fechando
+  sozinho — nunca todo round; sem ícones flutuantes sobre o
+  nexian (sem marcador de turno, sem efeito orbitando): efeito
+  explícito no corpo ao aplicar e a cada tick (veneno,
+  queimadura e todos os contínuos, cor/ícone de origem + nome;
+  Instinto Ferani verde + garra, Ilusão Etheren com clone) e
+  ícone abaixo do life; evolução temporária e Sobrecarga Nex
+  vêm à frente da tela no padrão da aba Evolução
+  (`src/ui/EvolutionFx`); card ocupa todo o slot equipado;
+  slots do oponente no turno dele (entra/sai pela direita) e
+  sob demanda fora dele pelo botão minimalista de olho
+  (`EyeIcon`), mana dele escondida junto, horizontal acima dos
+  slots; mana do jogador horizontal logo acima dos slots dele,
+  cristais ~dobro (`--battle-mana-crystal-*`); seta de eficácia
+  dentro/no ícone do elemento, canto superior esquerdo do orbe
+  (cima = super eficaz, baixo = pouco eficaz, sem tocar o selo
+  de grau); detalhe de card/efeito no `CardZoom`; detalhes do
+  nexian só com amplificação elemental/física, stats
+  base → buffado clicável, sem negrito e menores, sem precisão
+  nos chips de cima (só PRE); reação no próprio slot (ícone da
+  peça pulsando junto do nome mais baixo, sem detalhe de card
+  durante a reação, clique reage, "Não reagir" mantém); box de
+  fim (derrota incluída) tem botão Histórico acima do overlay;
+  mobile com slots, skills e ordem do turno menores;
+- Fechar box (30/12): **sempre o ✕ no canto superior direito**
+  do box/popup/detalhe (`--box-close-*` no root), em todo lugar
+  — efeito, CardZoom, detalhes da placa, histórico, sair.
+  Sair da batalha é ghost minimalista no padrão atual, sem
+  competir com a ação principal (Continuar é o principal vivo);
+- Ajustes do playtest (30/12, 2ª rodada): suportes um pouco
+  mais para baixo (`--support-rail-top*`); ícone de elemento
+  da skill como antes (orbe grande vazando da placa), só a
+  seta de eficácia no canto superior esquerdo dele; botão de
+  deck na altura dos slots e mana centralizada no espaço
+  acima de deck + slots, mesmo cristal; olho dos slots do
+  oponente acima das skills, canto direito com margem pequena
+  (`--battle-eye-size*`), apertável; desvio do Instinto com
+  disco grande da pata Ferani + garras + rótulo maior, dono
+  visível; box de sair no mesmo design dos outros popups
+  (`--popup-*`, sem canto cortado). Padding/margin/gap na
+  escala única `--space-1..5` (4/8/12/16/24) do root, faixa
+  inferior da batalha nos `--battle-strip-*` — nada de valor
+  solto por tela;
+- Ajustes do playtest mobile (30/12, 3ª rodada): skill com tudo
+  dentro do box — orbe do elemento contido à esquerda
+  (`--battle-skill-orb*`, seta de eficácia no canto superior
+  esquerdo dele), nome/detalhe no meio, dano em cima e cooldown
+  embaixo à direita com respiro para o selo de grau; nexians
+  mais perto no mobile paisagem; suportes de batalha menores no
+  mobile (`--support-orb-size-battle-compact`) com margin da
+  lateral; efeitos sob o life menores (`--battle-effect-*`),
+  começando sempre da lateral da tela para dentro, nunca do
+  centro do mostrador; slots do oponente abertos no mobile
+  (olho ou turno dele) escondem os suportes dele, que ficavam
+  no meio dos slots — fechar traz os suportes de volta;
 - `HelpTip` — `?` de explicação curta e setorizada;
 - `ManaOrb` — cristal/orbe de mana;
 - `src/ui/icons.tsx` — ícones SVG do game (elemento, povo, raridade,
@@ -404,3 +483,23 @@ estilo para uma tela é o que faz cada espaço parecer feito por outra pessoa.
 
 Quando o padrão mudar, atualize este arquivo, os tokens e os testes no
 mesmo PR.
+- Reação e ícones (30/12, 4ª rodada): só solicitações úteis —
+  crítico e desvio natural (cálculo, Instinto, Ilusão) são
+  verificados antes de pedir reação; golpe que já desviaria
+  não solicita nada, peitoral só em crítico que acertaria,
+  perneira/manopla/escudo só em golpe que acertaria e elmo só
+  no desvio da perneira (reembolso continua como segurança).
+  Escudo equipado usa o pool; reação é só de escudo não
+  equipado, paga com mana sobrando e sem comer o próximo
+  turno, ativa com espaço livre ou arma para descartar
+  (duas armas/duas mãos descartam) e inativa com escudo nos
+  dois slots; sem símbolo de reação no card;
+  perneira é o único equipamento sem debuff de velocidade
+  (catálogo, criação e migração). Ícones de menu: Relíquias =
+  manopla da relíquia, Forja = martelo da relíquia, Decks =
+  cards, inventário Relíquias = manopla, Nexian = cabeça do
+  Drakony. Raças são cabeças: Drakony dragão, Ferani lobo,
+  Kheprid inseto alienígena (olhos menores, ferrões embaixo),
+  Nharuk cabeça com chifres, Thalassai guelras/barbatana +
+  gota na testa, Etheren cabeça alongada, olhos vazios e
+  chifres de fumaça (`PeopleIcon` único).

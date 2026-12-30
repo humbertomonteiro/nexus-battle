@@ -59,7 +59,10 @@ Não faça design “de qualquer jeito” nem recrie um padrão local para uma t
   centro troca, direita é o contexto sem voltar/trocar, atalhos 1-4
   e última aba lembrada. Header sem indicador de caminho, com imagem
   pequena do guerreiro à esquerda do nome. Início sem nome/stats no
-  centro: personagens maiores e só o botão de pontos. Inventário com
+  centro: personagens maiores e só o botão de pontos; humano
+  do tamanho do nexian estágio I, nexian cresce por estágio
+  (I–IV, `--home-duo-*`), pés no chão do painel web e mobile.
+  Inventário com
   menu direito em linhas, só filtros por ícone ao lado do input
   de busca numa linha só no topo do centro (sem funil
   decorativo, sem botão DEV, sem botão abrindo popup), itens com fundo dark
@@ -138,11 +141,72 @@ Não faça design “de qualquer jeito” nem recrie um padrão local para uma t
   duelo com Tharok levando o Ignis ao nível 15 (evolução
   permanente);
   elenco sem arte usa placeholder honesto de silhueta +
-  elemento, nunca arte de outro nexian. Reação do elmo sempre
+  elemento, nunca arte de outro nexian. Prólogo cânone 30/12
+  (canteiro/Ronan/Aren/Ignis/Edran+Tharok); quem fala ou é
+  mencionado aparece em tela com nome; recompensa de missão
+  não informa moeda, só materiais diferentes. Batalha 30/12:
+  aviso de velocidade sem valor acima dos cards/skills, só
+  quando a ordem muda por velocidade ("Ordem alterada: X agora
+  está mais rápido") ou no movimento extra ("X tem mais um
+  movimento por causa de sua velocidade superior"), fechando
+  sozinho — nunca todo round; sem ícones flutuantes sobre o
+  nexian (sem marcador de turno, sem efeito orbitando): efeito
+  explícito no corpo ao aplicar e a cada tick (todos, cor/ícone
+  de origem + nome) e ícone abaixo do life; evolução temporária
+  à frente no padrão da aba Evolução, card em todo o slot,
+  slots do oponente no turno dele (entra/sai pela direita) e
+  sob demanda fora dele pelo botão minimalista de olho — mana
+  do oponente escondida junto, horizontal acima dos slots;
+  mana do jogador horizontal logo acima dos slots dele,
+  cristais ~dobro; seta de eficácia dentro/no ícone do
+  elemento (canto superior esquerdo do orbe, sem tocar o selo
+  de grau); detalhe no CardZoom, detalhes do nexian só
+  amplificação E/F + base→buffado clicável, stats sem negrito
+  menores e sem precisão nos chips de cima (só PRE); reação no
+  slot com ícone da peça pulsando junto do nome mais baixo,
+  sem detalhe de card durante a reação, clique reage e Não
+  reagir mantém; sem detalhe de suporte em batalha, histórico
+  no box de fim; mobile com slots, skills e ordem menores.
+  Fechar box é sempre o ✕ no canto superior direito
+  (`--box-close-*`); sair da batalha é ghost minimalista, sem
+  competir com a ação principal, e o box de sair usa o mesmo
+  design dos outros popups (`--popup-*`, sem canto cortado).
+  Playtest 30/12 (2ª rodada): suportes um pouco mais para
+  baixo; deck na altura dos slots e
+  mana centralizada acima de deck+slots; olho dos slots do
+  oponente acima das skills no canto direito, apertável;
+  Instinto com disco grande da pata Ferani; padding/margin/
+  gap na escala `--space-1..5` do root. Playtest mobile
+  30/12 (3ª rodada): skill com tudo dentro do box — orbe do
+  elemento contido à esquerda (seta de eficácia no canto
+  superior esquerdo dele), nome/detalhe no meio, dano em cima
+  e cooldown embaixo à direita com respiro para o selo de
+  grau; nexians mais perto no mobile; suportes menores no
+  mobile com margin da lateral; slots do oponente abertos no
+  mobile (olho ou turno dele) escondem os suportes dele —
+  fechar traz de volta; efeitos sob o life menores,
+  começando sempre da lateral da tela para dentro. Selos da
+  skill no mobile (4ª rodada): grau, dano e cooldown meio
+  fora/meio dentro, um pouco mais para dentro, pouco gap;
+  dano à esquerda do grau, cooldown na ponta inferior
+  esquerda. Reação do elmo sempre
   "Anular desvio das perneiras" (só perneiras, não
   Instinto/Ilusão/escudo). Menu lateral direito do player sem scroll no
   eixo x: só o y rola e os títulos cabem na lateral compacta
   sem corte.
+  Solicitações úteis de reação (30/12): crítico e desvio natural
+  (cálculo/Instinto/Ilusão) são verificados antes de pedir
+  reação — golpe que já desviaria não solicita nada; peitoral
+  só em crítico que acertaria, perneira/manopla/escudo só em
+  golpe que acertaria, elmo só no desvio da perneira. Escudo
+  equipado usa o pool; reação é só de escudo não equipado, com
+  mana sobrando e sem comer o próximo turno, ativa com espaço
+  ou arma para descartar e inativa com escudo nos dois slots;
+  sem símbolo de reação no card; perneira nunca tem debuff de
+  velocidade. Menu: Relíquias manopla, Forja martelo, Decks
+  cards, Nexian cabeça do Drakony; raças são cabeças (dragão,
+  lobo, inseto com ferrões, chifres, guelras+gota, alongada de
+  fumaça) no `PeopleIcon` único.
 - **Painel central sem eixo x:** o centro nunca rola para o lado; só o
   eixo y rola e o conteúdo encolhe/quebra dentro do painel.
 - **Pouca escrita:** ícone representa a ação; texto curto só quando ajuda a
