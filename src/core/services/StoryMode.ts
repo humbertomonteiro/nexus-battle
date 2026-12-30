@@ -51,14 +51,30 @@ export type StoryStageId =
   | "cap1-fase2"
   | "cap1-fase3"
   | "cap1-fase4"
-  | "cap1-fase5";
+  | "cap1-fase5"
+  | "cap2-fase1"
+  | "cap2-fase2"
+  | "cap2-fase3"
+  | "cap2-fase4"
+  | "cap2-fase5"
+  | "cap3-fase1"
+  | "cap3-fase2"
+  | "cap3-fase3"
+  | "cap3-fase4"
+  | "cap3-fase5";
 
 export interface StoryUnlocks {
   deck: boolean;
   forgeImprove: boolean;
+  /** Construir na forja (capítulo 2, fase 6). */
+  forgeCreate: boolean;
+  /** Fundir relíquias na forja (capítulo 2, fase 7). */
+  forgeFuse: boolean;
   relics: boolean;
   synergy: boolean;
   support: boolean;
+  /** Segundo slot de suporte (capítulo 3, fase 13). */
+  supportSecond: boolean;
 }
 
 export interface StoryState {
@@ -82,17 +98,23 @@ export interface StoryState {
 const LOCKED: StoryUnlocks = {
   deck: false,
   forgeImprove: false,
+  forgeCreate: false,
+  forgeFuse: false,
   relics: false,
   synergy: false,
   support: false,
+  supportSecond: false,
 };
 
 const OPEN: StoryUnlocks = {
   deck: true,
   forgeImprove: true,
+  forgeCreate: true,
+  forgeFuse: true,
   relics: true,
   synergy: true,
   support: true,
+  supportSecond: true,
 };
 
 /** Jogo novo / começar do zero: história do começo, travada. */
@@ -127,6 +149,16 @@ const STAGE_IDS: StoryStageId[] = [
   "cap1-fase3",
   "cap1-fase4",
   "cap1-fase5",
+  "cap2-fase1",
+  "cap2-fase2",
+  "cap2-fase3",
+  "cap2-fase4",
+  "cap2-fase5",
+  "cap3-fase1",
+  "cap3-fase2",
+  "cap3-fase3",
+  "cap3-fase4",
+  "cap3-fase5",
 ];
 
 export function normalizeStoryState(raw: unknown): StoryState {
@@ -152,11 +184,16 @@ export function normalizeStoryState(raw: unknown): StoryState {
     unlocks.relics = true;
     unlocks.synergy = true;
   }
+  if (completed.includes("cap2-fase1")) unlocks.forgeCreate = true;
+  if (completed.includes("cap2-fase2")) unlocks.forgeFuse = true;
+  if (completed.includes("cap3-fase3")) unlocks.supportSecond = true;
+  const secondMapCompleted =
+    Boolean(data.secondMapCompleted) || completed.includes("cap2-fase5");
   return {
     stars,
     completed,
     unlocks,
-    secondMapCompleted: Boolean(data.secondMapCompleted),
+    secondMapCompleted,
     prologueSeen: Boolean(data.prologueSeen),
     amberGranted: Boolean(data.amberGranted),
     legacy: Boolean(data.legacy),
@@ -189,6 +226,7 @@ export type StoryEndKind =
 
 export interface StoryStageDef {
   id: StoryStageId;
+  chapter: 1 | 2 | 3;
   number: number;
   title: string;
   /** Humano do outro lado (null = nexian sem parceiro). */
@@ -199,6 +237,8 @@ export interface StoryStageDef {
   /** Estágio do nexian inimigo em campo. */
   opponentStage: number;
   endKind: StoryEndKind;
+  /** Rounds a sobreviver (endKind survive; padrão 3). */
+  surviveRounds?: number;
   /** Sinergia travada neste teto (null = destravada). */
   synergyCap: number | null;
   /** Deck do jogador filtrado (fase 1: só arma + escudo). */
@@ -225,6 +265,7 @@ export const STORY_SYNERGY_CAP = 30;
 export const STORY_CHAPTER1: StoryStageDef[] = [
   {
     id: "cap1-fase1",
+    chapter: 1,
     number: 1,
     title: "Primeiro treino",
     humanName: "Mira Sonem",
@@ -257,6 +298,7 @@ export const STORY_CHAPTER1: StoryStageDef[] = [
   },
   {
     id: "cap1-fase2",
+    chapter: 1,
     number: 2,
     title: "Rival à altura",
     humanName: "Kael Adller",
@@ -289,6 +331,7 @@ export const STORY_CHAPTER1: StoryStageDef[] = [
   },
   {
     id: "cap1-fase3",
+    chapter: 1,
     number: 3,
     title: "Missão de campo",
     humanName: null,
@@ -320,6 +363,7 @@ export const STORY_CHAPTER1: StoryStageDef[] = [
   },
   {
     id: "cap1-fase4",
+    chapter: 1,
     number: 4,
     title: "A lição do professor",
     humanName: "Edran Veyl",
@@ -351,6 +395,7 @@ export const STORY_CHAPTER1: StoryStageDef[] = [
   },
   {
     id: "cap1-fase5",
+    chapter: 1,
     number: 5,
     title: "O fugitivo volta",
     humanName: null,
@@ -382,8 +427,368 @@ export const STORY_CHAPTER1: StoryStageDef[] = [
   },
 ];
 
+
+/**
+ * Capítulo 2 — Prova da Academia (nós 6-10, Humberto 30/12).
+ * Sem personagem novo: revanche com Kael abre Construir, duelo
+ * inteiro com Mira abre Fundir, campo com uma Lykara existente
+ * sem parceiro, prova do professor (sobreviva 4 rounds) e o
+ * exame final contra Mira + Amber estágio II. O XP leva o
+ * Ignis do nível 3 (fim do capítulo 1) ao 10 no exame final;
+ * fechar o capítulo entrega a Amber como suporte e abre a
+ * esquadra. Estrelas de desempenho justas, não garantidas.
+ */
+export const STORY_CHAPTER2: StoryStageDef[] = [
+  {
+    id: "cap2-fase1",
+    chapter: 2,
+    number: 6,
+    title: "Revanche do rival",
+    humanName: "Kael Adller",
+    nexianName: "Storm",
+    opponentLevel: 2,
+    opponentStage: 1,
+    endKind: "win",
+    synergyCap: null,
+    playerCardTypes: null,
+    enemyHasCards: true,
+    coins: 500,
+    xp: 400,
+    materials: { "scroll-armor-common": 1, "metal-common": 3 },
+    starObjectives: [
+      "Vencer Kael e Storm",
+      "Vencer com Ignis acima de metade do HP",
+      "Usar uma reação",
+    ],
+    unlockLabel: "Forja: Construir aberto",
+    background: "/assets/historia/arena-academia.webp",
+    dialogueBefore: [
+      { speaker: "Kael Adller", text: "Empate não me serve, Aren. Hoje um dos dois cai." },
+      { speaker: "Storm", text: "Sem professor para interromper desta vez." },
+    ],
+    dialogueAfter: [
+      { speaker: "Kael Adller", text: "Você ganhou... A forja da Academia é sua também, então." },
+      { speaker: "Ignis", text: "Construir o próprio equipamento. Era o que faltava." },
+    ],
+  },
+  {
+    id: "cap2-fase2",
+    chapter: 2,
+    number: 7,
+    title: "Duelo inteiro",
+    humanName: "Mira Sonem",
+    nexianName: "Amber",
+    opponentLevel: 3,
+    opponentStage: 1,
+    endKind: "win",
+    synergyCap: null,
+    playerCardTypes: null,
+    enemyHasCards: true,
+    coins: 600,
+    xp: 500,
+    materials: { "relic-fragment": 2, "fiber-rare": 1 },
+    starObjectives: [
+      "Vencer Mira e Amber",
+      "Usar uma reação",
+      "Evoluir temporariamente",
+    ],
+    unlockLabel: "Forja: Fundir aberto",
+    background: "/assets/historia/arena-academia.webp",
+    dialogueBefore: [
+      { speaker: "Mira Sonem", text: "No primeiro treino o professor parou. Hoje, não." },
+      { speaker: "Amber", text: "Luz e gelo, Aren. Mostre que aprendeu." },
+    ],
+    dialogueAfter: [
+      { speaker: "Mira Sonem", text: "Você venceu de verdade. Fundir relíquias é o próximo passo." },
+      { speaker: "Amber", text: "Guarde esses fragmentos. Vai precisar deles." },
+    ],
+  },
+  {
+    id: "cap2-fase3",
+    chapter: 2,
+    number: 8,
+    title: "A fera da mata",
+    humanName: null,
+    nexianName: "Lykara",
+    opponentLevel: 7,
+    opponentStage: 1,
+    endKind: "win",
+    synergyCap: null,
+    playerCardTypes: null,
+    enemyHasCards: false,
+    coins: 700,
+    xp: 550,
+    materials: { "leather-rare": 1, "vigor-crystal": 1 },
+    starObjectives: [
+      "Vencer a Lykara",
+      "Vencer com Ignis acima de metade do HP",
+      "Evoluir temporariamente",
+    ],
+    unlockLabel: null,
+    background: "/assets/historia/campo-missao.webp",
+    dialogueBefore: [
+      { speaker: "Edran Veyl", text: "Uma Lykara sem parceiro atacando a trilha. Sem cards do lado dela." },
+      { speaker: "Ignis", text: "Rápida e brava. Não deixa ela ditar o ritmo." },
+    ],
+    dialogueAfter: [
+      { speaker: "Ignis", text: "Ela recuou para a mata. A trilha está livre." },
+      { speaker: "Edran Veyl", text: "Bom. Amanhã é a minha prova — descanse." },
+    ],
+  },
+  {
+    id: "cap2-fase4",
+    chapter: 2,
+    number: 9,
+    title: "Prova do professor",
+    humanName: "Edran Veyl",
+    nexianName: "Tharok",
+    opponentLevel: 6,
+    opponentStage: 3,
+    endKind: "survive",
+    surviveRounds: 4,
+    synergyCap: null,
+    playerCardTypes: null,
+    enemyHasCards: true,
+    coins: 800,
+    xp: 600,
+    materials: { "metal-rare": 1, "scroll-shield-rare": 1 },
+    starObjectives: [
+      "Completar a prova",
+      "Sobreviver 3 rounds",
+      "Sobreviver 4 rounds",
+    ],
+    unlockLabel: null,
+    background: "/assets/historia/arena-academia.webp",
+    dialogueBefore: [
+      { speaker: "Tharok", text: "Quatro rounds contra um estágio III. Sem fugir." },
+      { speaker: "Edran Veyl", text: "Se passar, o exame final é contra a Mira." },
+    ],
+    dialogueAfter: [
+      { speaker: "Edran Veyl", text: "Passou. Amanhã, Mira e Amber sem segurar a mão." },
+      { speaker: "Tharok", text: "E se vencer... a Amber luta ao seu lado como suporte." },
+    ],
+  },
+  {
+    id: "cap2-fase5",
+    chapter: 2,
+    number: 10,
+    title: "Exame final",
+    humanName: "Mira Sonem",
+    nexianName: "Amber",
+    opponentLevel: 6,
+    opponentStage: 2,
+    endKind: "win",
+    synergyCap: null,
+    playerCardTypes: null,
+    enemyHasCards: true,
+    coins: 1000,
+    xp: 800,
+    materials: {
+      "scroll-weapon-rare": 1,
+      "relic-fragment": 2,
+      "elemental-essence": 1,
+    },
+    starObjectives: [
+      "Vencer o exame final",
+      "Vencer com Ignis acima de metade do HP",
+      "Evoluir temporariamente",
+    ],
+    unlockLabel: "Suporte aberto · Amber na esquadra",
+    background: "/assets/historia/arena-academia.webp",
+    dialogueBefore: [
+      { speaker: "Mira Sonem", text: "Exame final, Aren. Amber já está no estágio II." },
+      { speaker: "Amber", text: "Vença, e eu luto ao lado do Ignis como suporte." },
+      { speaker: "Ignis", text: "Então não vou decepcionar." },
+    ],
+    dialogueAfter: [
+      { speaker: "Edran Veyl", text: "Aprovado. A esquadra de suporte está aberta para você." },
+      { speaker: "Amber", text: "Conte comigo, Aren. E com o Ignis." },
+    ],
+  },
+];
+
+
+/**
+ * Capítulo 3 — Rastro do informante (nós 11-15, surpresa
+ * 30/12). Elenco existente sem parceiro: Varkoth, Mentis,
+ * Sylphira e Jeneryn rondando a Academia a mando de alguém.
+ * Drops biológicos entram (fragmento/núcleo/receita), o
+ * segundo slot de suporte abre na fase 13 e o duelo de
+ * verdade com Edran + Tharok fecha levando o Ignis ao
+ * nível 15 — porta da evolução permanente estágio 2.
+ */
+export const STORY_CHAPTER3: StoryStageDef[] = [
+  {
+    id: "cap3-fase1",
+    chapter: 3,
+    number: 11,
+    title: "Sombra no esconderijo",
+    humanName: null,
+    nexianName: "Varkoth",
+    opponentLevel: 10,
+    opponentStage: 1,
+    endKind: "win",
+    synergyCap: null,
+    playerCardTypes: null,
+    enemyHasCards: false,
+    coins: 1100,
+    xp: 750,
+    materials: { "corrupted-fragment": 3, "scroll-biological-weapon-people": 1 },
+    starObjectives: [
+      "Vencer Varkoth",
+      "Vencer com Ignis acima de metade do HP",
+      "Usar uma reação",
+    ],
+    unlockLabel: "Receita biológica de arma",
+    background: "/assets/historia/esconderijo-fugitivo.webp",
+    dialogueBefore: [
+      { speaker: "Ignis", text: "Trevas e fogo... alguém mandou esse Varkoth vigiar a Academia." },
+      { speaker: "Aren Voss", text: "Então ele vai nos dizer quem. Depois da luta." },
+    ],
+    dialogueAfter: [
+      { speaker: "Edran Veyl", text: "Fragmento biológico no rastro dele. Isso é arma de gente grande." },
+      { speaker: "Ignis", text: "E ele não estava sozinho. Tem mais cheiro na mata." },
+    ],
+  },
+  {
+    id: "cap3-fase2",
+    chapter: 3,
+    number: 12,
+    title: "Ferrão na trilha",
+    humanName: null,
+    nexianName: "Mentis",
+    opponentLevel: 11,
+    opponentStage: 1,
+    endKind: "win",
+    synergyCap: null,
+    playerCardTypes: null,
+    enemyHasCards: false,
+    coins: 1200,
+    xp: 800,
+    materials: { "elemental-core": 3, "fiber-rare": 1 },
+    starObjectives: [
+      "Vencer Mentis",
+      "Evoluir temporariamente",
+      "Vencer com Ignis acima de metade do HP",
+    ],
+    unlockLabel: null,
+    background: "/assets/historia/campo-missao.webp",
+    dialogueBefore: [
+      { speaker: "Edran Veyl", text: "Kheprid na trilha: veneno e vento. Não deixe o ferrão encostar." },
+      { speaker: "Ignis", text: "Rápido ele é. Mas eu também sou." },
+    ],
+    dialogueAfter: [
+      { speaker: "Ignis", text: "Núcleo elemental... estão montando armas biológicas." },
+      { speaker: "Edran Veyl", text: "E usando nexians sem parceiro como mensageiros." },
+    ],
+  },
+  {
+    id: "cap3-fase3",
+    chapter: 3,
+    number: 13,
+    title: "Ilusão na arena",
+    humanName: null,
+    nexianName: "Sylphira",
+    opponentLevel: 12,
+    opponentStage: 1,
+    endKind: "win",
+    synergyCap: null,
+    playerCardTypes: null,
+    enemyHasCards: false,
+    coins: 1300,
+    xp: 850,
+    materials: { "elemental-essence": 2, "relic-fragment": 2 },
+    starObjectives: [
+      "Vencer Sylphira",
+      "Usar uma reação",
+      "Evoluir temporariamente",
+    ],
+    unlockLabel: "Segundo slot de suporte aberto",
+    background: "/assets/historia/arena-academia.webp",
+    dialogueBefore: [
+      { speaker: "Mira Sonem", text: "Uma Etheren dentro da arena, Aren. Ilusão é o truque dela." },
+      { speaker: "Amber", text: "Eu seguro um lado. Você precisa de outro suporte." },
+    ],
+    dialogueAfter: [
+      { speaker: "Edran Veyl", text: "Você lutou com a Amber ao lado e venceu. Segundo slot liberado." },
+      { speaker: "Mira Sonem", text: "Agora sua esquadra é de verdade." },
+    ],
+  },
+  {
+    id: "cap3-fase4",
+    chapter: 3,
+    number: 14,
+    title: "Muralha viva",
+    humanName: null,
+    nexianName: "Jeneryn",
+    opponentLevel: 13,
+    opponentStage: 1,
+    endKind: "win",
+    synergyCap: null,
+    playerCardTypes: null,
+    enemyHasCards: false,
+    coins: 1400,
+    xp: 900,
+    materials: { "metal-rare": 2, "vigor-crystal": 1 },
+    starObjectives: [
+      "Vencer Jeneryn",
+      "Vencer com Ignis acima de metade do HP",
+      "Evoluir temporariamente",
+    ],
+    unlockLabel: null,
+    background: "/assets/historia/campo-missao.webp",
+    dialogueBefore: [
+      { speaker: "Ignis", text: "Terra pura, defesa de muralha. Isso vai demorar." },
+      { speaker: "Aren Voss", text: "Então a gente quebra a muralha com calma." },
+    ],
+    dialogueAfter: [
+      { speaker: "Edran Veyl", text: "O rastro esfriou. Quem manda neles sabe se esconder." },
+      { speaker: "Ignis", text: "Mas eu sinto... estou perto de mudar de verdade." },
+    ],
+  },
+  {
+    id: "cap3-fase5",
+    chapter: 3,
+    number: 15,
+    title: "Duelo de verdade",
+    humanName: "Edran Veyl",
+    nexianName: "Tharok",
+    opponentLevel: 4,
+    opponentStage: 3,
+    endKind: "win",
+    synergyCap: null,
+    playerCardTypes: null,
+    enemyHasCards: true,
+    coins: 1800,
+    xp: 1000,
+    materials: { "drakony-scale": 10, "elemental-essence": 5 },
+    starObjectives: [
+      "Vencer Edran e Tharok",
+      "Vencer com Ignis acima de metade do HP",
+      "Evoluir temporariamente",
+    ],
+    unlockLabel: "Ignis nível 15: evolução permanente",
+    background: "/assets/historia/arena-academia.webp",
+    dialogueBefore: [
+      { speaker: "Tharok", text: "Sem sobreviver desta vez, garoto. Vença um estágio III." },
+      { speaker: "Edran Veyl", text: "Se vencer, o Ignis está pronto para evoluir de verdade." },
+    ],
+    dialogueAfter: [
+      { speaker: "Tharok", text: "Você venceu. O estágio II espera o Ignis na tela de evolução." },
+      { speaker: "Ignis", text: "Aren... eu sinto o corpo pedindo a mudança." },
+    ],
+  },
+];
+
+/** Todos os nós do mapa inicial, capítulos 1 a 3. */
+export const STORY_STAGES: StoryStageDef[] = [
+  ...STORY_CHAPTER1,
+  ...STORY_CHAPTER2,
+  ...STORY_CHAPTER3,
+];
+
 export function storyStageById(id: StoryStageId): StoryStageDef {
-  return STORY_CHAPTER1.find((stage) => stage.id === id) ?? STORY_CHAPTER1[0];
+  return STORY_STAGES.find((stage) => stage.id === id) ?? STORY_STAGES[0];
 }
 
 /** Fase liberada: a primeira sempre; as outras, com a anterior feita. */
@@ -392,7 +797,7 @@ export function storyStageUnlocked(
   stage: StoryStageDef
 ): boolean {
   if (stage.number === 1) return true;
-  const previous = STORY_CHAPTER1[stage.number - 2];
+  const previous = STORY_STAGES[stage.number - 2];
   return state.completed.includes(previous.id);
 }
 
@@ -704,7 +1109,8 @@ export function storyOutcome(
         ? "completed"
         : null;
     case "survive":
-      return snap.round > 3 || snap.playerHpPercent <= 20
+      return snap.round > (stage.surviveRounds ?? 3) ||
+        snap.playerHpPercent <= 20
         ? "completed"
         : null;
     case "win":
@@ -750,6 +1156,30 @@ export function storyStars(
       ];
     case 4:
       return [completed, snap.round >= 2, snap.round > 3 || (completed && snap.round >= 3)];
+    case 6:
+      return [
+        completed,
+        completed && snap.playerHpPercent > 50,
+        flags.anyReaction,
+      ];
+    case 7:
+      return [completed, flags.anyReaction, flags.evolved];
+    case 11:
+      return [
+        completed,
+        completed && snap.playerHpPercent > 50,
+        flags.anyReaction,
+      ];
+    case 13:
+      return [completed, flags.anyReaction, flags.evolved];
+    case 12:
+      return [completed, flags.evolved, completed && snap.playerHpPercent > 50];
+    case 9:
+      return [
+        completed,
+        snap.round >= 3,
+        snap.round > 4 || (completed && snap.round >= 4),
+      ];
     default:
       return [
         completed,

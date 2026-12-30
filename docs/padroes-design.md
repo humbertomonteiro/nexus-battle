@@ -375,7 +375,9 @@ Antes de escrever CSS novo, procure o componente que já resolve:
   life de estrelas no topo (`StarIcon` cheia/vazia) acende ao
   vivo; tocar mostra os objetivos. Sistema travado mostra
   cadeado honesto com a fase que abre (deck 2, forja 3,
-  relíquias/sinergia 4, suporte Nv.10 + capítulo 2); save
+  relíquias/sinergia 4, Construir 6, Fundir 7, suporte
+  Nv.10 + exame final do capítulo 2 com a Amber, segundo
+  slot de suporte 13); save
   antigo e chave DEV não fecham nada. Personagem sem arte é
   placeholder de silhueta + ícone do elemento, nunca arte de
   outro nexian;

@@ -7,6 +7,7 @@ import type {
 } from "../../../../core/types/NexianTypes";
 import type { NexianElement } from "../../../../core/types/Types";
 import { Nexians } from "../../../../data/NexiansData";
+import { amberTemplate } from "../../../../core/services/StoryMode";
 import {
   CATEGORY_LABELS,
   equippedSkillName,
@@ -96,16 +97,22 @@ export default function SupportSquadPanel({
   const [detailNexian, setDetailNexian] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
-  const roster = useMemo<NexianProps[]>(
-    () =>
-      Nexians.map((template) => {
-        const acquired = player.nexiansAcquired.find(
-          (entry) => entry.name === template.name,
-        );
-        return acquired ? { ...template, ...acquired } : template;
-      }),
-    [player],
-  );
+  const roster = useMemo<NexianProps[]>(() => {
+    const base = Nexians.map((template) => {
+      const acquired = player.nexiansAcquired.find(
+        (entry) => entry.name === template.name,
+      );
+      return acquired ? { ...template, ...acquired } : template;
+    });
+    // Amber entra na esquadra ao fechar o capítulo 2 (exame
+    // final); antes disso não aparece como suporte.
+    const amber = player.nexiansAcquired.find(
+      (entry) => entry.name === "Amber",
+    );
+    if (amber && !base.some((entry) => entry.name === "Amber"))
+      base.push({ ...amberTemplate(), ...amber });
+    return base;
+  }, [player]);
 
   // Suporte só no nível 10 ao terminar o segundo mapa, com a
   // Amber (Fase 11) -- antes disso, cadeado honesto.

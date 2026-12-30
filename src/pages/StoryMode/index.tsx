@@ -21,6 +21,9 @@ import { materialById } from "../../core/services/Economy";
 import { emptyRelicState } from "../../core/services/Relics";
 import {
   STORY_CHAPTER1,
+  STORY_CHAPTER2,
+  STORY_CHAPTER3,
+  STORY_STAGES,
   STORY_PROLOGUE,
   storyEnergyCost,
   storyOpponent,
@@ -41,9 +44,9 @@ export default function StoryMode() {
   const { player, createPlayer } = usePlayer();
   const [selected, setSelected] = useState<StoryStageDef>(() => {
     const firstOpen =
-      STORY_CHAPTER1.find(
+      STORY_STAGES.find(
         (stage) => !(player?.story.completed ?? []).includes(stage.id)
-      ) ?? STORY_CHAPTER1[STORY_CHAPTER1.length - 1];
+      ) ?? STORY_STAGES[STORY_STAGES.length - 1];
     return firstOpen;
   });
   const [phase, setPhase] = useState<
@@ -106,7 +109,7 @@ export default function StoryMode() {
     setPhase("battle");
   };
 
-  const nextStage = STORY_CHAPTER1[selected.number] ?? null;
+  const nextStage = STORY_STAGES[selected.number] ?? null;
 
   const finishPrologue = () => {
     player.markPrologueSeen();
@@ -177,7 +180,9 @@ export default function StoryMode() {
           deckBattle: storyPlayerDeck(selected, props.deckBattle),
           // Suporte e relíquia só entram quando a história abre.
           supportSquad: player.storyUnlocked("support")
-            ? props.supportSquad
+            ? player.storyUnlocked("supportSecond")
+              ? props.supportSquad
+              : [props.supportSquad?.[0] ?? null, null]
             : [null, null],
           relics: player.storyUnlocked("relics")
             ? props.relics
@@ -209,57 +214,64 @@ export default function StoryMode() {
       />
 
       <main className={styles.layout}>
-        <section className={styles.mapPanel} aria-label="Mapa do capítulo 1">
-          <h1 className={styles.chapterTitle}>
-            <MapIcon size={22} /> Capítulo 1
-          </h1>
-          <p className={styles.chapterSub}>Academia das Escamas Eternas</p>
-
-          <div className={styles.path}>
-            {STORY_CHAPTER1.map((stage) => {
-              const unlocked = storyStageUnlocked(story, stage);
-              const stars = story.stars[stage.id] ?? 0;
-              const done = story.completed.includes(stage.id);
-              const isCurrent = unlocked && !done;
-              return (
-                <button
-                  key={stage.id}
-                  type="button"
-                  disabled={!unlocked}
-                  aria-pressed={selected.id === stage.id}
-                  aria-label={`Fase ${stage.number}: ${stage.title}${
-                    unlocked ? "" : " (bloqueada)"
-                  }`}
-                  className={`${styles.node} ${
-                    selected.id === stage.id ? styles.nodeSelected : ""
-                  } ${isCurrent ? styles.nodeCurrent : ""} ${
-                    done ? styles.nodeDone : ""
-                  } ${!unlocked ? styles.nodeLocked : ""}`}
-                  onClick={() => {
-                    setSelected(stage);
-                    setNotice(null);
-                  }}
-                >
-                  <span className={styles.nodeCircle}>
-                    {unlocked ? stage.number : <LockIcon size={20} />}
-                  </span>
-                  <span className={styles.nodeStars}>
-                    {[0, 1, 2].map((i) => (
-                      <span
-                        key={i}
-                        className={
-                          i < stars ? styles.starOn : styles.starOff
-                        }
-                      >
-                        <StarIcon size={14} filled={i < stars} />
+        <section className={styles.mapPanel} aria-label="Mapa da história">
+          {[
+            { chapter: 1, stages: STORY_CHAPTER1, sub: "Academia das Escamas Eternas" },
+            { chapter: 2, stages: STORY_CHAPTER2, sub: "Prova da Academia" },
+            { chapter: 3, stages: STORY_CHAPTER3, sub: "Rastro do informante" },
+          ].map(({ chapter, stages, sub }) => (
+            <div key={chapter}>
+              <h1 className={styles.chapterTitle}>
+                <MapIcon size={22} /> Capítulo {chapter}
+              </h1>
+              <p className={styles.chapterSub}>{sub}</p>
+              <div className={styles.path}>
+                {stages.map((stage) => {
+                  const unlocked = storyStageUnlocked(story, stage);
+                  const stars = story.stars[stage.id] ?? 0;
+                  const done = story.completed.includes(stage.id);
+                  const isCurrent = unlocked && !done;
+                  return (
+                    <button
+                      key={stage.id}
+                      type="button"
+                      disabled={!unlocked}
+                      aria-pressed={selected.id === stage.id}
+                      aria-label={`Fase ${stage.number}: ${stage.title}${
+                        unlocked ? "" : " (bloqueada)"
+                      }`}
+                      className={`${styles.node} ${
+                        selected.id === stage.id ? styles.nodeSelected : ""
+                      } ${isCurrent ? styles.nodeCurrent : ""} ${
+                        done ? styles.nodeDone : ""
+                      } ${!unlocked ? styles.nodeLocked : ""}`}
+                      onClick={() => {
+                        setSelected(stage);
+                        setNotice(null);
+                      }}
+                    >
+                      <span className={styles.nodeCircle}>
+                        {unlocked ? stage.number : <LockIcon size={20} />}
                       </span>
-                    ))}
-                  </span>
-                  <span className={styles.nodeTitle}>{stage.title}</span>
-                </button>
-              );
-            })}
-          </div>
+                      <span className={styles.nodeStars}>
+                        {[0, 1, 2].map((i) => (
+                          <span
+                            key={i}
+                            className={
+                              i < stars ? styles.starOn : styles.starOff
+                            }
+                          >
+                            <StarIcon size={14} filled={i < stars} />
+                          </span>
+                        ))}
+                      </span>
+                      <span className={styles.nodeTitle}>{stage.title}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
 
           <button
               type="button"

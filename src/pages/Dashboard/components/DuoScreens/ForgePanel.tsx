@@ -153,12 +153,11 @@ export default function ForgePanel({
   const [action, setAction] = useState<"improve" | "create" | "fuse">(
     "improve",
   );
-  // História (Fase 11): a forja abre só aprimorando na fase 3;
-  // construir/fundir liberam ao fechar o capítulo 1.
-  const fullForge =
-    player.devAllCards ||
-    player.story.legacy ||
-    player.story.completed.includes("cap1-fase5");
+  // História: a forja abre só aprimorando na fase 3; Construir
+  // na revanche do capítulo 2 (fase 6) e Fundir no duelo
+  // inteiro (fase 7). Save antigo e DEV não fecham nada.
+  const canForgeCreate = player.storyUnlocked("forgeCreate");
+  const canForgeFuse = player.storyUnlocked("forgeFuse");
   // Which source list is open: a deck id, "all", or none.
   const [listSource, setListSource] = useState<string | null>(null);
   // Search + filter button live inside the card list (26/12).
@@ -715,24 +714,24 @@ export default function ForgePanel({
         </button>
         <button
           type="button"
-          disabled={!fullForge}
-          title={fullForge ? undefined : "Abre ao fechar o capítulo 1"}
+          disabled={!canForgeCreate}
+          title={canForgeCreate ? undefined : "Abre na fase 6 da história"}
           className={`${styles.forgeActionButton} ${action === "create" ? styles.forgeActionActive : ""}`}
           aria-pressed={action === "create"}
           onClick={() => setAction("create")}
         >
-          {fullForge ? <CreateCardIcon size={20} /> : <LockIcon size={20} />}
+          {canForgeCreate ? <CreateCardIcon size={20} /> : <LockIcon size={20} />}
           Construir
         </button>
         <button
           type="button"
-          disabled={!fullForge}
-          title={fullForge ? undefined : "Abre ao fechar o capítulo 1"}
+          disabled={!canForgeFuse}
+          title={canForgeFuse ? undefined : "Abre na fase 7 da história"}
           className={`${styles.forgeActionButton} ${action === "fuse" ? styles.forgeActionActive : ""}`}
           aria-pressed={action === "fuse"}
           onClick={() => setAction("fuse")}
         >
-          {fullForge ? <FuseIcon size={20} /> : <LockIcon size={20} />}
+          {canForgeFuse ? <FuseIcon size={20} /> : <LockIcon size={20} />}
           Fundir
         </button>
       </div>

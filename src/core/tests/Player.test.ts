@@ -649,9 +649,12 @@ describe("Player", () => {
           unlocks: {
             deck: true,
             forgeImprove: true,
+            forgeCreate: true,
+            forgeFuse: true,
             relics: true,
             synergy: true,
             support: true,
+            supportSecond: true,
           },
           secondMapCompleted: false,
           prologueSeen: true,

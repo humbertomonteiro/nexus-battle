@@ -5,6 +5,9 @@ import { Nexian } from "../entities/Nexian";
 import { Player, type PlayerProps } from "../entities/Player";
 import {
   STORY_CHAPTER1,
+  STORY_CHAPTER2,
+  STORY_CHAPTER3,
+  STORY_STAGES,
   STORY_PROLOGUE,
   amberTemplate,
   emptyStoryFlags,
@@ -308,5 +311,91 @@ describe("Fase 11 — prólogo, fundos e fugitivo", () => {
       "darkness",
     ]);
     expect(fugitive.stage).toBe(2);
+  });
+});
+
+describe("Capítulo 2 — Prova da Academia (nós 6-10)", () => {
+  test("elenco existente, sem personagem novo", () => {
+    expect(STORY_CHAPTER2.map((s) => s.nexianName)).toEqual([
+      "Storm",
+      "Amber",
+      "Lykara",
+      "Tharok",
+      "Amber",
+    ]);
+    expect(STORY_CHAPTER2.map((s) => s.number)).toEqual([6, 7, 8, 9, 10]);
+    expect(STORY_CHAPTER2[4].opponentStage).toBe(2);
+    expect(STORY_CHAPTER2[3].surviveRounds).toBe(4);
+  });
+
+  test("XP do mapa inteiro leva o Ignis ao nível 10 no exame", () => {
+    const player = makePlayer();
+    for (const stage of [...STORY_CHAPTER1, ...STORY_CHAPTER2])
+      player.completeStoryStage(stage, 1);
+    expect(player.mainNexian.level).toBe(10);
+  });
+
+  test("Construir na 6, Fundir na 7, Amber e suporte na 10", () => {
+    const player = makePlayer();
+    for (const stage of STORY_CHAPTER1) player.completeStoryStage(stage, 1);
+    expect(player.storyUnlocked("forgeCreate")).toBe(false);
+    player.completeStoryStage(STORY_CHAPTER2[0], 1);
+    expect(player.storyUnlocked("forgeCreate")).toBe(true);
+    expect(player.storyUnlocked("forgeFuse")).toBe(false);
+    player.completeStoryStage(STORY_CHAPTER2[1], 1);
+    expect(player.storyUnlocked("forgeFuse")).toBe(true);
+    player.completeStoryStage(STORY_CHAPTER2[2], 1);
+    player.completeStoryStage(STORY_CHAPTER2[3], 1);
+    expect(player.storyUnlocked("support")).toBe(false);
+    const final = player.completeStoryStage(STORY_CHAPTER2[4], 2);
+    expect(final.amberGranted).toBe(true);
+    expect(player.story.secondMapCompleted).toBe(true);
+    expect(player.storyUnlocked("support")).toBe(true);
+    expect(
+      player.nexiansAcquired.some((n) => n.name === "Amber")
+    ).toBe(true);
+    // Repetir não entrega outra Amber.
+    expect(player.completeStoryStage(STORY_CHAPTER2[4], 2).amberGranted).toBe(
+      false
+    );
+  });
+
+  test("prova do professor sobrevive 4 rounds; estrelas justas", () => {
+    const stage = STORY_CHAPTER2[3];
+    expect(storyOutcome(stage, snap({ round: 4 }))).toBeNull();
+    expect(storyOutcome(stage, snap({ round: 5 }))).toBe("completed");
+    const flags = { ...emptyStoryFlags(), anyReaction: true };
+    expect(
+      storyStars(STORY_CHAPTER2[0], snap({ playerHpPercent: 40 }), flags, true)
+    ).toEqual([true, false, true]);
+  });
+});
+
+describe("Capítulo 3 — Rastro do informante (nós 11-15)", () => {
+  test("elenco existente sem parceiro e duelo final com Tharok", () => {
+    expect(STORY_CHAPTER3.map((s) => s.nexianName)).toEqual([
+      "Varkoth",
+      "Mentis",
+      "Sylphira",
+      "Jeneryn",
+      "Tharok",
+    ]);
+    expect(STORY_STAGES).toHaveLength(15);
+    expect(STORY_CHAPTER3.slice(0, 4).every((s) => !s.enemyHasCards)).toBe(
+      true
+    );
+  });
+
+  test("XP leva ao nível 15 e segundo slot abre na fase 13", () => {
+    const player = makePlayer();
+    for (const stage of STORY_STAGES.slice(0, 12))
+      player.completeStoryStage(stage, 1);
+    expect(player.storyUnlocked("supportSecond")).toBe(false);
+    player.completeStoryStage(STORY_CHAPTER3[2], 1);
+    expect(player.storyUnlocked("supportSecond")).toBe(true);
+    player.completeStoryStage(STORY_CHAPTER3[3], 1);
+    player.completeStoryStage(STORY_CHAPTER3[4], 1);
+    expect(player.mainNexian.level).toBe(15);
+    expect(player.realEconomy.materials["drakony-scale"]).toBe(10);
   });
 });

@@ -90,6 +90,7 @@ import {
   supportSlotBlockReason,
 } from "../services/SupportSquad";
 import {
+  amberTemplate,
   normalizeStoryState,
   storyReward,
   supportUnlockReady,
@@ -426,6 +427,11 @@ export class Player {
   ): { ok: true } | { ok: false; reason: string } {
     if (slotIndex < 0 || slotIndex > 1)
       return { ok: false, reason: "Slot de suporte inválido." };
+    if (slotIndex === 1 && support && !this.storyUnlocked("supportSecond"))
+      return {
+        ok: false,
+        reason: "Segundo slot abre na fase 13 da história.",
+      };
     const squad = this.supportSquad;
     if (support) {
       const reason = supportSlotBlockReason(
@@ -461,7 +467,15 @@ export class Player {
 
   /** Desbloqueio da história; a chave DEV abre tudo p/ testar. */
   storyUnlocked(
-    key: "deck" | "forgeImprove" | "relics" | "synergy" | "support"
+    key:
+      | "deck"
+      | "forgeImprove"
+      | "forgeCreate"
+      | "forgeFuse"
+      | "relics"
+      | "synergy"
+      | "support"
+      | "supportSecond"
   ): boolean {
     if (this.devAllCards) return true;
     if (key === "support")
@@ -497,6 +511,7 @@ export class Player {
     stars: number;
     levelsGained: number;
     relicGranted: boolean;
+    amberGranted: boolean;
   } {
     const state = this.story;
     const previousStars = state.stars[stage.id] ?? 0;
@@ -512,6 +527,10 @@ export class Player {
       state.unlocks.relics = true;
       state.unlocks.synergy = true;
     }
+    if (stage.number >= 6) state.unlocks.forgeCreate = true;
+    if (stage.number >= 7) state.unlocks.forgeFuse = true;
+    if (stage.number >= 13) state.unlocks.supportSecond = true;
+    if (stage.id === "cap2-fase5") state.secondMapCompleted = true;
     this.props.story = state;
 
     this.applyEconomyReward({
@@ -535,7 +554,24 @@ export class Player {
         relicGranted = true;
       }
     }
-    return { reward, stars, levelsGained, relicGranted };
+    // Exame final: Amber entra na esquadra como suporte e a
+    // trava abre (nível 10 pelo XP do capítulo 2). Uma vez só.
+    let amberGranted = false;
+    if (stage.id === "cap2-fase5" && firstCompletion) {
+      const after = this.story;
+      after.amberGranted = true;
+      after.secondMapCompleted = true;
+      if (this.mainNexian.level >= 10) after.unlocks.support = true;
+      this.props.story = after;
+      if (!this.props.nexiansAcquired.some((n) => n.name === "Amber")) {
+        this.props.nexiansAcquired = [
+          ...this.props.nexiansAcquired,
+          amberTemplate(),
+        ];
+      }
+      amberGranted = true;
+    }
+    return { reward, stars, levelsGained, relicGranted, amberGranted };
   }
 
   /** Spends materials from the real save, unless DEV overlay pays. */
