@@ -1,5 +1,7 @@
 /* GameNav — rail fixo à esquerda, dark sólido do root (28/12). */
 .rail {
+  position: relative;
+  z-index: 6;
   flex: 0 0 var(--nav-rail-width);
   width: var(--nav-rail-width);
   min-height: 0;

@@ -721,6 +721,35 @@ describe("telas da dupla", () => {
     expect(host.textContent).not.toContain("Alquimista +");
   });
 
+  test("início: estágio IV tem tamanho próprio na dupla (não cai no III)", async () => {
+    const player = makePlayer({
+      nexianSquad: [new Nexian({ ...Nexians[0], stage: 4 })],
+    });
+    const host = await render(
+      <NexianPanel player={player} createPlayer={() => undefined} />
+    );
+    const duo = host.querySelector("[data-home-stage]");
+    expect(duo?.getAttribute("data-home-stage")).toBe("4");
+    // A figura do nexian carrega a classe do estágio IV.
+    expect(duo?.firstElementChild?.className).toContain("stage4");
+  });
+
+  test("nexian lateral: estágio IV marca o painel para vazar do espaço", async () => {
+    const player = makePlayer({
+      nexianSquad: [new Nexian({ ...Nexians[0], stage: 4 })],
+    });
+    const host = await render(
+      <NexianScreen player={player} createPlayer={() => undefined} />
+    );
+    const panel = host.querySelector("[data-nexian-side-stage]");
+    expect(panel?.getAttribute("data-nexian-side-stage")).toBe("4");
+    expect(panel?.className).toContain("nexianCharacterPanel");
+    expect(panel?.querySelector("[class*='nexianSideStage4']")).toBeTruthy();
+    // Opções do menu continuam presentes para clicar acima da arte.
+    expect(host.textContent).toContain("Habilidades");
+    expect(host.textContent).toContain("Evolução");
+  });
+
   test("início: botão Pontos abre menu e distribui em todos os stats", async () => {
     const player = makePlayer();
     let saved = 0;

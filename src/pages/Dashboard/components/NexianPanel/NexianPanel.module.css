@@ -530,13 +530,34 @@
   justify-content: center;
   gap: 0;
 }
-.duo .stage1 { height: 108%; }
-.duo .stage2 { height: 116%; }
-.duo .stage3 { height: 126%; }
-.humanFigure { height: 96%; margin-left: -7%; }
+/* Humano = estágio I, nexian cresce por estágio (Humberto,
+   30/12): alturas no root (--home-duo-*), pés ancorados no
+   chão do painel no web e no mobile -- nada de dupla perdida
+   no topo. O teto antigo de 196px da cena no mobile prendia
+   a dupla em cima; a cena agora usa a altura toda do palco. */
+.stage { align-items: stretch; }
+.scene {
+  height: 100%;
+  max-height: none;
+  align-items: flex-end;
+}
+.duo {
+  height: 100%;
+  align-items: flex-end;
+  margin-top: auto;
+}
+.duo .stage1 { height: var(--home-duo-stage1-height); }
+.duo .stage2 { height: var(--home-duo-stage2-height); }
+.duo .stage3 { height: var(--home-duo-stage3-height); }
+.duo .stage4 { height: var(--home-duo-stage4-height); }
+.humanFigure { height: var(--home-duo-human-height); margin-left: -7%; }
 @media (max-height: 500px) and (orientation: landscape) {
-  .duo .stage1 { height: 103%; }
-  .duo .stage2 { height: 110%; }
-  .duo .stage3 { height: 118%; }
-  .humanFigure { height: 93%; margin-left: -6%; }
+  .wrapper { justify-content: flex-end; }
+  .stage { flex: 1; min-height: 0; }
+  .scene { height: 100%; max-height: none; }
+  .duo .stage1 { height: var(--home-duo-stage1-height-compact); }
+  .duo .stage2 { height: var(--home-duo-stage2-height-compact); }
+  .duo .stage3 { height: var(--home-duo-stage3-height-compact); }
+  .duo .stage4 { height: var(--home-duo-stage4-height-compact); }
+  .humanFigure { height: var(--home-duo-human-height-compact); margin-left: -6%; }
 }

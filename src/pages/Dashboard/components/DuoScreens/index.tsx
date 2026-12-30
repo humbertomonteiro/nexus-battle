@@ -281,13 +281,17 @@ export function NexianScreen({
 
   return (
     <>
-      <section className={styles.characterPanel} aria-label={nexian.name}>
+      <section
+        className={`${styles.characterPanel} ${styles.nexianCharacterPanel}`}
+        aria-label={nexian.name}
+        data-nexian-side-stage={nexian.stage}
+      >
         <div className={styles.characterScene}>
           <div
             ref={characterFigureRef}
-            className={`${styles.characterFigureWrap} ${
-              evolutionFx ? styles.characterFigureHidden : ""
-            }`}
+            className={`${styles.characterFigureWrap} ${styles.nexianFigureWrap} ${
+              styles[`nexianSideStage${Math.min(4, Math.max(1, nexian.stage))}`]
+            } ${evolutionFx ? styles.characterFigureHidden : ""}`}
             data-evolving={evolutionFx ? "true" : undefined}
           >
             <NexianFigure

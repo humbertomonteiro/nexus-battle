@@ -401,6 +401,38 @@
   --support-rail-top: 10.6rem;
   --support-rail-top-compact: 6.9rem;
   --support-entrance-duration: 1.65s;
+  /* Início (Humberto, 30/12): o humano tem o tamanho do nexian
+     em estágio I e o nexian cresce a cada estágio, pés sempre
+     no chão do painel. O humano fica um pouco abaixo da altura
+     do estágio I porque a arte dele ocupa o quadro inteiro e a
+     do Ignis estágio I tem respiro no topo -- visualmente os
+     dois têm a mesma altura. */
+  --home-duo-human-height: 84%;
+  --home-duo-stage1-height: 90%;
+  --home-duo-stage2-height: 100%;
+  --home-duo-stage3-height: 110%;
+  --home-duo-stage4-height: 120%;
+  --home-duo-human-height-compact: 72%;
+  --home-duo-stage1-height-compact: 78%;
+  --home-duo-stage2-height-compact: 88%;
+  --home-duo-stage3-height-compact: 98%;
+  --home-duo-stage4-height-compact: 108%;
+  /* Tela Nexian lateral (Humberto, 30/12): estágio I dentro do
+     espaço, evoluindo vaza do painel progressivamente. Largura
+     da arte em % da cena; opções clicáveis ficam acima da arte. */
+  --nexian-side-stage1-width: 100%;
+  --nexian-side-stage2-width: 130%;
+  --nexian-side-stage3-width: 165%;
+  --nexian-side-stage4-width: 205%;
+  --nexian-side-stage1-width-compact: 100%;
+  --nexian-side-stage2-width-compact: 116%;
+  --nexian-side-stage3-width-compact: 134%;
+  --nexian-side-stage4-width-compact: 150%;
+  /* No mobile a cena é baixa: a altura também cresce para a
+     arte vazar de verdade, não só alargar o quadro. */
+  --nexian-side-stage2-height-compact: 104%;
+  --nexian-side-stage3-height-compact: 110%;
+  --nexian-side-stage4-height-compact: 118%;
   --grade-badge-size-sm: 24px;
   --grade-badge-size-md: 30px;
   --grade-badge-size-lg: 36px;

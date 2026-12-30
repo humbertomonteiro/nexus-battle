@@ -276,7 +276,18 @@ Antes de escrever CSS novo, procure o componente que já resolve:
   8 stats, com teto por stat (HP paga 2 por ponto). Início
   (28/12): centro sem nome nem stats, personagens maiores e
   só o botão de pontos; menu da direita do início só com o
-  botão de Batalha;
+  botão de Batalha; na dupla do início o humano tem o
+  tamanho do nexian em estágio I e o nexian cresce a cada
+  estágio (I–IV, alturas `--home-duo-*` no root, estágio IV
+  com tamanho próprio), pés sempre ancorados no chão do
+  painel no web e no mobile paisagem -- a cena usa a altura
+  toda do palco, sem teto prendendo a dupla no topo (30/12).
+  Na tela Nexian, o painel lateral segue a mesma ideia: estágio
+  I dentro do espaço, evoluindo a arte vaza do painel
+  progressivamente (larguras `--nexian-side-*` no root), com
+  rail, menu de opções, nome/meta e header sempre visíveis e
+  clicáveis acima da arte; o painel do alquimista fica normal,
+  sem vazamento (30/12);
 - `GradeBadge` — grau sempre num círculo meio dentro / meio fora do
   canto superior direito da placa, do box ou do círculo (relíquias no
   Fundir/alquimista/inventário/criada e habilidades no kit e na

@@ -59,7 +59,10 @@ Não faça design “de qualquer jeito” nem recrie um padrão local para uma t
   centro troca, direita é o contexto sem voltar/trocar, atalhos 1-4
   e última aba lembrada. Header sem indicador de caminho, com imagem
   pequena do guerreiro à esquerda do nome. Início sem nome/stats no
-  centro: personagens maiores e só o botão de pontos. Inventário com
+  centro: personagens maiores e só o botão de pontos; humano
+  do tamanho do nexian estágio I, nexian cresce por estágio
+  (I–IV, `--home-duo-*`), pés no chão do painel web e mobile.
+  Inventário com
   menu direito em linhas, só filtros por ícone ao lado do input
   de busca numa linha só no topo do centro (sem funil
   decorativo, sem botão DEV, sem botão abrindo popup), itens com fundo dark
