@@ -285,6 +285,9 @@ Antes de escrever CSS novo, procure o componente que já resolve:
   o numeral romano e toda grade reserva respiro no topo/direita para
   o selo não ser cortado nem escondido -- no mobile, os círculos de
   relíquia encolhem e os anexos ficam abaixo da principal, visíveis.
+  Na skill de batalha no mobile, grau/dano/cooldown são selos
+  meio fora/meio dentro um pouco mais para dentro (pouco gap):
+  dano à esquerda do grau, cooldown na ponta inferior esquerda.
   Painel central nunca rola no eixo x: só o y rola, conteúdo largo
   encolhe/quebra dentro dele. No Aprimorar, o deck ativo em batalha
   leva um ícone pequeno de deck no canto do botão da fonte;

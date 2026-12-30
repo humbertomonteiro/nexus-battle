@@ -182,7 +182,11 @@ Não faça design “de qualquer jeito” nem recrie um padrão local para uma t
   mobile com margin da lateral; slots do oponente abertos no
   mobile (olho ou turno dele) escondem os suportes dele —
   fechar traz de volta; efeitos sob o life menores,
-  começando sempre da lateral da tela para dentro. Reação do elmo sempre
+  começando sempre da lateral da tela para dentro. Selos da
+  skill no mobile (4ª rodada): grau, dano e cooldown meio
+  fora/meio dentro, um pouco mais para dentro, pouco gap;
+  dano à esquerda do grau, cooldown na ponta inferior
+  esquerda. Reação do elmo sempre
   "Anular desvio das perneiras" (só perneiras, não
   Instinto/Ilusão/escudo). Menu lateral direito do player sem scroll no
   eixo x: só o y rola e os títulos cabem na lateral compacta

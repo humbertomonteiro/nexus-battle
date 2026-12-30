@@ -12959,3 +12959,70 @@
   .supportRail { transition: none; }
   .supportRailConcealed { transform: none; }
 }
+
+/* ══ Selos da skill no mobile (Humberto, 30/12, 4ª rodada) ══
+   Grau, dano e cooldown no mesmo padrão: selo meio fora /
+   meio dentro, um pouco mais para dentro que o selo comum,
+   para precisar de pouco gap entre skills. Dano do mesmo
+   jeito (número), à esquerda do grau na borda superior;
+   cooldown na ponta inferior esquerda. Nome ganha a largura
+   que dano/cooldown ocupavam dentro do box. Desktop intacto. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .skillZone .skillBarSkills {
+    gap: var(--space-2) 6px;
+    padding: 6px 10px var(--space-1) var(--space-2);
+  }
+  .skillZone .skillPlaque {
+    grid-template-columns: var(--battle-skill-orb-compact) minmax(0, 1fr);
+    padding: 3px var(--space-2) 3px 6px;
+  }
+  .skillZone .skillPlaqueBody { padding-right: 46px; }
+  /* Grau: meio fora/meio dentro, mais para dentro. */
+  .skillZone [data-grade-badge] {
+    transform: translate(28%, -28%);
+  }
+  /* Dano: selo na borda superior, à esquerda do grau. */
+  .skillZone .skillDamage {
+    position: absolute;
+    grid-column: auto;
+    grid-row: auto;
+    justify-self: auto;
+    top: 0;
+    right: 4px;
+    z-index: 4;
+    min-width: 26px;
+    height: 20px;
+    display: grid;
+    place-items: center;
+    padding: 0 var(--space-1);
+    font-size: 0.8rem;
+    color: var(--grade-badge-text);
+    background: var(--grade-badge-bg);
+    border: 1px solid var(--grade-badge-border);
+    border-radius: var(--radius-pill);
+    box-shadow: var(--grade-badge-shadow);
+    transform: translateY(-28%);
+    pointer-events: none;
+  }
+  .skillZone .skillPlaque:has([data-grade-badge]) .skillDamage {
+    right: 24px;
+  }
+  /* Cooldown: selo na ponta inferior esquerda. */
+  .skillZone .skillCooldownOrb {
+    position: absolute;
+    grid-column: auto;
+    grid-row: auto;
+    justify-self: auto;
+    top: auto;
+    right: auto;
+    left: 0;
+    bottom: 0;
+    z-index: 4;
+    min-width: 28px;
+    height: 20px;
+    padding: 0 3px;
+    border-radius: var(--radius-pill);
+    transform: translate(-28%, 28%);
+    pointer-events: none;
+  }
+}
