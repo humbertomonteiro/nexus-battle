@@ -64,7 +64,7 @@ import {
   type SupportIconKind,
 } from "../../ui/icons";
 import NexianFigure from "../../ui/NexianFigure";
-import StoryCharacterFigure from "../../ui/StoryCharacterFigure";
+import StorySpeech from "../../ui/StorySpeech";
 import EvolutionFx from "../../ui/EvolutionFx";
 import { Nexians } from "../../data/NexiansData";
 import type { SupportOption } from "../../core/entities/Battle";
@@ -132,7 +132,6 @@ import { CATEGORY_LABELS } from "../../core/services/Skills";
 import { formatStatValue } from "../../core/services/SoftCaps";
 import {
   emptyStoryFlags,
-  storyCharactersInLine,
   storyOutcome,
   storyStars,
   type StoryBattleSnapshot,
@@ -3005,6 +3004,11 @@ function BattleArenaInner({
             animate={{ opacity: 1 }}
             transition={{ duration: 0.5 }}
           >
+            <div className={styles.battleEndStage}>
+              {story && storyResult === "completed" &&
+                story.stage.dialogueAfter.map((line) => (
+                  <StorySpeech key={line.text} line={line} compact />
+                ))}
             <motion.div
               className={`${styles.battleEndCard} ${
                 winner === "player1"
@@ -3072,31 +3076,6 @@ function BattleArenaInner({
                       ))}
                     </div>
                   )}
-                  {storyResult === "completed" &&
-                    story.stage.dialogueAfter.map((line) => (
-                      <div
-                        key={line.text}
-                        className={styles.storyDialogueBlock}
-                      >
-                        <div
-                          className={styles.storyDialogueCast}
-                          aria-label="Personagens em cena"
-                        >
-                          {storyCharactersInLine(line).map((name, i) => (
-                            <StoryCharacterFigure
-                              key={name}
-                              name={name}
-                              active={name === line.speaker}
-                              flip={i % 2 === 1}
-                              className={styles.storyDialogueCharacter}
-                            />
-                          ))}
-                        </div>
-                        <p className={styles.storyDialogueLine}>
-                          <strong>{line.speaker}:</strong> {line.text}
-                        </p>
-                      </div>
-                    ))}
                   {storyResult === "defeat" && (
                     <p className={styles.resultSub}>
                       Sem perda: tente de novo quando quiser.
@@ -3274,6 +3253,7 @@ function BattleArenaInner({
                 )}
               </div>
             </motion.div>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>

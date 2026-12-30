@@ -6,7 +6,7 @@ import BattleArena from "../BattleArena";
 import GameHeader from "../../ui/GameHeader";
 import GameButton from "../../ui/GameButton";
 import NexianFigure from "../../ui/NexianFigure";
-import StoryCharacterFigure from "../../ui/StoryCharacterFigure";
+import StorySpeech from "../../ui/StorySpeech";
 import { humanArt } from "../../ui/nexianArt";
 import { setMusicTheme } from "../../ui/battleSounds";
 import {
@@ -23,12 +23,12 @@ import {
   STORY_CHAPTER1,
   STORY_CHAPTER2,
   STORY_CHAPTER3,
+  STORY_CHAPTER4,
   STORY_STAGES,
   STORY_PROLOGUE,
   storyEnergyCost,
   storyOpponent,
   storyPlayerDeck,
-  storyCharactersInLine,
   storyStageUnlocked,
   type StoryStageDef,
 } from "../../core/services/StoryMode";
@@ -145,18 +145,9 @@ export default function StoryMode() {
         style={{ backgroundImage: `url(${screen.background})` }}
       >
         <div className={styles.prologueShade} />
-        <div className={styles.prologueCast} aria-label="Personagens em cena">
-          {screen.characters.map((name, i) => (
-            <StoryCharacterFigure
-              key={name}
-              name={name}
-              active={line?.speaker === name}
-              flip={i % 2 === 1}
-              className={styles.prologueCharacter}
-            />
-          ))}
-        </div>
-        <div className={styles.prologueCard}>
+        <div className={styles.prologueStage}>
+          {line && <StorySpeech line={line} cast={screen.characters} />}
+          <div className={styles.prologueCard}>
           <div className={styles.prologueDots} aria-hidden="true">
             {STORY_PROLOGUE.map((item, i) => (
               <span
@@ -171,11 +162,6 @@ export default function StoryMode() {
           </div>
           <h2 className={styles.prologueTitle}>{screen.title}</h2>
           <p className={styles.prologueText}>{screen.text}</p>
-          {line && (
-            <p className={styles.prologueSpeech}>
-              <strong>{line.speaker}:</strong> “{line.text}”
-            </p>
-          )}
           <div className={styles.dialogueActions}>
             <GameButton variant="ghost" onClick={finishPrologue}>
               Pular prólogo
@@ -193,6 +179,7 @@ export default function StoryMode() {
             >
               {last ? "Começar capítulo 1" : "Continuar"}
             </GameButton>
+          </div>
           </div>
         </div>
       </div>
@@ -249,6 +236,7 @@ export default function StoryMode() {
             { chapter: 1, stages: STORY_CHAPTER1, sub: "Academia das Escamas Eternas" },
             { chapter: 2, stages: STORY_CHAPTER2, sub: "Prova da Academia" },
             { chapter: 3, stages: STORY_CHAPTER3, sub: "Rastro do informante" },
+            { chapter: 4, stages: STORY_CHAPTER4, sub: "O renegado" },
           ].map(({ chapter, stages, sub }) => (
             <div key={chapter}>
               <h1 className={styles.chapterTitle}>
@@ -417,25 +405,14 @@ export default function StoryMode() {
           aria-modal="true"
           aria-label={`Diálogo da fase ${selected.number}`}
         >
-          <motion.div
-            className={styles.dialogueCard}
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.3 }}
-          >
-            <div className={styles.dialogueCast} aria-label="Personagens em cena">
-              {storyCharactersInLine(line).map((name, i) => (
-                <StoryCharacterFigure
-                  key={name}
-                  name={name}
-                  active={name === line.speaker}
-                  flip={i % 2 === 1}
-                  className={styles.dialogueCharacter}
-                />
-              ))}
-            </div>
-            <p className={styles.dialogueSpeaker}>{line.speaker}</p>
-            <p className={styles.dialogueText}>{line.text}</p>
+          <div className={styles.dialogueStage}>
+            <StorySpeech line={line} />
+            <motion.div
+              className={styles.dialogueCard}
+              initial={{ opacity: 0, y: 24 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.3 }}
+            >
             <div className={styles.dialogueActions}>
               <GameButton
                 variant="ghost"
@@ -460,7 +437,8 @@ export default function StoryMode() {
                 )}
               </GameButton>
             </div>
-          </motion.div>
+            </motion.div>
+          </div>
         </div>
       )}
     </div>

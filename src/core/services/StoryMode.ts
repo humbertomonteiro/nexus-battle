@@ -61,7 +61,12 @@ export type StoryStageId =
   | "cap3-fase2"
   | "cap3-fase3"
   | "cap3-fase4"
-  | "cap3-fase5";
+  | "cap3-fase5"
+  | "cap4-fase1"
+  | "cap4-fase2"
+  | "cap4-fase3"
+  | "cap4-fase4"
+  | "cap4-fase5";
 
 export interface StoryUnlocks {
   deck: boolean;
@@ -159,6 +164,11 @@ const STAGE_IDS: StoryStageId[] = [
   "cap3-fase3",
   "cap3-fase4",
   "cap3-fase5",
+  "cap4-fase1",
+  "cap4-fase2",
+  "cap4-fase3",
+  "cap4-fase4",
+  "cap4-fase5",
 ];
 
 export function normalizeStoryState(raw: unknown): StoryState {
@@ -241,6 +251,7 @@ export const STORY_CHARACTERS = [
   "Mentis",
   "Sylphira",
   "Jeneryn",
+  "O Renegado",
 ] as const;
 
 const STORY_ALIASES: Record<string, string> = {
@@ -251,6 +262,8 @@ const STORY_ALIASES: Record<string, string> = {
   Edran: "Edran Veyl",
   professor: "Edran Veyl",
   fugitivo: "Drakony Fugitivo",
+  renegado: "O Renegado",
+  informante: "O Renegado",
 };
 
 /**
@@ -282,7 +295,7 @@ export type StoryEndKind =
 
 export interface StoryStageDef {
   id: StoryStageId;
-  chapter: 1 | 2 | 3;
+  chapter: 1 | 2 | 3 | 4;
   number: number;
   title: string;
   /** Humano do outro lado (null = nexian sem parceiro). */
@@ -836,11 +849,120 @@ export const STORY_CHAPTER3: StoryStageDef[] = [
   },
 ];
 
-/** Todos os nós do mapa inicial, capítulos 1 a 3. */
+
+/**
+ * Capítulo 4 — O renegado (nós 16-20, Fase 12). Conceito A
+ * aprovado no contexto: humano ex-alquimista, informante dos
+ * dois lados e ligado às armas biológicas. Ele não luta de
+ * cara: testa Aren com mercenários nexianos contratados e só
+ * aparece no nó final, onde foge depois de propor um acordo.
+ * Nome próprio e arte ficam para criar com Humberto; em tela
+ * ele é "O Renegado", silhueta honesta sem arte de outro.
+ * A criação biológica NÃO é antecipada aqui: continua no
+ * nível 30 até Humberto decidir; o capítulo entrega receita
+ * e materiais, não o sistema.
+ */
+export const STORY_CHAPTER4: StoryStageDef[] = [
+  {
+    id: "cap4-fase1", chapter: 4, number: 16, title: "Sombra paga",
+    humanName: "O Renegado", nexianName: "Varkoth",
+    opponentLevel: 14, opponentStage: 1, endKind: "win",
+    synergyCap: null, playerCardTypes: null, enemyHasCards: true,
+    coins: 2000, xp: 1100,
+    materials: { "corrupted-fragment": 3, "relic-fragment": 2 },
+    starObjectives: ["Vencer Varkoth", "Vencer com Ignis acima de metade do HP", "Usar uma reação"],
+    unlockLabel: null, background: "/assets/historia/esconderijo-fugitivo.webp",
+    dialogueBefore: [
+      { speaker: "Ignis", text: "O Varkoth voltou — e agora tem um humano materializando cards para ele." },
+      { speaker: "O Renegado", text: "Não é parceiro, garoto. É contrato. Mostre se vale o preço.", mentions: ["Aren Voss", "Varkoth"] },
+    ],
+    dialogueAfter: [
+      { speaker: "O Renegado", text: "Interessante. O informante que vocês procuram... sou eu.", mentions: ["Aren Voss", "Ignis"] },
+      { speaker: "Aren Voss", text: "Então para de fugir e fala quem mandou os nexians.", mentions: ["O Renegado"] },
+    ],
+  },
+  {
+    id: "cap4-fase2", chapter: 4, number: 17, title: "Ferrão contratado",
+    humanName: "O Renegado", nexianName: "Mentis",
+    opponentLevel: 15, opponentStage: 1, endKind: "win",
+    synergyCap: null, playerCardTypes: null, enemyHasCards: true,
+    coins: 2200, xp: 1200,
+    materials: { "elemental-core": 3, "fiber-rare": 2 },
+    starObjectives: ["Vencer Mentis", "Evoluir temporariamente", "Vencer com Ignis acima de metade do HP"],
+    unlockLabel: null, background: "/assets/historia/campo-missao.webp",
+    dialogueBefore: [
+      { speaker: "O Renegado", text: "Um teste só não paga informação. Mentis, ferrão nele.", mentions: ["Aren Voss", "Ignis"] },
+      { speaker: "Ignis", text: "Ele está medindo a gente, Aren. Não entra no jogo dele.", mentions: ["O Renegado", "Aren Voss"] },
+    ],
+    dialogueAfter: [
+      { speaker: "O Renegado", text: "A receita biológica que caiu no esconderijo? Fui eu que deixei cair.", mentions: ["Aren Voss"] },
+      { speaker: "Edran Veyl", text: "Arma biológica não é brinquedo, renegado. Você sabe o risco.", mentions: ["O Renegado"] },
+    ],
+  },
+  {
+    id: "cap4-fase3", chapter: 4, number: 18, title: "Ilusão comprada",
+    humanName: "O Renegado", nexianName: "Sylphira",
+    opponentLevel: 16, opponentStage: 1, endKind: "win",
+    synergyCap: null, playerCardTypes: null, enemyHasCards: true,
+    coins: 2400, xp: 1300,
+    materials: { "elemental-essence": 3, "relic-fragment": 2 },
+    starObjectives: ["Vencer Sylphira", "Usar uma reação", "Evoluir temporariamente"],
+    unlockLabel: null, background: "/assets/historia/arena-academia.webp",
+    dialogueBefore: [
+      { speaker: "Mira Sonem", text: "Ele trouxe a Sylphira para dentro da arena de novo, Aren.", mentions: ["O Renegado", "Aren Voss"] },
+      { speaker: "O Renegado", text: "Ilusão separa quem enxerga de quem só bate forte.", mentions: ["Sylphira", "Aren Voss", "Ignis"] },
+    ],
+    dialogueAfter: [
+      { speaker: "Amber", text: "Ele vende para os dois lados, Aren. Não confia nele ainda.", mentions: ["O Renegado", "Aren Voss"] },
+      { speaker: "O Renegado", text: "Confiança é cara. Informação, nem tanto.", mentions: ["Aren Voss"] },
+    ],
+  },
+  {
+    id: "cap4-fase4", chapter: 4, number: 19, title: "Muralha alugada",
+    humanName: "O Renegado", nexianName: "Jeneryn",
+    opponentLevel: 17, opponentStage: 1, endKind: "win",
+    synergyCap: null, playerCardTypes: null, enemyHasCards: true,
+    coins: 2600, xp: 1400,
+    materials: { "metal-rare": 2, "vigor-crystal": 1, "corrupted-fragment": 2 },
+    starObjectives: ["Vencer Jeneryn", "Vencer com Ignis acima de metade do HP", "Evoluir temporariamente"],
+    unlockLabel: null, background: "/assets/historia/campo-missao.webp",
+    dialogueBefore: [
+      { speaker: "Ignis", text: "Jeneryn de novo, agora com cards. A muralha ficou pior.", mentions: ["O Renegado"] },
+      { speaker: "O Renegado", text: "Último teste, garoto. Quebra a muralha e a gente conversa.", mentions: ["Aren Voss", "Jeneryn"] },
+    ],
+    dialogueAfter: [
+      { speaker: "O Renegado", text: "Você passou. Amanhã, no esconderijo, eu apareço de verdade.", mentions: ["Aren Voss", "Ignis"] },
+      { speaker: "Edran Veyl", text: "Vamos juntos, Aren. Renegado encurralado morde.", mentions: ["Aren Voss", "O Renegado"] },
+    ],
+  },
+  {
+    id: "cap4-fase5", chapter: 4, number: 20, title: "O acordo do renegado",
+    humanName: "O Renegado", nexianName: "Varkoth",
+    opponentLevel: 17, opponentStage: 2, endKind: "flee",
+    synergyCap: null, playerCardTypes: null, enemyHasCards: true,
+    coins: 3200, xp: 1600,
+    materials: { "scroll-biological-armor-people": 1, "corrupted-fragment": 3, "elemental-core": 3 },
+    starObjectives: ["Fazer o renegado recuar", "Vencer com Ignis acima de metade do HP", "Evoluir temporariamente"],
+    unlockLabel: "Receita biológica de armadura",
+    background: "/assets/historia/esconderijo-fugitivo.webp",
+    dialogueBefore: [
+      { speaker: "O Renegado", text: "Eu larguei a Academia, Aren. Mas não larguei o que aprendi nela.", mentions: ["Aren Voss"] },
+      { speaker: "Aren Voss", text: "Então prova: quem está montando as armas biológicas?", mentions: ["O Renegado"] },
+      { speaker: "Ignis", text: "Cuidado. O Varkoth dele já está em estágio II.", mentions: ["O Renegado", "Aren Voss"] },
+    ],
+    dialogueAfter: [
+      { speaker: "O Renegado", text: "Acordo: eu sumo, vocês ficam com a receita. O nome que procuram vem depois.", mentions: ["Aren Voss", "Ignis"] },
+      { speaker: "Ignis", text: "Ele fugiu de novo... mas deixou o rastro aberto.", mentions: ["O Renegado"] },
+    ],
+  },
+];
+
+/** Todos os nós do mapa inicial, capítulos 1 a 4. */
 export const STORY_STAGES: StoryStageDef[] = [
   ...STORY_CHAPTER1,
   ...STORY_CHAPTER2,
   ...STORY_CHAPTER3,
+  ...STORY_CHAPTER4,
 ];
 
 export function storyStageById(id: StoryStageId): StoryStageDef {

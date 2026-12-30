@@ -1,6 +1,7 @@
 import type { NexianElement } from "../core/types/Types";
 import { humanArt } from "./nexianArt";
 import NexianFigure from "./NexianFigure";
+import { HumanIcon } from "./icons";
 import styles from "./StoryCharacterFigure.module.css";
 
 /**
@@ -38,7 +39,6 @@ export default function StoryCharacterFigure({
 }: Props) {
   const human = humanArt(name);
   const nexian = NEXIAN_LOOK[name];
-  if (!human && !nexian) return null;
   return (
     <figure
       className={`${styles.figure} ${active ? styles.active : ""} ${className}`}
@@ -55,7 +55,7 @@ export default function StoryCharacterFigure({
             e.currentTarget.style.visibility = "hidden";
           }}
         />
-      ) : (
+      ) : nexian ? (
         <NexianFigure
           name={name}
           stage={nexian.stage}
@@ -63,6 +63,12 @@ export default function StoryCharacterFigure({
           flip={flip}
           className={styles.nexian}
         />
+      ) : (
+        // Sem arte ainda (O Renegado, Fase 12): silhueta honesta
+        // com nome, nunca arte de outro personagem.
+        <div className={styles.silhouette} aria-hidden="true">
+          <HumanIcon size={72} />
+        </div>
       )}
       <figcaption className={styles.name}>{name}</figcaption>
     </figure>

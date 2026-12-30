@@ -67,3 +67,14 @@
     transition: none;
   }
 }
+
+.silhouette {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: min(150px, 70%);
+  display: grid;
+  place-items: end center;
+  color: var(--color-neutral-500);
+  opacity: 0.75;
+  filter: drop-shadow(0 14px 18px color-mix(in srgb, var(--color-black) 62%, transparent));
+}

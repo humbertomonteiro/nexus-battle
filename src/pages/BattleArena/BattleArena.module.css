@@ -13691,3 +13691,20 @@
     pointer-events: none;
   }
 }
+
+/* Fim de missão: falas fora e acima do box (Humberto 30/12),
+   elenco + balão sobre o cartão de resultado/recompensa. */
+.battleEndStage {
+  width: min(600px, 100%);
+  max-height: 94dvh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.battleEndStage .battleEndCard {
+  width: 100%;
+  flex: none;
+}

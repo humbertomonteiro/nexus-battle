@@ -1,0 +1,92 @@
+/* Fala acima da caixa narrativa (Humberto 30/12): elenco em
+   pé sobre a caixa, balão encostando na borda superior dela.
+   O balão fica fora do box; a cauda aponta para a caixa. */
+
+.speech {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+}
+
+.cast {
+  width: min(880px, 96vw);
+  height: 38dvh;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: clamp(4px, 2vw, 28px);
+}
+
+.character {
+  flex: 1 1 0;
+  max-width: 300px;
+  height: 100%;
+}
+
+.bubble {
+  position: relative;
+  margin: -0.4rem 0 -0.85rem;
+  max-width: min(640px, calc(100% - 32px));
+  padding: 10px 14px;
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius-box-large);
+  background: var(--popup-bg);
+  box-shadow: var(--popup-shadow);
+  font-family: var(--font-body);
+  font-size: 1.04rem;
+  line-height: 1.45;
+  color: var(--color-text-soft);
+  text-align: left;
+}
+
+.bubble strong {
+  color: var(--color-gold-200);
+  font-family: var(--font-title);
+}
+
+/* Cauda do balão descendo para a caixa narrativa. */
+.bubble::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -9px;
+  width: 16px;
+  height: 16px;
+  transform: translateX(-50%) rotate(45deg);
+  border-right: 1px solid var(--border-gold);
+  border-bottom: 1px solid var(--border-gold);
+  background: var(--popup-bg);
+}
+
+.compact .cast {
+  height: 104px;
+  width: min(560px, 92vw);
+}
+
+.compact .character {
+  max-width: 150px;
+}
+
+.compact .bubble {
+  font-size: 0.92rem;
+  padding: 7px 11px;
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .cast {
+    height: 30dvh;
+  }
+
+  .bubble {
+    font-size: 0.88rem;
+    padding: 7px 10px;
+  }
+
+  .compact .cast {
+    height: 72px;
+  }
+}

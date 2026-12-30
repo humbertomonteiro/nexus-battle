@@ -7,6 +7,7 @@ import {
   STORY_CHAPTER1,
   STORY_CHAPTER2,
   STORY_CHAPTER3,
+  STORY_CHAPTER4,
   STORY_STAGES,
   STORY_PROLOGUE,
   amberTemplate,
@@ -420,7 +421,7 @@ describe("Capítulo 3 — Rastro do informante (nós 11-15)", () => {
       "Jeneryn",
       "Tharok",
     ]);
-    expect(STORY_STAGES).toHaveLength(15);
+    expect(STORY_STAGES).toHaveLength(20);
     expect(STORY_CHAPTER3.slice(0, 4).every((s) => !s.enemyHasCards)).toBe(
       true
     );
@@ -437,5 +438,42 @@ describe("Capítulo 3 — Rastro do informante (nós 11-15)", () => {
     player.completeStoryStage(STORY_CHAPTER3[4], 1);
     expect(player.mainNexian.level).toBe(15);
     expect(player.realEconomy.materials["drakony-scale"]).toBe(10);
+  });
+});
+
+describe("Capítulo 4 — O renegado (nós 16-20, Fase 12)", () => {
+  test("renegado testa com mercenários e foge no acordo final", () => {
+    expect(STORY_CHAPTER4.map((s) => s.number)).toEqual([16, 17, 18, 19, 20]);
+    expect(STORY_CHAPTER4.map((s) => s.nexianName)).toEqual([
+      "Varkoth",
+      "Mentis",
+      "Sylphira",
+      "Jeneryn",
+      "Varkoth",
+    ]);
+    expect(STORY_CHAPTER4.every((s) => s.humanName === "O Renegado")).toBe(true);
+    expect(STORY_CHAPTER4.every((s) => s.enemyHasCards)).toBe(true);
+    expect(STORY_CHAPTER4[4].endKind).toBe("flee");
+    expect(STORY_CHAPTER4[4].opponentStage).toBe(2);
+    for (const stage of STORY_CHAPTER4) {
+      expect(stage.dialogueBefore.length).toBeLessThanOrEqual(3);
+      expect(stage.dialogueAfter.length).toBeLessThanOrEqual(2);
+      expect(storyOpponent(stage).name).toBe("O Renegado");
+    }
+    // Quem fala/é mencionado aparece: renegado entra no elenco.
+    expect(
+      storyCharactersInLine(STORY_CHAPTER4[0].dialogueAfter[0])
+    ).toContain("O Renegado");
+  });
+
+  test("capítulo 4 só abre depois do 15 e não antecipa biológica", () => {
+    const state = newStoryState();
+    expect(storyStageUnlocked(state, STORY_CHAPTER4[0])).toBe(false);
+    state.completed.push("cap3-fase5");
+    expect(storyStageUnlocked(state, STORY_CHAPTER4[0])).toBe(true);
+    // Receita/material sim; sistema de criação continua nível 30
+    // (nenhum unlock novo no capítulo).
+    expect(STORY_CHAPTER4[4].materials["scroll-biological-armor-people"]).toBe(1);
+    expect(Object.keys(state.unlocks)).not.toContain("biological");
   });
 });

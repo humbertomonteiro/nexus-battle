@@ -141,7 +141,15 @@ Não faça design “de qualquer jeito” nem recrie um padrão local para uma t
   duelo com Tharok levando o Ignis ao nível 15 (evolução
   permanente);
   elenco sem arte usa placeholder honesto de silhueta +
-  elemento, nunca arte de outro nexian. Prólogo cânone 30/12
+  elemento, nunca arte de outro nexian. Capítulo 4 (Fase 12):
+  O Renegado (humano ex-alquimista, conceito A) testa com
+  mercenários e foge no acordo do nó 20; nome/arte dele ficam
+  para criar com Humberto (silhueta honesta) e a criação
+  biológica continua nível 30 até ele decidir antecipar.
+  Fala da história mora FORA e ACIMA da caixa narrativa
+  (`StorySpeech`: elenco em pé sobre a caixa + balão
+  encostando na borda superior, cauda para a caixa) — prólogo,
+  pré-batalha e fim de missão; diálogo nunca no meio do box. Prólogo cânone 30/12
   (canteiro/Ronan/Aren/Ignis/Edran+Tharok); quem fala ou é
   mencionado aparece em tela com nome; recompensa de missão
   não informa moeda, só materiais diferentes. Batalha 30/12:

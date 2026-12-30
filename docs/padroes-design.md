@@ -503,3 +503,14 @@ mesmo PR.
   Nharuk cabeça com chifres, Thalassai guelras/barbatana +
   gota na testa, Etheren cabeça alongada, olhos vazios e
   chifres de fumaça (`PeopleIcon` único).
+
+## História: fala acima da caixa (30/12)
+
+Diálogo da história nunca fica no meio do box narrativo. O
+componente `StorySpeech` põe o elenco em pé **sobre** a caixa
+e o balão de fala fora dela, encostando na borda superior com
+cauda apontando para a caixa — prólogo, diálogo pré-batalha e
+fim de missão (compacto) usam o mesmo padrão. Quem fala vem em
+destaque com nome; quem é mencionado aparece ao lado. Personagem
+sem arte ainda (O Renegado, capítulo 4) é silhueta honesta com
+nome, nunca arte de outro.

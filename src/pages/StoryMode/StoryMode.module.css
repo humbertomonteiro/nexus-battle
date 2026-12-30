@@ -305,20 +305,7 @@
   box-sizing: border-box;
 }
 
-.dialogueSpeaker {
-  margin: 0 0 6px;
-  font-family: var(--font-title);
-  color: var(--color-gold-200);
-  letter-spacing: 0.6px;
-}
 
-.dialogueText {
-  margin: 0 0 16px;
-  font-family: var(--font-body);
-  font-size: 1.08rem;
-  color: var(--color-text-soft);
-  min-height: 2.6em;
-}
 
 .dialogueActions {
   display: flex;
@@ -400,10 +387,7 @@
     font-size: 1.05rem;
   }
 
-  .dialogueText {
-    min-height: 0;
   }
-}
 
 /* Humanos da história ao lado do nexian / no diálogo. */
 .humanFigure {
@@ -509,77 +493,18 @@
 
 /* Personagem em tela (Humberto 30/12): quem fala em destaque,
    quem é mencionado ao lado, todos com nome. */
-.prologueCast {
-  position: absolute;
-  left: 50%;
-  bottom: 37dvh;
-  transform: translateX(-50%);
-  width: min(880px, 96vw);
-  height: 55dvh;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  gap: clamp(4px, 2vw, 28px);
-  pointer-events: none;
-}
 
-.prologueCharacter {
-  flex: 1 1 0;
-  max-width: 300px;
-  height: 100%;
-}
 
-.prologueSpeech {
-  margin: 0 0 16px;
-  padding: 10px 12px;
-  border-left: 3px solid var(--color-gold-400);
-  border-radius: var(--radius-sm);
-  background: var(--box-bg-soft);
-  font-family: var(--font-body);
-  font-size: 1.04rem;
-  line-height: 1.45;
-  color: var(--color-text-soft);
-}
 
-.prologueSpeech strong {
-  color: var(--color-gold-200);
-  font-family: var(--font-title);
-}
 
-.dialogueCast {
-  height: 190px;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  gap: clamp(4px, 2vw, 22px);
-  margin-bottom: 8px;
-  overflow: hidden;
-}
 
-.dialogueCharacter {
-  flex: 1 1 0;
-  max-width: 190px;
-  height: 100%;
-}
 
 @media (max-width: 900px) {
-  .prologueCast {
-    bottom: 27dvh;
-    height: 48dvh;
-  }
 
-  .dialogueCast {
-    height: 118px;
   }
-}
 
 
 @media (max-height: 500px) and (orientation: landscape) {
-  .prologueCast {
-    bottom: 57dvh;
-    height: 42dvh;
-    width: min(760px, 96vw);
-  }
 
   .prologueCard {
     width: min(720px, calc(100% - 24px));
@@ -602,9 +527,28 @@
     line-height: 1.35;
   }
 
-  .prologueSpeech {
-    margin-bottom: 8px;
-    padding: 7px 10px;
-    font-size: 0.88rem;
   }
+
+/* Fala fora e acima da caixa (Humberto 30/12): palco em
+   coluna -- StorySpeech (elenco + balão) sobre a caixa
+   narrativa/ações, balão encostando na borda superior. */
+.prologueStage {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.dialogueStage {
+  width: min(640px, 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.dialogueStage .dialogueCard {
+  width: 100%;
 }
