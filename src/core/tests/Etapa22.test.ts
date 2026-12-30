@@ -180,7 +180,7 @@ describe("mana crescente (curva do round)", () => {
     expect(state.player2.mana).toBeLessThanOrEqual(10);
   });
 
-  test("gasto reativo desconta do enchimento seguinte", () => {
+  test("escudo reativo usa mana sobrando e não come o próximo turno", () => {
     const battle = new Battle(
       makePlayerProps("A", 18, ["Escudo Leve", "Escudo de Basalto"]),
       makePlayerProps("B", 10)
@@ -207,8 +207,9 @@ describe("mana crescente (curva do round)", () => {
     battle.executePassAction("player2"); // round 3
     const state = battle.getBattleState();
     expect(state.round).toBe(3);
-    // Teto 3 menos 1 gasto na reação = começa com 2, sem mana cheia.
-    expect(state.player1.mana).toBe(2);
+    // Humberto 30/12: reação pagou só a mana sobrando (2 -> 1);
+    // o refill seguinte enche até o teto 3, sem desconto.
+    expect(state.player1.mana).toBe(3);
   });
 
   test("reativo fora do turno do oponente ou sem ser escudo é recusado", () => {

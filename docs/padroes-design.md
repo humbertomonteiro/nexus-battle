@@ -467,13 +467,17 @@ estilo para uma tela é o que faz cada espaço parecer feito por outra pessoa.
 
 Quando o padrão mudar, atualize este arquivo, os tokens e os testes no
 mesmo PR.
-- Reação e ícones (30/12, 4ª rodada): reação de armadura não
-  gasta nada (duração, sinergia, peça quebrada e o slot voltam)
-  se o golpe já desviaria por cálculo, Instinto ou Ilusão —
-  desvio natural pré-rolado na declaração, escondido de quem
-  decide; escudo equipado usa o pool sem reação (escolha do
-  jogador: mana sobrando materializa na janela, duas armas
-  descartam uma) e não leva símbolo de reação no card;
+- Reação e ícones (30/12, 4ª rodada): só solicitações úteis —
+  crítico e desvio natural (cálculo, Instinto, Ilusão) são
+  verificados antes de pedir reação; golpe que já desviaria
+  não solicita nada, peitoral só em crítico que acertaria,
+  perneira/manopla/escudo só em golpe que acertaria e elmo só
+  no desvio da perneira (reembolso continua como segurança).
+  Escudo equipado usa o pool; reação é só de escudo não
+  equipado, paga com mana sobrando e sem comer o próximo
+  turno, ativa com espaço livre ou arma para descartar
+  (duas armas/duas mãos descartam) e inativa com escudo nos
+  dois slots; sem símbolo de reação no card;
   perneira é o único equipamento sem debuff de velocidade
   (catálogo, criação e migração). Ícones de menu: Relíquias =
   manopla da relíquia, Forja = martelo da relíquia, Decks =

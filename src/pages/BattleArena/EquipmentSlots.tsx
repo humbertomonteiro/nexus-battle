@@ -52,7 +52,9 @@ interface Props {
   /** Reação no slot (Humberto 30/12): slot brilha com o ícone
    *  da própria peça, clique no slot reage; sem detalhe de card
    *  durante a reação (sem "Ver mais", sem hover). */
-  reactionBySlot?: Partial<Record<EquipmentSlot, { label: string }>>;
+  reactionBySlot?: Partial<
+    Record<EquipmentSlot, { label: string; glyphSlot?: EquipmentSlot }>
+  >;
   onReactSlot?: (slot: EquipmentSlot) => void;
 }
 
@@ -164,7 +166,7 @@ export default function EquipmentSlots({
               {reaction && (
                 <span className={styles.slotReactionOverlay} aria-hidden="true">
                   <span className={styles.slotReactionOrb}>
-                    <SlotGlyph slot={slot} size={34} />
+                    <SlotGlyph slot={reaction.glyphSlot ?? slot} size={34} />
                   </span>
                   <span className={styles.slotReactionLabel}>
                     {reaction.label}

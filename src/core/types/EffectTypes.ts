@@ -22,7 +22,7 @@ export interface EffectAnimationEvent {
   /** Nome do efeito (tick genérico): a arena mostra no corpo. */
   name?: string;
 }
-import type { ArmorSubclass, BiologicalIdentity, CardModifiers, CardRarity, EquipmentSlot } from "./CardsTypes";
+import type { ArmorSubclass, BiologicalIdentity, CardModifiers, CardRarity, CardType, EquipmentSlot } from "./CardsTypes";
 
 export interface Effect {
   name: string;
@@ -37,6 +37,8 @@ export interface Effect {
   slot?: EquipmentSlot;
   /** Name of the card that materialized this equipment. */
   cardName?: string;
+  /** Type of the card that materialized this equipment. */
+  cardType?: CardType;
   /** Two-handed weapon: occupies rightHand + leftHand. */
   twoHanded?: boolean;
   /** Remaining shield resistance; damage hits this before HP. */

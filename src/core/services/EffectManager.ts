@@ -29,7 +29,13 @@ export class EffectManager {
       };
     }
 
-    const existing = target.activeEffects.find((e) => e.name === effect.name);
+    // Equipment copies in different hands coexist (two shields,
+    // Humberto 30/12); same name only blocks the same slot.
+    const existing = target.activeEffects.find(
+      (e) =>
+        e.name === effect.name &&
+        (!effect.slot || !e.slot || e.slot === effect.slot)
+    );
     if (existing) {
       // Self buffs/debuffs refresh instead of stacking (25/12 cap).
       if (effect.refreshable && !existing.slot) {

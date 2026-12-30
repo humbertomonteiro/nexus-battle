@@ -185,10 +185,15 @@ Não faça design “de qualquer jeito” nem recrie um padrão local para uma t
   Instinto/Ilusão/escudo). Menu lateral direito do player sem scroll no
   eixo x: só o y rola e os títulos cabem na lateral compacta
   sem corte.
-  Reação sem gasto inútil (30/12): se o golpe já desviaria por
-  cálculo/Instinto/Ilusão, a reação devolve duração, sinergia,
-  peça e slot; escudo equipado usa pool sem reação e sem
-  símbolo de reação no card; perneira nunca tem debuff de
+  Solicitações úteis de reação (30/12): crítico e desvio natural
+  (cálculo/Instinto/Ilusão) são verificados antes de pedir
+  reação — golpe que já desviaria não solicita nada; peitoral
+  só em crítico que acertaria, perneira/manopla/escudo só em
+  golpe que acertaria, elmo só no desvio da perneira. Escudo
+  equipado usa o pool; reação é só de escudo não equipado, com
+  mana sobrando e sem comer o próximo turno, ativa com espaço
+  ou arma para descartar e inativa com escudo nos dois slots;
+  sem símbolo de reação no card; perneira nunca tem debuff de
   velocidade. Menu: Relíquias manopla, Forja martelo, Decks
   cards, Nexian cabeça do Drakony; raças são cabeças (dragão,
   lobo, inseto com ferrões, chifres, guelras+gota, alongada de

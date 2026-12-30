@@ -85,7 +85,7 @@ function describe(spec: CardSpec): string {
   if (spec.twoHanded) parts.push("Duas mãos");
   if (spec.resistancePool)
     parts.push(
-      `Reação: escudo com resistência ${spec.resistancePool} — absorve o dano antes do HP`
+      `Escudo com resistência ${spec.resistancePool} — equipado, o pool absorve o dano antes do HP; não equipado, reage com mana sobrando`
     );
   for (const change of spec.statsChanges) {
     const sign = change.value >= 0 ? "+" : "";

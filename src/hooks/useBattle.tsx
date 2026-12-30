@@ -535,7 +535,11 @@ export const useBattle = (
   const resolveReaction = useCallback(
     (
       choice:
-        | { type: "reactive"; card: NexianCard }
+        | {
+            type: "reactive";
+            card: NexianCard;
+            slot?: "rightHand" | "leftHand";
+          }
         | { type: "armor"; cardName: string }
         | { type: "pass" }
     ) => {

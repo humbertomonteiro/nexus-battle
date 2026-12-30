@@ -46,6 +46,28 @@ export function occupiedSlots(effect: ActiveEffect): EquipmentSlot[] {
   return [effect.slot];
 }
 
+/** Equipped shield (pool piece); fallback covers effects built before cardType. */
+export function isShieldEffect(effect: ActiveEffect): boolean {
+  return (
+    effect.cardType === "shield" ||
+    (!effect.cardType &&
+      Boolean(effect.slot && HAND_SLOTS.includes(effect.slot)) &&
+      (effect.resistanceMax ?? effect.resistance ?? 0) > 0 &&
+      !effect.armorSubclass)
+  );
+}
+
+/** Equipped weapon in a hand (what a reactive shield may discard). */
+export function isWeaponEffect(effect: ActiveEffect): boolean {
+  return (
+    effect.cardType === "weapon" ||
+    (!effect.cardType &&
+      Boolean(effect.slot && HAND_SLOTS.includes(effect.slot)) &&
+      !isShieldEffect(effect) &&
+      !effect.armorSubclass)
+  );
+}
+
 /**
  * Equipment cards and body slots (design v3, section 5; Etapa 2.2).
  * One item per slot; equipping over an occupied slot discards the
@@ -172,7 +194,11 @@ export class CardManager {
     return { canUse: true };
   }
 
-  useCard(card: NexianCard, wearer: EffectBearer = this.nexian): CardUseResult {
+  useCard(
+    card: NexianCard,
+    wearer: EffectBearer = this.nexian,
+    preferredSlot?: EquipmentSlot
+  ): CardUseResult {
     const validation = this.canUseCard(card);
     if (!validation.canUse) {
       return this.createFailureResult(validation.reason!);
@@ -180,7 +206,7 @@ export class CardManager {
 
     // Cards are stored equipment materialized on the partner or on
     // the human; they never deal damage and never restore HP.
-    const applied = this.applyCardEffects(card, wearer);
+    const applied = this.applyCardEffects(card, wearer, preferredSlot);
     if (!applied) {
       return this.createFailureResult(
         `${card.name} já está ativo em ${wearer.name}`
@@ -214,7 +240,8 @@ export class CardManager {
    */
   private resolvePlacement(
     card: NexianCard,
-    wearer: EffectBearer
+    wearer: EffectBearer,
+    preferredSlot?: EquipmentSlot
   ): { slot: EquipmentSlot; discarded: ActiveEffect[] } {
     if (card.twoHanded) {
       const discarded = this.getEquipped(wearer).filter((e) =>
@@ -223,6 +250,31 @@ export class CardManager {
       return { slot: "rightHand", discarded };
     }
     if (HAND_SLOTS.includes(card.slot)) {
+      const orderedHands = [
+        ...(preferredSlot && HAND_SLOTS.includes(preferredSlot)
+          ? [preferredSlot]
+          : []),
+        card.slot,
+        ...HAND_SLOTS,
+      ].filter((slot, index, all) => all.indexOf(slot) === index);
+      // Shield (Humberto, 30/12): the equipped one already uses its
+      // pool, so a new shield takes a free hand or discards a weapon
+      // -- it only replaces a shield when both hands already hold
+      // shields (own-turn materialization; reaction is inactive then).
+      if (card.cardType === "shield") {
+        for (const slot of orderedHands) {
+          if (!this.equipmentInSlot(slot, wearer))
+            return { slot, discarded: [] };
+        }
+        for (const slot of orderedHands) {
+          const occupant = this.equipmentInSlot(slot, wearer);
+          if (occupant && isWeaponEffect(occupant))
+            return { slot, discarded: [occupant] };
+        }
+        const slot = orderedHands[0];
+        const occupant = this.equipmentInSlot(slot, wearer);
+        return { slot, discarded: occupant ? [occupant] : [] };
+      }
       const occupant = this.equipmentInSlot(card.slot, wearer);
       if (!occupant) return { slot: card.slot, discarded: [] };
       const otherHand = HAND_SLOTS.find((s) => s !== card.slot)!;
@@ -237,7 +289,8 @@ export class CardManager {
 
   private applyCardEffects(
     card: NexianCard,
-    wearer: EffectBearer
+    wearer: EffectBearer,
+    preferredSlot?: EquipmentSlot
   ): { discardedNames: string[] } | null {
     if (
       card.statsChanges.length === 0 &&
@@ -246,10 +299,19 @@ export class CardManager {
     )
       return null;
 
-    const { slot, discarded } = this.resolvePlacement(card, wearer);
-    // Re-materializing the same card replaces its own previous item.
+    const { slot, discarded } = this.resolvePlacement(
+      card,
+      wearer,
+      preferredSlot
+    );
+    // Re-materializing the same card in the same slot replaces its
+    // own previous item; a second copy in the other hand coexists
+    // (two shields, Humberto 30/12).
     const sameCard = this.getEquipped(wearer).filter(
-      (e) => e.cardName === card.name && !discarded.includes(e)
+      (e) =>
+        e.cardName === card.name &&
+        e.slot === slot &&
+        !discarded.includes(e)
     );
     const toDiscard = [...discarded, ...sameCard];
     if (toDiscard.length > 0) {
@@ -287,6 +349,7 @@ export class CardManager {
       chance: 100,
       slot,
       cardName: card.name,
+      cardType: card.cardType,
       twoHanded: card.twoHanded ?? false,
       resistance: this.resistancePoolFor(card),
       resistanceMax: this.resistancePoolFor(card),

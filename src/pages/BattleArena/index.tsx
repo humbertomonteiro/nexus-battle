@@ -49,6 +49,10 @@ import EvolutionFx from "../../ui/EvolutionFx";
 import { Nexians } from "../../data/NexiansData";
 import type { SupportOption } from "../../core/entities/Battle";
 import {
+  isShieldEffect,
+  isWeaponEffect,
+} from "../../core/services/CardManager";
+import {
   parseBattleLogMessage,
   stripEmoji,
   type BattleLogLine,
@@ -1512,10 +1516,14 @@ function BattleArenaInner({
   const pendingForPlayer = pending?.decisionSide === "player1" ? pending : null;
 
   // Reação no slot (Humberto 30/12): peça equipada brilha no
-  // slot dela; escudo reativo da mão brilha no slot da mão
-  // esquerda (destino dele), segundo escudo na direita.
+  // slot dela; escudo reativo (não equipado) brilha na mão livre
+  // ou na arma que será descartada -- nunca num escudo equipado,
+  // cujo pool já absorve. Dois escudos equipados: sem reação.
   const reactionSlotActions: Partial<
-    Record<EquipmentSlot, { label: string; react: () => void }>
+    Record<
+      EquipmentSlot,
+      { label: string; glyphSlot?: EquipmentSlot; react: () => void }
+    >
   > = {};
   if (pendingForPlayer && showReaction && !battleOver) {
     const slotBySubclass: Record<string, EquipmentSlot> = {
@@ -1540,21 +1548,42 @@ function BattleArenaInner({
           resolveReaction({ type: "armor", cardName: reaction.cardName }),
       };
     }
-    pendingForPlayer.reactiveCards.slice(0, 2).forEach((card, i) => {
-      const slot: EquipmentSlot = i === 0 ? "leftHand" : "rightHand";
-      if (reactionSlotActions[slot]) return;
-      reactionSlotActions[slot] = {
-        label: "Absorver",
-        react: () => resolveReaction({ type: "reactive", card }),
-      };
-    });
+    const handSlots: ("leftHand" | "rightHand")[] = [
+      "leftHand",
+      "rightHand",
+    ];
+    const handOccupant = (slot: "leftHand" | "rightHand") =>
+      battleState.equipment.player1.find(
+        (e) => e.slot === slot || (e.twoHanded && handSlots.includes(slot))
+      );
+    const shieldCandidateSlots = [
+      ...handSlots.filter((slot) => !handOccupant(slot)),
+      ...handSlots.filter((slot) => {
+        const occupant = handOccupant(slot);
+        return occupant && isWeaponEffect(occupant) && !isShieldEffect(occupant);
+      }),
+    ].filter((slot, index, all) => all.indexOf(slot) === index);
+    pendingForPlayer.reactiveCards
+      .slice(0, shieldCandidateSlots.length)
+      .forEach((card, i) => {
+        const slot = shieldCandidateSlots[i];
+        if (!slot || reactionSlotActions[slot]) return;
+        reactionSlotActions[slot] = {
+          label: "Absorver",
+          glyphSlot: "leftHand",
+          react: () =>
+            resolveReaction({ type: "reactive", card, slot }),
+        };
+      });
   }
   const reactionBySlot = Object.fromEntries(
     Object.entries(reactionSlotActions).map(([slot, action]) => [
       slot,
-      { label: action.label },
+      { label: action.label, glyphSlot: action.glyphSlot },
     ])
-  ) as Partial<Record<EquipmentSlot, { label: string }>>;
+  ) as Partial<
+    Record<EquipmentSlot, { label: string; glyphSlot?: EquipmentSlot }>
+  >;
 
   const animating = anim !== null;
   const handleSupportClick = (option: SupportOption) => {
