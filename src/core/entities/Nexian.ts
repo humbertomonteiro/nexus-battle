@@ -384,6 +384,55 @@ export class Nexian {
     return this.computeStat(stat).effective;
   }
 
+  /**
+   * Quebra do stat por fonte (Humberto 30/12): base, quem buffa
+   * (habilidades, relíquias, treino, pontos do humano, sinergia
+   * e cada efeito/card ativo pelo nome) e o total bruto/efetivo
+   * do computeStat — a tela mostra base → buffado e, no clique,
+   * a lista de quem buffa. Mesma matemática, sem chute na UI.
+   */
+  statBreakdown(stat: StatType | "hpMax"): {
+    base: number;
+    raw: number;
+    effective: number;
+    sources: { label: string; fixed: number; percent: number }[];
+  } {
+    const sources: { label: string; fixed: number; percent: number }[] = [];
+    const push = (label: string, fixed: number, percent: number) => {
+      if (fixed !== 0 || percent !== 0) sources.push({ label, fixed, percent });
+    };
+    const computeKey = (stat === "hpMax" ? "hp" : stat) as StatType;
+    const skill = this.skillBonus(computeKey);
+    push("Habilidades", skill.fixed, skill.percent);
+    if (stat === "elementalAtk")
+      push("Relíquias", this.relicAtk.elementalAtk, this.relicAtk.elementalAtkPercent);
+    if (stat === "physicalAtk")
+      push("Relíquias", this.relicAtk.physicalAtk, this.relicAtk.physicalAtkPercent);
+    push("Treinamento", this.trainingBonus(stat as TrainableStat), 0);
+    push("Pontos do alquimista", this.humanPointValue(computeKey), 0);
+    if (stat === "physicalAtk" || stat === "elementalAtk" || stat === "def")
+      push("Sinergia da dupla", 0, this.synergyPowerPercent);
+    for (const effect of this.props.activeEffects) {
+      let fixed = 0;
+      let percent = 0;
+      for (const change of effect.statsChanges) {
+        if (change.stat !== stat) continue;
+        if (change.type === "percentage") percent += change.value;
+        else fixed += change.value;
+      }
+      push(effect.cardName ?? effect.name, fixed, percent);
+    }
+    const { raw, effective } = this.computeStat(computeKey);
+    const base = stat === "hpMax" ? this.stats.hpMax : this.stats[stat] || 0;
+    return {
+      base,
+      raw: stat === "hpMax" ? base + (raw - (this.stats.hp || 0)) : raw,
+      effective:
+        stat === "hpMax" ? base + (effective - (this.stats.hp || 0)) : effective,
+      sources,
+    };
+  }
+
   private computeStat(stat: StatType): { raw: number; effective: number } {
     // Obtém o valor base do stat (respeita temporaryStats da Nex Evolution)
     const base = this.stats[stat] || 0;

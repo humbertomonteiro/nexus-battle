@@ -95,8 +95,10 @@ export function shouldFlipArt(
   return side === "player1" ? facing === "left" : facing === "right";
 }
 
-/** Humanos da história (Fase 11): Mira, Kael e Edran. */
+/** Humanos da história (Fase 11): Aren, Ronan, Mira, Kael e Edran. */
 const HUMAN_ART: Record<string, string> = {
+  "Aren Voss": "/assets/historia/aren-voss.webp",
+  "Ronan Vale": "/assets/historia/ronan-vale.webp",
   "Mira Sonem": "/assets/historia/mira-sonem.webp",
   "Kael Adller": "/assets/historia/kael-adller.webp",
   "Edran Veyl": "/assets/historia/edran-veyl.webp",

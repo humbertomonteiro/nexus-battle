@@ -1187,3 +1187,23 @@ export function RarityIcon({
     </svg>
   );
 }
+
+/** Eficácia elemental na placa da skill (Humberto 30/12):
+ *  seta pra cima = super eficaz, pra baixo = pouco eficaz. */
+export function ArrowUpIcon({ size, className }: IconProps) {
+  return (
+    <Base size={size} className={className}>
+      <path d="M12 20V5" strokeWidth="2.6" />
+      <path d="m5.5 11.5 6.5-7 6.5 7" strokeWidth="2.6" />
+    </Base>
+  );
+}
+
+export function ArrowDownIcon({ size, className }: IconProps) {
+  return (
+    <Base size={size} className={className}>
+      <path d="M12 4v15" strokeWidth="2.6" />
+      <path d="m5.5 12.5 6.5 7 6.5-7" strokeWidth="2.6" />
+    </Base>
+  );
+}

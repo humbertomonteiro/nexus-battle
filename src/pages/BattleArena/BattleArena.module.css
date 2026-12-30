@@ -11855,3 +11855,512 @@
     animation-duration: 4s;
   }
 }
+
+/* Fim de missão da história: quem fala/mencionado em tela. */
+.storyDialogueBlock {
+  width: 100%;
+}
+
+.storyDialogueCast {
+  height: 150px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: clamp(4px, 2vw, 20px);
+  overflow: hidden;
+}
+
+.storyDialogueCharacter {
+  flex: 1 1 0;
+  max-width: 170px;
+  height: 100%;
+}
+
+@media (max-height: 500px) {
+  .storyDialogueCast {
+    height: 92px;
+  }
+}
+
+/* Ajustes 30/12: seta de eficácia no canto superior direito da
+   skill (à esquerda do selo de grau), histórico acima do box
+   de fim e visualizador de turno maior. */
+.skillEfficacy {
+  position: absolute;
+  top: 0;
+  right: calc(var(--grade-badge-size-sm) + 6px);
+  transform: translateY(-50%);
+  z-index: 5;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-orb);
+  border: 1px solid var(--box-border);
+  background: var(--color-surface-900);
+  box-shadow: var(--shadow-sm);
+  pointer-events: none;
+}
+
+.skillEfficacyUp {
+  color: var(--color-success);
+  border-color: var(--color-success-edge);
+}
+
+.skillEfficacyDown {
+  color: var(--color-red-300);
+  border-color: var(--color-red-700);
+}
+
+.historyDrawer {
+  z-index: 95;
+}
+
+.turnQueue {
+  font-size: 0.92rem;
+  gap: 0.45rem;
+}
+
+.turnQueueItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.32rem 0.85rem;
+  border-radius: var(--radius-chip);
+  clip-path: none;
+}
+
+.turnQueuePortrait {
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-orb);
+  object-fit: cover;
+  object-position: center 18%;
+  border: 1px solid var(--border-gold);
+  background: var(--color-surface-900);
+}
+
+.turnQueueVel {
+  color: var(--color-gold-200);
+  font-size: 0.8em;
+}
+
+.turnOrderBanner {
+  position: absolute;
+  top: 16%;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 30;
+  padding: 0.55rem 1.4rem;
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius-chip);
+  background: var(--panel-soft);
+  box-shadow: var(--shadow-md);
+  color: var(--color-text-strong);
+  font-family: var(--font-title);
+  font-size: clamp(0.95rem, 2.4vw, 1.35rem);
+  letter-spacing: 0.4px;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: turnOrderIn 420ms ease both;
+}
+
+.turnOrderBanner strong {
+  color: var(--color-gold-200);
+}
+
+@keyframes turnOrderIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -18px) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .turnOrderBanner {
+    animation: none;
+  }
+}
+
+.turnMarker {
+  position: absolute;
+  left: 50%;
+  top: -8%;
+  transform: translateX(-50%);
+  z-index: 12;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.34rem 0.9rem;
+  border: 1px solid var(--color-gold-300);
+  border-radius: var(--radius-chip);
+  background: var(--panel-soft);
+  box-shadow: var(--shadow-md), 0 0 22px color-mix(in srgb, var(--color-gold-400) 45%, transparent);
+  color: var(--color-text-bright);
+  font-family: var(--font-title);
+  font-size: clamp(0.85rem, 2vw, 1.1rem);
+  font-weight: 900;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: turnMarkerPulse 1.15s ease-in-out infinite;
+}
+
+.turnMarker svg {
+  color: var(--color-gold-200);
+}
+
+@keyframes turnMarkerPulse {
+  0%,
+  100% {
+    transform: translateX(-50%) translateY(0) scale(1);
+  }
+  50% {
+    transform: translateX(-50%) translateY(-9px) scale(1.05);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .turnMarker {
+    animation-duration: 2.4s;
+  }
+}
+
+/* Efeitos com origem clara (30/12): cor da raça/elemento do
+   root, ícone grande no disco e nome da origem no rótulo. */
+.fxImpeto { --fxc: var(--people-drakony); }
+.fxDreno { --fxc: var(--people-nharuk); }
+.fxVeneno { --fxc: var(--people-kheprid); }
+.fxInstinto { --fxc: var(--people-ferani); }
+.fxCura { --fxc: var(--people-thalassai); }
+.fxIlusao { --fxc: var(--people-etheren); }
+.fxQueimadura { --fxc: var(--element-fire); }
+.fxLentidao { --fxc: var(--element-ice); }
+.fxEletrocutado { --fxc: var(--element-lightning); }
+.fxDrenoSinergia { --fxc: var(--element-darkness); }
+.fxPurificacao { --fxc: var(--element-water); }
+.fxLuzVeloz { --fxc: var(--element-light); }
+.fxVentoOlhos { --fxc: var(--element-wind); }
+.fxPeleTerra, .fxDesgaste { --fxc: var(--element-earth); }
+.fxSeivaViva { --fxc: var(--element-forest); }
+.fxInterrupcao { --fxc: var(--element-wind); }
+
+.effectFxLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--color-text-bright);
+}
+
+.effectFxLabel svg {
+  color: var(--fxc);
+  filter: drop-shadow(0 0 8px var(--fxc));
+}
+
+.effectFxLabel small {
+  color: var(--fxc);
+  font-size: 0.78em;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.fxGhost {
+  object-fit: contain;
+  object-position: center bottom;
+  filter: brightness(1.55) saturate(0.45)
+    drop-shadow(0 0 26px var(--people-etheren));
+}
+
+.fxGhostLeft {
+  animation-name: effectFxGhostLeft;
+}
+
+@keyframes effectFxGhostLeft {
+  0% {
+    opacity: 0.85;
+    translate: 0 0;
+  }
+  55% {
+    opacity: 0.55;
+    translate: -13% -2%;
+  }
+  100% {
+    opacity: 0;
+    translate: -24% -4%;
+    scale: 1.04;
+  }
+}
+
+.activeEffects .effectBadge {
+  width: 62px;
+  max-width: 62px;
+}
+
+.effectIcon {
+  width: 38px;
+  height: 38px;
+  border: 2px solid var(--effect-origin, var(--color-gold-300));
+  background:
+    radial-gradient(
+      circle at 50% 38%,
+      color-mix(in srgb, var(--effect-origin, var(--color-gold-300)) 42%, transparent),
+      color-mix(in srgb, var(--color-black) 78%, transparent) 74%
+    );
+  color: var(--effect-origin, var(--color-gold-200));
+  box-shadow: 0 0 16px color-mix(in srgb, var(--effect-origin, var(--color-gold-300)) 55%, transparent);
+}
+
+.effectName {
+  font-size: 0.62rem;
+  color: var(--color-text-soft);
+}
+
+.statusAura {
+  width: 38px;
+  height: 38px;
+  margin-left: -19px;
+  color: var(--effect-origin, var(--color-gold-200));
+  border: 2px solid var(--effect-origin, var(--color-gold-300));
+  background: color-mix(in srgb, var(--color-black) 76%, transparent);
+  box-shadow: 0 0 20px color-mix(in srgb, var(--effect-origin, var(--color-gold-300)) 65%, transparent);
+}
+
+.opponentSlotsMotion {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.opponentSlotsMotion > * {
+  pointer-events: auto;
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .handStrip {
+    grid-template-columns: minmax(0, 1.16fr) minmax(0, 0.94fr);
+  }
+}
+
+.effectDetailCard {
+  position: relative;
+  width: min(460px, 100%);
+  max-height: 92dvh;
+  overflow-y: auto;
+  padding: 1.2rem;
+  border: 1px solid var(--popup-border);
+  border-top: 3px solid var(--effect-origin, var(--color-gold-600));
+  border-radius: var(--popup-radius);
+  background: var(--popup-bg);
+  box-shadow: var(--popup-shadow);
+  color: var(--color-text);
+  text-align: center;
+}
+
+.effectDetailOrb {
+  width: 84px;
+  height: 84px;
+  margin: 0 auto 0.6rem;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-orb);
+  border: 2px solid var(--effect-origin, var(--color-gold-300));
+  background:
+    radial-gradient(
+      circle at 50% 38%,
+      color-mix(in srgb, var(--effect-origin, var(--color-gold-300)) 38%, transparent),
+      color-mix(in srgb, var(--color-black) 80%, transparent) 74%
+    );
+  color: var(--effect-origin, var(--color-gold-200));
+  box-shadow: 0 0 26px color-mix(in srgb, var(--effect-origin, var(--color-gold-300)) 55%, transparent);
+}
+
+.effectDetailName {
+  margin: 0;
+  font-family: var(--font-title);
+  color: var(--color-text-strong);
+}
+
+.effectDetailOrigin {
+  margin: 0.2rem 0 0.8rem;
+  color: var(--effect-origin, var(--color-gold-200));
+  font-family: var(--font-title);
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  font-size: 0.78rem;
+}
+
+.effectDetailInfo {
+  text-align: left;
+}
+
+.effectDetailDesc {
+  margin: 0 0 0.8rem;
+  font-family: var(--font-body);
+  line-height: 1.5;
+  color: var(--color-text-soft);
+}
+
+.effectDetailChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.effectDetailChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.32rem 0.7rem;
+  border: 1px solid var(--chip-border);
+  border-radius: var(--chip-radius);
+  background: var(--chip-bg);
+  color: var(--chip-text);
+  font-size: 0.84rem;
+}
+
+.effectDetailPos {
+  color: var(--color-success);
+  border-color: var(--color-success-edge);
+}
+
+.effectDetailNeg {
+  color: var(--color-red-300);
+  border-color: var(--color-red-700);
+}
+
+.reactionPassWrap {
+  position: fixed;
+  left: calc(max(0.55rem, env(safe-area-inset-left)) + 52px);
+  bottom: 8.6rem;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.reactionIncomingChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.42rem 0.85rem;
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius-chip);
+  background: var(--panel-soft);
+  box-shadow: var(--shadow-md);
+  color: var(--color-text-strong);
+  font-family: var(--font-title);
+  font-size: 0.92rem;
+}
+
+.reactionPassButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 52px;
+  padding: 0.6rem 1.2rem;
+  border: 1px solid var(--box-border);
+  border-radius: var(--radius-box);
+  background: var(--panel);
+  box-shadow: var(--shadow-md);
+  color: var(--color-text-soft);
+  font-family: var(--font-title);
+  font-size: 1rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.reactionPassButton:hover {
+  border-color: var(--color-red-400);
+  color: var(--color-text-bright);
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .reactionPassWrap {
+    bottom: 6.4rem;
+    left: calc(max(0.35rem, env(safe-area-inset-left)) + 44px);
+  }
+
+  .reactionPassButton {
+    min-height: 44px;
+    padding: 0.45rem 0.95rem;
+  }
+}
+
+.detailStats {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.detailStatWrap {
+  min-width: 0;
+}
+
+.detailStatWrap > .detailStat {
+  width: 100%;
+  height: 100%;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.detailStatOpen {
+  border-color: var(--color-gold-200);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--color-gold-400) 45%, transparent);
+}
+
+.detailStatValue small {
+  color: var(--color-gold-200);
+  font-size: 0.72em;
+}
+
+.detailStatSources {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.4rem;
+  padding: 0.55rem;
+  border: 1px solid var(--box-border);
+  border-radius: var(--radius-box);
+  background: var(--box-bg-soft);
+  color: var(--color-text-dim);
+  font-size: 0.82rem;
+}
+
+.detailStatSource {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.28rem 0.65rem;
+  border: 1px solid var(--chip-border);
+  border-radius: var(--chip-radius);
+  background: var(--chip-bg);
+  color: var(--chip-text);
+}
+
+.detailStatSource em {
+  color: var(--color-success);
+  font-style: normal;
+  font-weight: 900;
+}
+
+.figureEvolvingHidden {
+  opacity: 0;
+}
+
+/* Banner de ordem abaixo do visualizador de turno, sem cobrir
+   fila/intenção/histórico (conferência visual 30/12). */
+.turnOrderBanner {
+  top: 31%;
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .turnOrderBanner {
+    top: 58%;
+    font-size: 1rem;
+    padding: 0.4rem 1rem;
+  }
+}

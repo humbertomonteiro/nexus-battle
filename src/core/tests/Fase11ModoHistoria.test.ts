@@ -19,6 +19,8 @@ import {
   storyOpponent,
   storyOutcome,
   storyPlayerDeck,
+  STORY_CHARACTERS,
+  storyCharactersInLine,
   storyReward,
   storyStageById,
   storyStageUnlocked,
@@ -283,15 +285,53 @@ describe("Fase 11 — batalha com teto de sinergia", () => {
 });
 
 describe("Fase 11 — prólogo, fundos e fugitivo", () => {
-  test("prólogo tem 5 telas: Ronan, ritual, treino, missão, Ignis", () => {
-    expect(STORY_PROLOGUE).toHaveLength(5);
+  test("prólogo cânone: canteiro, treino, ritual do Ronan, Ignis, Academia", () => {
     expect(STORY_PROLOGUE.map((screen) => screen.title)).toEqual([
-      "Ronan",
-      "O ritual falhou",
-      "Treino sem vínculo",
-      "A missão",
+      "O canteiro de obras",
+      "Treino para a sinergia",
+      "O ritual de Ronan",
       "Ignis escolhe",
+      "Dentro da Academia",
     ]);
+    expect(STORY_PROLOGUE[0].background).toBe(
+      "/assets/historia/canteiro-obras.webp"
+    );
+    expect(STORY_PROLOGUE[0].characters).toEqual(["Ronan Vale", "Aren Voss"]);
+    expect(STORY_PROLOGUE[0].dialogue.map((line) => line.speaker)).toEqual([
+      "Ronan Vale",
+      "Aren Voss",
+    ]);
+    expect(STORY_PROLOGUE[0].text).toContain("discípulo");
+    expect(STORY_PROLOGUE[2].text).toContain("exército humano");
+    expect(STORY_PROLOGUE[3].dialogue[0].speaker).toBe("Aren Voss");
+    expect(STORY_PROLOGUE[4].dialogue.map((line) => line.speaker)).toEqual([
+      "Edran Veyl",
+      "Tharok",
+    ]);
+  });
+
+  test("quem fala ou é mencionado entra em tela", () => {
+    const lines = [
+      ...STORY_PROLOGUE.flatMap((screen) => screen.dialogue),
+      ...STORY_STAGES.flatMap((stage) => [
+        ...stage.dialogueBefore,
+        ...stage.dialogueAfter,
+      ]),
+    ];
+    for (const line of lines) {
+      const cast = storyCharactersInLine(line);
+      expect(cast[0]).toBe(line.speaker);
+      for (const name of cast)
+        expect(STORY_CHARACTERS).toContain(name as never);
+      for (const name of STORY_CHARACTERS) {
+        const first = name.split(" ")[0];
+        if (new RegExp(`\\b${first}\\b`).test(line.text))
+          expect(cast).toContain(name);
+      }
+    }
+    expect(
+      storyCharactersInLine(STORY_CHAPTER1[0].dialogueBefore[1])
+    ).toEqual(["Mira Sonem", "Aren Voss", "Amber"]);
   });
 
   test("fundos: arena 1/2/4, campo 3, esconderijo 5", () => {

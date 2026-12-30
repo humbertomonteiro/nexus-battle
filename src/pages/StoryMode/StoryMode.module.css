@@ -506,3 +506,105 @@
   text-decoration: underline;
   cursor: pointer;
 }
+
+/* Personagem em tela (Humberto 30/12): quem fala em destaque,
+   quem é mencionado ao lado, todos com nome. */
+.prologueCast {
+  position: absolute;
+  left: 50%;
+  bottom: 37dvh;
+  transform: translateX(-50%);
+  width: min(880px, 96vw);
+  height: 55dvh;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: clamp(4px, 2vw, 28px);
+  pointer-events: none;
+}
+
+.prologueCharacter {
+  flex: 1 1 0;
+  max-width: 300px;
+  height: 100%;
+}
+
+.prologueSpeech {
+  margin: 0 0 16px;
+  padding: 10px 12px;
+  border-left: 3px solid var(--color-gold-400);
+  border-radius: var(--radius-sm);
+  background: var(--box-bg-soft);
+  font-family: var(--font-body);
+  font-size: 1.04rem;
+  line-height: 1.45;
+  color: var(--color-text-soft);
+}
+
+.prologueSpeech strong {
+  color: var(--color-gold-200);
+  font-family: var(--font-title);
+}
+
+.dialogueCast {
+  height: 190px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: clamp(4px, 2vw, 22px);
+  margin-bottom: 8px;
+  overflow: hidden;
+}
+
+.dialogueCharacter {
+  flex: 1 1 0;
+  max-width: 190px;
+  height: 100%;
+}
+
+@media (max-width: 900px) {
+  .prologueCast {
+    bottom: 27dvh;
+    height: 48dvh;
+  }
+
+  .dialogueCast {
+    height: 118px;
+  }
+}
+
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .prologueCast {
+    bottom: 57dvh;
+    height: 42dvh;
+    width: min(760px, 96vw);
+  }
+
+  .prologueCard {
+    width: min(720px, calc(100% - 24px));
+    margin-bottom: 2dvh;
+    padding: 10px 14px;
+  }
+
+  .prologueDots {
+    margin-bottom: 5px;
+  }
+
+  .prologueTitle {
+    font-size: 1.05rem;
+    margin-bottom: 3px;
+  }
+
+  .prologueText {
+    margin-bottom: 7px;
+    font-size: 0.86rem;
+    line-height: 1.35;
+  }
+
+  .prologueSpeech {
+    margin-bottom: 8px;
+    padding: 7px 10px;
+    font-size: 0.88rem;
+  }
+}

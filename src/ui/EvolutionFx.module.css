@@ -1,0 +1,301 @@
+/* Evolução em cena: o nexian da esquerda vem para a frente,
+   luzes, troca de arte e volta ao canto (Humberto, 28/12). */
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  overflow: hidden;
+  pointer-events: none;
+}
+.veil {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(
+      circle at 50% 48%,
+      color-mix(in srgb, var(--evolution-light) 20%, transparent),
+      transparent 42%
+    ),
+    color-mix(in srgb, var(--color-black) 58%, transparent);
+  animation: evolutionVeil var(--evolution-fx-duration) ease-in-out forwards;
+}
+.traveler {
+  position: absolute;
+  transform-origin: 50% 62%;
+  animation: evolutionTravel var(--evolution-fx-duration)
+    cubic-bezier(0.22, 0.8, 0.24, 1) forwards;
+  will-change: transform, filter;
+}
+.figureLayer {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.figure {
+  height: 100%;
+}
+.figureOld {
+  animation: evolutionOld var(--evolution-fx-duration) ease-in-out forwards;
+}
+.figureNew {
+  opacity: 0;
+  animation: evolutionNew var(--evolution-fx-duration) ease-in-out forwards;
+}
+
+.lights {
+  position: absolute;
+  inset: 26% -58% -40%;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  animation: evolutionLights var(--evolution-fx-duration) ease-in-out forwards;
+}
+.rays {
+  position: absolute;
+  width: 118%;
+  aspect-ratio: 1;
+  border-radius: var(--radius-orb);
+  background: repeating-conic-gradient(
+    from 0deg,
+    color-mix(in srgb, var(--evolution-light) 24%, transparent) 0deg 7deg,
+    transparent 7deg 22deg
+  );
+  -webkit-mask-image: radial-gradient(circle, transparent 30%, var(--color-black) 58%, transparent 74%);
+  mask-image: radial-gradient(circle, transparent 30%, var(--color-black) 58%, transparent 74%);
+  animation: evolutionRays var(--evolution-fx-duration) linear forwards;
+}
+.ring,
+.ringTwo {
+  position: absolute;
+  width: 72%;
+  aspect-ratio: 1;
+  border-radius: var(--radius-orb);
+  border: 3px solid var(--evolution-light);
+  box-shadow:
+    0 0 34px color-mix(in srgb, var(--evolution-light) 72%, transparent),
+    inset 0 0 30px color-mix(in srgb, var(--color-red-400) 42%, transparent);
+  animation: evolutionRing var(--evolution-fx-duration) ease-out forwards;
+}
+.ringTwo {
+  width: 92%;
+  border-color: var(--color-red-400);
+  animation-delay: 0.16s;
+}
+.glow {
+  position: absolute;
+  width: 76%;
+  aspect-ratio: 1;
+  border-radius: var(--radius-orb);
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--color-gold-100) 72%, transparent),
+    color-mix(in srgb, var(--evolution-light) 34%, transparent) 42%,
+    transparent 72%
+  );
+  filter: blur(10px);
+}
+.spark {
+  --angle: calc(var(--spark) * 36deg);
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-radius: var(--radius-orb);
+  background: var(--color-gold-100);
+  box-shadow: 0 0 16px var(--evolution-light);
+  transform: rotate(var(--angle)) translateY(-120px);
+  animation: evolutionSpark var(--evolution-fx-duration) ease-out forwards;
+}
+.caption {
+  position: absolute;
+  left: 50%;
+  bottom: 5vh;
+  margin: 0;
+  transform: translateX(-50%);
+  font-family: var(--font-display);
+  font-size: clamp(1rem, 2.4vw, 1.6rem);
+  font-weight: 800;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--color-gold-200);
+  text-shadow: 0 3px 18px var(--color-black);
+  opacity: 0;
+  animation: evolutionCaption var(--evolution-fx-duration) ease-in-out forwards;
+  white-space: nowrap;
+}
+
+@keyframes evolutionTravel {
+  0% {
+    transform: translate(0, 0) scale(1);
+    filter: brightness(1);
+  }
+  22%,
+  72% {
+    transform: translate(var(--fx-dx), var(--fx-dy)) scale(var(--fx-scale));
+    filter: brightness(1.16);
+  }
+  46% {
+    transform: translate(var(--fx-dx), var(--fx-dy))
+      scale(calc(var(--fx-scale) * 1.07));
+    filter: brightness(2.15) saturate(1.25);
+  }
+  58% {
+    transform: translate(var(--fx-dx), var(--fx-dy))
+      scale(calc(var(--fx-scale) * 1.03));
+    filter: brightness(1.35);
+  }
+  100% {
+    transform: translate(0, 0) scale(1);
+    filter: brightness(1);
+  }
+}
+@keyframes evolutionOld {
+  0%,
+  40% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes evolutionNew {
+  0%,
+  42% {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  54%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes evolutionLights {
+  0%,
+  18% {
+    opacity: 0;
+    transform: scale(0.72);
+  }
+  34%,
+  68% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  84%,
+  100% {
+    opacity: 0;
+    transform: scale(1.18);
+  }
+}
+@keyframes evolutionRays {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(150deg);
+  }
+}
+@keyframes evolutionRing {
+  0%,
+  24% {
+    transform: scale(0.55);
+    opacity: 0;
+  }
+  44% {
+    opacity: 1;
+  }
+  72%,
+  100% {
+    transform: scale(1.28);
+    opacity: 0;
+  }
+}
+@keyframes evolutionSpark {
+  0%,
+  26% {
+    opacity: 0;
+    transform: rotate(var(--angle)) translateY(-46px) scale(0.4);
+  }
+  48% {
+    opacity: 1;
+  }
+  76%,
+  100% {
+    opacity: 0;
+    transform: rotate(var(--angle)) translateY(-190px) scale(1.25);
+  }
+}
+@keyframes evolutionVeil {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  20%,
+  78% {
+    opacity: 1;
+  }
+}
+@keyframes evolutionCaption {
+  0%,
+  48% {
+    opacity: 0;
+    transform: translate(-50%, 12px);
+  }
+  60%,
+  82% {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, 8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Essencial visível: ele ainda vem à frente, troca e volta;
+     sem giro, faísca voando nem flash forte. */
+  .veil,
+  .traveler,
+  .figureOld,
+  .figureNew,
+  .lights,
+  .caption {
+    /* Restaura o movimento essencial sobre o corte global de
+       reduced-motion do index.css, igual à arena. */
+    animation-duration: var(--evolution-fx-duration-reduced) !important;
+  }
+  .rays,
+  .spark {
+    animation: none !important;
+  }
+  .spark {
+    opacity: 0.75;
+  }
+  .ring,
+  .ringTwo {
+    animation: none !important;
+    opacity: 0.72;
+  }
+  .traveler {
+    animation-name: evolutionTravelReduced;
+  }
+}
+@keyframes evolutionTravelReduced {
+  0% {
+    transform: translate(0, 0) scale(1);
+    filter: brightness(1);
+  }
+  28%,
+  72% {
+    transform: translate(var(--fx-dx), var(--fx-dy)) scale(var(--fx-scale));
+    filter: brightness(1.22);
+  }
+  100% {
+    transform: translate(0, 0) scale(1);
+    filter: brightness(1);
+  }
+}

@@ -3,7 +3,7 @@ import { cardByName } from "../../data/NexianCards";
 import type { NexianCard } from "../../core/types/CardsTypes";
 import { isCorruptedCard, type EquipmentSlot } from "../../core/types/CardsTypes";
 import type { ActiveEffect } from "../../core/types/EffectTypes";
-import { SlotGlyph } from "../../ui/icons";
+import { ReactionIcon, SlotGlyph } from "../../ui/icons";
 import { SLOT_LABELS } from "../../ui/labels";
 import styles from "./EquipmentSlots.module.css";
 
@@ -49,6 +49,13 @@ interface Props {
    *  "strip": the player's larger slots beside the deck button
    *  (Humberto, 27/12), where the fixed hand used to rest. */
   variant?: "field" | "drawer" | "strip";
+  /** Reação no slot (Humberto 30/12): slot brilha com ícone
+   *  central, clique no slot reage, "Ver mais" acima detalha. */
+  reactionBySlot?: Partial<
+    Record<EquipmentSlot, { label: string; detail: string }>
+  >;
+  onReactSlot?: (slot: EquipmentSlot) => void;
+  onDetailSlot?: (slot: EquipmentSlot) => void;
 }
 
 export default function EquipmentSlots({
@@ -61,6 +68,9 @@ export default function EquipmentSlots({
   onHoverCard,
   onHoverEnd,
   variant = "field",
+  reactionBySlot,
+  onReactSlot,
+  onDetailSlot,
 }: Props) {
   return (
     <div
@@ -88,7 +98,19 @@ export default function EquipmentSlots({
             item?.remainingTurns === "all" ? "∞" : item?.remainingTurns;
           const card = item?.cardName ? cardByName(item.cardName) : undefined;
           const corrupted = card ? isCorruptedCard(card) : false;
+          const reaction = reactionBySlot?.[slot];
           return (
+            <div key={slot} className={styles.equipmentSlotWrap}>
+              {reaction && onDetailSlot && (
+                <button
+                  type="button"
+                  className={styles.slotDetailButton}
+                  onClick={() => onDetailSlot(slot)}
+                  aria-label={`Ver mais: ${reaction.detail}`}
+                >
+                  Ver mais
+                </button>
+              )}
             <button
               key={slot}
               data-slot={slot}
@@ -100,9 +122,13 @@ export default function EquipmentSlots({
                 item && recentGearName === item.cardName
                   ? styles.slotFlash
                   : ""
-              }`}
+              } ${reaction ? styles.equipmentSlotReaction : ""}`}
               onClick={() =>
-                item ? onSelect(item) : onEmptySlot?.(slot)
+                reaction && onReactSlot
+                  ? onReactSlot(slot)
+                  : item
+                    ? onSelect(item)
+                    : onEmptySlot?.(slot)
               }
               onMouseEnter={(e) => {
                 if (card && onHoverCard) {
@@ -110,7 +136,7 @@ export default function EquipmentSlots({
                 }
               }}
               onMouseLeave={() => onHoverEnd?.()}
-              disabled={!item && !onEmptySlot}
+              disabled={!item && !onEmptySlot && !reaction}
               title={
                 item
                   ? undefined
@@ -119,11 +145,13 @@ export default function EquipmentSlots({
                     : `${SLOT_LABELS[slot]} vazio`
               }
               aria-label={
-                item
-                  ? `${item.cardName} em ${SLOT_LABELS[slot]}, ${counter} rounds restantes`
-                  : onEmptySlot
-                    ? `${SLOT_LABELS[slot]} vazio, ver cartas deste slot`
-                    : `${SLOT_LABELS[slot]} vazio`
+                reaction
+                  ? `Reagir: ${reaction.label}. Clique no slot para reagir`
+                  : item
+                    ? `${item.cardName} em ${SLOT_LABELS[slot]}, ${counter} rounds restantes`
+                    : onEmptySlot
+                      ? `${SLOT_LABELS[slot]} vazio, ver cartas deste slot`
+                      : `${SLOT_LABELS[slot]} vazio`
               }
             >
               <span
@@ -144,6 +172,16 @@ export default function EquipmentSlots({
               ) : (
                 <span className={styles.equipmentSlotName}>
                   {item ? item.cardName : SLOT_LABELS[slot]}
+                </span>
+              )}
+              {reaction && (
+                <span className={styles.slotReactionOverlay} aria-hidden="true">
+                  <span className={styles.slotReactionOrb}>
+                    <ReactionIcon size={30} />
+                  </span>
+                  <span className={styles.slotReactionLabel}>
+                    {reaction.label}
+                  </span>
                 </span>
               )}
               {item && (
@@ -172,6 +210,7 @@ export default function EquipmentSlots({
                 </span>
               )}
             </button>
+            </div>
           );
         })}
       </div>

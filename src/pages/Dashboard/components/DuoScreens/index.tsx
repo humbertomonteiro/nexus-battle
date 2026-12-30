@@ -18,7 +18,8 @@ import AttributePanel from "./AttributePanel";
 import SkillPanel from "./SkillPanel";
 import ProgressPanel from "./ProgressPanel";
 import EvolutionPanel from "./EvolutionPanel";
-import EvolutionFx, { type EvolutionFxState } from "./EvolutionFx";
+import EvolutionFx from "./EvolutionFx";
+import type { EvolutionFxState } from "../../../../ui/EvolutionFx";
 import styles from "./DuoScreens.module.css";
 
 /**

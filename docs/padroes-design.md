@@ -356,8 +356,8 @@ Antes de escrever CSS novo, procure o componente que já resolve:
   inferior direito, tipo inferior esquerdo, gap sem selos se
   tocarem. Pronto brilha dourado vivo; recarga/espera é cinza
   explícito, nunca só opacidade. Clique ativa, pressionar
-  (mobile) ou hover (desktop) mostra balão curto com números
-  reais do nível. O nexian de suporte entra em cena ao lado do
+  (mobile) ou hover (desktop) mostrava balão curto — removido
+  em batalha em 30/12: sem detalhe de suporte na batalha. O nexian de suporte entra em cena ao lado do
   principal, aplica o efeito com ícone/nome e sai; som por tipo
   de ação; reduced-motion mantém entrada/efeito/saída. Muralha
   aparece como chip de vida extra ao lado do HP na placa e
@@ -381,6 +381,30 @@ Antes de escrever CSS novo, procure o componente que já resolve:
   antigo e chave DEV não fecham nada. Personagem sem arte é
   placeholder de silhueta + ícone do elemento, nunca arte de
   outro nexian;
+- Ajustes de batalha/história (30/12): prólogo cânone (canteiro
+  de obras, Ronan salva Aren com alquimia e vira mentor; ritual
+  sem escolha, exército humano; Aren abençoado, Ignis escolhe;
+  Edran + Tharok na Academia). Quem fala ou é mencionado aparece
+  em tela com nome (`StoryCharacterFigure`), no prólogo, no
+  diálogo e no box de fim de missão. Recompensa de missão não
+  informa moeda (padrão), só materiais diferentes/desbloqueio.
+  Batalha: aviso de ordem a cada round ("nexian mais veloz
+  começa"), visualizador de turno maior com retrato/vel e
+  marcador animado sobre o nexian da vez; efeito com cor/ícone
+  da raça ou elemento de origem (Instinto Ferani verde + garra,
+  Ilusão Etheren com clone + ícone/nome); evolução temporária e
+  Sobrecarga Nex vêm à frente da tela no padrão da aba Evolução
+  (`src/ui/EvolutionFx`); card ocupa todo o slot equipado e o
+  slot mobile é menos esticado; slots do oponente só no turno
+  dele, entrando da direita e saindo para a direita; seta no
+  canto superior direito da skill (cima = super eficaz, baixo =
+  pouco eficaz, ao lado do selo de grau); detalhe de card/efeito
+  no visualizador novo (`CardZoom` do inventário); detalhes do
+  nexian só com amplificação elemental/física do alquimista,
+  stats base → buffado e clique mostra quem buffa; reação no
+  próprio slot (brilha, ícone central, "Ver mais" acima detalha,
+  clique no slot reage, "Não reagir" à direita da mana); box de
+  fim (derrota incluída) tem botão Histórico acima do overlay;
 - `HelpTip` — `?` de explicação curta e setorizada;
 - `ManaOrb` — cristal/orbe de mana;
 - `src/ui/icons.tsx` — ícones SVG do game (elemento, povo, raridade,

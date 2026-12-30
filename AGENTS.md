@@ -138,7 +138,19 @@ Não faça design “de qualquer jeito” nem recrie um padrão local para uma t
   duelo com Tharok levando o Ignis ao nível 15 (evolução
   permanente);
   elenco sem arte usa placeholder honesto de silhueta +
-  elemento, nunca arte de outro nexian. Reação do elmo sempre
+  elemento, nunca arte de outro nexian. Prólogo cânone 30/12
+  (canteiro/Ronan/Aren/Ignis/Edran+Tharok); quem fala ou é
+  mencionado aparece em tela com nome; recompensa de missão
+  não informa moeda, só materiais diferentes. Batalha 30/12:
+  aviso de ordem/mais veloz, visualizador de turno maior +
+  marcador no nexian, efeito com cor/ícone de origem, evolução
+  temporária à frente no padrão da aba Evolução, card em todo
+  o slot, slots do oponente só no turno dele (entra da
+  direita, sai para a direita), seta de eficácia no canto
+  superior direito da skill, detalhe no CardZoom, detalhes do
+  nexian só amplificação E/F + base→buffado clicável, reação
+  no slot com Ver mais acima e Não reagir à direita da mana,
+  sem detalhe de suporte em batalha, histórico no box de fim. Reação do elmo sempre
   "Anular desvio das perneiras" (só perneiras, não
   Instinto/Ilusão/escudo). Menu lateral direito do player sem scroll no
   eixo x: só o y rola e os títulos cabem na lateral compacta

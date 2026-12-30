@@ -86,10 +86,11 @@ describe("campo de batalha (captura anotada 23/12)", () => {
   }
 
 
-  test("habilidades do oponente escondidas nos detalhes da placa; slots dos dois lados visíveis", async () => {
+  test("habilidades do oponente escondidas nos detalhes da placa; slots do jogador visíveis; oponente só no turno dele", async () => {
     await renderArena();
 
-    // Slots on the field, both corners, no sheet needed.
+    // Slots do jogador sempre; do oponente só no turno dele
+    // (Humberto 30/12) — aqui é o turno do jogador.
     expect(
       container.querySelector(
         '[aria-label="Slots de equipamento do seu personagem"]'
@@ -99,7 +100,7 @@ describe("campo de batalha (captura anotada 23/12)", () => {
       container.querySelector(
         '[aria-label="Slots de equipamento do oponente"]'
       )
-    ).not.toBeNull();
+    ).toBeNull();
 
     // Opponent skills hide inside his plate details (Fase 1.4
     // refinement): no toggle over his mana rail anymore.
