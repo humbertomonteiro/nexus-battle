@@ -537,6 +537,7 @@ function BattleArenaInner({
   >([]);
   /** Screen shake on heavy hits; slot flash when gear materializes. */
   const [fieldShake, setFieldShake] = useState(false);
+  const [hitStop, setHitStop] = useState(false);
   const [recentGear, setRecentGear] = useState<{
     side: "player1" | "player2";
     name: string;
@@ -805,9 +806,17 @@ function BattleArenaInner({
       setHitEffect(newHit);
       timers.push(setTimeout(() => setHitEffect(new Set()), 600));
     }
-    if (heavyHit && !reducedMotion) {
-      setFieldShake(true);
-      timers.push(setTimeout(() => setFieldShake(false), 480));
+    if (heavyHit) {
+      // Hit-stop curto + tremor/flash: o impacto "segura" um
+      // instante antes de soltar (reduced motion: só o flash).
+      setHitStop(true);
+      timers.push(
+        setTimeout(() => setHitStop(false), reducedMotion ? 70 : 130)
+      );
+      if (!reducedMotion) {
+        setFieldShake(true);
+        timers.push(setTimeout(() => setFieldShake(false), 380));
+      }
     }
     if (gearFlash) {
       setRecentGear(gearFlash);
@@ -2818,7 +2827,12 @@ function BattleArenaInner({
       </AnimatePresence>
 
       {/* ── Field ────────────────────────────────── */}
-      <div className={`${styles.field} ${fieldShake ? styles.fieldShake : ""}`}>
+      <div
+        className={`${styles.field} ${fieldShake ? styles.fieldShake : ""} ${
+          hitStop ? styles.hitStop : ""
+        }`}
+      >
+        {hitStop && <div className={styles.impactScreenFlash} aria-hidden="true" />}
         {/* ── Epic evolution moment (Humberto, 23/12): the field
             darkens around the evolving nexian, aura spirals up, the
             old form burns into light, tension, then the new stage
@@ -3331,8 +3345,39 @@ function BattleArenaInner({
                   <span />
                 </div>
               )}
-              {nexian.activeEffects.some((e) => e.supportShield) && (
+              {(nexian.activeEffects.some((e) => e.supportShield) ||
+                battleState.equipment[side].some(
+                  (e) => (e.resistance ?? 0) > 0 && (e.resistanceMax ?? 0) > 0
+                )) && (
                 <div className={styles.muralhaDome} aria-hidden="true">
+                  <span />
+                  <span />
+                  <span />
+                </div>
+              )}
+              {nexian.activeEffects
+                .filter((e) => !e.slot && !e.supportShield)
+                .slice(0, 3)
+                .map((e, i) => (
+                  <span
+                    key={`aura-${e.name}`}
+                    className={`${styles.statusAura} ${
+                      e.negative ||
+                      e.statsChanges.some((c) => c.value < 0)
+                        ? styles.statusAuraDebuff
+                        : styles.statusAuraBuff
+                    }`}
+                    style={{ animationDelay: `${i * 0.45}s` }}
+                    aria-hidden="true"
+                  >
+                    <EffectGlyph name={e.name} people={nexian.people} size={15} />
+                  </span>
+                ))}
+              {nexian.stats.hp <= 0 && (
+                <div className={styles.koDust} aria-hidden="true">
+                  <span />
+                  <span />
+                  <span />
                   <span />
                   <span />
                   <span />
@@ -3362,8 +3407,17 @@ function BattleArenaInner({
                                           ? styles.floaterSynergy
                                           : styles.floaterMaterialize
                         }`}
-                        initial={{ opacity: 0, y: 14, scale: 0.85 }}
-                        animate={{ opacity: 1, y: -34, scale: 1 }}
+                        initial={{ opacity: 0, y: 14, scale: 0.55 }}
+                        animate={{
+                          opacity: [0, 1, 1],
+                          y: -38,
+                          scale:
+                            f.kind === "critical"
+                              ? [0.55, 1.45, 1.12]
+                              : f.kind === "damage" || f.kind === "heal"
+                                ? [0.55, 1.3, 1]
+                                : 1,
+                        }}
                         exit={{ opacity: 0, y: -52 }}
                         transition={{
                           duration: 0.9,
@@ -3463,6 +3517,13 @@ function BattleArenaInner({
             style={{ "--fx": animColor } as CSSProperties}
             aria-hidden="true"
           >
+            <span className={styles.projectileTrail} aria-hidden="true">
+              <span />
+              <span />
+              <span />
+              <span />
+              <span />
+            </span>
             {anim.element && anim.element !== "physical" && (
               <ElementIcon element={anim.element} size={26} />
             )}

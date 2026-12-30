@@ -527,7 +527,7 @@ export function amberTemplate(): NexianProps {
     "light",
     "ice",
     // Mira é mais forte que Kael: Amber acima do Storm da casa.
-    stats(150, 22, 23, 18, 25, 10, 8),
+    stats(150, 18, 20, 18, 25, 10, 8),
     1,
     [
       ["light", "projection"],
