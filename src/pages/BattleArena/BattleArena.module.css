@@ -12777,3 +12777,172 @@
   .handStrip { height: 120px; }
   .handZone { min-height: 0; }
 }
+
+/* ══ Ajustes playtest mobile 30/12 (PR #46, 3ª rodada) ═══════
+   Skill redesenhada com tudo dentro do box: orbe do elemento
+   contido à esquerda (seta de eficácia no canto superior
+   esquerdo dele), nome + detalhe no meio, dano em cima e
+   cooldown embaixo à direita, com respiro para o selo de
+   grau do canto nunca encostar no dano. Nexians um pouco
+   mais perto no mobile; suportes menores com margin da
+   lateral; efeitos sob o life menores, começando sempre da
+   lateral da tela (jogador da esquerda, oponente da direita),
+   nunca do centro do mostrador. Desktop mantém a escala. */
+.skillZone .skillPlaque {
+  display: grid;
+  grid-template-columns: var(--battle-skill-orb) minmax(0, 1fr) auto;
+  grid-template-rows: auto auto;
+  align-items: center;
+  column-gap: var(--space-2);
+  row-gap: 1px;
+  padding: var(--space-1) 20px var(--space-1) var(--space-2);
+  min-height: calc(var(--battle-skill-orb) + var(--space-2));
+}
+.skillZone .skillOrbWrap {
+  grid-row: 1 / span 2;
+  margin: 0;
+  width: var(--battle-skill-orb);
+  height: var(--battle-skill-orb);
+}
+.skillZone .skillOrb {
+  width: var(--battle-skill-orb);
+  height: var(--battle-skill-orb);
+  margin: 0;
+}
+.skillZone .skillOrb svg { width: 21px; height: 21px; }
+.skillEfficacy { top: -3px; left: -3px; width: 16px; height: 16px; }
+.skillZone .skillPlaqueBody {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1px;
+  padding: 0;
+}
+.skillZone .skillPlaqueName {
+  font-size: 0.72rem;
+  line-height: 1.08;
+  white-space: normal;
+  overflow-wrap: normal;
+}
+.skillZone .skillPlaqueDetail { font-size: 0.56rem; line-height: 1.1; }
+.skillZone .skillDamage {
+  grid-column: 3;
+  grid-row: 1;
+  justify-self: end;
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1;
+}
+.skillZone .skillCooldownOrb {
+  position: static;
+  grid-column: 3;
+  grid-row: 2;
+  justify-self: end;
+  min-width: 32px;
+  padding: 1px var(--space-1);
+  font-size: 0.7rem;
+}
+.skillZone .skillCooldownOrb svg { width: 11px; height: 11px; }
+
+/* Efeitos sob o life: menores, da lateral para dentro. */
+.activeEffects {
+  gap: var(--space-1);
+  min-height: calc(var(--battle-effect-badge) + 12px);
+  max-width: min(300px, 38vw);
+}
+.activeEffectsPlayer {
+  left: max(var(--space-3), env(safe-area-inset-left));
+  justify-content: flex-start;
+}
+.activeEffectsOpponent {
+  right: max(var(--space-3), env(safe-area-inset-right));
+  justify-content: flex-end;
+}
+.activeEffects .effectBadge {
+  width: var(--battle-effect-badge);
+  min-width: var(--battle-effect-badge);
+  max-width: var(--battle-effect-badge);
+  min-height: calc(var(--battle-effect-badge) + 12px);
+  padding: 2px 0 0;
+  gap: 1px;
+}
+.effectIcon {
+  width: var(--battle-effect-icon);
+  height: var(--battle-effect-icon);
+}
+.effectIcon svg { width: 15px; height: 15px; }
+.effectName { font-size: 0.5rem; line-height: 1.05; }
+
+@media (max-height: 500px) and (orientation: landscape) {
+  /* Nexians mais perto um do outro no mobile. */
+  .figurePlayer { left: 9%; }
+  .figureOpponent { right: 12%; }
+  /* Suportes menores, com margin da lateral da tela. */
+  .supportRail { gap: calc(var(--support-badge-size-compact) + var(--space-1)); }
+  .supportRailPlayer { left: max(var(--space-3), env(safe-area-inset-left)); }
+  .supportRailOpponent { right: max(var(--space-3), env(safe-area-inset-right)); }
+  .supportButton { gap: var(--space-2); }
+  .supportName { font-size: 0.68rem; }
+  .supportSub { font-size: 0.56rem; }
+  .supportText { max-width: 6.4rem; }
+  .supportLevelBadge, .supportTypeBadge {
+    width: 18px; height: 18px; font-size: 0.6rem;
+  }
+  .supportCooldownBadge {
+    min-width: 18px; height: 18px; font-size: 0.58rem; padding: 0 2px;
+  }
+  .supportCooldownBadge svg { width: 9px; height: 9px; }
+  /* Skill mobile: mesma distribuição, escala menor. */
+  .skillZone .skillPlaque {
+    grid-template-columns: var(--battle-skill-orb-compact) minmax(0, 1fr) auto;
+    column-gap: 6px;
+    padding: 3px 16px 3px 6px;
+    min-height: calc(var(--battle-skill-orb-compact) + 6px);
+  }
+  .skillZone .skillOrbWrap, .skillZone .skillOrb {
+    width: var(--battle-skill-orb-compact);
+    height: var(--battle-skill-orb-compact);
+  }
+  .skillZone .skillOrb svg { width: 17px; height: 17px; }
+  .skillEfficacy { width: 14px; height: 14px; top: -2px; left: -2px; }
+  .skillZone .skillPlaqueName { font-size: 0.62rem; }
+  .skillZone .skillPlaqueDetail { font-size: 0.5rem; }
+  .skillZone .skillDamage { font-size: 0.86rem; margin-top: 0; }
+  .skillZone .skillCooldownOrb {
+    min-width: 28px; padding: 0 3px; font-size: 0.62rem;
+  }
+  .skillZone .skillCooldownOrb svg { width: 10px; height: 10px; }
+  /* Efeitos mobile: menores ainda, sempre da lateral. */
+  .activeEffects {
+    min-height: calc(var(--battle-effect-badge-compact) + 10px);
+    max-width: 36vw;
+  }
+  .activeEffectsPlayer { left: max(var(--space-2), env(safe-area-inset-left)); }
+  .activeEffectsOpponent { right: max(var(--space-2), env(safe-area-inset-right)); }
+  .activeEffects .effectBadge {
+    width: var(--battle-effect-badge-compact);
+    min-width: var(--battle-effect-badge-compact);
+    max-width: var(--battle-effect-badge-compact);
+    min-height: calc(var(--battle-effect-badge-compact) + 10px);
+  }
+  .effectIcon {
+    width: var(--battle-effect-icon-compact);
+    height: var(--battle-effect-icon-compact);
+  }
+  .effectIcon svg { width: 13px; height: 13px; }
+  .effectName { font-size: 0.44rem; }
+  .effectTurns { min-width: 12px; height: 12px; font-size: 0.46rem; top: -3px; right: -6px; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  /* 4 skills no mobile: 2x2 largo em vez de 3+1 apertado —
+     nome inteiro sem encostar no dano (conferência 30/12).
+     Com 5 (biológicas) mantém 3+2. */
+  .skillZone .skillBarSkills[data-skill-slots="4"],
+  .skillZone .skillBarSkills[data-skill-slots="3"],
+  .skillZone .skillBarSkills[data-skill-slots="2"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}

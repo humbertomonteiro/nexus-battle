@@ -169,12 +169,18 @@ Não faça design “de qualquer jeito” nem recrie um padrão local para uma t
   competir com a ação principal, e o box de sair usa o mesmo
   design dos outros popups (`--popup-*`, sem canto cortado).
   Playtest 30/12 (2ª rodada): suportes um pouco mais para
-  baixo; orbe do elemento da skill como antes, só a seta no
-  canto superior esquerdo dele; deck na altura dos slots e
+  baixo; deck na altura dos slots e
   mana centralizada acima de deck+slots; olho dos slots do
   oponente acima das skills no canto direito, apertável;
   Instinto com disco grande da pata Ferani; padding/margin/
-  gap na escala `--space-1..5` do root. Reação do elmo sempre
+  gap na escala `--space-1..5` do root. Playtest mobile
+  30/12 (3ª rodada): skill com tudo dentro do box — orbe do
+  elemento contido à esquerda (seta de eficácia no canto
+  superior esquerdo dele), nome/detalhe no meio, dano em cima
+  e cooldown embaixo à direita com respiro para o selo de
+  grau; nexians mais perto no mobile; suportes menores no
+  mobile com margin da lateral; efeitos sob o life menores,
+  começando sempre da lateral da tela para dentro. Reação do elmo sempre
   "Anular desvio das perneiras" (só perneiras, não
   Instinto/Ilusão/escudo). Menu lateral direito do player sem scroll no
   eixo x: só o y rola e os títulos cabem na lateral compacta

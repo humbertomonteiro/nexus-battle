@@ -434,6 +434,16 @@ Antes de escrever CSS novo, procure o componente que já resolve:
   escala única `--space-1..5` (4/8/12/16/24) do root, faixa
   inferior da batalha nos `--battle-strip-*` — nada de valor
   solto por tela;
+- Ajustes do playtest mobile (30/12, 3ª rodada): skill com tudo
+  dentro do box — orbe do elemento contido à esquerda
+  (`--battle-skill-orb*`, seta de eficácia no canto superior
+  esquerdo dele), nome/detalhe no meio, dano em cima e cooldown
+  embaixo à direita com respiro para o selo de grau; nexians
+  mais perto no mobile paisagem; suportes de batalha menores no
+  mobile (`--support-orb-size-battle-compact`) com margin da
+  lateral; efeitos sob o life menores (`--battle-effect-*`),
+  começando sempre da lateral da tela para dentro, nunca do
+  centro do mostrador;
 - `HelpTip` — `?` de explicação curta e setorizada;
 - `ManaOrb` — cristal/orbe de mana;
 - `src/ui/icons.tsx` — ícones SVG do game (elemento, povo, raridade,

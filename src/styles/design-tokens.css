@@ -396,7 +396,7 @@
   /* Batalha (Fase 10): mesmo círculo do início, menor para caber
      abaixo dos efeitos e acima da mana nos dois lados. */
   --support-orb-size-battle: 64px;
-  --support-orb-size-battle-compact: 46px;
+  --support-orb-size-battle-compact: 38px;
   /* Um pouco mais para baixo (Humberto, 30/12 playtest). */
   --support-rail-top: 10.6rem;
   --support-rail-top-compact: 6.9rem;
@@ -524,6 +524,16 @@
   --battle-strip-pad-y: var(--space-2);
   --battle-eye-size: 40px;
   --battle-eye-size-compact: 36px;
+  /* Skill contida (30/12, 3ª rodada): orbe dentro do box,
+     nome/detalhe no meio, dano+cooldown à direita sem tocar
+     o selo de grau do canto. Efeito sob o life menor e
+     começando da lateral da tela. */
+  --battle-skill-orb: 40px;
+  --battle-skill-orb-compact: 32px;
+  --battle-effect-badge: 40px;
+  --battle-effect-badge-compact: 34px;
+  --battle-effect-icon: 24px;
+  --battle-effect-icon-compact: 20px;
 
   /* ── Cenários e toque ───────────────────────────────────── */
   --arena-bg: url("/assets/arena-castle-dark.jpg");
