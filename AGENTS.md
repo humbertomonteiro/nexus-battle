@@ -179,7 +179,9 @@ Não faça design “de qualquer jeito” nem recrie um padrão local para uma t
   superior esquerdo dele), nome/detalhe no meio, dano em cima
   e cooldown embaixo à direita com respiro para o selo de
   grau; nexians mais perto no mobile; suportes menores no
-  mobile com margin da lateral; efeitos sob o life menores,
+  mobile com margin da lateral; slots do oponente abertos no
+  mobile (olho ou turno dele) escondem os suportes dele —
+  fechar traz de volta; efeitos sob o life menores,
   começando sempre da lateral da tela para dentro. Reação do elmo sempre
   "Anular desvio das perneiras" (só perneiras, não
   Instinto/Ilusão/escudo). Menu lateral direito do player sem scroll no

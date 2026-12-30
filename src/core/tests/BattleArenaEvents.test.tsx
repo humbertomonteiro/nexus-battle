@@ -5,6 +5,7 @@ import { Nexian } from "../entities/Nexian";
 import { PlayerContext } from "../../contexts/PlayerContext";
 import { Nexians } from "../../data/NexiansData";
 import { ignisStageStats } from "../services/NexianEvolution";
+import { makeSupportConfig } from "../services/SupportSquad";
 
 // UI test for Humberto's annotated-capture adjustments (23/12) and
 // his follow-up the same day: opponent skills hidden behind a toggle,
@@ -64,7 +65,7 @@ describe("campo de batalha (captura anotada 23/12)", () => {
     container.remove();
   });
 
-  async function renderArena() {
+  async function renderArena(opponentSupport = false) {
     const { default: BattleArena } = await import(
       "../../pages/BattleArena/index"
     );
@@ -79,7 +80,21 @@ describe("campo de batalha (captura anotada 23/12)", () => {
             createPlayer: jest.fn(),
           }}
         >
-          <BattleArena opponent={playerProps("Storm", "Storm")} />
+          <BattleArena
+            opponent={{
+              ...playerProps("Storm", "Storm"),
+              supportSquad: opponentSupport
+                ? [
+                    makeSupportConfig(
+                      Nexians.find((entry) => entry.name === "Jeneryn")!,
+                      0,
+                      { fieldAction: "rhythm" }
+                    ),
+                    null,
+                  ]
+                : undefined,
+            }}
+          />
         </PlayerContext.Provider>
       );
     });
@@ -272,6 +287,27 @@ describe("campo de batalha (captura anotada 23/12)", () => {
     expect(
       skillGrid!.querySelectorAll('[aria-label^="Recarga "]').length
     ).toBe(plaques.length);
+  });
+
+  test("slots do oponente abertos escondem os suportes dele (mobile); fechar traz de volta", async () => {
+    await renderArena(true);
+    const rail = () =>
+      container.querySelector('[aria-label="Suportes do oponente"]');
+    expect(rail()).not.toBeNull();
+    expect(rail()!.getAttribute("data-support-concealed")).toBeNull();
+
+    const toggle = container.querySelector<HTMLButtonElement>(
+      'button[aria-label="Mostrar equipamentos do oponente"]'
+    );
+    await act(async () => toggle!.click());
+    expect(rail()!.getAttribute("data-support-concealed")).toBe("true");
+    expect(rail()!.className).toContain("supportRailConcealed");
+
+    const hide = container.querySelector<HTMLButtonElement>(
+      'button[aria-label="Esconder equipamentos do oponente"]'
+    );
+    await act(async () => hide!.click());
+    expect(rail()!.getAttribute("data-support-concealed")).toBeNull();
   });
 
   test("placas enxutas: só HP e sinergia; detalhes no toque; sem contagem de mana", async () => {

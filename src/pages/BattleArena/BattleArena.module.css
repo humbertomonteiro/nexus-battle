@@ -11065,6 +11065,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--support-orb-gap);
+  transition: opacity 0.22s ease, transform 0.22s ease, visibility 0.22s;
 }
 .supportRailPlayer {
   left: max(0.85rem, env(safe-area-inset-left));
@@ -12884,6 +12885,14 @@
   .supportRail { gap: calc(var(--support-badge-size-compact) + var(--space-1)); }
   .supportRailPlayer { left: max(var(--space-3), env(safe-area-inset-left)); }
   .supportRailOpponent { right: max(var(--space-3), env(safe-area-inset-right)); }
+  /* Slots do oponente abertos no mobile: suportes dele somem
+     (ficavam no meio dos slots) e voltam ao fechar. */
+  .supportRailConcealed {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateX(var(--space-3));
+  }
   .supportButton { gap: var(--space-2); }
   .supportName { font-size: 0.68rem; }
   .supportSub { font-size: 0.56rem; }
@@ -12945,4 +12954,8 @@
   .skillZone .skillBarSkills[data-skill-slots="2"] {
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
   }
+}
+@media (prefers-reduced-motion: reduce) {
+  .supportRail { transition: none; }
+  .supportRailConcealed { transform: none; }
 }

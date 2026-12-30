@@ -443,7 +443,9 @@ Antes de escrever CSS novo, procure o componente que já resolve:
   mobile (`--support-orb-size-battle-compact`) com margin da
   lateral; efeitos sob o life menores (`--battle-effect-*`),
   começando sempre da lateral da tela para dentro, nunca do
-  centro do mostrador;
+  centro do mostrador; slots do oponente abertos no mobile
+  (olho ou turno dele) escondem os suportes dele, que ficavam
+  no meio dos slots — fechar traz os suportes de volta;
 - `HelpTip` — `?` de explicação curta e setorizada;
 - `ManaOrb` — cristal/orbe de mana;
 - `src/ui/icons.tsx` — ícones SVG do game (elemento, povo, raridade,

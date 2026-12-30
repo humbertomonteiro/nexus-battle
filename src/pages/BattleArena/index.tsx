@@ -2395,16 +2395,23 @@ function BattleArenaInner({
    * Sem detalhe em batalha (Humberto 30/12): clique ativa.
    * Opponent circles are read-only.
    */
-  const SupportRail = ({ side }: { side: "player1" | "player2" }) => {
+  const SupportRail = ({
+    side,
+    concealed = false,
+  }: {
+    side: "player1" | "player2";
+    concealed?: boolean;
+  }) => {
     const options = battleState.supports[side].filter(
       (option) => option.support
     );
     if (options.length === 0) return null;
     return (
       <div
+        data-support-concealed={concealed || undefined}
         className={`${styles.supportRail} ${
           side === "player1" ? styles.supportRailPlayer : styles.supportRailOpponent
-        }`}
+        } ${concealed ? styles.supportRailConcealed : ""}`}
         aria-label={
           side === "player1" ? "Seus suportes" : "Suportes do oponente"
         }
@@ -2770,6 +2777,13 @@ function BattleArenaInner({
       </nav>
     );
   };
+
+  const opponentSlotsVisible =
+    !battleOver &&
+    (showOpponentSlots ||
+      battleState.currentTurn === "player2" ||
+      battleState.pendingReaction?.decisionSide === "player2" ||
+      anim?.actor === "player2");
 
   return (
     <div
@@ -3867,13 +3881,12 @@ function BattleArenaInner({
         <ActiveEffects side="player1" />
         <ActiveEffects side="player2" />
         <SupportRail side="player1" />
-        <SupportRail side="player2" />
+        {/* Mobile (30/12): slots do oponente abertos escondem os
+            suportes dele, que ficavam no meio dos slots; fechar
+            pelo olho (ou sair do turno dele) traz os suportes. */}
+        <SupportRail side="player2" concealed={opponentSlotsVisible} />
         <AnimatePresence>
-          {(showOpponentSlots ||
-            battleState.currentTurn === "player2" ||
-            battleState.pendingReaction?.decisionSide === "player2" ||
-            anim?.actor === "player2") &&
-            !battleOver && (
+          {opponentSlotsVisible && (
               <motion.div
                 key="opponent-slots"
                 className={styles.opponentSlotsMotion}
