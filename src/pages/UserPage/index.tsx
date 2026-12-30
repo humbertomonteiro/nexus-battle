@@ -20,7 +20,7 @@ import { newStoryState } from "../../core/services/StoryMode";
 import GameHeader from "../../ui/GameHeader";
 import AudioSettings from "../../ui/AudioSettings";
 import { ExitIcon } from "../../ui/icons";
-import { humanArt } from "../../ui/HumanFigure";
+import { playerHumanArt } from "../../ui/nexianArt";
 import DecisionPopup from "../../ui/DecisionPopup";
 import DevLevelControl from "../../ui/DevLevelControl";
 import GameButton from "../../ui/GameButton";
@@ -196,7 +196,7 @@ export default function UserPage() {
           <div className={styles.identityHead}>
             {!artMissing && (
               <img
-                src={humanArt(player.humanGender ?? "male")}
+                src={playerHumanArt(player.humanGender ?? "male")}
                 alt=""
                 aria-hidden="true"
                 draggable={false}

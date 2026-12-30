@@ -10174,6 +10174,8 @@
   font-size: 0.68rem;
 }
 .humanOrb {
+  position: relative;
+  overflow: hidden;
   width: 38px;
   height: 38px;
   flex-shrink: 0;
@@ -10188,6 +10190,16 @@
     rgba(8, 5, 18, 0.95) 72%
   );
   box-shadow: 0 0 14px rgba(150, 120, 220, 0.45);
+}
+/* Aren novo também na batalha (30/12): arte recortada no orbe,
+   rosto no topo; sem arte (patch) o ícone atrás aparece. */
+.humanOrbArt {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 0;
 }
 .plateSkillsTitle {
   display: flex;

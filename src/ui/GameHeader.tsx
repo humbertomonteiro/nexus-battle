@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import type { Player } from "../core/entities/Player";
 import { ECONOMY } from "../core/services/Economy";
 import { CoinIcon, EnergyIcon, JewelIcon } from "./icons";
-import { humanArt } from "./HumanFigure";
+import { playerHumanArt } from "./nexianArt";
 import styles from "./GameHeader.module.css";
 
 interface GameHeaderProps {
@@ -35,7 +35,7 @@ export default function GameHeader({ player, leftAction }: GameHeaderProps) {
         >
           {!artMissing && (
             <img
-              src={humanArt(player.humanGender ?? "male")}
+              src={playerHumanArt(player.humanGender ?? "male")}
               alt=""
               aria-hidden="true"
               draggable={false}

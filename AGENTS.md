@@ -158,7 +158,12 @@ Não faça design “de qualquer jeito” nem recrie um padrão local para uma t
   Ignis surgindo descendo com aura (reduced-motion encurta,
   não apaga), resposta de Aren, sinergia estabelecida e dia
   seguinte com Edran/Tharok/Mira. Caixa de resumo só onde ele
-  indicou; o resto é só diálogo. Quem fala ou é
+  indicou; o resto é só diálogo. Aren é um só (30/12): a arte
+  nova (`AREN_ART` em `src/ui/nexianArt.ts`) vale para história,
+  início, batalha (orbe humano dos detalhes), header e perfil;
+  o Aren antigo (`alchemist-male`) saiu e ninguém referencia
+  mais -- o masculino do jogador é o Aren, a feminina mantém a
+  alquimista própria, e o save guarda só o gênero. Quem fala ou é
   mencionado aparece em tela com nome; recompensa de missão
   não informa moeda, só materiais diferentes. Batalha 30/12:
   aviso de velocidade sem valor acima dos cards/skills, só

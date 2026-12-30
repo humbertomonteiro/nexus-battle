@@ -398,7 +398,13 @@ Antes de escrever CSS novo, procure o componente que já resolve:
 - Ajustes de batalha/história (30/12): introdução no roteiro
   exato do Humberto, sem Ronan (Aren construindo a manopla,
   ritual, Mira, Ignis, dia seguinte com Edran/Tharok/Mira;
-  resumo só onde ele indicou). Quem fala ou é mencionado aparece
+  resumo só onde ele indicou). Aren é um só (30/12): arte nova
+  única (`AREN_ART`/`playerHumanArt` em `src/ui/nexianArt.ts`)
+  na história, no início, na batalha (orbe humano dos detalhes,
+  rosto no topo do círculo), no header e no perfil; o Aren
+  antigo (`alchemist-male`) saiu sem referência, a feminina
+  mantém a alquimista própria e o save guarda só o gênero.
+  Quem fala ou é mencionado aparece
   em tela com nome (`StoryCharacterFigure`), na introdução, no
   diálogo e no box de fim de missão. Recompensa de missão não
   informa moeda (padrão), só materiais diferentes/desbloqueio.

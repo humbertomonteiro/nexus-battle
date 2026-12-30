@@ -95,9 +95,16 @@ export function shouldFlipArt(
   return side === "player1" ? facing === "left" : facing === "right";
 }
 
+/**
+ * Aren novo (Humberto, 30/12): uma arte só em todo o game --
+ * história, início, batalha, header e perfil. O Aren antigo
+ * (alchemist-male) saiu; ninguém referencia mais aquele arquivo.
+ */
+export const AREN_ART = "/assets/historia/aren-voss.webp";
+
 /** Humanos da história (Fase 11): Aren, Ronan, Mira, Kael e Edran. */
 const HUMAN_ART: Record<string, string> = {
-  "Aren Voss": "/assets/historia/aren-voss.webp",
+  "Aren Voss": AREN_ART,
   "Ronan Vale": "/assets/historia/ronan-vale.webp",
   "Mira Sonem": "/assets/historia/mira-sonem.webp",
   "Kael Adller": "/assets/historia/kael-adller.webp",
@@ -106,4 +113,13 @@ const HUMAN_ART: Record<string, string> = {
 
 export function humanArt(name: string | null | undefined): string | null {
   return name ? (HUMAN_ART[name] ?? null) : null;
+}
+
+/**
+ * Arte do humano do jogador: o masculino É o Aren (mesma arte da
+ * história); a feminina continua a alquimista própria dela. O save
+ * guarda só o gênero -- trocar a arte não mexe em save nenhum.
+ */
+export function playerHumanArt(gender: "male" | "female"): string {
+  return gender === "male" ? AREN_ART : "/assets/human/alchemist-female.webp";
 }

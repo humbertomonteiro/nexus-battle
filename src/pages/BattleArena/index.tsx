@@ -29,6 +29,8 @@ import {
   handleNexianArtError,
   shouldFlipArt,
   hasCutoutArt,
+  humanArt,
+  playerHumanArt,
 } from "../../ui/nexianArt";
 import {
   ElementIcon,
@@ -2252,6 +2254,24 @@ function BattleArenaInner({
           <span className={styles.humanName}>
             <span className={styles.humanOrb}>
               <HumanIcon size={18} />
+              {(side === "player1"
+                ? playerHumanArt(player.humanGender ?? "male")
+                : humanArt(human.name)) && (
+                <img
+                  src={
+                    side === "player1"
+                      ? playerHumanArt(player.humanGender ?? "male")
+                      : humanArt(human.name)!
+                  }
+                  alt=""
+                  aria-hidden="true"
+                  draggable={false}
+                  className={styles.humanOrbArt}
+                  onError={(event) => {
+                    event.currentTarget.style.display = "none";
+                  }}
+                />
+              )}
             </span>
             <span>
               <strong>{human.name}</strong> · Lv. {human.level}
