@@ -371,6 +371,13 @@ function EffectFx({
       data-effect-fx-persistent={persistent || undefined}
       aria-hidden="true"
     >
+      {/* Instinto (30/12): disco grande com a pata Ferani no
+          corpo — dá para saber na hora que o desvio foi dele. */}
+      {kind === "instinto" && (
+        <i className={styles.fxOriginDisc}>
+          <PeopleIcon people="ferani" size={44} />
+        </i>
+      )}
       {kind === "ilusao" && ghostArt && (
         <img
           src={ghostArt}
@@ -3832,30 +3839,6 @@ function BattleArenaInner({
         <ActiveEffects side="player2" />
         <SupportRail side="player1" />
         <SupportRail side="player2" />
-        {/* Botão minimalista (30/12): ver os slots do oponente
-            sob demanda fora do turno dele. */}
-        {!battleOver && (
-          <button
-            type="button"
-            className={`${styles.opponentSlotsToggle} ${
-              showOpponentSlots ? styles.opponentSlotsToggleOn : ""
-            }`}
-            aria-pressed={showOpponentSlots}
-            aria-label={
-              showOpponentSlots
-                ? "Esconder equipamentos do oponente"
-                : "Mostrar equipamentos do oponente"
-            }
-            title={
-              showOpponentSlots
-                ? "Esconder equipamentos do oponente"
-                : "Mostrar equipamentos do oponente"
-            }
-            onClick={() => setShowOpponentSlots((open) => !open)}
-          >
-            <EyeIcon size={19} off={!showOpponentSlots} />
-          </button>
-        )}
         <AnimatePresence>
           {(showOpponentSlots ||
             battleState.currentTurn === "player2" ||
@@ -3983,6 +3966,10 @@ function BattleArenaInner({
           where the fixed hand used to rest; skills on the right. ── */}
       <section className={styles.handStrip} aria-label="Deck, equipamentos e habilidades">
         <div className={styles.handZone}>
+          {/* Mana centralizada no espaço acima de deck + slots,
+              mesmo tamanho de cristal (Humberto, 30/12). */}
+          <ManaBar side="player1" className={styles.playerManaBar} />
+          <div className={styles.handZoneRow}>
           <button
             type="button"
             className={`${styles.cardsDrawerButton} ${
@@ -4004,8 +3991,6 @@ function BattleArenaInner({
             <span>Deck</span>
             <span className={styles.cardsDrawerCount}>{allCards.length}</span>
           </button>
-          <div className={styles.playerSlotsColumn}>
-            <ManaBar side="player1" className={styles.playerManaBar} />
             <EquipmentSlots
             side="player1"
             variant="strip"
@@ -4025,6 +4010,31 @@ function BattleArenaInner({
         </div>
 
         <div className={styles.skillZone}>
+          {/* Olho dos slots do oponente (30/12): acima das skills,
+              canto direito com margem pequena — apertável, fora
+              do campo. */}
+          {!battleOver && (
+            <button
+              type="button"
+              className={`${styles.opponentSlotsToggle} ${
+                showOpponentSlots ? styles.opponentSlotsToggleOn : ""
+              }`}
+              aria-pressed={showOpponentSlots}
+              aria-label={
+                showOpponentSlots
+                  ? "Esconder equipamentos do oponente"
+                  : "Mostrar equipamentos do oponente"
+              }
+              title={
+                showOpponentSlots
+                  ? "Esconder equipamentos do oponente"
+                  : "Mostrar equipamentos do oponente"
+              }
+              onClick={() => setShowOpponentSlots((open) => !open)}
+            >
+              <EyeIcon size={19} off={!showOpponentSlots} />
+            </button>
+          )}
           <PlayerSkillBar />
         </div>
 

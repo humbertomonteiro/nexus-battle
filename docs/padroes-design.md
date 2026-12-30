@@ -420,6 +420,20 @@ Antes de escrever CSS novo, procure o componente que já resolve:
   — efeito, CardZoom, detalhes da placa, histórico, sair.
   Sair da batalha é ghost minimalista no padrão atual, sem
   competir com a ação principal (Continuar é o principal vivo);
+- Ajustes do playtest (30/12, 2ª rodada): suportes um pouco
+  mais para baixo (`--support-rail-top*`); ícone de elemento
+  da skill como antes (orbe grande vazando da placa), só a
+  seta de eficácia no canto superior esquerdo dele; botão de
+  deck na altura dos slots e mana centralizada no espaço
+  acima de deck + slots, mesmo cristal; olho dos slots do
+  oponente acima das skills, canto direito com margem pequena
+  (`--battle-eye-size*`), apertável; desvio do Instinto com
+  disco grande da pata Ferani + garras + rótulo maior, dono
+  visível; box de sair no mesmo design dos outros popups
+  (`--popup-*`, sem canto cortado). Padding/margin/gap na
+  escala única `--space-1..5` (4/8/12/16/24) do root, faixa
+  inferior da batalha nos `--battle-strip-*` — nada de valor
+  solto por tela;
 - `HelpTip` — `?` de explicação curta e setorizada;
 - `ManaOrb` — cristal/orbe de mana;
 - `src/ui/icons.tsx` — ícones SVG do game (elemento, povo, raridade,

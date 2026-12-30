@@ -12594,7 +12594,186 @@
   box-shadow: none;
 }
 @media (max-height: 500px) and (orientation: landscape) {
-  .handStrip { height: 112px; }
+  .handStrip { height: 120px; }
   .skillZone .skillPlaque { min-height: 34px; }
   .skillZone .skillOrb { width: 30px; height: 30px; }
+}
+
+/* ══ Ajustes playtest 30/12 (PR #46, 2ª rodada) ═════════════
+   Suportes um pouco mais para baixo (token --support-rail-top);
+   ícone de elemento da skill como antes, só a seta no canto
+   superior esquerdo dele; deck na altura dos slots com a mana
+   centralizada acima de deck+slots; olho dos slots do inimigo
+   acima das skills no canto direito; Instinto Ferani óbvio;
+   box de sair no design padrão; paddings/margins na escala
+   --space-* do root. */
+
+/* Faixa inferior: padding/gap padronizados. */
+.handStrip {
+  gap: var(--battle-strip-gap);
+  padding: var(--battle-strip-pad-y) var(--battle-strip-pad-x)
+    calc(var(--battle-strip-pad-y) + env(safe-area-inset-bottom));
+}
+.handZone {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-2);
+  min-width: 0;
+  height: 100%;
+}
+.handZoneRow {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: stretch;
+  gap: var(--space-2);
+}
+/* Deck na altura dos slots (não da faixa inteira). */
+.handZoneRow .cardsDrawerButton {
+  align-self: stretch;
+  height: auto;
+  min-height: 0;
+}
+/* Mana centralizada acima de deck + slots, mesmo cristal. */
+.playerManaBar {
+  justify-content: center;
+  padding-left: 0;
+}
+.playerManaBar .manaCrystals { gap: var(--space-1); }
+
+/* Skills: respiro padronizado, selo de grau sem corte. */
+.skillZone { position: relative; }
+.skillZone .skillBarSkills {
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-3) 18px var(--space-2) var(--space-3);
+}
+
+/* Olho dos slots do inimigo: acima das skills, canto direito,
+   margem pequena sem colar — apertável (30/12). */
+.opponentSlotsToggle {
+  position: absolute;
+  top: calc(-1 * (var(--battle-eye-size) + var(--space-2)));
+  right: var(--space-1);
+  z-index: 20;
+  width: var(--battle-eye-size);
+  height: var(--battle-eye-size);
+}
+
+/* Ícone de elemento como antes (orbe grande vazando da placa);
+   o wrap só carrega a seta no canto superior esquerdo dele. */
+.skillZone .skillOrbWrap {
+  grid-row: 1 / span 2;
+  margin: -11px 0 -11px -15px;
+}
+.skillZone .skillOrb {
+  margin: 0;
+}
+.skillEfficacy {
+  top: -4px;
+  left: -4px;
+  width: 18px;
+  height: 18px;
+}
+
+/* Instinto Ferani óbvio: disco grande com a pata, garras
+   grossas e rótulo maior — o desvio tem dono visível. */
+.fxOriginDisc {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  translate: -50% -50%;
+  width: 84px;
+  height: 84px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-orb);
+  border: 2px solid var(--fxc);
+  background:
+    radial-gradient(
+      circle at 50% 38%,
+      color-mix(in srgb, var(--fxc) 42%, transparent),
+      color-mix(in srgb, var(--color-black) 78%, transparent) 74%
+    );
+  color: var(--fxc);
+  box-shadow: 0 0 30px color-mix(in srgb, var(--fxc) 65%, transparent);
+  opacity: 0;
+  animation: fxOriginDiscIn 1.25s ease 0.3s forwards;
+}
+@keyframes fxOriginDiscIn {
+  0% { opacity: 0; scale: 0.55; }
+  22%, 74% { opacity: 1; scale: 1; }
+  100% { opacity: 0; scale: 1.12; }
+}
+.fxInstinto::before {
+  animation: effectFxRing 0.95s ease-out 0.32s forwards;
+}
+.fxInstinto span {
+  width: 56px;
+  height: 7px;
+}
+.fxInstinto .effectFxLabel {
+  top: 6%;
+  padding: var(--space-1) var(--space-3);
+  font-size: 1.05rem;
+  border-radius: var(--radius-chip);
+  background: color-mix(in srgb, var(--color-black) 82%, transparent);
+  border: 1px solid var(--fxc);
+}
+@media (prefers-reduced-motion: reduce) {
+  .fxOriginDisc { animation-duration: 1.6s; }
+}
+
+/* Box de sair no design padrão dos outros boxes/popups:
+   mesmo fundo, borda, radius, sombra e padding do root —
+   sem canto cortado nem borda dourada antiga. */
+.leaveCard {
+  width: min(420px, 100%);
+  padding: var(--space-5);
+  clip-path: none;
+  border: 1px solid var(--popup-border);
+  border-top: 3px solid var(--crimson-dark);
+  border-radius: var(--popup-radius);
+  background: var(--popup-bg);
+  box-shadow: var(--popup-shadow);
+  color: var(--color-text);
+}
+.leaveTitle {
+  margin: var(--space-2) 0 var(--space-1);
+}
+.leaveCard .battleEndActions {
+  margin-top: var(--space-4);
+  gap: var(--space-3);
+}
+
+/* Mobile paisagem: mesma escala, olho menor e faixa contida. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .handStrip {
+    gap: var(--space-2);
+    padding: var(--space-1) var(--space-2)
+      calc(var(--space-1) + env(safe-area-inset-bottom));
+  }
+  .handZone { gap: var(--space-1); }
+  .handZoneRow { gap: var(--space-2); }
+  .skillZone .skillBarSkills {
+    gap: var(--space-1) var(--space-2);
+    padding: var(--space-2) 16px var(--space-1) var(--space-2);
+  }
+  .opponentSlotsToggle {
+    top: calc(-1 * (var(--battle-eye-size-compact) + var(--space-1)));
+    right: var(--space-1);
+    width: var(--battle-eye-size-compact);
+    height: var(--battle-eye-size-compact);
+  }
+  .skillZone .skillOrbWrap { margin: -6px 0 -6px -10px; }
+  .skillEfficacy { width: 15px; height: 15px; top: -3px; left: -3px; }
+  .fxOriginDisc { width: 58px; height: 58px; }
+  .fxInstinto .effectFxLabel { font-size: 0.85rem; }
+  .leaveCard { padding: var(--space-4); }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  /* Faixa mobile sem cortar o fundo (conferência 30/12):
+     mana acima + deck/slots e skills cabem sem cortar. */
+  .handStrip { height: 120px; }
+  .handZone { min-height: 0; }
 }

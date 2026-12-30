@@ -166,7 +166,15 @@ Não faça design “de qualquer jeito” nem recrie um padrão local para uma t
   no box de fim; mobile com slots, skills e ordem menores.
   Fechar box é sempre o ✕ no canto superior direito
   (`--box-close-*`); sair da batalha é ghost minimalista, sem
-  competir com a ação principal. Reação do elmo sempre
+  competir com a ação principal, e o box de sair usa o mesmo
+  design dos outros popups (`--popup-*`, sem canto cortado).
+  Playtest 30/12 (2ª rodada): suportes um pouco mais para
+  baixo; orbe do elemento da skill como antes, só a seta no
+  canto superior esquerdo dele; deck na altura dos slots e
+  mana centralizada acima de deck+slots; olho dos slots do
+  oponente acima das skills no canto direito, apertável;
+  Instinto com disco grande da pata Ferani; padding/margin/
+  gap na escala `--space-1..5` do root. Reação do elmo sempre
   "Anular desvio das perneiras" (só perneiras, não
   Instinto/Ilusão/escudo). Menu lateral direito do player sem scroll no
   eixo x: só o y rola e os títulos cabem na lateral compacta

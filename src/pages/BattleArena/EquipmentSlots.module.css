@@ -708,3 +708,9 @@
   .fieldSlotsStrip .equipmentSlots { min-height: 0; }
   .fieldSlotsStrip .equipmentSlot { min-height: 0; height: 100%; }
 }
+
+/* Mobile paisagem (30/12): slot da faixa encolhe para caber
+   com a mana centralizada acima de deck+slots. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .fieldSlotsStrip .equipmentSlot { min-height: 68px; }
+}
