@@ -136,13 +136,20 @@ export default function StoryMode() {
 
   if (phase === "prologue") {
     const screen = STORY_PROLOGUE[prologueIndex];
+    // Quadro só de diálogo entra direto na fala; quadro com
+    // resumo mostra a caixa primeiro (roteiro do Humberto).
+    const summaryPhase = Boolean(screen.text) && prologueLine < 0;
     const line =
-      prologueLine >= 0
-        ? screen.dialogue[Math.min(prologueLine, screen.dialogue.length - 1)]
+      !summaryPhase && screen.dialogue.length > 0
+        ? screen.dialogue[
+            Math.min(Math.max(prologueLine, 0), screen.dialogue.length - 1)
+          ]
         : null;
     const lastScene = prologueIndex >= STORY_PROLOGUE.length - 1;
-    const lastLine = prologueLine >= screen.dialogue.length - 1;
-    const last = lastScene && lastLine;
+    const lastLine =
+      screen.dialogue.length === 0 ||
+      Math.max(prologueLine, 0) >= screen.dialogue.length - 1;
+    const last = lastScene && !summaryPhase && lastLine;
     return (
       <div
         className={styles.prologue}
@@ -171,26 +178,28 @@ export default function StoryMode() {
               />
             ))}
           </div>
-          <h2 className={styles.prologueTitle}>{screen.title}</h2>
-          {prologueLine < 0 && (
+          {summaryPhase && (
             <p className={styles.prologueText}>{screen.text}</p>
           )}
           <div className={styles.dialogueActions}>
             <GameButton variant="ghost" onClick={finishPrologue}>
-              Pular prólogo
+              Pular introdução
             </GameButton>
             <GameButton
               variant="primary"
               onClick={() => {
                 if (last) finishPrologue();
-                else if (!lastLine) setPrologueLine((index) => index + 1);
+                else if (summaryPhase && screen.dialogue.length > 0)
+                  setPrologueLine(0);
+                else if (!lastLine)
+                  setPrologueLine((index) => Math.max(index, 0) + 1);
                 else {
                   setPrologueLine(-1);
                   setPrologueIndex((index) => index + 1);
                 }
               }}
             >
-              {last ? "Começar capítulo 1" : prologueLine < 0 ? "Ouvir a conversa" : "Continuar"}
+              {last ? "Começar capítulo 1" : "Continuar"}
             </GameButton>
           </div>
           </div>
@@ -316,7 +325,7 @@ export default function StoryMode() {
                 setPhase("prologue");
               }}
             >
-            Rever prólogo
+            Rever introdução
           </button>
           {!player.storyUnlocked("support") && (
             <p className={styles.supportNote}>

@@ -1536,14 +1536,16 @@ export function storyReward(
 }
 
 /**
- * Prólogo (Fase 11, Humberto 29/12): 5 telas puláveis --
- * Ronan salva Aren, o ritual falha, o treino, a missão e
- * Aren e Ignis se escolhem. Condensa os capítulos 1-5.
+ * Introdução (roteiro exato do Humberto, 30/12): Aren
+ * construindo a manopla, o ritual, Mira, Ignis e o dia
+ * seguinte na Academia. Sem Ronan — o encontro dos dois
+ * fica para o futuro. Caixa de resumo só onde ele indicou;
+ * o resto é só diálogo.
  */
 export interface PrologueScreen {
   title: string;
-  /** Narração curta da cena. */
-  text: string;
+  /** Caixa de resumo — só nos quadros que o Humberto pediu. */
+  text?: string;
   background: string;
   /** Quem está em tela na cena (com nome). */
   characters: string[];
@@ -1554,92 +1556,121 @@ export interface PrologueScreen {
 }
 
 /**
- * Prólogo cânone (Humberto 30/12): Ronan salva Aren num
- * canteiro de obras com alquimia e Aren vira discípulo dele;
- * os dois treinam para a sinergia com um Drakony, Ronan não
- * é escolhido no ritual, entra para o exército humano e
- * treina Aren quando dá; Aren chega à idade do ritual, é
- * abençoado com a sinergia e Ignis o escolhe; dentro da
- * Academia, o professor Edran e Tharok recebem os dois.
+ * Quadros exatos do Humberto (30/12): manopla no treino,
+ * resumo do ritual anual, resumo do grande dia, conversa
+ * com Mira, resumo do ritual com Ignis surgindo, a resposta
+ * de Aren, a sinergia estabelecida e o dia seguinte com
+ * Edran, Tharok e Mira. Nada além disso.
  */
 export const STORY_PROLOGUE: PrologueScreen[] = [
   {
-    title: "O canteiro de obras",
-    text: "Ronan tinha quinze anos e treinava alquimia todos os dias. Quando a estrutura do canteiro cedeu, ele não esperou ajuda: deformou vigas, criou escoras e se jogou sobre Aren, um garoto de catorze anos preso entre as ferragens. A plataforma caiu. Os dois sobreviveram.",
-    background: "/assets/historia/canteiro-obras.webp",
-    characters: ["Ronan Vale", "Aren Voss"],
-    dialogue: [
-      { speaker: "Aren Voss", text: "Você... me salvou? Podia ter morrido." },
-      { speaker: "Ronan Vale", text: "Mas não morri. Consegue mexer a perna, Aren?" },
-      { speaker: "Aren Voss", text: "Você sustentou a plataforma inteira com alquimia. Quero aprender a fazer isso." },
-      { speaker: "Ronan Vale", text: "Então vai precisar treinar bastante. Eu treino todo dia e ainda improvisei." },
-      { speaker: "Aren Voss", text: "Então me ensina. Não vou ficar parado enquanto outros precisam de ajuda." },
-    ],
-  },
-  {
-    title: "Herdeiro de um sonho",
-    text: "Aren virou discípulo de Ronan. No caminho para o ritual da sinergia, Ronan carregava mais que a manopla construída pelas próprias mãos: carregava o fracasso do pai, que também tentara ser escolhido e voltara sem parceiro.",
-    background: "/assets/historia/mapa-academia.webp",
-    characters: ["Ronan Vale", "Aren Voss"],
-    dialogue: [
-      { speaker: "Aren Voss", text: "Está nervoso, mestre?" },
-      { speaker: "Ronan Vale", text: "Já falei mil vezes para não me chamar assim." },
-      { speaker: "Aren Voss", text: "Certo, mestre. Hoje você entra para a Academia." },
-      { speaker: "Ronan Vale", text: "Meu pai veio aqui aos dezesseis e não conseguiu. Disse que sinergia era privilégio dos grandes clãs." },
-      { speaker: "Aren Voss", text: "E você treinou demais para acreditar nisso agora." },
-    ],
-  },
-  {
-    title: "A pedra em silêncio",
-    text: "Ronan tocou a Pedra da Sinergia diante de milhares de pessoas. Nenhum Drakony desceu. A pedra nem sequer respondeu, e o sonho de entrar para a Academia das Escamas Eternas pareceu acabar ali.",
-    background: "/assets/historia/arena-academia.webp",
-    characters: ["Ronan Vale", "Aren Voss"],
-    dialogue: [
-      { speaker: "Aren Voss", text: "Eu sinto muito, Ronan." },
-      { speaker: "Ronan Vale", text: "Pelo quê? Você não fez nada. A pedra nem respondeu." },
-      { speaker: "Aren Voss", text: "Eu vi você no canteiro. Não precisei de manopla para saber que você era um herói." },
-      { speaker: "Ronan Vale", text: "Isso não muda o que aconteceu hoje, Aren." },
-      { speaker: "Aren Voss", text: "Não muda. Mas eu ainda quero que você me ensine até chegar a minha vez." },
-    ],
-  },
-  {
-    title: "Caminhos sem sinergia",
-    text: "Sem parceiro, Ronan procurou outro caminho: pesquisa, formação militar e o exército humano. Nas folgas, voltava para treinar Aren. Cada retorno era mais curto; cada promessa, mais pesada.",
+    title: "A manopla",
     background: "/assets/historia/campo-missao.webp",
-    characters: ["Ronan Vale", "Aren Voss"],
+    characters: ["Aren Voss"],
     dialogue: [
-      { speaker: "Aren Voss", text: "Você vai voltar para o meu ritual, não vai?" },
-      { speaker: "Ronan Vale", text: "Quando der, treino você. E no seu dia, estarei lá." },
-      { speaker: "Aren Voss", text: "Promete? Sem missão, sem atraso, sem desculpa." },
-      { speaker: "Ronan Vale", text: "Prometo. Agora levanta essa guarda, Voss. Drakony nenhum escolhe preguiçoso." },
-      { speaker: "Aren Voss", text: "Então treina comigo até eu merecer ser escolhido." },
+      {
+        speaker: "Aren Voss",
+        text: "Vou entrar para a Academia das Escamas Eternas de qualquer jeito.",
+      },
     ],
   },
   {
-    title: "Ignis escolhe",
-    text: "Aos dezesseis anos, Aren ajoelhou diante da Pedra da Sinergia lembrando de Ronan: das correções, das críticas e da promessa. A pedra tremeu. Rachaduras de magma riscaram a rocha, o calor tomou o anfiteatro e um rugido atravessou o céu.",
+    title: "O ritual da sinergia",
+    text: "O ritual da sinergia acontece todo ano. É onde jovens humanos tentam fazer sinergia com um Nexian e entrar para a Academia das Escamas Eternas, para treinar e entrar para a tropa de elite do exército.",
+    background: "/assets/historia/mapa-academia.webp",
+    characters: [],
+    dialogue: [],
+  },
+  {
+    title: "O grande dia",
+    text: "Hoje é o grande dia. Aren vai descobrir se vai ou não entrar para a Academia e realizar seu sonho.",
+    background: "/assets/historia/arena-academia.webp",
+    characters: [],
+    dialogue: [],
+  },
+  {
+    title: "Mira Sonem",
+    background: "/assets/historia/arena-academia.webp",
+    characters: ["Aren Voss", "Mira Sonem"],
+    dialogue: [
+      { speaker: "Aren Voss", text: "Treinei muito para isso. Vou conseguir." },
+      {
+        speaker: "Mira Sonem",
+        text: "Sinergia não se exige, nem é conquistada pela força. Ela existe quando duas almas encontram uma compatibilidade verdadeira.",
+      },
+      {
+        speaker: "Aren Voss",
+        text: "Eu sei, estou apenas me motivando, hahaha.",
+      },
+      {
+        speaker: "Mira Sonem",
+        text: "Desculpa chegar assim. Sou Mira, Mira Sonem. É um prazer.",
+      },
+      {
+        speaker: "Aren Voss",
+        text: "Sonem... Você é da realeza. Também vai participar do ritual, né? Boa sorte para você.",
+      },
+      { speaker: "Mira Sonem", text: "Boa sorte para nós." },
+    ],
+  },
+  {
+    title: "A Pedra da Sinergia",
+    text: "O ritual já tinha começado, e Aren viu muitos participantes saindo de lá com lágrimas nos olhos. Seu nome foi anunciado. Apenas subiu os degraus. Parou diante da Pedra da Sinergia. Colocou a mão sobre a pedra. Liberou sua mana. O brilho surgiu quase imediatamente. Os veios avermelhados se acenderam, e uma onda de energia atravessou a plataforma. Uma figura surgiu sobre uma formação rochosa próxima à arena. Suas escamas tinham tonalidades avermelhadas, e o calor parecia acompanhar cada movimento de seu corpo.",
     background: "/assets/historia/arena-academia.webp",
     characters: ["Aren Voss", "Ignis"],
     ignisArrival: true,
     dialogue: [
-      { speaker: "Ignis", text: "Você encara o fogo sem recuar. Mas entende o preço que ele cobra?" },
-      { speaker: "Aren Voss", text: "Não sei se entendo. Só sei que não quero ficar parado enquanto outros precisam de ajuda." },
-      { speaker: "Ignis", text: "Sou Ignis. E eu escolho você, Aren Voss." },
-      { speaker: "Aren Voss", text: "Então lutamos juntos. Como parceiros." },
-      { speaker: "Ignis", text: "Não confunda parceria com obediência, humano. Não tolerarei fraqueza diante do perigo." },
+      {
+        speaker: "Ignis",
+        text: "Você encara o fogo sem recuar. Mas entende o preço que ele cobra?",
+      },
     ],
   },
   {
-    title: "Dentro da Academia",
-    text: "Aren entrou para a Academia das Escamas Eternas com Ignis ao lado, mas Ronan não estava nas arquibancadas. A manopla rubra ainda queimava no braço quando Edran e Tharok receberam os dois.",
+    title: "A resposta de Aren",
+    text: "Aren ergueu o rosto. Por um instante, não soube o que responder.",
     background: "/assets/historia/arena-academia.webp",
-    characters: ["Edran Veyl", "Tharok", "Aren Voss", "Ignis"],
+    characters: ["Aren Voss", "Ignis"],
     dialogue: [
-      { speaker: "Edran Veyl", text: "Aren, Ignis: aqui dentro, sinergia sem treino não vale nada." },
-      { speaker: "Aren Voss", text: "Ronan devia estar aqui. Ele prometeu assistir ao ritual." },
-      { speaker: "Tharok", text: "Então treine como quem quer dar a ele uma boa notícia." },
-      { speaker: "Ignis", text: "Ele vai ouvir falar de nós. Nem que seja pelo rugido." },
-      { speaker: "Aren Voss", text: "Então começamos agora. Por ele também." },
+      {
+        speaker: "Aren Voss",
+        text: "Não sei se entendo. Mas sei que não quero ficar parado enquanto outros precisam de ajuda.",
+      },
+    ],
+  },
+  {
+    title: "Sinergia estabelecida",
+    text: "A energia envolveu o braço de Aren. A sinergia havia sido estabelecida.",
+    background: "/assets/historia/arena-academia.webp",
+    characters: ["Aren Voss", "Ignis"],
+    dialogue: [],
+  },
+  {
+    title: "O dia seguinte",
+    text: "No dia seguinte, os que conseguiram estabelecer sinergia estavam na Academia das Escamas Eternas.",
+    background: "/assets/historia/arena-academia.webp",
+    characters: [
+      "Edran Veyl",
+      "Tharok",
+      "Aren Voss",
+      "Ignis",
+      "Mira Sonem",
+      "Amber",
+    ],
+    dialogue: [
+      {
+        speaker: "Edran Veyl",
+        text: "Aqui é onde vamos descobrir quem realmente vai poder entrar para o esquadrão de elite do exército. Nossa primeira aula vai ser sobre equipamentos que a sinergia nos permite evocar em nossos parceiros. Vamos começar por escudos e armas.",
+      },
+      { speaker: "Tharok", text: "Ignis vai treinar contra Amber." },
+      {
+        speaker: "Mira Sonem",
+        text: "Oi, Aren... Tivemos sorte, né? Mas agora você não vai poder contar com ela.",
+      },
+      {
+        speaker: "Aren Voss",
+        text: "Você estabeleceu sinergia com uma Drakony de luz. Isso é bem raro, mas vamos ver quem vence.",
+      },
     ],
   },
 ];

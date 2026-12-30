@@ -150,11 +150,15 @@ Não faça design “de qualquer jeito” nem recrie um padrão local para uma t
   depois conversa de 4-5 falas que respondem uma à outra
   (sem monólogo), balão ACIMA do elenco com cauda para quem
   fala (`StorySpeech`), elenco fixo da conversa em cena e
-  silhueta com nome se a arte do patch faltar — prólogo,
-  pré-batalha e fim de missão. Prólogo em 6 cenas até o ápice
-  do ritual, com Ignis surgindo descendo com aura (reduced-
-  motion encurta, não apaga). Prólogo cânone 30/12
-  (canteiro/Ronan/Aren/Ignis/Edran+Tharok); quem fala ou é
+  silhueta com nome se a arte do patch faltar — introdução,
+  pré-batalha e fim de missão. Introdução no roteiro exato
+  do Humberto (30/12, sem Ronan): Aren construindo a manopla
+  no treino falando sozinho, resumo do ritual anual, resumo
+  do grande dia, conversa com Mira, resumo do ritual com
+  Ignis surgindo descendo com aura (reduced-motion encurta,
+  não apaga), resposta de Aren, sinergia estabelecida e dia
+  seguinte com Edran/Tharok/Mira. Caixa de resumo só onde ele
+  indicou; o resto é só diálogo. Quem fala ou é
   mencionado aparece em tela com nome; recompensa de missão
   não informa moeda, só materiais diferentes. Batalha 30/12:
   aviso de velocidade sem valor acima dos cards/skills, só

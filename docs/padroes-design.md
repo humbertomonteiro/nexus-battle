@@ -395,11 +395,11 @@ Antes de escrever CSS novo, procure o componente que já resolve:
   antigo e chave DEV não fecham nada. Personagem sem arte é
   placeholder de silhueta + ícone do elemento, nunca arte de
   outro nexian;
-- Ajustes de batalha/história (30/12): prólogo cânone (canteiro
-  de obras, Ronan salva Aren com alquimia e vira mentor; ritual
-  sem escolha, exército humano; Aren abençoado, Ignis escolhe;
-  Edran + Tharok na Academia). Quem fala ou é mencionado aparece
-  em tela com nome (`StoryCharacterFigure`), no prólogo, no
+- Ajustes de batalha/história (30/12): introdução no roteiro
+  exato do Humberto, sem Ronan (Aren construindo a manopla,
+  ritual, Mira, Ignis, dia seguinte com Edran/Tharok/Mira;
+  resumo só onde ele indicou). Quem fala ou é mencionado aparece
+  em tela com nome (`StoryCharacterFigure`), na introdução, no
   diálogo e no box de fim de missão. Recompensa de missão não
   informa moeda (padrão), só materiais diferentes/desbloqueio.
   Batalha: aviso de velocidade sem valor acima dos cards/skills,
@@ -513,6 +513,8 @@ elenco e a cauda aponta para quem está falando — nunca para
 baixo, onde não há personagem. Elenco fixo da conversa em
 cena, quem fala em destaque com nome; arte faltante (patch
 binário pendente ou O Renegado) vira silhueta honesta com
-nome, personagem nunca some. Prólogo em 6 cenas até o ápice
-do ritual de Aren, com Ignis surgindo descendo com aura de
-fogo; reduced-motion encurta a descida, não apaga.
+nome, personagem nunca some. Introdução no roteiro exato do
+Humberto (30/12, sem Ronan): manopla no treino, resumos só
+onde ele indicou, conversa com Mira, ritual com Ignis
+surgindo descendo com aura de fogo (reduced-motion encurta
+a descida, não apaga) e dia seguinte com Edran/Tharok/Mira.
