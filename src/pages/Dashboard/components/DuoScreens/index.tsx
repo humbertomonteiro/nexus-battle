@@ -5,6 +5,8 @@ import NexianFigure from "../../../../ui/NexianFigure";
 import { ELEMENT_LABELS, PEOPLE_LABELS } from "../../../../ui/labels";
 import {
   GearIcon,
+  LockIcon,
+  MapIcon,
   SparkIcon,
   SwordsIcon,
   GradeIcon,
@@ -31,13 +33,15 @@ import styles from "./DuoScreens.module.css";
  * evolves (skills, stats, progress, permanent evolution).
  */
 
-/** Right menu of the home screen: only the Battle button. */
+/** Right menu of the home screen: História + Batalha (Fase 11). */
 export function DuoAccess({
   player,
   onTraining,
+  onStory,
 }: {
   player: Player;
   onTraining: () => void;
+  onStory: () => void;
 }) {
   const partner = player.activeNexian;
   return (
@@ -45,6 +49,21 @@ export function DuoAccess({
       className={`${styles.sideMenu} ${styles.homeMenu}`}
       aria-label="Menu do início"
     >
+      <button
+        type="button"
+        onClick={onStory}
+        className={`${styles.accessButton} ${styles.trainingLink}`}
+      >
+        <span className={styles.trainingIcon}>
+          <MapIcon size={26} />
+        </span>
+        <span className={styles.accessBody}>
+          <span className={styles.trainingTitle}>HISTÓRIA</span>
+          <span className={styles.trainingDesc}>
+            Capítulo 1 · Academia das Escamas Eternas
+          </span>
+        </span>
+      </button>
       <button
         type="button"
         onClick={onTraining}
@@ -101,6 +120,19 @@ function SideMenu({
 
 export type AlchemistSection = "relics" | "forge" | "decks";
 
+/** Sistema ainda travado na história (Fase 11): cadeado honesto. */
+function StoryLocked({ title, hint }: { title: string; hint: string }) {
+  return (
+    <div className={styles.storyLocked} role="note">
+      <span className={styles.storyLockedIcon}>
+        <LockIcon size={34} />
+      </span>
+      <h3 className={styles.storyLockedTitle}>{title}</h3>
+      <p className={styles.storyLockedHint}>{hint}</p>
+    </div>
+  );
+}
+
 export function AlchemistScreen({
   player,
   createPlayer,
@@ -147,21 +179,39 @@ export function AlchemistScreen({
         className={styles.centerContent}
         aria-label="Responsabilidades do alquimista"
       >
-        {section === "relics" && (
-          <RelicPanel player={player} createPlayer={createPlayer} />
-        )}
+        {section === "relics" &&
+          (player.storyUnlocked("relics") ? (
+            <RelicPanel player={player} createPlayer={createPlayer} />
+          ) : (
+            <StoryLocked
+              title="Relíquias"
+              hint="Abre na fase 4 da história, com o professor Edran."
+            />
+          ))}
 
-        {section === "forge" && (
-          <ForgePanel
-            player={player}
-            createPlayer={createPlayer}
-            onGoRelics={() => setSection("relics")}
-          />
-        )}
+        {section === "forge" &&
+          (player.storyUnlocked("forgeImprove") ? (
+            <ForgePanel
+              player={player}
+              createPlayer={createPlayer}
+              onGoRelics={() => setSection("relics")}
+            />
+          ) : (
+            <StoryLocked
+              title="Forja"
+              hint="Abre na fase 3 da história, depois da missão de campo."
+            />
+          ))}
 
-        {section === "decks" && (
-          <DeckPanel player={player} createPlayer={createPlayer} />
-        )}
+        {section === "decks" &&
+          (player.storyUnlocked("deck") ? (
+            <DeckPanel player={player} createPlayer={createPlayer} />
+          ) : (
+            <StoryLocked
+              title="Decks"
+              hint="Abre na fase 2 da história, depois do duelo com Kael."
+            />
+          ))}
       </section>
 
       <SideMenu

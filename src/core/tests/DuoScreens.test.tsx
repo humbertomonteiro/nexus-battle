@@ -86,18 +86,23 @@ describe("telas da dupla", () => {
     })) as typeof window.matchMedia;
   });
 
-  test("menu do início só com Batalha, sem entradas da dupla", async () => {
+  test("menu do início com História e Batalha, sem entradas da dupla", async () => {
     let training = 0;
+    let story = 0;
     const host = await render(
       <DuoAccess
         player={makePlayer()}
         onTraining={() => { training += 1; }}
+        onStory={() => { story += 1; }}
       />
     );
-    // Só o botão de Batalha no menu direito do início (28/12).
+    // História (Fase 11) + Batalha no menu direito do início.
     const buttons = [...host.querySelectorAll("button")];
-    expect(buttons).toHaveLength(1);
-    expect(buttons[0].textContent).toContain("BATALHA");
+    expect(buttons).toHaveLength(2);
+    expect(buttons[0].textContent).toContain("HISTÓRIA");
+    expect(buttons[1].textContent).toContain("BATALHA");
+    await click(host, "HISTÓRIA");
+    expect(story).toBe(1);
     await click(host, "BATALHA");
     expect(training).toBe(1);
     expect(host.textContent).not.toContain("Relíquias · Forja · Decks");

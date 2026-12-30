@@ -7,14 +7,17 @@ import type { SyntheticEvent } from "react";
  * stages 2/3. Other nexians keep stage I/II art (III+ reuse II)
  * until their stages are created one at a time.
  *
- * Ignis is the style test for the new art direction (Humberto, 23/12):
+ * Fase 11 (29/12): Amber, Tharok e Storm ganharam a linha de
+ * 4 estágios aprovada (Storm só ganha asas no estágio 3) e o
+ * Drakony Fugitivo a arte do estágio 2, recortadas das folhas
+ * aprovadas. Ignis is the style test for the new art direction (Humberto, 23/12):
  * transparent cutout WebP in the angular, faceted design language of
  * his reference — red, winged, cloth scarf/sash and NATURAL scale
  * plates only, never forged armor (real armor comes from cards).
  * The other nexians keep the painted JPG portraits until he
  * approves the style.
  */
-const CUTOUT_ART = new Set(["ignis"]);
+const CUTOUT_ART = new Set(["ignis", "amber", "tharok", "storm", "drakony fugitivo"]);
 
 export function hasCutoutArt(name: string): boolean {
   return CUTOUT_ART.has(name.toLowerCase());
@@ -22,12 +25,13 @@ export function hasCutoutArt(name: string): boolean {
 
 export function nexianArt(name: string, stage = 1): string {
   const slug = name.toLowerCase();
-  const artStage =
-    slug === "ignis"
-      ? Math.max(1, Math.min(4, Math.floor(stage) || 1))
-      : stage >= 2
-        ? 2
-        : 1;
+  if (slug === "drakony fugitivo")
+    return "/assets/historia/drakony-fugitivo-stage-2.webp";
+  const artStage = CUTOUT_ART.has(slug)
+    ? Math.max(1, Math.min(4, Math.floor(stage) || 1))
+    : stage >= 2
+      ? 2
+      : 1;
   const ext = CUTOUT_ART.has(slug) ? "webp" : "jpg";
   return `/assets/nexians/${slug}-stage-${artStage}.${ext}`;
 }
@@ -69,7 +73,10 @@ export function handleNexianArtError(
  */
 const ART_FACING: Record<string, "left" | "right" | "front"> = {
   ignis: "right",
-  storm: "left",
+  storm: "right",
+  amber: "right",
+  tharok: "right",
+  "drakony fugitivo": "right",
   lykara: "right",
   jeneryn: "left",
   sylphira: "left",
@@ -86,4 +93,15 @@ export function shouldFlipArt(
   const facing = ART_FACING[name.toLowerCase()] ?? "right";
   if (facing === "front") return false;
   return side === "player1" ? facing === "left" : facing === "right";
+}
+
+/** Humanos da história (Fase 11): Mira, Kael e Edran. */
+const HUMAN_ART: Record<string, string> = {
+  "Mira Sonem": "/assets/historia/mira-sonem.webp",
+  "Kael Adller": "/assets/historia/kael-adller.webp",
+  "Edran Veyl": "/assets/historia/edran-veyl.webp",
+};
+
+export function humanArt(name: string | null | undefined): string | null {
+  return name ? (HUMAN_ART[name] ?? null) : null;
 }

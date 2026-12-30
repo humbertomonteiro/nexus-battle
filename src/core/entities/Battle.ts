@@ -254,6 +254,12 @@ export interface BattleState {
   supportUsedThisTurn: { player1: boolean; player2: boolean };
 }
 
+/** Opções de batalha da história (Fase 11). */
+export interface BattleOptions {
+  /** Teto de sinergia por lado (fases 1-3: 30, sem evolução). */
+  synergyCap?: { player1: number; player2: number };
+}
+
 export class Battle {
   private player1: Player;
   private player2: Player;
@@ -330,6 +336,12 @@ export class Battle {
   } | null = null;
   private pendingSeq = 0;
   private endReason: string | null = null;
+  /** Fim roteirizado da história (interromper/empatar/fugir). */
+  private forcedEnd: {
+    winner: "player1" | "player2" | null;
+    reason: string;
+  } | null = null;
+  private synergyCap: { player1: number; player2: number };
   private turnQueue: { side: BattleSide; extra: boolean }[] = [];
   private queueIndex = 0;
   private extraAction = { player1: false, player2: false };
@@ -361,6 +373,7 @@ export class Battle {
       ),
       devAllCards: props.devAllCards,
       economy: props.economy,
+      story: props.story,
       nexianSquad: props.nexianSquad.map((n) => {
         const dto = n instanceof Nexian ? n.toDTO() : n;
         return new Nexian({
@@ -403,9 +416,20 @@ export class Battle {
     };
   }
 
-  constructor(p1Props: PlayerProps, p2Props: PlayerProps) {
+  constructor(
+    p1Props: PlayerProps,
+    p2Props: PlayerProps,
+    options: BattleOptions = {}
+  ) {
+    this.synergyCap = options.synergyCap ?? { player1: 100, player2: 100 };
     this.player1 = new Player(this.preparePlayerForBattle(p1Props));
     this.player2 = new Player(this.preparePlayerForBattle(p2Props));
+    // Suporte travado na história (Fase 11): não entra em
+    // batalha nenhuma, nem espelhado no inimigo de treino.
+    if (!this.player1.storyUnlocked("support")) {
+      this.player1.clearSupportSquad();
+      this.player2.clearSupportSquad();
+    }
     // Human level follows the partner nexian's level (Fase 3), and
     // the human's stat points apply as a bonus on the partner.
     this.humans = {
@@ -2542,7 +2566,7 @@ export class Battle {
         ? gain * (1 + this.relicBonuses[player].synergyGainPercent / 100)
         : gain;
     this.battleSynergy[player] = Math.min(
-      100,
+      this.synergyCap[player],
       this.battleSynergy[player] + boosted
     );
     this.syncSynergyPower();
@@ -2703,11 +2727,28 @@ export class Battle {
     return `${nexian.name} caiu: a dupla de ${human.name} não tem mais como lutar.`;
   }
 
+  /**
+   * Fim roteirizado (Fase 11): o professor interrompe, o duelo
+   * empata, o fugitivo foge, a lição acaba. Winner null = empate
+   * ou conclusão sem vencedor; a arena lê o desfecho da história.
+   */
+  forceEnd(winner: "player1" | "player2" | null, reason: string): void {
+    if (this.forcedEnd) return;
+    this.forcedEnd = { winner, reason };
+    this.endReason = reason;
+    this.pending = null;
+  }
+
   isBattleOver(): boolean {
-    return this.sideDefeated("player1") || this.sideDefeated("player2");
+    return (
+      this.forcedEnd !== null ||
+      this.sideDefeated("player1") ||
+      this.sideDefeated("player2")
+    );
   }
 
   getWinner(): "player1" | "player2" | null {
+    if (this.forcedEnd) return this.forcedEnd.winner;
     const player1Defeated = this.sideDefeated("player1");
     const player2Defeated = this.sideDefeated("player2");
     if (player1Defeated && player2Defeated) return null;

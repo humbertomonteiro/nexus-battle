@@ -686,3 +686,17 @@
     transition: none;
   }
 }
+
+/* Suporte travado na história (Fase 11). */
+.supportLocked {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: var(--radius-chip);
+  border: 1px solid var(--button-disabled-border);
+  background: var(--button-disabled-bg);
+  color: var(--button-disabled-text);
+  font-family: var(--font-ui);
+  font-size: 0.85rem;
+}

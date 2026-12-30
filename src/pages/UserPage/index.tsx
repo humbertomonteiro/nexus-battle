@@ -16,6 +16,7 @@ import {
   saveFileName,
 } from "../../core/services/SaveFile";
 import { totalMaterials } from "../../core/services/Economy";
+import { newStoryState } from "../../core/services/StoryMode";
 import GameHeader from "../../ui/GameHeader";
 import AudioSettings from "../../ui/AudioSettings";
 import { ExitIcon } from "../../ui/icons";
@@ -146,6 +147,8 @@ export default function UserPage() {
       devAllCards: player.devAllCards,
       // Fase 9: começar do zero também zera a esquadra.
       supportSquad: [null, null],
+      // Fase 11: começar do zero também zera a história.
+      story: newStoryState(),
       battleWins: 0,
       humanGender: player.humanGender,
     });

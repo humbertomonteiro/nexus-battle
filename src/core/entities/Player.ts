@@ -90,6 +90,15 @@ import {
   supportSlotBlockReason,
 } from "../services/SupportSquad";
 import {
+  amberTemplate,
+  normalizeStoryState,
+  storyReward,
+  supportUnlockReady,
+  type StoryStageDef,
+  type StoryState,
+} from "../services/StoryMode";
+import { createOwnedRelic } from "../services/Relics";
+import {
   rollAttributeTraining,
   toggleTrainingLock,
   trainingCost,
@@ -185,6 +194,8 @@ export interface PlayerProps {
   fuseWarningDisabled?: boolean;
   /** Esquadra de suportes (Fase 9): 2 slots, configuração apenas. */
   supportSquad?: (SupportSlotState | null)[];
+  /** Modo História (Fase 11): progresso, estrelas e desbloqueios. */
+  story?: StoryState;
 }
 
 export interface PlayerDTO {
@@ -209,6 +220,7 @@ export interface PlayerDTO {
   skillSwapWarningDisabled?: boolean;
   fuseWarningDisabled?: boolean;
   supportSquad?: (SupportSlotState | null)[];
+  story?: StoryState;
 }
 
 export class Player {
@@ -282,6 +294,8 @@ export class Player {
         props.supportSquad,
         this.nexians[0].name
       ),
+      // Sem história no save = save antigo: tudo aberto.
+      story: normalizeStoryState(props.story),
       relics: normalizeRelics(
         props.relics,
         (props.economy ? normalizeEconomy(props.economy, undefined, props.battleWins ?? 0) : emptyEconomy()).artifacts
@@ -413,6 +427,11 @@ export class Player {
   ): { ok: true } | { ok: false; reason: string } {
     if (slotIndex < 0 || slotIndex > 1)
       return { ok: false, reason: "Slot de suporte inválido." };
+    if (slotIndex === 1 && support && !this.storyUnlocked("supportSecond"))
+      return {
+        ok: false,
+        reason: "Segundo slot abre na fase 13 da história.",
+      };
     const squad = this.supportSquad;
     if (support) {
       const reason = supportSlotBlockReason(
@@ -428,6 +447,131 @@ export class Player {
       : null;
     this.props.supportSquad = squad;
     return { ok: true };
+  }
+
+  /** Esvazia a esquadra (suporte ainda travado na história). */
+  clearSupportSquad(): void {
+    this.props.supportSquad = [null, null];
+  }
+
+  /** Modo História (Fase 11): progresso sempre normalizado. */
+  get story(): StoryState {
+    const state = normalizeStoryState(this.props.story);
+    return {
+      ...state,
+      stars: { ...state.stars },
+      completed: [...state.completed],
+      unlocks: { ...state.unlocks },
+    };
+  }
+
+  /** Desbloqueio da história; a chave DEV abre tudo p/ testar. */
+  storyUnlocked(
+    key:
+      | "deck"
+      | "forgeImprove"
+      | "forgeCreate"
+      | "forgeFuse"
+      | "relics"
+      | "synergy"
+      | "support"
+      | "supportSecond"
+  ): boolean {
+    if (this.devAllCards) return true;
+    if (key === "support")
+      return supportUnlockReady(this.story, this.mainNexian.level);
+    return this.story.unlocks[key];
+  }
+
+  /** Marca o prólogo como visto (pulável, revê pelo mapa). */
+  markPrologueSeen(): void {
+    this.props.story = { ...this.story, prologueSeen: true };
+  }
+
+  /** Gasta energia do save real (DEV não paga); false se faltar. */
+  spendEnergy(amount: number): boolean {
+    if (amount <= 0 || this.devAllCards) return true;
+    const economy = this.realEconomy;
+    if (economy.energy < amount) return false;
+    this.props.economy = { ...economy, energy: economy.energy - amount };
+    return true;
+  }
+
+  /**
+   * Conclui uma fase da história: recompensa (estrela nova paga
+   * uma vez), XP, desbloqueio da fase e a relíquia básica que o
+   * professor entrega na fase 4. Idempotente por conclusão —
+   * repetir paga a recompensa de repetição, nunca a cheia.
+   */
+  completeStoryStage(
+    stage: StoryStageDef,
+    earnedStars: number
+  ): {
+    reward: ReturnType<typeof storyReward>;
+    stars: number;
+    levelsGained: number;
+    relicGranted: boolean;
+    amberGranted: boolean;
+  } {
+    const state = this.story;
+    const previousStars = state.stars[stage.id] ?? 0;
+    const stars = Math.max(previousStars, Math.min(3, earnedStars));
+    const firstCompletion = !state.completed.includes(stage.id);
+    const reward = storyReward(stage, previousStars, stars, firstCompletion);
+
+    state.stars[stage.id] = stars;
+    if (firstCompletion) state.completed.push(stage.id);
+    if (stage.number >= 2) state.unlocks.deck = true;
+    if (stage.number >= 3) state.unlocks.forgeImprove = true;
+    if (stage.number >= 4) {
+      state.unlocks.relics = true;
+      state.unlocks.synergy = true;
+    }
+    if (stage.number >= 6) state.unlocks.forgeCreate = true;
+    if (stage.number >= 7) state.unlocks.forgeFuse = true;
+    if (stage.number >= 13) state.unlocks.supportSecond = true;
+    if (stage.id === "cap2-fase5") state.secondMapCompleted = true;
+    this.props.story = state;
+
+    this.applyEconomyReward({
+      coins: reward.coins,
+      materials: reward.materials,
+    });
+    const { levelsGained } =
+      reward.xp > 0
+        ? this.mainNexian.gainExp(reward.xp)
+        : { levelsGained: 0 };
+
+    // Fase 4: relíquia básica do professor, uma vez só.
+    let relicGranted = false;
+    if (stage.number === 4 && firstCompletion) {
+      const relics = this.relics;
+      if (!relics.owned.some((r) => r.uid === "story-basic-relic")) {
+        relics.owned.push(
+          createOwnedRelic("story-basic-relic", "gauntlet-synergy", "common")
+        );
+        this.props.relics = relics;
+        relicGranted = true;
+      }
+    }
+    // Exame final: Amber entra na esquadra como suporte e a
+    // trava abre (nível 10 pelo XP do capítulo 2). Uma vez só.
+    let amberGranted = false;
+    if (stage.id === "cap2-fase5" && firstCompletion) {
+      const after = this.story;
+      after.amberGranted = true;
+      after.secondMapCompleted = true;
+      if (this.mainNexian.level >= 10) after.unlocks.support = true;
+      this.props.story = after;
+      if (!this.props.nexiansAcquired.some((n) => n.name === "Amber")) {
+        this.props.nexiansAcquired = [
+          ...this.props.nexiansAcquired,
+          amberTemplate(),
+        ];
+      }
+      amberGranted = true;
+    }
+    return { reward, stars, levelsGained, relicGranted, amberGranted };
   }
 
   /** Spends materials from the real save, unless DEV overlay pays. */
@@ -1376,6 +1520,7 @@ export class Player {
       skillSwapWarningDisabled: this.skillSwapWarningDisabled,
       fuseWarningDisabled: this.fuseWarningDisabled,
       supportSquad: this.supportSquad,
+      story: this.story,
     };
   }
 
@@ -1619,6 +1764,7 @@ export class Player {
       skillSwapWarningDisabled: this.skillSwapWarningDisabled,
       fuseWarningDisabled: this.fuseWarningDisabled,
       supportSquad: this.supportSquad,
+      story: this.story,
     };
   }
 }

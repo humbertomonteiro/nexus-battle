@@ -27,6 +27,9 @@ export type BattleSoundKind =
   | "shield"
   | "defensive"
   | "construction"
+  | "star"
+  | "levelUp"
+  | "metalClick"
   | "forgeFuse"
   | "forgeSuccess"
   | "forgeFail";
@@ -404,7 +407,25 @@ export function playBattleSound(kind: BattleSoundKind): void {
     unlockAudio();
     switch (kind) {
       case "click":
-        tone({ from: 740, to: 520, dur: 0.07, type: "triangle", gain: 0.16 });
+      case "metalClick":
+        // Metal tangendo: parciais inarmônicos curtos de lâmina.
+        [1244, 1866, 2489, 3312].forEach((f, i) =>
+          tone({ from: f, dur: 0.28 - i * 0.04, type: "sine", gain: 0.09 - i * 0.015 })
+        );
+        noise({ dur: 0.05, filterFrom: 5200, type: "highpass", gain: 0.06 });
+        break;
+      case "star":
+        // Estrela acende: sino dourado subindo.
+        [1319, 1760, 2637].forEach((f, i) =>
+          tone({ from: f, dur: 0.7, type: "sine", gain: 0.16, delay: i * 0.09 })
+        );
+        break;
+      case "levelUp":
+        [523, 659, 784, 1047, 1319].forEach((f, i) =>
+          tone({ from: f, dur: 0.9, type: "triangle", gain: 0.26, delay: i * 0.12 })
+        );
+        tone({ from: 262, dur: 1.4, type: "sine", gain: 0.4, delay: 0.48 });
+        crackle(8, 0.5, 0.7, 3200, 0.08);
         break;
       case "physical":
         noise({ dur: 0.16, filterFrom: 3000, filterTo: 700, type: "bandpass", gain: 0.2, q: 1.6 });
@@ -454,16 +475,28 @@ export function playBattleSound(kind: BattleSoundKind): void {
         crackle(10, 1.45, 0.7, 2800, 0.08); // falling embers
         break;
       case "victory":
-        [392, 523, 659, 784].forEach((f, i) =>
-          tone({ from: f, dur: 0.8, type: "triangle", gain: 0.34, delay: i * 0.16 })
+        // Fanfarra marcante: subida, acorde final e sinos.
+        [392, 523, 659, 784, 1047].forEach((f, i) =>
+          tone({ from: f, dur: 0.9, type: "triangle", gain: 0.34, delay: i * 0.15 })
         );
-        tone({ from: 131, dur: 1.1, type: "sine", gain: 0.45, delay: 0.48 });
+        [523, 659, 784, 1047].forEach((f) =>
+          tone({ from: f, dur: 1.6, type: "sawtooth", gain: 0.05, delay: 0.75 })
+        );
+        [1319, 1568, 2093].forEach((f, i) =>
+          tone({ from: f, dur: 1.1, type: "sine", gain: 0.14, delay: 0.8 + i * 0.12 })
+        );
+        impact(0.75, 0.9);
+        tone({ from: 131, dur: 1.8, type: "sine", gain: 0.45, delay: 0.75 });
         break;
       case "defeat":
+        // Queda marcante: descida, sino grave e sub apagando.
         [392, 330, 262, 196].forEach((f, i) =>
-          tone({ from: f, dur: 0.85, type: "triangle", gain: 0.3, delay: i * 0.2 })
+          tone({ from: f, dur: 1.0, type: "triangle", gain: 0.3, delay: i * 0.22 })
         );
-        tone({ from: 82, to: 55, dur: 1.2, type: "sine", gain: 0.5, delay: 0.4 });
+        tone({ from: 98, dur: 2.2, type: "sine", gain: 0.32, delay: 0.88 });
+        tone({ from: 147, dur: 2.2, type: "sine", gain: 0.12, delay: 0.88 });
+        tone({ from: 82, to: 41, dur: 2.0, type: "sine", gain: 0.5, delay: 0.88 });
+        noise({ dur: 1.4, filterFrom: 900, filterTo: 200, type: "lowpass", gain: 0.12, delay: 0.88 });
         break;
       case "draw":
         [330, 330].forEach((f, i) =>
@@ -642,10 +675,15 @@ export function playEffectSound(kind: EffectAnimationKind): void {
  * separate from the effects mute, and it only starts after the
  * first user interaction (browser policy). Failure never blocks.
  */
-export type MusicTheme = "calm" | "battle";
+export type MusicTheme = "calm" | "story" | "tension" | "battle";
 
 const MUSIC_MUTE_KEY = "nexus-battle-music-muted";
-const MUSIC_LEVEL: Record<MusicTheme, number> = { calm: 0.5, battle: 0.62 };
+const MUSIC_LEVEL: Record<MusicTheme, number> = {
+  calm: 0.5,
+  story: 0.46,
+  tension: 0.5,
+  battle: 0.72,
+};
 
 let musicGain: GainNode | null = null;
 let desiredTheme: MusicTheme = "calm";
@@ -826,20 +864,66 @@ const CALM_CHORDS = [
 ];
 const CALM_PATTERN = [0, 1, 2, 3, 2, 1, 2, 3];
 
-// Battle: D minor ostinato over war drums at 138bpm.
+// Story: Am – F – C – E harp + flute at 66bpm (map/prologue).
+const STORY_CHORDS = [
+  [57, 60, 64, 69],
+  [53, 57, 60, 65],
+  [48, 52, 55, 60],
+  [52, 56, 59, 64],
+];
+const STORY_MELODY = [76, 72, 77, 76, 79, 76, 71, 76];
+
+// Tension: low pulse in D/D/Eb/D before the boss and in dialogue.
+const TENSION_ROOTS = [38, 38, 39, 38];
+
+// Battle: D minor ostinato over war drums at 152bpm, brass stabs.
 const BATTLE_ROOTS = [38, 38, 34, 33]; // D D B♭ A (low)
 const BATTLE_RIFF = [62, 62, 65, 62, 69, 65, 62, 60];
 
 function scheduleMusic() {
   if (!ctx || !playingTheme) return;
   try {
-    const stepDur = playingTheme === "calm" ? 60 / 72 / 2 : 60 / 138 / 2;
+    const stepDur =
+      playingTheme === "calm"
+        ? 60 / 72 / 2
+        : playingTheme === "story"
+          ? 60 / 66 / 2
+          : playingTheme === "tension"
+            ? 60 / 84 / 2
+            : 60 / 152 / 2;
     while (nextStepAt < ctx.currentTime + 0.28) {
       const step = musicStep % 32;
       const bar = Math.floor(step / 8);
       const inBar = step % 8;
       const at = nextStepAt;
-      if (playingTheme === "calm") {
+      if (playingTheme === "story") {
+        // História: harpa lenta Am–F–C–E com melodia de flauta.
+        const chord = STORY_CHORDS[bar];
+        const note = chord[CALM_PATTERN[inBar]];
+        musicNote({ midi: note + 12, at, dur: 1.4, type: "sine", gain: 0.09 }); // harpa
+        musicNote({ midi: note, at, dur: 1.2, gain: 0.11 });
+        if (inBar === 0 || inBar === 4)
+          musicNote({ midi: STORY_MELODY[bar * 2 + (inBar === 4 ? 1 : 0)], at, dur: 1.8, type: "sine", gain: 0.13, attack: 0.12 }); // flauta
+        if (inBar === 0) {
+          musicNote({ midi: chord[0] - 12, at, dur: 3.6, type: "sine", gain: 0.15, attack: 0.1 });
+          chord.forEach((m) =>
+            musicNote({ midi: m, at, dur: 3.8, type: "triangle", gain: 0.024, attack: 1.1 })
+          );
+        }
+      } else if (playingTheme === "tension") {
+        // Pré-chefe/diálogo: pulso grave, segunda menor e coração.
+        const root = TENSION_ROOTS[bar];
+        if (inBar % 2 === 0)
+          musicNote({ midi: root, at, dur: 0.5, type: "sine", gain: 0.3, attack: 0.02 });
+        if (inBar === 6)
+          musicNote({ midi: root + 1, at, dur: 0.7, type: "sawtooth", gain: 0.035, filterFreq: 600 });
+        if (inBar === 0) {
+          musicDrum(at, 0.5);
+          musicNote({ midi: root + 24, at, dur: 3.4, type: "triangle", gain: 0.03, attack: 1.4 });
+          musicNote({ midi: root + 25, at, dur: 3.4, type: "triangle", gain: 0.022, attack: 1.4 });
+        }
+        if (inBar === 3) musicDrum(at, 0.28);
+      } else if (playingTheme === "calm") {
         const chord = CALM_CHORDS[bar];
         const note = chord[CALM_PATTERN[inBar]];
         musicNote({ midi: note, at, dur: 1.1, gain: 0.15 }); // pluck
@@ -856,9 +940,15 @@ function scheduleMusic() {
         musicNote({ midi: riff, at, dur: 0.22, type: "sawtooth", gain: 0.055, filterFreq: 1100 }); // tense strings
         musicNote({ midi: riff - 12, at, dur: 0.22, type: "sawtooth", gain: 0.04, filterFreq: 700 });
         if (inBar === 0) musicNote({ midi: root, at, dur: 1.6, type: "triangle", gain: 0.2, attack: 0.03 });
-        if (inBar === 0 || inBar === 4) musicDrum(at, 0.55);
-        if (inBar === 3 || inBar === 6) musicDrum(at, 0.34);
+        if (inBar === 0 || inBar === 4) musicDrum(at, 0.62);
+        if (inBar === 3 || inBar === 6) musicDrum(at, 0.4);
+        if (inBar === 7) musicDrum(at, 0.3);
         if (inBar % 2 === 1) musicHat(at);
+        if (inBar === 0 || inBar === 5)
+          // Metal ardente: stab de trompa sobre o ostinato.
+          [0, 7, 12].forEach((iv) =>
+            musicNote({ midi: root + 24 + iv, at, dur: 0.34, type: "sawtooth", gain: 0.045, filterFreq: 1600 })
+          );
       }
       musicStep++;
       nextStepAt += stepDur;

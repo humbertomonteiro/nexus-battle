@@ -241,7 +241,11 @@ export default function Dashboard() {
             animate={{ opacity: 1 }}
             transition={{ delay: 0.45, duration: 0.5 }}
           >
-            <DuoAccess player={player} onTraining={() => navigate("/training-battle")} />
+            <DuoAccess
+              player={player}
+              onTraining={() => navigate("/training-battle")}
+              onStory={() => navigate("/historia")}
+            />
           </motion.div>
         )}
         {activePanel === "inventory" && (
