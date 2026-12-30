@@ -576,6 +576,20 @@
 
 @media (max-height: 500px) and (orientation: landscape) {
 
+  .dialogueOverlay {
+    padding: 8px;
+  }
+
+  .dialogueCard {
+    padding: 10px 12px;
+  }
+
+  .dialogueSummary {
+    margin-bottom: 8px;
+    font-size: 0.86rem;
+    line-height: 1.35;
+  }
+
   .prologueCard {
     width: min(720px, calc(100% - 24px));
     margin-bottom: 2dvh;

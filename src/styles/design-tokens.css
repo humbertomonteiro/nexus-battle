@@ -433,6 +433,15 @@
   --nexian-side-stage2-height-compact: 104%;
   --nexian-side-stage3-height-compact: 110%;
   --nexian-side-stage4-height-compact: 118%;
+  /* História (Humberto, 30/12): elenco protagonista, bem maior
+     no mobile paisagem sem cobrir caixa, botões ou nomes. */
+  --story-cast-height: min(52dvh, 440px);
+  --story-cast-height-compact: min(52dvh, 210px);
+  --story-cast-width: min(980px, 98vw);
+  --story-character-max-width: 360px;
+  --story-cast-height-end: 144px;
+  --story-cast-height-end-compact: 104px;
+  --story-character-max-width-end: 190px;
   --grade-badge-size-sm: 24px;
   --grade-badge-size-md: 30px;
   --grade-badge-size-lg: 36px;

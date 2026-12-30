@@ -528,3 +528,9 @@ Humberto (30/12, sem Ronan): manopla no treino, resumos só
 onde ele indicou, conversa com Mira, ritual com Ignis
 surgindo descendo com aura de fogo (reduced-motion encurta
 a descida, não apaga) e dia seguinte com Edran/Tharok/Mira.
+
+Elenco da história protagonista (30/12): altura nos tokens
+`--story-cast-*` do root — desktop até 52dvh e mobile
+paisagem até 52dvh, bem maior que o elenco perdido do print,
+sem cobrir caixa, botões ou placas de nome; fim de missão
+usa a versão compacta maior (`--story-cast-height-end*`).

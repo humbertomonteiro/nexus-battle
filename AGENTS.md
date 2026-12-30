@@ -164,7 +164,10 @@ Não faça design “de qualquer jeito” nem recrie um padrão local para uma t
   Academia (só resumo:
   destino, desafios, alianças, perigos, verdadeiro significado
   da sinergia). Caixa de resumo só onde ele indicou; o resto
-  é só diálogo. Aren é um só (30/12): a arte
+  é só diálogo. Elenco da história protagonista
+  (`--story-cast-*`: desktop 52dvh, mobile paisagem 52dvh,
+  fim de missão compacto maior), sem cobrir caixa/botões/
+  nomes. Aren é um só (30/12): a arte
   nova (`AREN_ART` em `src/ui/nexianArt.ts`) vale para história,
   início, batalha (orbe humano dos detalhes), header e perfil;
   o Aren antigo (`alchemist-male`) saiu e ninguém referencia

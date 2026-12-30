@@ -5,7 +5,7 @@
 .speech {
   position: relative;
   z-index: 2;
-  width: min(880px, 96vw);
+  width: var(--story-cast-width);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -14,7 +14,7 @@
 
 .cast {
   width: 100%;
-  height: 36dvh;
+  height: var(--story-cast-height);
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -22,8 +22,8 @@
 }
 
 .character {
-  flex: 0 1 260px;
-  max-width: 300px;
+  flex: 1 1 0;
+  max-width: var(--story-character-max-width);
   height: 100%;
 }
 
@@ -81,12 +81,12 @@
 }
 
 .compact .cast {
-  height: 104px;
+  height: var(--story-cast-height-end);
   width: 100%;
 }
 
 .compact .character {
-  max-width: 150px;
+  max-width: var(--story-character-max-width-end);
 }
 
 .compact .bubble {
@@ -97,7 +97,7 @@
 
 @media (max-height: 500px) and (orientation: landscape) {
   .cast {
-    height: 29dvh;
+    height: var(--story-cast-height-compact);
   }
 
   .bubble {
@@ -107,7 +107,7 @@
   }
 
   .compact .cast {
-    height: 72px;
+    height: var(--story-cast-height-end-compact);
   }
 }
 
