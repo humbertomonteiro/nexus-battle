@@ -550,6 +550,15 @@
   --box-close-bg: color-mix(in srgb, var(--color-black) 70%, transparent);
   --box-close-border: color-mix(in srgb, var(--color-gold-300) 55%, transparent);
   --box-close-text: var(--color-gold-300);
+  /* Seletores/popups (30/12): acima dos menus laterais
+     (rail/menu z6). O centro tem z1 e prenderia o fixed do
+     seletor atrás dos menus; com seletor/popup aberto o
+     centro sobe para --z-selector-panel via :has(). */
+  --z-selector-backdrop: 60;
+  --z-selector-panel: 61;
+  --z-popup: 70;
+  --z-press-preview: 90;
+  --z-hover-preview: 3000;
 
   /* ── Espaçamento padrão (30/12): escala única de padding/
      margin/gap — nada de valor solto por tela. Faixa inferior

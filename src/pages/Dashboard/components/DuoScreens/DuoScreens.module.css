@@ -3499,6 +3499,18 @@
   position: relative;
   z-index: 1;
 }
+/* Seletor/popup aberto sobe acima dos menus laterais
+   (Humberto, 30/12): sem isso o fixed do mostrador fica
+   preso no z1 do centro e os menus (z6) cobrem cards,
+   receitas e relíquias na forja. */
+.centerContent:has(
+  [data-card-showcase],
+  [data-deck-top-strip],
+  [role="alertdialog"],
+  [aria-modal="true"]
+) {
+  z-index: var(--z-selector-panel);
+}
 @media (max-height: 500px) and (orientation: landscape) {
   .nexianFigureWrap .characterFigure { width: var(--nexian-side-stage1-width-compact); }
   .nexianSideStage2 .characterFigure {

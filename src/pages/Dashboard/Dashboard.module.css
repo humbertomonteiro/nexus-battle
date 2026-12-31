@@ -667,3 +667,14 @@
   .layoutHome,
   .layoutDuo { grid-template-columns: 1fr; }
 }
+
+/* Seletor/popup aberto acima dos menus laterais (30/12). */
+.centerPanel:has(
+  [data-card-showcase],
+  [data-deck-top-strip],
+  [role="alertdialog"],
+  [aria-modal="true"]
+) {
+  position: relative;
+  z-index: var(--z-selector-panel);
+}

@@ -257,7 +257,7 @@
   top: 10px;
   left: 50%;
   transform: translateX(-50%);
-  z-index: 62;
+  z-index: calc(var(--z-selector-panel) + 1);
   width: min(980px, calc(100vw - 20px));
   display: flex;
   flex-direction: column;

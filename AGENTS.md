@@ -233,7 +233,9 @@ Não faça design “de qualquer jeito” nem recrie um padrão local para uma t
   mana sobrando e sem comer o próximo turno, ativa com espaço
   ou arma para descartar e inativa com escudo nos dois slots;
   sem símbolo de reação no card; perneira nunca tem debuff de
-  velocidade. Menu: Relíquias manopla, Forja martelo, Decks
+  velocidade. Seletores/popups acima dos menus laterais
+  (`--z-selector-*`, centro sobe via `:has()` com seletor
+  aberto): centro z1, menus z6 (forja 30/12). Menu: Relíquias manopla, Forja martelo, Decks
   cards, Nexian cabeça do Drakony; raças são cabeças (dragão,
   lobo, inseto com ferrões, chifres, guelras+gota, alongada de
   fumaça) no `PeopleIcon` único.
