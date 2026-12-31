@@ -878,8 +878,13 @@ function BattleArenaInner({
     null,
   );
   const [storyObjectivesOpen, setStoryObjectivesOpen] = useState(false);
-  /** Fim de missão: -1 resumo do desfecho, depois conversa. */
-  const [storyAfterIndex, setStoryAfterIndex] = useState(-1);
+  /** Fim de missão: -1 resumo do desfecho, depois conversa.
+   *  Sem resumo (encerramento da missão 1), entra na conversa. */
+  const [storyAfterIndex, setStoryAfterIndex] = useState(
+    story?.stage.summaryAfter ? -1 : 0,
+  );
+  /** Fala atual do professor na tela de fase completa (missão 1). */
+  const [storyTutorialLine, setStoryTutorialLine] = useState(0);
   const [storyRewardInfo, setStoryRewardInfo] = useState<{
     coins: number;
     xp: number;
@@ -3514,19 +3519,50 @@ function BattleArenaInner({
                   <HourglassIcon size={14} /> {battleState.round}
                 </span>
               </div>
-              {story && storyResult === "completed" && story.stage.tutorialAfter && (
-                <div className={styles.storyTutorial} data-story-tutorial="">
-                  <StoryCharacterFigure
-                    name={story.stage.tutorialAfter.speaker}
-                    active
-                    className={styles.storyTutorialFigure}
-                  />
-                  <p className={styles.storyTutorialText}>
-                    <strong>{story.stage.tutorialAfter.speaker}:</strong>{" "}
-                    {story.stage.tutorialAfter.text}
-                  </p>
-                </div>
-              )}
+              {story && storyResult === "completed" && story.stage.tutorialAfter && (() => {
+                const tutorial = story.stage.tutorialAfter;
+                const lines = tutorial.lines ?? [tutorial.text];
+                const lineIndex = Math.min(storyTutorialLine, lines.length - 1);
+                const lastLine = lineIndex >= lines.length - 1;
+                const rewardCard =
+                  tutorial.showRewardCard && lastLine
+                    ? cardByName(
+                        storyRewardInfo?.cardsGranted[0] ??
+                          story.stage.rewardCards?.[0] ??
+                          "",
+                      )
+                    : undefined;
+                return (
+                  <div
+                    className={`${styles.storyTutorial} ${tutorial.lines ? styles.storyTutorialScene : ""}`}
+                    data-story-tutorial=""
+                  >
+                    <StoryCharacterFigure
+                      name={tutorial.speaker}
+                      active
+                      className={styles.storyTutorialFigure}
+                    />
+                    <div className={styles.storyTutorialBody}>
+                      <p className={styles.storyTutorialText} data-story-tutorial-line="">
+                        <strong>{tutorial.speaker}:</strong> {lines[lineIndex]}
+                      </p>
+                      {!lastLine && (
+                        <GameButton
+                          variant="primary"
+                          onClick={() => setStoryTutorialLine(lineIndex + 1)}
+                        >
+                          Continuar
+                        </GameButton>
+                      )}
+                    </div>
+                    {rewardCard && (
+                      <div className={styles.storyTutorialCard} data-story-tutorial-card="">
+                        <Card card={rewardCard} variant="collection" />
+                      </div>
+                    )}
+                  </div>
+                );
+              })()}
               <div className={styles.battleEndActions}>
                 <GameButton
                   variant="ghost"
@@ -3536,7 +3572,10 @@ function BattleArenaInner({
                 </GameButton>
                 {story ? (
                   <>
-                    {storyResult === "completed" && story.stage.tutorialAfter && (
+                    {storyResult === "completed" && story.stage.tutorialAfter &&
+                      (!story.stage.tutorialAfter.lines ||
+                        storyTutorialLine >=
+                          story.stage.tutorialAfter.lines.length - 1) && (
                       <GameButton variant="primary" onClick={() => {
                         const kind = story.stage.tutorialAfter!.kind;
                         try {

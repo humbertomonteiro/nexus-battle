@@ -557,3 +557,4 @@ paisagem até 52dvh, bem maior que o elenco perdido do print,
 sem cobrir caixa, botões ou placas de nome; fim de missão
 usa a versão compacta maior (`--story-cast-height-end*`).
 - Tutorial em batalha (storyCoach): Edran/Tharok grandes em cena com balão e passo atual, um passo por vez respeitando mana/turno (nunca pede card sem mana), alvo pulsando dourado; conversa pós-fase com fundo próprio da fase e véu dark.
+- Missão 1 (31/12): encerramento só diálogo no roteiro exato, sem resumo; na fase completa o professor fala em cena em sequência, o card da recompensa aparece na última fala e o botão da ação (EDITAR ARSENAL) só entra depois dela.

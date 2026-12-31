@@ -453,10 +453,12 @@ describe("Fase 11 — prólogo, fundos e fugitivo", () => {
   test("toda fase tem resumo e conversa antes/depois", () => {
     for (const stage of STORY_STAGES) {
       expect(stage.summaryBefore.length).toBeGreaterThan(60);
-      expect(stage.summaryAfter.length).toBeGreaterThan(60);
+      // Encerramento da missão 1 é só diálogo (roteiro 31/12).
+      if (stage.id !== "cap1-fase1")
+        expect(stage.summaryAfter.length).toBeGreaterThan(60);
       for (const lines of [stage.dialogueBefore, stage.dialogueAfter]) {
         expect(lines.length).toBeGreaterThanOrEqual(4);
-        if (stage.id !== "cap1-fase1" || lines === stage.dialogueAfter)
+        if (stage.id !== "cap1-fase1")
           expect(lines.length).toBeLessThanOrEqual(5);
         for (let i = 1; i < lines.length; i++)
           if (stage.id !== "cap1-fase1")
@@ -479,8 +481,10 @@ describe("Fase 11 — prólogo, fundos e fugitivo", () => {
       for (const name of cast)
         expect(STORY_CHARACTERS).toContain(name as never);
       for (const name of STORY_CHARACTERS) {
-        const first = name.split(" ")[0];
-        if (new RegExp(`\\b${first}\\b`).test(line.text))
+        // "O Renegado" casa por "Renegado", não pelo artigo "O".
+        const parts = name.split(" ");
+        const token = parts[0].length <= 2 ? parts[parts.length - 1] : parts[0];
+        if (new RegExp(`\\b${token}\\b`).test(line.text))
           expect(cast).toContain(name);
       }
     }
@@ -511,6 +515,35 @@ describe("Fase 11 — prólogo, fundos e fugitivo", () => {
     expect(storyCastOf(stage.dialogueBefore)).toEqual([
       "Edran Veyl", "Tharok", "Ignis", "Amber", "Mira Sonem", "Aren Voss",
     ]);
+  });
+
+  test("encerramento da missão 1 usa roteiro exato e Edran entrega o escudo", () => {
+    const stage = STORY_CHAPTER1[0];
+    expect(stage.summaryAfter).toBe("");
+    expect(stage.dialogueAfter.map((line) => [line.speaker, line.text])).toEqual([
+      ["Edran Veyl", "Chega! O objetivo era treinar, não destruir a arena!"],
+      ["Mira Sonem", "Nada mal, Aren. Parece que teremos bons confrontos pela frente."],
+      ["Aren Voss", "Da próxima vez, não vou facilitar para você."],
+      ["Kael Adller", "Cuidado com tanta confiança, Voss. Vencer um treino não faz de você um guerreiro."],
+      ["Aren Voss", "E você é quem?"],
+      ["Kael Adller", "Kael. E não pretendo ficar atrás de ninguém nesta academia."],
+      ["Storm", "Espero que seu humano saiba acompanhar, Ignis."],
+      ["Ignis", "Preocupe-se em acompanhar sua própria evolução, Storm."],
+      ["Kael Adller", "Nos vemos na próxima, Voss."],
+      ["Aren Voss", "Estarei esperando."],
+    ]);
+    expect(storyCastOf(stage.dialogueAfter)).toEqual([
+      "Edran Veyl", "Mira Sonem", "Aren Voss", "Kael Adller", "Storm", "Ignis",
+    ]);
+    expect(stage.tutorialAfter?.speaker).toBe("Edran Veyl");
+    expect(stage.tutorialAfter?.lines).toEqual([
+      "Muito bem, Aren! Antes de avançarmos, você precisa aprender a preparar seu arsenal.",
+      "Cada equipamento pode fazer a diferença em batalha. Para começar, quero lhe dar algo.",
+      "Este escudo é mais resistente. Considere um presente de boas-vindas à Academia!",
+    ]);
+    expect(stage.tutorialAfter?.showRewardCard).toBe(true);
+    expect(stage.tutorialAfter?.button).toBe("EDITAR ARSENAL");
+    expect(stage.rewardCards).toEqual(["Escudo de Basalto"]);
   });
 
   test("fundos: arena 1/2/4, campo 3, esconderijo 5", () => {

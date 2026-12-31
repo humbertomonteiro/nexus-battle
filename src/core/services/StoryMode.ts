@@ -277,8 +277,11 @@ export function storyCharactersInLine(line: StoryDialogueLine): string[] {
   };
   for (const name of line.mentions ?? []) push(name);
   for (const name of STORY_CHARACTERS) {
-    const first = name.split(" ")[0];
-    if (new RegExp(`\\b${first}\\b`).test(line.text)) push(name);
+    // "O Renegado": o primeiro token é o artigo "O" — casa pelo
+    // nome de verdade, senão todo "O objetivo..." põe ele em cena.
+    const parts = name.split(" ");
+    const token = parts[0].length <= 2 ? parts[parts.length - 1] : parts[0];
+    if (new RegExp(`\\b${token}\\b`).test(line.text)) push(name);
   }
   for (const [alias, name] of Object.entries(STORY_ALIASES)) {
     if (new RegExp(`\\b${alias}\\b`, "i").test(line.text)) push(name);
@@ -338,6 +341,10 @@ export interface StoryStageDef {
     speaker: string;
     text: string;
     button: string;
+    /** Falas em cena na tela de fase completa (missão 1, 31/12). */
+    lines?: string[];
+    /** Card da recompensa aparece em cena na última fala. */
+    showRewardCard?: boolean;
   };
   /** Fundo da batalha da fase (Fase 11). */
   background: string;
@@ -361,12 +368,23 @@ export const STORY_CHAPTER1: StoryStageDef[] = [
     enemyHasCards: true, coins: 100, xp: 60,
     materials: { "metal-common": 3 },
     rewardCards: ["Escudo de Basalto"],
-    tutorialAfter: { kind: "deck", speaker: "Edran Veyl", text: "Ganhou um escudo bom. Agora edite o deck e coloque ele no lugar de um escudo fraco.", button: "Editar o deck" },
+    tutorialAfter: {
+      kind: "deck", speaker: "Edran Veyl",
+      text: "Este escudo é mais resistente. Coloque ele no seu arsenal, no lugar de um escudo fraco.",
+      button: "EDITAR ARSENAL",
+      lines: [
+        "Muito bem, Aren! Antes de avançarmos, você precisa aprender a preparar seu arsenal.",
+        "Cada equipamento pode fazer a diferença em batalha. Para começar, quero lhe dar algo.",
+        "Este escudo é mais resistente. Considere um presente de boas-vindas à Academia!",
+      ],
+      showRewardCard: true,
+    },
     starObjectives: ["Completar o treino", "Materializar um escudo", "Materializar uma arma"],
     unlockLabel: "Decks abertos",
     background: "/assets/historia/arena-academia.webp",
     summaryBefore: "Na manhã seguinte, os jovens que conseguiram estabelecer sinergia se reuniram na Academia das Escamas Eternas. O treinamento havia começado.",
-    summaryAfter: "Edran encerra o treino. Mira nota pegadas de Drakony fora da arena, onde nenhum cadete deveria estar.",
+    // Encerramento exato do Humberto (31/12): só diálogo, sem resumo.
+    summaryAfter: "",
     dialogueBefore: [
       { speaker: "Edran Veyl", text: "Bem-vindos à Academia das Escamas Eternas. Aqui descobriremos quem tem o potencial necessário para integrar o esquadrão de elite do exército." },
       { speaker: "Edran Veyl", text: "Para começar, vamos aprender a utilizar os equipamentos que a sinergia nos permite evocar através de nossos parceiros." },
@@ -381,10 +399,16 @@ export const STORY_CHAPTER1: StoryStageDef[] = [
       { speaker: "Edran Veyl", text: "Preparem-se!" },
     ],
     dialogueAfter: [
-      { speaker: "Edran Veyl", text: "Chega. Escudo na hora certa e ninguém ferido." },
-      { speaker: "Mira Sonem", text: "Espera... pegadas de Drakony fora da arena. Grandes demais para cadete." },
-      { speaker: "Tharok", text: "Nenhum aluno passa por ali. Alguém rondou a Academia de noite." },
-      { speaker: "Aren Voss", text: "Um Drakony suspeito dentro dos muros?" },
+      { speaker: "Edran Veyl", text: "Chega! O objetivo era treinar, não destruir a arena!" },
+      { speaker: "Mira Sonem", text: "Nada mal, Aren. Parece que teremos bons confrontos pela frente." },
+      { speaker: "Aren Voss", text: "Da próxima vez, não vou facilitar para você." },
+      { speaker: "Kael Adller", text: "Cuidado com tanta confiança, Voss. Vencer um treino não faz de você um guerreiro." },
+      { speaker: "Aren Voss", text: "E você é quem?" },
+      { speaker: "Kael Adller", text: "Kael. E não pretendo ficar atrás de ninguém nesta academia." },
+      { speaker: "Storm", text: "Espero que seu humano saiba acompanhar, Ignis." },
+      { speaker: "Ignis", text: "Preocupe-se em acompanhar sua própria evolução, Storm." },
+      { speaker: "Kael Adller", text: "Nos vemos na próxima, Voss." },
+      { speaker: "Aren Voss", text: "Estarei esperando." },
     ],
   },
   {

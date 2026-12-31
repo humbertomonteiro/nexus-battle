@@ -13890,6 +13890,28 @@
 @media (max-height: 500px) and (orientation: landscape) {
   .storyTutorial .storyTutorialFigure img { height: 72px; }
 }
+/* Fase completa da missão 1 (31/12): Edran fala em cena, o card
+   do escudo aparece na última fala e só então EDITAR ARSENAL. */
+.storyTutorialBody {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.storyTutorialCard {
+  flex: none;
+  animation: storyCoachIn 320ms ease both;
+}
+.storyTutorialScene .storyTutorialFigure { height: 190px; }
+.storyTutorialScene .storyTutorialFigure img { height: 164px; }
+@media (max-height: 500px) and (orientation: landscape) {
+  .storyTutorialScene .storyTutorialFigure { height: 140px; }
+  .storyTutorialScene .storyTutorialFigure img { height: 116px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .storyTutorialCard { animation: storyCoachIn 1ms linear both; }
+}
 
 /* Tutorial fase 1 (Humberto, 31/12): véu escuro sobre a
    batalha inteira recortando só a área do passo (painéis ao
