@@ -25,6 +25,7 @@ import {
   storyCastOf,
   storyReward,
   storyStageById,
+  storyStageComingSoon,
   storyStageUnlocked,
   storyStars,
   storyCoach,
@@ -305,6 +306,22 @@ describe("Fase 11 — estrutura do capítulo 1", () => {
     state.completed.push("cap1-fase1");
     expect(storyStageUnlocked(state, STORY_CHAPTER1[1])).toBe(true);
     expect(storyStageUnlocked(state, STORY_CHAPTER1[2])).toBe(false);
+  });
+
+  test("fases 6 em diante são Em breve, mesmo com capítulo 1 feito", () => {
+    const state = newStoryState();
+    state.completed.push(...STORY_CHAPTER1.map((stage) => stage.id));
+    for (const stage of STORY_CHAPTER1)
+      expect(storyStageComingSoon(stage)).toBe(false);
+    for (const stage of STORY_STAGES.slice(5)) {
+      expect(storyStageComingSoon(stage)).toBe(true);
+      expect(storyStageUnlocked(state, stage)).toBe(false);
+    }
+    // Nem save antigo/tutorial pulado abre fase futura.
+    const skipped = newStoryState();
+    skipped.tutorialSkipped = true;
+    skipped.completed.push("cap1-fase5");
+    expect(storyStageUnlocked(skipped, STORY_CHAPTER2[0])).toBe(false);
   });
 
   test("roteiro exato das missões 1-5 (Humberto, 31/12)", () => {
@@ -804,11 +821,12 @@ describe("Capítulo 4 — O renegado (nós 16-20, Fase 12)", () => {
     ).toContain("O Renegado");
   });
 
-  test("capítulo 4 só abre depois do 15 e não antecipa biológica", () => {
+  test("capítulo 4 não antecipa biológica (e segue Em breve)", () => {
     const state = newStoryState();
     expect(storyStageUnlocked(state, STORY_CHAPTER4[0])).toBe(false);
     state.completed.push("cap3-fase5");
-    expect(storyStageUnlocked(state, STORY_CHAPTER4[0])).toBe(true);
+    // Fases 6+ em breve (31/12): nem com a anterior feita abre.
+    expect(storyStageUnlocked(state, STORY_CHAPTER4[0])).toBe(false);
     // Receita/material sim; sistema de criação continua nível 30
     // (nenhum unlock novo no capítulo).
     expect(STORY_CHAPTER4[4].materials["scroll-biological-armor-people"]).toBe(1);

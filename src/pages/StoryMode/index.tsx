@@ -33,6 +33,7 @@ import {
   storyPlayerDeck,
   personalizeStoryText,
   storyCastOf,
+  storyStageComingSoon,
   storyStageUnlocked,
   type StoryStageDef,
 } from "../../core/services/StoryMode";
@@ -52,8 +53,10 @@ export default function StoryMode() {
   const [selected, setSelected] = useState<StoryStageDef>(() => {
     const firstOpen =
       STORY_STAGES.find(
-        (stage) => !(player?.story.completed ?? []).includes(stage.id)
-      ) ?? STORY_STAGES[STORY_STAGES.length - 1];
+        (stage) =>
+          !storyStageComingSoon(stage) &&
+          !(player?.story.completed ?? []).includes(stage.id)
+      ) ?? STORY_STAGES[4];
     return firstOpen;
   });
   const [phase, setPhase] = useState<
@@ -77,8 +80,10 @@ export default function StoryMode() {
     playerLoadedRef.current = true;
     const firstOpen =
       STORY_STAGES.find(
-        (stage) => !player.story.completed.includes(stage.id)
-      ) ?? STORY_STAGES[STORY_STAGES.length - 1];
+        (stage) =>
+          !storyStageComingSoon(stage) &&
+          !player.story.completed.includes(stage.id)
+      ) ?? STORY_STAGES[4];
     setSelected(firstOpen);
     if (!player.story.prologueSeen) setPhase("prologue");
   }, [player]);
@@ -163,7 +168,9 @@ export default function StoryMode() {
     setPhase("battle");
   };
 
-  const nextStage = STORY_STAGES[selected.number] ?? null;
+  const following = STORY_STAGES[selected.number] ?? null;
+  const nextStage =
+    following && !storyStageComingSoon(following) ? following : null;
 
   const finishPrologue = () => {
     player.markPrologueSeen();
@@ -338,25 +345,34 @@ export default function StoryMode() {
             { chapter: 2, stages: STORY_CHAPTER2, sub: "Prova da Academia" },
             { chapter: 3, stages: STORY_CHAPTER3, sub: "Rastro do informante" },
             { chapter: 4, stages: STORY_CHAPTER4, sub: "O renegado" },
-          ].map(({ chapter, stages, sub }) => (
+          ].map(({ chapter, stages, sub }) => {
+            const comingSoon = stages.every(storyStageComingSoon);
+            return (
             <div key={chapter}>
               <h1 className={styles.chapterTitle}>
                 <MapIcon size={22} /> Capítulo {chapter}
               </h1>
               <p className={styles.chapterSub}>
-                {sub} · ★{" "}
-                {stages.reduce(
-                  (total, stage) => total + (story.stars[stage.id] ?? 0),
-                  0
+                {comingSoon ? (
+                  "Em breve"
+                ) : (
+                  <>
+                    {sub} · ★{" "}
+                    {stages.reduce(
+                      (total, stage) => total + (story.stars[stage.id] ?? 0),
+                      0
+                    )}
+                    /{stages.length * 3}
+                    {story.starChestsClaimed.includes(chapter)
+                      ? " · baú do capítulo ganho"
+                      : " · 3★ em tudo ganha o baú do capítulo"}
+                  </>
                 )}
-                /{stages.length * 3}
-                {story.starChestsClaimed.includes(chapter)
-                  ? " · baú do capítulo ganho"
-                  : " · 3★ em tudo ganha o baú do capítulo"}
               </p>
               <div className={styles.path}>
                 {stages.map((stage) => {
                   const unlocked = storyStageUnlocked(story, stage);
+                  const soon = storyStageComingSoon(stage);
                   const stars = story.stars[stage.id] ?? 0;
                   const done = story.completed.includes(stage.id);
                   const isCurrent = unlocked && !done;
@@ -366,9 +382,9 @@ export default function StoryMode() {
                       type="button"
                       disabled={!unlocked}
                       aria-pressed={selected.id === stage.id}
-                      aria-label={`Fase ${stage.number}: ${stage.title}${
-                        unlocked ? "" : " (bloqueada)"
-                      }`}
+                      aria-label={`Fase ${stage.number}: ${
+                        soon ? "Em breve" : stage.title
+                      }${unlocked ? "" : " (bloqueada)"}`}
                       className={`${styles.node} ${
                         selected.id === stage.id ? styles.nodeSelected : ""
                       } ${isCurrent ? styles.nodeCurrent : ""} ${
@@ -394,13 +410,16 @@ export default function StoryMode() {
                           </span>
                         ))}
                       </span>
-                      <span className={styles.nodeTitle}>{stage.title}</span>
+                      <span className={styles.nodeTitle}>
+                        {soon ? "Em breve" : stage.title}
+                      </span>
                     </button>
                   );
                 })}
               </div>
             </div>
-          ))}
+            );
+          })}
 
           <button
               type="button"
@@ -523,7 +542,8 @@ export default function StoryMode() {
               </>
             ) : (
               <>
-                <LockIcon size={17} /> Bloqueada
+                <LockIcon size={17} />{" "}
+                {storyStageComingSoon(selected) ? "Em breve" : "Bloqueada"}
               </>
             )}
           </GameButton>

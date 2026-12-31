@@ -1181,11 +1181,24 @@ export function storyStageById(id: StoryStageId): StoryStageDef {
   return STORY_STAGES.find((stage) => stage.id === id) ?? STORY_STAGES[0];
 }
 
+/**
+ * Fases jogáveis por enquanto (31/12, Humberto): capítulo 1
+ * inteiro (1-5). Da fase 6 em diante é "Em breve" — bloqueada
+ * no mapa, na URL direta e no botão de próxima fase, mesmo com
+ * a anterior concluída, save antigo ou tutorial pulado.
+ */
+export const STORY_PLAYABLE_THROUGH = 5;
+
+export function storyStageComingSoon(stage: StoryStageDef): boolean {
+  return stage.number > STORY_PLAYABLE_THROUGH;
+}
+
 /** Fase liberada: a primeira sempre; as outras, com a anterior feita. */
 export function storyStageUnlocked(
   state: StoryState,
   stage: StoryStageDef
 ): boolean {
+  if (storyStageComingSoon(stage)) return false;
   if (stage.number === 1) return true;
   const previous = STORY_STAGES[stage.number - 2];
   return state.completed.includes(previous.id);
