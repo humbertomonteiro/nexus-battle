@@ -22,6 +22,7 @@ import {
   storyPlayerDeck,
   STORY_CHARACTERS,
   storyCharactersInLine,
+  storyCastOf,
   storyReward,
   storyStageById,
   storyStageUnlocked,
@@ -227,8 +228,9 @@ describe("Fase 11 — estrutura do capítulo 1", () => {
     expect(storyStageUnlocked(state, STORY_CHAPTER1[2])).toBe(false);
   });
 
-  test("diálogo curto: no máximo 3 falas antes e 2 depois", () => {
-    for (const stage of STORY_CHAPTER1) {
+  test("diálogo curto, exceto roteiro exato da missão 1", () => {
+    expect(STORY_CHAPTER1[0].dialogueBefore).toHaveLength(11);
+    for (const stage of STORY_CHAPTER1.slice(1)) {
       expect(stage.dialogueBefore.length).toBeLessThanOrEqual(5);
       expect(stage.dialogueAfter.length).toBeLessThanOrEqual(5);
     }
@@ -454,9 +456,11 @@ describe("Fase 11 — prólogo, fundos e fugitivo", () => {
       expect(stage.summaryAfter.length).toBeGreaterThan(60);
       for (const lines of [stage.dialogueBefore, stage.dialogueAfter]) {
         expect(lines.length).toBeGreaterThanOrEqual(4);
-        expect(lines.length).toBeLessThanOrEqual(5);
+        if (stage.id !== "cap1-fase1" || lines === stage.dialogueAfter)
+          expect(lines.length).toBeLessThanOrEqual(5);
         for (let i = 1; i < lines.length; i++)
-          expect(lines[i].speaker).not.toBe(lines[i - 1].speaker);
+          if (stage.id !== "cap1-fase1")
+            expect(lines[i].speaker).not.toBe(lines[i - 1].speaker);
       }
     }
   });
@@ -481,8 +485,32 @@ describe("Fase 11 — prólogo, fundos e fugitivo", () => {
       }
     }
     expect(
-      storyCharactersInLine(STORY_CHAPTER1[0].dialogueBefore[2])
+      storyCharactersInLine(STORY_CHAPTER1[0].dialogueBefore[4])
     ).toEqual(["Mira Sonem", "Aren Voss"]);
+  });
+
+
+  test("missão 1 usa roteiro exato e elenco completo em tela", () => {
+    const stage = STORY_CHAPTER1[0];
+    expect(stage.summaryBefore).toBe(
+      "Na manhã seguinte, os jovens que conseguiram estabelecer sinergia se reuniram na Academia das Escamas Eternas. O treinamento havia começado."
+    );
+    expect(stage.dialogueBefore.map((line) => line.text)).toEqual([
+      "Bem-vindos à Academia das Escamas Eternas. Aqui descobriremos quem tem o potencial necessário para integrar o esquadrão de elite do exército.",
+      "Para começar, vamos aprender a utilizar os equipamentos que a sinergia nos permite evocar através de nossos parceiros.",
+      "Hoje começaremos pelo básico: armas e escudos. Antes de aprender a atacar, vocês precisam aprender a se defender.",
+      "Para a primeira demonstração, teremos Ignis contra Amber!",
+      "Olha só, Aren! Parece que teremos a honra de começar juntos. Hahaha!",
+      "Uma Drakony de luz… Não é todo dia que se vê uma sinergia dessas. Vamos ver do que vocês são capazes.",
+      "Não se distraia admirando minha parceira. Não vou pegar leve com você!",
+      "Nem esperava que pegasse.",
+      "Chega de conversa. Quero ver se esse humano sabe usar o poder que recebeu.",
+      "Muito bem! Lembrem-se: o equipamento evocado faz parte da sinergia entre vocês e seus parceiros. Usem-no com inteligência.",
+      "Preparem-se!",
+    ]);
+    expect(storyCastOf(stage.dialogueBefore)).toEqual([
+      "Edran Veyl", "Tharok", "Ignis", "Amber", "Mira Sonem", "Aren Voss",
+    ]);
   });
 
   test("fundos: arena 1/2/4, campo 3, esconderijo 5", () => {

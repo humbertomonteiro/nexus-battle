@@ -292,7 +292,7 @@ export function storyCastOf(lines: StoryDialogueLine[]): string[] {
   for (const line of lines)
     for (const name of storyCharactersInLine(line))
       if (!cast.includes(name)) cast.push(name);
-  return cast.slice(0, 4);
+  return cast.slice(0, 6);
 }
 
 export type StoryEndKind =
@@ -365,14 +365,20 @@ export const STORY_CHAPTER1: StoryStageDef[] = [
     starObjectives: ["Completar o treino", "Materializar um escudo", "Materializar uma arma"],
     unlockLabel: "Decks abertos",
     background: "/assets/historia/arena-academia.webp",
-    summaryBefore: "Manhã seguinte ao ritual. Edran limita o treino a arma e escudo; Tharok observa da lateral da arena.",
+    summaryBefore: "Na manhã seguinte, os jovens que conseguiram estabelecer sinergia se reuniram na Academia das Escamas Eternas. O treinamento havia começado.",
     summaryAfter: "Edran encerra o treino. Mira nota pegadas de Drakony fora da arena, onde nenhum cadete deveria estar.",
     dialogueBefore: [
-      { speaker: "Edran Veyl", text: "Arma e escudo. Antes de atacar, aprendam a proteger o parceiro." },
-      { speaker: "Tharok", text: "Escudo primeiro, Ignis. Herói caído não protege ninguém." },
-      { speaker: "Mira Sonem", text: "Ouviu, Aren? Não vou pegar leve só porque é o primeiro dia." },
-      { speaker: "Aren Voss", text: "Não pega. Se eu errar aqui, aprendo antes de errar de verdade." },
-      { speaker: "Ignis", text: "Então vem, Amber. Quero ver essa luz de perto." },
+      { speaker: "Edran Veyl", text: "Bem-vindos à Academia das Escamas Eternas. Aqui descobriremos quem tem o potencial necessário para integrar o esquadrão de elite do exército." },
+      { speaker: "Edran Veyl", text: "Para começar, vamos aprender a utilizar os equipamentos que a sinergia nos permite evocar através de nossos parceiros." },
+      { speaker: "Edran Veyl", text: "Hoje começaremos pelo básico: armas e escudos. Antes de aprender a atacar, vocês precisam aprender a se defender." },
+      { speaker: "Tharok", text: "Para a primeira demonstração, teremos Ignis contra Amber!" },
+      { speaker: "Mira Sonem", text: "Olha só, Aren! Parece que teremos a honra de começar juntos. Hahaha!" },
+      { speaker: "Aren Voss", text: "Uma Drakony de luz… Não é todo dia que se vê uma sinergia dessas. Vamos ver do que vocês são capazes." },
+      { speaker: "Mira Sonem", text: "Não se distraia admirando minha parceira. Não vou pegar leve com você!" },
+      { speaker: "Aren Voss", text: "Nem esperava que pegasse." },
+      { speaker: "Ignis", text: "Chega de conversa. Quero ver se esse humano sabe usar o poder que recebeu." },
+      { speaker: "Edran Veyl", text: "Muito bem! Lembrem-se: o equipamento evocado faz parte da sinergia entre vocês e seus parceiros. Usem-no com inteligência." },
+      { speaker: "Edran Veyl", text: "Preparem-se!" },
     ],
     dialogueAfter: [
       { speaker: "Edran Veyl", text: "Chega. Escudo na hora certa e ninguém ferido." },
