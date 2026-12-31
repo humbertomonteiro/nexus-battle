@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   MAX_DECK_CARDS,
   type Player,
@@ -26,6 +27,7 @@ import CardShowcase, {
 } from "../../../../ui/CardShowcase";
 import { usePressPreview } from "../../../../ui/usePressPreview";
 import CardZoom from "../../../../ui/CardZoom";
+import StoryCharacterFigure from "../../../../ui/StoryCharacterFigure";
 import DecisionPopup from "../../../../ui/DecisionPopup";
 import DismantleConfirm from "../../../../ui/DismantleConfirm";
 import GameButton from "../../../../ui/GameButton";
@@ -214,6 +216,23 @@ export default function DeckPanel({
   const { pressItem, pressHandlers, consumePressClick } =
     usePressPreview<NexianCard>();
   const [confirmDiscard, setConfirmDiscard] = useState(false);
+  // Tutorial pós-recompensa da história (30/12): Edran/Tharok
+  // guiando aqui dentro até salvar o deck — antes o tutorial
+  // era só um texto no cartão e o Humberto não viu.
+  const [storyGuide, setStoryGuide] = useState<{
+    speaker: string;
+    text: string;
+  } | null>(() => {
+    try {
+      const raw = window.localStorage.getItem("nexus-story-tutorial");
+      const parsed = raw ? JSON.parse(raw) : null;
+      return parsed?.kind === "deck"
+        ? { speaker: parsed.speaker, text: parsed.text }
+        : null;
+    } catch {
+      return null;
+    }
+  });
 
   const available = useMemo(() => {
     const byName = new Map<string, NexianCard>();
@@ -347,6 +366,12 @@ export default function DeckPanel({
       player.updateDeck(editing.id, pending);
       createPlayer(player.toProps());
       setNotice(`${editing.name} salvo com ${pending.length} carta(s).`);
+      if (storyGuide) {
+        setStoryGuide(null);
+        try {
+          window.localStorage.removeItem("nexus-story-tutorial");
+        } catch { /* sem storage */ }
+      }
       closeEditor();
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Deck inválido.");
@@ -374,6 +399,21 @@ export default function DeckPanel({
             : ""}
         </HelpTip>
       </div>
+      {storyGuide && (
+        <div className={styles.storyGuide} data-story-deck-guide="">
+          <StoryCharacterFigure
+            name={storyGuide.speaker}
+            active
+            className={styles.storyGuideFigure}
+          />
+          <p className={styles.storyGuideText}>
+            <strong>{storyGuide.speaker}:</strong> {storyGuide.text}{" "}
+            {editing
+              ? "Clique no card novo no seletor de baixo para pôr no deck — clicar de novo tira. Depois toque em Salvar deck, na faixa de cima."
+              : "Toque no deck marcado Em batalha para abrir a montagem."}
+          </p>
+        </div>
+      )}
       <p className={styles.note}>
         Toque num deck para montar
         {player.devAllCards ? " · DEV ligado" : ""}
@@ -506,6 +546,7 @@ export default function DeckPanel({
         <>
           {/* Selecionador simplificado de cima: o deck sendo
               montado, remover e salvar fechando os dois. */}
+          {createPortal(
           <section
             className={styles.topStrip}
             role="dialog"
@@ -590,7 +631,9 @@ export default function DeckPanel({
                 {notice}
               </p>
             )}
-          </section>
+          </section>,
+          document.body,
+          )}
 
           {/* Selecionador de baixo: fica aberto escolhendo, a
               carta escolhida sobe para o de cima. */}

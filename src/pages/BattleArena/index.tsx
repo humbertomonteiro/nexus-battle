@@ -3321,10 +3321,17 @@ function BattleArenaInner({
                 </span>
               </div>
               {story && storyResult === "completed" && story.stage.tutorialAfter && (
-                <p className={styles.storyTutorial}>
-                  <strong>{story.stage.tutorialAfter.speaker}:</strong>{" "}
-                  {story.stage.tutorialAfter.text}
-                </p>
+                <div className={styles.storyTutorial} data-story-tutorial="">
+                  <StoryCharacterFigure
+                    name={story.stage.tutorialAfter.speaker}
+                    active
+                    className={styles.storyTutorialFigure}
+                  />
+                  <p className={styles.storyTutorialText}>
+                    <strong>{story.stage.tutorialAfter.speaker}:</strong>{" "}
+                    {story.stage.tutorialAfter.text}
+                  </p>
+                </div>
               )}
               <div className={styles.battleEndActions}>
                 <GameButton
@@ -3338,14 +3345,22 @@ function BattleArenaInner({
                     {storyResult === "completed" && story.stage.tutorialAfter && (
                       <GameButton variant="primary" onClick={() => {
                         const kind = story.stage.tutorialAfter!.kind;
-                        try { window.localStorage.setItem("nexus-last-tab", JSON.stringify({ panel: "home", duo: "alchemist", alchemist: kind === "deck" ? "decks" : kind === "relic" ? "relics" : "forge", nexian: "skills" })); } catch { /* sem storage, abre no início */ }
+                        try {
+                          window.localStorage.setItem("nexus-last-tab", JSON.stringify({ panel: "home", duo: "alchemist", alchemist: kind === "deck" ? "decks" : kind === "relic" ? "relics" : "forge", nexian: "skills" }));
+                          // Guia continua na tela de destino até concluir
+                          // (deck: até salvar) — Humberto não viu o tutorial.
+                          window.localStorage.setItem("nexus-story-tutorial", JSON.stringify(story.stage.tutorialAfter));
+                        } catch { /* sem storage, abre no início */ }
                         window.location.assign("/");
                       }}>
                         {story.stage.tutorialAfter.button}
                       </GameButton>
                     )}
                     {storyResult === "completed" && story.onNextStage && (
-                      <GameButton variant="primary" onClick={story.onNextStage}>
+                      <GameButton
+                        variant={story.stage.tutorialAfter ? "ghost" : "primary"}
+                        onClick={story.onNextStage}
+                      >
                         <MapIcon size={16} /> Próxima fase
                       </GameButton>
                     )}

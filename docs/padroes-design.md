@@ -111,10 +111,10 @@ Antes de escrever CSS novo, procure o componente que já resolve:
 - Seletores e popups (`CardShowcase`, `DecisionPopup`,
   `DismantleConfirm`, faixa de cima do deck, relíquia criada)
   ficam **acima dos menus laterais** (`--z-selector-*`/
-  `--z-popup` do root): o centro tem z1 e os menus z6, então
-  com seletor/popup aberto o centro sobe via `:has()` —
-  sem isso os menus da forja cobrem cards, receitas e
-  relíquias (30/12).
+  `--z-popup` do root): `CardShowcase` e faixa de cima do
+  deck em portal no `body` (o `:has()` que subia o centro
+  não segurou no mobile); popups seguem com o centro
+  subindo via `:has()`. Centro z1, menus z6 (30/12).
 - `CardShowcase` — mostrador que sobe com os cards (batalha sem
   filtros, pois os slots filtram; build/aprimorar e montagem de
   deck com busca/filtros; receitas da forja no mesmo

@@ -30,6 +30,7 @@ import {
   biologicalIdentityOf,
   cardTypeLabel,
 } from "./labels";
+import { createPortal } from "react-dom";
 import styles from "./CardShowcase.module.css";
 
 /**
@@ -131,7 +132,11 @@ export default function CardShowcase({
     });
   };
 
-  return (
+  // Portal no body (30/12): o seletor nunca fica atrás dos
+  // menus laterais — dentro do centro, o z-index dele ficava
+  // preso no empilhamento do centro (e o :has() que subia o
+  // centro não segurou no mobile do Humberto).
+  return createPortal(
     <>
       {backdrop && (
         <div
@@ -195,7 +200,8 @@ export default function CardShowcase({
           </div>
         )}
       </section>
-    </>
+    </>,
+    document.body,
   );
 }
 

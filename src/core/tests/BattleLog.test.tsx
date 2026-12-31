@@ -134,6 +134,7 @@ describe("sem toast de aviso de batalha (27/12)", () => {
   let root: Root;
 
   beforeEach(() => {
+    document.body.innerHTML = "";
     container = document.createElement("div");
     document.body.appendChild(container);
     root = createRoot(container);
@@ -175,17 +176,17 @@ describe("sem toast de aviso de batalha (27/12)", () => {
         </PlayerContext.Provider>
       );
     });
-    const deckButton = container.querySelector<HTMLButtonElement>(
+    const deckButton = document.querySelector<HTMLButtonElement>(
       'button[aria-label^="Abrir deck"]'
     );
     await act(async () => deckButton!.click());
     // Round 1 = 1 mana; Espada Sombria costs 2.
-    const card = container.querySelector<HTMLButtonElement>(
+    const card = document.querySelector<HTMLButtonElement>(
       'button[data-card-name="Espada Sombria"]'
     );
     expect(card).not.toBeNull();
     await act(async () => card!.click());
-    expect(container.querySelector("[data-battle-toast]")).toBeNull();
-    expect(container.textContent).not.toContain("Mana insuficiente");
+    expect(document.querySelector("[data-battle-toast]")).toBeNull();
+    expect(document.body.textContent).not.toContain("Mana insuficiente");
   });
 });

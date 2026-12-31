@@ -13868,3 +13868,25 @@
   line-height: 1.45;
   color: var(--color-text-soft);
 }
+
+/* Tutorial pós-recompensa em destaque (30/12): personagem
+   falando + texto, impossível passar batido no cartão. */
+.storyTutorial {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  padding: 10px 14px;
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius-box-large);
+  background: var(--popup-bg);
+}
+.storyTutorial .storyTutorialFigure { height: 120px; flex: none; }
+.storyTutorialText { margin: 0; }
+@media (max-height: 500px) and (orientation: landscape) {
+  .storyTutorial .storyTutorialFigure { height: 96px; }
+}
+.storyTutorial .storyTutorialFigure img { height: 96px; width: auto; flex: none; }
+@media (max-height: 500px) and (orientation: landscape) {
+  .storyTutorial .storyTutorialFigure img { height: 72px; }
+}

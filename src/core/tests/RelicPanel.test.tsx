@@ -72,7 +72,7 @@ async function render(player: Player): Promise<HTMLElement> {
 }
 
 async function clickLabel(host: HTMLElement, label: string) {
-  const button = [...host.querySelectorAll("button")].find((candidate) =>
+  const button = [...document.querySelectorAll("button")].find((candidate) =>
     candidate.getAttribute("aria-label")?.includes(label)
   );
   expect(button).toBeTruthy();
@@ -83,23 +83,24 @@ async function clickLabel(host: HTMLElement, label: string) {
 }
 
 describe("relíquias do alquimista", () => {
+  beforeEach(() => { document.body.innerHTML = ""; });
   test("três círculos, sem lista; seletor do slot só mostra o tipo", async () => {
     const player = makePlayer();
     const host = await render(player);
-    expect(host.textContent).toContain("Selecionar Manopla");
-    expect(host.textContent).toContain("Selecionar Orbe");
-    expect(host.textContent).toContain("Martelo Duradouro");
+    expect(document.body.textContent).toContain("Selecionar Manopla");
+    expect(document.body.textContent).toContain("Selecionar Orbe");
+    expect(document.body.textContent).toContain("Martelo Duradouro");
     // Grau no selo circular meio fora do círculo (28/12).
-    expect(host.querySelector('[data-grade-badge="2"]')).toBeTruthy();
+    expect(document.querySelector('[data-grade-badge="2"]')).toBeTruthy();
     // Raridade no selo circular à esquerda, igual ao grau (28/12).
-    expect(host.querySelector("[data-rarity-badge]")).toBeTruthy();
+    expect(document.querySelector("[data-rarity-badge]")).toBeTruthy();
     // Sem lista de coleção embaixo dos slots (28/12).
-    expect(host.querySelector('[aria-label="Coleção de relíquias"]')).toBeNull();
-    expect(host.textContent).not.toContain("Manopla da Sinergia");
+    expect(document.querySelector('[aria-label="Coleção de relíquias"]')).toBeNull();
+    expect(document.body.textContent).not.toContain("Manopla da Sinergia");
 
     await clickLabel(host, "Escolher Manopla");
-    expect(host.textContent).toContain("Manopla da Sinergia");
-    expect(host.textContent).not.toContain("Orbe do Elemento");
+    expect(document.body.textContent).toContain("Manopla da Sinergia");
+    expect(document.body.textContent).not.toContain("Orbe do Elemento");
     await clickLabel(host, "Equipar Manopla da Sinergia");
     expect(player.relics.equipped.gauntlet).toBe("gauntlet");
   });
@@ -108,7 +109,7 @@ describe("relíquias do alquimista", () => {
     const player = makePlayer();
     const host = await render(player);
     // Segundo anexo fechado até o Grau III.
-    const locked = [...host.querySelectorAll("button")].find((b) =>
+    const locked = [...document.querySelectorAll("button")].find((b) =>
       b.getAttribute("aria-label")?.includes("Anexo 2 abre no Grau III")
     ) as HTMLButtonElement;
     expect(locked.disabled).toBe(true);
@@ -116,16 +117,16 @@ describe("relíquias do alquimista", () => {
     expect(locked.querySelector('[data-grade-badge="3"]')).toBeTruthy();
 
     await clickLabel(host, "Escolher anexo 1");
-    expect(host.textContent).toContain("mesma categoria");
+    expect(document.body.textContent).toContain("mesma categoria");
     // Martelo de Guerra (outra família, mesma categoria) entra
     // no anexo (28/12); outra categoria não aparece.
     expect(
-      [...host.querySelectorAll("button")].some((b) =>
+      [...document.querySelectorAll("button")].some((b) =>
         b.getAttribute("aria-label")?.startsWith("Anexar Martelo de Guerra")
       )
     ).toBe(true);
     expect(
-      [...host.querySelectorAll("button")].some((b) =>
+      [...document.querySelectorAll("button")].some((b) =>
         b.getAttribute("aria-label")?.startsWith("Anexar Orbe")
       )
     ).toBe(false);
