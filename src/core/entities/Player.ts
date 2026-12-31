@@ -530,7 +530,7 @@ export class Player {
       state.unlocks.relics = true;
       state.unlocks.synergy = true;
     }
-    if (stage.number >= 5) state.unlocks.forgeCreate = true;
+    if (stage.number >= 6) state.unlocks.forgeCreate = true;
     if (stage.number >= 7) state.unlocks.forgeFuse = true;
     if (stage.number >= 13) state.unlocks.supportSecond = true;
     if (stage.id === "cap2-fase5") state.secondMapCompleted = true;
@@ -547,18 +547,15 @@ export class Player {
 
     // Missão 2: uma relíquia comum grau I de cada categoria no
     // inventário, nada equipado — quem equipa é o jogador, no
-    // guia do Edran. Fase 4 não duplica o martelo de quem já tem.
+    // guia do Edran.
     let relicGranted = false;
-    if (firstCompletion && (stage.number === 2 || stage.number === 4)) {
+    if (firstCompletion && stage.number === 2) {
       const relics = this.relics;
-      const grants: [string, string][] =
-        stage.number === 2
-          ? [
-              ["story-relic-gauntlet", "gauntlet-synergy"],
-              ["story-relic-hammer", "hammer-weapon"],
-              ["story-relic-orb", "orb-element"],
-            ]
-          : [["story-basic-relic", "hammer-weapon"]];
+      const grants: [string, string][] = [
+        ["story-relic-gauntlet", "gauntlet-synergy"],
+        ["story-relic-hammer", "hammer-weapon"],
+        ["story-relic-orb", "orb-element"],
+      ];
       for (const [uid, defId] of grants) {
         const type = relicDefById(defId)?.type;
         if (

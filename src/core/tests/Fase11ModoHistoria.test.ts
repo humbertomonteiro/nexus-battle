@@ -79,14 +79,14 @@ describe("Fase 11 — estrutura do capítulo 1", () => {
       "Amber",
       "Storm",
       "Drakony Fugitivo",
-      "Amber",
+      "Storm",
       "Drakony Fugitivo",
     ]);
     expect(STORY_CHAPTER1.map((s) => s.humanName)).toEqual([
       "Mira Sonem",
       "Kael Adller",
       null,
-      "Mira Sonem",
+      "Kael Adller",
       null,
     ]);
     expect(STORY_CHAPTER1.map((s) => s.coins)).toEqual([
@@ -125,14 +125,14 @@ describe("Fase 11 — estrutura do capítulo 1", () => {
     expect(STORY_CHAPTER1.map((s) => s.rewardCards)).toEqual([
       ["Escudo de Basalto"],
       ["Peitoral de Raízes", "Manoplas Ígneas", "Botas de Impulso"],
-      ["Manoplas Ígneas"], ["Botas de Impulso"], ["Lâmina Afiada"],
+      undefined, undefined, ["Lâmina Afiada"],
     ]);
     expect(STORY_CHAPTER1.map((s) => s.tutorialAfter?.kind)).toEqual([
-      "deck", "forge-improve", "forge-improve", "relic", "forge-create",
+      "deck", "forge-improve", "skills", undefined, undefined,
     ]);
     const ctx = { round: 1, mana: 1, manaCap: 1, isPlayerTurn: true, pendingReaction: false };
     expect(storyCoach(STORY_CHAPTER1[0], emptyStoryFlags(), ctx)?.speaker).toBe("Tharok");
-    expect(STORY_CHAPTER1[4].dialogueAfter.at(-1)?.text).toContain("traidor");
+    expect(STORY_CHAPTER1[4].dialogueAfter.at(-1)?.text).toContain("investigação");
   });
 
   test("tutorial fase 1: habilidade, reação, stats, arma, stats, ataque", () => {
@@ -307,14 +307,20 @@ describe("Fase 11 — estrutura do capítulo 1", () => {
     expect(storyStageUnlocked(state, STORY_CHAPTER1[2])).toBe(false);
   });
 
-  test("diálogo curto, exceto roteiro exato das missões 1-2", () => {
-    expect(STORY_CHAPTER1[0].dialogueBefore).toHaveLength(11);
-    expect(STORY_CHAPTER1[1].dialogueBefore).toHaveLength(5);
-    expect(STORY_CHAPTER1[1].dialogueAfter).toHaveLength(6);
-    for (const stage of STORY_CHAPTER1.slice(2)) {
-      expect(stage.dialogueBefore.length).toBeLessThanOrEqual(5);
-      expect(stage.dialogueAfter.length).toBeLessThanOrEqual(5);
-    }
+  test("roteiro exato das missões 1-5 (Humberto, 31/12)", () => {
+    expect(STORY_CHAPTER1.map((s) => [s.dialogueBefore.length, s.dialogueAfter.length])).toEqual([
+      [11, 10], [5, 6], [7, 9], [5, 4], [8, 5],
+    ]);
+    const [f3, f4, f5] = STORY_CHAPTER1.slice(2);
+    expect(f3.summaryBefore).toContain("Drakony desconhecido foi avistado");
+    expect(f3.dialogueAfter.at(-1)?.text).toContain("aumentar o grau de suas habilidades");
+    expect(f3.tutorialAfter?.button).toBe("TREINAR");
+    expect(f3.materials).toEqual({ "elemental-essence": 2, "crystal-fire": 1 });
+    expect(f4.title).toBe("Rivalidade sem limites");
+    expect(f4.dialogueBefore[2].text).toContain("ninguém vai interromper");
+    expect(f5.title).toBe("O esconderijo");
+    expect(f5.dialogueAfter[0].text).toContain("só transporto a carga");
+    expect(f5.dialogueAfter.at(-1)?.text).toContain("investigação está apenas começando");
   });
 
   test("sem parceiro: sem cards; fase 1 só arma e escudo dos dois lados", () => {
@@ -357,6 +363,7 @@ describe("Fase 11 — fim roteirizado e estrelas", () => {
       chestReaction: true,
       counterReaction: true,
       skillUsed: true,
+      evolved: true,
     };
     for (const stage of STORY_CHAPTER1)
       expect(
@@ -364,10 +371,22 @@ describe("Fase 11 — fim roteirizado e estrelas", () => {
       ).toEqual([true, true, true]);
   });
 
-  test("capítulo 1 sem evolução: sinergia 30, inimigos estágio I nível 1-3", () => {
-    expect(STORY_CHAPTER1.map((s) => s.synergyCap)).toEqual([30, 30, 30, 30, 30]);
+  test("fase 4 começa com sinergia 70 dos dois lados", () => {
+    const player = makePlayer();
+    const battle = new Battle(player.toProps(), storyOpponent(STORY_CHAPTER1[3]), {
+      initialSynergy: { player1: 70, player2: 70 },
+    });
+    expect(battle.getBattleState().battleSynergy).toEqual({ player1: 70, player2: 70 });
+    const coach = storyCoach(STORY_CHAPTER1[3], emptyStoryFlags(), {
+      round: 1, mana: 1, manaCap: 1, isPlayerTurn: true, pendingReaction: false,
+    });
+    expect(coach?.text).toContain("evolui temporariamente");
+  });
+
+  test("capítulo 1: sinergia 30 até a 3, destrava na 4; estágio I nível 1-3", () => {
+    expect(STORY_CHAPTER1.map((s) => s.synergyCap)).toEqual([30, 30, 30, null, null]);
     expect(STORY_CHAPTER1.map((s) => s.opponentStage)).toEqual([1, 1, 1, 1, 1]);
-    expect(STORY_CHAPTER1.map((s) => s.opponentLevel)).toEqual([1, 1, 2, 1, 3]);
+    expect(STORY_CHAPTER1.map((s) => s.opponentLevel)).toEqual([1, 1, 2, 2, 3]);
   });
 });
 
@@ -544,8 +563,9 @@ describe("Fase 11 — prólogo, fundos e fugitivo", () => {
 
   test("toda fase tem resumo e conversa antes/depois", () => {
     for (const stage of STORY_STAGES) {
-      // Missões 1-2 são só diálogo (roteiro 31/12).
-      if (stage.id === "cap1-fase1" || stage.id === "cap1-fase2") continue;
+      // Capítulo 1 é roteiro exato do Humberto (31/12): resumo
+      // só onde ele indicou, conversa pode passar de 5 falas.
+      if (stage.chapter === 1) continue;
       expect(stage.summaryBefore.length).toBeGreaterThan(60);
       expect(stage.summaryAfter.length).toBeGreaterThan(60);
       for (const lines of [stage.dialogueBefore, stage.dialogueAfter]) {
@@ -569,11 +589,12 @@ describe("Fase 11 — prólogo, fundos e fugitivo", () => {
       const cast = storyCharactersInLine(line);
       expect(cast[0]).toBe(line.speaker);
       for (const name of cast)
-        expect(STORY_CHARACTERS).toContain(name as never);
+        expect([...STORY_CHARACTERS, "Drakony desconhecido", "Drakony"]).toContain(name as never);
       for (const name of STORY_CHARACTERS) {
         // "O Renegado" casa por "Renegado", não pelo artigo "O".
         const parts = name.split(" ");
         const token = parts[0].length <= 2 ? parts[parts.length - 1] : parts[0];
+        if (name === "Drakony Fugitivo" && /Drakony/.test(line.speaker)) continue;
         if (new RegExp(`\\b${token}\\b`).test(line.text))
           expect(cast).toContain(name);
       }
@@ -681,10 +702,10 @@ describe("Capítulo 2 — Prova da Academia (nós 6-10)", () => {
     expect(player.mainNexian.level).toBe(10);
   });
 
-  test("Construir na 5, Fundir na 7, Amber e suporte na 10", () => {
+  test("Construir na 6, Fundir na 7, Amber e suporte na 10", () => {
     const player = makePlayer();
     for (const stage of STORY_CHAPTER1) player.completeStoryStage(stage, 1);
-    expect(player.storyUnlocked("forgeCreate")).toBe(true);
+    expect(player.storyUnlocked("forgeCreate")).toBe(false);
     player.completeStoryStage(STORY_CHAPTER2[0], 1);
     expect(player.storyUnlocked("forgeCreate")).toBe(true);
     expect(player.storyUnlocked("forgeFuse")).toBe(false);

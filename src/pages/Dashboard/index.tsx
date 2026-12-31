@@ -13,6 +13,7 @@ import { GAME_AREAS, type GameArea } from "../../ui/gameAreas";
 import HumanGenderChoice from "../../ui/HumanGenderChoice";
 import StoryManualGuide from "../../ui/StoryManualGuide";
 import StoryForgeGuide from "../../ui/StoryForgeGuide";
+import StorySkillGuide from "../../ui/StorySkillGuide";
 import { relicGrade } from "../../core/services/Relics";
 import type { BattleManualSectionId } from "../../ui/BattleManual";
 import type { HumanGender } from "../../core/entities/Human";
@@ -240,6 +241,38 @@ export default function Dashboard() {
     else if (forgeGuideStep === 3 && equippedCount >= 3) advanceForgeGuide(4);
     else if (forgeGuideStep === 4 && gradeThree) advanceForgeGuide(5);
   }, [forgeGuideStep, player]);
+  // Guia pós-missão 3 (31/12): treinar até o grau II -> trocar
+  // uma habilidade. Passo e assinatura do kit no storage; o
+  // avanço é pelo estado real (grau II, kit mudou na troca).
+  const readSkillGuide = (): { step: number; baseline: string | null } | null => {
+    try {
+      const raw = window.localStorage.getItem("nexus-story-tutorial");
+      const parsed = raw ? JSON.parse(raw) : null;
+      if (parsed?.kind === "skills" && typeof parsed.step === "number")
+        return { step: parsed.step, baseline: parsed.baseline ?? null };
+      if (parsed?.kind === "skills") return { step: 0, baseline: null };
+      return null;
+    } catch {
+      return null;
+    }
+  };
+  const [skillGuide, setSkillGuide] = useState(readSkillGuide);
+  const advanceSkillGuide = (next: { step: number; baseline: string | null } | null) => {
+    setSkillGuide(next);
+    try {
+      if (next === null) window.localStorage.removeItem("nexus-story-tutorial");
+      else window.localStorage.setItem("nexus-story-tutorial", JSON.stringify({ kind: "skills", ...next }));
+    } catch { /* sem storage, guia só nesta sessão */ }
+  };
+  useEffect(() => {
+    if (!skillGuide || !player) return;
+    const slots = player.activeNexian.effectiveSkillKit?.slots ?? [];
+    const signature = slots.map((s) => `${s.element}/${s.category}/${s.stat ?? ""}/${s.rarity}`).join("|");
+    if (skillGuide.step === 0 && slots.some((s) => s.grade >= 2))
+      advanceSkillGuide({ step: 1, baseline: signature });
+    else if (skillGuide.step === 1 && skillGuide.baseline && signature !== skillGuide.baseline)
+      advanceSkillGuide({ step: 2, baseline: signature });
+  }, [skillGuide, player]);
   const openManual = () => {
     setDuoScreen("home");
     setActivePanel("inventory");
@@ -311,6 +344,7 @@ export default function Dashboard() {
             initialSection={nexianSection}
             section={nexianSection}
             onSectionChange={setNexianSection}
+            storySkillGuideStep={skillGuide?.step ?? null}
           />
         ) : (
         <>
@@ -396,6 +430,16 @@ export default function Dashboard() {
           }}
           onGoStory={() => {
             advanceForgeGuide(null);
+            navigate("/historia");
+          }}
+        />
+      )}
+
+      {skillGuide !== null && (
+        <StorySkillGuide
+          step={skillGuide.step}
+          onGoStory={() => {
+            advanceSkillGuide(null);
             navigate("/historia");
           }}
         />

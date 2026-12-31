@@ -173,9 +173,12 @@ function SkillSeals({ cooldown }: { cooldown: number }) {
 export default function SkillPanel({
   player,
   createPlayer,
+  storyGuideStep = null,
 }: {
   player: Player;
   createPlayer: (props: PlayerProps) => void;
+  /** Guia pós-missão 3: 0 treinar, 1 trocar (destaque dourado). */
+  storyGuideStep?: number | null;
 }) {
   const nexian = player.activeNexian;
   const kit = nexian.effectiveSkillKit;
@@ -474,7 +477,8 @@ export default function SkillPanel({
               <span className={styles.plaqueActions}>
                 <button
                   type="button"
-                  className={`${styles.actionButton} ${trainSlot === slotIndex ? styles.actionButtonActive : ""}`}
+                  className={`${styles.actionButton} ${trainSlot === slotIndex ? styles.actionButtonActive : ""} ${storyGuideStep === 0 && !locked ? styles.guideHighlight : ""}`}
+                  data-guide-highlight={storyGuideStep === 0 && !locked ? "skill-train" : undefined}
                   aria-expanded={trainSlot === slotIndex}
                   aria-pressed={trainSlot === slotIndex}
                   aria-label={`Treinar ${resolved.name}`}
@@ -489,7 +493,8 @@ export default function SkillPanel({
                 </button>
                 <button
                   type="button"
-                  className={`${styles.actionButton} ${swapSlot === slotIndex ? styles.actionButtonActive : ""}`}
+                  className={`${styles.actionButton} ${swapSlot === slotIndex ? styles.actionButtonActive : ""} ${storyGuideStep === 1 && !locked ? styles.guideHighlight : ""}`}
+                  data-guide-highlight={storyGuideStep === 1 && !locked ? "skill-swap" : undefined}
                   aria-expanded={swapSlot === slotIndex}
                   aria-pressed={swapSlot === slotIndex}
                   aria-label={`Trocar ${resolved.name}`}

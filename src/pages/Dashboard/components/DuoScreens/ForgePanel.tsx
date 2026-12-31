@@ -1643,8 +1643,44 @@ export default function ForgePanel({
               <p className={styles.forgeLine} role="status">
                 Teto de {cap}% até o nível {humanLevel <= 10 ? 10 : 30}
               </p>
-            ) : (
-              <>
+            ) : null}
+            {notice && (
+              <p className={styles.forgeNotice} role="status">
+                {notice}
+              </p>
+            )}
+          </div>
+          <figure className={styles.forgeFigure}>
+            <div
+              className={`${styles.forgeCardWrap} ${
+                rolling ? styles[`forgeQuality${rolling.quality}`] : ""
+              }`}
+              key={rolling?.key ?? "still"}
+            >
+              {/* Indicador de mana sempre no card: selecionado,
+                  mostrador, hover e toque (Humberto, 27/12). */}
+              <Card
+                card={selected}
+                variant="detail"
+                ariaLabel={`Ampliar ${selected.name}`}
+                onClick={() => setZoom(true)}
+              />
+              {rolling && (
+                <span className={styles.forgeBurst} aria-hidden="true">
+                  {Array.from({ length: 12 }, (_, i) => (
+                    <span key={i} style={{ "--i": i } as React.CSSProperties} />
+                  ))}
+                </span>
+              )}
+              {rolling && (
+                <span className={styles.forgeGainBadge}>+{rolling.gain}%</span>
+              )}
+            </div>
+            {/* Custo e botão abaixo do card (Humberto, 31/12):
+                novato acha o Aprimorar sem caçar na coluna. */}
+            {state.pendingAffixes === 0 && !atCap && !gated && (
+              <div className={styles.forgeBelowCard} data-forge-below-card="">
+
                 {cost && (
                   <div
                     className={styles.forgeCost}
@@ -1687,40 +1723,8 @@ export default function ForgePanel({
                     Aprimorar
                   </button>
                 </div>
-              </>
+                            </div>
             )}
-            {notice && (
-              <p className={styles.forgeNotice} role="status">
-                {notice}
-              </p>
-            )}
-          </div>
-          <figure className={styles.forgeFigure}>
-            <div
-              className={`${styles.forgeCardWrap} ${
-                rolling ? styles[`forgeQuality${rolling.quality}`] : ""
-              }`}
-              key={rolling?.key ?? "still"}
-            >
-              {/* Indicador de mana sempre no card: selecionado,
-                  mostrador, hover e toque (Humberto, 27/12). */}
-              <Card
-                card={selected}
-                variant="detail"
-                ariaLabel={`Ampliar ${selected.name}`}
-                onClick={() => setZoom(true)}
-              />
-              {rolling && (
-                <span className={styles.forgeBurst} aria-hidden="true">
-                  {Array.from({ length: 12 }, (_, i) => (
-                    <span key={i} style={{ "--i": i } as React.CSSProperties} />
-                  ))}
-                </span>
-              )}
-              {rolling && (
-                <span className={styles.forgeGainBadge}>+{rolling.gain}%</span>
-              )}
-            </div>
           </figure>
         </div>
           {listSource && (

@@ -3,6 +3,8 @@ import { createRoot } from "react-dom/client";
 import { readFileSync } from "node:fs";
 import ForgePanel from "../../pages/Dashboard/components/DuoScreens/ForgePanel";
 import StoryForgeGuide from "../../ui/StoryForgeGuide";
+import StorySkillGuide from "../../ui/StorySkillGuide";
+import SkillPanel from "../../pages/Dashboard/components/DuoScreens/SkillPanel";
 import { Nexian } from "../entities/Nexian";
 import { Player } from "../entities/Player";
 import { starterCards } from "../../data/NexianCards";
@@ -114,10 +116,14 @@ describe("guia do aprimorar e tutorial 1 direto para a fase 2", () => {
     expect(
       document.querySelector('[data-guide-highlight="deck"]')
     ).toBeNull();
-    expect(
-      document.querySelector('[data-guide-highlight="improve"]')
-        ?.textContent
-    ).toContain("Aprimorar");
+    const improve = document.querySelector(
+      '[data-guide-highlight="improve"]'
+    );
+    expect(improve?.textContent).toContain("Aprimorar");
+    // Botão abaixo do card (Humberto, 31/12), com o custo acima.
+    const below = document.querySelector("[data-forge-below-card]");
+    expect(below?.contains(improve)).toBe(true);
+    expect(below?.textContent).toContain("Custo");
   });
 
   test("diálogo do passo 0 muda depois de escolher o card", async () => {
@@ -160,5 +166,59 @@ describe("guia do aprimorar e tutorial 1 direto para a fase 2", () => {
     const story = readFileSync("src/pages/StoryMode/index.tsx", "utf8");
     expect(story).toContain('searchParams.get("fase")');
     expect(story).toContain("startStage(stage)");
+  });
+  test("relíquia: escolher é no grau, balão do grau no topo", async () => {
+    const { root } = await render(
+      <StoryForgeGuide
+        step={3}
+        onContinue={() => undefined}
+        onGoRelics={() => undefined}
+        onGoStory={() => undefined}
+      />
+    );
+    expect(document.body.textContent).toContain("equipe as três");
+    expect(document.body.textContent).not.toContain("Quem escolhe");
+    await act(async () =>
+      root.render(
+        <StoryForgeGuide
+          step={4}
+          onContinue={() => undefined}
+          onGoRelics={() => undefined}
+          onGoStory={() => undefined}
+        />
+      )
+    );
+    expect(document.body.textContent).toContain("escolha qual quiser");
+    expect(
+      document.querySelector("[data-story-forge-guide='4']")?.className
+    ).toContain("guideTop");
+  });
+
+  test("guia de habilidades: treinar, trocar, encerramento", async () => {
+    const player = makePlayer();
+    const { root } = await render(
+      <>
+        <SkillPanel player={player} createPlayer={() => undefined} storyGuideStep={0} />
+        <StorySkillGuide step={0} onGoStory={() => undefined} />
+      </>
+    );
+    expect(document.body.textContent).toContain("treine até o grau II");
+    expect(document.querySelector('[data-guide-highlight="skill-train"]')).toBeTruthy();
+    await act(async () =>
+      root.render(
+        <>
+          <SkillPanel player={player} createPlayer={() => undefined} storyGuideStep={1} />
+          <StorySkillGuide step={1} onGoStory={() => undefined} />
+        </>
+      )
+    );
+    expect(document.body.textContent).toContain("troque uma habilidade por outra");
+    expect(document.querySelector('[data-guide-highlight="skill-swap"]')).toBeTruthy();
+    await act(async () =>
+      root.render(<StorySkillGuide step={2} onGoStory={() => undefined} />)
+    );
+    expect(document.body.textContent).toContain(
+      "um passo mais próximo de dominar seu verdadeiro potencial"
+    );
   });
 });

@@ -189,12 +189,12 @@ export function normalizeStoryState(raw: unknown): StoryState {
   // Desbloqueio acompanha a fase concluída mesmo se o save
   // gravou só metade (recompensa nunca se perde).
   if (completed.includes("cap1-fase1")) unlocks.deck = true;
-  if (completed.includes("cap1-fase3")) unlocks.forgeImprove = true;
-  if (completed.includes("cap1-fase4")) {
+  if (completed.includes("cap1-fase2")) {
+    unlocks.forgeImprove = true;
     unlocks.relics = true;
     unlocks.synergy = true;
   }
-  if (completed.includes("cap1-fase5") || completed.includes("cap2-fase1")) unlocks.forgeCreate = true;
+  if (completed.includes("cap2-fase1")) unlocks.forgeCreate = true;
   if (completed.includes("cap2-fase2")) unlocks.forgeFuse = true;
   if (completed.includes("cap3-fase3")) unlocks.supportSecond = true;
   const secondMapCompleted =
@@ -246,6 +246,7 @@ export const STORY_CHARACTERS = [
   "Storm",
   "Tharok",
   "Drakony Fugitivo",
+  "Drakony Desconhecido",
   "Lykara",
   "Varkoth",
   "Mentis",
@@ -277,6 +278,7 @@ export function storyCharactersInLine(line: StoryDialogueLine): string[] {
   };
   for (const name of line.mentions ?? []) push(name);
   for (const name of STORY_CHARACTERS) {
+    if (name === "Drakony Fugitivo" && /Drakony (desconhecido|Desconhecido)/.test(`${line.speaker} ${line.text}`)) continue;
     // "O Renegado": o primeiro token é o artigo "O" — casa pelo
     // nome de verdade, senão todo "O objetivo..." põe ele em cena.
     const parts = name.split(" ");
@@ -337,7 +339,7 @@ export interface StoryStageDef {
   rewardCards?: string[];
   /** Tutorial pós-recompensa: usar o que ganhou, guiado. */
   tutorialAfter?: {
-    kind: "deck" | "forge-improve" | "forge-create" | "relic";
+    kind: "deck" | "forge-improve" | "forge-create" | "relic" | "skills";
     speaker: string;
     text: string;
     button: string;
@@ -471,84 +473,103 @@ export const STORY_CHAPTER1: StoryStageDef[] = [
     ],
   },
   {
-    id: "cap1-fase3", chapter: 1, number: 3, title: "Rastro nos muros",
+    id: "cap1-fase3", chapter: 1, number: 3, title: "O Drakony desconhecido",
     humanName: null, nexianName: "Drakony Fugitivo",
     opponentLevel: 2, opponentStage: 1, endKind: "flee",
     synergyCap: STORY_SYNERGY_CAP, playerCardTypes: null,
     enemyHasCards: false, coins: 200, xp: 80,
-    materials: { "metal-common": 4, "fiber-common": 2, "leather-common": 2 },
-    rewardCards: ["Manoplas Ígneas"],
-    tutorialAfter: { kind: "forge-improve", speaker: "Edran Veyl", text: "Material na mão é card mais forte. Vá à forja e aprimore uma peça do deck.", button: "Aprimorar na forja" },
-    starObjectives: ["Fazer o suspeito recuar", "Materializar um card", "Terminar de pé"],
-    unlockLabel: "Forja aberta: aprimorar",
+    // Materiais da aula do Tharok: treinar uma habilidade até o
+    // grau II (1 essência) e trocar uma habilidade (1 cristal).
+    materials: { "elemental-essence": 2, "crystal-fire": 1 },
+    tutorialAfter: {
+      kind: "skills", speaker: "Tharok",
+      text: "Também não precisa ficar preso às mesmas habilidades. Você pode trocar sua configuração sempre que quiser.",
+      button: "TREINAR",
+      onlyTutorial: true,
+    },
+    starObjectives: ["Fazer o desconhecido fugir", "Usar uma habilidade", "Terminar de pé"],
+    unlockLabel: "Habilidades: treinar e trocar",
     background: "/assets/historia/campo-missao.webp",
-    summaryBefore: "O rastro leva aos muros externos. Um Drakony estágio I, sem parceiro, observa a Academia e foge ao ser encurralado.",
-    summaryAfter: "Ele foge deixando uma manopla roubada para trás. Não veio lutar: veio medir rotas e horários.",
+    summaryBefore: "Alguns dias após os primeiros treinamentos, algo estranho começou a rondar os arredores da academia. Um Drakony desconhecido foi avistado próximo às instalações.",
+    summaryAfter: "",
     dialogueBefore: [
-      { speaker: "Tharok", text: "Estágio I, sem parceiro. Não encurralem: quero ele fugindo para o esconderijo." },
-      { speaker: "Aren Voss", text: "A gente aperta até ele recuar, Ignis." },
-      { speaker: "Ignis", text: "Ele está olhando os muros, Aren. Contando as torres." },
-      { speaker: "Edran Veyl", text: "Exatamente. Alguém ensinou esse caminho a ele." },
+      { speaker: "Ignis", text: "Tem alguém por aqui. Não é um dos nossos." },
+      { speaker: "Aren Voss", text: "Um Drakony? O que ele está fazendo tão perto da academia?" },
+      { speaker: "Ignis", text: "Vou descobrir." },
+      { speaker: "Drakony desconhecido", text: "Então fui descoberto…" },
+      { speaker: "Ignis", text: "Identifique-se! O que está fazendo aqui?" },
+      { speaker: "Drakony", text: "Não temos motivos para lutar." },
+      { speaker: "Ignis", text: "Então não deveria ter fugido." },
     ],
     dialogueAfter: [
-      { speaker: "Ignis", text: "Fugiu e largou uma manopla roubada. Era do vestiário." },
-      { speaker: "Aren Voss", text: "Ele quer os cards da Academia." },
-      { speaker: "Edran Veyl", text: "E alguém de dentro está dando todo o bizu para ele." },
-      { speaker: "Tharok", text: "Aprimora teu equipamento, garoto. Ele volta." },
+      { speaker: "Mira Sonem", text: "Aren! Encontrei algo aqui." },
+      { speaker: "Aren Voss", text: "Isso é um card de equipamento?" },
+      { speaker: "Mira Sonem", text: "Sim… Mas tem algo estranho. É um card fabricado pela própria academia." },
+      { speaker: "Aren Voss", text: "Como aquele Drakony conseguiu um desses?" },
+      { speaker: "Mira Sonem", text: "Não sei. Mas alguém pode estar fornecendo equipamentos para ele." },
+      { speaker: "Ignis", text: "Deixei aquele covarde fugir. Preciso ficar mais forte." },
+      { speaker: "Tharok", text: "Então vamos resolver isso. Posso ajudá-lo a aprimorar suas habilidades." },
+      { speaker: "Tharok", text: "Equipamentos não são tudo, Ignis. Suas habilidades também precisam evoluir." },
+      { speaker: "Tharok", text: "Com treinamento e materiais adequados, você pode aumentar o grau de suas habilidades." },
     ],
   },
   {
-    id: "cap1-fase4", chapter: 1, number: 4, title: "Teste do professor",
-    humanName: "Mira Sonem", nexianName: "Amber",
-    opponentLevel: 1, opponentStage: 1, endKind: "win",
-    synergyCap: STORY_SYNERGY_CAP, playerCardTypes: null,
+    id: "cap1-fase4", chapter: 1, number: 4, title: "Rivalidade sem limites",
+    humanName: "Kael Adller", nexianName: "Storm",
+    opponentLevel: 2, opponentStage: 1, endKind: "win",
+    // Sinergia destravada: a luta apresenta o ganho de sinergia
+    // e a evolução temporária (começa em 70, ver BattleArena).
+    synergyCap: null, playerCardTypes: null,
     enemyHasCards: true, coins: 250, xp: 90,
-    materials: { "leather-common": 3, "relic-fragment": 1 },
-    rewardCards: ["Botas de Impulso"],
-    tutorialAfter: { kind: "relic", speaker: "Edran Veyl", text: "O Martelo básico é seu. Adicione a relíquia no alquimista para ela trabalhar por você.", button: "Adicionar relíquia" },
-    starObjectives: ["Vencer o teste", "Materializar uma armadura", "Usar uma habilidade"],
-    unlockLabel: "Relíquias abertas · Martelo básico grau I",
+    materials: { "elemental-essence": 1, "relic-fragment": 1 },
+    starObjectives: ["Vencer Kael", "Evoluir temporariamente", "Terminar de pé"],
+    unlockLabel: "Sinergia e evolução temporária",
     background: "/assets/historia/arena-academia.webp",
-    summaryBefore: "Edran testa Aren contra Mira e Amber, ainda estágio I, antes de confiar a ele a guarda do depósito de cards.",
-    summaryAfter: "Aren passa. Edran entrega perneiras e um Martelo básico grau I — e revela que a rota da guarda mudou em segredo.",
+    summaryBefore: "",
+    summaryAfter: "",
     dialogueBefore: [
-      { speaker: "Edran Veyl", text: "Teste final antes da guarda do depósito: Mira e Amber, sem segurar a mão." },
-      { speaker: "Mira Sonem", text: "Amber ainda é estágio I, Aren. Igual ao Ignis. Sem desculpa." },
-      { speaker: "Tharok", text: "Evolução permanente só no nível quinze. Quem promete antes, mente." },
-      { speaker: "Aren Voss", text: "Então é habilidade contra habilidade. Vem, Mira." },
+      { speaker: "Kael Adller", text: "Olha só quem apareceu. Já está mais confiante, Voss?" },
+      { speaker: "Aren Voss", text: "O suficiente para aceitar um desafio." },
+      { speaker: "Kael Adller", text: "Ótimo. Dessa vez, ninguém vai interromper nossa luta." },
+      { speaker: "Storm", text: "Espero que tenham treinado bastante. Não teremos piedade." },
+      { speaker: "Ignis", text: "Fale menos, Storm. Vamos resolver isso na batalha." },
     ],
     dialogueAfter: [
-      { speaker: "Edran Veyl", text: "Passou. Perneiras e o Martelo básico são seus." },
-      { speaker: "Tharok", text: "Relíquia guardada é enfeite. Equipa o martelo, garoto." },
-      { speaker: "Mira Sonem", text: "A rota da guarda mudou hoje. Só nós sabemos." },
-      { speaker: "Aren Voss", text: "Se o suspeito aparecer, o traidor se entrega." },
+      { speaker: "Storm", text: "Tch… Ainda não acabou, Ignis. Vou treinar até conseguir derrotá-lo!" },
+      { speaker: "Ignis", text: "Estarei esperando." },
+      { speaker: "Kael Adller", text: "Não se acostume com essa vitória, Voss." },
+      { speaker: "Aren Voss", text: "Então não demore para pedir a revanche." },
     ],
   },
   {
-    id: "cap1-fase5", chapter: 1, number: 5, title: "Emboscada no depósito",
+    id: "cap1-fase5", chapter: 1, number: 5, title: "O esconderijo",
     humanName: null, nexianName: "Drakony Fugitivo",
     opponentLevel: 3, opponentStage: 1, endKind: "win",
-    synergyCap: STORY_SYNERGY_CAP, playerCardTypes: null,
+    synergyCap: null, playerCardTypes: null,
     enemyHasCards: false, coins: 400, xp: 120,
     materials: { "scroll-weapon-common": 1, "metal-common": 4, "relic-fragment": 2 },
     rewardCards: ["Lâmina Afiada"],
-    tutorialAfter: { kind: "forge-create", speaker: "Tharok", text: "Receita na mão, forja aberta. Construa sua primeira arma em vez de esperar drop.", button: "Construir na forja" },
-    starObjectives: ["Vencer o suspeito", "Materializar um card", "Terminar de pé"],
-    unlockLabel: "Forja: Construir aberto · Receita de arma",
+    starObjectives: ["Vencer o Drakony", "Materializar um card", "Terminar de pé"],
+    unlockLabel: "Receita de arma comum",
     background: "/assets/historia/esconderijo-fugitivo.webp",
-    summaryBefore: "Noite da guarda. O Drakony suspeito entra pelo caminho antigo do depósito, direto para os cards — como quem recebeu o mapa.",
-    summaryAfter: "Ele foge sem os cards, deixando uma insígnia da Academia. Edran fecha o capítulo: há um traidor dentro dos muros.",
+    summaryBefore: "Após investigar a origem do card encontrado na academia, Aren e Mira descobrem uma pista que aponta para uma caverna afastada.",
+    summaryAfter: "",
     dialogueBefore: [
-      { speaker: "Ignis", text: "Ele entrou pelo caminho antigo. Direto para o depósito." },
-      { speaker: "Aren Voss", text: "Alguém deu o mapa para ele. Hoje ele não leva nenhum card." },
-      { speaker: "Tharok", text: "Segura a porta, Ignis. Aren, equipamento completo agora." },
-      { speaker: "Edran Veyl", text: "Deck cheio, relíquia equipada. Mostra o que aprendeu." },
+      { speaker: "Mira Sonem", text: "Acho que encontrei algo. Há relatos de movimentação estranha perto de uma caverna." },
+      { speaker: "Aren Voss", text: "Acha que é o mesmo Drakony?" },
+      { speaker: "Mira Sonem", text: "Não podemos ter certeza. Mas é nossa melhor pista." },
+      { speaker: "Ignis", text: "Se estiver lá, dessa vez não vai escapar." },
+      { speaker: "Drakony", text: "Vocês de novo?!" },
+      { speaker: "Aren Voss", text: "Chega de fugir. Queremos saber quem está fornecendo aqueles cards." },
+      { speaker: "Drakony", text: "Não sei do que está falando!" },
+      { speaker: "Ignis", text: "Então teremos tempo para conversar depois que eu derrotá-lo." },
     ],
     dialogueAfter: [
-      { speaker: "Ignis", text: "Fugiu sem os cards... mas olha isso no chão." },
-      { speaker: "Mira Sonem", text: "Uma insígnia da Academia. Só cadete e professor têm uma." },
-      { speaker: "Aren Voss", text: "O Drakony queria roubar os cards. E alguém aqui ajudou." },
-      { speaker: "Edran Veyl", text: "Tem um traidor dentro da Academia. E vamos achar ele." },
+      { speaker: "Drakony", text: "Esperem! Eu só transporto a carga! Não sei quem está por trás disso!" },
+      { speaker: "Aren Voss", text: "Que carga? Para quem você trabalha?" },
+      { speaker: "Drakony", text: "Eu já disse! Só faço as entregas! Não sei de mais nada!" },
+      { speaker: "Mira Sonem", text: "Então alguém dentro da academia está fornecendo esses cards…" },
+      { speaker: "Ignis", text: "Parece que nossa investigação está apenas começando." },
     ],
   },
 ];
@@ -1541,9 +1562,9 @@ export function storyStars(
     case 2:
       return [completed, flags.chestReaction, flags.counterReaction];
     case 3:
-      return [completed, flags.anyCardMaterialized, completed && snap.playerHpPercent > 35];
+      return [completed, flags.skillUsed, completed && snap.playerHpPercent > 35];
     case 4:
-      return [completed, flags.armorMaterialized, flags.skillUsed];
+      return [completed, flags.evolved, completed && snap.playerHpPercent > 35];
     case 5:
       return [completed, flags.anyCardMaterialized, completed && snap.playerHpPercent > 35];
     case 6:
@@ -1847,37 +1868,19 @@ export function storyCoach(
   });
   switch (stage.number) {
     case 3:
-      if (!flags.anyCardMaterialized) {
-        if (ctx.mana < 1) return semMana("o card");
-        return {
-          speaker: "Edran Veyl",
-          step: "Passo 1 de 2",
-          target: "deck",
-          text: "Ele não tem parceiro nem cards. Você tem: abra o Deck e materialize um card.",
-        };
-      }
       return {
         speaker: "Tharok",
-        step: "Passo 2 de 2",
+        step: "O desconhecido",
         target: "skill",
-        text: "Aperta com habilidade até ele recuar. Não encurrala — quero o rastro dele.",
+        text: "Aperta com habilidade e equipamento. Ele está em desvantagem: vai fugir antes de alguém cair — ninguém vence aqui, o rastro é o prêmio.",
       };
     case 4:
-      if (!flags.armorMaterialized) {
-        if (ctx.mana < 1) return semMana("a armadura");
-        return {
-          speaker: "Tharok",
-          step: "Passo 1 de 2",
-          target: "deck",
-          text: "Armadura no corpo antes de trocar golpe: abra o Deck e materialize uma peça.",
-        };
-      }
-      if (!flags.skillUsed)
+      if (!flags.evolved)
         return {
           speaker: "Edran Veyl",
-          step: "Passo 2 de 2",
+          step: "Sinergia",
           target: "skill",
-          text: "Agora uma habilidade do Ignis. Sem evolução: permanente só no nível quinze.",
+          text: "Repare na SINERGIA da placa: materializar equipamento e acertar habilidade enchem a barra. Em 100, o Ignis evolui temporariamente — luta de verdade, ninguém interrompe.",
         };
       return null;
     case 5:
@@ -1887,14 +1890,14 @@ export function storyCoach(
           speaker: "Tharok",
           step: "Passo 1 de 2",
           target: "deck",
-          text: "Deck completo e martelo equipado: abra o Deck e materialize seu equipamento.",
+          text: "Desta vez ele não escapa: abra o Deck e materialize seu equipamento.",
         };
       }
       return {
         speaker: "Edran Veyl",
         step: "Passo 2 de 2",
         target: "skill",
-        text: "Ele quer os cards do depósito. Ataque com habilidade e não deixa ele passar.",
+        text: "Vença de verdade. Depois ele conversa — e conta quem fornece os cards.",
       };
     default:
       return null;

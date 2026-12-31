@@ -286,6 +286,8 @@ export interface BattleOptions {
    * o golpe seguinte acerta sem crítico (manopla contra-ataca).
    */
   tutorialPhase2?: boolean;
+  /** Sinergia inicial por lado (fase 4: apresenta a evolução). */
+  initialSynergy?: { player1: number; player2: number };
 }
 
 export class Battle {
@@ -461,6 +463,12 @@ export class Battle {
     this.synergyCap = options.synergyCap ?? { player1: 100, player2: 100 };
     this.tutorialPhase1 = options.tutorialPhase1 ?? false;
     this.tutorialPhase2 = options.tutorialPhase2 ?? false;
+    if (options.initialSynergy) {
+      this.battleSynergy = {
+        player1: Math.min(options.initialSynergy.player1, this.synergyCap.player1),
+        player2: Math.min(options.initialSynergy.player2, this.synergyCap.player2),
+      };
+    }
     this.player1 = new Player(this.preparePlayerForBattle(p1Props));
     this.player2 = new Player(this.preparePlayerForBattle(p2Props));
     // Suporte travado na história (Fase 11): não entra em

@@ -17,7 +17,7 @@ import type { SyntheticEvent } from "react";
  * The other nexians keep the painted JPG portraits until he
  * approves the style.
  */
-const CUTOUT_ART = new Set(["ignis", "amber", "tharok", "storm", "drakony fugitivo"]);
+const CUTOUT_ART = new Set(["ignis", "amber", "tharok", "storm", "drakony fugitivo", "drakony desconhecido", "drakony"]);
 
 export function hasCutoutArt(name: string): boolean {
   return CUTOUT_ART.has(name.toLowerCase());
@@ -25,7 +25,7 @@ export function hasCutoutArt(name: string): boolean {
 
 export function nexianArt(name: string, stage = 1): string {
   const slug = name.toLowerCase();
-  if (slug === "drakony fugitivo")
+  if (slug === "drakony fugitivo" || slug === "drakony desconhecido" || slug === "drakony")
     return "/assets/historia/drakony-fugitivo-stage-2.webp";
   const artStage = CUTOUT_ART.has(slug)
     ? Math.max(1, Math.min(4, Math.floor(stage) || 1))
@@ -77,6 +77,8 @@ const ART_FACING: Record<string, "left" | "right" | "front"> = {
   amber: "right",
   tharok: "right",
   "drakony fugitivo": "right",
+  "drakony desconhecido": "right",
+  drakony: "right",
   lykara: "right",
   jeneryn: "left",
   sylphira: "left",

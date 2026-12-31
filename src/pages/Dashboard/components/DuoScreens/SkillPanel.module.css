@@ -824,3 +824,15 @@
   box-shadow: var(--button-primary-shadow);
   color: var(--button-primary-text);
 }
+
+/* Destaque do guia pós-missão 3 (31/12): Treinar/Trocar. */
+.guideHighlight {
+  box-shadow: 0 0 0 3px var(--manual-highlight);
+  animation: guidePulse 1.2s ease-in-out infinite;
+}
+@keyframes guidePulse {
+  50% { box-shadow: 0 0 0 6px var(--manual-highlight); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .guideHighlight { animation: none; }
+}

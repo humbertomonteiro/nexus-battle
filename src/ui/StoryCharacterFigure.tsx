@@ -19,6 +19,8 @@ const NEXIAN_LOOK: Record<string, { stage: number; element: NexianElement }> = {
   Storm: { stage: 1, element: "lightning" },
   Tharok: { stage: 3, element: "earth" },
   "Drakony Fugitivo": { stage: 2, element: "earth" },
+  "Drakony desconhecido": { stage: 1, element: "earth" },
+  Drakony: { stage: 1, element: "earth" },
   Lykara: { stage: 1, element: "forest" },
   Varkoth: { stage: 1, element: "darkness" },
   Mentis: { stage: 1, element: "wind" },

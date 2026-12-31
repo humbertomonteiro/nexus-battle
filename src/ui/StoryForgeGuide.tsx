@@ -12,8 +12,8 @@ const STORY_FORGE_GUIDE_LINES = [
   "Agora, vamos aprimorar seu equipamento! Você pode escolher qualquer card do seu deck.",
   "Perfeito! Viu a sinergia trabalhando? Equipamento evocado, reação na hora certa e card aprimorado: é assim que a dupla fica forte.",
   "Todo alquimista da Academia das Escamas Eternas tem relíquias. Vou ajudar você a equipar e evoluir suas relíquias. Clique no menu para ir para Relíquias.",
-  "Não há nada equipado ainda: você ganhou uma relíquia de cada — Manopla, Martelo e Orbe. Toque em cada círculo e equipe as três. Quem escolhe é você.",
-  "Agora evolua uma relíquia comum até o grau III: botão Melhorar grau, duas vezes. Fragmentos e moedas já estão na sua bolsa.",
+  "Não há nada equipado ainda: você ganhou uma relíquia de cada — Manopla, Martelo e Orbe. Toque em cada círculo e equipe as três.",
+  "Agora evolua uma relíquia comum até o grau III: escolha qual quiser e aperte Melhorar grau duas vezes. Fragmentos e moedas já estão na sua bolsa.",
   "Pronto, Aren. Arsenal aprimorado, relíquias equipadas e evoluídas. Você já está pronto para a próxima fase.",
 ] as const;
 
@@ -42,7 +42,7 @@ export default function StoryForgeGuide({
         ];
   return (
     <div
-      className={`${styles.guide} ${step === 0 ? styles.guideTop : ""}`}
+      className={`${styles.guide} ${step === 0 || step === 4 ? styles.guideTop : ""}`}
       data-story-forge-guide={step}
       data-story-forge-card-chosen={step === 0 && cardChosen ? "" : undefined}
     >

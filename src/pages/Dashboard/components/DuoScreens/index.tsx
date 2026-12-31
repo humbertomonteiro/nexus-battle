@@ -193,7 +193,7 @@ export function AlchemistScreen({
           ) : (
             <StoryLocked
               title="Relíquias"
-              hint="Abre na fase 4 da história, com o professor Edran."
+              hint="Abre na missão 2 da história, com o professor Edran."
             />
           ))}
 
@@ -210,7 +210,7 @@ export function AlchemistScreen({
           ) : (
             <StoryLocked
               title="Forja"
-              hint="Abre na fase 3 da história, depois da missão de campo."
+              hint="Abre na missão 2 da história, depois do duelo com Kael."
             />
           ))}
 
@@ -220,7 +220,7 @@ export function AlchemistScreen({
           ) : (
             <StoryLocked
               title="Decks"
-              hint="Abre na fase 2 da história, depois do duelo com Kael."
+              hint="Abre na missão 1 da história, depois do treino com Mira."
             />
           ))}
       </section>
@@ -247,9 +247,11 @@ export function NexianScreen({
   initialSection = "skills",
   section: controlledSection,
   onSectionChange,
+  storySkillGuideStep = null,
 }: {
   player: Player;
   createPlayer: (props: PlayerProps) => void;
+  storySkillGuideStep?: number | null;
   /** Entrada direta vinda do inventário (habilidades). */
   initialSection?: NexianSection;
   /** Seção controlada pelo Dashboard (última aba lembrada). */
@@ -325,7 +327,7 @@ export function NexianScreen({
         aria-label={`Construção de ${nexian.name}`}
       >
         {section === "skills" && (
-          <SkillPanel player={player} createPlayer={createPlayer} />
+          <SkillPanel player={player} createPlayer={createPlayer} storyGuideStep={storySkillGuideStep} />
         )}
 
         {section === "stats" && (

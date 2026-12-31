@@ -597,6 +597,12 @@ function BattleArenaInner({
     // Fase 1: roteiro do tutorial garantido (31/12).
     tutorialPhase1: story?.stage.number === 1,
     tutorialPhase2: story?.stage.number === 2,
+    // Fase 4: sinergia começa em 70 dos dois lados para a
+    // evolução temporária aparecer na luta de verdade.
+    initialSynergy:
+      story?.stage.number === 4
+        ? { player1: 70, player2: 70 }
+        : undefined,
   });
 
   const [hitEffect, setHitEffect] = useState<Set<"player1" | "player2">>(
@@ -3618,7 +3624,7 @@ function BattleArenaInner({
                       <GameButton variant="primary" onClick={() => {
                         const kind = story.stage.tutorialAfter!.kind;
                         try {
-                          window.localStorage.setItem("nexus-last-tab", JSON.stringify({ panel: "home", duo: "alchemist", alchemist: kind === "deck" ? "decks" : kind === "relic" ? "relics" : "forge", nexian: "skills" }));
+                          window.localStorage.setItem("nexus-last-tab", JSON.stringify({ panel: "home", duo: kind === "skills" ? "nexian" : "alchemist", alchemist: kind === "deck" ? "decks" : kind === "relic" ? "relics" : "forge", nexian: "skills" }));
                           // Guia continua na tela de destino até concluir
                           // (deck: até salvar) — Humberto não viu o tutorial.
                           window.localStorage.setItem("nexus-story-tutorial", JSON.stringify(story.stage.tutorialAfter));
