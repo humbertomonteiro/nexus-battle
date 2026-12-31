@@ -19,7 +19,7 @@ const NEXIAN_LOOK: Record<string, { stage: number; element: NexianElement }> = {
   Storm: { stage: 1, element: "lightning" },
   Tharok: { stage: 3, element: "earth" },
   "Drakony Fugitivo": { stage: 2, element: "earth" },
-  "Drakony desconhecido": { stage: 1, element: "earth" },
+  "Drakony Desconhecido": { stage: 1, element: "earth" },
   Drakony: { stage: 1, element: "earth" },
   Lykara: { stage: 1, element: "forest" },
   Varkoth: { stage: 1, element: "darkness" },
@@ -49,7 +49,11 @@ export default function StoryCharacterFigure({
   className = "",
 }: Props) {
   const human = humanArt(name);
-  const nexian = NEXIAN_LOOK[name];
+  const nexian =
+    NEXIAN_LOOK[name] ??
+    Object.entries(NEXIAN_LOOK).find(
+      ([key]) => key.toLowerCase() === name.toLowerCase()
+    )?.[1];
   const [artFailed, setArtFailed] = useState(false);
   const initials = name
     .split(" ")

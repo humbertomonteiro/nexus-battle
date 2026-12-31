@@ -480,7 +480,8 @@ export const STORY_CHAPTER1: StoryStageDef[] = [
   {
     id: "cap1-fase3", chapter: 1, number: 3, title: "O Drakony desconhecido",
     humanName: null, nexianName: "Drakony Fugitivo",
-    opponentLevel: 2, opponentStage: 1, endKind: "flee",
+    // Nível 1: ele foge, nunca derrota o jogador (31/12).
+    opponentLevel: 1, opponentStage: 1, endKind: "flee",
     synergyCap: STORY_SYNERGY_CAP, playerCardTypes: null,
     enemyHasCards: false, coins: 200, xp: 80,
     // Materiais da aula do Tharok: treinar uma habilidade até o
@@ -1481,12 +1482,11 @@ export function storyOutcome(
   // Tutorial missão 2: Edran interrompe depois do contra-ataque
   // das manoplas — a última reação da aula.
   if (stage.number === 2 && flags?.counterReaction) return "completed";
-  // Nas fases roteirizadas o professor para antes da queda
-  // virar derrota; só fuga (3) e chefe (5) derrubam de verdade.
+  // Nas fases roteirizadas ninguém cai de verdade: na fuga
+  // (fase 3) o desconhecido foge antes de derrotar o jogador
+  // (Humberto, 31/12); só luta "win" derruba de verdade.
   if (snap.playerDown)
-    return stage.endKind === "flee" || stage.endKind === "win"
-      ? "defeat"
-      : "completed";
+    return stage.endKind === "win" ? "defeat" : "completed";
   switch (stage.endKind) {
     case "interrupt":
       return snap.playerHpPercent <= 35 || snap.enemyHpPercent <= 35
@@ -1499,8 +1499,11 @@ export function storyOutcome(
         ? "completed"
         : null;
     case "flee":
+      // Foge em desvantagem, no fim do round 4 ou antes de
+      // derrubar o jogador — derrota aqui não existe.
       return snap.enemyDown ||
         snap.enemyHpPercent <= 35 ||
+        snap.playerHpPercent <= 35 ||
         snap.round > 4
         ? "completed"
         : null;

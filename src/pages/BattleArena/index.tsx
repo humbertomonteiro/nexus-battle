@@ -3642,7 +3642,9 @@ function BattleArenaInner({
                         <MapIcon size={16} /> Próxima fase
                       </GameButton>
                     )}
-                    {!story.stage.tutorialAfter?.onlyTutorial && (<>
+                    {/* Derrota sempre tem saída, mesmo só-tutorial. */}
+                    {(!story.stage.tutorialAfter?.onlyTutorial ||
+                      storyResult === "defeat") && (<>
                     <GameButton
                       variant={
                         storyResult === "completed" && story.onNextStage

@@ -355,7 +355,10 @@ describe("Fase 11 — fim roteirizado e estrelas", () => {
     ).toBe("completed");
     expect(storyOutcome(f3, snap({ enemyHpPercent: 35 }))).toBe("completed");
     expect(storyOutcome(f3, snap({ round: 5 }))).toBe("completed");
-    expect(storyOutcome(f3, snap({ playerDown: true }))).toBe("defeat");
+    // Fase 3: ele foge, nunca derrota o jogador (31/12).
+    expect(storyOutcome(f3, snap({ playerDown: true }))).toBe("completed");
+    expect(storyOutcome(f3, snap({ playerHpPercent: 35 }))).toBe("completed");
+    expect(f3.opponentLevel).toBe(1);
     expect(storyOutcome(f4, snap())).toBeNull();
     expect(storyOutcome(f4, snap({ enemyDown: true }))).toBe("completed");
     expect(storyOutcome(f5, snap({ enemyDown: true }))).toBe("completed");
@@ -395,7 +398,7 @@ describe("Fase 11 — fim roteirizado e estrelas", () => {
   test("capítulo 1: sinergia 30 até a 3, destrava na 4; estágio I nível 1-3", () => {
     expect(STORY_CHAPTER1.map((s) => s.synergyCap)).toEqual([30, 30, 30, null, null]);
     expect(STORY_CHAPTER1.map((s) => s.opponentStage)).toEqual([1, 1, 1, 1, 1]);
-    expect(STORY_CHAPTER1.map((s) => s.opponentLevel)).toEqual([1, 1, 2, 2, 3]);
+    expect(STORY_CHAPTER1.map((s) => s.opponentLevel)).toEqual([1, 1, 1, 2, 3]);
   });
 });
 
