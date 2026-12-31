@@ -222,12 +222,19 @@ export default function DeckPanel({
   const [storyGuide, setStoryGuide] = useState<{
     speaker: string;
     text: string;
+    rewardCard?: string;
+    manualAfterDeck?: boolean;
   } | null>(() => {
     try {
       const raw = window.localStorage.getItem("nexus-story-tutorial");
       const parsed = raw ? JSON.parse(raw) : null;
       return parsed?.kind === "deck"
-        ? { speaker: parsed.speaker, text: parsed.text }
+        ? {
+            speaker: parsed.speaker,
+            text: parsed.text,
+            rewardCard: parsed.rewardCard,
+            manualAfterDeck: parsed.manualAfterDeck,
+          }
         : null;
     } catch {
       return null;
@@ -362,14 +369,36 @@ export default function DeckPanel({
 
   const save = () => {
     if (!editing) return;
+    // Tutorial da missão 1: só salva com o escudo recebido no
+    // deck — salvar sem ele pularia a lição (31/12).
+    if (
+      storyGuide?.rewardCard &&
+      !pending.some((card) => card.name === storyGuide.rewardCard)
+    ) {
+      setNotice(
+        `Adicione o ${storyGuide.rewardCard} ao deck antes de salvar.`,
+      );
+      return;
+    }
     try {
       player.updateDeck(editing.id, pending);
       createPlayer(player.toProps());
       setNotice(`${editing.name} salvo com ${pending.length} carta(s).`);
       if (storyGuide) {
+        const manualAfterDeck = storyGuide.manualAfterDeck;
         setStoryGuide(null);
         try {
-          window.localStorage.removeItem("nexus-story-tutorial");
+          if (manualAfterDeck) {
+            // Salvar o deck entrega o manual: o guia do Edran
+            // continua no Dashboard (ícone -> inventário).
+            window.localStorage.setItem(
+              "nexus-story-tutorial",
+              JSON.stringify({ kind: "manual", step: 0 }),
+            );
+            window.dispatchEvent(new Event("nexus-story-manual-guide"));
+          } else {
+            window.localStorage.removeItem("nexus-story-tutorial");
+          }
         } catch { /* sem storage */ }
       }
       closeEditor();
@@ -409,7 +438,12 @@ export default function DeckPanel({
           <p className={styles.storyGuideText}>
             <strong>{storyGuide.speaker}:</strong> {storyGuide.text}{" "}
             {editing
-              ? "Clique no card novo no seletor de baixo para pôr no deck — clicar de novo tira. Depois toque em Salvar deck, na faixa de cima."
+              ? storyGuide.rewardCard &&
+                pending.some((card) => card.name === storyGuide.rewardCard)
+                ? `${storyGuide.rewardCard} no deck. Agora toque em Salvar deck, na faixa de cima.`
+                : storyGuide.rewardCard
+                  ? `Clique no ${storyGuide.rewardCard} no seletor de baixo para pôr no deck — clicar de novo tira. Depois toque em Salvar deck, na faixa de cima.`
+                  : "Clique no card novo no seletor de baixo para pôr no deck — clicar de novo tira. Depois toque em Salvar deck, na faixa de cima."
               : "Toque no deck marcado Em batalha para abrir a montagem."}
           </p>
         </div>

@@ -4,7 +4,7 @@ import DeckPanel from "../../pages/Dashboard/components/DuoScreens/DeckPanel";
 import { Nexian } from "../entities/Nexian";
 import { Player } from "../entities/Player";
 import { emptyEconomy } from "../services/Economy";
-import { starterCards } from "../../data/NexianCards";
+import { cardByName, starterCards } from "../../data/NexianCards";
 import { Nexians } from "../../data/NexiansData";
 
 /**
@@ -334,5 +334,48 @@ describe("aba decks redesenhada", () => {
     await act(async () => save.click());
     expect(document.querySelector("[data-story-deck-guide]")).toBeNull();
     expect(window.localStorage.getItem("nexus-story-tutorial")).toBeNull();
+  });
+  test("missão 1: salvar exige o escudo e entrega o guia do manual", async () => {
+    window.localStorage.setItem(
+      "nexus-story-tutorial",
+      JSON.stringify({
+        kind: "deck",
+        speaker: "Edran Veyl",
+        text: "Abra seu deck e adicione o escudo que acabou de receber.",
+        button: "EDITAR ARSENAL",
+        rewardCard: "Escudo de Basalto",
+        manualAfterDeck: true,
+      })
+    );
+    const player = makePlayer();
+    player.addCard(cardByName("Escudo de Basalto")!);
+    const host = await render(
+      <DeckPanel player={player} createPlayer={() => {}} />
+    );
+    const box = document.querySelector(
+      '[aria-label^="Montar Deck Iniciante"]'
+    ) as HTMLButtonElement;
+    await act(async () => box.click());
+    expect(
+      document.querySelector("[data-story-deck-guide]")?.textContent
+    ).toContain("Escudo de Basalto");
+
+    const save = byText(host, "Salvar deck")!;
+    await act(async () => save.click());
+    expect(document.body.textContent).toContain(
+      "Adicione o Escudo de Basalto ao deck antes de salvar."
+    );
+    expect(document.querySelector("[data-card-showcase]")).toBeTruthy();
+
+    const shield = document.querySelector(
+      '[aria-label="Pôr Escudo de Basalto no deck"]'
+    ) as HTMLButtonElement;
+    expect(shield).toBeTruthy();
+    await act(async () => shield.click());
+    await act(async () => byText(host, "Salvar deck")!.click());
+    expect(document.querySelector("[data-story-deck-guide]")).toBeNull();
+    expect(
+      JSON.parse(window.localStorage.getItem("nexus-story-tutorial")!)
+    ).toEqual({ kind: "manual", step: 0 });
   });
 });

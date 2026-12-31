@@ -600,6 +600,12 @@
   --z-selector-backdrop: 60;
   --z-selector-panel: 61;
   --z-popup: 70;
+  /* Manual de batalha (31/12): acima do popup comum, abaixo do
+     detalhe pressionado; destaque do tutorial é anel dourado. */
+  --z-manual: 80;
+  --z-story-guide: 85;
+  --manual-backdrop: color-mix(in srgb, var(--color-black) 78%, transparent);
+  --manual-highlight: color-mix(in srgb, var(--color-gold-400) 75%, transparent);
   --z-press-preview: 90;
   --z-hover-preview: 3000;
 

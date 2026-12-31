@@ -744,6 +744,18 @@ export function ScrollIcon({ size, className }: IconProps) {
   );
 }
 
+/** Manual de batalha (31/12): livro aberto com marcador. */
+export function ManualIcon({ size, className }: IconProps) {
+  return (
+    <Base size={size} className={className}>
+      <path d="M12 6c-1.7-1.5-4-2.2-7-2.2v14c3 0 5.3.7 7 2.2 1.7-1.5 4-2.2 7-2.2v-14c-3 0-5.3.7-7 2.2Z" />
+      <path d="M12 6v14" />
+      <path d="M8 8.2c1.2.1 2.2.4 3 .9M16 8.2c-1.2.1-2.2.4-3 .9M8 12c1.2.1 2.2.4 3 .9M16 12c-1.2.1-2.2.4-3 .9" opacity=".7" />
+      <path d="m17.5 3.8.7 3.4 1.8-1.4.4 3" />
+    </Base>
+  );
+}
+
 export function TargetIcon({ size, className }: IconProps) {
   return (
     <Base size={size} className={className}>

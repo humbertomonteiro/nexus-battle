@@ -537,10 +537,14 @@ describe("Fase 11 — prólogo, fundos e fugitivo", () => {
     ]);
     expect(stage.tutorialAfter?.speaker).toBe("Edran Veyl");
     expect(stage.tutorialAfter?.lines).toEqual([
-      "Muito bem, Aren! Antes de avançarmos, você precisa aprender a preparar seu arsenal.",
-      "Cada equipamento pode fazer a diferença em batalha. Para começar, quero lhe dar algo.",
-      "Este escudo é mais resistente. Considere um presente de boas-vindas à Academia!",
+      "Muito bem, Aren. Agora vamos preparar seu arsenal. Um bom guerreiro precisa saber escolher seus equipamentos.",
+      "Abra seu deck e adicione o escudo que acabou de receber.",
     ]);
+    expect(stage.tutorialAfter?.text).toBe(
+      "Abra seu deck e adicione o escudo que acabou de receber."
+    );
+    expect(stage.tutorialAfter?.rewardCard).toBe("Escudo de Basalto");
+    expect(stage.tutorialAfter?.manualAfterDeck).toBe(true);
     expect(stage.tutorialAfter?.showRewardCard).toBe(true);
     expect(stage.tutorialAfter?.button).toBe("EDITAR ARSENAL");
     expect(stage.rewardCards).toEqual(["Escudo de Basalto"]);

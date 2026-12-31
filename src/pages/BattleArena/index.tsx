@@ -63,6 +63,7 @@ import {
   ArrowDownIcon,
   EyeIcon,
   MapIcon,
+  ManualIcon,
   type SupportIconKind,
 } from "../../ui/icons";
 import NexianFigure from "../../ui/NexianFigure";
@@ -129,6 +130,7 @@ import CardShowcase, {
 } from "../../ui/CardShowcase";
 import { usePressPreview } from "../../ui/usePressPreview";
 import GameButton from "../../ui/GameButton";
+import BattleManual from "../../ui/BattleManual";
 import GradeBadge from "../../ui/GradeBadge";
 import { forgeEffectLines } from "../../core/services/Forge";
 import { CATEGORY_LABELS } from "../../core/services/Skills";
@@ -650,6 +652,8 @@ function BattleArenaInner({
   const [leaveConfirmOpen, setLeaveConfirmOpen] = useState(false);
   /** Hamburger (Humberto, 27/12): exit and sounds live inside it. */
   const [battleMenuOpen, setBattleMenuOpen] = useState(false);
+  /** Manual de batalha acessível da arena (31/12). */
+  const [manualOpen, setManualOpen] = useState(false);
   const [dropZoom, setDropZoom] = useState(false);
   /** Deck button (Humberto, 27/12): no fixed hand anymore, on any
    *  platform — the deck button bottom-left raises a slide of big
@@ -3631,6 +3635,8 @@ function BattleArenaInner({
         )}
       </AnimatePresence>
 
+      {manualOpen && <BattleManual onClose={() => setManualOpen(false)} />}
+
       {/* ── Effect detail: visualizador no design novo (30/12),
           mesmo CardZoom do inventário; efeito sem card usa a
           mesma caixa de popup com ícone de origem grande. ── */}
@@ -3871,6 +3877,16 @@ function BattleArenaInner({
             width, and sits next to the plate instead of over the
             stats corner. */}
         <div className={styles.battleMenuFloat}>
+          <button
+            type="button"
+            className={styles.soundButton}
+            onClick={() => setManualOpen(true)}
+            aria-label="Abrir manual de batalha"
+            title="Manual de batalha"
+            data-battle-manual-icon=""
+          >
+            <ManualIcon size={18} />
+          </button>
           <button
             type="button"
             className={styles.soundButton}

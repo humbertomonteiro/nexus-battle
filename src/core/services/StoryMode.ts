@@ -345,6 +345,10 @@ export interface StoryStageDef {
     lines?: string[];
     /** Card da recompensa aparece em cena na última fala. */
     showRewardCard?: boolean;
+    /** Card que o tutorial manda pôr no deck antes de salvar. */
+    rewardCard?: string;
+    /** Depois de salvar o deck: Edran entrega o manual (missão 1). */
+    manualAfterDeck?: boolean;
   };
   /** Fundo da batalha da fase (Fase 11). */
   background: string;
@@ -370,14 +374,15 @@ export const STORY_CHAPTER1: StoryStageDef[] = [
     rewardCards: ["Escudo de Basalto"],
     tutorialAfter: {
       kind: "deck", speaker: "Edran Veyl",
-      text: "Este escudo é mais resistente. Coloque ele no seu arsenal, no lugar de um escudo fraco.",
+      text: "Abra seu deck e adicione o escudo que acabou de receber.",
       button: "EDITAR ARSENAL",
       lines: [
-        "Muito bem, Aren! Antes de avançarmos, você precisa aprender a preparar seu arsenal.",
-        "Cada equipamento pode fazer a diferença em batalha. Para começar, quero lhe dar algo.",
-        "Este escudo é mais resistente. Considere um presente de boas-vindas à Academia!",
+        "Muito bem, Aren. Agora vamos preparar seu arsenal. Um bom guerreiro precisa saber escolher seus equipamentos.",
+        "Abra seu deck e adicione o escudo que acabou de receber.",
       ],
       showRewardCard: true,
+      rewardCard: "Escudo de Basalto",
+      manualAfterDeck: true,
     },
     starObjectives: ["Completar o treino", "Materializar um escudo", "Materializar uma arma"],
     unlockLabel: "Decks abertos",

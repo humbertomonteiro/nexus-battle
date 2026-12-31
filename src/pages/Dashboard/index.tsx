@@ -11,6 +11,8 @@ import GameHeader from "../../ui/GameHeader";
 import GameNav from "../../ui/GameNav";
 import { GAME_AREAS, type GameArea } from "../../ui/gameAreas";
 import HumanGenderChoice from "../../ui/HumanGenderChoice";
+import StoryManualGuide from "../../ui/StoryManualGuide";
+import type { BattleManualSectionId } from "../../ui/BattleManual";
 import type { HumanGender } from "../../core/entities/Human";
 
 type ActivePanel = "home" | "inventory";
@@ -149,6 +151,55 @@ export default function Dashboard() {
   };
   // Host of the inventory category menu, same right column.
   const [inventoryHost, setInventoryHost] = useState<HTMLDivElement | null>(null);
+  // Guia do manual (31/12): salvar o deck na missão 1 grava
+  // {kind:"manual", step} e dispara o evento; o passo mora no
+  // storage para sobreviver a recarregar a página.
+  const readManualGuide = (): number | null => {
+    try {
+      const raw = window.localStorage.getItem("nexus-story-tutorial");
+      const parsed = raw ? JSON.parse(raw) : null;
+      return parsed?.kind === "manual" && typeof parsed.step === "number"
+        ? parsed.step
+        : null;
+    } catch {
+      return null;
+    }
+  };
+  const [manualGuideStep, setManualGuideStep] = useState<number | null>(
+    readManualGuide,
+  );
+  const [inventoryInitialCategory, setInventoryInitialCategory] = useState<
+    "manual" | "cards"
+  >("cards");
+  useEffect(() => {
+    const onGuide = () => setManualGuideStep(readManualGuide());
+    window.addEventListener("nexus-story-manual-guide", onGuide);
+    return () => window.removeEventListener("nexus-story-manual-guide", onGuide);
+  }, []);
+  const advanceManualGuide = (step: number | null) => {
+    setManualGuideStep(step);
+    try {
+      if (step === null) {
+        window.localStorage.removeItem("nexus-story-tutorial");
+      } else {
+        window.localStorage.setItem(
+          "nexus-story-tutorial",
+          JSON.stringify({ kind: "manual", step }),
+        );
+      }
+    } catch { /* sem storage, guia só nesta sessão */ }
+  };
+  const openManual = () => {
+    setDuoScreen("home");
+    setActivePanel("inventory");
+    if (manualGuideStep === 1) {
+      // Clique guiado: abre o inventário (cards), Edran explica.
+      setInventoryInitialCategory("cards");
+      advanceManualGuide(2);
+    } else {
+      setInventoryInitialCategory("manual");
+    }
+  };
 
   if (!player) {
     return (
@@ -175,7 +226,11 @@ export default function Dashboard() {
         animate={{ opacity: 1 }}
         transition={{ duration: 0.6 }}
       >
-        <GameHeader player={player} />
+        <GameHeader
+          player={player}
+          onManual={openManual}
+          manualHighlight={manualGuideStep === 1}
+        />
       </motion.div>
 
       {/* Three parts (Humberto, 24/12): left menu as it is,
@@ -218,7 +273,23 @@ export default function Dashboard() {
                 initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
                 transition={{ duration: 0.2 }}
               >
-                <InventoryPanel player={player} createPlayer={createPlayer} inventoryHost={inventoryHost} onUse={openFromInventory} />
+                <InventoryPanel
+                  key={inventoryInitialCategory}
+                  player={player}
+                  createPlayer={createPlayer}
+                  inventoryHost={inventoryHost}
+                  onUse={openFromInventory}
+                  initialCategory={inventoryInitialCategory}
+                  manualGuideStep={manualGuideStep}
+                  onManualGuideCategory={() => {
+                    if (manualGuideStep === 3) advanceManualGuide(4);
+                  }}
+                  onManualGuideSection={(section: BattleManualSectionId) => {
+                    if (manualGuideStep === 5 && section === "equipamentos") {
+                      advanceManualGuide(null);
+                    }
+                  }}
+                />
               </motion.div>
             ) : (
               <motion.div key="nexian" className={styles.panelFill}
@@ -255,6 +326,13 @@ export default function Dashboard() {
         )}
       </div>
       </div>
+
+      {manualGuideStep !== null && (
+        <StoryManualGuide
+          step={manualGuideStep}
+          onContinue={() => advanceManualGuide(manualGuideStep + 1)}
+        />
+      )}
 
       {!player.humanGender && (
         <div className={styles.genderOverlay} role="dialog" aria-modal="true" aria-label="Escolher a aparência do alquimista">

@@ -2,7 +2,7 @@ import { useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import type { Player } from "../core/entities/Player";
 import { ECONOMY } from "../core/services/Economy";
-import { CoinIcon, EnergyIcon, JewelIcon } from "./icons";
+import { CoinIcon, EnergyIcon, JewelIcon, ManualIcon } from "./icons";
 import { playerHumanArt } from "./nexianArt";
 import styles from "./GameHeader.module.css";
 
@@ -10,6 +10,9 @@ interface GameHeaderProps {
   player: Player;
   /** Optional screen action, e.g. the training back button. */
   leftAction?: ReactNode;
+  /** Ícone do manual de batalha (31/12): abre o inventário. */
+  onManual?: () => void;
+  manualHighlight?: boolean;
 }
 
 /**
@@ -18,7 +21,7 @@ interface GameHeaderProps {
  * sound/music settings live on the user page, opened by clicking
  * the user.
  */
-export default function GameHeader({ player, leftAction }: GameHeaderProps) {
+export default function GameHeader({ player, leftAction, onManual, manualHighlight = false }: GameHeaderProps) {
   const [artMissing, setArtMissing] = useState(false);
   const partner = player.activeNexian;
   const economy = player.economy;
@@ -52,6 +55,18 @@ export default function GameHeader({ player, leftAction }: GameHeaderProps) {
       </div>
 
 
+      {onManual && (
+        <button
+          type="button"
+          className={`${styles.manualButton} ${manualHighlight ? styles.manualHighlight : ""}`}
+          onClick={onManual}
+          aria-label="Abrir manual de batalha no inventário"
+          title="Manual de batalha"
+          data-manual-icon=""
+        >
+          <ManualIcon size={22} />
+        </button>
+      )}
       <div className={styles.balances} aria-label={player.devAllCards ? "Saldos DEV" : "Saldos"}>
         {player.devAllCards && (
           <span className={styles.balance} title="Saldos de desenvolvimento: não mexem no save real">

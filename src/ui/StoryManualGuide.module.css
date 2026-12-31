@@ -1,0 +1,52 @@
+/* Guia do manual (31/12): Edran em cena no canto inferior
+   esquerdo, balão ao lado; não cobre o menu direito do
+   inventário nem o ícone do manual no topo. */
+.guide {
+  position: fixed;
+  left: var(--space-4);
+  bottom: var(--space-4);
+  z-index: var(--z-story-guide);
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-3);
+  max-width: min(560px, calc(100vw - var(--space-4) * 2));
+  pointer-events: none;
+}
+.guide .figure {
+  height: 190px;
+  flex: none;
+}
+.guide .figure img {
+  height: 164px;
+  width: auto;
+}
+.bubble {
+  pointer-events: auto;
+  padding: var(--space-3) var(--space-4);
+  color: var(--color-text-soft);
+  background: var(--popup-bg);
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius-box-large);
+  box-shadow: var(--popup-shadow);
+  font-family: var(--font-body);
+  line-height: 1.45;
+}
+.text { margin: 0; }
+.text strong {
+  color: var(--color-gold-200);
+  font-family: var(--font-title);
+}
+.hint {
+  margin: var(--space-2) 0 0;
+  color: var(--color-gold-300);
+  font-family: var(--font-title);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+.bubble button { margin-top: var(--space-3); }
+@media (max-height: 500px) and (orientation: landscape) {
+  .guide { left: var(--space-2); bottom: var(--space-2); }
+  .guide .figure { height: 128px; }
+  .guide .figure img { height: 108px; }
+  .bubble { padding: var(--space-2) var(--space-3); font-size: 0.86rem; }
+}

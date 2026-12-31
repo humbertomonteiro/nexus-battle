@@ -14036,3 +14036,9 @@
   .tutorialBubble,
   .tutorialCoach .tutorialFigure { animation: storyCoachIn 1ms linear both; }
 }
+
+/* Manual na batalha (31/12): ícone ao lado do hambúrguer. */
+.battleMenuFloat {
+  display: flex;
+  gap: var(--space-2);
+}
