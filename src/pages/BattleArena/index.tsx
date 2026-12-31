@@ -136,6 +136,7 @@ import {
   emptyStoryFlags,
   storyOutcome,
   storyStars,
+  storyCoach,
   type StoryBattleSnapshot,
   type StoryFlags,
   type StoryStageDef,
@@ -817,6 +818,7 @@ function BattleArenaInner({
     newStars: number;
     levelsGained: number;
     relicGranted: boolean;
+    cardsGranted: string[];
   } | null>(null);
 
   useEffect(() => {
@@ -827,7 +829,10 @@ function BattleArenaInner({
         next.anyCardMaterialized = true;
         if (lastAction.cardType === "shield") next.shieldMaterialized = true;
         if (lastAction.cardType === "armor") next.armorMaterialized = true;
+        if (lastAction.cardType === "weapon") next.weaponMaterialized = true;
       }
+      if (lastAction.actor === "player1" && lastAction.kind === "skill")
+        next.skillUsed = true;
       if (lastAction.kind === "reaction" && lastAction.reactiveCardName) {
         // Reação do jogador: escudo reativo ou peça de armadura.
         next.anyReaction = true;
@@ -898,7 +903,7 @@ function BattleArenaInner({
     if (!story || storyResult !== "completed" || rewardsApplied.current) return;
     rewardsApplied.current = true;
     const earned = liveStars ? liveStars.filter(Boolean).length : 1;
-    const { reward, stars, levelsGained, relicGranted } =
+    const { reward, stars, levelsGained, relicGranted, cardsGranted } =
       player.completeStoryStage(story.stage, Math.max(1, earned));
     player.grantHumanStatPoints(levelsGained);
     setStoryRewardInfo({
@@ -912,6 +917,7 @@ function BattleArenaInner({
       newStars: reward.newStars,
       levelsGained,
       relicGranted,
+      cardsGranted,
     });
     createPlayer(player.toProps());
     if (levelsGained > 0) setTimeout(() => playBattleSound("levelUp"), 900);
@@ -3018,6 +3024,11 @@ function BattleArenaInner({
           )}
         </div>
       )}
+      {story && !battleOver && storyCoach(story.stage, storyFlags, battleState?.round ?? 1) && (
+        <div className={styles.storyCoach} role="status">
+          {storyCoach(story.stage, storyFlags, battleState?.round ?? 1)}
+        </div>
+      )}
       {/* ── Battle end / rewards ─────────────────── */}
       <AnimatePresence>
         {battleOver && showEnd && (
@@ -3039,7 +3050,6 @@ function BattleArenaInner({
                           : null
                       }
                       cast={storyCastOf(story.stage.dialogueAfter)}
-                      compact
                     />
                     <div className={styles.storyAfterCard}>
                       {storyAfterIndex < 0 && (
@@ -3160,9 +3170,14 @@ function BattleArenaInner({
                         ))}
                         {storyRewardInfo.relicGranted && (
                           <span className={styles.rewardChip}>
-                            <SparkIcon size={15} /> Manopla da Sinergia
+                            <SparkIcon size={15} /> Martelo de Guerra básico · grau I
                           </span>
                         )}
+                        {storyRewardInfo.cardsGranted.map((name) => (
+                          <span key={name} className={styles.rewardChip}>
+                            <DeckIcon size={15} /> {name}
+                          </span>
+                        ))}
                         {story.stage.unlockLabel && (
                           <span className={styles.rewardChip}>
                             <MapIcon size={15} /> {story.stage.unlockLabel}
@@ -3272,6 +3287,12 @@ function BattleArenaInner({
                   <HourglassIcon size={14} /> {battleState.round}
                 </span>
               </div>
+              {story && storyResult === "completed" && story.stage.tutorialAfter && (
+                <p className={styles.storyTutorial}>
+                  <strong>{story.stage.tutorialAfter.speaker}:</strong>{" "}
+                  {story.stage.tutorialAfter.text}
+                </p>
+              )}
               <div className={styles.battleEndActions}>
                 <GameButton
                   variant="ghost"
@@ -3281,6 +3302,15 @@ function BattleArenaInner({
                 </GameButton>
                 {story ? (
                   <>
+                    {storyResult === "completed" && story.stage.tutorialAfter && (
+                      <GameButton variant="primary" onClick={() => {
+                        const kind = story.stage.tutorialAfter!.kind;
+                        try { window.localStorage.setItem("nexus-last-tab", JSON.stringify({ panel: "home", duo: "alchemist", alchemist: kind === "deck" ? "decks" : kind === "relic" ? "relics" : "forge", nexian: "skills" })); } catch { /* sem storage, abre no início */ }
+                        window.location.assign("/");
+                      }}>
+                        {story.stage.tutorialAfter.button}
+                      </GameButton>
+                    )}
                     {storyResult === "completed" && story.onNextStage && (
                       <GameButton variant="primary" onClick={story.onNextStage}>
                         <MapIcon size={16} /> Próxima fase

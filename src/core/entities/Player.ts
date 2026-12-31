@@ -512,6 +512,7 @@ export class Player {
     levelsGained: number;
     relicGranted: boolean;
     amberGranted: boolean;
+    cardsGranted: string[];
   } {
     const state = this.story;
     const previousStars = state.stars[stage.id] ?? 0;
@@ -521,13 +522,13 @@ export class Player {
 
     state.stars[stage.id] = stars;
     if (firstCompletion) state.completed.push(stage.id);
-    if (stage.number >= 2) state.unlocks.deck = true;
+    if (stage.number >= 1) state.unlocks.deck = true;
     if (stage.number >= 3) state.unlocks.forgeImprove = true;
     if (stage.number >= 4) {
       state.unlocks.relics = true;
       state.unlocks.synergy = true;
     }
-    if (stage.number >= 6) state.unlocks.forgeCreate = true;
+    if (stage.number >= 5) state.unlocks.forgeCreate = true;
     if (stage.number >= 7) state.unlocks.forgeFuse = true;
     if (stage.number >= 13) state.unlocks.supportSecond = true;
     if (stage.id === "cap2-fase5") state.secondMapCompleted = true;
@@ -548,11 +549,23 @@ export class Player {
       const relics = this.relics;
       if (!relics.owned.some((r) => r.uid === "story-basic-relic")) {
         relics.owned.push(
-          createOwnedRelic("story-basic-relic", "gauntlet-synergy", "common")
+          createOwnedRelic("story-basic-relic", "hammer-weapon", "common", () => 0)
         );
         this.props.relics = relics;
         relicGranted = true;
       }
+    }
+    // Cards da fase (cap.1 completa o deck), uma vez só.
+    const cardsGranted: string[] = [];
+    if (firstCompletion && stage.rewardCards?.length) {
+      const owned = [...this.props.cardsAcquired];
+      for (const name of stage.rewardCards) {
+        if (!owned.some((c) => c.name === name)) {
+          const card = cardByName(name);
+          if (card) { owned.push({ ...card }); cardsGranted.push(name); }
+        }
+      }
+      this.props.cardsAcquired = owned;
     }
     // Exame final: Amber entra na esquadra como suporte e a
     // trava abre (nível 10 pelo XP do capítulo 2). Uma vez só.
@@ -571,7 +584,7 @@ export class Player {
       }
       amberGranted = true;
     }
-    return { reward, stars, levelsGained, relicGranted, amberGranted };
+    return { reward, stars, levelsGained, relicGranted, amberGranted, cardsGranted };
   }
 
   /** Spends materials from the real save, unless DEV overlay pays. */

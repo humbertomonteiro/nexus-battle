@@ -439,8 +439,8 @@
   --story-cast-height-compact: min(52dvh, 210px);
   --story-cast-width: min(980px, 98vw);
   --story-character-max-width: 360px;
-  --story-cast-height-end: 144px;
-  --story-cast-height-end-compact: 104px;
+  --story-cast-height-end: 230px;
+  --story-cast-height-end-compact: 160px;
   --story-character-max-width-end: 190px;
   --grade-badge-size-sm: 24px;
   --grade-badge-size-md: 30px;

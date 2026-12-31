@@ -433,6 +433,9 @@ export default function StoryMode() {
                 {quantity > 1 ? ` ×${quantity}` : ""}
               </span>
             ))}
+            {(selected.rewardCards ?? []).map((name) => (
+              <span key={name} className={styles.rewardChip}>{name}</span>
+            ))}
             {selected.unlockLabel && (
               <span className={styles.rewardChip}>{selected.unlockLabel}</span>
             )}

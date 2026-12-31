@@ -13758,3 +13758,30 @@
   font-weight: 700;
   cursor: pointer;
 }
+
+
+/* Edran/Tharok explicando dentro da batalha (cap.1, 30/12) */
+.storyCoach {
+  position: absolute;
+  top: 52px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 30;
+  max-width: min(560px, 92vw);
+  padding: 8px 14px;
+  border-radius: var(--radius-chip);
+  border: 1px solid var(--border-gold);
+  background: var(--box-bg);
+  box-shadow: var(--box-shadow);
+  font-family: var(--font-ui);
+  font-size: 0.85rem;
+  text-align: center;
+  pointer-events: none;
+}
+.storyTutorial {
+  margin: 10px auto 0;
+  max-width: 520px;
+  font-family: var(--font-body);
+  line-height: 1.45;
+  color: var(--color-text-soft);
+}

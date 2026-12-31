@@ -26,6 +26,7 @@ import {
   storyStageById,
   storyStageUnlocked,
   storyStars,
+  storyCoach,
   supportUnlockReady,
   tharokTemplate,
   type StoryBattleSnapshot,
@@ -77,14 +78,14 @@ describe("Fase 11 — estrutura do capítulo 1", () => {
       "Amber",
       "Storm",
       "Drakony Fugitivo",
-      "Tharok",
+      "Amber",
       "Drakony Fugitivo",
     ]);
     expect(STORY_CHAPTER1.map((s) => s.humanName)).toEqual([
       "Mira Sonem",
       "Kael Adller",
       null,
-      "Edran Veyl",
+      "Mira Sonem",
       null,
     ]);
     expect(STORY_CHAPTER1.map((s) => s.coins)).toEqual([
@@ -116,7 +117,19 @@ describe("Fase 11 — estrutura do capítulo 1", () => {
       );
     }
     expect(tharokTemplate().stage).toBe(3);
-    expect(fugitiveTemplate().stage).toBe(2);
+    expect(fugitiveTemplate().stage).toBe(1);
+  });
+
+  test("recompensas completam o deck e tutorial usa o que ganhou", () => {
+    expect(STORY_CHAPTER1.map((s) => s.rewardCards)).toEqual([
+      ["Escudo de Basalto"], ["Peitoral de Raízes"], ["Manoplas Ígneas"],
+      ["Botas de Impulso"], ["Lâmina Afiada"],
+    ]);
+    expect(STORY_CHAPTER1.map((s) => s.tutorialAfter?.kind)).toEqual([
+      "deck", "deck", "forge-improve", "relic", "forge-create",
+    ]);
+    expect(storyCoach(STORY_CHAPTER1[0], emptyStoryFlags(), 1)).toContain("Tharok");
+    expect(STORY_CHAPTER1[4].dialogueAfter.at(-1)?.text).toContain("traidor");
   });
 
   test("fase só abre com a anterior concluída; primeira sempre aberta", () => {
@@ -147,7 +160,7 @@ describe("Fase 11 — estrutura do capítulo 1", () => {
 });
 
 describe("Fase 11 — fim roteirizado e estrelas", () => {
-  test("fase 1 interrompe, fase 2 empata, fase 3 foge, fase 4 sobrevive", () => {
+  test("fase 1 interrompe, fase 2 empata, fase 3 foge, fase 4 vence", () => {
     const [f1, f2, f3, f4, f5] = STORY_CHAPTER1;
     expect(storyOutcome(f1, snap())).toBeNull();
     expect(storyOutcome(f1, snap({ enemyHpPercent: 35 }))).toBe("completed");
@@ -156,43 +169,31 @@ describe("Fase 11 — fim roteirizado e estrelas", () => {
     expect(storyOutcome(f3, snap({ enemyHpPercent: 35 }))).toBe("completed");
     expect(storyOutcome(f3, snap({ round: 5 }))).toBe("completed");
     expect(storyOutcome(f3, snap({ playerDown: true }))).toBe("defeat");
-    expect(storyOutcome(f4, snap({ round: 3 }))).toBeNull();
-    expect(storyOutcome(f4, snap({ round: 4 }))).toBe("completed");
+    expect(storyOutcome(f4, snap())).toBeNull();
+    expect(storyOutcome(f4, snap({ enemyDown: true }))).toBe("completed");
     expect(storyOutcome(f5, snap({ enemyDown: true }))).toBe("completed");
     expect(storyOutcome(f5, snap({ playerDown: true }))).toBe("defeat");
   });
 
-  test("estrelas de aprendizado até a fase 4, ao vivo", () => {
+  test("capítulo 1: 3 estrelas simples jogando normal", () => {
     const flags = {
       ...emptyStoryFlags(),
       shieldMaterialized: true,
-      shieldReaction: true,
+      weaponMaterialized: true,
+      armorMaterialized: true,
+      anyCardMaterialized: true,
+      skillUsed: true,
     };
-    expect(storyStars(STORY_CHAPTER1[0], snap(), flags, true)).toEqual([
-      true,
-      true,
-      true,
-    ]);
-    expect(
-      storyStars(STORY_CHAPTER1[3], snap({ round: 4 }), emptyStoryFlags(), true)
-    ).toEqual([true, true, true]);
-    // Fase 5 cobra desempenho: HP e evolução temporária.
-    expect(
-      storyStars(
-        STORY_CHAPTER1[4],
-        snap({ playerHpPercent: 40 }),
-        emptyStoryFlags(),
-        true
-      )
-    ).toEqual([true, false, false]);
+    for (const stage of STORY_CHAPTER1)
+      expect(
+        storyStars(stage, snap({ playerHpPercent: 40 }), flags, true)
+      ).toEqual([true, true, true]);
   });
 
-  test("sinergia travada em 30 nas fases 1-3 e destravada da 4 em diante", () => {
-    expect(STORY_CHAPTER1.slice(0, 3).map((s) => s.synergyCap)).toEqual([
-      30, 30, 30,
-    ]);
-    expect(STORY_CHAPTER1[3].synergyCap).toBeNull();
-    expect(STORY_CHAPTER1[4].synergyCap).toBeNull();
+  test("capítulo 1 sem evolução: sinergia 30, inimigos estágio I nível 1-3", () => {
+    expect(STORY_CHAPTER1.map((s) => s.synergyCap)).toEqual([30, 30, 30, 30, 30]);
+    expect(STORY_CHAPTER1.map((s) => s.opponentStage)).toEqual([1, 1, 1, 1, 1]);
+    expect(STORY_CHAPTER1.map((s) => s.opponentLevel)).toEqual([1, 1, 2, 1, 3]);
   });
 });
 
@@ -204,7 +205,7 @@ describe("Fase 11 — recompensa, energia e desbloqueios", () => {
     expect(storyReward(stage, 1, 3, false).coins).toBe(50 + 100);
     expect(storyReward(stage, 3, 3, false).xp).toBe(0);
     expect(storyReward(stage, 0, 1, true).materials).toEqual({
-      "metal-common": 2,
+      "metal-common": 3,
     });
   });
 
@@ -215,11 +216,12 @@ describe("Fase 11 — recompensa, energia e desbloqueios", () => {
     expect(storyEnergyCost(state, STORY_CHAPTER1[0])).toBe(5);
   });
 
-  test("concluir abre deck (2), forja (3), relíquia/sinergia (4) e paga uma vez", () => {
+  test("concluir abre deck (1), forja (3), relíquia (4), construir (5) e paga uma vez", () => {
     const player = makePlayer();
     expect(player.storyUnlocked("deck")).toBe(false);
-    player.completeStoryStage(STORY_CHAPTER1[0], 3);
-    expect(player.storyUnlocked("deck")).toBe(false);
+    const first = player.completeStoryStage(STORY_CHAPTER1[0], 3);
+    expect(player.storyUnlocked("deck")).toBe(true);
+    expect(first.cardsGranted).toEqual(["Escudo de Basalto"]);
     const coinsAfterFirst = player.realEconomy.coins;
     player.completeStoryStage(STORY_CHAPTER1[1], 3);
     expect(player.storyUnlocked("deck")).toBe(true);
@@ -393,7 +395,7 @@ describe("Fase 11 — prólogo, fundos e fugitivo", () => {
       }
     }
     expect(
-      storyCharactersInLine(STORY_CHAPTER1[0].dialogueBefore[1])
+      storyCharactersInLine(STORY_CHAPTER1[0].dialogueBefore[2])
     ).toEqual(["Mira Sonem", "Aren Voss"]);
   });
 
@@ -407,13 +409,13 @@ describe("Fase 11 — prólogo, fundos e fugitivo", () => {
     ]);
   });
 
-  test("fugitivo amarelo queimado é Terra/Trevas estágio 2", () => {
+  test("fugitivo amarelo queimado é Terra/Trevas estágio 1", () => {
     const fugitive = fugitiveTemplate();
     expect([fugitive.element, fugitive.secondaryElement]).toEqual([
       "earth",
       "darkness",
     ]);
-    expect(fugitive.stage).toBe(2);
+    expect(fugitive.stage).toBe(1);
   });
 });
 
@@ -427,7 +429,7 @@ describe("Capítulo 2 — Prova da Academia (nós 6-10)", () => {
       "Amber",
     ]);
     expect(STORY_CHAPTER2.map((s) => s.number)).toEqual([6, 7, 8, 9, 10]);
-    expect(STORY_CHAPTER2[4].opponentStage).toBe(2);
+    expect(STORY_CHAPTER2[4].opponentStage).toBe(1);
     expect(STORY_CHAPTER2[3].surviveRounds).toBe(4);
   });
 
@@ -438,10 +440,10 @@ describe("Capítulo 2 — Prova da Academia (nós 6-10)", () => {
     expect(player.mainNexian.level).toBe(10);
   });
 
-  test("Construir na 6, Fundir na 7, Amber e suporte na 10", () => {
+  test("Construir na 5, Fundir na 7, Amber e suporte na 10", () => {
     const player = makePlayer();
     for (const stage of STORY_CHAPTER1) player.completeStoryStage(stage, 1);
-    expect(player.storyUnlocked("forgeCreate")).toBe(false);
+    expect(player.storyUnlocked("forgeCreate")).toBe(true);
     player.completeStoryStage(STORY_CHAPTER2[0], 1);
     expect(player.storyUnlocked("forgeCreate")).toBe(true);
     expect(player.storyUnlocked("forgeFuse")).toBe(false);

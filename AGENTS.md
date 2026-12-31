@@ -252,3 +252,8 @@ Não faça design “de qualquer jeito” nem recrie um padrão local para uma t
 Se um pedido visual conflitar com este arquivo, pare e confirme com o
 Humberto antes de implementar. Se o padrão mudar, atualize
 `docs/padroes-design.md`, os tokens e os testes no mesmo PR.
+
+## Capítulo 1 da história (30/12)
+- Inimigos estágio I nível 1-3, sinergia travada em 30: ninguém evolui no capítulo 1 (permanente só nível 15; Amber da fase 10 também estágio I).
+- 3 estrelas simples jogando normal; recompensa completa o deck (escudo, peitoral, manoplas, perneiras + Martelo básico grau I, arma + receita) e tutorial pós-recompensa usa o que ganhou (editar deck, aprimorar, relíquia, construir).
+- Edran/Tharok explicam dentro da batalha (storyCoach); enredo do Drakony suspeito roubando cards com traidor dentro da Academia fecha na fase 5.
