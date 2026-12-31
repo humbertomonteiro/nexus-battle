@@ -673,7 +673,8 @@ export default function SkillPanel({
                       <span className={styles.swapConfirmActions}>
                         <button
                           type="button"
-                          className={styles.confirmButton}
+                          className={`${styles.confirmButton} ${storyGuideStep === 1 ? styles.guideHighlight : ""}`}
+                          data-guide-highlight={storyGuideStep === 1 ? "skill-swap-confirm" : undefined}
                           disabled={crystal < SKILLS.crystalCostPerSwap}
                           aria-label={`Sim, trocar ${resolved.name}`}
                           onClick={() => confirmSwap(slotIndex)}
@@ -696,7 +697,8 @@ export default function SkillPanel({
                   ) : (
                     <button
                       type="button"
-                      className={styles.confirmButton}
+                      className={`${styles.confirmButton} ${storyGuideStep === 1 ? styles.guideHighlight : ""}`}
+                      data-guide-highlight={storyGuideStep === 1 ? "skill-swap-confirm" : undefined}
                       disabled={crystal < SKILLS.crystalCostPerSwap}
                       aria-label={`Confirmar troca de ${resolved.name}`}
                       onClick={() => confirmSwap(slotIndex)}
@@ -827,7 +829,8 @@ export default function SkillPanel({
                       )}
                       <button
                         type="button"
-                        className={styles.confirmButton}
+                        className={`${styles.confirmButton} ${storyGuideStep === 0 ? styles.guideHighlight : ""}`}
+                        data-guide-highlight={storyGuideStep === 0 ? "skill-train-confirm" : undefined}
                         disabled={essence < trainCost}
                         aria-label={`Subir grau de ${resolved.name}`}
                         onClick={() => upgrade(slotIndex)}

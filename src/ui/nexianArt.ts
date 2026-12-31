@@ -19,6 +19,24 @@ import type { SyntheticEvent } from "react";
  */
 const CUTOUT_ART = new Set(["ignis", "amber", "tharok", "storm", "drakony fugitivo", "drakony desconhecido", "drakony"]);
 
+/**
+ * Proporção por pose (Humberto, 31/12): o dragão inimigo em
+ * batalha está numa pose diferente (quadrúpede deitado, arte
+ * larga de aspecto ~2) e ficava pequeno no palco alto pensado
+ * para pose em pé (aspecto ~0,7). Cada pose tem escala própria
+ * para o nexian ocupar o palco do mesmo jeito.
+ */
+const WIDE_POSE = new Set(["drakony fugitivo", "drakony desconhecido", "drakony"]);
+
+export function nexianPoseWide(name: string): boolean {
+  return WIDE_POSE.has(name.toLowerCase());
+}
+
+/** Escala CSS da figura no palco (token --nexian-pose-wide-scale). */
+export function nexianPoseScaleVar(name: string): string {
+  return nexianPoseWide(name) ? "var(--nexian-pose-wide-scale)" : "1";
+}
+
 export function hasCutoutArt(name: string): boolean {
   return CUTOUT_ART.has(name.toLowerCase());
 }

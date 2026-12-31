@@ -10,16 +10,19 @@ import styles from "./StoryManualGuide.module.css";
  */
 const LINES = [
   "Escolha qualquer habilidade e treine até o grau II. A Essência Elemental da missão paga o treino.",
-  "Também não precisa ficar preso às mesmas habilidades. Você pode trocar sua configuração sempre que quiser. Agora troque uma habilidade por outra — o Cristal de Fogo da missão paga a troca.",
+  "Também não precisa ficar preso às mesmas habilidades. Você pode trocar sua configuração sempre que quiser. Agora troque uma habilidade por outra — o Cristal de Fogo da missão paga a troca. Atenção: a raridade da habilidade nova é sorteada e ela sempre começa no grau I.",
   "Muito bem! Agora Ignis está um passo mais próximo de dominar seu verdadeiro potencial.",
 ] as const;
 
 export default function StorySkillGuide({
   step,
   onGoStory,
+  onClose,
 }: {
   step: number;
   onGoStory: () => void;
+  /** Fechar o guia (balão não fica flutuando sem saída). */
+  onClose?: () => void;
 }) {
   const line = LINES[Math.min(step, LINES.length - 1)];
   return (
@@ -29,6 +32,9 @@ export default function StorySkillGuide({
     >
       <StoryCharacterFigure name="Tharok" active className={styles.figure} />
       <div className={styles.bubble}>
+        {onClose && step < 2 && (
+          <button type="button" className={styles.guideClose} aria-label="Fechar guia" onClick={onClose}>✕</button>
+        )}
         <p className={styles.text} data-story-skill-line="">
           <strong>Tharok:</strong> {line}
         </p>

@@ -611,6 +611,17 @@
   --z-story-guide: 85;
   --manual-backdrop: color-mix(in srgb, var(--color-black) 78%, transparent);
   --manual-highlight: color-mix(in srgb, var(--color-gold-400) 75%, transparent);
+  /* Baú de recompensas (31/12): 3+ itens diferentes, toque abre,
+     comum -> raro, RECOLHER libera o próximo passo. */
+  --reward-chest-width: min(190px, 52vw);
+  --reward-chest-height: min(150px, 40vw);
+  --reward-chest-body: linear-gradient(180deg, var(--color-red-800), var(--color-black));
+  --reward-chest-lid: linear-gradient(180deg, var(--color-surface-800), var(--color-red-800));
+  --reward-chest-trim: var(--color-gold-600);
+  --reward-chest-glow: color-mix(in srgb, var(--color-gold-300) 65%, transparent);
+  /* Pose larga (31/12): arte quadrúpede deitada (Drakony, aspecto
+     ~2) encolhe no palco alto; escala própria por pose. */
+  --nexian-pose-wide-scale: 1.9;
   --z-press-preview: 90;
   --z-hover-preview: 3000;
 

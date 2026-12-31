@@ -1,5 +1,11 @@
 import type { Element } from "../core/types/Types";
-import { hasCutoutArt, nexianArt, handleNexianArtError } from "./nexianArt";
+import {
+  hasCutoutArt,
+  nexianArt,
+  nexianPoseScaleVar,
+  nexianPoseWide,
+  handleNexianArtError,
+} from "./nexianArt";
 import styles from "./NexianFigure.module.css";
 
 interface Props {
@@ -36,6 +42,8 @@ export default function NexianFigure({
       className={`${styles.stage} ${className}`}
       data-element={element}
       data-cutout={cutout ? "true" : "false"}
+      data-pose={nexianPoseWide(name) ? "wide" : "tall"}
+      style={{ "--pose-scale": nexianPoseScaleVar(name) } as React.CSSProperties}
     >
       <div className={styles.aura} aria-hidden="true" />
       <div className={styles.ground} aria-hidden="true" />

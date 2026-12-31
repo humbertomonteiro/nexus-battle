@@ -1,0 +1,161 @@
+/* Baú de recompensas (31/12): preto, vermelho escuro e ouro
+   velho do root; itens pousam numa grade, sem rolagem lateral. */
+
+.chestWrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+}
+
+.chest {
+  position: relative;
+  width: var(--reward-chest-width);
+  height: var(--reward-chest-height);
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  padding: 0;
+  animation: chestPulse 1.6s ease-in-out infinite;
+}
+
+.chestOpen {
+  animation: none;
+  cursor: pointer;
+}
+
+.body {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 62%;
+  border-radius: var(--radius-box);
+  border: 2px solid var(--reward-chest-trim);
+  background: var(--reward-chest-body);
+  box-shadow: var(--shadow-panel);
+}
+
+.lid {
+  position: absolute;
+  left: -2%;
+  right: -2%;
+  bottom: 58%;
+  height: 34%;
+  border-radius: var(--radius-box-large) var(--radius-box-large)
+    var(--radius-box) var(--radius-box);
+  border: 2px solid var(--reward-chest-trim);
+  background: var(--reward-chest-lid);
+  transform-origin: 50% 100%;
+  transition: transform 0.45s ease;
+  z-index: 2;
+}
+
+.chestOpen .lid {
+  transform: rotate(-24deg) translateY(-18%);
+}
+
+.glow {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: 52%;
+  height: 40%;
+  border-radius: var(--radius-orb);
+  background: radial-gradient(
+    ellipse at center,
+    var(--reward-chest-glow),
+    transparent 70%
+  );
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  pointer-events: none;
+}
+
+.chestOpen .glow {
+  opacity: 1;
+}
+
+.lock {
+  position: absolute;
+  left: 50%;
+  top: -14%;
+  width: 18%;
+  height: 42%;
+  transform: translateX(-50%);
+  border-radius: var(--radius-box);
+  border: 2px solid var(--reward-chest-trim);
+  background: var(--button-primary-bg);
+  z-index: 3;
+}
+
+.hint {
+  margin: 0;
+  color: var(--color-text-dim);
+  font-family: var(--font-ui);
+  font-size: 0.9rem;
+}
+
+.grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+  max-width: 100%;
+}
+
+.item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--radius-chip);
+  border: 1px solid var(--chip-border);
+  background: var(--chip-bg);
+  color: var(--chip-text);
+  font-size: 0.85rem;
+  animation: chestItemIn 0.35s ease both;
+}
+
+.itemRare {
+  border-color: var(--border-gold);
+  color: var(--color-gold-200);
+  box-shadow: 0 0 14px var(--manual-highlight);
+}
+
+.itemName {
+  white-space: nowrap;
+}
+
+@keyframes chestPulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.04);
+  }
+}
+
+@keyframes chestItemIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.85);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chest,
+  .item {
+    animation: none;
+  }
+  .lid,
+  .glow {
+    transition: none;
+  }
+}

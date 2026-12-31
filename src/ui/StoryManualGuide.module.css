@@ -21,6 +21,7 @@
   width: auto;
 }
 .bubble {
+  position: relative;
   pointer-events: auto;
   padding: var(--space-3) var(--space-4);
   color: var(--color-text-soft);
@@ -57,4 +58,19 @@
   .guide .figure { height: 128px; }
   .guide .figure img { height: 108px; }
   .bubble { padding: var(--space-2) var(--space-3); font-size: 0.86rem; }
+}
+
+/* Fechar guia (31/12): ✕ no canto superior direito do balão,
+   padrão de fechar box; guia nunca fica flutuando sem saída. */
+.guideClose {
+  position: absolute;
+  top: var(--space-1);
+  right: var(--space-2);
+  margin-top: 0 !important;
+  border: none;
+  background: transparent;
+  color: var(--color-text-dim);
+  font-size: 0.95rem;
+  cursor: pointer;
+  padding: var(--space-1);
 }

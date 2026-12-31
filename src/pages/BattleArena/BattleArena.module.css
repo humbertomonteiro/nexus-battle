@@ -538,6 +538,8 @@
 
 /* ── Duelists ──────────────────────────────────── */
 .nexianFigure {
+  scale: var(--pose-scale, 1);
+  transform-origin: center bottom;
   position: absolute;
   bottom: -1%;
   z-index: 3;
@@ -1504,6 +1506,20 @@
   margin-top: 1rem;
   color: var(--ink-dim);
   font-size: 0.94rem;
+}
+/* Dicas de derrota na missão (31/12): deck, forja ou
+   habilidades, com botão direto para cada lugar. */
+.defeatTips {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+}
+.defeatTipActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
 }
 .battleEndActions {
   display: flex;
@@ -7384,7 +7400,7 @@
 /* Stage I cutout stands visibly smaller/younger in the field, so the
    evolution truly grows (Humberto 23/12). */
 .stageYoung {
-  scale: 0.84;
+  scale: calc(var(--pose-scale, 1) * 0.84);
   transform-origin: center bottom;
 }
 /* Post-evolution showcase: new form stays enlarged a beat longer. */
@@ -7392,7 +7408,7 @@
   transition: scale 0.55s ease;
 }
 .evoShowcase {
-  scale: 1.17;
+  scale: calc(var(--pose-scale, 1) * 1.17);
   z-index: 6;
 }
 .evoShowcase .nexianImg {

@@ -204,7 +204,7 @@
 
 .detailFigure {
   width: min(340px, 90%);
-  height: 210px;
+  height: 150px;
   flex: none;
   display: flex;
   align-items: flex-end;
@@ -648,4 +648,36 @@
   font-family: var(--font-body);
   line-height: 1.55;
   color: var(--color-text-soft);
+}
+
+/* Missões (31/12): personagens no topo do detalhe, estrelas com
+   seta abrindo os objetivos e botão de iniciar sempre visível,
+   sem rolar para achar. */
+.starsToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--chip-border);
+  border-radius: var(--radius-chip);
+  background: var(--chip-bg);
+  color: var(--color-gold-300);
+  cursor: pointer;
+}
+.startWrap {
+  position: sticky;
+  bottom: 0;
+  margin-top: auto;
+  padding-top: var(--space-2);
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  background: linear-gradient(180deg, transparent, var(--color-black) 45%);
+}
+.detailPanel {
+  overflow-y: auto;
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .detailFigure { height: 72px; }
+  .rewards { margin-bottom: 0; }
 }

@@ -29,6 +29,7 @@ import {
   handleNexianArtError,
   shouldFlipArt,
   hasCutoutArt,
+  nexianPoseScaleVar,
   humanArt,
   playerHumanArt,
 } from "../../ui/nexianArt";
@@ -68,6 +69,11 @@ import {
 } from "../../ui/icons";
 import NexianFigure from "../../ui/NexianFigure";
 import StorySpeech from "../../ui/StorySpeech";
+import RewardChest from "../../ui/RewardChest";
+import {
+  REWARD_CHEST_MIN_ITEMS,
+  type RewardChestItem,
+} from "../../ui/rewardChestItems";
 import StoryCharacterFigure from "../../ui/StoryCharacterFigure";
 import EvolutionFx from "../../ui/EvolutionFx";
 import { Nexians } from "../../data/NexiansData";
@@ -538,6 +544,8 @@ interface BattleArenaProps {
   story?: {
     stage: StoryStageDef;
     onNextStage?: () => void;
+    /** Repetir fase já concluída: sem tutorial, box normal. */
+    replay?: boolean;
   };
   onRematch?: () => void;
   onChooseOpponent?: () => void;
@@ -595,8 +603,8 @@ function BattleArenaInner({
           }
         : undefined,
     // Fase 1: roteiro do tutorial garantido (31/12).
-    tutorialPhase1: story?.stage.number === 1,
-    tutorialPhase2: story?.stage.number === 2,
+    tutorialPhase1: story?.stage.number === 1 && !story.replay,
+    tutorialPhase2: story?.stage.number === 2 && !story.replay,
     // Fase 4: sinergia começa em 70 dos dois lados para a
     // evolução temporária aparecer na luta de verdade.
     initialSynergy:
@@ -803,7 +811,7 @@ function BattleArenaInner({
   const [rewards, setRewards] = useState<{
     xp: number;
     coins: number;
-    drops: { name: string; quantity: number }[];
+    drops: { name: string; quantity: number; rarity?: string }[];
     levelsGained: number;
     newLevel: number;
     humanPointsGained: number;
@@ -899,13 +907,16 @@ function BattleArenaInner({
   const [storyRewardInfo, setStoryRewardInfo] = useState<{
     coins: number;
     xp: number;
-    drops: { name: string; quantity: number }[];
+    drops: { name: string; quantity: number; rarity?: string }[];
     stars: number;
     newStars: number;
     levelsGained: number;
     relicGranted: boolean;
     cardsGranted: string[];
+    firstCompletion: boolean;
   } | null>(null);
+  /** Baú recolhido: só então o box mostra tutorial/ações. */
+  const [chestCollected, setChestCollected] = useState(false);
 
   useEffect(() => {
     if (!story || !lastAction) return;
@@ -1013,12 +1024,14 @@ function BattleArenaInner({
       drops: Object.entries(reward.materials).map(([id, quantity]) => ({
         name: materialById(id)?.name ?? id,
         quantity,
+        rarity: materialById(id)?.rarity ?? "common",
       })),
       stars,
       newStars: reward.newStars,
       levelsGained,
       relicGranted,
       cardsGranted,
+      firstCompletion: reward.firstCompletion,
     });
     createPlayer(player.toProps());
     if (levelsGained > 0) setTimeout(() => playBattleSound("levelUp"), 900);
@@ -1941,7 +1954,7 @@ function BattleArenaInner({
   // Tutorial em batalha (cap.1): Edran/Tharok em cena, um passo
   // por vez, respeitando mana e turno (revisão 30/12).
   const coachLine =
-    story && !battleOver
+    story && !story.replay && !battleOver
       ? storyCoach(story.stage, storyFlags, {
           round: battleState.round,
           mana: p1.mana,
@@ -1962,6 +1975,7 @@ function BattleArenaInner({
   // o véu e quem ensina saem de cena; com o seletor aberto o
   // seletor (portal) manda e o véu some.
   const tutorialStep =
+    !story?.replay &&
     (story?.stage.number === 1 || story?.stage.number === 2) &&
     coachLine?.id &&
     coachLine.id !== "opponent"
@@ -3131,6 +3145,93 @@ function BattleArenaInner({
     );
   };
 
+  // Tutorial pós-fase só na primeira conclusão (31/12): repetir
+  // a fase não traz tutorial de novo nem box só com o tutorial —
+  // opções normais, sem guia flutuando por falta de material.
+  const storyTutorialAfter =
+    story && storyRewardInfo?.firstCompletion
+      ? story.stage.tutorialAfter
+      : undefined;
+  const rarityRank = (rarity?: string) =>
+    rarity === "legendary" || rarity === "legado"
+      ? 4
+      : rarity === "rare" || rarity === "raro" || rarity === "epic"
+        ? 3
+        : rarity === "corrupted"
+          ? 2
+          : 1;
+  // Baú (31/12): 3+ itens diferentes; comum -> raro, melhor por
+  // último; tutorial/ações só depois do RECOLHER.
+  const chestItems: RewardChestItem[] =
+    story && storyResult === "completed" && storyRewardInfo
+      ? [
+          ...(storyRewardInfo.xp > 0
+            ? [{ name: `+${storyRewardInfo.xp} EXP`, rank: 0, icon: <SparkIcon size={15} /> }]
+            : []),
+          ...storyRewardInfo.drops.map((drop) => ({
+            name: drop.name,
+            quantity: drop.quantity,
+            rank: rarityRank(drop.rarity),
+            icon: <MaterialIcon size={15} />,
+          })),
+          ...(storyRewardInfo.relicGranted
+            ? [{
+                name:
+                  story.stage.number === 2
+                    ? "Relíquias grau I: Manopla, Martelo e Orbe"
+                    : "Martelo de Guerra básico · grau I",
+                rank: 3,
+                icon: <SparkIcon size={15} />,
+              }]
+            : []),
+          ...storyRewardInfo.cardsGranted.map((name) => ({
+            name,
+            rank: rarityRank(cardByName(name)?.rarity) + 1,
+            icon: <DeckIcon size={15} />,
+          })),
+          ...(story.stage.unlockLabel && storyRewardInfo.firstCompletion
+            ? [{ name: story.stage.unlockLabel, rank: 5, icon: <MapIcon size={15} /> }]
+            : []),
+        ]
+      : !story && winner === "player1" && rewards
+        ? [
+            { name: `+${rewards.xp} EXP`, rank: 0, icon: <SparkIcon size={15} /> },
+            { name: `+${rewards.coins} moedas`, rank: 0, icon: <CoinIcon size={15} /> },
+            ...rewards.drops.map((drop) => ({
+              name: drop.name,
+              quantity: drop.quantity,
+              rank: 1,
+              icon: <MaterialIcon size={15} />,
+            })),
+            ...(rewards.levelsGained > 0
+              ? [{ name: `Nível ${rewards.newLevel}`, rank: 4, icon: <CrownIcon size={15} /> }]
+              : []),
+            ...(rewards.humanPointsGained > 0
+              ? [{
+                  name: `+${rewards.humanPointsGained} ponto${rewards.humanPointsGained > 1 ? "s" : ""} do humano`,
+                  rank: 4,
+                  icon: <HumanIcon size={15} />,
+                }]
+              : []),
+          ]
+        : [];
+  const showChest =
+    chestItems.length >= REWARD_CHEST_MIN_ITEMS && !chestCollected;
+  const goHomeTab = (tab: "decks" | "forge" | "skills") => {
+    try {
+      window.localStorage.setItem(
+        "nexus-last-tab",
+        JSON.stringify({
+          panel: "home",
+          duo: tab === "skills" ? "nexian" : "alchemist",
+          alchemist: tab === "decks" ? "decks" : "forge",
+          nexian: "skills",
+        })
+      );
+    } catch { /* sem storage, abre no início */ }
+    window.location.assign("/");
+  };
+
   const opponentSlotsVisible =
     !battleOver &&
     (showOpponentSlots ||
@@ -3421,11 +3522,31 @@ function BattleArenaInner({
                     </div>
                   )}
                   {storyResult === "defeat" && (
-                    <p className={styles.resultSub}>
-                      Sem perda: tente de novo quando quiser.
-                    </p>
+                    <div className={styles.defeatTips} data-defeat-tips="">
+                      <p className={styles.resultSub}>
+                        Você perdeu. Verifique se está usando os melhores
+                        cards, aprimore seus equipamentos ou treine suas
+                        habilidades.
+                      </p>
+                      <div className={styles.defeatTipActions}>
+                        <GameButton variant="ghost" onClick={() => goHomeTab("decks")}>
+                          <DeckIcon size={15} /> Ver deck
+                        </GameButton>
+                        <GameButton variant="ghost" onClick={() => goHomeTab("forge")}>
+                          <MaterialIcon size={15} /> Forja
+                        </GameButton>
+                        <GameButton variant="ghost" onClick={() => goHomeTab("skills")}>
+                          <SparkIcon size={15} /> Habilidades
+                        </GameButton>
+                      </div>
+                    </div>
                   )}
-                  {storyRewardInfo && (
+                  {showChest && story ? (
+                    <RewardChest
+                      items={chestItems}
+                      onCollect={() => setChestCollected(true)}
+                    />
+                  ) : storyRewardInfo && (
                     <div className={styles.rewardSection}>
                       <h3 className={styles.rewardTitle}>RECOMPENSAS</h3>
                       <div className={styles.rewardItems}>
@@ -3473,7 +3594,12 @@ function BattleArenaInner({
                   <p className={styles.resultSub}>
                     {p1.name} dominou a batalha!
                   </p>
-                  {rewards && (
+                  {showChest && !story ? (
+                    <RewardChest
+                      items={chestItems}
+                      onCollect={() => setChestCollected(true)}
+                    />
+                  ) : rewards && (
                     <motion.div
                       className={styles.rewardSection}
                       initial={{ opacity: 0, y: 20 }}
@@ -3512,7 +3638,7 @@ function BattleArenaInner({
                       </div>
                     </motion.div>
                   )}
-                  {cardDrop && (
+                  {cardDrop && !showChest && (
                     <div className={styles.cardRewardSection}>
                       <h3 className={styles.rewardTitle}>
                         <DeckIcon size={15} /> DROP RARO
@@ -3562,8 +3688,8 @@ function BattleArenaInner({
                   <HourglassIcon size={14} /> {battleState.round}
                 </span>
               </div>
-              {story && storyResult === "completed" && story.stage.tutorialAfter && (() => {
-                const tutorial = story.stage.tutorialAfter;
+              {story && storyResult === "completed" && storyTutorialAfter && !showChest && (() => {
+                const tutorial = storyTutorialAfter;
                 const lines = tutorial.lines ?? [tutorial.text];
                 const lineIndex = Math.min(storyTutorialLine, lines.length - 1);
                 const lastLine = lineIndex >= lines.length - 1;
@@ -3606,8 +3732,9 @@ function BattleArenaInner({
                   </div>
                 );
               })()}
+              {!showChest && (
               <div className={styles.battleEndActions}>
-                {!story?.stage.tutorialAfter?.onlyTutorial && (
+                {!storyTutorialAfter?.onlyTutorial && (
                 <GameButton
                   variant="ghost"
                   onClick={() => setHistoryOpen(true)}
@@ -3617,33 +3744,33 @@ function BattleArenaInner({
                 )}
                 {story ? (
                   <>
-                    {storyResult === "completed" && story.stage.tutorialAfter &&
-                      (!story.stage.tutorialAfter.lines ||
+                    {storyResult === "completed" && storyTutorialAfter &&
+                      (!storyTutorialAfter.lines ||
                         storyTutorialLine >=
-                          story.stage.tutorialAfter.lines.length - 1) && (
+                          storyTutorialAfter.lines.length - 1) && (
                       <GameButton variant="primary" onClick={() => {
-                        const kind = story.stage.tutorialAfter!.kind;
+                        const kind = storyTutorialAfter.kind;
                         try {
                           window.localStorage.setItem("nexus-last-tab", JSON.stringify({ panel: "home", duo: kind === "skills" ? "nexian" : "alchemist", alchemist: kind === "deck" ? "decks" : kind === "relic" ? "relics" : "forge", nexian: "skills" }));
                           // Guia continua na tela de destino até concluir
                           // (deck: até salvar) — Humberto não viu o tutorial.
-                          window.localStorage.setItem("nexus-story-tutorial", JSON.stringify(story.stage.tutorialAfter));
+                          window.localStorage.setItem("nexus-story-tutorial", JSON.stringify(storyTutorialAfter));
                         } catch { /* sem storage, abre no início */ }
                         window.location.assign("/");
                       }}>
-                        {story.stage.tutorialAfter.button}
+                        {storyTutorialAfter.button}
                       </GameButton>
                     )}
-                    {storyResult === "completed" && story.onNextStage && !story.stage.tutorialAfter?.onlyTutorial && (
+                    {storyResult === "completed" && story.onNextStage && !storyTutorialAfter?.onlyTutorial && (
                       <GameButton
-                        variant={story.stage.tutorialAfter ? "ghost" : "primary"}
+                        variant={storyTutorialAfter ? "ghost" : "primary"}
                         onClick={story.onNextStage}
                       >
                         <MapIcon size={16} /> Próxima fase
                       </GameButton>
                     )}
                     {/* Derrota sempre tem saída, mesmo só-tutorial. */}
-                    {(!story.stage.tutorialAfter?.onlyTutorial ||
+                    {(!storyTutorialAfter?.onlyTutorial ||
                       storyResult === "defeat") && (<>
                     <GameButton
                       variant={
@@ -3674,6 +3801,7 @@ function BattleArenaInner({
                   </>
                 )}
               </div>
+              )}
             </motion.div>
             </div>
           </motion.div>
@@ -4113,6 +4241,7 @@ function BattleArenaInner({
             <div
               key={side}
               data-side={side}
+              style={{ "--pose-scale": nexianPoseScaleVar(nexian.name) } as CSSProperties}
               data-synergy-glow={battleState.synergyGlow[side]}
               className={`${styles.nexianFigure} ${
                 battleState.synergyGlow[side] === 2

@@ -89,6 +89,15 @@
   scale: -1 1;
 }
 
+/* Pose larga (31/12): quadrúpede deitado ganha escala própria
+   para ocupar o palco como a pose em pé, pés no mesmo chão. */
+.stage[data-pose="wide"] .figure {
+  scale: var(--pose-scale, 1);
+}
+.stage[data-pose="wide"] .flip {
+  scale: calc(var(--pose-scale, 1) * -1) var(--pose-scale, 1);
+}
+
 @keyframes figureBreath {
   0%,
   100% {

@@ -1814,7 +1814,7 @@ export function storyCoach(
         side: "left",
         step: "Passo 2 de 7",
         target: "skill",
-        text: "Peitoral vestido. Agora ataque o Storm com uma habilidade — dano leve, é treino.",
+        text: "Peitoral vestido. Agora ataque o Storm com uma habilidade.",
       };
     }
     if (!flags.chestReaction)
@@ -1880,7 +1880,7 @@ export function storyCoach(
         speaker: "Tharok",
         step: "O desconhecido",
         target: "skill",
-        text: "Aperta com habilidade e equipamento. Ele está em desvantagem: vai fugir antes de alguém cair — ninguém vence aqui, o rastro é o prêmio.",
+        text: "Aperta com habilidade e equipamento. Ele está em desvantagem — não deixe ele escapar sem deixar rastro.",
       };
     case 4:
       if (!flags.evolved)
@@ -1888,7 +1888,7 @@ export function storyCoach(
           speaker: "Edran Veyl",
           step: "Sinergia",
           target: "skill",
-          text: "Repare na SINERGIA da placa: materializar equipamento e acertar habilidade enchem a barra. Em 100, o Ignis evolui temporariamente — luta de verdade, ninguém interrompe.",
+          text: "Repare na SINERGIA da placa: materializar equipamento e acertar habilidade enchem a barra. Em 100, o Ignis evolui temporariamente.",
         };
       return null;
     case 5:
@@ -1905,7 +1905,7 @@ export function storyCoach(
         speaker: "Edran Veyl",
         step: "Passo 2 de 2",
         target: "skill",
-        text: "Vença de verdade. Depois ele conversa — e conta quem fornece os cards.",
+        text: "Desta vez, derrube ele. Depois ele conversa — e conta quem fornece os cards.",
       };
     default:
       return null;

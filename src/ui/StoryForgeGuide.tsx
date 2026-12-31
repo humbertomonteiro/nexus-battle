@@ -25,6 +25,7 @@ interface Props {
   onContinue: () => void;
   onGoRelics: () => void;
   onGoStory: () => void;
+  onClose?: () => void;
 }
 
 export default function StoryForgeGuide({
@@ -33,6 +34,7 @@ export default function StoryForgeGuide({
   onContinue,
   onGoRelics,
   onGoStory,
+  onClose,
 }: Props) {
   const line =
     step === 0 && cardChosen
@@ -52,6 +54,9 @@ export default function StoryForgeGuide({
         className={styles.figure}
       />
       <div className={styles.bubble}>
+        {onClose && step < 5 && (
+          <button type="button" className={styles.guideClose} aria-label="Fechar guia" onClick={onClose}>✕</button>
+        )}
         <p className={styles.text} data-story-forge-line="">
           <strong>Edran Veyl:</strong> {line}
         </p>

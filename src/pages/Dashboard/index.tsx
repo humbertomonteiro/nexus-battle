@@ -268,7 +268,20 @@ export default function Dashboard() {
     if (!skillGuide || !player) return;
     const slots = player.activeNexian.effectiveSkillKit?.slots ?? [];
     const signature = slots.map((s) => `${s.element}/${s.category}/${s.stat ?? ""}/${s.rarity}`).join("|");
-    if (skillGuide.step === 0 && slots.some((s) => s.grade >= 2))
+    const grades = slots.map((s) => s.grade).join(",");
+    if (skillGuide.step === 0 && !skillGuide.baseline) {
+      // Baseline dos graus: o passo só avança treinando de
+      // verdade (grau sobe), nunca por já ter grau II no save.
+      advanceSkillGuide({ step: 0, baseline: grades });
+    } else if (
+      skillGuide.step === 0 &&
+      skillGuide.baseline &&
+      slots.some(
+        (s, i) =>
+          s.grade >= 2 &&
+          s.grade > Number(skillGuide.baseline!.split(",")[i] ?? 1)
+      )
+    )
       advanceSkillGuide({ step: 1, baseline: signature });
     else if (skillGuide.step === 1 && skillGuide.baseline && signature !== skillGuide.baseline)
       advanceSkillGuide({ step: 2, baseline: signature });
@@ -432,6 +445,7 @@ export default function Dashboard() {
             advanceForgeGuide(null);
             navigate("/historia");
           }}
+          onClose={() => advanceForgeGuide(null)}
         />
       )}
 
@@ -442,6 +456,7 @@ export default function Dashboard() {
             advanceSkillGuide(null);
             navigate("/historia");
           }}
+          onClose={() => advanceSkillGuide(null)}
         />
       )}
 

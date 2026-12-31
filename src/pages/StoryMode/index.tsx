@@ -16,6 +16,8 @@ import {
   MapIcon,
   SwordsIcon,
   StarIcon,
+  ArrowDownIcon,
+  ArrowUpIcon,
 } from "../../ui/icons";
 import { materialById } from "../../core/services/Economy";
 import { emptyRelicState } from "../../core/services/Relics";
@@ -63,6 +65,8 @@ export default function StoryMode() {
   const [dialogueIndex, setDialogueIndex] = useState(-1);
   const [battleKey, setBattleKey] = useState(0);
   const [notice, setNotice] = useState<string | null>(null);
+  const [objectivesOpen, setObjectivesOpen] = useState(false);
+  const detailRef = useRef<HTMLElement | null>(null);
   const playerLoadedRef = useRef(false);
 
   // O save carrega depois do primeiro render: sem isto, jogo novo
@@ -89,6 +93,11 @@ export default function StoryMode() {
       );
     } else if (phase === "map") setMusicTheme("story");
   }, [phase, prologueIndex]);
+
+  useEffect(() => {
+    setObjectivesOpen(false);
+    if (detailRef.current) detailRef.current.scrollTop = 0;
+  }, [selected.id]);
 
   const opponent = useMemo(
     () => storyOpponent(selected),
@@ -290,6 +299,7 @@ export default function StoryMode() {
         story={{
           stage: selected,
           onNextStage: nextStage ? () => startStage(nextStage) : undefined,
+          replay: player.story.completed.includes(selected.id),
         }}
         onRematch={repeatStage}
         onChooseOpponent={() => setPhase("map")}
@@ -395,6 +405,7 @@ export default function StoryMode() {
         </section>
 
         <motion.section
+          ref={detailRef}
           key={selected.id}
           className={styles.detailPanel}
           aria-label={`Fase ${selected.number}`}
@@ -430,18 +441,34 @@ export default function StoryMode() {
             {selected.opponentStage}
           </p>
 
-          <ul className={styles.objectives}>
-            {selected.starObjectives.map((objective, i) => (
-              <li
-                key={objective}
-                className={
-                  i < selectedStars ? styles.objectiveDone : styles.objectiveTodo
-                }
-              >
-                <StarIcon size={15} filled={i < selectedStars} /> {objective}
-              </li>
+          <button
+            type="button"
+            className={styles.starsToggle}
+            aria-expanded={objectivesOpen}
+            aria-label="Ver o que fazer para ganhar as três estrelas"
+            onClick={() => setObjectivesOpen((open) => !open)}
+          >
+            {[0, 1, 2].map((i) => (
+              <span key={i} className={i < selectedStars ? styles.starOn : styles.starOff}>
+                <StarIcon size={18} filled={i < selectedStars} />
+              </span>
             ))}
-          </ul>
+            {objectivesOpen ? <ArrowUpIcon size={16} /> : <ArrowDownIcon size={16} />}
+          </button>
+          {objectivesOpen && (
+            <ul className={styles.objectives}>
+              {selected.starObjectives.map((objective, i) => (
+                <li
+                  key={objective}
+                  className={
+                    i < selectedStars ? styles.objectiveDone : styles.objectiveTodo
+                  }
+                >
+                  <StarIcon size={15} filled={i < selectedStars} /> {objective}
+                </li>
+              ))}
+            </ul>
+          )}
 
           <div className={styles.rewards}>
             {Object.entries(selected.materials).map(([id, quantity]) => (
@@ -465,6 +492,7 @@ export default function StoryMode() {
             </p>
           )}
 
+          <div className={styles.startWrap}>
           <GameButton
             variant="primary"
             disabled={!selectedUnlocked}
@@ -483,6 +511,7 @@ export default function StoryMode() {
               </>
             )}
           </GameButton>
+          </div>
         </motion.section>
       </main>
 
