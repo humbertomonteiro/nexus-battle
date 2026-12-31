@@ -13707,7 +13707,7 @@
 /* Fim de missão: falas fora e acima do box (Humberto 30/12),
    elenco + balão sobre o cartão de resultado/recompensa. */
 .battleEndStage {
-  width: min(600px, 100%);
+  width: min(820px, 100%);
   max-height: 94dvh;
   overflow-y: auto;
   overflow-x: hidden;
@@ -13717,7 +13717,7 @@
 }
 
 .battleEndStage .battleEndCard {
-  width: 100%;
+  width: min(560px, 100%);
   flex: none;
 }
 
@@ -13727,6 +13727,13 @@
   flex-direction: column;
   align-items: center;
   margin-bottom: var(--space-3);
+  padding: var(--space-4) var(--space-3) var(--space-3);
+  box-sizing: border-box;
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius-box-large);
+  background-size: cover;
+  background-position: center;
+  box-shadow: var(--popup-shadow);
 }
 
 .storyAfterCard {
@@ -13760,23 +13767,99 @@
 }
 
 
-/* Edran/Tharok explicando dentro da batalha (cap.1, 30/12) */
+/* Edran/Tharok explicando dentro da batalha (cap.1, revisão
+   30/12): personagem grande em cena no centro, balão acima
+   dele com o passo atual — nada de aviso mixuruca. */
 .storyCoach {
   position: absolute;
-  top: 52px;
+  top: 104px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 30;
-  max-width: min(560px, 92vw);
-  padding: 8px 14px;
-  border-radius: var(--radius-chip);
-  border: 1px solid var(--border-gold);
-  background: var(--box-bg);
-  box-shadow: var(--box-shadow);
-  font-family: var(--font-ui);
-  font-size: 0.85rem;
-  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   pointer-events: none;
+}
+.storyCoachBubble {
+  position: relative;
+  margin: 0 0 10px;
+  width: var(--story-coach-bubble-width);
+  box-sizing: border-box;
+  padding: 10px 14px;
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius-box-large);
+  background: var(--popup-bg);
+  box-shadow: var(--popup-shadow);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.45;
+  color: var(--color-text-soft);
+  text-align: left;
+  animation: storyCoachIn 240ms ease both;
+}
+.storyCoachBubble strong {
+  color: var(--color-gold-200);
+  font-family: var(--font-title);
+}
+.storyCoachBubble::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -9px;
+  width: 16px;
+  height: 16px;
+  transform: translateX(-50%) rotate(45deg);
+  border-right: 1px solid var(--border-gold);
+  border-bottom: 1px solid var(--border-gold);
+  background: var(--popup-bg);
+}
+.storyCoachStep {
+  display: inline-block;
+  margin-right: 8px;
+  padding: 1px 8px;
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius-pill);
+  font-family: var(--font-ui);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-gold-200);
+  vertical-align: 2px;
+}
+.storyCoach .storyCoachFigure {
+  height: var(--story-coach-height);
+  max-width: 320px;
+  flex: none;
+}
+@keyframes storyCoachIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+/* Alvo do passo atual pulsa dourado: deck ou habilidades. */
+.tutorialTarget {
+  outline: 2px solid var(--color-gold-400);
+  outline-offset: 3px;
+  border-radius: var(--radius-box);
+  animation: tutorialTargetPulse 1.1s ease-in-out infinite;
+}
+@keyframes tutorialTargetPulse {
+  0%, 100% { outline-color: var(--color-gold-400); }
+  50% { outline-color: var(--color-gold-700); }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .storyCoach { top: 58px; }
+  .storyCoachBubble {
+    font-size: 0.82rem;
+    padding: 7px 10px;
+    margin-bottom: 6px;
+  }
+  .storyCoach .storyCoachFigure { height: var(--story-coach-height-compact); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .storyCoachBubble { animation: storyCoachIn 1ms linear both; }
+  .tutorialTarget { animation: none; }
 }
 .storyTutorial {
   margin: 10px auto 0;

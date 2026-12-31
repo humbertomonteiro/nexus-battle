@@ -128,8 +128,40 @@ describe("Fase 11 — estrutura do capítulo 1", () => {
     expect(STORY_CHAPTER1.map((s) => s.tutorialAfter?.kind)).toEqual([
       "deck", "deck", "forge-improve", "relic", "forge-create",
     ]);
-    expect(storyCoach(STORY_CHAPTER1[0], emptyStoryFlags(), 1)).toContain("Tharok");
+    const ctx = { round: 1, mana: 1, manaCap: 1, isPlayerTurn: true, pendingReaction: false };
+    expect(storyCoach(STORY_CHAPTER1[0], emptyStoryFlags(), ctx)?.speaker).toBe("Tharok");
     expect(STORY_CHAPTER1[4].dialogueAfter.at(-1)?.text).toContain("traidor");
+  });
+
+  test("tutorial fase 1: escudo, habilidade sem mana, arma no round 2", () => {
+    const stage = STORY_CHAPTER1[0];
+    const base = { round: 1, mana: 1, manaCap: 1, isPlayerTurn: true, pendingReaction: false };
+    // Passo 1: escudo pelo deck, 1 de mana.
+    let coach = storyCoach(stage, emptyStoryFlags(), base)!;
+    expect(coach.step).toBe("Passo 1 de 3");
+    expect(coach.target).toBe("deck");
+    expect(coach.text).toContain("ESCUDO");
+    // Escudo materializado, mana zerada: NUNCA pede a arma agora;
+    // o passo é a habilidade para passar o turno.
+    const flags = { ...emptyStoryFlags(), shieldMaterialized: true };
+    coach = storyCoach(stage, flags, { ...base, mana: 0 })!;
+    expect(coach.step).toBe("Passo 2 de 3");
+    expect(coach.target).toBe("skill");
+    expect(coach.text).toContain("mana acabou");
+    expect(coach.text).not.toContain("materialize uma ARMA");
+    // Round 2 com 2 de mana: agora a arma.
+    coach = storyCoach(stage, flags, { ...base, round: 2, mana: 2, manaCap: 2 })!;
+    expect(coach.step).toBe("Passo 3 de 3");
+    expect(coach.target).toBe("deck");
+    expect(coach.text).toContain("ARMA");
+    // Turno do oponente e reação têm passo próprio, sem pedir card.
+    expect(storyCoach(stage, flags, { ...base, isPlayerTurn: false })?.target).toBe("wait");
+    expect(storyCoach(stage, flags, { ...base, pendingReaction: true })?.target).toBe("reaction");
+    // Nenhuma fase do capítulo 1 pede card com mana zerada.
+    for (const st of STORY_CHAPTER1) {
+      const c = storyCoach(st, emptyStoryFlags(), { ...base, mana: 0 });
+      if (c) expect(c.target).not.toBe("deck");
+    }
   });
 
   test("fase só abre com a anterior concluída; primeira sempre aberta", () => {

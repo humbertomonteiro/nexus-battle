@@ -1444,34 +1444,168 @@ export function storyStars(
   }
 }
 
-/** Edran/Tharok explicando dentro da batalha (cap.1). */
+/** Passo do tutorial em batalha: quem fala, o que fazer e onde. */
+export interface StoryCoachLine {
+  speaker: "Edran Veyl" | "Tharok";
+  text: string;
+  /** "Passo 1 de 3" — um passo por vez, nunca dois pedidos. */
+  step: string;
+  /** Onde o jogador age agora (destaque na tela). */
+  target: "deck" | "skill" | "reaction" | "wait";
+}
+
+export interface StoryCoachContext {
+  round: number;
+  mana: number;
+  manaCap: number;
+  isPlayerTurn: boolean;
+  pendingReaction: boolean;
+}
+
+/**
+ * Edran/Tharok explicando dentro da batalha (cap.1, revisão
+ * 30/12): personagem grande falando, UM passo por vez e a
+ * sequência respeita a mana — round 1 tem 1 de mana, então
+ * escudo OU arma; a outra peça só no round 2, com 2 de mana.
+ * Nunca pede card sem mana: sem mana, o passo é a habilidade
+ * (que passa o turno e enche a mana do próximo round).
+ */
 export function storyCoach(
   stage: StoryStageDef,
   flags: StoryFlags,
-  round: number
-): string | null {
+  ctx: StoryCoachContext
+): StoryCoachLine | null {
   if (stage.chapter !== 1) return null;
+  if (ctx.pendingReaction)
+    return {
+      speaker: "Tharok",
+      step: "Reação",
+      target: "reaction",
+      text: "O golpe vem aí. Clique na peça que brilha para reagir — ou em Não reagir e guarde a peça.",
+    };
+  if (!ctx.isPlayerTurn)
+    return {
+      speaker: "Edran Veyl",
+      step: "Turno do oponente",
+      target: "wait",
+      text: "Observe. Quando o turno voltar, sua mana enche de novo.",
+    };
+  const semMana = (peca: string): StoryCoachLine => ({
+    speaker: "Edran Veyl",
+    step: "Sem mana",
+    target: "skill",
+    text: `Sua mana acabou (${ctx.mana}/${ctx.manaCap}). Use uma habilidade do Ignis para passar o turno — ${peca} fica para o próximo round, com mais mana.`,
+  });
   switch (stage.number) {
-    case 1:
-      if (!flags.shieldMaterialized) return "Tharok: abra o deck e materialize um escudo primeiro.";
-      if (!flags.weaponMaterialized) return "Edran: agora a arma. Escudo protege, arma resolve.";
-      return "Edran: use uma habilidade do Ignis e observe a reação do escudo.";
+    case 1: {
+      if (!flags.shieldMaterialized && !flags.weaponMaterialized) {
+        if (ctx.mana < 1) return semMana("o escudo");
+        return {
+          speaker: "Tharok",
+          step: "Passo 1 de 3",
+          target: "deck",
+          text: `Abra o Deck (botão embaixo, à esquerda) e materialize um ESCUDO. Custa 1 de mana — no round 1 você tem ${ctx.manaCap}.`,
+        };
+      }
+      if (flags.shieldMaterialized && !flags.weaponMaterialized) {
+        if (ctx.mana < 1)
+          return {
+            speaker: "Edran Veyl",
+            step: "Passo 2 de 3",
+            target: "skill",
+            text: "Escudo no corpo. A mana acabou, então a arma espera: use uma habilidade do Ignis e passe o turno. No round 2 você terá 2 de mana.",
+          };
+        return {
+          speaker: "Edran Veyl",
+          step: "Passo 3 de 3",
+          target: "deck",
+          text: "Agora sim: abra o Deck e materialize uma ARMA. Depois, ataque com uma habilidade.",
+        };
+      }
+      if (flags.weaponMaterialized && !flags.shieldMaterialized) {
+        if (ctx.mana < 1) return semMana("o escudo");
+        return {
+          speaker: "Tharok",
+          step: "Passo 3 de 3",
+          target: "deck",
+          text: "Arma na mão. Agora o ESCUDO pelo Deck — proteger o parceiro vem antes de atacar de novo.",
+        };
+      }
+      return {
+        speaker: "Edran Veyl",
+        step: "Treino livre",
+        target: "skill",
+        text: "Escudo e arma prontos. Ataque com uma habilidade e veja o escudo segurar o golpe dela.",
+      };
+    }
     case 2:
-      if (!flags.armorMaterialized) return "Edran: deck inteiro agora — materialize uma armadura.";
-      if (!flags.anyReaction) return "Tharok: quando o golpe vier, reaja com a peça certa.";
+      if (!flags.armorMaterialized) {
+        if (ctx.mana < 1) return semMana("a armadura");
+        return {
+          speaker: "Edran Veyl",
+          step: "Passo 1 de 2",
+          target: "deck",
+          text: "Deck inteiro agora: abra o Deck e materialize uma ARMADURA (elmo, peitoral, manoplas ou perneiras).",
+        };
+      }
+      if (!flags.anyReaction)
+        return {
+          speaker: "Tharok",
+          step: "Passo 2 de 2",
+          target: "skill",
+          text: "Armadura no corpo. Ataque com uma habilidade — quando o golpe dele vier, reaja com a peça que brilhar.",
+        };
       return null;
     case 3:
-      return flags.anyCardMaterialized
-        ? "Tharok: aperta até ele recuar. Não encurrala."
-        : "Edran: ele não tem cards. Você tem — materialize um.";
+      if (!flags.anyCardMaterialized) {
+        if (ctx.mana < 1) return semMana("o card");
+        return {
+          speaker: "Edran Veyl",
+          step: "Passo 1 de 2",
+          target: "deck",
+          text: "Ele não tem parceiro nem cards. Você tem: abra o Deck e materialize um card.",
+        };
+      }
+      return {
+        speaker: "Tharok",
+        step: "Passo 2 de 2",
+        target: "skill",
+        text: "Aperta com habilidade até ele recuar. Não encurrala — quero o rastro dele.",
+      };
     case 4:
-      if (!flags.armorMaterialized) return "Tharok: armadura no corpo antes de trocar golpe.";
-      if (!flags.skillUsed) return "Edran: habilidade do Ignis agora. Sem evolução: nível quinze ainda longe.";
+      if (!flags.armorMaterialized) {
+        if (ctx.mana < 1) return semMana("a armadura");
+        return {
+          speaker: "Tharok",
+          step: "Passo 1 de 2",
+          target: "deck",
+          text: "Armadura no corpo antes de trocar golpe: abra o Deck e materialize uma peça.",
+        };
+      }
+      if (!flags.skillUsed)
+        return {
+          speaker: "Edran Veyl",
+          step: "Passo 2 de 2",
+          target: "skill",
+          text: "Agora uma habilidade do Ignis. Sem evolução: permanente só no nível quinze.",
+        };
       return null;
     case 5:
-      return round <= 1
-        ? "Tharok: deck completo e martelo equipado. Segura a porta."
-        : "Edran: ele quer os cards. Não deixa ele passar.";
+      if (!flags.anyCardMaterialized) {
+        if (ctx.mana < 1) return semMana("o equipamento");
+        return {
+          speaker: "Tharok",
+          step: "Passo 1 de 2",
+          target: "deck",
+          text: "Deck completo e martelo equipado: abra o Deck e materialize seu equipamento.",
+        };
+      }
+      return {
+        speaker: "Edran Veyl",
+        step: "Passo 2 de 2",
+        target: "skill",
+        text: "Ele quer os cards do depósito. Ataque com habilidade e não deixa ele passar.",
+      };
     default:
       return null;
   }

@@ -256,4 +256,4 @@ Humberto antes de implementar. Se o padrão mudar, atualize
 ## Capítulo 1 da história (30/12)
 - Inimigos estágio I nível 1-3, sinergia travada em 30: ninguém evolui no capítulo 1 (permanente só nível 15; Amber da fase 10 também estágio I).
 - 3 estrelas simples jogando normal; recompensa completa o deck (escudo, peitoral, manoplas, perneiras + Martelo básico grau I, arma + receita) e tutorial pós-recompensa usa o que ganhou (editar deck, aprimorar, relíquia, construir).
-- Edran/Tharok explicam dentro da batalha (storyCoach); enredo do Drakony suspeito roubando cards com traidor dentro da Academia fecha na fase 5.
+- Edran/Tharok explicam dentro da batalha (storyCoach): personagem grande em cena com balão e passo atual, UM passo por vez respeitando mana/turno (round 1 = 1 mana: escudo, habilidade passa o turno, arma no round 2 com 2 de mana; nunca pede card sem mana), alvo do passo pulsando dourado (deck/habilidades). Conversa pós-fase tem fundo próprio da fase com véu dark e elenco compacto — arena nunca vaza atrás. Enredo do Drakony suspeito roubando cards com traidor dentro da Academia fecha na fase 5.

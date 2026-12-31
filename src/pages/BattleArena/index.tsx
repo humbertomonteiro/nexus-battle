@@ -67,6 +67,7 @@ import {
 } from "../../ui/icons";
 import NexianFigure from "../../ui/NexianFigure";
 import StorySpeech from "../../ui/StorySpeech";
+import StoryCharacterFigure from "../../ui/StoryCharacterFigure";
 import EvolutionFx from "../../ui/EvolutionFx";
 import { Nexians } from "../../data/NexiansData";
 import type { SupportOption } from "../../core/entities/Battle";
@@ -1813,6 +1814,19 @@ function BattleArenaInner({
     !pending &&
     !animating;
 
+  // Tutorial em batalha (cap.1): Edran/Tharok em cena, um passo
+  // por vez, respeitando mana e turno (revisão 30/12).
+  const coachLine =
+    story && !battleOver
+      ? storyCoach(story.stage, storyFlags, {
+          round: battleState.round,
+          mana: p1.mana,
+          manaCap: battleState.manaCaps.player1,
+          isPlayerTurn: battleState.currentTurn === "player1",
+          pendingReaction: Boolean(pendingForPlayer),
+        })
+      : null;
+
   const hpCostOf = (card: NexianCard) =>
     card.hpCostPercent
       ? Math.ceil((p1.activeNexian.stats.hpMax * card.hpCostPercent) / 100)
@@ -3024,9 +3038,22 @@ function BattleArenaInner({
           )}
         </div>
       )}
-      {story && !battleOver && storyCoach(story.stage, storyFlags, battleState?.round ?? 1) && (
-        <div className={styles.storyCoach} role="status">
-          {storyCoach(story.stage, storyFlags, battleState?.round ?? 1)}
+      {coachLine && (
+        <div
+          className={styles.storyCoach}
+          role="status"
+          data-story-coach={coachLine.speaker}
+          data-coach-target={coachLine.target}
+        >
+          <p className={styles.storyCoachBubble}>
+            <span className={styles.storyCoachStep}>{coachLine.step}</span>
+            <strong>{coachLine.speaker}:</strong> {coachLine.text}
+          </p>
+          <StoryCharacterFigure
+            name={coachLine.speaker}
+            active
+            className={styles.storyCoachFigure}
+          />
         </div>
       )}
       {/* ── Battle end / rewards ─────────────────── */}
@@ -3042,7 +3069,12 @@ function BattleArenaInner({
               {story &&
                 storyResult === "completed" &&
                 storyAfterIndex < story.stage.dialogueAfter.length && (
-                  <div className={styles.storyAfterScene}>
+                  <div
+                    className={styles.storyAfterScene}
+                    style={{
+                      backgroundImage: `linear-gradient(var(--story-after-veil), var(--story-after-veil)), url(${story.stage.background})`,
+                    }}
+                  >
                     <StorySpeech
                       line={
                         storyAfterIndex >= 0
@@ -3050,6 +3082,7 @@ function BattleArenaInner({
                           : null
                       }
                       cast={storyCastOf(story.stage.dialogueAfter)}
+                      compact
                     />
                     <div className={styles.storyAfterCard}>
                       {storyAfterIndex < 0 && (
@@ -4318,7 +4351,7 @@ function BattleArenaInner({
               type="button"
               className={`${styles.cardsDrawerButton} ${
                 handDrawerOpen ? styles.cardsDrawerButtonOpen : ""
-              }`}
+              } ${coachLine?.target === "deck" ? styles.tutorialTarget : ""}`}
               aria-label={
                 handDrawerOpen && drawerSlotFilter === null
                   ? `Fechar deck (${allCards.length} cartas na mão)`
@@ -4353,7 +4386,7 @@ function BattleArenaInner({
           </div>
         </div>
 
-        <div className={styles.skillZone}>
+        <div className={`${styles.skillZone} ${coachLine?.target === "skill" ? styles.tutorialTarget : ""}`}>
           {/* Olho dos slots do oponente (30/12): acima das skills,
               canto direito com margem pequena — apertável, fora
               do campo. */}

@@ -442,6 +442,14 @@
   --story-cast-height-end: 230px;
   --story-cast-height-end-compact: 160px;
   --story-character-max-width-end: 190px;
+  /* Tutorial em batalha (30/12): Edran/Tharok grandes em cena,
+     balão acima deles, sem cobrir faixa de deck/skills. */
+  --story-coach-height: min(42dvh, 340px);
+  --story-coach-height-compact: min(44dvh, 170px);
+  --story-coach-bubble-width: min(480px, 92vw);
+  /* Conversa pós-fase: fundo próprio da fase com véu dark,
+     nunca a arena vazando atrás do elenco. */
+  --story-after-veil: color-mix(in srgb, var(--color-black) 45%, transparent);
   --grade-badge-size-sm: 24px;
   --grade-badge-size-md: 30px;
   --grade-badge-size-lg: 36px;

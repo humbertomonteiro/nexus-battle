@@ -541,3 +541,4 @@ Elenco da história protagonista (30/12): altura nos tokens
 paisagem até 52dvh, bem maior que o elenco perdido do print,
 sem cobrir caixa, botões ou placas de nome; fim de missão
 usa a versão compacta maior (`--story-cast-height-end*`).
+- Tutorial em batalha (storyCoach): Edran/Tharok grandes em cena com balão e passo atual, um passo por vez respeitando mana/turno (nunca pede card sem mana), alvo pulsando dourado; conversa pós-fase com fundo próprio da fase e véu dark.
