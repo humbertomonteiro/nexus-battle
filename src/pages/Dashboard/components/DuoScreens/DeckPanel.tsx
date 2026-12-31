@@ -638,6 +638,7 @@ export default function DeckPanel({
           {/* Selecionador de baixo: fica aberto escolhendo, a
               carta escolhida sobe para o de cima. */}
           <CardShowcase
+            placement="fullScreen"
             title="Cards"
             subtitle={`${available.length} cards · clique põe · clique de novo tira · segure p/ detalhes`}
             ariaLabel={`Cards para montar ${editing.name}`}

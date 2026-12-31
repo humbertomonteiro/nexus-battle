@@ -80,8 +80,11 @@ export default function CardShowcase({
    * continuarem clicáveis, mas tocar fora fecha — menos em
    * card, slot, detalhe e botão, que têm ação própria. */
   closeOnOutsidePointer?: boolean;
-  /** bottom: largura total; aboveStrip: sobre a faixa da batalha. */
-  placement?: "bottom" | "aboveStrip";
+  /** bottom: largura total; aboveStrip: sobre a faixa da batalha;
+   * fullScreen: tela inteira acima dos menus (montar deck,
+   * 31/12 — faixa do deck no topo, seletor preenchendo o resto;
+   * os outros seletores entram um por um depois do playtest). */
+  placement?: "bottom" | "aboveStrip" | "fullScreen";
   /** Peça com selo meio fora dos dois lados (relíquia):
    * gap largo para grau/raridade nunca se sobreporem. */
   wideGap?: boolean;
@@ -148,11 +151,16 @@ export default function CardShowcase({
       <section
         ref={panelRef}
         className={`${styles.panel} ${
-          placement === "aboveStrip" ? styles.aboveStrip : ""
+          placement === "aboveStrip"
+            ? styles.aboveStrip
+            : placement === "fullScreen"
+              ? styles.fullScreen
+              : ""
         }`}
         role="dialog"
         aria-label={ariaLabel}
         data-card-showcase=""
+        data-showcase-placement={placement}
         {...dataAttrs}
       >
         <div className={styles.head}>
@@ -469,7 +477,9 @@ export function CardHoverPreview({
     Math.max(left + width / 2 - detailWidth / 2, 8),
     Math.max(8, viewport - detailWidth - 8),
   );
-  return (
+  // Portal no body como o seletor: dentro do centro, o hover
+  // ficava atrás do seletor em portal (30/12).
+  return createPortal(
     <div
       className={styles.hoverPreview}
       style={{ left, width } as CSSProperties}
@@ -493,7 +503,8 @@ export function CardHoverPreview({
           <Card card={card} disabled={disabled} variant="plain" />
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 
@@ -506,7 +517,9 @@ export function PressPreviewOverlay({
   label: string;
   children: ReactNode;
 }) {
-  return (
+  // Portal no body como o seletor (30/12): pressionar mostrava
+  // o detalhe ATRÁS do seletor em portal — parecia removido.
+  return createPortal(
     <div
       className={styles.pressOverlay}
       data-card-press-preview=""
@@ -514,7 +527,8 @@ export function PressPreviewOverlay({
       aria-label={label}
     >
       {children}
-    </div>
+    </div>,
+    document.body,
   );
 }
 

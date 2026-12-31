@@ -364,6 +364,11 @@
      para selo de uma nunca tocar o da vizinha (28/12). */
   --showcase-track-gap: 0.7rem;
   --showcase-track-gap-wide: calc(var(--grade-badge-size-md) + 0.75rem);
+  /* Seletor tela inteira do montar deck (31/12): reserva no
+     topo para a faixa do deck (Salvar/fechar + tipos + cards
+     de verdade) sem esconder busca/filtros do seletor. */
+  --showcase-full-top-reserve: 15rem;
+  --showcase-full-top-reserve-compact: 9.75rem;
   /* Boxes de deck usando todo o painel: tipos em 3 colunas x
      2 linhas com ícone maior e gasto de mana em 5 colunas x
      2 linhas, cristal com o custo dentro como no card e a
@@ -561,7 +566,8 @@
   /* Seletores/popups (30/12): acima dos menus laterais
      (rail/menu z6). O centro tem z1 e prenderia o fixed do
      seletor atrás dos menus; com seletor/popup aberto o
-     centro sobe para --z-selector-panel via :has(). */
+     centro sobe para --z-selector-panel via :has(); seletor e
+     detalhe hover/pressionar vão em portal no body. */
   --z-selector-backdrop: 60;
   --z-selector-panel: 61;
   --z-popup: 70;

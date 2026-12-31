@@ -447,6 +447,11 @@
 .pickCard > div:first-child {
   width: min(128px, 30dvh);
 }
+/* Tela inteira (31/12): card maior usando o espaço que sobra
+   abaixo da faixa do deck, sem vão morto no meio. */
+:global([data-showcase-placement="fullScreen"]) .pickCard > div:first-child {
+  width: min(168px, 34dvh);
+}
 .pickCard:hover {
   transform: translateY(-6px);
   border-color: var(--border-gold);
@@ -569,7 +574,10 @@
     min-height: 32px;
     flex-basis: 150px;
   }
-  .pickCard > div:first-child {
+  .pickCard > div:first-child,
+  :global([data-showcase-placement="fullScreen"])
+    .pickCard
+    > div:first-child {
     width: min(72px, 19dvh);
   }
   .pickCard {

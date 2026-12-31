@@ -234,9 +234,10 @@ Não faça design “de qualquer jeito” nem recrie um padrão local para uma t
   ou arma para descartar e inativa com escudo nos dois slots;
   sem símbolo de reação no card; perneira nunca tem debuff de
   velocidade. Seletores/popups acima dos menus laterais
-  (`--z-selector-*`): `CardShowcase` e faixa de cima do deck
-  em portal no `body` — o `:has()` que subia o centro não
-  segurou no mobile (forja 30/12); centro z1, menus z6. Menu: Relíquias manopla, Forja martelo, Decks
+  (`--z-selector-*`): `CardShowcase`, faixa de cima do deck e detalhe
+  de card (hover/pressionar) em portal no `body` — detalhe
+  fora do portal fica atrás do seletor (forja 30/12);
+  centro z1, menus z6. Menu: Relíquias manopla, Forja martelo, Decks
   cards, Nexian cabeça do Drakony; raças são cabeças (dragão,
   lobo, inseto com ferrões, chifres, guelras+gota, alongada de
   fumaça) no `PeopleIcon` único.

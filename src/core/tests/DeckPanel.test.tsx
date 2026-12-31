@@ -269,7 +269,12 @@ describe("aba decks redesenhada", () => {
         );
         await new Promise((resolve) => setTimeout(resolve, 420));
       });
-      expect(document.querySelector("[data-card-press-preview]")).toBeTruthy();
+      const pressPreview = document.querySelector(
+        "[data-card-press-preview]"
+      );
+      expect(pressPreview).toBeTruthy();
+      // Portal no body como o seletor: detalhe nunca atrás dele.
+      expect(pressPreview?.parentElement).toBe(document.body);
       await act(async () => {
         window.dispatchEvent(new Event("pointerup"));
       });
@@ -314,6 +319,11 @@ describe("aba decks redesenhada", () => {
     // dos menus laterais (30/12).
     const showcase = document.querySelector("[data-card-showcase]");
     expect(showcase?.parentElement).toBe(document.body);
+    // Montar deck é tela inteira acima dos menus (31/12);
+    // os outros seletores entram um por um depois.
+    expect(showcase?.getAttribute("data-showcase-placement")).toBe(
+      "fullScreen"
+    );
     const strip = document.querySelector("[data-deck-top-strip]");
     expect(strip?.parentElement).toBe(document.body);
     expect(
