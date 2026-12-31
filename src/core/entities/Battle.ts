@@ -270,6 +270,14 @@ export interface BattleState {
 export interface BattleOptions {
   /** Teto de sinergia por lado (fases 1-3: 30, sem evolução). */
   synergyCap?: { player1: number; player2: number };
+  /**
+   * Tutorial da fase 1 (Humberto, 31/12): roteiro garantido —
+   * jogador abre os rounds 1 e 2 (a Amber é mais rápida e
+   * roubaria a primeira lição) e o primeiro golpe dela acerta
+   * sem crítico, para a janela de reação do escudo sempre abrir
+   * com a mana que sobrou. Fora do tutorial, nada muda.
+   */
+  tutorialPhase1?: boolean;
 }
 
 export class Battle {
@@ -361,6 +369,7 @@ export class Battle {
     reason: string;
   } | null = null;
   private synergyCap: { player1: number; player2: number };
+  private tutorialPhase1: boolean;
   private turnQueue: { side: BattleSide; extra: boolean }[] = [];
   private queueIndex = 0;
   private extraAction = { player1: false, player2: false };
@@ -441,6 +450,7 @@ export class Battle {
     options: BattleOptions = {}
   ) {
     this.synergyCap = options.synergyCap ?? { player1: 100, player2: 100 };
+    this.tutorialPhase1 = options.tutorialPhase1 ?? false;
     this.player1 = new Player(this.preparePlayerForBattle(p1Props));
     this.player2 = new Player(this.preparePlayerForBattle(p2Props));
     // Suporte travado na história (Fase 11): não entra em
@@ -556,6 +566,12 @@ export class Battle {
       );
       return draw;
     });
+    // Tutorial fase 1: o jogador abre os dois primeiros rounds
+    // para a lição seguir a ordem habilidade -> reação -> arma,
+    // mesmo a Amber sendo mais rápida que o Ignis estágio I.
+    if (this.tutorialPhase1 && this.round <= 2) {
+      order.sort((a, b) => (a === "player1" ? -1 : b === "player1" ? 1 : 0));
+    }
     // Teto suave (28/12): ordem usa velocidade cheia; a ação
     // extra amolece o bônus acima de +30% da base (metade) e
     // continua exigindo o dobro efetivo, 1 por round.
@@ -1091,9 +1107,9 @@ export class Battle {
     // greaves/gauntlets/shield only on a hit that would land.
     if (!skill.healPercent && skill.damage > 0) {
       const estimated = this.estimateFor(player, skill);
-      const critical =
+      let critical =
         Math.random() * 100 < attacker.getEffectiveStat("critical");
-      const naturalDodge =
+      let naturalDodge =
         this.passiveManager.rollNaturalDodge(defender) ??
         (Math.random() * 100 <
         this.battleActor.missChance(attacker, defender, skill)
@@ -1102,6 +1118,17 @@ export class Battle {
               message: `💨 ${defender.name} desviou do ataque ${skill.name}!`,
             }
           : null);
+      // Tutorial fase 1: o primeiro golpe da Amber é de treino —
+      // acerta, sem crítico, para a reação de escudo sempre ser
+      // solicitada (golpe que desviasse não pediria nada).
+      if (
+        this.tutorialPhase1 &&
+        player === "player2" &&
+        this.round === 1
+      ) {
+        critical = false;
+        naturalDodge = null;
+      }
       if (
         !naturalDodge &&
         (this.reactiveOptions(targetPlayer).length > 0 ||

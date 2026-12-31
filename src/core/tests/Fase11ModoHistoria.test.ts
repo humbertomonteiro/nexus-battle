@@ -133,35 +133,89 @@ describe("Fase 11 — estrutura do capítulo 1", () => {
     expect(STORY_CHAPTER1[4].dialogueAfter.at(-1)?.text).toContain("traidor");
   });
 
-  test("tutorial fase 1: escudo, habilidade sem mana, arma no round 2", () => {
+  test("tutorial fase 1: habilidade, reação, stats, arma, stats, ataque", () => {
     const stage = STORY_CHAPTER1[0];
     const base = { round: 1, mana: 1, manaCap: 1, isPlayerTurn: true, pendingReaction: false };
-    // Passo 1: escudo pelo deck, 1 de mana.
+    // Passo 1: Tharok à esquerda, só as habilidades em cena.
     let coach = storyCoach(stage, emptyStoryFlags(), base)!;
-    expect(coach.step).toBe("Passo 1 de 3");
-    expect(coach.target).toBe("deck");
-    expect(coach.text).toContain("ESCUDO");
-    // Escudo materializado, mana zerada: NUNCA pede a arma agora;
-    // o passo é a habilidade para passar o turno.
-    const flags = { ...emptyStoryFlags(), shieldMaterialized: true };
-    coach = storyCoach(stage, flags, { ...base, mana: 0 })!;
-    expect(coach.step).toBe("Passo 2 de 3");
+    expect(coach.id).toBe("skill");
+    expect(coach.speaker).toBe("Tharok");
+    expect(coach.side).toBe("left");
     expect(coach.target).toBe("skill");
-    expect(coach.text).toContain("mana acabou");
-    expect(coach.text).not.toContain("materialize uma ARMA");
-    // Round 2 com 2 de mana: agora a arma.
-    coach = storyCoach(stage, flags, { ...base, round: 2, mana: 2, manaCap: 2 })!;
-    expect(coach.step).toBe("Passo 3 de 3");
+    expect(coach.text).toContain("passa o turno");
+    // Habilidade usada: oponente age sem véu/coach em cena.
+    const afterSkill = { ...emptyStoryFlags(), skillUsed: true, skillsUsed: 1 };
+    coach = storyCoach(stage, afterSkill, { ...base, isPlayerTurn: false })!;
+    expect(coach.id).toBe("opponent");
+    // Reação: Tharok à direita, slots + mana, mana que sobrou.
+    coach = storyCoach(stage, afterSkill, { ...base, isPlayerTurn: false, pendingReaction: true })!;
+    expect(coach.id).toBe("reaction");
+    expect(coach.side).toBe("right");
+    expect(coach.target).toBe("slots");
+    expect(coach.text).toContain("mana sobe de 1 em 1");
+    expect(coach.text).toContain("duas mãos tivessem armas");
+    // Stats antes: placa, depois detalhe com Entendi.
+    const afterShield = { ...afterSkill, shieldReaction: true, shieldMaterialized: true };
+    const round2 = { ...base, round: 2, mana: 2, manaCap: 2 };
+    coach = storyCoach(stage, afterShield, round2)!;
+    expect(coach.id).toBe("statsBefore");
+    expect(coach.target).toBe("plate");
+    coach = storyCoach(stage, afterShield, { ...round2, detailOpen: true })!;
+    expect(coach.target).toBe("detail");
+    expect(coach.confirmLabel).toBe("Entendi");
+    expect(coach.text).toContain("ATK F e ATK E");
+    // Arma pelo deck; com seletor aberto, texto da escolha.
+    coach = storyCoach(stage, afterShield, { ...round2, statsBeforeSeen: true })!;
+    expect(coach.id).toBe("weapon");
     expect(coach.target).toBe("deck");
-    expect(coach.text).toContain("ARMA");
-    // Turno do oponente e reação têm passo próprio, sem pedir card.
-    expect(storyCoach(stage, flags, { ...base, isPlayerTurn: false })?.target).toBe("wait");
-    expect(storyCoach(stage, flags, { ...base, pendingReaction: true })?.target).toBe("reaction");
+    coach = storyCoach(stage, afterShield, { ...round2, statsBeforeSeen: true, drawerOpen: true })!;
+    expect(coach.text).toContain("Escolha uma ARMA");
+    // Stats depois da arma e ataque final encerra o roteiro.
+    const afterWeapon = { ...afterShield, weaponMaterialized: true };
+    coach = storyCoach(stage, afterWeapon, { ...round2, statsBeforeSeen: true })!;
+    expect(coach.id).toBe("statsAfter");
+    coach = storyCoach(stage, afterWeapon, { ...round2, statsBeforeSeen: true, statsAfterSeen: true })!;
+    expect(coach.id).toBe("attack");
+    expect(coach.side).toBe("left");
+    const done = { ...afterWeapon, skillsUsed: 2 };
+    expect(storyCoach(stage, done, { ...round2, statsBeforeSeen: true, statsAfterSeen: true })).toBeNull();
+    // Fim da missão pelo roteiro completo, sem esperar HP cair.
+    expect(storyOutcome(stage, snap(), done)).toBe("completed");
+    expect(storyOutcome(stage, snap(), afterWeapon)).toBeNull();
+    // Deck da fase 1 sempre tem escudo de 1 e arma até 2 de mana.
+    const pricey = storyPlayerDeck(stage, starterCards.filter((c) => c.name === "Espada Sombria"));
+    expect(pricey.some((c) => c.cardType === "shield" && c.manaCost <= 1)).toBe(true);
+    expect(pricey.some((c) => c.cardType === "weapon" && c.manaCost <= 2)).toBe(true);
     // Nenhuma fase do capítulo 1 pede card com mana zerada.
-    for (const st of STORY_CHAPTER1) {
+    for (const st of STORY_CHAPTER1.slice(1)) {
       const c = storyCoach(st, emptyStoryFlags(), { ...base, mana: 0 });
       if (c) expect(c.target).not.toBe("deck");
     }
+  });
+
+  test("tutorial fase 1 no núcleo: jogador abre e reação sempre abre", () => {
+    const stage = STORY_CHAPTER1[0];
+    const player = makePlayer();
+    const battle = new Battle(
+      { ...player.toProps(), deckBattle: storyPlayerDeck(stage, starterCards) },
+      storyOpponent(stage),
+      { synergyCap: { player1: 30, player2: 30 }, tutorialPhase1: true }
+    );
+    // Amber (vel 24) é mais rápida que Ignis (23), mas a lição
+    // começa pelo jogador.
+    expect(battle.getBattleState().currentTurn).toBe("player1");
+    const skill = battle.getAvailableSkills("player1").find((s) => s.damage > 0)!;
+    battle.executeSkillAction("player1", skill);
+    expect(battle.getBattleState().currentTurn).toBe("player2");
+    // Golpe da Amber: janela de reação do escudo sempre abre,
+    // com a mana que o jogador guardou no round 1.
+    const amberSkill = battle.getAvailableSkills("player2").find((s) => s.damage > 0 && !s.field)!;
+    const result = battle.executeSkillAction("player2", amberSkill);
+    expect(result.pendingReaction).toBe(true);
+    const pending = battle.getPendingReaction()!;
+    expect(pending.decisionSide).toBe("player1");
+    expect(pending.reactiveCards.some((c) => c.cardType === "shield")).toBe(true);
+    expect(pending.criticalIncoming).toBe(false);
   });
 
   test("fase só abre com a anterior concluída; primeira sempre aberta", () => {

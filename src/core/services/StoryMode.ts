@@ -1318,10 +1318,13 @@ export function storyPlayerDeck(
     stage.playerCardTypes!.includes(card.cardType)
   );
   // Deck sem arma/escudo não pode travar o tutorial: completa
-  // com o básico do catálogo.
-  if (!filtered.some((c) => c.cardType === "shield"))
+  // com o básico do catálogo. E o roteiro da fase 1 precisa de
+  // escudo pagável com a mana que sobra no round 1 (1) e arma
+  // pagável no round 2 (até 2) — deck só com peça cara ganha o
+  // básico junto, sem tirar nada do jogador.
+  if (!filtered.some((c) => c.cardType === "shield" && c.manaCost <= 1))
     filtered.push(cardByName("Escudo de Ferro")!);
-  if (!filtered.some((c) => c.cardType === "weapon"))
+  if (!filtered.some((c) => c.cardType === "weapon" && c.manaCost <= 2))
     filtered.push(cardByName("Espada Curta")!);
   return filtered.filter(Boolean);
 }
@@ -1350,8 +1353,20 @@ export type StoryOutcome =
  */
 export function storyOutcome(
   stage: StoryStageDef,
-  snap: StoryBattleSnapshot
+  snap: StoryBattleSnapshot,
+  flags?: StoryFlags
 ): StoryOutcome {
+  // Tutorial fase 1 (31/12): a missão encerra quando o roteiro
+  // completa — habilidade, reação de escudo, arma e o ataque
+  // final — sem esperar alguém cair a 35% de HP.
+  if (
+    stage.number === 1 &&
+    flags &&
+    flags.shieldReaction &&
+    flags.weaponMaterialized &&
+    flags.skillsUsed >= 2
+  )
+    return "completed";
   // Nas fases roteirizadas o professor para antes da queda
   // virar derrota; só fuga (3) e chefe (5) derrubam de verdade.
   if (snap.playerDown)
@@ -1393,6 +1408,8 @@ export interface StoryFlags {
   anyCardMaterialized: boolean;
   weaponMaterialized: boolean;
   skillUsed: boolean;
+  /** Quantas habilidades o jogador já usou (tutorial fase 1). */
+  skillsUsed: number;
   evolved: boolean;
 }
 
@@ -1404,6 +1421,7 @@ export const emptyStoryFlags = (): StoryFlags => ({
   anyCardMaterialized: false,
   weaponMaterialized: false,
   skillUsed: false,
+  skillsUsed: 0,
   evolved: false,
 });
 
@@ -1448,10 +1466,26 @@ export function storyStars(
 export interface StoryCoachLine {
   speaker: "Edran Veyl" | "Tharok";
   text: string;
-  /** "Passo 1 de 3" — um passo por vez, nunca dois pedidos. */
+  /** "Passo 1 de 6" — um passo por vez, nunca dois pedidos. */
   step: string;
-  /** Onde o jogador age agora (destaque na tela). */
-  target: "deck" | "skill" | "reaction" | "wait";
+  /** Onde o jogador age agora (recorte do véu na fase 1). */
+  target: "deck" | "skill" | "reaction" | "slots" | "plate" | "detail" | "wait";
+  /**
+   * Fase 1 (31/12): id do passo do roteiro com véu escuro
+   * recortando só a área ativa; quem ensina fica grande no
+   * lado oposto ao recorte. Sem id = coach antigo (fases 2-5).
+   */
+  id?:
+    | "skill"
+    | "opponent"
+    | "reaction"
+    | "statsBefore"
+    | "weapon"
+    | "statsAfter"
+    | "attack";
+  side?: "left" | "right";
+  /** Botão de confirmação no balão (passos de olhar stats). */
+  confirmLabel?: string;
 }
 
 export interface StoryCoachContext {
@@ -1460,6 +1494,13 @@ export interface StoryCoachContext {
   manaCap: number;
   isPlayerTurn: boolean;
   pendingReaction: boolean;
+  /** Fase 1: já olhou os stats antes/depois da arma. */
+  statsBeforeSeen?: boolean;
+  statsAfterSeen?: boolean;
+  /** Detalhe do nexian do jogador aberto agora. */
+  detailOpen?: boolean;
+  /** Seletor de cards aberto (passo da arma). */
+  drawerOpen?: boolean;
 }
 
 /**
@@ -1476,6 +1517,103 @@ export function storyCoach(
   ctx: StoryCoachContext
 ): StoryCoachLine | null {
   if (stage.chapter !== 1) return null;
+  // Fase 1 (Humberto, 31/12): roteiro com véu recortando só a
+  // área ativa — habilidade passa o turno, oponente age, reação
+  // de escudo com a mana que sobrou, stats antes/depois da arma
+  // e o ataque final encerra a missão. Um passo por vez.
+  if (stage.number === 1) {
+    if (ctx.pendingReaction)
+      return {
+        id: "reaction",
+        speaker: "Tharok",
+        side: "right",
+        step: "Passo 2 de 6",
+        target: "slots",
+        text: `A mana sobe de 1 em 1 a cada round — e a que sobra é sua defesa: você guardou ${ctx.mana} de mana, então reaja com o ESCUDO no slot que brilha. Se as duas mãos tivessem armas, o escudo entraria por cima, descartando uma. Escudo na hora certa salva o parceiro.`,
+      };
+    if (!flags.skillUsed) {
+      if (!ctx.isPlayerTurn)
+        return {
+          id: "opponent",
+          speaker: "Tharok",
+          side: "left",
+          step: "Turno do oponente",
+          target: "wait",
+          text: "Observe o movimento dela.",
+        };
+      return {
+        id: "skill",
+        speaker: "Tharok",
+        side: "left",
+        step: "Passo 1 de 6",
+        target: "skill",
+        text: "Aqui são as habilidades do seu nexian — conforme o estágio, ele ganha mais. É a habilidade que passa o turno: escolha uma e ataque a Amber. E guarde a mana: ela vai fazer falta já já.",
+      };
+    }
+    if (!flags.shieldReaction)
+      return {
+        id: "opponent",
+        speaker: "Tharok",
+        side: "right",
+        step: "Turno do oponente",
+        target: "wait",
+        text: "Agora ela se move. Prepare o escudo.",
+      };
+    if (!ctx.isPlayerTurn)
+      return {
+        id: "opponent",
+        speaker: "Edran Veyl",
+        side: "right",
+        step: "Turno do oponente",
+        target: "wait",
+        text: "Observe. Quando o turno voltar, sua mana enche de novo.",
+      };
+    if (!ctx.statsBeforeSeen)
+      return {
+        id: "statsBefore",
+        speaker: "Edran Veyl",
+        side: "right",
+        step: "Passo 3 de 6",
+        target: ctx.detailOpen ? "detail" : "plate",
+        confirmLabel: ctx.detailOpen ? "Entendi" : undefined,
+        text: ctx.detailOpen
+          ? "Guarde esses números: ATK F e ATK E são o ataque do Ignis sem arma nenhuma. Dica: quem conhece os próprios stats sabe a hora de aumentar o ataque — e a de se defender."
+          : "Antes da arma, conheça seu parceiro: toque na placa do Ignis, no canto superior esquerdo, e olhe os stats dele.",
+      };
+    if (!flags.weaponMaterialized)
+      return {
+        id: "weapon",
+        speaker: "Edran Veyl",
+        side: "right",
+        step: "Passo 4 de 6",
+        target: "deck",
+        text: ctx.drawerOpen
+          ? "Escolha uma ARMA e materialize. Repare no ATK dela: é isso que vai somar no Ignis. Gastar bem a mana é metade da luta — a outra metade é saber quando guardar."
+          : `Round ${ctx.round}: sua mana encheu para ${ctx.manaCap}. Abra o Deck e materialize uma ARMA — arma aumenta os stats ofensivos do parceiro.`,
+      };
+    if (!ctx.statsAfterSeen)
+      return {
+        id: "statsAfter",
+        speaker: "Edran Veyl",
+        side: "right",
+        step: "Passo 5 de 6",
+        target: ctx.detailOpen ? "detail" : "plate",
+        confirmLabel: ctx.detailOpen ? "Entendi" : undefined,
+        text: ctx.detailOpen
+          ? "Viu? O ATK subiu com a arma equipada — o número depois da seta é o Ignis armado. Equipamento certo, na hora certa, muda a luta."
+          : "Arma na mão. Toque de novo na placa do Ignis e compare os stats com os de antes.",
+      };
+    if (flags.skillsUsed < 2)
+      return {
+        id: "attack",
+        speaker: "Tharok",
+        side: "left",
+        step: "Passo 6 de 6",
+        target: "skill",
+        text: "Agora ataque de novo, com a arma equipada — e sinta a diferença. Depois disso, o treino acaba.",
+      };
+    return null;
+  }
   if (ctx.pendingReaction)
     return {
       speaker: "Tharok",
@@ -1497,47 +1635,6 @@ export function storyCoach(
     text: `Sua mana acabou (${ctx.mana}/${ctx.manaCap}). Use uma habilidade do Ignis para passar o turno — ${peca} fica para o próximo round, com mais mana.`,
   });
   switch (stage.number) {
-    case 1: {
-      if (!flags.shieldMaterialized && !flags.weaponMaterialized) {
-        if (ctx.mana < 1) return semMana("o escudo");
-        return {
-          speaker: "Tharok",
-          step: "Passo 1 de 3",
-          target: "deck",
-          text: `Abra o Deck (botão embaixo, à esquerda) e materialize um ESCUDO. Custa 1 de mana — no round 1 você tem ${ctx.manaCap}.`,
-        };
-      }
-      if (flags.shieldMaterialized && !flags.weaponMaterialized) {
-        if (ctx.mana < 1)
-          return {
-            speaker: "Edran Veyl",
-            step: "Passo 2 de 3",
-            target: "skill",
-            text: "Escudo no corpo. A mana acabou, então a arma espera: use uma habilidade do Ignis e passe o turno. No round 2 você terá 2 de mana.",
-          };
-        return {
-          speaker: "Edran Veyl",
-          step: "Passo 3 de 3",
-          target: "deck",
-          text: "Agora sim: abra o Deck e materialize uma ARMA. Depois, ataque com uma habilidade.",
-        };
-      }
-      if (flags.weaponMaterialized && !flags.shieldMaterialized) {
-        if (ctx.mana < 1) return semMana("o escudo");
-        return {
-          speaker: "Tharok",
-          step: "Passo 3 de 3",
-          target: "deck",
-          text: "Arma na mão. Agora o ESCUDO pelo Deck — proteger o parceiro vem antes de atacar de novo.",
-        };
-      }
-      return {
-        speaker: "Edran Veyl",
-        step: "Treino livre",
-        target: "skill",
-        text: "Escudo e arma prontos. Ataque com uma habilidade e veja o escudo segurar o golpe dela.",
-      };
-    }
     case 2:
       if (!flags.armorMaterialized) {
         if (ctx.mana < 1) return semMana("a armadura");

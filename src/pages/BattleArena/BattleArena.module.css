@@ -13890,3 +13890,127 @@
 @media (max-height: 500px) and (orientation: landscape) {
   .storyTutorial .storyTutorialFigure img { height: 72px; }
 }
+
+/* Tutorial fase 1 (Humberto, 31/12): véu escuro sobre a
+   batalha inteira recortando só a área do passo (painéis ao
+   redor do alvo medido bloqueiam o resto); quem ensina fica
+   grande (~80% da altura) no lado oposto ao recorte, por
+   cima do véu, com o balão no topo do mesmo lado. */
+.tutorialVeil {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-tutorial-veil);
+  pointer-events: none;
+}
+.tutorialVeilPanel {
+  position: absolute;
+  background: var(--tutorial-veil);
+  pointer-events: auto;
+}
+.tutorialCutoutRing {
+  position: absolute;
+  border: 2px solid var(--color-gold-400);
+  border-radius: var(--radius-box);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-black) 55%, transparent),
+    0 0 22px color-mix(in srgb, var(--color-gold-400) 45%, transparent);
+  pointer-events: none;
+  animation: tutorialTargetPulse 1.1s ease-in-out infinite;
+}
+.tutorialCoach {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-tutorial-coach);
+  pointer-events: none;
+}
+.tutorialCoach .tutorialFigure {
+  position: absolute;
+  bottom: 0;
+  height: var(--tutorial-figure-height);
+  max-width: 48vw;
+  flex: none;
+  animation: storyCoachIn 240ms ease both;
+}
+.tutorialCoachLeft .tutorialFigure { left: var(--space-3); }
+.tutorialCoachRight .tutorialFigure { right: var(--space-3); }
+.tutorialBubble {
+  position: absolute;
+  top: var(--space-4);
+  width: var(--tutorial-bubble-width);
+  box-sizing: border-box;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius-box-large);
+  background: var(--popup-bg);
+  box-shadow: var(--popup-shadow);
+  font-family: var(--font-body);
+  font-size: 1.02rem;
+  line-height: 1.45;
+  color: var(--color-text-soft);
+  text-align: left;
+  z-index: 3;
+  animation: storyCoachIn 240ms ease both;
+}
+.tutorialCoachLeft .tutorialBubble { left: var(--space-4); }
+.tutorialCoachRight .tutorialBubble { right: var(--space-4); }
+.tutorialBubble strong {
+  color: var(--color-gold-200);
+  font-family: var(--font-title);
+}
+.tutorialConfirm {
+  display: block;
+  margin: var(--space-3) 0 0 auto;
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--button-primary-border);
+  border-radius: var(--button-radius);
+  background: var(--button-primary-bg);
+  color: var(--button-primary-text);
+  font-family: var(--font-ui);
+  font-weight: 700;
+  cursor: pointer;
+  pointer-events: auto;
+}
+/* Seletor aberto no passo da arma: só o balão, no topo e
+   acima do seletor (portal), sem cobrir os cards. */
+.tutorialCoachDrawer {
+  z-index: var(--z-popup);
+}
+.tutorialCoachDrawer .tutorialBubble {
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+}
+/* Durante o roteiro, olho dos slots do oponente não distrai;
+   na reação, o Deck fica fora (só slots + mana em cena). */
+.arenaContainer[data-tutorial-step] .opponentSlotsToggle {
+  pointer-events: none;
+}
+.arenaContainer[data-tutorial-step="reaction"] .cardsDrawerButton {
+  pointer-events: none;
+  filter: saturate(0.35) brightness(0.65);
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  /* Passo de stats no mobile: detalhe usa a altura toda para
+     os números aparecerem sem rolar. */
+  .arenaContainer[data-tutorial-step^="stats"] .plateDetails {
+    top: var(--space-2);
+    max-height: calc(100dvh - var(--space-4));
+  }
+  .tutorialCoach .tutorialFigure {
+    height: var(--tutorial-figure-height-compact);
+    max-width: 44vw;
+  }
+  .tutorialBubble {
+    top: var(--space-2);
+    width: var(--tutorial-bubble-width-compact);
+    padding: var(--space-2) var(--space-3);
+    font-size: 0.86rem;
+    line-height: 1.35;
+  }
+  .tutorialCoachLeft .tutorialBubble { left: var(--space-2); }
+  .tutorialCoachRight .tutorialBubble { right: var(--space-2); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tutorialCutoutRing { animation: none; }
+  .tutorialBubble,
+  .tutorialCoach .tutorialFigure { animation: storyCoachIn 1ms linear both; }
+}

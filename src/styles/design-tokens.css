@@ -452,6 +452,16 @@
   --story-coach-height: min(42dvh, 340px);
   --story-coach-height-compact: min(44dvh, 170px);
   --story-coach-bubble-width: min(480px, 92vw);
+  /* Tutorial fase 1 (31/12): véu escuro recortando só a área
+     do passo, quem ensina ocupando ~80% da altura no lado
+     oposto ao recorte, por cima do véu. */
+  --tutorial-veil: color-mix(in srgb, var(--color-black) 72%, transparent);
+  --tutorial-figure-height: min(80dvh, 660px);
+  --tutorial-figure-height-compact: min(80dvh, 330px);
+  --tutorial-bubble-width: min(430px, 46vw);
+  --tutorial-bubble-width-compact: min(400px, 52vw);
+  --z-tutorial-veil: 40;
+  --z-tutorial-coach: 50;
   /* Conversa pós-fase: fundo próprio da fase com véu dark,
      nunca a arena vazando atrás do elenco. */
   --story-after-veil: color-mix(in srgb, var(--color-black) 45%, transparent);

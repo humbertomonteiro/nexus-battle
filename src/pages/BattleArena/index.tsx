@@ -592,6 +592,8 @@ function BattleArenaInner({
             player2: story.stage.synergyCap,
           }
         : undefined,
+    // Fase 1: roteiro do tutorial garantido (31/12).
+    tutorialPhase1: story?.stage.number === 1,
   });
 
   const [hitEffect, setHitEffect] = useState<Set<"player1" | "player2">>(
@@ -805,6 +807,73 @@ function BattleArenaInner({
   // ── Modo História (Fase 11): flags dos objetivos, desfecho
   // roteirizado e recompensa da fase no lugar da de treino.
   const [storyFlags, setStoryFlags] = useState<StoryFlags>(emptyStoryFlags);
+  /** Tutorial fase 1: stats olhados antes/depois da arma. */
+  const [tutorialStatsBeforeSeen, setTutorialStatsBeforeSeen] =
+    useState(false);
+  const [tutorialStatsAfterSeen, setTutorialStatsAfterSeen] = useState(false);
+  const arenaRef = useRef<HTMLDivElement>(null);
+  const [tutorialCutout, setTutorialCutout] = useState<{
+    left: number;
+    top: number;
+    width: number;
+    height: number;
+  } | null>(null);
+  const storyActionSeenRef = useRef(0);
+  /** Alvo atual do véu do tutorial (medido após cada render;
+   *  o efeito mora antes do retorno de carregamento). */
+  const tutorialMeasureRef = useRef<{
+    key: string;
+    target: string;
+    drawerOpen: boolean;
+  } | null>(null);
+  // Mede após todo render (alvo muda com o passo); só grava
+  // estado quando o retângulo muda, sem loop.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    const wanted = tutorialMeasureRef.current;
+    if (!wanted || wanted.drawerOpen) {
+      setTutorialCutout((prev) => (prev === null ? prev : null));
+      return;
+    }
+    const arena = arenaRef.current;
+    const target = arena?.querySelector<HTMLElement>(
+      `[data-tutorial-target="${wanted.target}"]`,
+    );
+    if (!arena || !target) return;
+    if (
+      wanted.target === "detail" &&
+      window.innerHeight <= 500 &&
+      target.dataset.tutorialScrolled !== wanted.key
+    ) {
+      target.dataset.tutorialScrolled = wanted.key;
+      target
+        .querySelector<HTMLElement>('button[aria-label^="ATK F"]')
+        ?.scrollIntoView({ block: "center" });
+    }
+    const a = arena.getBoundingClientRect();
+    const r = target.getBoundingClientRect();
+    const pad = 6;
+    const next = {
+      left: Math.max(0, r.left - a.left - pad),
+      top: Math.max(0, r.top - a.top - pad),
+      width: r.width + pad * 2,
+      height: r.height + pad * 2,
+    };
+    setTutorialCutout((prev) =>
+      prev &&
+      Math.abs(prev.left - next.left) < 1 &&
+      Math.abs(prev.top - next.top) < 1 &&
+      Math.abs(prev.width - next.width) < 1 &&
+      Math.abs(prev.height - next.height) < 1
+        ? prev
+        : next,
+    );
+  });
+  useEffect(() => {
+    const onResize = () => setTutorialCutout(null);
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
   const [storyResult, setStoryResult] = useState<"completed" | "defeat" | null>(
     null,
   );
@@ -824,6 +893,8 @@ function BattleArenaInner({
 
   useEffect(() => {
     if (!story || !lastAction) return;
+    if (storyActionSeenRef.current === lastAction.id) return;
+    storyActionSeenRef.current = lastAction.id;
     setStoryFlags((flags) => {
       const next = { ...flags };
       if (lastAction.actor === "player1" && lastAction.kind === "card") {
@@ -832,13 +903,20 @@ function BattleArenaInner({
         if (lastAction.cardType === "armor") next.armorMaterialized = true;
         if (lastAction.cardType === "weapon") next.weaponMaterialized = true;
       }
-      if (lastAction.actor === "player1" && lastAction.kind === "skill")
+      if (lastAction.actor === "player1" && lastAction.kind === "skill") {
         next.skillUsed = true;
+        next.skillsUsed = flags.skillsUsed + 1;
+      }
       if (lastAction.kind === "reaction" && lastAction.reactiveCardName) {
         // Reação do jogador: escudo reativo ou peça de armadura.
         next.anyReaction = true;
-        if (lastAction.reactiveCardType === "shield")
+        if (lastAction.reactiveCardType === "shield") {
           next.shieldReaction = true;
+          // Escudo reativo também é escudo materializado
+          // (estrela da fase 1).
+          next.shieldMaterialized = true;
+          next.anyCardMaterialized = true;
+        }
       }
       if (lastAction.evolvedSide === "player1") next.evolved = true;
       return next;
@@ -863,7 +941,7 @@ function BattleArenaInner({
 
   useEffect(() => {
     if (!story || !storySnapshot || storyResult) return;
-    const outcome = storyOutcome(story.stage, storySnapshot);
+    const outcome = storyOutcome(story.stage, storySnapshot, storyFlags);
     if (!outcome) return;
     setStoryResult(outcome);
     if (!battleOver) {
@@ -880,7 +958,7 @@ function BattleArenaInner({
       forceEnd(outcome === "defeat" ? "player2" : null, reason);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [story, battleState, storyResult]);
+  }, [story, battleState, storyResult, storyFlags]);
 
   const liveStars =
     story && storySnapshot
@@ -1796,7 +1874,11 @@ function BattleArenaInner({
     );
     executeAction({ type: "card", player: "player1", card });
     setPressItem(null);
-    if (!anotherPlayable) setHandDrawerOpen(false);
+    // Tutorial fase 1: materializou a arma, o seletor fecha
+    // para o passo dos stats aparecer (31/12).
+    const tutorialWeaponDone =
+      tutorialStep?.id === "weapon" && card.cardType === "weapon";
+    if (!anotherPlayable || tutorialWeaponDone) setHandDrawerOpen(false);
   };
 
   const handleBiologicalClick = (cardName: string) => {
@@ -1824,9 +1906,29 @@ function BattleArenaInner({
           manaCap: battleState.manaCaps.player1,
           isPlayerTurn: battleState.currentTurn === "player1",
           pendingReaction: Boolean(pendingForPlayer),
+          statsBeforeSeen: tutorialStatsBeforeSeen,
+          statsAfterSeen: tutorialStatsAfterSeen,
+          detailOpen: plateDetails === "player1",
+          drawerOpen: handDrawerOpen,
         })
       : null;
 
+  // Tutorial fase 1 (31/12): véu escuro sobre a batalha inteira
+  // recortando só a área do passo — mede o alvo real na tela e
+  // os painéis do véu bloqueiam o resto. No turno do oponente
+  // o véu e quem ensina saem de cena; com o seletor aberto o
+  // seletor (portal) manda e o véu some.
+  const tutorialStep =
+    story?.stage.number === 1 && coachLine?.id && coachLine.id !== "opponent"
+      ? coachLine
+      : null;
+  tutorialMeasureRef.current = tutorialStep
+    ? {
+        key: `${tutorialStep.id}:${tutorialStep.target}`,
+        target: tutorialStep.target,
+        drawerOpen: handDrawerOpen,
+      }
+    : null;
   const hpCostOf = (card: NexianCard) =>
     card.hpCostPercent
       ? Math.ceil((p1.activeNexian.stats.hpMax * card.hpCostPercent) / 100)
@@ -1955,6 +2057,7 @@ function BattleArenaInner({
             : ""
         }`}
         aria-expanded={open}
+        data-tutorial-target={side === "player1" ? "plate" : undefined}
         aria-label={`${
           side === "player1" ? "Sua dupla" : "Dupla oponente"
         }: ${nexian.name}. Toque para ${open ? "fechar" : "ver"} os detalhes`}
@@ -2046,6 +2149,7 @@ function BattleArenaInner({
             ? styles.plateDetailsLeft
             : styles.plateDetailsRight
         }`}
+        data-tutorial-target={side === "player1" ? "detail" : undefined}
         aria-label={`Detalhes de ${nexian.name}`}
         ref={(el) => {
           if (el) el.scrollTop = plateDetailsScrollRef.current[side] ?? 0;
@@ -2991,6 +3095,8 @@ function BattleArenaInner({
 
   return (
     <div
+      ref={arenaRef}
+      data-tutorial-step={tutorialStep?.id ?? undefined}
       className={styles.arenaContainer}
       style={
         story
@@ -3038,7 +3144,7 @@ function BattleArenaInner({
           )}
         </div>
       )}
-      {coachLine && (
+      {coachLine && !coachLine.id && (
         <div
           className={styles.storyCoach}
           role="status"
@@ -3054,6 +3160,94 @@ function BattleArenaInner({
             active
             className={styles.storyCoachFigure}
           />
+        </div>
+      )}
+      {/* Tutorial fase 1 (31/12): véu escuro recortando só a
+          área do passo; quem ensina grande no lado oposto,
+          por cima do véu. Turno do oponente: tudo sai. */}
+      {tutorialStep && tutorialCutout && !handDrawerOpen && (
+        <div className={styles.tutorialVeil} aria-hidden="true">
+          <span
+            className={styles.tutorialVeilPanel}
+            style={{ left: 0, top: 0, right: 0, height: tutorialCutout.top }}
+          />
+          <span
+            className={styles.tutorialVeilPanel}
+            style={{
+              left: 0,
+              top: tutorialCutout.top + tutorialCutout.height,
+              right: 0,
+              bottom: 0,
+            }}
+          />
+          <span
+            className={styles.tutorialVeilPanel}
+            style={{
+              left: 0,
+              top: tutorialCutout.top,
+              width: tutorialCutout.left,
+              height: tutorialCutout.height,
+            }}
+          />
+          <span
+            className={styles.tutorialVeilPanel}
+            style={{
+              left: tutorialCutout.left + tutorialCutout.width,
+              top: tutorialCutout.top,
+              right: 0,
+              height: tutorialCutout.height,
+            }}
+          />
+          <span
+            className={styles.tutorialCutoutRing}
+            style={{
+              left: tutorialCutout.left,
+              top: tutorialCutout.top,
+              width: tutorialCutout.width,
+              height: tutorialCutout.height,
+            }}
+          />
+        </div>
+      )}
+      {tutorialStep && (
+        <div
+          className={`${styles.tutorialCoach} ${
+            tutorialStep.side === "right"
+              ? styles.tutorialCoachRight
+              : styles.tutorialCoachLeft
+          } ${handDrawerOpen ? styles.tutorialCoachDrawer : ""}`}
+          role="status"
+          data-story-coach={tutorialStep.speaker}
+          data-coach-target={tutorialStep.target}
+          data-tutorial-coach={tutorialStep.id}
+        >
+          <div className={styles.tutorialBubble}>
+            <span className={styles.storyCoachStep}>{tutorialStep.step}</span>
+            <strong>{tutorialStep.speaker}:</strong> {tutorialStep.text}
+            {tutorialStep.confirmLabel && (
+              <button
+                type="button"
+                className={styles.tutorialConfirm}
+                onClick={() => {
+                  if (tutorialStep.id === "statsBefore")
+                    setTutorialStatsBeforeSeen(true);
+                  if (tutorialStep.id === "statsAfter")
+                    setTutorialStatsAfterSeen(true);
+                  setPlateDetails(null);
+                }}
+              >
+                {tutorialStep.confirmLabel}
+              </button>
+            )}
+          </div>
+          {!handDrawerOpen && (
+            <StoryCharacterFigure
+              name={tutorialStep.speaker}
+              active
+              flip={tutorialStep.side === "right"}
+              className={styles.tutorialFigure}
+            />
+          )}
         </div>
       )}
       {/* ── Battle end / rewards ─────────────────── */}
@@ -4357,7 +4551,7 @@ function BattleArenaInner({
         className={styles.handStrip}
         aria-label="Deck, equipamentos e habilidades"
       >
-        <div className={styles.handZone}>
+        <div className={styles.handZone} data-tutorial-target="slots">
           {/* Mana centralizada no espaço acima de deck + slots,
               mesmo tamanho de cristal (Humberto, 30/12). */}
           <ManaBar side="player1" className={styles.playerManaBar} />
@@ -4373,6 +4567,7 @@ function BattleArenaInner({
                   : `Abrir deck (${allCards.length} cartas na mão)`
               }
               aria-expanded={handDrawerOpen}
+              data-tutorial-target="deck"
               onClick={() =>
                 handDrawerOpen && drawerSlotFilter === null
                   ? setHandDrawerOpen(false)
@@ -4401,7 +4596,10 @@ function BattleArenaInner({
           </div>
         </div>
 
-        <div className={`${styles.skillZone} ${coachLine?.target === "skill" ? styles.tutorialTarget : ""}`}>
+        <div
+          className={`${styles.skillZone} ${coachLine?.target === "skill" ? styles.tutorialTarget : ""}`}
+          data-tutorial-target="skill"
+        >
           {/* Olho dos slots do oponente (30/12): acima das skills,
               canto direito com margem pequena — apertável, fora
               do campo. */}
@@ -4476,9 +4674,14 @@ function BattleArenaInner({
           {slideCards.map((card, cardIndex) => {
             const noMana = card.manaCost > p1.mana;
             const noHp = p1.activeNexian.stats.hp <= hpCostOf(card);
-            const cardDisabled = !isPlayerTurn || noMana || noHp;
-            const playable = isPlayerTurn && !noMana && !noHp;
-            const reason = noHp
+            const tutorialWeaponOnly =
+              tutorialStep?.id === "weapon" && card.cardType !== "weapon";
+            const cardDisabled =
+              !isPlayerTurn || noMana || noHp || tutorialWeaponOnly;
+            const playable = isPlayerTurn && !noMana && !noHp && !tutorialWeaponOnly;
+            const reason = tutorialWeaponOnly
+              ? "Neste passo, uma arma"
+              : noHp
               ? `HP insuficiente p/ o pacto (${hpCostOf(card)})`
               : noMana
                 ? `Falta mana (${card.manaCost})`
@@ -4527,7 +4730,7 @@ function BattleArenaInner({
       {/* ── Reação no slot (30/12): slots brilham; aqui só o
           golpe que vem e o Não reagir, à direita da mana. ── */}
       <AnimatePresence>
-        {pendingForPlayer && !battleOver && showReaction && (
+        {pendingForPlayer && !battleOver && showReaction && story?.stage.number !== 1 && (
           <motion.div
             className={styles.reactionPassWrap}
             initial={{ opacity: 0, x: -18 }}
@@ -4553,6 +4756,7 @@ function BattleArenaInner({
                 </>
               )}
             </span>
+            {tutorialStep?.id !== "reaction" && (
             <button
               type="button"
               className={styles.reactionPassButton}
@@ -4565,6 +4769,7 @@ function BattleArenaInner({
             >
               <span aria-hidden="true">✕</span> Não reagir
             </button>
+            )}
           </motion.div>
         )}
       </AnimatePresence>

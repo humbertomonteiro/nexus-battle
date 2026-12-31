@@ -482,6 +482,16 @@ Antes de escrever CSS novo, procure o componente que já resolve:
   centro do mostrador; slots do oponente abertos no mobile
   (olho ou turno dele) escondem os suportes dele, que ficavam
   no meio dos slots — fechar traz os suportes de volta;
+- Tutorial em batalha da fase 1 (31/12): véu escuro
+  (`--tutorial-veil`) sobre a batalha inteira recortando só
+  a área do passo (alvo medido, anel dourado, resto
+  bloqueado), quem ensina ~80% da altura
+  (`--tutorial-figure-height*`) no lado oposto ao recorte,
+  por cima do véu (`--z-tutorial-*`), balão no topo do
+  mesmo lado e Entendi só nos passos de olhar stats. Turno
+  do oponente: véu e professor saem. Seletor aberto: só o
+  balão no topo, acima do seletor. Reduced-motion encurta
+  a entrada, nunca apaga figura/véu.
 - `HelpTip` — `?` de explicação curta e setorizada;
 - `ManaOrb` — cristal/orbe de mana;
 - `src/ui/icons.tsx` — ícones SVG do game (elemento, povo, raridade,
