@@ -46,6 +46,8 @@ export interface BattleActionEvent {
   cardSlot?: EquipmentSlot;
   cardCorrupted?: boolean;
   reactiveCardType?: CardType;
+  /** Armor subclass of the reaction piece (tutorial missão 2). */
+  reactiveArmorSubclass?: ArmorSubclass;
   /** Reactive shield materialized in the reaction window. */
   reactiveCardName?: string;
   /** Hit declared, waiting on the defender's reaction decision. */
@@ -223,7 +225,15 @@ export const useBattle = (
             battle.getPendingReaction()?.decisionSide === "player2" &&
             guard++ < 4
           ) {
-            const decision = BattleAI.decideReaction(battle, "player2");
+            const tutorialDodge =
+              optionsRef.current.tutorialPhase2
+                ? battle
+                    .getPendingReaction()
+                    ?.armorReactions.find((r) => r.kind === "dodge")
+                : undefined;
+            const decision = tutorialDodge
+              ? { armorCardName: tutorialDodge.cardName }
+              : BattleAI.decideReaction(battle, "player2");
             reactiveCardName =
               decision.reactiveCard?.name ?? decision.armorCardName;
             const resolved = decision.reactiveCard
@@ -360,7 +370,40 @@ export const useBattle = (
         if (aiGenerationRef.current === generation) setIsAITThinking(false);
         return;
       }
-      const aiDecisions = BattleAI.chooseActions(battle, "player2");
+      // Tutorial missão 2: Storm segue o roteiro da aula —
+      // round 1 perneiras + golpe crítico, round 2 um card
+      // qualquer + golpe para o contra-ataque das manoplas.
+      const aiDecisions = optionsRef.current.tutorialPhase2
+        ? (() => {
+            const state = battle.getBattleState();
+            const mana = state.player2.mana;
+            const cards = battle.getAvailableCards("player2");
+            const skills = battle
+              .getAvailableSkills("player2")
+              .filter((skill) => skill.damage > 0 && !skill.healPercent)
+              .sort((a, b) => a.damage - b.damage);
+            const decisions: ReturnType<typeof BattleAI.chooseActions> = [];
+            const equipped = state.equipment.player2;
+            if (state.round === 1) {
+              const greaves = cards.find(
+                (c) => c.armorSubclass === "greaves" && c.manaCost <= mana
+              );
+              if (greaves && !equipped.some((e) => e.slot === "legs"))
+                decisions.push({ type: "card", data: greaves });
+            } else {
+              const anyCard = cards.find(
+                (c) =>
+                  c.manaCost <= mana &&
+                  c.armorSubclass !== "greaves" &&
+                  !equipped.some((e) => e.slot === c.slot)
+              );
+              if (anyCard) decisions.push({ type: "card", data: anyCard });
+            }
+            if (skills[0]) decisions.push({ type: "skill", data: skills[0] });
+            else decisions.push({ type: "pass" });
+            return decisions;
+          })()
+        : BattleAI.chooseActions(battle, "player2");
       for (const decision of aiDecisions) {
         if (!alive()) break;
         const roundBefore = battle.getBattleState().round;
@@ -595,6 +638,12 @@ export const useBattle = (
             : choice.type === "armor"
               ? "armor"
               : undefined,
+        reactiveArmorSubclass:
+          choice.type === "armor"
+            ? pending?.armorReactions.find(
+                (r) => r.cardName === choice.cardName
+              )?.armorSubclass
+            : undefined,
         missed: Boolean(result.missed),
         evolvedSide: evolvedSideSince(battle, stagesBefore),
         effectAnimations: [

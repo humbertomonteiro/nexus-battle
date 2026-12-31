@@ -596,6 +596,7 @@ function BattleArenaInner({
         : undefined,
     // Fase 1: roteiro do tutorial garantido (31/12).
     tutorialPhase1: story?.stage.number === 1,
+    tutorialPhase2: story?.stage.number === 2,
   });
 
   const [hitEffect, setHitEffect] = useState<Set<"player1" | "player2">>(
@@ -910,6 +911,9 @@ function BattleArenaInner({
         next.anyCardMaterialized = true;
         if (lastAction.cardType === "shield") next.shieldMaterialized = true;
         if (lastAction.cardType === "armor") next.armorMaterialized = true;
+        if (lastAction.armorSubclass === "chestplate") next.chestMaterialized = true;
+        if (lastAction.armorSubclass === "helmet") next.helmetMaterialized = true;
+        if (lastAction.armorSubclass === "gauntlets") next.gauntletsMaterialized = true;
         if (lastAction.cardType === "weapon") next.weaponMaterialized = true;
       }
       if (lastAction.actor === "player1" && lastAction.kind === "skill") {
@@ -917,6 +921,9 @@ function BattleArenaInner({
         next.skillsUsed = flags.skillsUsed + 1;
       }
       if (lastAction.kind === "reaction" && lastAction.reactiveCardName) {
+        if (lastAction.reactiveArmorSubclass === "chestplate") next.chestReaction = true;
+        if (lastAction.reactiveArmorSubclass === "helmet") next.helmetReaction = true;
+        if (lastAction.reactiveArmorSubclass === "gauntlets") next.counterReaction = true;
         // Reação do jogador: escudo reativo ou peça de armadura.
         next.anyReaction = true;
         if (lastAction.reactiveCardType === "shield") {
@@ -1749,7 +1756,21 @@ function BattleArenaInner({
       gauntlets: "arms",
       greaves: "legs",
     };
+    // Tutorial missão 2: só a peça da lição reage.
+    const tutorialReactionSubclass =
+      story?.stage.number === 2
+        ? !storyFlags.chestReaction
+          ? "chestplate"
+          : pendingForPlayer.stage === "annulDodge"
+            ? "helmet"
+            : "gauntlets"
+        : null;
     for (const reaction of pendingForPlayer.armorReactions) {
+      if (
+        tutorialReactionSubclass &&
+        reaction.armorSubclass !== tutorialReactionSubclass
+      )
+        continue;
       const slot = slotBySubclass[reaction.armorSubclass];
       const verb =
         reaction.kind === "dodge"
@@ -1779,7 +1800,7 @@ function BattleArenaInner({
         );
       }),
     ].filter((slot, index, all) => all.indexOf(slot) === index);
-    pendingForPlayer.reactiveCards
+    (tutorialReactionSubclass ? [] : pendingForPlayer.reactiveCards)
       .slice(0, shieldCandidateSlots.length)
       .forEach((card, i) => {
         const slot = shieldCandidateSlots[i];
@@ -1887,7 +1908,13 @@ function BattleArenaInner({
     // para o passo dos stats aparecer (31/12).
     const tutorialWeaponDone =
       tutorialStep?.id === "weapon" && card.cardType === "weapon";
-    if (!anotherPlayable || tutorialWeaponDone) setHandDrawerOpen(false);
+    const tutorialArmorDone =
+      (tutorialStep?.id === "chest" && card.armorSubclass === "chestplate") ||
+      (tutorialStep?.id === "helmetGauntlets" &&
+        ((card.armorSubclass === "helmet" && storyFlags.gauntletsMaterialized) ||
+          (card.armorSubclass === "gauntlets" && storyFlags.helmetMaterialized)));
+    if (!anotherPlayable || tutorialWeaponDone || tutorialArmorDone)
+      setHandDrawerOpen(false);
   };
 
   const handleBiologicalClick = (cardName: string) => {
@@ -1915,6 +1942,7 @@ function BattleArenaInner({
           manaCap: battleState.manaCaps.player1,
           isPlayerTurn: battleState.currentTurn === "player1",
           pendingReaction: Boolean(pendingForPlayer),
+          pendingStage: pendingForPlayer?.stage,
           statsBeforeSeen: tutorialStatsBeforeSeen,
           statsAfterSeen: tutorialStatsAfterSeen,
           detailOpen: plateDetails === "player1",
@@ -1928,7 +1956,9 @@ function BattleArenaInner({
   // o véu e quem ensina saem de cena; com o seletor aberto o
   // seletor (portal) manda e o véu some.
   const tutorialStep =
-    story?.stage.number === 1 && coachLine?.id && coachLine.id !== "opponent"
+    (story?.stage.number === 1 || story?.stage.number === 2) &&
+    coachLine?.id &&
+    coachLine.id !== "opponent"
       ? coachLine
       : null;
   tutorialMeasureRef.current = tutorialStep
@@ -3406,7 +3436,10 @@ function BattleArenaInner({
                         ))}
                         {storyRewardInfo.relicGranted && (
                           <span className={styles.rewardChip}>
-                            <SparkIcon size={15} /> Martelo de Guerra básico · grau I
+                            <SparkIcon size={15} />{" "}
+                            {story.stage.number === 2
+                              ? "Relíquias grau I: Manopla, Martelo e Orbe"
+                              : "Martelo de Guerra básico · grau I"}
                           </span>
                         )}
                         {storyRewardInfo.cardsGranted.map((name) => (
@@ -3568,12 +3601,14 @@ function BattleArenaInner({
                 );
               })()}
               <div className={styles.battleEndActions}>
+                {!story?.stage.tutorialAfter?.onlyTutorial && (
                 <GameButton
                   variant="ghost"
                   onClick={() => setHistoryOpen(true)}
                 >
                   <ScrollIcon size={16} /> Histórico
                 </GameButton>
+                )}
                 {story ? (
                   <>
                     {storyResult === "completed" && story.stage.tutorialAfter &&
@@ -3593,7 +3628,7 @@ function BattleArenaInner({
                         {story.stage.tutorialAfter.button}
                       </GameButton>
                     )}
-                    {storyResult === "completed" && story.onNextStage && (
+                    {storyResult === "completed" && story.onNextStage && !story.stage.tutorialAfter?.onlyTutorial && (
                       <GameButton
                         variant={story.stage.tutorialAfter ? "ghost" : "primary"}
                         onClick={story.onNextStage}
@@ -3601,6 +3636,7 @@ function BattleArenaInner({
                         <MapIcon size={16} /> Próxima fase
                       </GameButton>
                     )}
+                    {!story.stage.tutorialAfter?.onlyTutorial && (<>
                     <GameButton
                       variant={
                         storyResult === "completed" && story.onNextStage
@@ -3617,6 +3653,7 @@ function BattleArenaInner({
                     <GameButton variant="ghost" onClick={onChooseOpponent}>
                       <MapIcon size={16} /> Mapa
                     </GameButton>
+                    </>)}
                   </>
                 ) : (
                   <>
@@ -4731,11 +4768,18 @@ function BattleArenaInner({
             const noHp = p1.activeNexian.stats.hp <= hpCostOf(card);
             const tutorialWeaponOnly =
               tutorialStep?.id === "weapon" && card.cardType !== "weapon";
+            const tutorialArmorOnly =
+              Boolean(tutorialStep?.allowedArmorSubclasses) &&
+              !tutorialStep!.allowedArmorSubclasses!.includes(
+                card.armorSubclass ?? "",
+              );
             const cardDisabled =
-              !isPlayerTurn || noMana || noHp || tutorialWeaponOnly;
-            const playable = isPlayerTurn && !noMana && !noHp && !tutorialWeaponOnly;
+              !isPlayerTurn || noMana || noHp || tutorialWeaponOnly || tutorialArmorOnly;
+            const playable = isPlayerTurn && !noMana && !noHp && !tutorialWeaponOnly && !tutorialArmorOnly;
             const reason = tutorialWeaponOnly
               ? "Neste passo, uma arma"
+              : tutorialArmorOnly
+              ? "Neste passo, só a peça da lição"
               : noHp
               ? `HP insuficiente p/ o pacto (${hpCostOf(card)})`
               : noMana
@@ -4811,7 +4855,7 @@ function BattleArenaInner({
                 </>
               )}
             </span>
-            {tutorialStep?.id !== "reaction" && (
+            {!tutorialStep?.reactionSubclass && tutorialStep?.id !== "reaction" && (
             <button
               type="button"
               className={styles.reactionPassButton}

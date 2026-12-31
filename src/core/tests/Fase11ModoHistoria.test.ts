@@ -90,7 +90,7 @@ describe("Fase 11 — estrutura do capítulo 1", () => {
       null,
     ]);
     expect(STORY_CHAPTER1.map((s) => s.coins)).toEqual([
-      100, 150, 200, 250, 400,
+      100, 900, 200, 250, 400,
     ]);
   });
 
@@ -123,11 +123,12 @@ describe("Fase 11 — estrutura do capítulo 1", () => {
 
   test("recompensas completam o deck e tutorial usa o que ganhou", () => {
     expect(STORY_CHAPTER1.map((s) => s.rewardCards)).toEqual([
-      ["Escudo de Basalto"], ["Peitoral de Raízes"], ["Manoplas Ígneas"],
-      ["Botas de Impulso"], ["Lâmina Afiada"],
+      ["Escudo de Basalto"],
+      ["Peitoral de Raízes", "Manoplas Ígneas", "Botas de Impulso"],
+      ["Manoplas Ígneas"], ["Botas de Impulso"], ["Lâmina Afiada"],
     ]);
     expect(STORY_CHAPTER1.map((s) => s.tutorialAfter?.kind)).toEqual([
-      "deck", "deck", "forge-improve", "relic", "forge-create",
+      "deck", "forge-improve", "forge-improve", "relic", "forge-create",
     ]);
     const ctx = { round: 1, mana: 1, manaCap: 1, isPlayerTurn: true, pendingReaction: false };
     expect(storyCoach(STORY_CHAPTER1[0], emptyStoryFlags(), ctx)?.speaker).toBe("Tharok");
@@ -188,7 +189,7 @@ describe("Fase 11 — estrutura do capítulo 1", () => {
     expect(pricey.some((c) => c.cardType === "shield" && c.manaCost <= 1)).toBe(true);
     expect(pricey.some((c) => c.cardType === "weapon" && c.manaCost <= 2)).toBe(true);
     // Nenhuma fase do capítulo 1 pede card com mana zerada.
-    for (const st of STORY_CHAPTER1.slice(1)) {
+    for (const st of STORY_CHAPTER1.slice(2)) {
       const c = storyCoach(st, emptyStoryFlags(), { ...base, mana: 0 });
       if (c) expect(c.target).not.toBe("deck");
     }
@@ -219,6 +220,84 @@ describe("Fase 11 — estrutura do capítulo 1", () => {
     expect(pending.criticalIncoming).toBe(false);
   });
 
+  test("tutorial missão 2 no núcleo: peitoral, elmo, manoplas e Edran interrompe", () => {
+    const stage = STORY_CHAPTER1[1];
+    const player = makePlayer();
+    const battle = new Battle(
+      { ...player.toProps(), deckBattle: storyPlayerDeck(stage, starterCards) },
+      storyOpponent(stage),
+      { synergyCap: { player1: 30, player2: 30 }, tutorialPhase2: true }
+    );
+    const card = (side: "player1" | "player2", subclass: string) =>
+      battle.getAvailableCards(side).find((c) => c.armorSubclass === subclass)!;
+    const skill = (side: "player1" | "player2") =>
+      battle.getAvailableSkills(side).find((s) => s.damage > 0 && !s.field)!;
+    // Round 1: jogador abre, peitoral + ataque.
+    expect(battle.getBattleState().currentTurn).toBe("player1");
+    battle.executeCardAction("player1", card("player1", "chestplate"));
+    battle.executeSkillAction("player1", skill("player1"));
+    // Storm: perneiras + golpe crítico garantido.
+    battle.executeCardAction("player2", card("player2", "greaves"));
+    const crit = battle.executeSkillAction("player2", skill("player2"));
+    expect(crit.pendingReaction).toBe(true);
+    let pending = battle.getPendingReaction()!;
+    expect(pending.decisionSide).toBe("player1");
+    expect(pending.criticalIncoming).toBe(true);
+    expect(pending.armorReactions.map((r) => r.kind)).toContain("breakCritical");
+    battle.resolveReaction("player1", {
+      type: "armor",
+      cardName: pending.armorReactions.find((r) => r.kind === "breakCritical")!.cardName,
+    });
+    // Round 2: elmo + manoplas, ataque; Storm desvia sempre.
+    expect(battle.getBattleState().round).toBe(2);
+    expect(battle.getBattleState().currentTurn).toBe("player1");
+    battle.executeCardAction("player1", card("player1", "helmet"));
+    battle.executeCardAction("player1", card("player1", "gauntlets"));
+    const declared = battle.executeSkillAction("player1", skill("player1"));
+    expect(declared.pendingReaction).toBe(true);
+    pending = battle.getPendingReaction()!;
+    expect(pending.decisionSide).toBe("player2");
+    const dodge = battle.resolveReaction("player2", {
+      type: "armor",
+      cardName: pending.armorReactions.find((r) => r.kind === "dodge")!.cardName,
+    });
+    expect(dodge.pendingReaction).toBe(true);
+    pending = battle.getPendingReaction()!;
+    expect(pending.stage).toBe("annulDodge");
+    expect(pending.decisionSide).toBe("player1");
+    battle.resolveReaction("player1", {
+      type: "armor",
+      cardName: pending.armorReactions.find((r) => r.kind === "annulDodge")!.cardName,
+    });
+    // Storm: um card qualquer + golpe; manoplas contra-atacam.
+    const anyCard = battle.getAvailableCards("player2").find(
+      (c) => c.manaCost <= battle.getBattleState().player2.mana && c.armorSubclass !== "greaves"
+    );
+    if (anyCard) battle.executeCardAction("player2", anyCard);
+    const hit = battle.executeSkillAction("player2", skill("player2"));
+    expect(hit.pendingReaction).toBe(true);
+    pending = battle.getPendingReaction()!;
+    expect(pending.criticalIncoming).toBe(false);
+    expect(pending.armorReactions.map((r) => r.kind)).toContain("counter");
+    const counter = battle.resolveReaction("player1", {
+      type: "armor",
+      cardName: pending.armorReactions.find((r) => r.kind === "counter")!.cardName,
+    });
+    expect(counter.messages.join(" ")).toContain("Contra-ataque");
+    expect(
+      storyOutcome(stage, snap(), { ...emptyStoryFlags(), counterReaction: true })
+    ).toBe("completed");
+    // Coach da aula: um passo por vez, só a peça certa.
+    const ctx = { round: 1, mana: 1, manaCap: 1, isPlayerTurn: true, pendingReaction: false };
+    expect(storyCoach(stage, emptyStoryFlags(), ctx)?.id).toBe("chest");
+    expect(
+      storyCoach(stage, emptyStoryFlags(), { ...ctx, pendingReaction: true })?.reactionSubclass
+    ).toBe("chestplate");
+    expect(stage.tutorialAfter?.onlyTutorial).toBe(true);
+    expect(stage.tutorialAfter?.relicChain).toBe(true);
+    expect(stage.dialogueAfter[0].text).toContain("Já chega");
+  });
+
   test("fase só abre com a anterior concluída; primeira sempre aberta", () => {
     const state = newStoryState();
     expect(storyStageUnlocked(state, STORY_CHAPTER1[0])).toBe(true);
@@ -228,9 +307,11 @@ describe("Fase 11 — estrutura do capítulo 1", () => {
     expect(storyStageUnlocked(state, STORY_CHAPTER1[2])).toBe(false);
   });
 
-  test("diálogo curto, exceto roteiro exato da missão 1", () => {
+  test("diálogo curto, exceto roteiro exato das missões 1-2", () => {
     expect(STORY_CHAPTER1[0].dialogueBefore).toHaveLength(11);
-    for (const stage of STORY_CHAPTER1.slice(1)) {
+    expect(STORY_CHAPTER1[1].dialogueBefore).toHaveLength(5);
+    expect(STORY_CHAPTER1[1].dialogueAfter).toHaveLength(6);
+    for (const stage of STORY_CHAPTER1.slice(2)) {
       expect(stage.dialogueBefore.length).toBeLessThanOrEqual(5);
       expect(stage.dialogueAfter.length).toBeLessThanOrEqual(5);
     }
@@ -248,12 +329,15 @@ describe("Fase 11 — estrutura do capítulo 1", () => {
 });
 
 describe("Fase 11 — fim roteirizado e estrelas", () => {
-  test("fase 1 interrompe, fase 2 empata, fase 3 foge, fase 4 vence", () => {
+  test("fases 1-2 interrompem, fase 3 foge, fase 4 vence", () => {
     const [f1, f2, f3, f4, f5] = STORY_CHAPTER1;
     expect(storyOutcome(f1, snap())).toBeNull();
     expect(storyOutcome(f1, snap({ enemyHpPercent: 35 }))).toBe("completed");
     expect(storyOutcome(f1, snap({ playerDown: true }))).toBe("completed");
-    expect(storyOutcome(f2, snap({ round: 6 }))).toBe("completed");
+    expect(storyOutcome(f2, snap({ round: 6 }))).toBeNull();
+    expect(
+      storyOutcome(f2, snap(), { ...emptyStoryFlags(), counterReaction: true })
+    ).toBe("completed");
     expect(storyOutcome(f3, snap({ enemyHpPercent: 35 }))).toBe("completed");
     expect(storyOutcome(f3, snap({ round: 5 }))).toBe("completed");
     expect(storyOutcome(f3, snap({ playerDown: true }))).toBe("defeat");
@@ -270,6 +354,8 @@ describe("Fase 11 — fim roteirizado e estrelas", () => {
       weaponMaterialized: true,
       armorMaterialized: true,
       anyCardMaterialized: true,
+      chestReaction: true,
+      counterReaction: true,
       skillUsed: true,
     };
     for (const stage of STORY_CHAPTER1)
@@ -304,21 +390,27 @@ describe("Fase 11 — recompensa, energia e desbloqueios", () => {
     expect(storyEnergyCost(state, STORY_CHAPTER1[0])).toBe(5);
   });
 
-  test("concluir abre deck (1), forja (3), relíquia (4), construir (5) e paga uma vez", () => {
+  test("concluir abre deck (1), forja e relíquias (2), construir (5) e paga uma vez", () => {
     const player = makePlayer();
     expect(player.storyUnlocked("deck")).toBe(false);
     const first = player.completeStoryStage(STORY_CHAPTER1[0], 3);
     expect(player.storyUnlocked("deck")).toBe(true);
     expect(first.cardsGranted).toEqual(["Escudo de Basalto"]);
     const coinsAfterFirst = player.realEconomy.coins;
-    player.completeStoryStage(STORY_CHAPTER1[1], 3);
+    const second = player.completeStoryStage(STORY_CHAPTER1[1], 3);
     expect(player.storyUnlocked("deck")).toBe(true);
+    expect(player.storyUnlocked("forgeImprove")).toBe(true);
+    expect(player.storyUnlocked("relics")).toBe(true);
+    expect(second.relicGranted).toBe(true);
+    expect(player.relics.owned).toHaveLength(3);
+    expect(Object.values(player.relics.equipped).filter(Boolean)).toHaveLength(0);
+    expect(player.realEconomy.materials["relic-fragment"]).toBeGreaterThanOrEqual(3);
     player.completeStoryStage(STORY_CHAPTER1[2], 2);
     expect(player.storyUnlocked("forgeImprove")).toBe(true);
     const fourth = player.completeStoryStage(STORY_CHAPTER1[3], 3);
     expect(player.storyUnlocked("relics")).toBe(true);
     expect(player.storyUnlocked("synergy")).toBe(true);
-    expect(fourth.relicGranted).toBe(true);
+    expect(fourth.relicGranted).toBe(false);
     // Repetir a fase 4 não entrega outra relíquia nem paga cheia.
     const repeat = player.completeStoryStage(STORY_CHAPTER1[3], 3);
     expect(repeat.relicGranted).toBe(false);
@@ -452,17 +544,15 @@ describe("Fase 11 — prólogo, fundos e fugitivo", () => {
 
   test("toda fase tem resumo e conversa antes/depois", () => {
     for (const stage of STORY_STAGES) {
+      // Missões 1-2 são só diálogo (roteiro 31/12).
+      if (stage.id === "cap1-fase1" || stage.id === "cap1-fase2") continue;
       expect(stage.summaryBefore.length).toBeGreaterThan(60);
-      // Encerramento da missão 1 é só diálogo (roteiro 31/12).
-      if (stage.id !== "cap1-fase1")
-        expect(stage.summaryAfter.length).toBeGreaterThan(60);
+      expect(stage.summaryAfter.length).toBeGreaterThan(60);
       for (const lines of [stage.dialogueBefore, stage.dialogueAfter]) {
         expect(lines.length).toBeGreaterThanOrEqual(4);
-        if (stage.id !== "cap1-fase1")
-          expect(lines.length).toBeLessThanOrEqual(5);
+        expect(lines.length).toBeLessThanOrEqual(5);
         for (let i = 1; i < lines.length; i++)
-          if (stage.id !== "cap1-fase1")
-            expect(lines[i].speaker).not.toBe(lines[i - 1].speaker);
+          expect(lines[i].speaker).not.toBe(lines[i - 1].speaker);
       }
     }
   });

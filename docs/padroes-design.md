@@ -492,6 +492,7 @@ Antes de escrever CSS novo, procure o componente que já resolve:
   do oponente: véu e professor saem. Seletor aberto: só o
   balão no topo, acima do seletor. Reduced-motion encurta
   a entrada, nunca apaga figura/véu.
+- Tutorial missão 2 (31/12): mesmo véu/recorte da fase 1, só o clique certo exposto (peça da lição no seletor, peça que reage nos slots, sem Não reagir); fim de missão 1-2 só com o botão do tutorial. Guia pós-missão do Edran em cena no canto (`StoryForgeGuide`, mesmo desenho do guia do manual): aprimorar até 30% → sinergia → relíquias equipar/evoluir → próxima fase.
 - `HelpTip` — `?` de explicação curta e setorizada;
 - `ManaOrb` — cristal/orbe de mana;
 - `src/ui/icons.tsx` — ícones SVG do game (elemento, povo, raridade,

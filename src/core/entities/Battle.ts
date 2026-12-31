@@ -278,6 +278,14 @@ export interface BattleOptions {
    * com a mana que sobrou. Fora do tutorial, nada muda.
    */
   tutorialPhase1?: boolean;
+  /**
+   * Tutorial da missão 2 (Humberto, 31/12): aula de reações —
+   * jogador abre os rounds 1-2, o golpe do Storm no round 1 é
+   * crítico garantido (peitoral quebra), o desvio das
+   * perneiras dele no round 2 sempre funciona (elmo anula) e
+   * o golpe seguinte acerta sem crítico (manopla contra-ataca).
+   */
+  tutorialPhase2?: boolean;
 }
 
 export class Battle {
@@ -370,6 +378,7 @@ export class Battle {
   } | null = null;
   private synergyCap: { player1: number; player2: number };
   private tutorialPhase1: boolean;
+  private tutorialPhase2: boolean;
   private turnQueue: { side: BattleSide; extra: boolean }[] = [];
   private queueIndex = 0;
   private extraAction = { player1: false, player2: false };
@@ -451,6 +460,7 @@ export class Battle {
   ) {
     this.synergyCap = options.synergyCap ?? { player1: 100, player2: 100 };
     this.tutorialPhase1 = options.tutorialPhase1 ?? false;
+    this.tutorialPhase2 = options.tutorialPhase2 ?? false;
     this.player1 = new Player(this.preparePlayerForBattle(p1Props));
     this.player2 = new Player(this.preparePlayerForBattle(p2Props));
     // Suporte travado na história (Fase 11): não entra em
@@ -569,7 +579,7 @@ export class Battle {
     // Tutorial fase 1: o jogador abre os dois primeiros rounds
     // para a lição seguir a ordem habilidade -> reação -> arma,
     // mesmo a Amber sendo mais rápida que o Ignis estágio I.
-    if (this.tutorialPhase1 && this.round <= 2) {
+    if ((this.tutorialPhase1 || this.tutorialPhase2) && this.round <= 2) {
       order.sort((a, b) => (a === "player1" ? -1 : b === "player1" ? 1 : 0));
     }
     // Teto suave (28/12): ordem usa velocidade cheia; a ação
@@ -1128,6 +1138,11 @@ export class Battle {
       ) {
         critical = false;
         naturalDodge = null;
+      }
+      // Tutorial missão 2: roteiro das reações garantido.
+      if (this.tutorialPhase2 && this.round <= 2) {
+        naturalDodge = null;
+        critical = player === "player2" && this.round === 1;
       }
       if (
         !naturalDodge &&
@@ -2587,7 +2602,9 @@ export class Battle {
       `🛡️ Reação de ${cardName}: ${reaction.label.replace(/^Reação: /, "")}`
     );
     if (reaction.kind === "dodge") {
-      const dodged = Math.random() * 100 < (reaction.dodgeChance ?? 0);
+      const dodged =
+        (this.tutorialPhase2 && player === "player2" && this.round === 2) ||
+        Math.random() * 100 < (reaction.dodgeChance ?? 0);
       messages.push(
         dodged
           ? `💨 ${nexian.name} desviou com ${cardName}!`

@@ -349,6 +349,10 @@ export interface StoryStageDef {
     rewardCard?: string;
     /** Depois de salvar o deck: Edran entrega o manual (missão 1). */
     manualAfterDeck?: boolean;
+    /** Fim de missão só com o botão do tutorial (missões 1-2). */
+    onlyTutorial?: boolean;
+    /** Depois de aprimorar: Edran guia sinergia e relíquias (missão 2). */
+    relicChain?: boolean;
   };
   /** Fundo da batalha da fase (Fase 11). */
   background: string;
@@ -383,6 +387,7 @@ export const STORY_CHAPTER1: StoryStageDef[] = [
       showRewardCard: true,
       rewardCard: "Escudo de Basalto",
       manualAfterDeck: true,
+      onlyTutorial: true,
     },
     starObjectives: ["Completar o treino", "Materializar um escudo", "Materializar uma arma"],
     unlockLabel: "Decks abertos",
@@ -417,31 +422,52 @@ export const STORY_CHAPTER1: StoryStageDef[] = [
     ],
   },
   {
-    id: "cap1-fase2", chapter: 1, number: 2, title: "Cards sumidos",
+    id: "cap1-fase2", chapter: 1, number: 2, title: "Duelo com Kael",
     humanName: "Kael Adller", nexianName: "Storm",
-    opponentLevel: 1, opponentStage: 1, endKind: "draw",
+    opponentLevel: 1, opponentStage: 1, endKind: "interrupt",
     synergyCap: STORY_SYNERGY_CAP, playerCardTypes: null,
-    enemyHasCards: true, coins: 150, xp: 70,
-    materials: { "fiber-common": 3, "metal-common": 2 },
-    rewardCards: ["Peitoral de Raízes"],
-    tutorialAfter: { kind: "deck", speaker: "Tharok", text: "Peitoral novo no bolso não protege ninguém. Edite o deck e vista o Ignis.", button: "Editar o deck" },
-    starObjectives: ["Completar o duelo", "Materializar uma armadura", "Materializar um card"],
-    unlockLabel: null,
+    enemyHasCards: true, coins: 900, xp: 70,
+    // Material/moeda para aprimorar um card do deck até 30% e
+    // subir uma relíquia comum ao grau III (3 fragmentos +
+    // 300 moedas), sem travar por escolha do jogador.
+    materials: {
+      "metal-common": 12, "fiber-common": 12, "leather-common": 12,
+      "metal-rare": 12, "fiber-rare": 12, "leather-rare": 12,
+      "metal-legendary": 12, "fiber-legendary": 12, "leather-legendary": 12,
+      "relic-fragment": 3,
+    },
+    rewardCards: ["Peitoral de Raízes", "Manoplas Ígneas", "Botas de Impulso"],
+    tutorialAfter: {
+      kind: "forge-improve", speaker: "Edran Veyl",
+      text: "Agora, vamos aprimorar seu equipamento!",
+      button: "IR PARA O APRIMORAR",
+      lines: [
+        "Aqui estão alguns equipamentos para completar seu arsenal.",
+        "Agora, vamos aprimorar seu equipamento!",
+      ],
+      showRewardCard: true,
+      onlyTutorial: true,
+      relicChain: true,
+    },
+    starObjectives: ["Completar o duelo", "Reagir com o peitoral", "Contra-atacar com as manoplas"],
+    unlockLabel: "Forja: Aprimorar · Relíquias abertas",
     background: "/assets/historia/arena-academia.webp",
-    summaryBefore: "Cards somem do vestiário durante a noite. Kael acusa Aren, o novato sem clã, e Edran transforma a acusação em duelo supervisionado.",
-    summaryAfter: "Empate. Kael percebe que Aren não roubaria cards que nem sabe usar — e que alguém conhecia o horário do vestiário.",
+    summaryBefore: "",
+    summaryAfter: "",
     dialogueBefore: [
-      { speaker: "Kael Adller", text: "Cards sumiram do vestiário, Aren. Justo na sua primeira semana." },
-      { speaker: "Aren Voss", text: "Eu nem sei onde fica o depósito, Kael." },
-      { speaker: "Storm", text: "Prova no duelo, então. Armadura, reação, tudo." },
-      { speaker: "Edran Veyl", text: "Duelo supervisionado. Quem perder, pede desculpa em voz alta." },
-      { speaker: "Ignis", text: "Prepara a desculpa, Storm." },
+      { speaker: "Edran Veyl", text: "Muito bem! Vamos colocar esse conhecimento em prática. Aren, desta vez você enfrentará Kael." },
+      { speaker: "Kael Adller", text: "Finalmente! Estava esperando por isso." },
+      { speaker: "Storm", text: "Vamos mostrar a eles como uma verdadeira sinergia funciona!" },
+      { speaker: "Ignis", text: "Não se deixe levar pela confiança, Storm." },
+      { speaker: "Aren Voss", text: "Vamos mostrar do que somos capazes, Ignis!" },
     ],
     dialogueAfter: [
-      { speaker: "Edran Veyl", text: "Empate. E Aren não roubou nada: quem entrou sabia o horário do vestiário." },
-      { speaker: "Kael Adller", text: "Desculpa, Aren. Alguém de dentro passou o bizu." },
-      { speaker: "Tharok", text: "Pegadas fora, horário vazado dentro. Temos um problema." },
-      { speaker: "Aren Voss", text: "Então o Drakony não está sozinho." },
+      { speaker: "Edran Veyl", text: "Já chega! Hahaha! Vocês dois são bastante competitivos." },
+      { speaker: "Kael Adller", text: "Professor, ainda nem terminamos!" },
+      { speaker: "Tharok", text: "Isso está mais para uma disputa de egos do que para uma batalha!" },
+      { speaker: "Edran Veyl", text: "Hahaha! Guardem essa energia para os próximos treinamentos." },
+      { speaker: "Aren Voss", text: "Esses equipamentos são realmente poderosos!" },
+      { speaker: "Edran Veyl", text: "E esse é justamente o objetivo desta aula. Aprender a combinar seus equipamentos e explorar as diferentes reações da sinergia pode mudar completamente uma batalha." },
     ],
   },
   {
@@ -1325,6 +1351,15 @@ export function storyOpponent(stage: StoryStageDef): PlayerProps {
       deck = deck.filter((card) =>
         stage.playerCardTypes!.includes(card.cardType)
       );
+    // Tutorial missão 2: Storm precisa de perneiras pagáveis no
+    // round 1 (desvio roteirizado) e um card qualquer no round 2.
+    if (stage.number === 2) {
+      if (!deck.some((c) => c.armorSubclass === "greaves" && c.manaCost <= 1))
+        deck.push(cardByName("Passos Sincronizados")!);
+      if (!deck.some((c) => c.cardType === "weapon" && c.manaCost <= 2))
+        deck.push(cardByName("Espada Curta")!);
+      deck = deck.filter(Boolean);
+    }
   }
   return {
     id: `story-${stage.id}`,
@@ -1348,6 +1383,21 @@ export function storyPlayerDeck(
   stage: StoryStageDef,
   deck: NexianCard[]
 ): NexianCard[] {
+  // Tutorial missão 2: peitoral no round 1 (1 de mana) e elmo +
+  // manoplas no round 2 (2 de mana) — deck editado sem peça
+  // pagável ganha a básica junto, sem tirar nada do jogador.
+  if (stage.number === 2) {
+    const out = [...deck];
+    const basics: [string, string][] = [
+      ["chestplate", "Peitoral Leve"],
+      ["helmet", "Elmo de Ferro"],
+      ["gauntlets", "Manoplas de Ferro"],
+    ];
+    for (const [subclass, name] of basics)
+      if (!out.some((c) => c.armorSubclass === subclass && c.manaCost <= 1))
+        out.push(cardByName(name)!);
+    return out.filter(Boolean);
+  }
   if (!stage.playerCardTypes) return deck;
   const filtered = deck.filter((card) =>
     stage.playerCardTypes!.includes(card.cardType)
@@ -1402,6 +1452,9 @@ export function storyOutcome(
     flags.skillsUsed >= 2
   )
     return "completed";
+  // Tutorial missão 2: Edran interrompe depois do contra-ataque
+  // das manoplas — a última reação da aula.
+  if (stage.number === 2 && flags?.counterReaction) return "completed";
   // Nas fases roteirizadas o professor para antes da queda
   // virar derrota; só fuga (3) e chefe (5) derrubam de verdade.
   if (snap.playerDown)
@@ -1442,6 +1495,13 @@ export interface StoryFlags {
   anyReaction: boolean;
   anyCardMaterialized: boolean;
   weaponMaterialized: boolean;
+  /** Missão 2: peças e reações da aula de armadura. */
+  chestMaterialized: boolean;
+  helmetMaterialized: boolean;
+  gauntletsMaterialized: boolean;
+  chestReaction: boolean;
+  helmetReaction: boolean;
+  counterReaction: boolean;
   skillUsed: boolean;
   /** Quantas habilidades o jogador já usou (tutorial fase 1). */
   skillsUsed: number;
@@ -1455,6 +1515,12 @@ export const emptyStoryFlags = (): StoryFlags => ({
   anyReaction: false,
   anyCardMaterialized: false,
   weaponMaterialized: false,
+  chestMaterialized: false,
+  helmetMaterialized: false,
+  gauntletsMaterialized: false,
+  chestReaction: false,
+  helmetReaction: false,
+  counterReaction: false,
   skillUsed: false,
   skillsUsed: 0,
   evolved: false,
@@ -1473,7 +1539,7 @@ export function storyStars(
     case 1:
       return [completed, flags.shieldMaterialized, flags.weaponMaterialized];
     case 2:
-      return [completed, flags.armorMaterialized, flags.anyCardMaterialized];
+      return [completed, flags.chestReaction, flags.counterReaction];
     case 3:
       return [completed, flags.anyCardMaterialized, completed && snap.playerHpPercent > 35];
     case 4:
@@ -1517,7 +1583,16 @@ export interface StoryCoachLine {
     | "statsBefore"
     | "weapon"
     | "statsAfter"
-    | "attack";
+    | "attack"
+    | "chest"
+    | "chestReaction"
+    | "helmetGauntlets"
+    | "helmetReaction"
+    | "counterReaction";
+  /** Missão 2: só estas peças materializam neste passo. */
+  allowedArmorSubclasses?: string[];
+  /** Missão 2: só esta peça reage neste passo. */
+  reactionSubclass?: string;
   side?: "left" | "right";
   /** Botão de confirmação no balão (passos de olhar stats). */
   confirmLabel?: string;
@@ -1529,6 +1604,8 @@ export interface StoryCoachContext {
   manaCap: number;
   isPlayerTurn: boolean;
   pendingReaction: boolean;
+  /** Estágio da janela de reação (defense/annulDodge). */
+  pendingStage?: string;
   /** Fase 1: já olhou os stats antes/depois da arma. */
   statsBeforeSeen?: boolean;
   statsAfterSeen?: boolean;
@@ -1649,6 +1726,105 @@ export function storyCoach(
       };
     return null;
   }
+  // Missão 2 (Humberto, 31/12): aula de reações de armadura
+  // com o mesmo véu da fase 1 — peitoral quebra no crítico,
+  // perneiras do Storm desviam, elmo anula o desvio e as
+  // manoplas contra-atacam. Edran interrompe no fim.
+  if (stage.number === 2) {
+    if (ctx.pendingReaction && !flags.chestReaction)
+      return {
+        id: "chestReaction",
+        speaker: "Edran Veyl",
+        side: "right",
+        step: "Passo 3 de 7",
+        target: "slots",
+        reactionSubclass: "chestplate",
+        text: "Aqui você vai receber um golpe crítico. Para evitar, use a reação do PEITORAL: ele quebra para evitar o crítico. Toque no peitoral que brilha.",
+      };
+    if (ctx.pendingReaction && ctx.pendingStage === "annulDodge")
+      return {
+        id: "helmetReaction",
+        speaker: "Edran Veyl",
+        side: "right",
+        step: "Passo 6 de 7",
+        target: "slots",
+        reactionSubclass: "helmet",
+        text: "Storm quer desviar usando a reação das perneiras — ela dá chance de desviar de um ataque inteiro. Use sua reação do ELMO: ele evita o desvio das perneiras.",
+      };
+    if (ctx.pendingReaction && flags.helmetReaction && !flags.counterReaction)
+      return {
+        id: "counterReaction",
+        speaker: "Edran Veyl",
+        side: "right",
+        step: "Passo 7 de 7",
+        target: "slots",
+        reactionSubclass: "gauntlets",
+        text: "As manoplas vão te permitir dar um contra-ataque. Use e veja seu poder: toque nas manoplas que brilham.",
+      };
+    if (!flags.chestMaterialized) {
+      if (!ctx.isPlayerTurn)
+        return { id: "opponent", speaker: "Edran Veyl", side: "right", step: "Turno do oponente", target: "wait", text: "Observe o Storm." };
+      return {
+        id: "chest",
+        speaker: "Edran Veyl",
+        side: "right",
+        step: "Passo 1 de 7",
+        target: "deck",
+        allowedArmorSubclasses: ["chestplate"],
+        text: ctx.drawerOpen
+          ? "Escolha um PEITORAL e materialize no Ignis."
+          : "Abra o Deck e ponha um PEITORAL no Ignis. Armadura não é só defesa: cada peça reage de um jeito.",
+      };
+    }
+    if (flags.skillsUsed < 1) {
+      if (!ctx.isPlayerTurn)
+        return { id: "opponent", speaker: "Edran Veyl", side: "right", step: "Turno do oponente", target: "wait", text: "Observe o Storm." };
+      return {
+        id: "skill",
+        speaker: "Tharok",
+        side: "left",
+        step: "Passo 2 de 7",
+        target: "skill",
+        text: "Peitoral vestido. Agora ataque o Storm com uma habilidade — dano leve, é treino.",
+      };
+    }
+    if (!flags.chestReaction)
+      return { id: "opponent", speaker: "Edran Veyl", side: "right", step: "Turno do oponente", target: "wait", text: "Storm se prepara. Fique de olho no peitoral." };
+    if (!flags.helmetMaterialized || !flags.gauntletsMaterialized) {
+      if (!ctx.isPlayerTurn)
+        return { id: "opponent", speaker: "Edran Veyl", side: "right", step: "Turno do oponente", target: "wait", text: "Observe. Quando o turno voltar, sua mana enche de novo." };
+      const missing = [
+        ...(!flags.helmetMaterialized ? ["helmet"] : []),
+        ...(!flags.gauntletsMaterialized ? ["gauntlets"] : []),
+      ];
+      return {
+        id: "helmetGauntlets",
+        speaker: "Edran Veyl",
+        side: "right",
+        step: "Passo 4 de 7",
+        target: "deck",
+        allowedArmorSubclasses: missing,
+        text: ctx.drawerOpen
+          ? "Materialize o ELMO e as MANOPLAS — um de cada vez, a mana do round paga os dois."
+          : `Round ${ctx.round}: mana cheia de novo. Abra o Deck e coloque ELMO e MANOPLAS no Ignis.`,
+      };
+    }
+    if (flags.skillsUsed < 2) {
+      if (!ctx.isPlayerTurn)
+        return { id: "opponent", speaker: "Edran Veyl", side: "right", step: "Turno do oponente", target: "wait", text: "Observe o Storm." };
+      return {
+        id: "skill",
+        speaker: "Tharok",
+        side: "left",
+        step: "Passo 5 de 7",
+        target: "skill",
+        text: "Elmo e manoplas no corpo. Ataque o Storm de novo — e veja o que ele faz.",
+      };
+    }
+    if (!flags.counterReaction)
+      return { id: "opponent", speaker: "Edran Veyl", side: "right", step: "Turno do oponente", target: "wait", text: "Storm vai responder. Prepare as manoplas." };
+    return null;
+  }
   if (ctx.pendingReaction)
     return {
       speaker: "Tharok",
@@ -1670,24 +1846,6 @@ export function storyCoach(
     text: `Sua mana acabou (${ctx.mana}/${ctx.manaCap}). Use uma habilidade do Ignis para passar o turno — ${peca} fica para o próximo round, com mais mana.`,
   });
   switch (stage.number) {
-    case 2:
-      if (!flags.armorMaterialized) {
-        if (ctx.mana < 1) return semMana("a armadura");
-        return {
-          speaker: "Edran Veyl",
-          step: "Passo 1 de 2",
-          target: "deck",
-          text: "Deck inteiro agora: abra o Deck e materialize uma ARMADURA (elmo, peitoral, manoplas ou perneiras).",
-        };
-      }
-      if (!flags.anyReaction)
-        return {
-          speaker: "Tharok",
-          step: "Passo 2 de 2",
-          target: "skill",
-          text: "Armadura no corpo. Ataque com uma habilidade — quando o golpe dele vier, reaja com a peça que brilhar.",
-        };
-      return null;
     case 3:
       if (!flags.anyCardMaterialized) {
         if (ctx.mana < 1) return semMana("o card");

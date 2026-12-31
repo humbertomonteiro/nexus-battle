@@ -523,8 +523,10 @@ export class Player {
     state.stars[stage.id] = stars;
     if (firstCompletion) state.completed.push(stage.id);
     if (stage.number >= 1) state.unlocks.deck = true;
-    if (stage.number >= 3) state.unlocks.forgeImprove = true;
-    if (stage.number >= 4) {
+    // Missão 2 (31/12): forja de aprimorar e relíquias abrem
+    // na aula do Edran, com material para usar na hora.
+    if (stage.number >= 2) {
+      state.unlocks.forgeImprove = true;
       state.unlocks.relics = true;
       state.unlocks.synergy = true;
     }
@@ -543,17 +545,31 @@ export class Player {
         ? this.mainNexian.gainExp(reward.xp)
         : { levelsGained: 0 };
 
-    // Fase 4: relíquia básica do professor, uma vez só.
+    // Missão 2: uma relíquia comum grau I de cada categoria no
+    // inventário, nada equipado — quem equipa é o jogador, no
+    // guia do Edran. Fase 4 não duplica o martelo de quem já tem.
     let relicGranted = false;
-    if (stage.number === 4 && firstCompletion) {
+    if (firstCompletion && (stage.number === 2 || stage.number === 4)) {
       const relics = this.relics;
-      if (!relics.owned.some((r) => r.uid === "story-basic-relic")) {
-        relics.owned.push(
-          createOwnedRelic("story-basic-relic", "hammer-weapon", "common", () => 0)
-        );
-        this.props.relics = relics;
-        relicGranted = true;
+      const grants: [string, string][] =
+        stage.number === 2
+          ? [
+              ["story-relic-gauntlet", "gauntlet-synergy"],
+              ["story-relic-hammer", "hammer-weapon"],
+              ["story-relic-orb", "orb-element"],
+            ]
+          : [["story-basic-relic", "hammer-weapon"]];
+      for (const [uid, defId] of grants) {
+        const type = relicDefById(defId)?.type;
+        if (
+          !relics.owned.some((r) => r.uid === uid) &&
+          !relics.owned.some((r) => relicDefById(r.defId)?.type === type)
+        ) {
+          relics.owned.push(createOwnedRelic(uid, defId, "common", () => 0));
+          relicGranted = true;
+        }
       }
+      if (relicGranted) this.props.relics = relics;
     }
     // Cards da fase (cap.1 completa o deck), uma vez só.
     const cardsGranted: string[] = [];

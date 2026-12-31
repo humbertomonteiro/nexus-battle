@@ -12,6 +12,8 @@ import GameNav from "../../ui/GameNav";
 import { GAME_AREAS, type GameArea } from "../../ui/gameAreas";
 import HumanGenderChoice from "../../ui/HumanGenderChoice";
 import StoryManualGuide from "../../ui/StoryManualGuide";
+import StoryForgeGuide from "../../ui/StoryForgeGuide";
+import { relicGrade } from "../../core/services/Relics";
 import type { BattleManualSectionId } from "../../ui/BattleManual";
 import type { HumanGender } from "../../core/entities/Human";
 
@@ -189,6 +191,52 @@ export default function Dashboard() {
       }
     } catch { /* sem storage, guia só nesta sessão */ }
   };
+  // Guia pós-missão 2 (31/12): aprimorar até 30% -> sinergia
+  // -> relíquias equipar/evoluir. Passo no storage; avanço
+  // pelo estado real (card 30%, 3 equipadas, uma grau III).
+  const readForgeGuide = (): number | null => {
+    try {
+      const raw = window.localStorage.getItem("nexus-story-tutorial");
+      const parsed = raw ? JSON.parse(raw) : null;
+      if (parsed?.kind === "forge-relic" && typeof parsed.step === "number")
+        return parsed.step;
+      if (parsed?.kind === "forge-improve" && parsed.relicChain) return 0;
+      return null;
+    } catch {
+      return null;
+    }
+  };
+  const [forgeGuideStep, setForgeGuideStep] = useState<number | null>(
+    readForgeGuide,
+  );
+  const advanceForgeGuide = (step: number | null) => {
+    setForgeGuideStep(step);
+    try {
+      if (step === null) {
+        window.localStorage.removeItem("nexus-story-tutorial");
+      } else {
+        window.localStorage.setItem(
+          "nexus-story-tutorial",
+          JSON.stringify({ kind: "forge-relic", step }),
+        );
+      }
+    } catch { /* sem storage, guia só nesta sessão */ }
+  };
+  useEffect(() => {
+    if (forgeGuideStep === null || !player) return;
+    const deckForged = player.decks.some((deck) =>
+      deck.resolved.some((card) => (card.forge?.percent ?? 0) >= 30),
+    );
+    const equippedCount = Object.values(player.relics.equipped).filter(
+      Boolean,
+    ).length;
+    const gradeThree = player.relics.owned.some(
+      (relic) => relicGrade(relic) >= 3,
+    );
+    if (forgeGuideStep === 0 && deckForged) advanceForgeGuide(1);
+    else if (forgeGuideStep === 3 && equippedCount >= 3) advanceForgeGuide(4);
+    else if (forgeGuideStep === 4 && gradeThree) advanceForgeGuide(5);
+  }, [forgeGuideStep, player]);
   const openManual = () => {
     setDuoScreen("home");
     setActivePanel("inventory");
@@ -326,6 +374,22 @@ export default function Dashboard() {
         )}
       </div>
       </div>
+
+      {forgeGuideStep !== null && (
+        <StoryForgeGuide
+          step={forgeGuideStep}
+          onContinue={() => advanceForgeGuide(forgeGuideStep + 1)}
+          onGoRelics={() => {
+            setAlchemistSection("relics");
+            setDuoScreen("alchemist");
+            advanceForgeGuide(3);
+          }}
+          onGoStory={() => {
+            advanceForgeGuide(null);
+            navigate("/historia");
+          }}
+        />
+      )}
 
       {manualGuideStep !== null && (
         <StoryManualGuide
