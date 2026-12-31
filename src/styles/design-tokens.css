@@ -629,6 +629,11 @@
   --skill-fx-swap-elite: var(--rarity-elite-edge);
   --skill-fx-train: var(--color-gold-400);
   --skill-fx-train-strong: var(--color-gold-300);
+  /* Animação de grau da relíquia (31/12): mesmo padrão do
+     treino de habilidade, colunas douradas subindo conforme
+     o grau novo (II < III, anel duplo no III). */
+  --relic-fx-grade: var(--color-gold-400);
+  --relic-fx-grade-strong: var(--color-gold-300);
   /* Pose larga (31/12): arte quadrúpede deitada (Drakony, aspecto
      ~2) encolhe no palco alto; escala própria por pose. */
   --nexian-pose-wide-scale: 1.9;

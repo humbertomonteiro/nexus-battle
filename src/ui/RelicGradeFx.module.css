@@ -1,0 +1,93 @@
+/* Animação de grau da relíquia (31/12): camada sobre o círculo,
+   sem bloquear clique. Mesmo padrão do treino de habilidade:
+   luz dourada subindo, colunas/faíscas conforme o grau novo. */
+.fx {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: var(--radius-round);
+  pointer-events: none;
+  z-index: 3;
+  --fx-color: var(--relic-fx-grade);
+}
+.riseGlow {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    0deg,
+    color-mix(in srgb, var(--fx-color) 34%, transparent),
+    transparent 72%
+  );
+  opacity: 0;
+  animation: relicFxRise var(--fx-duration) ease-out forwards;
+}
+@keyframes relicFxRise {
+  0% { opacity: 0; transform: translateY(38%); }
+  30% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-24%); }
+}
+/* Anel saindo do disco da relíquia (centro alto do círculo). */
+.ring {
+  position: absolute;
+  left: 50%;
+  top: 38%;
+  width: 84px;
+  height: 84px;
+  margin: -42px 0 0 -42px;
+  border: 2px solid var(--fx-color);
+  border-radius: var(--radius-round);
+  opacity: 0;
+  animation: relicFxRing var(--fx-duration) ease-out forwards;
+}
+.ringOuter { animation-delay: 140ms; border-width: 1px; }
+@keyframes relicFxRing {
+  0% { transform: scale(0.45); opacity: 0.95; }
+  100% { transform: scale(2.6); opacity: 0; }
+}
+.pillar {
+  position: absolute;
+  left: var(--x);
+  bottom: -12%;
+  width: 12px;
+  height: 124%;
+  margin-left: -6px;
+  background: linear-gradient(
+    0deg,
+    transparent,
+    color-mix(in srgb, var(--relic-fx-grade-strong) 52%, transparent),
+    transparent
+  );
+  opacity: 0;
+  animation: relicFxPillar var(--fx-duration) ease-out forwards;
+  animation-delay: var(--delay, 0ms);
+}
+@keyframes relicFxPillar {
+  0% { transform: translateY(46%); opacity: 0; }
+  32% { opacity: 1; }
+  100% { transform: translateY(-30%); opacity: 0; }
+}
+.spark {
+  position: absolute;
+  left: var(--x);
+  bottom: 4px;
+  width: 4px;
+  height: 4px;
+  border-radius: var(--radius-round);
+  background: var(--relic-fx-grade-strong);
+  box-shadow: 0 0 7px var(--fx-color);
+  opacity: 0;
+  animation: relicFxSpark var(--fx-duration) ease-out forwards;
+  animation-delay: var(--delay, 0ms);
+}
+@keyframes relicFxSpark {
+  0% { transform: translateY(0) scale(1); opacity: 1; }
+  100% { transform: translateY(-160px) scale(0.3); opacity: 0; }
+}
+
+/* Reduced-motion: encurta e simplifica, retorno continua visível. */
+@media (prefers-reduced-motion: reduce) {
+  .fx { --fx-duration: 420ms; }
+  .spark { display: none; }
+  .ring,
+  .pillar { animation-name: relicFxRise; transform: none; }
+}
