@@ -619,6 +619,16 @@
   --reward-chest-lid: linear-gradient(180deg, var(--color-surface-800), var(--color-red-800));
   --reward-chest-trim: var(--color-gold-600);
   --reward-chest-glow: color-mix(in srgb, var(--color-gold-300) 65%, transparent);
+  /* Animação de habilidade (31/12): troca explode na cor da
+     raridade sorteada (comum simples -> elite com raios);
+     treino sobe em colunas douradas conforme o grau novo.
+     Efeitos diferentes de propósito: sorte x esforço. */
+  --skill-fx-swap-common: var(--rarity-common-edge);
+  --skill-fx-swap-rare: var(--rarity-rare-edge);
+  --skill-fx-swap-legendary: var(--rarity-legendary-edge);
+  --skill-fx-swap-elite: var(--rarity-elite-edge);
+  --skill-fx-train: var(--color-gold-400);
+  --skill-fx-train-strong: var(--color-gold-300);
   /* Pose larga (31/12): arte quadrúpede deitada (Drakony, aspecto
      ~2) encolhe no palco alto; escala própria por pose. */
   --nexian-pose-wide-scale: 1.9;

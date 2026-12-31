@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import { Nexians } from "../../data/NexiansData";
 import type { Skill } from "../../core/types/NexianTypes";
 import type { PlayerProps } from "../../core/entities/Player";
@@ -23,19 +23,18 @@ export default function CreatePlayer({
   onCreatePlayer: (player: PlayerProps) => void;
 }) {
   const [name, setName] = useState("");
-  const [currentIndex, setCurrentIndex] = useState(0);
   const [error, setError] = useState("");
   const [humanGender, setHumanGender] = useState<HumanGender | undefined>(undefined);
   const navigate = useNavigate();
 
-  const selectedNexian = Nexians[currentIndex];
-
-  const handleNext = () => setCurrentIndex((i) => (i + 1) % Nexians.length);
-  const handlePrev = () => setCurrentIndex((i) => (i - 1 + Nexians.length) % Nexians.length);
+  // Parceiro fixo (31/12): a história é do Ignis -- elemento,
+  // voo e falas foram escritos para ele. Outros nexians entram
+  // depois como suportes/desbloqueios, não na criação.
+  const selectedNexian =
+    Nexians.find((nexian) => nexian.name === "Ignis") ?? Nexians[0];
 
   const handleCreate = (skipTutorial = false) => {
     if (!name.trim()) { setError("Por favor, insira um nome para o guerreiro."); return; }
-    if (!selectedNexian) { setError("Por favor, selecione um Nexian."); return; }
     if (!humanGender) { setError("Escolha a aparência do alquimista."); return; }
 
     const nexianProps = {
@@ -109,23 +108,20 @@ export default function CreatePlayer({
       </motion.h1>
 
       <div className={styles.layout}>
-        {/* Coluna 1: Seleção do Nexian */}
+        {/* Coluna 1: parceiro fixo, Ignis */}
         <motion.div
           className={styles.nexianColumn}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.3, duration: 0.5 }}
         >
-          <h2 className={styles.columnTitle}>SELECIONAR NEXIAN</h2>
+          <h2 className={styles.columnTitle}>SEU PARCEIRO</h2>
 
           <div className={styles.nexianDisplay}>
-            <AnimatePresence mode="wait">
               <motion.div
-                key={currentIndex}
                 className={styles.nexianCard}
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
                 transition={{ duration: 0.25 }}
               >
                 <NexianFigure
@@ -151,20 +147,6 @@ export default function CreatePlayer({
                   </div>
                 </div>
               </motion.div>
-            </AnimatePresence>
-          </div>
-
-          <button onClick={handlePrev} className={`${styles.navArrowBtn} ${styles.navLeft}`}>‹</button>
-          <button onClick={handleNext} className={`${styles.navArrowBtn} ${styles.navRight}`}>›</button>
-
-          <div className={styles.dots}>
-            {Nexians.map((_, i) => (
-              <button
-                key={i}
-                className={`${styles.dot} ${i === currentIndex ? styles.dotActive : ""}`}
-                onClick={() => setCurrentIndex(i)}
-              />
-            ))}
           </div>
         </motion.div>
 
@@ -292,7 +274,7 @@ export default function CreatePlayer({
               </label>
             </div>
 
-            {/* Preview do nexian selecionado */}
+            {/* Preview do parceiro */}
             <div className={styles.selectedPreview}>
               <NexianFigure
                 name={selectedNexian.name}
