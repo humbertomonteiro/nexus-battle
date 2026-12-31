@@ -42,6 +42,7 @@ export default function StorySpeech({
     <div
       className={`${styles.speech} ${compact ? styles.compact : ""}`}
       data-story-speech={line?.speaker ?? "resumo"}
+      data-count={characters.length}
       style={{ "--story-tail-left": `${tailLeft}%` } as CSSProperties}
     >
       {line && (

@@ -442,11 +442,30 @@
      no mobile paisagem sem cobrir caixa, botões ou nomes. */
   --story-cast-height: min(52dvh, 440px);
   --story-cast-height-compact: min(52dvh, 210px);
-  --story-cast-width: min(980px, 98vw);
+  --story-cast-width: min(1120px, 98vw);
   --story-character-max-width: 360px;
   --story-cast-height-end: 230px;
   --story-cast-height-end-compact: 160px;
+  --story-cast-width-end: min(760px, 94vw);
   --story-character-max-width-end: 190px;
+  /* Altura dos personagens da história (Humberto, 31/12):
+     Aren, Ignis, Mira, Amber, Kael e Storm têm a MESMA altura
+     visual; Edran é um pouco maior e Tharok é o maior deles.
+     A altura é da arte em cena (não da coluna): arte larga de
+     nexian não encolhe mais pela largura da coluna. Elenco
+     cheio (5-6) encolhe junto, todo mundo na mesma proporção,
+     para caber sem esmagar ninguém. */
+  --story-character-height-base: 86%;
+  --story-character-height-tall: 93%;
+  --story-character-height-biggest: 100%;
+  --story-cast-scale-4: 0.94;
+  --story-cast-scale-5: 0.86;
+  --story-cast-scale-6: 0.78;
+  /* Compensação da margem transparente da arte (medida no
+     alfa do arquivo): Aren e Ignis nascem com respiro em cima/
+     embaixo e ficavam menores que os outros na mesma caixa. */
+  --story-art-trim-aren: 1.085;
+  --story-art-trim-ignis: 1.155;
   /* Tutorial em batalha (30/12): Edran/Tharok grandes em cena,
      balão acima deles, sem cobrir faixa de deck/skills. */
   --story-coach-height: min(42dvh, 340px);

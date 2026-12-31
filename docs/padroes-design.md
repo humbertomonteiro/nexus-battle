@@ -556,5 +556,17 @@ Elenco da história protagonista (30/12): altura nos tokens
 paisagem até 52dvh, bem maior que o elenco perdido do print,
 sem cobrir caixa, botões ou placas de nome; fim de missão
 usa a versão compacta maior (`--story-cast-height-end*`).
+Altura dos personagens (31/12): Aren, Ignis, Mira, Amber, Kael
+e Storm têm a **mesma altura visual** em cena; Edran é um pouco
+maior e Tharok é o maior deles (`--story-character-height-*`:
+base 86%, Edran 93%, Tharok 100% da cena). A altura é da arte,
+não da coluna — arte larga de nexian não encolhe pela largura
+da coluna, pés de todos na mesma linha e placa sobre os pés.
+Margem transparente da arte de Aren/Ignis compensada
+(`--story-art-trim-*`, medido no alfa). Elenco cheio (4-6)
+encolhe junto na mesma proporção (`--story-cast-scale-*`; no
+mobile paisagem quase não encolhe). Vale introdução, missão,
+tutorial (Tharok maior que Edran também sozinhos) e
+encerramento/fim de missão.
 - Tutorial em batalha (storyCoach): Edran/Tharok grandes em cena com balão e passo atual, um passo por vez respeitando mana/turno (nunca pede card sem mana), alvo pulsando dourado; conversa pós-fase com fundo próprio da fase e véu dark.
 - Missão 1 (31/12): encerramento só diálogo no roteiro exato, sem resumo; na fase completa o professor fala em cena em sequência, o card da recompensa aparece na última fala e o botão da ação (EDITAR ARSENAL) só entra depois dela.

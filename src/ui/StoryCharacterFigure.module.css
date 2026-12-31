@@ -1,4 +1,13 @@
+/* Altura em cena (Humberto, 31/12): grupo base com a mesma
+   altura visual, Edran um pouco maior, Tharok o maior. A arte
+   tem altura própria (% da cena, tokens --story-character-
+   height-*) e NÃO encolhe pela largura da coluna — arte larga
+   de nexian vazava menor que humano estreito. Pés de todos na
+   mesma linha; placa de nome sobre os pés, sem empurrar a arte.
+   Elenco cheio encolhe junto via --story-cast-scale (StorySpeech). */
 .figure {
+  --story-character-height: var(--story-character-height-base);
+  --story-art-trim: 1;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -9,30 +18,58 @@
   margin: 0;
   opacity: 0.82;
   filter: saturate(0.82) brightness(0.86);
-  transition: opacity 220ms ease, filter 220ms ease, transform 220ms ease;
+  transition: opacity 220ms ease, filter 220ms ease;
+}
+
+.figure[data-size="tall"] {
+  --story-character-height: var(--story-character-height-tall);
+}
+
+.figure[data-size="biggest"] {
+  --story-character-height: var(--story-character-height-biggest);
+}
+
+/* Margem transparente medida no alfa: sem compensar, Aren e
+   Ignis aparecem menores que o resto do grupo na mesma caixa. */
+.figure[data-story-character="Aren Voss"] {
+  --story-art-trim: var(--story-art-trim-aren);
+}
+
+.figure[data-story-character="Ignis"] {
+  --story-art-trim: var(--story-art-trim-ignis);
 }
 
 .active {
   opacity: 1;
   filter: none;
-  transform: translateY(-2%);
   z-index: 2;
 }
 
 .human,
 .nexian {
-  flex: 1 1 auto;
-  min-height: 0;
-  max-width: 100%;
+  flex: none;
+  height: calc(
+    var(--story-character-height) * var(--story-cast-scale, 1) *
+      var(--story-art-trim)
+  );
+  max-width: none;
 }
 
 .human {
   width: auto;
-  height: 100%;
   object-fit: contain;
   object-position: center bottom;
   filter: drop-shadow(0 14px 18px color-mix(in srgb, var(--color-black) 62%, transparent));
   user-select: none;
+}
+
+/* NexianFigure: a arte manda na altura, sem teto de largura
+   da coluna (era o que deixava Amber/Ignis/Tharok baixinhos). */
+.nexian > img {
+  height: 100%;
+  width: auto;
+  max-width: none;
+  max-height: none;
 }
 
 .flip {
@@ -40,9 +77,11 @@
 }
 
 .name {
-  position: relative;
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
   z-index: 3;
-  margin-top: -0.35rem;
   padding: 0.18rem 0.62rem;
   border: 1px solid var(--chip-border);
   border-radius: var(--chip-radius);
@@ -69,8 +108,11 @@
 }
 
 .silhouette {
-  flex: 1 1 auto;
-  min-height: 0;
+  flex: none;
+  height: calc(
+    var(--story-character-height) * var(--story-cast-scale, 1) *
+      var(--story-art-trim)
+  );
   width: min(150px, 70%);
   display: grid;
   place-items: end center;
@@ -149,7 +191,7 @@
   }
   100% {
     opacity: 1;
-    transform: translateY(-2%) scale(1);
+    transform: translateY(0) scale(1);
     filter: none;
   }
 }
@@ -281,7 +323,7 @@
   }
   to {
     opacity: 1;
-    transform: translateY(-2%);
+    transform: translateY(0);
   }
 }
 

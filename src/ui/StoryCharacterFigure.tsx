@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { NexianElement } from "../core/types/Types";
 import { humanArt } from "./nexianArt";
+import { storyCharacterSize } from "./storyCharacterSize";
 import NexianFigure from "./NexianFigure";
 import { HumanIcon } from "./icons";
 import styles from "./StoryCharacterFigure.module.css";
@@ -59,6 +60,7 @@ export default function StoryCharacterFigure({
         arrival ? styles.arrival : ""
       } ${glow ? styles.glow : ""} ${className}`}
       data-story-character={name}
+      data-size={storyCharacterSize(name)}
       data-active={active ? "true" : "false"}
       data-arrival={arrival ? "true" : "false"}
       data-glow={glow ? "true" : "false"}

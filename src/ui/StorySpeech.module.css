@@ -13,12 +13,28 @@
 }
 
 .cast {
+  --story-cast-scale: 1;
   width: 100%;
   height: var(--story-cast-height);
   display: flex;
   align-items: flex-end;
   justify-content: center;
   gap: clamp(4px, 2vw, 28px);
+}
+
+/* Elenco cheio encolhe junto (31/12): todo mundo na mesma
+   proporção — grupo base igual, Edran maior, Tharok o maior —
+   sem a arte larga do nexian ser esmagada pela coluna. */
+.speech[data-count="4"] .cast {
+  --story-cast-scale: var(--story-cast-scale-4);
+}
+
+.speech[data-count="5"] .cast {
+  --story-cast-scale: var(--story-cast-scale-5);
+}
+
+.speech[data-count="6"] .cast {
+  --story-cast-scale: var(--story-cast-scale-6);
 }
 
 .character {
@@ -77,7 +93,11 @@
 }
 
 .compact {
-  width: min(560px, 92vw);
+  width: var(--story-cast-width-end);
+}
+
+.compact .bubble {
+  width: min(560px, 100%);
 }
 
 .compact .cast {
@@ -98,6 +118,17 @@
 @media (max-height: 500px) and (orientation: landscape) {
   .cast {
     height: var(--story-cast-height-compact);
+  }
+
+  /* No mobile paisagem sobra largura e falta altura: elenco
+     cheio quase não encolhe, personagem continua protagonista. */
+  .speech[data-count="4"] .cast,
+  .speech[data-count="5"] .cast {
+    --story-cast-scale: 1;
+  }
+
+  .speech[data-count="6"] .cast {
+    --story-cast-scale: 0.96;
   }
 
   .bubble {
