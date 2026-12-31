@@ -31,6 +31,7 @@ import {
   storyEnergyCost,
   storyOpponent,
   storyPlayerDeck,
+  personalizeStoryText,
   storyCastOf,
   storyStageUnlocked,
   type StoryStageDef,
@@ -127,7 +128,9 @@ export default function StoryMode() {
     if (!payEnergy(stage)) return;
     setSelected(stage);
     setDialogueIndex(-1);
-    setPhase("dialogue");
+    // Sem tutorial (31/12): missão sem explicação — entra
+    // direto na batalha, sem diálogo nem interrupção.
+    setPhase(player.story.tutorialSkipped ? "battle" : "dialogue");
   };
 
   // Tutorial 1 direto para a fase 2 (?fase=2): entra no
@@ -249,7 +252,7 @@ export default function StoryMode() {
               className={styles.prologueText}
               data-prologue-beat={beat.kind}
             >
-              {beat.text}
+              {personalizeStoryText(beat.text, player.name)}
             </p>
           )}
           <div className={styles.dialogueActions}>
@@ -285,7 +288,9 @@ export default function StoryMode() {
         opponent={opponent}
         playerOverride={{
           ...props,
-          deckBattle: storyPlayerDeck(selected, props.deckBattle),
+          deckBattle: player.story.tutorialSkipped
+            ? props.deckBattle
+            : storyPlayerDeck(selected, props.deckBattle),
           // Suporte e relíquia só entram quando a história abre.
           supportSquad: player.storyUnlocked("support")
             ? player.storyUnlocked("supportSecond")
@@ -300,6 +305,7 @@ export default function StoryMode() {
           stage: selected,
           onNextStage: nextStage ? () => startStage(nextStage) : undefined,
           replay: player.story.completed.includes(selected.id),
+          noTutorial: player.story.tutorialSkipped,
         }}
         onRematch={repeatStage}
         onChooseOpponent={() => setPhase("map")}
@@ -337,7 +343,17 @@ export default function StoryMode() {
               <h1 className={styles.chapterTitle}>
                 <MapIcon size={22} /> Capítulo {chapter}
               </h1>
-              <p className={styles.chapterSub}>{sub}</p>
+              <p className={styles.chapterSub}>
+                {sub} · ★{" "}
+                {stages.reduce(
+                  (total, stage) => total + (story.stars[stage.id] ?? 0),
+                  0
+                )}
+                /{stages.length * 3}
+                {story.starChestsClaimed.includes(chapter)
+                  ? " · baú do capítulo ganho"
+                  : " · 3★ em tudo ganha o baú do capítulo"}
+              </p>
               <div className={styles.path}>
                 {stages.map((stage) => {
                   const unlocked = storyStageUnlocked(story, stage);
@@ -540,7 +556,9 @@ export default function StoryMode() {
                 <h2 className={styles.dialogueTitle}>
                   Fase {selected.number} · {selected.title}
                 </h2>
-                <p className={styles.dialogueSummary}>{selected.summaryBefore}</p>
+                <p className={styles.dialogueSummary}>
+                  {personalizeStoryText(selected.summaryBefore, player.name)}
+                </p>
               </>
             )}
             <div className={styles.dialogueActions}>

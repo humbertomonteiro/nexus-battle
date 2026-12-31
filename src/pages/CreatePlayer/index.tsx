@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { Nexians } from "../../data/NexiansData";
 import type { Skill } from "../../core/types/NexianTypes";
@@ -10,7 +11,10 @@ import HumanGenderChoice from "../../ui/HumanGenderChoice";
 import type { HumanGender } from "../../core/entities/Human";
 import { Nexian } from "../../core/entities/Nexian";
 import { starterCards } from "../../data/NexianCards";
-import { newStoryState } from "../../core/services/StoryMode";
+import {
+  newStoryState,
+  skippedTutorialStoryState,
+} from "../../core/services/StoryMode";
 import { PEOPLE_LABELS, ELEMENT_LABELS, PASSIVE_LABELS } from "../../ui/labels";
 
 export default function CreatePlayer({
@@ -22,13 +26,14 @@ export default function CreatePlayer({
   const [currentIndex, setCurrentIndex] = useState(0);
   const [error, setError] = useState("");
   const [humanGender, setHumanGender] = useState<HumanGender | undefined>(undefined);
+  const navigate = useNavigate();
 
   const selectedNexian = Nexians[currentIndex];
 
   const handleNext = () => setCurrentIndex((i) => (i + 1) % Nexians.length);
   const handlePrev = () => setCurrentIndex((i) => (i - 1 + Nexians.length) % Nexians.length);
 
-  const handleCreate = () => {
+  const handleCreate = (skipTutorial = false) => {
     if (!name.trim()) { setError("Por favor, insira um nome para o guerreiro."); return; }
     if (!selectedNexian) { setError("Por favor, selecione um Nexian."); return; }
     if (!humanGender) { setError("Escolha a aparência do alquimista."); return; }
@@ -69,12 +74,18 @@ export default function CreatePlayer({
       devAllCards: true,
       battleWins: 0,
       humanGender,
-      // Fase 11: jogo novo começa a história travada.
-      story: newStoryState(),
+      // Começa pelo tutorial (história travada, aprendendo
+      // jogando) ou pula (31/12): sistemas abertos, deck de
+      // iniciante liberado e missões sem explicação.
+      story: skipTutorial
+        ? skippedTutorialStoryState()
+        : newStoryState(),
     };
 
     onCreatePlayer(player);
     setError("");
+    // Com tutorial, o jogo começa direto na história.
+    if (!skipTutorial) navigate("/historia");
   };
 
   return (
@@ -316,8 +327,18 @@ export default function CreatePlayer({
               </motion.p>
             )}
 
-            <button className={styles.createButton} onClick={handleCreate}>
-              CONFIRMAR SELEÇÃO
+            <button
+              className={styles.createButton}
+              onClick={() => handleCreate(false)}
+            >
+              Começar pelo tutorial
+            </button>
+            <button
+              type="button"
+              className={styles.skipTutorialButton}
+              onClick={() => handleCreate(true)}
+            >
+              Pular tutorial — já sei jogar
             </button>
           </div>
         </motion.div>

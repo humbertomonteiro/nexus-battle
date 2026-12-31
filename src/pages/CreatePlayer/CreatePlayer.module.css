@@ -743,3 +743,25 @@
 @media (max-height:500px) and (orientation:landscape){
   .createButton{font-size:.78rem;letter-spacing:1.2px;padding:.6rem 2.6rem .6rem .6rem}
 }
+
+/* Pular o tutorial (31/12): ghost abaixo da ação principal,
+   sem competir com ela. */
+.skipTutorialButton {
+  width: 100%;
+  margin-top: var(--space-2);
+  padding: var(--space-2);
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  background: transparent;
+  border: 1px solid var(--button-ghost-border, var(--color-gold-600));
+  border-radius: var(--radius-button);
+  color: var(--color-text-soft);
+  cursor: pointer;
+}
+
+.skipTutorialButton:hover {
+  color: var(--color-gold-300);
+  border-color: var(--color-gold-600);
+}

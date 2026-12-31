@@ -477,8 +477,8 @@ export default function SkillPanel({
               <span className={styles.plaqueActions}>
                 <button
                   type="button"
-                  className={`${styles.actionButton} ${trainSlot === slotIndex ? styles.actionButtonActive : ""} ${storyGuideStep === 0 && !locked ? styles.guideHighlight : ""}`}
-                  data-guide-highlight={storyGuideStep === 0 && !locked ? "skill-train" : undefined}
+                  className={`${styles.actionButton} ${trainSlot === slotIndex ? styles.actionButtonActive : ""} ${storyGuideStep === 1 && !locked ? styles.guideHighlight : ""}`}
+                  data-guide-highlight={storyGuideStep === 1 && !locked ? "skill-train" : undefined}
                   aria-expanded={trainSlot === slotIndex}
                   aria-pressed={trainSlot === slotIndex}
                   aria-label={`Treinar ${resolved.name}`}
@@ -493,8 +493,8 @@ export default function SkillPanel({
                 </button>
                 <button
                   type="button"
-                  className={`${styles.actionButton} ${swapSlot === slotIndex ? styles.actionButtonActive : ""} ${storyGuideStep === 1 && !locked ? styles.guideHighlight : ""}`}
-                  data-guide-highlight={storyGuideStep === 1 && !locked ? "skill-swap" : undefined}
+                  className={`${styles.actionButton} ${swapSlot === slotIndex ? styles.actionButtonActive : ""} ${storyGuideStep === 0 && !locked ? styles.guideHighlight : ""}`}
+                  data-guide-highlight={storyGuideStep === 0 && !locked ? "skill-swap" : undefined}
                   aria-expanded={swapSlot === slotIndex}
                   aria-pressed={swapSlot === slotIndex}
                   aria-label={`Trocar ${resolved.name}`}
@@ -673,8 +673,8 @@ export default function SkillPanel({
                       <span className={styles.swapConfirmActions}>
                         <button
                           type="button"
-                          className={`${styles.confirmButton} ${storyGuideStep === 1 ? styles.guideHighlight : ""}`}
-                          data-guide-highlight={storyGuideStep === 1 ? "skill-swap-confirm" : undefined}
+                          className={`${styles.confirmButton} ${storyGuideStep === 0 ? styles.guideHighlight : ""}`}
+                          data-guide-highlight={storyGuideStep === 0 ? "skill-swap-confirm" : undefined}
                           disabled={crystal < SKILLS.crystalCostPerSwap}
                           aria-label={`Sim, trocar ${resolved.name}`}
                           onClick={() => confirmSwap(slotIndex)}
@@ -697,8 +697,8 @@ export default function SkillPanel({
                   ) : (
                     <button
                       type="button"
-                      className={`${styles.confirmButton} ${storyGuideStep === 1 ? styles.guideHighlight : ""}`}
-                      data-guide-highlight={storyGuideStep === 1 ? "skill-swap-confirm" : undefined}
+                      className={`${styles.confirmButton} ${storyGuideStep === 0 ? styles.guideHighlight : ""}`}
+                      data-guide-highlight={storyGuideStep === 0 ? "skill-swap-confirm" : undefined}
                       disabled={crystal < SKILLS.crystalCostPerSwap}
                       aria-label={`Confirmar troca de ${resolved.name}`}
                       onClick={() => confirmSwap(slotIndex)}
@@ -829,8 +829,8 @@ export default function SkillPanel({
                       )}
                       <button
                         type="button"
-                        className={`${styles.confirmButton} ${storyGuideStep === 0 ? styles.guideHighlight : ""}`}
-                        data-guide-highlight={storyGuideStep === 0 ? "skill-train-confirm" : undefined}
+                        className={`${styles.confirmButton} ${storyGuideStep === 1 ? styles.guideHighlight : ""}`}
+                        data-guide-highlight={storyGuideStep === 1 ? "skill-train-confirm" : undefined}
                         disabled={essence < trainCost}
                         aria-label={`Subir grau de ${resolved.name}`}
                         onClick={() => upgrade(slotIndex)}

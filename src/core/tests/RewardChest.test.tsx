@@ -131,7 +131,9 @@ describe("baú de recompensas e ajustes 31/12", () => {
       "src/pages/Dashboard/components/DuoScreens/SkillPanel.tsx",
       "utf8"
     );
-    expect(skillPanel).toContain('data-guide-highlight={storyGuideStep === 0 ? "skill-train-confirm"');
+    // Trocar primeiro (passo 0), treinar depois (passo 1).
+    expect(skillPanel).toContain('data-guide-highlight={storyGuideStep === 1 ? "skill-train-confirm"');
+    expect(skillPanel).toContain('data-guide-highlight={storyGuideStep === 0 ? "skill-swap-confirm"');
     expect(skillPanel).toContain('"skill-swap-confirm"');
   });
 });

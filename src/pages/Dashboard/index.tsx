@@ -14,6 +14,7 @@ import HumanGenderChoice from "../../ui/HumanGenderChoice";
 import StoryManualGuide from "../../ui/StoryManualGuide";
 import StoryForgeGuide from "../../ui/StoryForgeGuide";
 import StorySkillGuide from "../../ui/StorySkillGuide";
+import StoryPointsGuide from "../../ui/StoryPointsGuide";
 import { relicGrade } from "../../core/services/Relics";
 import type { BattleManualSectionId } from "../../ui/BattleManual";
 import type { HumanGender } from "../../core/entities/Human";
@@ -241,9 +242,10 @@ export default function Dashboard() {
     else if (forgeGuideStep === 3 && equippedCount >= 3) advanceForgeGuide(4);
     else if (forgeGuideStep === 4 && gradeThree) advanceForgeGuide(5);
   }, [forgeGuideStep, player]);
-  // Guia pós-missão 3 (31/12): treinar até o grau II -> trocar
-  // uma habilidade. Passo e assinatura do kit no storage; o
-  // avanço é pelo estado real (grau II, kit mudou na troca).
+  // Guia pós-missão 3 (31/12): trocar uma habilidade ->
+  // treinar até o grau II. Passo e assinatura do kit no
+  // storage; o avanço é pelo estado real (kit mudou na troca,
+  // grau subiu no treino).
   const readSkillGuide = (): { step: number; baseline: string | null } | null => {
     try {
       const raw = window.localStorage.getItem("nexus-story-tutorial");
@@ -270,11 +272,18 @@ export default function Dashboard() {
     const signature = slots.map((s) => `${s.element}/${s.category}/${s.stat ?? ""}/${s.rarity}`).join("|");
     const grades = slots.map((s) => s.grade).join(",");
     if (skillGuide.step === 0 && !skillGuide.baseline) {
-      // Baseline dos graus: o passo só avança treinando de
-      // verdade (grau sobe), nunca por já ter grau II no save.
-      advanceSkillGuide({ step: 0, baseline: grades });
+      // Baseline do kit: o passo só avança trocando de verdade.
+      advanceSkillGuide({ step: 0, baseline: signature });
     } else if (
       skillGuide.step === 0 &&
+      skillGuide.baseline &&
+      signature !== skillGuide.baseline
+    )
+      // Trocou: agora o baseline é dos graus, para o treino
+      // só avançar com grau subindo de verdade.
+      advanceSkillGuide({ step: 1, baseline: grades });
+    else if (
+      skillGuide.step === 1 &&
       skillGuide.baseline &&
       slots.some(
         (s, i) =>
@@ -282,8 +291,6 @@ export default function Dashboard() {
           s.grade > Number(skillGuide.baseline!.split(",")[i] ?? 1)
       )
     )
-      advanceSkillGuide({ step: 1, baseline: signature });
-    else if (skillGuide.step === 1 && skillGuide.baseline && signature !== skillGuide.baseline)
       advanceSkillGuide({ step: 2, baseline: signature });
   }, [skillGuide, player]);
   const openManual = () => {
@@ -466,6 +473,24 @@ export default function Dashboard() {
           onContinue={() => advanceManualGuide(manualGuideStep + 1)}
         />
       )}
+
+      {/* Primeira ida ao início com tutorial (31/12): Edran
+          explica os pontos ganhos ao subir de nível. */}
+      {!player.story.tutorialSkipped &&
+        !player.story.homePointsGuideSeen &&
+        duoScreen === "home" &&
+        activePanel === "home" &&
+        manualGuideStep === null &&
+        forgeGuideStep === null &&
+        skillGuide === null && (
+          <StoryPointsGuide
+            playerName={player.name}
+            onDone={() => {
+              player.markHomePointsGuideSeen();
+              createPlayer(player.toProps());
+            }}
+          />
+        )}
 
       {!player.humanGender && (
         <div className={styles.genderOverlay} role="dialog" aria-modal="true" aria-label="Escolher a aparência do alquimista">

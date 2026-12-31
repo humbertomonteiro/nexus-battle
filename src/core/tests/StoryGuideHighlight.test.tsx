@@ -198,7 +198,7 @@ describe("guia do aprimorar e tutorial 1 direto para a fase 2", () => {
     ).toContain("guideTop");
   });
 
-  test("guia de habilidades: treinar, trocar, encerramento", async () => {
+  test("guia de habilidades: trocar, treinar, encerramento", async () => {
     const player = makePlayer();
     const { root } = await render(
       <>
@@ -206,8 +206,9 @@ describe("guia do aprimorar e tutorial 1 direto para a fase 2", () => {
         <StorySkillGuide step={0} onGoStory={() => undefined} />
       </>
     );
-    expect(document.body.textContent).toContain("treine até o grau II");
-    expect(document.querySelector('[data-guide-highlight="skill-train"]')).toBeTruthy();
+    expect(document.body.textContent).toContain("troque uma habilidade por outra");
+    expect(document.body.textContent).toContain("raridade da habilidade nova é sorteada");
+    expect(document.querySelector('[data-guide-highlight="skill-swap"]')).toBeTruthy();
     await act(async () =>
       root.render(
         <>
@@ -216,8 +217,8 @@ describe("guia do aprimorar e tutorial 1 direto para a fase 2", () => {
         </>
       )
     );
-    expect(document.body.textContent).toContain("troque uma habilidade por outra");
-    expect(document.querySelector('[data-guide-highlight="skill-swap"]')).toBeTruthy();
+    expect(document.body.textContent).toContain("treine até o grau II");
+    expect(document.querySelector('[data-guide-highlight="skill-train"]')).toBeTruthy();
     await act(async () =>
       root.render(<StorySkillGuide step={2} onGoStory={() => undefined} />)
     );

@@ -1,8 +1,11 @@
-import type { CSSProperties } from "react";
+import { useContext, type CSSProperties } from "react";
 import {
+  personalizeStoryLine,
   storyCharactersInLine,
+  storyPlayerName,
   type StoryDialogueLine,
 } from "../core/services/StoryMode";
+import { PlayerContext } from "../contexts/PlayerContext";
 import StoryCharacterFigure from "./StoryCharacterFigure";
 import styles from "./StorySpeech.module.css";
 
@@ -32,8 +35,16 @@ export default function StorySpeech({
   arrivalName,
   glowName,
 }: Props) {
-  const characters = cast ?? (line ? storyCharactersInLine(line) : []);
-  const speakerIndex = line ? Math.max(0, characters.indexOf(line.speaker)) : 0;
+  // Nome escolhido na criação vale na história (31/12): o
+  // roteiro diz Aren Voss, em tela entra o nome do jogador.
+  const player = useContext(PlayerContext)?.player;
+  const shownLine = line ? personalizeStoryLine(line, player?.name) : null;
+  const characters = (
+    cast ?? (line ? storyCharactersInLine(line) : [])
+  ).map((name) => storyPlayerName(name, player?.name));
+  const speakerIndex = shownLine
+    ? Math.max(0, characters.indexOf(shownLine.speaker))
+    : 0;
   const tailLeft =
     characters.length > 0
       ? ((speakerIndex + 0.5) / characters.length) * 100
@@ -41,13 +52,16 @@ export default function StorySpeech({
   return (
     <div
       className={`${styles.speech} ${compact ? styles.compact : ""}`}
-      data-story-speech={line?.speaker ?? "resumo"}
+      data-story-speech={shownLine?.speaker ?? "resumo"}
       data-count={characters.length}
       style={{ "--story-tail-left": `${tailLeft}%` } as CSSProperties}
     >
-      {line && (
-        <p className={styles.bubble} key={`${line.speaker}-${line.text}`}>
-          <strong>{line.speaker}:</strong> “{line.text}”
+      {shownLine && (
+        <p
+          className={styles.bubble}
+          key={`${shownLine.speaker}-${shownLine.text}`}
+        >
+          <strong>{shownLine.speaker}:</strong> “{shownLine.text}”
         </p>
       )}
       <div className={styles.cast} aria-label="Personagens em cena">
@@ -55,10 +69,10 @@ export default function StorySpeech({
           <StoryCharacterFigure
             key={name}
             name={name}
-            active={!line || name === line.speaker}
+            active={!shownLine || name === shownLine.speaker}
             flip={i % 2 === 1}
-            arrival={name === arrivalName}
-            glow={name === glowName}
+            arrival={name === storyPlayerName(arrivalName ?? "", player?.name)}
+            glow={name === storyPlayerName(glowName ?? "", player?.name)}
             className={styles.character}
           />
         ))}

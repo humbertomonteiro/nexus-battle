@@ -94,6 +94,16 @@ export interface StoryState {
   /** Amber já entregue como suporte. */
   amberGranted: boolean;
   /**
+   * Pulou o tutorial na criação (31/12): missões sem
+   * explicação, batalhas sem interrupção e sistemas abertos
+   * desde o início, como quem já sabe jogar.
+   */
+  tutorialSkipped: boolean;
+  /** Explicação dos pontos já vista na primeira ida ao início. */
+  homePointsGuideSeen: boolean;
+  /** Capítulos cujo baú especial de 3 estrelas já foi ganho. */
+  starChestsClaimed: number[];
+  /**
    * Save antigo (pré-história): tudo que já estava aberto
    * continua aberto — a trava vale para jogo novo/reset.
    */
@@ -131,7 +141,25 @@ export function newStoryState(): StoryState {
     secondMapCompleted: false,
     prologueSeen: false,
     amberGranted: false,
+    tutorialSkipped: false,
+    homePointsGuideSeen: false,
+    starChestsClaimed: [],
     legacy: false,
+  };
+}
+
+/**
+ * Pulou o tutorial na criação (31/12): sistemas abertos e
+ * deck de iniciante liberado desde o início; as missões seguem
+ * na ordem, mas sem explicação e sem interrupção.
+ */
+export function skippedTutorialStoryState(): StoryState {
+  return {
+    ...newStoryState(),
+    unlocks: { ...OPEN },
+    prologueSeen: true,
+    tutorialSkipped: true,
+    homePointsGuideSeen: true,
   };
 }
 
@@ -144,6 +172,9 @@ export function legacyStoryState(): StoryState {
     secondMapCompleted: false,
     prologueSeen: true,
     amberGranted: false,
+    tutorialSkipped: false,
+    homePointsGuideSeen: true,
+    starChestsClaimed: [],
     legacy: true,
   };
 }
@@ -206,6 +237,14 @@ export function normalizeStoryState(raw: unknown): StoryState {
     secondMapCompleted,
     prologueSeen: Boolean(data.prologueSeen),
     amberGranted: Boolean(data.amberGranted),
+    tutorialSkipped: Boolean(data.tutorialSkipped),
+    homePointsGuideSeen: Boolean(data.homePointsGuideSeen),
+    starChestsClaimed: Array.isArray(data.starChestsClaimed)
+      ? data.starChestsClaimed.filter(
+          (chapter): chapter is number =>
+            typeof chapter === "number" && chapter >= 1 && chapter <= 4
+        )
+      : [],
     legacy: Boolean(data.legacy),
   };
 }
@@ -1159,6 +1198,114 @@ export function storyEnergyCost(
   return state.completed.includes(stage.id) ? STORY_REPEAT_ENERGY : 0;
 }
 
+/**
+ * Identidade do jogador na história (31/12): o roteiro chama o
+ * protagonista de Aren Voss, mas em tela vale o nome escolhido
+ * na criação — fala, menção e placa. A arte segue o sexo
+ * escolhido (masculino = Aren, feminina = alquimista dela).
+ */
+export function personalizeStoryText(
+  text: string,
+  playerName: string | null | undefined
+): string {
+  const name = playerName?.trim();
+  if (!name || name === "Aren Voss") return text;
+  return text
+    .replace(/\bAren Voss\b/g, name)
+    .replace(/\bAren\b/g, name)
+    .replace(/\bVoss\b/g, name);
+}
+
+export function personalizeStoryLine(
+  line: StoryDialogueLine,
+  playerName: string | null | undefined
+): StoryDialogueLine {
+  const name = playerName?.trim();
+  if (!name || name === "Aren Voss") return line;
+  return {
+    ...line,
+    speaker: line.speaker === "Aren Voss" ? name : line.speaker,
+    text: personalizeStoryText(line.text, name),
+    mentions: line.mentions?.map((mention) =>
+      mention === "Aren Voss" ? name : mention
+    ),
+  };
+}
+
+/** Nome em cena do protagonista: o escolhido, nunca o roteiro. */
+export function storyPlayerName(
+  name: string,
+  playerName: string | null | undefined
+): string {
+  const chosen = playerName?.trim();
+  return name === "Aren Voss" && chosen ? chosen : name;
+}
+
+/**
+ * Batalha de treinamento (31/12): o botão não existe no
+ * início — libera ao concluir o segundo nó (quem pulou o
+ * tutorial ou veio de save antigo já tem). Oponentes só os
+ * nexians já apresentados na história até aqui, sem spoiler
+ * de personagem que ainda não entrou.
+ */
+export function trainingUnlocked(state: StoryState): boolean {
+  return (
+    state.legacy ||
+    state.tutorialSkipped ||
+    state.completed.includes("cap1-fase2")
+  );
+}
+
+export function storyTrainingNexianNames(state: StoryState): string[] {
+  const names: string[] = [];
+  for (const stage of STORY_STAGES) {
+    if (!state.completed.includes(stage.id)) continue;
+    if (!names.includes(stage.nexianName)) names.push(stage.nexianName);
+  }
+  if (names.length === 0 && (state.legacy || state.tutorialSkipped)) {
+    for (const stage of STORY_CHAPTER1)
+      if (!names.includes(stage.nexianName)) names.push(stage.nexianName);
+  }
+  return names;
+}
+
+/**
+ * Baú especial do capítulo (31/12): 3 estrelas em todas as
+ * fases do capítulo pagam uma vez — moedas, fragmentos de
+ * relíquia e material raro, escalando com o capítulo. É o
+ * prêmio de dominar o nó inteiro, não de repetir fase.
+ */
+export interface ChapterStarChest {
+  chapter: number;
+  coins: number;
+  materials: Record<string, number>;
+}
+
+export function chapterStarChest(chapter: number): ChapterStarChest {
+  return {
+    chapter,
+    coins: 500 * chapter,
+    materials: {
+      "relic-fragment": 2 + chapter,
+      "elemental-essence": 2 * chapter,
+      "metal-rare": chapter,
+    },
+  };
+}
+
+/** Capítulo fechado com 3 estrelas em tudo e baú ainda não ganho. */
+export function chapterStarChestDue(
+  state: StoryState,
+  chapter: number
+): ChapterStarChest | null {
+  if (state.starChestsClaimed.includes(chapter)) return null;
+  const stages = STORY_STAGES.filter((stage) => stage.chapter === chapter);
+  if (stages.length === 0) return null;
+  return stages.every((stage) => (state.stars[stage.id] ?? 0) >= 3)
+    ? chapterStarChest(chapter)
+    : null;
+}
+
 // ── Elenco da história (sem arte ainda: placeholder honesto) ──
 
 function stats(
@@ -1466,8 +1613,16 @@ export type StoryOutcome =
 export function storyOutcome(
   stage: StoryStageDef,
   snap: StoryBattleSnapshot,
-  flags?: StoryFlags
+  flags?: StoryFlags,
+  options?: { noTutorial?: boolean }
 ): StoryOutcome {
+  // Sem tutorial (31/12): batalha normal até alguém cair —
+  // ninguém interrompe, foge ou para a lição no meio.
+  if (options?.noTutorial) {
+    if (snap.enemyDown) return "completed";
+    if (snap.playerDown) return "defeat";
+    return null;
+  }
   // Tutorial fase 1 (31/12): a missão encerra quando o roteiro
   // completa — habilidade, reação de escudo, arma e o ataque
   // final — sem esperar alguém cair a 35% de HP.

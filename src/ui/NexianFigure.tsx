@@ -16,6 +16,12 @@ interface Props {
   flip?: boolean;
   /** Extra class from the screen for sizing/placement. */
   className?: string;
+  /**
+   * Escala da pose larga (Drakony deitado) só no palco da
+   * batalha (Humberto, 31/12): em diálogo, menu da missão e
+   * resto do game ele volta ao tamanho que estava.
+   */
+  battlePose?: boolean;
 }
 
 /**
@@ -35,15 +41,21 @@ export default function NexianFigure({
   element,
   flip = false,
   className = "",
+  battlePose = false,
 }: Props) {
   const cutout = hasCutoutArt(name);
+  const wide = battlePose && nexianPoseWide(name);
   return (
     <div
       className={`${styles.stage} ${className}`}
       data-element={element}
       data-cutout={cutout ? "true" : "false"}
-      data-pose={nexianPoseWide(name) ? "wide" : "tall"}
-      style={{ "--pose-scale": nexianPoseScaleVar(name) } as React.CSSProperties}
+      data-pose={wide ? "wide" : "tall"}
+      style={
+        {
+          "--pose-scale": wide ? nexianPoseScaleVar(name) : "1",
+        } as React.CSSProperties
+      }
     >
       <div className={styles.aura} aria-hidden="true" />
       <div className={styles.ground} aria-hidden="true" />

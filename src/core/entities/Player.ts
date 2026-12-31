@@ -91,9 +91,11 @@ import {
 } from "../services/SupportSquad";
 import {
   amberTemplate,
+  chapterStarChestDue,
   normalizeStoryState,
   storyReward,
   supportUnlockReady,
+  type ChapterStarChest,
   type StoryStageDef,
   type StoryState,
 } from "../services/StoryMode";
@@ -488,6 +490,11 @@ export class Player {
     this.props.story = { ...this.story, prologueSeen: true };
   }
 
+  /** Explicação dos pontos vista na primeira ida ao início. */
+  markHomePointsGuideSeen(): void {
+    this.props.story = { ...this.story, homePointsGuideSeen: true };
+  }
+
   /** Gasta energia do save real (DEV não paga); false se faltar. */
   spendEnergy(amount: number): boolean {
     if (amount <= 0 || this.devAllCards) return true;
@@ -513,6 +520,8 @@ export class Player {
     relicGranted: boolean;
     amberGranted: boolean;
     cardsGranted: string[];
+    /** Baú especial de 3 estrelas no capítulo inteiro, se fechou agora. */
+    starChest: ChapterStarChest | null;
   } {
     const state = this.story;
     const previousStars = state.stars[stage.id] ?? 0;
@@ -540,6 +549,17 @@ export class Player {
       coins: reward.coins,
       materials: reward.materials,
     });
+    // Baú especial (31/12): 3 estrelas em todas as fases do
+    // capítulo pagam uma vez, na conclusão que fecha o capítulo.
+    const starChest = chapterStarChestDue(state, stage.chapter);
+    if (starChest) {
+      state.starChestsClaimed = [...state.starChestsClaimed, stage.chapter];
+      this.props.story = state;
+      this.applyEconomyReward({
+        coins: starChest.coins,
+        materials: starChest.materials,
+      });
+    }
     const { levelsGained } =
       reward.xp > 0
         ? this.mainNexian.gainExp(reward.xp)
@@ -597,7 +617,7 @@ export class Player {
       }
       amberGranted = true;
     }
-    return { reward, stars, levelsGained, relicGranted, amberGranted, cardsGranted };
+    return { reward, stars, levelsGained, relicGranted, amberGranted, cardsGranted, starChest };
   }
 
   /** Spends materials from the real save, unless DEV overlay pays. */

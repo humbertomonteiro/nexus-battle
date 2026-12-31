@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useContext, useState } from "react";
 import type { NexianElement } from "../core/types/Types";
-import { humanArt } from "./nexianArt";
+import { humanArt, playerHumanArt } from "./nexianArt";
+import { PlayerContext } from "../contexts/PlayerContext";
 import { storyCharacterSize } from "./storyCharacterSize";
 import NexianFigure from "./NexianFigure";
 import { HumanIcon } from "./icons";
@@ -48,7 +49,15 @@ export default function StoryCharacterFigure({
   glow = false,
   className = "",
 }: Props) {
-  const human = humanArt(name);
+  const player = useContext(PlayerContext)?.player;
+  // Protagonista (31/12): nome e sexo escolhidos na criação —
+  // masculino é o Aren, feminina é a alquimista dela.
+  const isPlayer =
+    name === "Aren Voss" || (player != null && name === player.name);
+  const shownName = isPlayer && player ? player.name : name;
+  const human = isPlayer
+    ? playerHumanArt(player?.humanGender ?? "male")
+    : humanArt(name);
   const nexian =
     NEXIAN_LOOK[name] ??
     Object.entries(NEXIAN_LOOK).find(
@@ -65,7 +74,7 @@ export default function StoryCharacterFigure({
       className={`${styles.figure} ${active ? styles.active : ""} ${
         arrival ? styles.arrival : ""
       } ${glow ? styles.glow : ""} ${className}`}
-      data-story-character={name}
+      data-story-character={shownName}
       data-size={storyCharacterSize(name)}
       data-active={active ? "true" : "false"}
       data-arrival={arrival ? "true" : "false"}
@@ -77,7 +86,7 @@ export default function StoryCharacterFigure({
       {human && !artFailed ? (
         <img
           src={human}
-          alt={name}
+          alt={shownName}
           draggable={false}
           className={`${styles.human} ${flip ? styles.flip : ""}`}
           onError={() => setArtFailed(true)}
@@ -96,7 +105,7 @@ export default function StoryCharacterFigure({
           <span className={styles.initials}>{initials}</span>
         </div>
       )}
-      <figcaption className={styles.name}>{name}</figcaption>
+      <figcaption className={styles.name}>{shownName}</figcaption>
     </figure>
   );
 }

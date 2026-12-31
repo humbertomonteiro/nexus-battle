@@ -22,6 +22,7 @@ import EvolutionPanel from "./EvolutionPanel";
 import EvolutionFx from "./EvolutionFx";
 import type { EvolutionFxState } from "../../../../ui/EvolutionFx";
 import styles from "./DuoScreens.module.css";
+import { trainingUnlocked } from "../../../../core/services/StoryMode";
 
 /**
  * Twin screens of the duo (Humberto, 25/12): the home screen
@@ -66,21 +67,25 @@ export function DuoAccess({
           </span>
         </span>
       </button>
-      <button
-        type="button"
-        onClick={onTraining}
-        className={`${styles.accessButton} ${styles.trainingLink}`}
-      >
-        <span className={styles.trainingIcon}>
-          <SwordsIcon size={26} />
-        </span>
-        <span className={styles.accessBody}>
-          <span className={styles.trainingTitle}>BATALHA</span>
-          <span className={styles.trainingDesc}>
-            Iniciar combate de treino com {partner.name}
+      {/* Treinamento só depois do segundo nó (31/12): antes
+          disso o botão nem existe no início. */}
+      {trainingUnlocked(player.story) && (
+        <button
+          type="button"
+          onClick={onTraining}
+          className={`${styles.accessButton} ${styles.trainingLink}`}
+        >
+          <span className={styles.trainingIcon}>
+            <SwordsIcon size={26} />
           </span>
-        </span>
-      </button>
+          <span className={styles.accessBody}>
+            <span className={styles.trainingTitle}>BATALHA</span>
+            <span className={styles.trainingDesc}>
+              Iniciar combate de treino com {partner.name}
+            </span>
+          </span>
+        </button>
+      )}
     </section>
   );
 }

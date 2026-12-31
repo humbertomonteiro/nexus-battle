@@ -1,4 +1,7 @@
+import { useContext } from "react";
 import GameButton from "./GameButton";
+import { PlayerContext } from "../contexts/PlayerContext";
+import { personalizeStoryText } from "../core/services/StoryMode";
 import StoryCharacterFigure from "./StoryCharacterFigure";
 import styles from "./StoryManualGuide.module.css";
 
@@ -36,6 +39,7 @@ export default function StoryForgeGuide({
   onGoStory,
   onClose,
 }: Props) {
+  const player = useContext(PlayerContext)?.player;
   const line =
     step === 0 && cardChosen
       ? "Pode apertar Aprimorar quantas vezes forem necessárias para aprimorar o card até 30%. Material e moedas já estão na sua bolsa."
@@ -58,7 +62,7 @@ export default function StoryForgeGuide({
           <button type="button" className={styles.guideClose} aria-label="Fechar guia" onClick={onClose}>✕</button>
         )}
         <p className={styles.text} data-story-forge-line="">
-          <strong>Edran Veyl:</strong> {line}
+          <strong>Edran Veyl:</strong> {personalizeStoryText(line, player?.name)}
         </p>
         {step === 0 && !cardChosen && (
           <p className={styles.hint}>
