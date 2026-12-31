@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
 import { usePlayer } from "../../contexts/PlayerContext";
 import BattleArena from "../BattleArena";
@@ -44,6 +44,8 @@ import styles from "./StoryMode.module.css";
  */
 export default function StoryMode() {
   const { player, createPlayer } = usePlayer();
+  const [searchParams] = useSearchParams();
+  const autoStageRef = useRef(false);
   const [selected, setSelected] = useState<StoryStageDef>(() => {
     const firstOpen =
       STORY_STAGES.find(
@@ -95,16 +97,8 @@ export default function StoryMode() {
     [selected, battleKey]
   );
 
-  if (!player) {
-    return <div className={styles.loading}>CARREGANDO HISTÓRIA...</div>;
-  }
-
-  const story = player.story;
-  const selectedUnlocked = storyStageUnlocked(story, selected);
-  const selectedStars = story.stars[selected.id] ?? 0;
-  const energyCost = storyEnergyCost(story, selected);
-
   const payEnergy = (stage: StoryStageDef): boolean => {
+    if (!player) return false;
     const cost = storyEnergyCost(player.story, stage);
     if (cost === 0) return true;
     if (!player.spendEnergy(cost)) {
@@ -119,13 +113,36 @@ export default function StoryMode() {
   };
 
   const startStage = (stage: StoryStageDef) => {
-    if (!storyStageUnlocked(player.story, stage)) return;
+    if (!player || !storyStageUnlocked(player.story, stage)) return;
     setNotice(null);
     if (!payEnergy(stage)) return;
     setSelected(stage);
     setDialogueIndex(-1);
     setPhase("dialogue");
   };
+
+  // Tutorial 1 direto para a fase 2 (?fase=2): entra no
+  // diálogo sem clicar no mapa (Humberto, 31/12). Só uma vez
+  // e só se a fase estiver liberada.
+  useEffect(() => {
+    if (!player || autoStageRef.current) return;
+    const wanted = Number(searchParams.get("fase"));
+    if (!Number.isInteger(wanted) || wanted < 1) return;
+    const stage = STORY_STAGES.find((entry) => entry.number === wanted);
+    if (!stage || !storyStageUnlocked(player.story, stage)) return;
+    autoStageRef.current = true;
+    startStage(stage);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [player, searchParams]);
+
+  if (!player) {
+    return <div className={styles.loading}>CARREGANDO HISTÓRIA...</div>;
+  }
+
+  const story = player.story;
+  const selectedUnlocked = storyStageUnlocked(story, selected);
+  const selectedStars = story.stars[selected.id] ?? 0;
+  const energyCost = storyEnergyCost(story, selected);
 
   const repeatStage = () => {
     setNotice(null);

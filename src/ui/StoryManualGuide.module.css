@@ -44,8 +44,16 @@
   font-weight: 700;
 }
 .bubble button { margin-top: var(--space-3); }
+/* Passo do aprimorar (Humberto, 31/12): diálogo no canto
+   superior, sem cobrir o botão do deck nem o Aprimorar. */
+.guideTop {
+  top: var(--space-4);
+  bottom: auto;
+  align-items: flex-start;
+}
 @media (max-height: 500px) and (orientation: landscape) {
   .guide { left: var(--space-2); bottom: var(--space-2); }
+  .guideTop { top: var(--space-2); bottom: auto; }
   .guide .figure { height: 128px; }
   .guide .figure img { height: 108px; }
   .bubble { padding: var(--space-2) var(--space-3); font-size: 0.86rem; }

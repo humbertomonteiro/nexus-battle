@@ -141,9 +141,15 @@ export function AlchemistScreen({
   initialSection = "relics",
   section: controlledSection,
   onSectionChange,
+  storyGuideStep = null,
+  storyGuideCardChosen = false,
+  onStoryGuideCardChosen,
 }: {
   player: Player;
   createPlayer: (props: PlayerProps) => void;
+  storyGuideStep?: number | null;
+  storyGuideCardChosen?: boolean;
+  onStoryGuideCardChosen?: () => void;
   /** Entrada direta vinda do inventário (forja/relíquias). */
   initialSection?: AlchemistSection;
   /** Seção controlada pelo Dashboard (última aba lembrada). */
@@ -197,6 +203,9 @@ export function AlchemistScreen({
               player={player}
               createPlayer={createPlayer}
               onGoRelics={() => setSection("relics")}
+              storyGuideStep={storyGuideStep}
+              storyGuideCardChosen={storyGuideCardChosen}
+              onStoryGuideCardChosen={onStoryGuideCardChosen}
             />
           ) : (
             <StoryLocked

@@ -3526,3 +3526,16 @@
     height: var(--nexian-side-stage4-height-compact);
   }
 }
+
+/* Destaque do guia da história na forja (Humberto, 31/12):
+   mesmo anel dourado pulsando do guia do manual. */
+.guideHighlight {
+  animation: forgeGuideHighlight 1.1s ease-in-out infinite;
+}
+@keyframes forgeGuideHighlight {
+  0%, 100% { box-shadow: 0 0 0 2px var(--manual-highlight); }
+  50% { box-shadow: 0 0 0 4px var(--manual-highlight), 0 0 22px var(--manual-highlight); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .guideHighlight { animation: none; box-shadow: 0 0 0 3px var(--manual-highlight); }
+}

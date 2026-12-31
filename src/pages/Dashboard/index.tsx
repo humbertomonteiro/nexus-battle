@@ -209,6 +209,9 @@ export default function Dashboard() {
   const [forgeGuideStep, setForgeGuideStep] = useState<number | null>(
     readForgeGuide,
   );
+  // Passo 0 do guia: card do deck escolhido troca o diálogo
+  // (canto superior) e o destaque para o botão Aprimorar.
+  const [forgeGuideCardChosen, setForgeGuideCardChosen] = useState(false);
   const advanceForgeGuide = (step: number | null) => {
     setForgeGuideStep(step);
     try {
@@ -297,6 +300,9 @@ export default function Dashboard() {
             initialSection={alchemistSection}
             section={alchemistSection}
             onSectionChange={setAlchemistSection}
+            storyGuideStep={forgeGuideStep}
+            storyGuideCardChosen={forgeGuideCardChosen}
+            onStoryGuideCardChosen={() => setForgeGuideCardChosen(true)}
           />
         ) : duoScreen === "nexian" ? (
           <NexianScreen
@@ -335,6 +341,9 @@ export default function Dashboard() {
                   onManualGuideSection={(section: BattleManualSectionId) => {
                     if (manualGuideStep === 5 && section === "equipamentos") {
                       advanceManualGuide(null);
+                      // Tutorial 1 direto para a fase 2, sem
+                      // clicar no mapa (Humberto, 31/12).
+                      navigate("/historia?fase=2");
                     }
                   }}
                 />
@@ -378,6 +387,7 @@ export default function Dashboard() {
       {forgeGuideStep !== null && (
         <StoryForgeGuide
           step={forgeGuideStep}
+          cardChosen={forgeGuideCardChosen}
           onContinue={() => advanceForgeGuide(forgeGuideStep + 1)}
           onGoRelics={() => {
             setAlchemistSection("relics");

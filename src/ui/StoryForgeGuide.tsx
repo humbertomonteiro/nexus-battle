@@ -9,7 +9,7 @@ import styles from "./StoryManualGuide.module.css";
  * passo mora no storage e avança pelo estado real do save.
  */
 const STORY_FORGE_GUIDE_LINES = [
-  "Agora, vamos aprimorar seu equipamento! Escolha um card do seu deck e aprimore até 30%. Material e moedas já estão na sua bolsa — clique em Aprimorar quantas vezes precisar.",
+  "Agora, vamos aprimorar seu equipamento! Você pode escolher qualquer card do seu deck.",
   "Perfeito! Viu a sinergia trabalhando? Equipamento evocado, reação na hora certa e card aprimorado: é assim que a dupla fica forte.",
   "Todo alquimista da Academia das Escamas Eternas tem relíquias. Vou ajudar você a equipar e evoluir suas relíquias. Clique no menu para ir para Relíquias.",
   "Não há nada equipado ainda: você ganhou uma relíquia de cada — Manopla, Martelo e Orbe. Toque em cada círculo e equipe as três. Quem escolhe é você.",
@@ -19,6 +19,9 @@ const STORY_FORGE_GUIDE_LINES = [
 
 interface Props {
   step: number;
+  /** Card do deck já escolhido no passo 0: diálogo muda e o
+   * destaque vai para o botão Aprimorar (Humberto, 31/12). */
+  cardChosen?: boolean;
   onContinue: () => void;
   onGoRelics: () => void;
   onGoStory: () => void;
@@ -26,16 +29,23 @@ interface Props {
 
 export default function StoryForgeGuide({
   step,
+  cardChosen = false,
   onContinue,
   onGoRelics,
   onGoStory,
 }: Props) {
   const line =
-    STORY_FORGE_GUIDE_LINES[
-      Math.min(step, STORY_FORGE_GUIDE_LINES.length - 1)
-    ];
+    step === 0 && cardChosen
+      ? "Pode apertar Aprimorar quantas vezes forem necessárias para aprimorar o card até 30%. Material e moedas já estão na sua bolsa."
+      : STORY_FORGE_GUIDE_LINES[
+          Math.min(step, STORY_FORGE_GUIDE_LINES.length - 1)
+        ];
   return (
-    <div className={styles.guide} data-story-forge-guide={step}>
+    <div
+      className={`${styles.guide} ${step === 0 ? styles.guideTop : ""}`}
+      data-story-forge-guide={step}
+      data-story-forge-card-chosen={step === 0 && cardChosen ? "" : undefined}
+    >
       <StoryCharacterFigure
         name="Edran Veyl"
         active
@@ -45,10 +55,13 @@ export default function StoryForgeGuide({
         <p className={styles.text} data-story-forge-line="">
           <strong>Edran Veyl:</strong> {line}
         </p>
-        {step === 0 && (
+        {step === 0 && !cardChosen && (
           <p className={styles.hint}>
-            Alquimista → Forja → Aprimorar: um card do deck até 30%.
+            Clique no botão do deck em destaque e escolha um card.
           </p>
+        )}
+        {step === 0 && cardChosen && (
+          <p className={styles.hint}>Botão Aprimorar em destaque, até 30%.</p>
         )}
         {step === 3 && (
           <p className={styles.hint}>Toque nos círculos Manopla, Martelo e Orbe.</p>
