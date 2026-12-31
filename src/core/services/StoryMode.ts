@@ -278,7 +278,11 @@ export function storyCharactersInLine(line: StoryDialogueLine): string[] {
   };
   for (const name of line.mentions ?? []) push(name);
   for (const name of STORY_CHARACTERS) {
-    if (name === "Drakony Fugitivo" && /Drakony (desconhecido|Desconhecido)/.test(`${line.speaker} ${line.text}`)) continue;
+    // Um Drakony só (Humberto, 31/12): Fugitivo e Desconhecido
+    // são o mesmo indivíduo — nunca os dois em cena. Menção
+    // genérica a "Drakony" não cria personagem (a Amber também
+    // é uma Drakony); ele entra falando ou pelo nome inteiro.
+    if (name.startsWith("Drakony ") && !line.text.includes(name)) continue;
     // "O Renegado": o primeiro token é o artigo "O" — casa pelo
     // nome de verdade, senão todo "O objetivo..." põe ele em cena.
     const parts = name.split(" ");
@@ -286,6 +290,7 @@ export function storyCharactersInLine(line: StoryDialogueLine): string[] {
     if (new RegExp(`\\b${token}\\b`).test(line.text)) push(name);
   }
   for (const [alias, name] of Object.entries(STORY_ALIASES)) {
+    if (name === "Drakony Fugitivo" && found.includes("Drakony Desconhecido")) continue;
     if (new RegExp(`\\b${alias}\\b`, "i").test(line.text)) push(name);
   }
   return found;
@@ -496,9 +501,9 @@ export const STORY_CHAPTER1: StoryStageDef[] = [
       { speaker: "Ignis", text: "Tem alguém por aqui. Não é um dos nossos." },
       { speaker: "Aren Voss", text: "Um Drakony? O que ele está fazendo tão perto da academia?" },
       { speaker: "Ignis", text: "Vou descobrir." },
-      { speaker: "Drakony desconhecido", text: "Então fui descoberto…" },
+      { speaker: "Drakony Desconhecido", text: "Então fui descoberto…" },
       { speaker: "Ignis", text: "Identifique-se! O que está fazendo aqui?" },
-      { speaker: "Drakony", text: "Não temos motivos para lutar." },
+      { speaker: "Drakony Desconhecido", text: "Não temos motivos para lutar." },
       { speaker: "Ignis", text: "Então não deveria ter fugido." },
     ],
     dialogueAfter: [
@@ -559,15 +564,15 @@ export const STORY_CHAPTER1: StoryStageDef[] = [
       { speaker: "Aren Voss", text: "Acha que é o mesmo Drakony?" },
       { speaker: "Mira Sonem", text: "Não podemos ter certeza. Mas é nossa melhor pista." },
       { speaker: "Ignis", text: "Se estiver lá, dessa vez não vai escapar." },
-      { speaker: "Drakony", text: "Vocês de novo?!" },
+      { speaker: "Drakony Desconhecido", text: "Vocês de novo?!" },
       { speaker: "Aren Voss", text: "Chega de fugir. Queremos saber quem está fornecendo aqueles cards." },
-      { speaker: "Drakony", text: "Não sei do que está falando!" },
+      { speaker: "Drakony Desconhecido", text: "Não sei do que está falando!" },
       { speaker: "Ignis", text: "Então teremos tempo para conversar depois que eu derrotá-lo." },
     ],
     dialogueAfter: [
-      { speaker: "Drakony", text: "Esperem! Eu só transporto a carga! Não sei quem está por trás disso!" },
+      { speaker: "Drakony Desconhecido", text: "Esperem! Eu só transporto a carga! Não sei quem está por trás disso!" },
       { speaker: "Aren Voss", text: "Que carga? Para quem você trabalha?" },
-      { speaker: "Drakony", text: "Eu já disse! Só faço as entregas! Não sei de mais nada!" },
+      { speaker: "Drakony Desconhecido", text: "Eu já disse! Só faço as entregas! Não sei de mais nada!" },
       { speaker: "Mira Sonem", text: "Então alguém dentro da academia está fornecendo esses cards…" },
       { speaker: "Ignis", text: "Parece que nossa investigação está apenas começando." },
     ],

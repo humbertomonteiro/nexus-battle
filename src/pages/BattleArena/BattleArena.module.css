@@ -13767,23 +13767,23 @@
 }
 
 
-/* Edran/Tharok explicando dentro da batalha (cap.1, revisão
-   30/12): personagem grande em cena no centro, balão acima
-   dele com o passo atual — nada de aviso mixuruca. */
+/* Edran/Tharok explicando dentro da batalha (Humberto,
+   31/12): balão + personagem na área dos slots de cards do
+   inimigo (direita, acima das skills), nunca no meio da
+   luta — dá para ver o combate e sobra espaço pro balão. */
 .storyCoach {
   position: absolute;
-  top: 104px;
-  left: 50%;
-  transform: translateX(-50%);
+  right: var(--space-3);
+  bottom: var(--story-coach-bottom);
   z-index: 30;
   display: flex;
-  flex-direction: column;
-  align-items: center;
+  align-items: flex-end;
+  gap: var(--space-2);
   pointer-events: none;
 }
 .storyCoachBubble {
   position: relative;
-  margin: 0 0 10px;
+  margin: 0 0 var(--space-3);
   width: var(--story-coach-bubble-width);
   box-sizing: border-box;
   padding: 10px 14px;
@@ -13805,13 +13805,13 @@
 .storyCoachBubble::after {
   content: "";
   position: absolute;
-  left: 50%;
-  bottom: -9px;
+  right: -9px;
+  bottom: 28px;
   width: 16px;
   height: 16px;
-  transform: translateX(-50%) rotate(45deg);
+  transform: rotate(45deg);
+  border-top: 1px solid var(--border-gold);
   border-right: 1px solid var(--border-gold);
-  border-bottom: 1px solid var(--border-gold);
   background: var(--popup-bg);
 }
 .storyCoachStep {
@@ -13849,13 +13849,14 @@
   50% { outline-color: var(--color-gold-700); }
 }
 @media (max-height: 500px) and (orientation: landscape) {
-  .storyCoach { top: 58px; }
+  .storyCoach { right: var(--space-2); bottom: var(--story-coach-bottom-compact); }
   .storyCoachBubble {
+    width: var(--story-coach-bubble-width-compact);
     font-size: 0.82rem;
     padding: 7px 10px;
     margin-bottom: 6px;
   }
-  .storyCoach .storyCoachFigure { height: var(--story-coach-height-compact); }
+  .storyCoach .storyCoachFigure { height: var(--story-coach-height-compact); max-width: 150px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .storyCoachBubble { animation: storyCoachIn 1ms linear both; }

@@ -468,9 +468,14 @@
   --story-art-trim-ignis: 1.155;
   /* Tutorial em batalha (30/12): Edran/Tharok grandes em cena,
      balão acima deles, sem cobrir faixa de deck/skills. */
-  --story-coach-height: min(42dvh, 340px);
-  --story-coach-height-compact: min(44dvh, 170px);
-  --story-coach-bubble-width: min(480px, 92vw);
+  --story-coach-height: min(34dvh, 280px);
+  --story-coach-height-compact: min(36dvh, 140px);
+  --story-coach-bubble-width: min(400px, 58vw);
+  --story-coach-bubble-width-compact: min(360px, 62vw);
+  /* Coach mora na área dos slots do inimigo (direita, acima
+     da faixa de skills), nunca no meio da luta. */
+  --story-coach-bottom: 150px;
+  --story-coach-bottom-compact: 116px;
   /* Tutorial fase 1 (31/12): véu escuro recortando só a área
      do passo, quem ensina ocupando ~80% da altura no lado
      oposto ao recorte, por cima do véu. */

@@ -321,6 +321,15 @@ describe("Fase 11 — estrutura do capítulo 1", () => {
     expect(f5.title).toBe("O esconderijo");
     expect(f5.dialogueAfter[0].text).toContain("só transporto a carga");
     expect(f5.dialogueAfter.at(-1)?.text).toContain("investigação está apenas começando");
+    // Um Drakony só em cena nas fases 3 e 5 (Humberto, 31/12).
+    for (const stage of [f3, f5])
+      for (const lines of [stage.dialogueBefore, stage.dialogueAfter]) {
+        const drakonys = storyCastOf(lines).filter((n) => n.includes("Drakony"));
+        expect(drakonys.length).toBeLessThanOrEqual(1);
+      }
+    expect(storyCastOf(f5.dialogueBefore)).toEqual([
+      "Mira Sonem", "Aren Voss", "Ignis", "Drakony Desconhecido",
+    ]);
   });
 
   test("sem parceiro: sem cards; fase 1 só arma e escudo dos dois lados", () => {
@@ -594,7 +603,7 @@ describe("Fase 11 — prólogo, fundos e fugitivo", () => {
         // "O Renegado" casa por "Renegado", não pelo artigo "O".
         const parts = name.split(" ");
         const token = parts[0].length <= 2 ? parts[parts.length - 1] : parts[0];
-        if (name === "Drakony Fugitivo" && /Drakony/.test(line.speaker)) continue;
+        if (name.startsWith("Drakony ")) continue; // um só, pelo nome inteiro
         if (new RegExp(`\\b${token}\\b`).test(line.text))
           expect(cast).toContain(name);
       }

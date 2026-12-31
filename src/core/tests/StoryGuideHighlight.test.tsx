@@ -120,10 +120,10 @@ describe("guia do aprimorar e tutorial 1 direto para a fase 2", () => {
       '[data-guide-highlight="improve"]'
     );
     expect(improve?.textContent).toContain("Aprimorar");
-    // Botão abaixo do card (Humberto, 31/12), com o custo acima.
-    const below = document.querySelector("[data-forge-below-card]");
-    expect(below?.contains(improve)).toBe(true);
-    expect(below?.textContent).toContain("Custo");
+    // Botão de volta ao lugar de antes (Humberto, 31/12):
+    // abaixo do card ficou pior, nada de forgeBelowCard.
+    expect(document.querySelector("[data-forge-below-card]")).toBeNull();
+    expect(document.body.textContent).toContain("Custo");
   });
 
   test("diálogo do passo 0 muda depois de escolher o card", async () => {
@@ -167,7 +167,7 @@ describe("guia do aprimorar e tutorial 1 direto para a fase 2", () => {
     expect(story).toContain('searchParams.get("fase")');
     expect(story).toContain("startStage(stage)");
   });
-  test("relíquia: escolher é no grau, balão do grau no topo", async () => {
+  test("relíquia: escolher é no grau, diálogos da tela de relíquias no topo", async () => {
     const { root } = await render(
       <StoryForgeGuide
         step={3}
@@ -178,6 +178,10 @@ describe("guia do aprimorar e tutorial 1 direto para a fase 2", () => {
     );
     expect(document.body.textContent).toContain("equipe as três");
     expect(document.body.textContent).not.toContain("Quem escolhe");
+    // Equipar (3) também no topo, não só o grau (4).
+    expect(
+      document.querySelector("[data-story-forge-guide='3']")?.className
+    ).toContain("guideTop");
     await act(async () =>
       root.render(
         <StoryForgeGuide

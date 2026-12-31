@@ -42,7 +42,7 @@ export default function StoryForgeGuide({
         ];
   return (
     <div
-      className={`${styles.guide} ${step === 0 || step === 4 ? styles.guideTop : ""}`}
+      className={`${styles.guide} ${step !== 1 ? styles.guideTop : ""}`}
       data-story-forge-guide={step}
       data-story-forge-card-chosen={step === 0 && cardChosen ? "" : undefined}
     >
