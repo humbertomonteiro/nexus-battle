@@ -1888,6 +1888,9 @@ function BattleArenaInner({
               ),
             ),
             remainingTurns: equipped?.remainingTurns,
+            criticalDamage: pendingForPlayer.criticalIncoming
+              ? pendingForPlayer.criticalEstimatedDamage
+              : undefined,
           },
         ),
         react: () =>
@@ -1920,6 +1923,9 @@ function BattleArenaInner({
             card,
             pendingForPlayer.estimatedDamage,
             handOccupant(slot)?.cardName,
+            pendingForPlayer.criticalIncoming
+              ? pendingForPlayer.criticalEstimatedDamage
+              : undefined,
           ),
           react: () => resolveReaction({ type: "reactive", card, slot }),
         };
@@ -5144,7 +5150,10 @@ function BattleArenaInner({
               ) : (
                 <>
                   {pendingForPlayer.skill.name} → {p1.activeNexian.name}{" "}
-                  <SwordsIcon size={15} /> ~{pendingForPlayer.estimatedDamage}
+                  <SwordsIcon size={15} /> ~
+                  {pendingForPlayer.criticalIncoming
+                    ? pendingForPlayer.criticalEstimatedDamage
+                    : pendingForPlayer.estimatedDamage}
                   {pendingForPlayer.criticalIncoming && (
                     <span className={styles.reactionCritical}>
                       <WarningIcon size={13} /> Crítico
@@ -5160,7 +5169,11 @@ function BattleArenaInner({
               title={
                 pendingForPlayer.stage === "annulDodge"
                   ? "Deixar desviar"
-                  : `Deixar acertar (~${pendingForPlayer.estimatedDamage} de dano)`
+                  : `Deixar acertar (~${
+                      pendingForPlayer.criticalIncoming
+                        ? pendingForPlayer.criticalEstimatedDamage
+                        : pendingForPlayer.estimatedDamage
+                    } de dano)`
               }
               onClick={() => resolveReaction({ type: "pass" })}
             >

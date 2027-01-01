@@ -1,4 +1,7 @@
-import { BattleActor } from "../services/BattleActor";
+import {
+  BattleActor,
+  CRITICAL_DAMAGE_MULTIPLIER,
+} from "../services/BattleActor";
 import { HUMAN_STAT_POINT_VALUES } from "./Human";
 import { EffectManager } from "../services/EffectManager";
 import {
@@ -173,7 +176,10 @@ export interface PendingReaction {
   /** A critical is coming: chestplate may break to avoid it. */
   criticalIncoming: boolean;
   skill: Skill;
+  /** Normal-hit estimate, before the critical multiplier. */
   estimatedDamage: number;
+  /** Same estimate with the fixed critical multiplier applied. */
+  criticalEstimatedDamage: number;
   /** Affordable reactive shields in the defender's hand. */
   reactiveCards: NexianCard[];
   /** Equipped armor pieces that can react (duration + synergy). */
@@ -774,6 +780,10 @@ export class Battle {
 
   getPendingReaction(): PendingReaction | null {
     if (!this.pending) return null;
+    const estimatedDamage = this.estimateFor(
+      this.pending.attacker,
+      this.pending.skill
+    );
     const defender = this.otherSide(this.pending.attacker);
     const decisionSide =
       this.pending.stage === "annulDodge" ? this.pending.attacker : defender;
@@ -786,7 +796,10 @@ export class Battle {
       stage: this.pending.stage,
       criticalIncoming: this.pending.critical,
       skill: this.pending.skill,
-      estimatedDamage: this.estimateFor(this.pending.attacker, this.pending.skill),
+      estimatedDamage,
+      criticalEstimatedDamage: Math.round(
+        estimatedDamage * CRITICAL_DAMAGE_MULTIPLIER
+      ),
       reactiveCards:
         this.pending.stage === "defense" ? this.reactiveOptions(defender) : [],
       armorReactions: this.armorReactionOptions(

@@ -34,14 +34,17 @@ export function armorReactionAnalysis(
     counterTotal?: number;
     /** Duration left on the equipped piece, when known. */
     remainingTurns?: number | "all";
+    /** Incoming critical estimate; estimatedDamage stays normal. */
+    criticalDamage?: number;
   } = {},
 ): ReactionAnalysis {
   const title = `${VERB_BY_KIND[reaction.kind]} — ${reaction.cardName}`;
+  const incomingDamage = options.criticalDamage ?? estimatedDamage;
   if (reaction.kind === "breakCritical") {
     return {
       title,
       cost: "A peça quebra",
-      result: `O golpe vira normal, sem o multiplicador do crítico (~${estimatedDamage} de dano)`,
+      result: `Com crítico: ~${incomingDamage} de dano. Quebrando o peitoral: ~${estimatedDamage}, sem o multiplicador do crítico`,
       consequence: "O peitoral sai de campo",
     };
   }
@@ -54,7 +57,7 @@ export function armorReactionAnalysis(
     return {
       title,
       cost,
-      result: `${reaction.dodgeChance ?? 0}% de chance de desviar: se desviar, dano 0; se não, ~${estimatedDamage} de dano`,
+      result: `${reaction.dodgeChance ?? 0}% de chance de desviar: se desviar, dano 0; se não, ~${incomingDamage} de dano`,
       consequence: lastDuration,
     };
   }
@@ -63,14 +66,14 @@ export function armorReactionAnalysis(
     return {
       title,
       cost,
-      result: `Contra-ataque de ~${total} de dano no atacante; você ainda recebe ~${estimatedDamage}`,
+      result: `Contra-ataque de ~${total} de dano no atacante; você ainda recebe ~${incomingDamage}`,
       consequence: lastDuration,
     };
   }
   return {
     title,
     cost,
-    result: `O desvio das perneiras é anulado e o golpe acerta (~${estimatedDamage} de dano)`,
+    result: `O desvio das perneiras é anulado e o golpe acerta (~${incomingDamage} de dano)`,
     consequence: lastDuration,
   };
 }
@@ -79,15 +82,17 @@ export function shieldReactionAnalysis(
   card: { name: string; manaCost: number; resistancePool?: number },
   estimatedDamage: number,
   occupantName?: string,
+  criticalDamage?: number,
 ): ReactionAnalysis {
   const pool = card.resistancePool ?? 0;
+  const incomingDamage = criticalDamage ?? estimatedDamage;
   return {
     title: `Absorver — ${card.name}`,
     cost: `${card.manaCost} de mana que sobrou`,
     result:
       pool > 0
-        ? `O escudo absorve até ${pool} do dano antes do HP (~${estimatedDamage} vindo)`
-        : `O escudo entra para absorver o golpe (~${estimatedDamage} vindo)`,
+        ? `O escudo absorve até ${pool} do dano antes do HP (~${incomingDamage} vindo)`
+        : `O escudo entra para absorver o golpe (~${incomingDamage} vindo)`,
     consequence: occupantName
       ? `Descarta ${occupantName} para o escudo entrar`
       : "Entra na mão livre",

@@ -195,7 +195,8 @@ Não faça design “de qualquer jeito” nem recrie um padrão local para uma t
   menores e sem precisão nos chips de cima (só PRE); reação no
   slot com ícone da peça pulsando junto do nome mais baixo,
   sem detalhe de card durante a reação; clique no slot abre a
-  caixinha de análise (01/01: custo, resultado e consequência,
+  caixinha de análise (01/01: custo, resultado e consequência;
+  peitoral mostra dano com crítico e depois de quebrar,
   Reagir confirma, Voltar/✕/clicar fora fecha, outro slot troca)
   e Não reagir mantém; sem VS no topo da batalha, round/ordem
   no topo; sem detalhe de suporte em batalha, histórico

@@ -449,7 +449,8 @@ Antes de escrever CSS novo, procure o componente que já resolve:
   nos chips de cima (só PRE); reação no próprio slot (ícone da
   peça pulsando junto do nome mais baixo, sem detalhe de card
   durante a reação; clique no slot abre a caixinha de análise
-  (01/01: custo, resultado e consequência, Reagir confirma,
+  (01/01: custo, resultado e consequência; peitoral mostra dano
+  com crítico e depois de quebrar, Reagir confirma,
   Voltar/✕/clicar fora fecha, outro slot troca), "Não reagir"
   mantém; sem VS no topo da batalha); box de
   fim (derrota incluída) tem botão Histórico acima do overlay;

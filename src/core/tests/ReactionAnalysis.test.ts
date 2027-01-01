@@ -46,7 +46,7 @@ describe("Caixinha de análise da reação", () => {
     expect(analysis.consequence).toContain("última duração");
   });
 
-  test("peitoral: a peça quebra e o crítico some", () => {
+  test("peitoral: mostra dano com crítico e depois da reação", () => {
     const analysis = armorReactionAnalysis(
       reaction({
         cardName: "Peitoral de Raízes",
@@ -56,8 +56,11 @@ describe("Caixinha de análise da reação", () => {
         durationCost: 0,
       }),
       80,
+      { criticalDamage: 120 },
     );
     expect(analysis.cost).toBe("A peça quebra");
+    expect(analysis.result).toContain("Com crítico: ~120");
+    expect(analysis.result).toContain("Quebrando o peitoral: ~80");
     expect(analysis.result).toContain("sem o multiplicador do crítico");
     expect(analysis.consequence).toContain("sai de campo");
   });
@@ -71,10 +74,10 @@ describe("Caixinha de análise da reação", () => {
         counterDamage: 10,
       }),
       25,
-      { counterTotal: 18 },
+      { counterTotal: 18, criticalDamage: 38 },
     );
     expect(analysis.result).toContain("~18");
-    expect(analysis.result).toContain("ainda recebe ~25");
+    expect(analysis.result).toContain("ainda recebe ~38");
   });
 
   test("elmo sempre anular desvio das perneiras", () => {
@@ -95,9 +98,11 @@ describe("Caixinha de análise da reação", () => {
       { name: "Escudo de Basalto", manaCost: 2, resistancePool: 40 },
       60,
       "Lâmina Afiada",
+      90,
     );
     expect(analysis.cost).toBe("2 de mana que sobrou");
     expect(analysis.result).toContain("absorve até 40");
+    expect(analysis.result).toContain("~90 vindo");
     expect(analysis.consequence).toContain("Descarta Lâmina Afiada");
     const free = shieldReactionAnalysis(
       { name: "Escudo de Basalto", manaCost: 1, resistancePool: 40 },

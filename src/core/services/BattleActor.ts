@@ -33,6 +33,9 @@ interface BattleResult {
   effectAnimations: RelativeEffectAnimation[];
 }
 
+/** Fixed critical multiplier: predictable for player and balance. */
+export const CRITICAL_DAMAGE_MULTIPLIER = 1.5;
+
 export class BattleActor {
   /**
    * Fixed damage type by category (Humberto, 28/12): Revestimento
@@ -505,8 +508,7 @@ export class BattleActor {
     const isCritical = Math.random() * 100 < criticalChance;
 
     if (isCritical) {
-      // Fixed multiplier (Fase 5.5): predictable for player and balance.
-      const criticalMultiplier = 1.5;
+      const criticalMultiplier = CRITICAL_DAMAGE_MULTIPLIER;
       return {
         multiplier: criticalMultiplier,
         message: `⚡ CRÍTICO X ${criticalMultiplier}!`,
