@@ -14153,20 +14153,37 @@
   align-items: center;
   gap: var(--space-3);
 }
-.reactionDetailIcon {
+/* Ícones das peças em cima (01/01): todos clicáveis, só uma
+   explicação por vez abaixo; reação aberta destacada. */
+.reactionDetailIcons {
+  display: flex;
+  gap: var(--space-2);
+}
+.reactionDetailIconButton {
+  flex: 1;
+  min-width: 0;
+  height: 3rem;
   display: grid;
   place-items: center;
-  width: 2.5rem;
-  height: 2.5rem;
-  flex: none;
   border: 1px solid var(--box-border);
   border-radius: var(--radius-box);
   background: var(--panel);
   color: var(--color-text-dim);
+  cursor: pointer;
 }
-.reactionDetailItemOpen .reactionDetailIcon {
+.reactionDetailIconButton:hover,
+.reactionDetailIconButton:focus-visible {
+  border-color: var(--border-gold);
+  color: var(--color-text-bright);
+}
+.reactionDetailIconButtonOpen {
   border-color: var(--reaction-detail-open-border);
+  background: var(--reaction-detail-open-bg);
   color: var(--reaction-detail-open-icon);
+}
+.reactionDetailIconButtonSelected {
+  box-shadow: var(--reaction-detail-selected-shadow);
+  color: var(--color-text-bright);
 }
 .reactionDetailHeading {
   display: flex;
@@ -14187,23 +14204,6 @@
   flex-direction: column;
   gap: var(--space-1);
 }
-.reactionDetailMore {
-  align-self: flex-start;
-  padding: var(--space-1) var(--space-2);
-  border: 1px solid var(--box-border);
-  border-radius: var(--radius-button);
-  background: var(--panel);
-  color: var(--color-text-soft);
-  font-family: var(--font-title);
-  font-size: 0.82rem;
-  font-weight: 800;
-  cursor: pointer;
-}
-.reactionDetailMore:hover,
-.reactionDetailMore:focus-visible {
-  border-color: var(--border-gold);
-  color: var(--color-text-bright);
-}
 .reactionDetailItem strong {
   font-family: var(--font-title);
   color: var(--color-text-strong);
@@ -14223,14 +14223,30 @@
   text-transform: uppercase;
   color: var(--color-text-dim);
 }
+/* Carrossel de escudos (01/01): dois inteiros e metade do
+   terceiro visíveis; o resto rola, com navegação minimalista
+   nas laterais. Com só dois, os dois ocupam a largura. */
+.shieldChoiceCarousel {
+  position: relative;
+}
 .shieldChoiceOptions {
   display: flex;
-  flex-wrap: wrap;
   justify-content: center;
   gap: var(--space-3);
 }
+.shieldChoiceOptionsScrollable {
+  justify-content: flex-start;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-gold) transparent;
+  padding-bottom: var(--space-1);
+}
 .shieldChoiceOption {
   --mini-card-width: 64px;
+  flex: 0 0 calc((100% - var(--space-3)) / 2);
+  min-width: 0;
+  scroll-snap-align: start;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -14241,6 +14257,45 @@
   background: var(--panel-soft);
   color: var(--color-text-soft);
   cursor: pointer;
+}
+.shieldChoiceOptionsScrollable .shieldChoiceOption {
+  flex-basis: calc((100% - var(--space-3) * 2) / 2.5);
+}
+.shieldChoiceNav {
+  position: absolute;
+  top: 50%;
+  z-index: 1;
+  width: 1.75rem;
+  height: 1.75rem;
+  display: grid;
+  place-items: center;
+  transform: translateY(-50%);
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius-orb);
+  background: var(--panel);
+  box-shadow: var(--shadow-md);
+  color: var(--color-gold-200);
+  font-family: var(--font-title);
+  font-size: 1.15rem;
+  font-weight: 900;
+  line-height: 1;
+  cursor: pointer;
+}
+.shieldChoiceNavPrev {
+  left: calc(var(--space-1) * -1);
+}
+.shieldChoiceNavNext {
+  right: calc(var(--space-1) * -1);
+}
+.shieldChoiceNav:hover:not(:disabled),
+.shieldChoiceNav:focus-visible:not(:disabled) {
+  border-color: var(--reaction-detail-open-border);
+  color: var(--color-text-bright);
+}
+.shieldChoiceNav:disabled {
+  border-color: var(--box-border);
+  color: var(--color-text-dim);
+  cursor: default;
 }
 .shieldChoiceOption:hover,
 .shieldChoiceOption:focus-visible {

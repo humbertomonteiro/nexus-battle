@@ -128,11 +128,12 @@ export function shieldReactionAnalysis(
 }
 
 /**
- * Detalhes das reações (Humberto, 01/01): todas as peças que
- * reagem aparecem com o ícone, na ordem dos slots; as que têm
- * reação aberta agora vêm destacadas (cor/bg) e já abertas —
- * uma só ou várias, sempre na ordem dos ícones — e todas
- * podem ser abertas pelo "Ver mais" abaixo de cada item.
+ * Detalhes das reações (Humberto, 01/01): os ícones de todas
+ * as peças que reagem ficam em cima, na ordem dos slots, e só
+ * uma explicação aparece por vez. Reação aberta ganha destaque
+ * (cor/bg); ao abrir, mostra a primeira reação aberta na ordem
+ * dos ícones — uma só, a dela; várias, a primeira — e clicar
+ * em outro ícone troca a explicação, fechando a anterior.
  */
 export type ReactionDetailSlot = Extract<
   EquipmentSlot,
@@ -209,9 +210,12 @@ export function reactionDetailItems(
   }));
 }
 
-/** Explicações que já abrem com o painel, na ordem dos ícones. */
-export function reactionDetailAutoOpen(
+/**
+ * Explicação que já abre com o painel: a primeira reação aberta
+ * na ordem dos ícones (uma só, a dela; várias, a primeira).
+ */
+export function reactionDetailInitialSlot(
   items: ReactionDetailItem[],
-): ReactionDetailSlot[] {
-  return items.filter((item) => item.available).map((item) => item.slot);
+): ReactionDetailSlot {
+  return (items.find((item) => item.available) ?? items[0]).slot;
 }

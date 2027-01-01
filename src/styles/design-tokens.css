@@ -616,6 +616,7 @@
   --reaction-detail-open-bg: linear-gradient(165deg, color-mix(in srgb, var(--color-gold-600) 26%, var(--color-surface-900)), var(--color-black));
   --reaction-detail-open-border: var(--border-gold-strong);
   --reaction-detail-open-icon: var(--color-gold-200);
+  --reaction-detail-selected-shadow: 0 0 0 2px color-mix(in srgb, var(--color-gold-300) 72%, transparent);
   /* Baú de recompensas (31/12): 3+ itens diferentes, toque abre,
      comum -> raro, RECOLHER libera o próximo passo. */
   --reward-chest-width: min(190px, 52vw);

@@ -3,7 +3,7 @@ import type { ArmorReaction } from "../services/ArmorReaction";
 import {
   armorReactionAnalysis,
   armorReactionLabel,
-  reactionDetailAutoOpen,
+  reactionDetailInitialSlot,
   reactionDetailItems,
   shieldReactionAnalysis,
   shieldReactionLabel,
@@ -175,14 +175,15 @@ describe("Reação direta no slot", () => {
     expect(
       items.filter((item) => item.available).map((item) => item.slot),
     ).toEqual(["chest", "legs"]);
-    // Fechadas ainda têm explicação genérica para o Ver mais.
+    // Fechadas ainda têm explicação genérica ao clicar no ícone.
     for (const item of items) {
       expect(item.analysis.title.length).toBeGreaterThan(0);
       expect(item.analysis.result.length).toBeGreaterThan(0);
     }
     expect(items[0].analysis.title).toContain("Anular desvio das perneiras");
-    // Várias abertas já expandem na ordem dos ícones.
-    expect(reactionDetailAutoOpen(items)).toEqual(["chest", "legs"]);
+    // Várias abertas: abre a primeira na ordem dos ícones, e
+    // as outras continuam destacadas como disponíveis.
+    expect(reactionDetailInitialSlot(items)).toBe("chest");
     // Uma só aberta já deixa a explicação dela aberta.
     const single = reactionDetailItems({
       arms: armorReactionAnalysis(
@@ -190,7 +191,7 @@ describe("Reação direta no slot", () => {
         25,
       ),
     });
-    expect(reactionDetailAutoOpen(single)).toEqual(["arms"]);
+    expect(reactionDetailInitialSlot(single)).toBe("arms");
   });
 
   test("arena: clique reage direto, escudo escolhe, Detalhes explica", () => {
@@ -203,15 +204,31 @@ describe("Reação direta no slot", () => {
     expect(arena).toContain('data-reaction-panel="shield-choice"');
     expect(arena).toContain("shieldChoice.shields.length > 1");
     expect(arena).toContain("Pool {card.resistancePool ?? 0}");
+    // Vários escudos: carrossel rolável, navegação minimalista.
+    expect(arena).toContain('data-shield-choice-track="true"');
+    expect(arena).toContain("shieldChoice.shields.length > 2");
+    expect(arena).toContain('aria-label="Escudos anteriores"');
+    expect(arena).toContain('aria-label="Próximos escudos"');
+    const arenaCss = readFileSync(
+      "src/pages/BattleArena/BattleArena.module.css",
+      "utf8",
+    );
+    // Dois inteiros e metade do terceiro visíveis.
+    expect(arenaCss).toContain("calc((100% - var(--space-3) * 2) / 2.5)");
+    expect(arenaCss).toContain("overflow-x: auto");
     // Botão Detalhes ao lado do Não reagir.
     expect(arena).toContain('data-reaction-panel="details"');
     expect(arena).toContain("data-reaction-details-button");
-    // Detalhes com ícone da peça, destaque na aberta e Ver mais.
+    // Detalhes: ícones em cima, uma explicação por vez.
     expect(arena).toContain("data-reaction-detail-slot");
     expect(arena).toContain("data-reaction-available");
+    expect(arena).toContain("data-reaction-detail-selected");
+    expect(arena).toContain("data-reaction-detail-explanation");
     expect(arena).toContain("<SlotGlyph slot={detail.slot}");
-    expect(arena).toContain('"Ver mais"');
-    expect(arena).toContain("reactionDetailAutoOpen(reactionDetails)");
+    expect(arena).toContain("setReactionDetailSelected(detail.slot)");
+    expect(arena).toContain("reactionDetailInitialSlot(reactionDetails)");
+    expect(arena).not.toContain('"Ver mais"');
+    expect(arena).not.toContain("reactionDetailExpanded");
     expect(arena).not.toContain("vsCrest");
     expect(arena).not.toContain(">VS<");
     const slots = readFileSync(
