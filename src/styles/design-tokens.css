@@ -611,6 +611,17 @@
   --z-story-guide: 85;
   --manual-backdrop: color-mix(in srgb, var(--color-black) 78%, transparent);
   --manual-highlight: color-mix(in srgb, var(--color-gold-400) 75%, transparent);
+  /* Detalhes das reações (01/01): peça com reação aberta ganha
+     bg/borda/ícone dourados; as outras ficam no painel comum. */
+  --reaction-detail-open-bg: linear-gradient(165deg, color-mix(in srgb, var(--color-gold-600) 26%, var(--color-surface-900)), var(--color-black));
+  --reaction-detail-open-border: var(--border-gold-strong);
+  --reaction-detail-open-icon: var(--color-gold-200);
+  --reaction-detail-selected-shadow: 0 0 0 2px color-mix(in srgb, var(--color-gold-300) 72%, transparent);
+  /* Topo da batalha (01/01): round e plaquinhas de turno ficam
+     no topo; quem desce são as estrelas da história, abaixo
+     deles, para não cobrirem as informações. */
+  --battle-story-stars-top: calc(var(--space-3) + 5.6rem);
+  --battle-story-stars-top-compact: calc(var(--space-2) + 4.25rem);
   /* Baú de recompensas (31/12): 3+ itens diferentes, toque abre,
      comum -> raro, RECOLHER libera o próximo passo. */
   --reward-chest-width: min(190px, 52vw);

@@ -14059,3 +14059,327 @@
   display: flex;
   gap: var(--space-2);
 }
+
+/* Sem VS no topo (01/01): round/ordem sobem para o topo. */
+.topCenter {
+  top: var(--space-3);
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .topCenter {
+    top: var(--space-2);
+  }
+}
+
+/* Reação direta (01/01): slot reage no clique; painel só
+   para detalhes e para escolher entre vários escudos.
+   Acima do véu do tutorial para continuar clicável na aula. */
+.reactionPassActions {
+  display: flex;
+  align-items: stretch;
+  gap: var(--space-2);
+}
+.reactionDetailsButton {
+  min-height: 52px;
+  padding: 0.6rem 1rem;
+  border: 1px solid var(--box-border);
+  border-radius: var(--radius-box);
+  background: var(--panel);
+  box-shadow: var(--shadow-md);
+  color: var(--color-text-soft);
+  font-family: var(--font-title);
+  font-size: 1rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.reactionDetailsButton:hover {
+  border-color: var(--border-gold);
+  color: var(--color-text-bright);
+}
+.reactionPanel {
+  position: fixed;
+  left: 50%;
+  bottom: 9rem;
+  transform: translateX(-50%);
+  z-index: var(--z-popup);
+  width: min(26rem, calc(100vw - var(--space-5)));
+  max-height: min(70dvh, 34rem);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius-box-large);
+  background: var(--box-bg);
+  box-shadow: var(--box-shadow);
+  color: var(--color-text-soft);
+}
+.reactionPanelTitle {
+  padding-right: var(--box-close-size);
+  font-family: var(--font-title);
+  font-size: 1.05rem;
+  color: var(--color-text-strong);
+}
+.reactionPanelClose {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  width: var(--box-close-size);
+  height: var(--box-close-size);
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--box-close-border);
+  border-radius: var(--radius-button);
+  background: var(--box-close-bg);
+  color: var(--box-close-text);
+  cursor: pointer;
+}
+.reactionDetailItem {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--box-border);
+  border-radius: var(--radius-box);
+  background: var(--panel-soft);
+}
+/* Peça com reação aberta: cor/bg dourados (01/01). */
+.reactionDetailItemOpen {
+  border-color: var(--reaction-detail-open-border);
+  background: var(--reaction-detail-open-bg);
+}
+.reactionDetailHeader {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+/* Ícones das peças em cima (01/01): todos clicáveis, só uma
+   explicação por vez abaixo; reação aberta destacada. */
+.reactionDetailIcons {
+  display: flex;
+  gap: var(--space-2);
+}
+.reactionDetailIconButton {
+  flex: 1;
+  min-width: 0;
+  height: 3rem;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--box-border);
+  border-radius: var(--radius-box);
+  background: var(--panel);
+  color: var(--color-text-dim);
+  cursor: pointer;
+}
+.reactionDetailIconButton:hover,
+.reactionDetailIconButton:focus-visible {
+  border-color: var(--border-gold);
+  color: var(--color-text-bright);
+}
+.reactionDetailIconButtonOpen {
+  border-color: var(--reaction-detail-open-border);
+  background: var(--reaction-detail-open-bg);
+  color: var(--reaction-detail-open-icon);
+}
+.reactionDetailIconButtonSelected {
+  box-shadow: var(--reaction-detail-selected-shadow);
+  color: var(--color-text-bright);
+}
+.reactionDetailHeading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.reactionDetailHeading > span {
+  font-size: 0.78rem;
+  color: var(--color-text-dim);
+}
+.reactionDetailItemOpen .reactionDetailHeading > span {
+  color: var(--reaction-detail-open-icon);
+  font-weight: 800;
+}
+.reactionDetailBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.reactionDetailItem strong {
+  font-family: var(--font-title);
+  color: var(--color-text-strong);
+}
+.reactionDetailItem p {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  font-size: 0.92rem;
+  line-height: 1.35;
+}
+.reactionDetailItem p span {
+  font-family: var(--font-title);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-dim);
+}
+/* Carrossel de escudos (01/01): dois inteiros e metade do
+   terceiro visíveis; o resto rola, com navegação minimalista
+   nas laterais. Com só dois, os dois ocupam a largura. */
+.shieldChoiceCarousel {
+  position: relative;
+}
+.shieldChoiceOptions {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-3);
+}
+.shieldChoiceOptionsScrollable {
+  justify-content: flex-start;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-gold) transparent;
+  padding-bottom: var(--space-1);
+}
+.shieldChoiceOption {
+  --mini-card-width: 64px;
+  flex: 0 0 calc((100% - var(--space-3)) / 2);
+  min-width: 0;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-2);
+  border: 1px solid var(--box-border);
+  border-radius: var(--radius-box);
+  background: var(--panel-soft);
+  color: var(--color-text-soft);
+  cursor: pointer;
+}
+.shieldChoiceOptionsScrollable .shieldChoiceOption {
+  flex-basis: calc((100% - var(--space-3) * 2) / 2.5);
+}
+.shieldChoiceNav {
+  position: absolute;
+  top: 50%;
+  z-index: 1;
+  width: 1.75rem;
+  height: 1.75rem;
+  display: grid;
+  place-items: center;
+  transform: translateY(-50%);
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius-orb);
+  background: var(--panel);
+  box-shadow: var(--shadow-md);
+  color: var(--color-gold-200);
+  font-family: var(--font-title);
+  font-size: 1.15rem;
+  font-weight: 900;
+  line-height: 1;
+  cursor: pointer;
+}
+.shieldChoiceNavPrev {
+  left: calc(var(--space-1) * -1);
+}
+.shieldChoiceNavNext {
+  right: calc(var(--space-1) * -1);
+}
+.shieldChoiceNav:hover:not(:disabled),
+.shieldChoiceNav:focus-visible:not(:disabled) {
+  border-color: var(--reaction-detail-open-border);
+  color: var(--color-text-bright);
+}
+.shieldChoiceNav:disabled {
+  border-color: var(--box-border);
+  color: var(--color-text-dim);
+  cursor: default;
+}
+.shieldChoiceOption:hover,
+.shieldChoiceOption:focus-visible {
+  border-color: var(--border-gold);
+  color: var(--color-text-bright);
+}
+.shieldChoicePool {
+  padding: 0.14rem 0.55rem;
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius-chip);
+  background: var(--panel);
+  color: var(--color-gold-200);
+  font-family: var(--font-title);
+  font-size: 0.82rem;
+  font-weight: 900;
+}
+.shieldChoiceName {
+  font-family: var(--font-title);
+  font-size: 0.86rem;
+  font-weight: 800;
+  text-align: center;
+}
+.shieldChoiceCost,
+.shieldChoiceNote {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--color-text-dim);
+  text-align: center;
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .reactionDetailsButton {
+    min-height: 44px;
+    padding: 0.45rem 0.85rem;
+  }
+  .reactionPanel {
+    bottom: 6.8rem;
+    padding: var(--space-3);
+    gap: var(--space-1);
+  }
+  .reactionDetailItem p {
+    font-size: 0.86rem;
+  }
+}
+
+/* ── Topo da batalha (01/01): sem "provável", histórico à
+   esquerda da placa do inimigo espelhando manual + menu.
+   Round e plaquinhas de turno (figura, nome e vel) ficam no
+   topo; quem desce são as estrelas da história, abaixo
+   deles, para não cobrirem as informações. ── */
+.storyStarsHud {
+  top: var(--battle-story-stars-top);
+}
+.battleHistoryFloat {
+  position: absolute;
+  z-index: 35;
+  top: 0.72rem;
+  right: calc(min(300px, 36vw) + 1.05rem);
+  display: flex;
+}
+.battleHistoryFloat .soundButton {
+  animation: none;
+  background: linear-gradient(165deg, #241d20, #080609);
+  box-shadow: 0 10px 24px
+    color-mix(in srgb, var(--color-black) 78%, transparent);
+}
+.battleHistoryFloat .soundButton:hover {
+  transform: none;
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .storyStarsHud {
+    top: var(--battle-story-stars-top-compact);
+  }
+  .battleHistoryFloat {
+    top: 0.48rem;
+    right: calc(min(232px, 30vw) + 0.85rem);
+  }
+  .battleHistoryFloat .soundButton {
+    width: 38px;
+    height: 38px;
+  }
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  .battleHistoryFloat {
+    top: 4.05rem;
+    right: calc(50vw - 0.65rem);
+  }
+}

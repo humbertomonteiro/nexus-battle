@@ -448,9 +448,32 @@ Antes de escrever CSS novo, procure o componente que já resolve:
   base → buffado clicável, sem negrito e menores, sem precisão
   nos chips de cima (só PRE); reação no próprio slot (ícone da
   peça pulsando junto do nome mais baixo, sem detalhe de card
-  durante a reação, clique reage, "Não reagir" mantém); box de
+  durante a reação; clique no slot reage direto (01/01, sem
+  caixinha de análise: ícone de reação menor, texto curto com
+  o número principal — "Evitar desvio", "Evitar crítico ~N",
+  "Contra-atacar ~N de dano", "Desviar N% de chance",
+  "Absorver N de dano"; caixinha só para escolher entre
+  vários escudos, miniatura + pool fora do card (mais de
+  dois: carrossel rolável com dois inteiros e metade do
+  terceiro visíveis, navegação minimalista nas laterais),
+  um só reage
+  direto; botão Detalhes ao lado do Não reagir põe os ícones
+  de todas as peças que reagem em cima, na ordem dos slots,
+  com só uma explicação por vez abaixo (reação aberta com
+  cor/bg dourados; ao abrir mostra a primeira aberta na ordem
+  dos ícones — uma só, a dela — e clicar em outro ícone troca,
+  fechando a anterior) com custo/resultado/consequência),
+  "Não reagir"
+  mantém; sem VS no topo da batalha); box de
   fim (derrota incluída) tem botão Histórico acima do overlay;
   mobile com slots, skills e ordem do turno menores;
+  Topo da batalha (01/01): sem info "provável"; histórico é
+  ícone à esquerda da placa do inimigo, espelhando manual +
+  menu ao lado da placa do jogador; plaquinhas de turno como
+  antes (figura, nome e vel, ×2 da ação extra na plaquinha) e
+  round no topo; quem desce são as estrelas da história
+  (`--battle-story-stars-top`), abaixo deles, para não
+  cobrirem as infos;
 - Fechar box (30/12): **sempre o ✕ no canto superior direito**
   do box/popup/detalhe (`--box-close-*` no root), em todo lugar
   — efeito, CardZoom, detalhes da placa, histórico, sair.

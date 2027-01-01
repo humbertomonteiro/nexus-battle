@@ -194,9 +194,34 @@ Não faça design “de qualquer jeito” nem recrie um padrão local para uma t
   amplificação E/F + base→buffado clicável, stats sem negrito
   menores e sem precisão nos chips de cima (só PRE); reação no
   slot com ícone da peça pulsando junto do nome mais baixo,
-  sem detalhe de card durante a reação, clique reage e Não
-  reagir mantém; sem detalhe de suporte em batalha, histórico
+  sem detalhe de card durante a reação; clique no slot reage
+  direto (01/01, ele não gostou da caixinha de análise: ícone
+  de reação menor e texto curto com o número principal — elmo
+  "Evitar desvio", peitoral "Evitar crítico ~N", manoplas
+  "Contra-atacar ~N de dano", perneiras "Desviar N% de
+  chance", escudo "Absorver N de dano"; caixinha só para
+  escolher entre vários escudos na mão, miniatura com pool
+  fora do card e clique no card reage (mais de dois: carrossel
+  rolável com dois inteiros e metade do terceiro visíveis e
+  navegação minimalista nas laterais), um só reage direto
+  igual aos outros; botão Detalhes ao lado do Não reagir põe
+  os ícones de todas as peças que reagem em cima, na ordem
+  dos slots, com só uma explicação por vez abaixo (reação
+  aberta com cor/bg dourados; ao abrir mostra a primeira
+  aberta na ordem dos ícones — uma só, a dela — e clicar em
+  outro ícone troca, fechando a anterior) com
+  custo/resultado/consequência, peitoral mostrando dano com
+  crítico e depois de quebrar) e Não reagir mantém; sem VS no
+  topo da batalha, round/ordem
+  no topo; sem detalhe de suporte em batalha, histórico
   no box de fim; mobile com slots, skills e ordem menores.
+  Topo da batalha (01/01): sem info "provável"; histórico é
+  ícone à esquerda da placa do inimigo, espelhando manual +
+  menu ao lado da placa do jogador; plaquinhas de turno como
+  antes (figura, nome e vel, ×2 da ação extra na plaquinha) e
+  round no topo; quem desce são as estrelas da história
+  (`--battle-story-stars-top`), abaixo deles, para não
+  cobrirem as infos;
   Fechar box é sempre o ✕ no canto superior direito
   (`--box-close-*`); sair da batalha é ghost minimalista, sem
   competir com a ação principal, e o box de sair usa o mesmo

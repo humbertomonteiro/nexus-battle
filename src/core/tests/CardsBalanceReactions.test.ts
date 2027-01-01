@@ -192,6 +192,20 @@ describe("reação de armadura (25/12)", () => {
     expect(piece!.remainingTurns).toBeLessThan(4);
   });
 
+  test("manopla: comum/rara contra-atacam fixo; percentual só lendária/biológica", () => {
+    const common = armorReactionForCard(cardByName("Manoplas de Ferro")!)!;
+    expect(common.counterDamage).toBe(8); // +6 de atk, efeito +30%
+    expect(common.counterPercent).toBe(0);
+
+    const rare = armorReactionForCard(cardByName("Manoplas Ígneas")!)!;
+    expect(rare.counterDamage).toBe(10); // +8 de atk elemental, efeito +30%
+    expect(rare.counterPercent).toBe(0);
+
+    const biological = armorReactionForCard(cardByName("Alma Biológica")!)!;
+    expect(biological.counterDamage).toBe(14); // +11, efeito +30%
+    expect(biological.counterPercent).toBe(16); // +12%, efeito +30%
+  });
+
   test("contra-ataque das manoplas devolve dano após o golpe", () => {
     const p1 = makeNexian("Atacante", "drakony", 10);
     const p2 = makeNexian("Defensor", "ferani", 19);
