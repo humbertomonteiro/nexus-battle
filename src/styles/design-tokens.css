@@ -617,6 +617,13 @@
   --reaction-detail-open-border: var(--border-gold-strong);
   --reaction-detail-open-icon: var(--color-gold-200);
   --reaction-detail-selected-shadow: 0 0 0 2px color-mix(in srgb, var(--color-gold-300) 72%, transparent);
+  /* Topo da batalha (01/01): centro desce para as estrelas da
+     história não cobrirem round/ordem; ordem do turno é só a
+     figura, maior, clicável para nome e velocidade. */
+  --battle-top-center-top: calc(var(--space-3) + 2.75rem);
+  --battle-top-center-top-compact: calc(var(--space-2) + 2.35rem);
+  --battle-turn-figure: 46px;
+  --battle-turn-figure-compact: 38px;
   /* Baú de recompensas (31/12): 3+ itens diferentes, toque abre,
      comum -> raro, RECOLHER libera o próximo passo. */
   --reward-chest-width: min(190px, 52vw);

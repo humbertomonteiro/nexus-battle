@@ -467,6 +467,13 @@ Antes de escrever CSS novo, procure o componente que já resolve:
   mantém; sem VS no topo da batalha); box de
   fim (derrota incluída) tem botão Histórico acima do overlay;
   mobile com slots, skills e ordem do turno menores;
+  Topo da batalha (01/01): sem info "provável"; histórico é
+  ícone à esquerda da placa do inimigo, espelhando manual +
+  menu ao lado da placa do jogador; ordem do turno só com a
+  figura, maior (`--battle-turn-figure`), clicável para ver
+  nome e velocidade embaixo (×2 da ação extra em selo);
+  centro (round/ordem) mais baixo (`--battle-top-center-top`)
+  para as estrelas da história não cobrirem as infos;
 - Fechar box (30/12): **sempre o ✕ no canto superior direito**
   do box/popup/detalhe (`--box-close-*` no root), em todo lugar
   — efeito, CardZoom, detalhes da placa, histórico, sair.

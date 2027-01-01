@@ -215,6 +215,13 @@ Não faça design “de qualquer jeito” nem recrie um padrão local para uma t
   topo da batalha, round/ordem
   no topo; sem detalhe de suporte em batalha, histórico
   no box de fim; mobile com slots, skills e ordem menores.
+  Topo da batalha (01/01): sem info "provável"; histórico é
+  ícone à esquerda da placa do inimigo, espelhando manual +
+  menu ao lado da placa do jogador; ordem do turno só com a
+  figura, maior (`--battle-turn-figure`), clicável para ver
+  nome e velocidade embaixo (×2 da ação extra em selo);
+  centro (round/ordem) mais baixo (`--battle-top-center-top`)
+  para as estrelas da história não cobrirem as infos;
   Fechar box é sempre o ✕ no canto superior direito
   (`--box-close-*`); sair da batalha é ghost minimalista, sem
   competir com a ação principal, e o box de sair usa o mesmo

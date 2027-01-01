@@ -14339,3 +14339,91 @@
     font-size: 0.86rem;
   }
 }
+
+/* ── Topo da batalha (01/01): sem "provável", histórico à
+   esquerda da placa do inimigo espelhando manual + menu,
+   ordem do turno só com a figura (maior, clicável para nome
+   e velocidade) e centro mais baixo para as estrelas da
+   história não cobrirem round/ordem. ── */
+.topCenter {
+  top: var(--battle-top-center-top);
+}
+.turnQueueItem {
+  position: relative;
+  width: var(--battle-turn-figure);
+  height: var(--battle-turn-figure);
+  padding: 2px;
+  border-radius: var(--radius-orb);
+  clip-path: none;
+  cursor: pointer;
+  font: inherit;
+}
+.turnQueuePortrait {
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.turnQueueExtraBadge {
+  position: absolute;
+  top: -4px;
+  right: -6px;
+  padding: 0 5px;
+  border-radius: var(--radius-chip);
+  border: 1px solid var(--border-gold);
+  background: var(--box-bg);
+  color: var(--color-gold-200);
+  font-size: 0.62rem;
+  font-weight: 900;
+  line-height: 1.5;
+}
+.turnQueueInfo {
+  padding: 0.18rem 0.7rem;
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius-chip);
+  background: var(--box-bg);
+  box-shadow: var(--shadow-sm);
+  color: var(--color-text-soft);
+  font-family: var(--font-title);
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.battleHistoryFloat {
+  position: absolute;
+  z-index: 35;
+  top: 0.72rem;
+  right: calc(min(300px, 36vw) + 1.05rem);
+  display: flex;
+}
+.battleHistoryFloat .soundButton {
+  animation: none;
+  background: linear-gradient(165deg, #241d20, #080609);
+  box-shadow: 0 10px 24px
+    color-mix(in srgb, var(--color-black) 78%, transparent);
+}
+.battleHistoryFloat .soundButton:hover {
+  transform: none;
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .topCenter {
+    top: var(--battle-top-center-top-compact);
+  }
+  .turnQueueItem {
+    width: var(--battle-turn-figure-compact);
+    height: var(--battle-turn-figure-compact);
+  }
+  .battleHistoryFloat {
+    top: 0.48rem;
+    right: calc(min(232px, 30vw) + 0.85rem);
+  }
+  .battleHistoryFloat .soundButton {
+    width: 38px;
+    height: 38px;
+  }
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  .battleHistoryFloat {
+    top: 4.05rem;
+    right: calc(50vw - 0.65rem);
+  }
+}

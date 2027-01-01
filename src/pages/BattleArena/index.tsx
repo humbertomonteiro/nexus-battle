@@ -686,6 +686,10 @@ function BattleArenaInner({
   const [battleMenuOpen, setBattleMenuOpen] = useState(false);
   /** Manual de batalha acessível da arena (31/12). */
   const [manualOpen, setManualOpen] = useState(false);
+  /** Ordem do turno só com a figura (01/01): clicar numa figura
+   *  mostra nome e velocidade embaixo; clicar de novo fecha.
+   *  A chave leva o round para a info não vazar para o próximo. */
+  const [turnInfoKey, setTurnInfoKey] = useState<string | null>(null);
   const [dropZoom, setDropZoom] = useState(false);
   /** Deck button (Humberto, 27/12): no fixed hand anymore, on any
    *  platform — the deck button bottom-left raises a slide of big
@@ -4415,6 +4419,20 @@ function BattleArenaInner({
           )}
         </div>
         <CornerPlate side="player2" />
+        {/* Histórico à esquerda da placa do inimigo (01/01),
+            espelhando manual + menu ao lado da placa do jogador. */}
+        <div className={styles.battleHistoryFloat}>
+          <button
+            type="button"
+            className={styles.soundButton}
+            onClick={() => setHistoryOpen(true)}
+            aria-label="Abrir histórico de batalha"
+            title="Histórico de batalha"
+            data-battle-history-icon=""
+          >
+            <ScrollIcon size={18} />
+          </button>
+        </div>
         {plateDetails && <PlateDetails side={plateDetails} />}
 
         <div className={styles.topCenter}>
@@ -4432,22 +4450,26 @@ function BattleArenaInner({
             {battleState.turnQueue.map((entry, index) => {
               const nexian =
                 entry.side === "player1" ? p1.activeNexian : p2.activeNexian;
+              const infoKey = `${battleState.round}-${index}`;
+              const infoOpen = turnInfoKey === infoKey;
               return (
                 <span key={index} className={styles.turnQueueItemWrap}>
                   {index > 0 && (
                     <span className={styles.turnQueueArrow}>→</span>
                   )}
-                  <span
+                  <button
+                    type="button"
+                    data-turn-queue-figure=""
+                    aria-expanded={infoOpen}
+                    aria-label={`${nexian.name}, vel ${formatStatValue(
+                      nexian.getEffectiveStat("vel"),
+                    )}. Toque para ${infoOpen ? "fechar" : "ver"} nome e velocidade`}
                     className={`${styles.turnQueueItem} ${
                       entry.current ? styles.turnQueueCurrent : ""
                     } ${entry.acted ? styles.turnQueueActed : ""} ${
                       entry.extra ? styles.turnQueueExtra : ""
                     }`}
-                    title={
-                      entry.extra
-                        ? "Ação extra: velocidade dobrada, sinergia pela metade"
-                        : `vel ${nexian.getEffectiveStat("vel")}`
-                    }
+                    onClick={() => setTurnInfoKey(infoOpen ? null : infoKey)}
                   >
                     <img
                       src={nexianArt(nexian.name, nexian.stage)}
@@ -4455,37 +4477,33 @@ function BattleArenaInner({
                       alt=""
                       className={styles.turnQueuePortrait}
                     />
-                    {nexian.name}
-                    <span className={styles.turnQueueVel}>
-                      vel {formatStatValue(nexian.getEffectiveStat("vel"))}
-                    </span>
-                    {entry.extra ? " ×2" : ""}
-                  </span>
+                    {entry.extra && (
+                      <span className={styles.turnQueueExtraBadge}>×2</span>
+                    )}
+                  </button>
                 </span>
               );
             })}
           </div>
-          <span
-            className={styles.enemyIntent}
-            title={
-              battleState.enemyIntentExact
-                ? "Instinto Ferani: intenção exata do inimigo"
-                : "Alvo provável do inimigo neste round"
-            }
-          >
-            <TargetIcon size={13} />{" "}
-            {battleState.enemyIntentExact ? "Intenção" : "Provável"}:{" "}
-            {battleState.enemyIntent === "heal"
-              ? "curar o nexian"
-              : "seu nexian"}
-          </span>
-          <button
-            className={styles.historyToggle}
-            onClick={() => setHistoryOpen(true)}
-            aria-label="Abrir histórico de batalha"
-          >
-            <ScrollIcon size={14} /> Histórico
-          </button>
+          {battleState.turnQueue.map((entry, index) => {
+            if (turnInfoKey !== `${battleState.round}-${index}`) return null;
+            const nexian =
+              entry.side === "player1" ? p1.activeNexian : p2.activeNexian;
+            return (
+              <span
+                key={index}
+                className={styles.turnQueueInfo}
+                data-turn-queue-info=""
+                role="status"
+              >
+                {nexian.name} · vel{" "}
+                {formatStatValue(nexian.getEffectiveStat("vel"))}
+                {entry.extra
+                  ? " · ação extra: velocidade dobrada, sinergia pela metade"
+                  : ""}
+              </span>
+            );
+          })}
         </div>
 
         {/* Aviso de velocidade acima dos cards/skills (30/12),
