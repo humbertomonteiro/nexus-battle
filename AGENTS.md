@@ -202,8 +202,11 @@ Não faça design “de qualquer jeito” nem recrie um padrão local para uma t
   chance", escudo "Absorver N de dano"; caixinha só para
   escolher entre vários escudos na mão, miniatura com pool
   fora do card e clique no card reage, um só reage direto
-  igual aos outros; botão Detalhes ao lado do Não reagir abre
-  explicação simples de cada reação com
+  igual aos outros; botão Detalhes ao lado do Não reagir lista
+  todas as peças que reagem com ícone na ordem dos slots,
+  reação aberta com cor/bg dourados e já expandida (uma ou
+  várias, na ordem dos ícones), todas expansíveis pelo
+  "Ver mais" abaixo de cada item com
   custo/resultado/consequência, peitoral mostrando dano com
   crítico e depois de quebrar) e Não reagir mantém; sem VS no
   topo da batalha, round/ordem

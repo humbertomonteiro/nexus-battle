@@ -56,6 +56,7 @@ import {
   MenuIcon,
   StatIcon,
   ReactionIcon,
+  SlotGlyph,
   CoinIcon,
   MaterialIcon,
   SupportIcon,
@@ -139,9 +140,12 @@ import GameButton from "../../ui/GameButton";
 import {
   armorReactionAnalysis,
   armorReactionLabel,
+  reactionDetailAutoOpen,
+  reactionDetailItems,
   shieldReactionAnalysis,
   shieldReactionLabel,
   type ReactionAnalysis,
+  type ReactionDetailSlot,
 } from "../../ui/reactionAnalysis";
 import BattleManual from "../../ui/BattleManual";
 import GradeBadge from "../../ui/GradeBadge";
@@ -801,6 +805,11 @@ function BattleArenaInner({
    *  Detalhes mostra a explicação simples de cada reação. */
   const [shieldChoiceOpen, setShieldChoiceOpen] = useState(false);
   const [reactionDetailsOpen, setReactionDetailsOpen] = useState(false);
+  /** Itens expandidos nos detalhes: ao abrir, as reações
+   *  abertas já vêm expandidas na ordem dos ícones. */
+  const [reactionDetailExpanded, setReactionDetailExpanded] = useState<
+    ReactionDetailSlot[]
+  >([]);
   const [feedLogId, setFeedLogId] = useState<string | null>(null);
   const floaterIdRef = useRef(0);
   // Reduced motion only softens aggressive effects (screen shake).
@@ -2010,9 +2019,19 @@ function BattleArenaInner({
       }
     >
   >;
-  const reactionDetails = Object.values(reactionSlotActions).map(
-    (action) => action.analysis,
-  );
+  // Detalhes (01/01): todas as peças que reagem, com ícone e
+  // na ordem dos slots; reação aberta destacada e já expandida
+  // (uma ou várias, na ordem dos ícones), todas expansíveis
+  // pelo "Ver mais" abaixo de cada item. O escudo mora no
+  // ícone da mão esquerda mesmo reagindo pela direita.
+  const availableReactionDetails: Partial<
+    Record<ReactionDetailSlot, ReactionAnalysis>
+  > = {};
+  for (const [slot, action] of Object.entries(reactionSlotActions)) {
+    const detailSlot = (action.glyphSlot ?? slot) as ReactionDetailSlot;
+    availableReactionDetails[detailSlot] = action.analysis;
+  }
+  const reactionDetails = reactionDetailItems(availableReactionDetails);
 
   const animating = anim !== null;
   const handleSupportClick = (option: SupportOption) => {
@@ -5259,6 +5278,11 @@ function BattleArenaInner({
               aria-expanded={reactionDetailsOpen}
               onClick={() => {
                 setShieldChoiceOpen(false);
+                if (!reactionDetailsOpen) {
+                  setReactionDetailExpanded(
+                    reactionDetailAutoOpen(reactionDetails),
+                  );
+                }
                 setReactionDetailsOpen((current) => !current);
               }}
             >
@@ -5297,27 +5321,69 @@ function BattleArenaInner({
                 ✕
               </button>
               <strong className={styles.reactionPanelTitle}>
-                Reações disponíveis
+                Detalhes das reações
               </strong>
-              {reactionDetails.map((detail) => (
-                <div key={detail.title} className={styles.reactionDetailItem}>
-                  <strong>{detail.title}</strong>
-                  <p>
-                    <span>Custo</span>
-                    {detail.cost}
-                  </p>
-                  <p>
-                    <span>Resultado</span>
-                    {detail.result}
-                  </p>
-                  {detail.consequence && (
-                    <p>
-                      <span>Consequência</span>
-                      {detail.consequence}
-                    </p>
-                  )}
-                </div>
-              ))}
+              {reactionDetails.map((detail) => {
+                const expanded = reactionDetailExpanded.includes(detail.slot);
+                return (
+                  <div
+                    key={detail.slot}
+                    className={`${styles.reactionDetailItem} ${
+                      detail.available ? styles.reactionDetailItemOpen : ""
+                    }`}
+                    data-reaction-detail-slot={detail.slot}
+                    data-reaction-available={detail.available || undefined}
+                  >
+                    <div className={styles.reactionDetailHeader}>
+                      <span className={styles.reactionDetailIcon}>
+                        <SlotGlyph slot={detail.slot} size={26} />
+                      </span>
+                      <span className={styles.reactionDetailHeading}>
+                        <strong>{detail.piece}</strong>
+                        <span>
+                          {detail.available
+                            ? "Reação aberta"
+                            : "Sem reação agora"}
+                        </span>
+                      </span>
+                    </div>
+                    {expanded && (
+                      <div className={styles.reactionDetailBody}>
+                        <strong>{detail.analysis.title}</strong>
+                        <p>
+                          <span>Custo</span>
+                          {detail.analysis.cost}
+                        </p>
+                        <p>
+                          <span>Resultado</span>
+                          {detail.analysis.result}
+                        </p>
+                        {detail.analysis.consequence && (
+                          <p>
+                            <span>Consequência</span>
+                            {detail.analysis.consequence}
+                          </p>
+                        )}
+                      </div>
+                    )}
+                    <button
+                      type="button"
+                      className={styles.reactionDetailMore}
+                      aria-expanded={expanded}
+                      aria-label={`${expanded ? "Ver menos" : "Ver mais"}: reação de ${detail.piece}`}
+                      onClick={() =>
+                        setReactionDetailExpanded((current) =>
+                          current.includes(detail.slot)
+                            ? current.filter((slot) => slot !== detail.slot)
+                            : [...current, detail.slot],
+                        )
+                      }
+                    >
+                      {expanded ? "Ver menos" : "Ver mais"}
+                    </button>
+                  </div>
+                );
+              })}
             </motion.div>
           )}
       </AnimatePresence>

@@ -454,8 +454,11 @@ Antes de escrever CSS novo, procure o componente que já resolve:
   "Contra-atacar ~N de dano", "Desviar N% de chance",
   "Absorver N de dano"; caixinha só para escolher entre
   vários escudos, miniatura + pool fora do card, um só reage
-  direto; botão Detalhes ao lado do Não reagir explica cada
-  reação com custo/resultado/consequência), "Não reagir"
+  direto; botão Detalhes ao lado do Não reagir lista todas as
+  peças que reagem com o ícone, na ordem dos slots, reação
+  aberta com cor/bg dourados e já expandida (uma ou várias, na
+  ordem dos ícones), todas expansíveis pelo "Ver mais" abaixo
+  de cada item com custo/resultado/consequência), "Não reagir"
   mantém; sem VS no topo da batalha); box de
   fim (derrota incluída) tem botão Histórico acima do overlay;
   mobile com slots, skills e ordem do turno menores;

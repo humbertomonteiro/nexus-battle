@@ -1,4 +1,5 @@
 import type { ArmorReaction } from "../core/services/ArmorReaction";
+import type { EquipmentSlot } from "../core/types/CardsTypes";
 
 /**
  * Reação direta no slot (Humberto, 01/01): clicar no slot
@@ -124,4 +125,93 @@ export function shieldReactionAnalysis(
       ? `Descarta ${occupantName} para o escudo entrar`
       : "Entra na mão livre",
   };
+}
+
+/**
+ * Detalhes das reações (Humberto, 01/01): todas as peças que
+ * reagem aparecem com o ícone, na ordem dos slots; as que têm
+ * reação aberta agora vêm destacadas (cor/bg) e já abertas —
+ * uma só ou várias, sempre na ordem dos ícones — e todas
+ * podem ser abertas pelo "Ver mais" abaixo de cada item.
+ */
+export type ReactionDetailSlot = Extract<
+  EquipmentSlot,
+  "head" | "chest" | "arms" | "legs" | "leftHand"
+>;
+
+export const REACTION_DETAIL_ORDER: ReactionDetailSlot[] = [
+  "head",
+  "chest",
+  "arms",
+  "legs",
+  "leftHand",
+];
+
+const REACTION_DETAIL_PIECE: Record<ReactionDetailSlot, string> = {
+  head: "Elmo",
+  chest: "Peitoral",
+  arms: "Manoplas",
+  legs: "Perneiras",
+  leftHand: "Escudo",
+};
+
+const REACTION_DETAIL_GENERIC: Record<ReactionDetailSlot, ReactionAnalysis> = {
+  head: {
+    title: "Anular desvio das perneiras",
+    cost: "1 de duração + sinergia",
+    result:
+      "Quando o inimigo desvia com as perneiras, o elmo anula esse desvio e o golpe acerta",
+  },
+  chest: {
+    title: "Evitar crítico",
+    cost: "A peça quebra",
+    result:
+      "Em um golpe crítico que acertaria, o peitoral quebra e o dano perde o multiplicador do crítico",
+    consequence: "O peitoral sai de campo",
+  },
+  arms: {
+    title: "Contra-atacar",
+    cost: "1 de duração + sinergia",
+    result:
+      "Ao receber um golpe que acertaria, as manoplas devolvem um contra-ataque no atacante; o dano do golpe ainda entra",
+  },
+  legs: {
+    title: "Desviar",
+    cost: "1 de duração + sinergia",
+    result:
+      "Ao receber um golpe que acertaria, as perneiras dão chance de desviar e zerar o dano",
+  },
+  leftHand: {
+    title: "Absorver",
+    cost: "A mana que sobrou",
+    result:
+      "Um escudo ainda na mão entra absorvendo o dano pelo pool de resistência antes do HP",
+    consequence: "Se a mão tiver arma, ela é descartada para o escudo entrar",
+  },
+};
+
+export interface ReactionDetailItem {
+  slot: ReactionDetailSlot;
+  piece: string;
+  /** Reação aberta nesta janela: destaque de cor/bg. */
+  available: boolean;
+  analysis: ReactionAnalysis;
+}
+
+export function reactionDetailItems(
+  available: Partial<Record<ReactionDetailSlot, ReactionAnalysis>>,
+): ReactionDetailItem[] {
+  return REACTION_DETAIL_ORDER.map((slot) => ({
+    slot,
+    piece: REACTION_DETAIL_PIECE[slot],
+    available: Boolean(available[slot]),
+    analysis: available[slot] ?? REACTION_DETAIL_GENERIC[slot],
+  }));
+}
+
+/** Explicações que já abrem com o painel, na ordem dos ícones. */
+export function reactionDetailAutoOpen(
+  items: ReactionDetailItem[],
+): ReactionDetailSlot[] {
+  return items.filter((item) => item.available).map((item) => item.slot);
 }

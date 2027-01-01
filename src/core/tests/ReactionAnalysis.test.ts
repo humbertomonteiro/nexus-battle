@@ -3,6 +3,8 @@ import type { ArmorReaction } from "../services/ArmorReaction";
 import {
   armorReactionAnalysis,
   armorReactionLabel,
+  reactionDetailAutoOpen,
+  reactionDetailItems,
   shieldReactionAnalysis,
   shieldReactionLabel,
 } from "../../ui/reactionAnalysis";
@@ -140,6 +142,57 @@ describe("Reação direta no slot", () => {
     );
   });
 
+  test("detalhes: todas as peças na ordem dos slots, abertas destacadas", () => {
+    const items = reactionDetailItems({
+      legs: armorReactionAnalysis(reaction({ dodgeChance: 20 }), 45),
+      chest: armorReactionAnalysis(
+        reaction({
+          cardName: "Peitoral de Raízes",
+          armorSubclass: "chestplate",
+          kind: "breakCritical",
+        }),
+        80,
+        { criticalDamage: 120 },
+      ),
+    });
+    // Ícones na ordem dos slots: elmo, peitoral, manoplas,
+    // perneiras, escudo — todas presentes e expansíveis.
+    expect(items.map((item) => item.slot)).toEqual([
+      "head",
+      "chest",
+      "arms",
+      "legs",
+      "leftHand",
+    ]);
+    expect(items.map((item) => item.piece)).toEqual([
+      "Elmo",
+      "Peitoral",
+      "Manoplas",
+      "Perneiras",
+      "Escudo",
+    ]);
+    // Só as abertas ganham destaque (cor/bg).
+    expect(
+      items.filter((item) => item.available).map((item) => item.slot),
+    ).toEqual(["chest", "legs"]);
+    // Fechadas ainda têm explicação genérica para o Ver mais.
+    for (const item of items) {
+      expect(item.analysis.title.length).toBeGreaterThan(0);
+      expect(item.analysis.result.length).toBeGreaterThan(0);
+    }
+    expect(items[0].analysis.title).toContain("Anular desvio das perneiras");
+    // Várias abertas já expandem na ordem dos ícones.
+    expect(reactionDetailAutoOpen(items)).toEqual(["chest", "legs"]);
+    // Uma só aberta já deixa a explicação dela aberta.
+    const single = reactionDetailItems({
+      arms: armorReactionAnalysis(
+        reaction({ armorSubclass: "gauntlets", kind: "counter" }),
+        25,
+      ),
+    });
+    expect(reactionDetailAutoOpen(single)).toEqual(["arms"]);
+  });
+
   test("arena: clique reage direto, escudo escolhe, Detalhes explica", () => {
     const arena = readFileSync("src/pages/BattleArena/index.tsx", "utf8");
     // Sem caixinha de análise travando a reação.
@@ -153,6 +206,12 @@ describe("Reação direta no slot", () => {
     // Botão Detalhes ao lado do Não reagir.
     expect(arena).toContain('data-reaction-panel="details"');
     expect(arena).toContain("data-reaction-details-button");
+    // Detalhes com ícone da peça, destaque na aberta e Ver mais.
+    expect(arena).toContain("data-reaction-detail-slot");
+    expect(arena).toContain("data-reaction-available");
+    expect(arena).toContain("<SlotGlyph slot={detail.slot}");
+    expect(arena).toContain('"Ver mais"');
+    expect(arena).toContain("reactionDetailAutoOpen(reactionDetails)");
     expect(arena).not.toContain("vsCrest");
     expect(arena).not.toContain(">VS<");
     const slots = readFileSync(

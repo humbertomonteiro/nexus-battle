@@ -14137,11 +14137,72 @@
 .reactionDetailItem {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: var(--space-2);
   padding: var(--space-3);
   border: 1px solid var(--box-border);
   border-radius: var(--radius-box);
   background: var(--panel-soft);
+}
+/* Peça com reação aberta: cor/bg dourados (01/01). */
+.reactionDetailItemOpen {
+  border-color: var(--reaction-detail-open-border);
+  background: var(--reaction-detail-open-bg);
+}
+.reactionDetailHeader {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.reactionDetailIcon {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  flex: none;
+  border: 1px solid var(--box-border);
+  border-radius: var(--radius-box);
+  background: var(--panel);
+  color: var(--color-text-dim);
+}
+.reactionDetailItemOpen .reactionDetailIcon {
+  border-color: var(--reaction-detail-open-border);
+  color: var(--reaction-detail-open-icon);
+}
+.reactionDetailHeading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.reactionDetailHeading > span {
+  font-size: 0.78rem;
+  color: var(--color-text-dim);
+}
+.reactionDetailItemOpen .reactionDetailHeading > span {
+  color: var(--reaction-detail-open-icon);
+  font-weight: 800;
+}
+.reactionDetailBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.reactionDetailMore {
+  align-self: flex-start;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--box-border);
+  border-radius: var(--radius-button);
+  background: var(--panel);
+  color: var(--color-text-soft);
+  font-family: var(--font-title);
+  font-size: 0.82rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.reactionDetailMore:hover,
+.reactionDetailMore:focus-visible {
+  border-color: var(--border-gold);
+  color: var(--color-text-bright);
 }
 .reactionDetailItem strong {
   font-family: var(--font-title);
