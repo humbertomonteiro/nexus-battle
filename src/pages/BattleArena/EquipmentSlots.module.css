@@ -715,8 +715,21 @@
   .fieldSlotsStrip .equipmentSlot { min-height: 68px; }
 }
 
-/* Slot com a caixinha de análise aberta (01/01): anel firme,
-   sem pulsar, para saber qual peça está sendo analisada. */
+/* Ícone de reação menor (01/01): o texto curto com o número
+   principal é quem manda no slot; ícone só identifica a peça. */
+.slotReactionOrb {
+  width: 34px;
+  height: 34px;
+}
+.slotReactionLabel {
+  max-width: 100%;
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .slotReactionOrb { width: 28px; height: 28px; }
+}
+
+/* Slot do escudo com a escolha aberta (01/01): anel firme,
+   sem pulsar, para saber de onde a caixinha saiu. */
 .equipmentSlotReactionSelected {
   animation: none;
   filter: brightness(1.3);

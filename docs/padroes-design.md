@@ -448,10 +448,14 @@ Antes de escrever CSS novo, procure o componente que já resolve:
   base → buffado clicável, sem negrito e menores, sem precisão
   nos chips de cima (só PRE); reação no próprio slot (ícone da
   peça pulsando junto do nome mais baixo, sem detalhe de card
-  durante a reação; clique no slot abre a caixinha de análise
-  (01/01: custo, resultado e consequência; peitoral mostra dano
-  com crítico e depois de quebrar, Reagir confirma,
-  Voltar/✕/clicar fora fecha, outro slot troca), "Não reagir"
+  durante a reação; clique no slot reage direto (01/01, sem
+  caixinha de análise: ícone de reação menor, texto curto com
+  o número principal — "Evitar desvio", "Evitar crítico ~N",
+  "Contra-atacar ~N de dano", "Desviar N% de chance",
+  "Absorver N de dano"; caixinha só para escolher entre
+  vários escudos, miniatura + pool fora do card, um só reage
+  direto; botão Detalhes ao lado do Não reagir explica cada
+  reação com custo/resultado/consequência), "Não reagir"
   mantém; sem VS no topo da batalha); box de
   fim (derrota incluída) tem botão Histórico acima do overlay;
   mobile com slots, skills e ordem do turno menores;

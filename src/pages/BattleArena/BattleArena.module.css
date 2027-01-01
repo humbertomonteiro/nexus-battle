@@ -14070,16 +14070,40 @@
   }
 }
 
-/* Caixinha de análise da reação (01/01): clicar no slot mostra
-   custo/resultado/consequência; só Reagir confirma. Acima do
-   véu do tutorial para continuar clicável na aula. */
-.reactionAnalysis {
+/* Reação direta (01/01): slot reage no clique; painel só
+   para detalhes e para escolher entre vários escudos.
+   Acima do véu do tutorial para continuar clicável na aula. */
+.reactionPassActions {
+  display: flex;
+  align-items: stretch;
+  gap: var(--space-2);
+}
+.reactionDetailsButton {
+  min-height: 52px;
+  padding: 0.6rem 1rem;
+  border: 1px solid var(--box-border);
+  border-radius: var(--radius-box);
+  background: var(--panel);
+  box-shadow: var(--shadow-md);
+  color: var(--color-text-soft);
+  font-family: var(--font-title);
+  font-size: 1rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.reactionDetailsButton:hover {
+  border-color: var(--border-gold);
+  color: var(--color-text-bright);
+}
+.reactionPanel {
   position: fixed;
   left: 50%;
   bottom: 9rem;
   transform: translateX(-50%);
   z-index: var(--z-popup);
-  width: min(24rem, calc(100vw - var(--space-5)));
+  width: min(26rem, calc(100vw - var(--space-5)));
+  max-height: min(70dvh, 34rem);
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
@@ -14090,34 +14114,13 @@
   box-shadow: var(--box-shadow);
   color: var(--color-text-soft);
 }
-.reactionAnalysisTitle {
+.reactionPanelTitle {
   padding-right: var(--box-close-size);
   font-family: var(--font-title);
   font-size: 1.05rem;
   color: var(--color-text-strong);
 }
-.reactionAnalysisLine {
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  font-size: 0.95rem;
-  line-height: 1.35;
-}
-.reactionAnalysisLine span {
-  font-family: var(--font-title);
-  font-size: 0.72rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--color-text-dim);
-}
-.reactionAnalysisActions {
-  display: flex;
-  justify-content: flex-end;
-  gap: var(--space-3);
-  margin-top: var(--space-2);
-}
-.reactionAnalysisClose {
+.reactionPanelClose {
   position: absolute;
   top: var(--space-2);
   right: var(--space-2);
@@ -14131,13 +14134,92 @@
   color: var(--box-close-text);
   cursor: pointer;
 }
+.reactionDetailItem {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  border: 1px solid var(--box-border);
+  border-radius: var(--radius-box);
+  background: var(--panel-soft);
+}
+.reactionDetailItem strong {
+  font-family: var(--font-title);
+  color: var(--color-text-strong);
+}
+.reactionDetailItem p {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  font-size: 0.92rem;
+  line-height: 1.35;
+}
+.reactionDetailItem p span {
+  font-family: var(--font-title);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-dim);
+}
+.shieldChoiceOptions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+}
+.shieldChoiceOption {
+  --mini-card-width: 64px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-2);
+  border: 1px solid var(--box-border);
+  border-radius: var(--radius-box);
+  background: var(--panel-soft);
+  color: var(--color-text-soft);
+  cursor: pointer;
+}
+.shieldChoiceOption:hover,
+.shieldChoiceOption:focus-visible {
+  border-color: var(--border-gold);
+  color: var(--color-text-bright);
+}
+.shieldChoicePool {
+  padding: 0.14rem 0.55rem;
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius-chip);
+  background: var(--panel);
+  color: var(--color-gold-200);
+  font-family: var(--font-title);
+  font-size: 0.82rem;
+  font-weight: 900;
+}
+.shieldChoiceName {
+  font-family: var(--font-title);
+  font-size: 0.86rem;
+  font-weight: 800;
+  text-align: center;
+}
+.shieldChoiceCost,
+.shieldChoiceNote {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--color-text-dim);
+  text-align: center;
+}
 @media (max-height: 500px) and (orientation: landscape) {
-  .reactionAnalysis {
+  .reactionDetailsButton {
+    min-height: 44px;
+    padding: 0.45rem 0.85rem;
+  }
+  .reactionPanel {
     bottom: 6.8rem;
     padding: var(--space-3);
     gap: var(--space-1);
   }
-  .reactionAnalysisLine {
+  .reactionDetailItem p {
     font-size: 0.86rem;
   }
 }

@@ -138,8 +138,9 @@ import { usePressPreview } from "../../ui/usePressPreview";
 import GameButton from "../../ui/GameButton";
 import {
   armorReactionAnalysis,
-  armorReactionVerb,
+  armorReactionLabel,
   shieldReactionAnalysis,
+  shieldReactionLabel,
   type ReactionAnalysis,
 } from "../../ui/reactionAnalysis";
 import BattleManual from "../../ui/BattleManual";
@@ -795,10 +796,11 @@ function BattleArenaInner({
   const [anim, setAnim] = useState<typeof lastAction>(null);
   const [showEnd, setShowEnd] = useState(false);
   const [showReaction, setShowReaction] = useState(false);
-  /** Caixinha de análise da reação (01/01): slot clicado abre a
-   *  análise (custo/resultado/consequência); só Reagir confirma. */
-  const [reactionAnalysisSlot, setReactionAnalysisSlot] =
-    useState<EquipmentSlot | null>(null);
+  /** Reação direta no slot (01/01): clique reage na hora.
+   *  Caixinha só para escolher entre vários escudos; o botão
+   *  Detalhes mostra a explicação simples de cada reação. */
+  const [shieldChoiceOpen, setShieldChoiceOpen] = useState(false);
+  const [reactionDetailsOpen, setReactionDetailsOpen] = useState(false);
   const [feedLogId, setFeedLogId] = useState<string | null>(null);
   const floaterIdRef = useRef(0);
   // Reduced motion only softens aggressive effects (screen shake).
@@ -1454,38 +1456,45 @@ function BattleArenaInner({
     if (pendingReactionKey) {
       setHandDrawerOpen(false);
       // Sem detalhe de card durante a reação (30/12): hover e
-      // pressionar fecham; clique no slot abre a análise (01/01),
+      // pressionar fecham; clique no slot reage direto (01/01),
       // Não reagir fica.
       setHoverCard(null);
       setPressItem(null);
     }
   }, [pendingReactionKey, setPressItem]);
 
-  // Caixinha de análise fecha quando a janela de reação muda
-  // (novo golpe, estágio do elmo ou resolução) — nunca fica
-  // flutuando sobre outra decisão.
+  // Escolha de escudo e detalhes fecham quando a janela de
+  // reação muda (novo golpe, estágio do elmo ou resolução) —
+  // nunca ficam flutuando sobre outra decisão.
   const reactionWindowKey = battleState?.pendingReaction
     ? `${battleState.pendingReaction.id}:${battleState.pendingReaction.stage}`
     : null;
   useEffect(() => {
-    setReactionAnalysisSlot(null);
+    setShieldChoiceOpen(false);
+    setReactionDetailsOpen(false);
   }, [reactionWindowKey]);
 
-  // Clicar fora da caixinha fecha; clicar em outro slot troca
-  // (o clique do slot cuida da troca, então ele não fecha aqui).
+  // Clicar fora fecha a caixinha do escudo e os detalhes;
+  // clicar num slot de reação não fecha aqui (ele reage ou
+  // abre a escolha de escudo).
   useEffect(() => {
-    if (!reactionAnalysisSlot) return;
+    if (!shieldChoiceOpen && !reactionDetailsOpen) return;
     const onPointerDown = (event: PointerEvent) => {
       const target = event.target as HTMLElement | null;
       if (
-        target?.closest("[data-reaction-analysis]") ||
-        target?.closest("[data-reaction-slot]")
+        target?.closest("[data-reaction-panel]") ||
+        target?.closest("[data-reaction-slot]") ||
+        target?.closest("[data-reaction-details-button]")
       )
         return;
-      setReactionAnalysisSlot(null);
+      setShieldChoiceOpen(false);
+      setReactionDetailsOpen(false);
     };
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setReactionAnalysisSlot(null);
+      if (event.key === "Escape") {
+        setShieldChoiceOpen(false);
+        setReactionDetailsOpen(false);
+      }
     };
     document.addEventListener("pointerdown", onPointerDown);
     document.addEventListener("keydown", onKeyDown);
@@ -1493,7 +1502,7 @@ function BattleArenaInner({
       document.removeEventListener("pointerdown", onPointerDown);
       document.removeEventListener("keydown", onKeyDown);
     };
-  }, [reactionAnalysisSlot]);
+  }, [shieldChoiceOpen, reactionDetailsOpen]);
 
   // Drawer closes by itself when no available card can still be
   // used (Humberto, 24/12 + 27/12): chaining cards keeps it open
@@ -1833,6 +1842,11 @@ function BattleArenaInner({
   // slot dela; escudo reativo (não equipado) brilha na mão livre
   // ou na arma que será descartada -- nunca num escudo equipado,
   // cujo pool já absorve. Dois escudos equipados: sem reação.
+  let shieldChoice: {
+    slot: "leftHand" | "rightHand";
+    occupantName?: string;
+    shields: NexianCard[];
+  } | null = null;
   const reactionSlotActions: Partial<
     Record<
       EquipmentSlot,
@@ -1841,6 +1855,8 @@ function BattleArenaInner({
         glyphSlot?: EquipmentSlot;
         analysis: ReactionAnalysis;
         react: () => void;
+        /** Vários escudos na mão: clique abre a escolha. */
+        shieldChoice?: boolean;
       }
     >
   > = {};
@@ -1874,19 +1890,29 @@ function BattleArenaInner({
         p1.activeNexian.getEffectiveStat("physicalAtk"),
         p1.activeNexian.getEffectiveStat("elementalAtk"),
       );
+      const counterTotal = Math.max(
+        1,
+        Math.round(
+          reaction.counterDamage +
+            (counterAtk * reaction.counterPercent) / 100,
+        ),
+      );
       reactionSlotActions[slot] = {
-        label: armorReactionVerb(reaction.kind),
+        label: armorReactionLabel(
+          reaction,
+          pendingForPlayer.estimatedDamage,
+          {
+            counterTotal,
+            criticalDamage: pendingForPlayer.criticalIncoming
+              ? pendingForPlayer.criticalEstimatedDamage
+              : undefined,
+          },
+        ),
         analysis: armorReactionAnalysis(
           reaction,
           pendingForPlayer.estimatedDamage,
           {
-            counterTotal: Math.max(
-              1,
-              Math.round(
-                reaction.counterDamage +
-                  (counterAtk * reaction.counterPercent) / 100,
-              ),
-            ),
+            counterTotal,
             remainingTurns: equipped?.remainingTurns,
             criticalDamage: pendingForPlayer.criticalIncoming
               ? pendingForPlayer.criticalEstimatedDamage
@@ -1911,25 +1937,55 @@ function BattleArenaInner({
         );
       }),
     ].filter((slot, index, all) => all.indexOf(slot) === index);
-    (tutorialReactionSubclass ? [] : pendingForPlayer.reactiveCards)
-      .slice(0, shieldCandidateSlots.length)
-      .forEach((card, i) => {
-        const slot = shieldCandidateSlots[i];
-        if (!slot || reactionSlotActions[slot]) return;
-        reactionSlotActions[slot] = {
-          label: "Absorver",
-          glyphSlot: "leftHand",
-          analysis: shieldReactionAnalysis(
-            card,
-            pendingForPlayer.estimatedDamage,
-            handOccupant(slot)?.cardName,
-            pendingForPlayer.criticalIncoming
-              ? pendingForPlayer.criticalEstimatedDamage
-              : undefined,
-          ),
-          react: () => resolveReaction({ type: "reactive", card, slot }),
-        };
-      });
+    // Escudo (01/01): um só na mão reage direto no slot, igual
+    // às outras peças; vários abrem a caixinha de escolha com
+    // miniatura e pool de cada um, clicando no card escolhido.
+    const reactiveShields = tutorialReactionSubclass
+      ? []
+      : pendingForPlayer.reactiveCards;
+    const shieldSlot = shieldCandidateSlots[0];
+    if (reactiveShields.length > 0 && shieldSlot) {
+      const firstShield = reactiveShields[0];
+      reactionSlotActions[shieldSlot] = {
+        label:
+          reactiveShields.length === 1
+            ? shieldReactionLabel(firstShield)
+            : "Absorver — escolher escudo",
+        glyphSlot: "leftHand",
+        analysis:
+          reactiveShields.length === 1
+            ? shieldReactionAnalysis(
+                firstShield,
+                pendingForPlayer.estimatedDamage,
+                handOccupant(shieldSlot)?.cardName,
+                pendingForPlayer.criticalIncoming
+                  ? pendingForPlayer.criticalEstimatedDamage
+                  : undefined,
+              )
+            : {
+                title: "Absorver — escolher escudo",
+                cost: "A mana que sobrou, conforme o escudo escolhido",
+                result: `Pools na mão: ${reactiveShields
+                  .map((card) => `${card.name} ${card.resistancePool ?? 0}`)
+                  .join(", ")}. O pool absorve o dano antes do HP`,
+                consequence: handOccupant(shieldSlot)
+                  ? `Descarta ${handOccupant(shieldSlot)?.cardName} para o escudo entrar`
+                  : "Entra na mão livre",
+              },
+        shieldChoice: reactiveShields.length > 1,
+        react: () =>
+          resolveReaction({
+            type: "reactive",
+            card: firstShield,
+            slot: shieldSlot,
+          }),
+      };
+      shieldChoice = {
+        slot: shieldSlot,
+        occupantName: handOccupant(shieldSlot)?.cardName,
+        shields: reactiveShields,
+      };
+    }
   }
   const reactionBySlot = Object.fromEntries(
     Object.entries(reactionSlotActions).map(([slot, action]) => [
@@ -1937,18 +1993,26 @@ function BattleArenaInner({
       {
         label: action.label,
         glyphSlot: action.glyphSlot,
-        selected: reactionAnalysisSlot === slot,
+        selected: Boolean(action.shieldChoice && shieldChoiceOpen),
+        ariaLabel: action.shieldChoice
+          ? `${action.label}: clique para escolher o escudo pelo pool`
+          : `${action.label}: clique para reagir`,
       },
     ]),
   ) as Partial<
     Record<
       EquipmentSlot,
-      { label: string; glyphSlot?: EquipmentSlot; selected?: boolean }
+      {
+        label: string;
+        glyphSlot?: EquipmentSlot;
+        selected?: boolean;
+        ariaLabel?: string;
+      }
     >
   >;
-  const reactionAnalysisAction = reactionAnalysisSlot
-    ? reactionSlotActions[reactionAnalysisSlot]
-    : undefined;
+  const reactionDetails = Object.values(reactionSlotActions).map(
+    (action) => action.analysis,
+  );
 
   const animating = anim !== null;
   const handleSupportClick = (option: SupportOption) => {
@@ -4980,11 +5044,18 @@ function BattleArenaInner({
               }
               onSelect={setSelectedEffect}
               reactionBySlot={reactionBySlot}
-              onReactSlot={(slot) =>
-                setReactionAnalysisSlot((current) =>
-                  current === slot ? null : slot,
-                )
-              }
+              onReactSlot={(slot) => {
+                const action = reactionSlotActions[slot];
+                if (!action) return;
+                if (action.shieldChoice) {
+                  setReactionDetailsOpen(false);
+                  setShieldChoiceOpen((current) => !current);
+                } else {
+                  setShieldChoiceOpen(false);
+                  setReactionDetailsOpen(false);
+                  action.react();
+                }
+              }}
               onEmptySlot={openCardSlide}
               onHoverCard={openHoverCard}
               onHoverEnd={() => setHoverCard(null)}
@@ -5162,6 +5233,7 @@ function BattleArenaInner({
                 </>
               )}
             </span>
+            <div className={styles.reactionPassActions}>
             {!tutorialStep?.reactionSubclass && tutorialStep?.id !== "reaction" && (
             <button
               type="button"
@@ -5180,70 +5252,141 @@ function BattleArenaInner({
               <span aria-hidden="true">✕</span> Não reagir
             </button>
             )}
+            <button
+              type="button"
+              className={styles.reactionDetailsButton}
+              data-reaction-details-button="true"
+              aria-expanded={reactionDetailsOpen}
+              onClick={() => {
+                setShieldChoiceOpen(false);
+                setReactionDetailsOpen((current) => !current);
+              }}
+            >
+              Detalhes
+            </button>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>
 
-      {/* Caixinha de análise da reação (01/01): clicar no slot
-          mostra custo/resultado/consequência; só Reagir confirma,
-          Voltar/✕/clicar fora fecha, outro slot troca. */}
+      {/* Detalhes da reação (01/01): explicação simples de cada
+          reação disponível, sem travar a decisão — o slot reage
+          direto, isto é só para ler antes se quiser. */}
       <AnimatePresence>
         {pendingForPlayer &&
           !battleOver &&
           showReaction &&
-          reactionAnalysisAction && (
+          reactionDetailsOpen &&
+          reactionDetails.length > 0 && (
             <motion.div
-              className={styles.reactionAnalysis}
-              data-reaction-analysis="true"
+              className={styles.reactionPanel}
+              data-reaction-panel="details"
               initial={{ opacity: 0, x: "-50%", y: 14 }}
               animate={{ opacity: 1, x: "-50%", y: 0 }}
               exit={{ opacity: 0, x: "-50%", y: 14 }}
               transition={{ type: "spring", stiffness: 340, damping: 30 }}
               role="dialog"
-              aria-label={`Análise da reação: ${reactionAnalysisAction.analysis.title}`}
+              aria-label="Detalhes das reações"
             >
               <button
                 type="button"
-                className={styles.reactionAnalysisClose}
-                aria-label="Fechar análise da reação"
-                onClick={() => setReactionAnalysisSlot(null)}
+                className={styles.reactionPanelClose}
+                aria-label="Fechar detalhes das reações"
+                onClick={() => setReactionDetailsOpen(false)}
               >
                 ✕
               </button>
-              <strong className={styles.reactionAnalysisTitle}>
-                {reactionAnalysisAction.analysis.title}
+              <strong className={styles.reactionPanelTitle}>
+                Reações disponíveis
               </strong>
-              <p className={styles.reactionAnalysisLine}>
-                <span>Custo</span>
-                {reactionAnalysisAction.analysis.cost}
-              </p>
-              <p className={styles.reactionAnalysisLine}>
-                <span>Resultado</span>
-                {reactionAnalysisAction.analysis.result}
-              </p>
-              {reactionAnalysisAction.analysis.consequence && (
-                <p className={styles.reactionAnalysisLine}>
-                  <span>Consequência</span>
-                  {reactionAnalysisAction.analysis.consequence}
+              {reactionDetails.map((detail) => (
+                <div key={detail.title} className={styles.reactionDetailItem}>
+                  <strong>{detail.title}</strong>
+                  <p>
+                    <span>Custo</span>
+                    {detail.cost}
+                  </p>
+                  <p>
+                    <span>Resultado</span>
+                    {detail.result}
+                  </p>
+                  {detail.consequence && (
+                    <p>
+                      <span>Consequência</span>
+                      {detail.consequence}
+                    </p>
+                  )}
+                </div>
+              ))}
+            </motion.div>
+          )}
+      </AnimatePresence>
+
+      {/* Escolha de escudo (01/01): só quando há vários escudos
+          na mão — miniatura de cada um com o pool fora do card;
+          clicar no card reage com ele. Um só reage direto. */}
+      <AnimatePresence>
+        {pendingForPlayer &&
+          !battleOver &&
+          showReaction &&
+          shieldChoiceOpen &&
+          shieldChoice &&
+          shieldChoice.shields.length > 1 && (
+            <motion.div
+              className={styles.reactionPanel}
+              data-reaction-panel="shield-choice"
+              initial={{ opacity: 0, x: "-50%", y: 14 }}
+              animate={{ opacity: 1, x: "-50%", y: 0 }}
+              exit={{ opacity: 0, x: "-50%", y: 14 }}
+              transition={{ type: "spring", stiffness: 340, damping: 30 }}
+              role="dialog"
+              aria-label="Escolher escudo para reagir"
+            >
+              <button
+                type="button"
+                className={styles.reactionPanelClose}
+                aria-label="Fechar escolha de escudo"
+                onClick={() => setShieldChoiceOpen(false)}
+              >
+                ✕
+              </button>
+              <strong className={styles.reactionPanelTitle}>
+                Qual escudo vai absorver?
+              </strong>
+              <div className={styles.shieldChoiceOptions}>
+                {shieldChoice.shields.map((card, index) => (
+                  <button
+                    key={`${card.name}-${index}`}
+                    type="button"
+                    className={styles.shieldChoiceOption}
+                    aria-label={`${card.name}: absorver ${
+                      card.resistancePool ?? 0
+                    } de dano, custo ${card.manaCost} de mana que sobrou`}
+                    onClick={() => {
+                      setShieldChoiceOpen(false);
+                      resolveReaction({
+                        type: "reactive",
+                        card,
+                        slot: shieldChoice.slot,
+                      });
+                    }}
+                  >
+                    <span className={styles.shieldChoicePool}>
+                      Pool {card.resistancePool ?? 0}
+                    </span>
+                    <Card card={card} variant="mini" />
+                    <span className={styles.shieldChoiceName}>{card.name}</span>
+                    <span className={styles.shieldChoiceCost}>
+                      {card.manaCost} de mana que sobrou
+                    </span>
+                  </button>
+                ))}
+              </div>
+              {shieldChoice.occupantName && (
+                <p className={styles.shieldChoiceNote}>
+                  O escudo descarta {shieldChoice.occupantName} para entrar.
                 </p>
               )}
-              <div className={styles.reactionAnalysisActions}>
-                <GameButton
-                  variant="ghost"
-                  onClick={() => setReactionAnalysisSlot(null)}
-                >
-                  Voltar
-                </GameButton>
-                <GameButton
-                  variant="primary"
-                  onClick={() => {
-                    setReactionAnalysisSlot(null);
-                    reactionAnalysisAction.react();
-                  }}
-                >
-                  Reagir
-                </GameButton>
-              </div>
             </motion.div>
           )}
       </AnimatePresence>

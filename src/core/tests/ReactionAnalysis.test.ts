@@ -2,12 +2,15 @@ import { readFileSync } from "fs";
 import type { ArmorReaction } from "../services/ArmorReaction";
 import {
   armorReactionAnalysis,
+  armorReactionLabel,
   shieldReactionAnalysis,
+  shieldReactionLabel,
 } from "../../ui/reactionAnalysis";
 
-// Caixinha de análise da reação (01/01): clicar no slot mostra
-// custo, resultado e consequência antes de confirmar; outro
-// slot troca, clicar fora fecha. Sem VS no topo da batalha.
+// Reação direta no slot (01/01): clique reage na hora com
+// texto curto e número principal; caixinha só para escolher
+// entre vários escudos; Detalhes explica cada reação.
+// Sem VS no topo da batalha.
 
 function reaction(partial: Partial<ArmorReaction>): ArmorReaction {
   return {
@@ -24,7 +27,7 @@ function reaction(partial: Partial<ArmorReaction>): ArmorReaction {
   };
 }
 
-describe("Caixinha de análise da reação", () => {
+describe("Reação direta no slot", () => {
   test("perneiras: custo, chance e dano se não desviar", () => {
     const analysis = armorReactionAnalysis(
       reaction({ cardName: "Botas de Impulso", dodgeChance: 30 }),
@@ -111,11 +114,52 @@ describe("Caixinha de análise da reação", () => {
     expect(free.consequence).toBe("Entra na mão livre");
   });
 
-  test("arena: clique analisa, Reagir confirma, sem VS no topo", () => {
+  test("textos curtos do slot com o número principal", () => {
+    expect(
+      armorReactionLabel(reaction({ kind: "annulDodge", armorSubclass: "helmet" }), 38),
+    ).toBe("Evitar desvio");
+    expect(
+      armorReactionLabel(
+        reaction({ kind: "breakCritical", armorSubclass: "chestplate" }),
+        80,
+        { criticalDamage: 100 },
+      ),
+    ).toBe("Evitar crítico ~100");
+    expect(
+      armorReactionLabel(
+        reaction({ kind: "counter", armorSubclass: "gauntlets", counterDamage: 10 }),
+        25,
+        { counterTotal: 45 },
+      ),
+    ).toBe("Contra-atacar ~45 de dano");
+    expect(
+      armorReactionLabel(reaction({ kind: "dodge", dodgeChance: 20 }), 45),
+    ).toBe("Desviar 20% de chance");
+    expect(shieldReactionLabel({ resistancePool: 40 })).toBe(
+      "Absorver 40 de dano",
+    );
+  });
+
+  test("arena: clique reage direto, escudo escolhe, Detalhes explica", () => {
     const arena = readFileSync("src/pages/BattleArena/index.tsx", "utf8");
-    expect(arena).toContain("data-reaction-analysis");
-    expect(arena).toContain("setReactionAnalysisSlot");
+    // Sem caixinha de análise travando a reação.
+    expect(arena).not.toContain("data-reaction-analysis");
+    expect(arena).not.toContain("setReactionAnalysisSlot");
+    // Slot reage direto; vários escudos abrem a escolha.
+    expect(arena).toContain("action.react()");
+    expect(arena).toContain('data-reaction-panel="shield-choice"');
+    expect(arena).toContain("shieldChoice.shields.length > 1");
+    expect(arena).toContain("Pool {card.resistancePool ?? 0}");
+    // Botão Detalhes ao lado do Não reagir.
+    expect(arena).toContain('data-reaction-panel="details"');
+    expect(arena).toContain("data-reaction-details-button");
     expect(arena).not.toContain("vsCrest");
     expect(arena).not.toContain(">VS<");
+    const slots = readFileSync(
+      "src/pages/BattleArena/EquipmentSlots.tsx",
+      "utf8",
+    );
+    expect(slots).toContain("clique para reagir");
+    expect(slots).not.toContain("analisar custo e resultado");
   });
 });

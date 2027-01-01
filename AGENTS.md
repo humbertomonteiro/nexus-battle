@@ -194,11 +194,19 @@ Não faça design “de qualquer jeito” nem recrie um padrão local para uma t
   amplificação E/F + base→buffado clicável, stats sem negrito
   menores e sem precisão nos chips de cima (só PRE); reação no
   slot com ícone da peça pulsando junto do nome mais baixo,
-  sem detalhe de card durante a reação; clique no slot abre a
-  caixinha de análise (01/01: custo, resultado e consequência;
-  peitoral mostra dano com crítico e depois de quebrar,
-  Reagir confirma, Voltar/✕/clicar fora fecha, outro slot troca)
-  e Não reagir mantém; sem VS no topo da batalha, round/ordem
+  sem detalhe de card durante a reação; clique no slot reage
+  direto (01/01, ele não gostou da caixinha de análise: ícone
+  de reação menor e texto curto com o número principal — elmo
+  "Evitar desvio", peitoral "Evitar crítico ~N", manoplas
+  "Contra-atacar ~N de dano", perneiras "Desviar N% de
+  chance", escudo "Absorver N de dano"; caixinha só para
+  escolher entre vários escudos na mão, miniatura com pool
+  fora do card e clique no card reage, um só reage direto
+  igual aos outros; botão Detalhes ao lado do Não reagir abre
+  explicação simples de cada reação com
+  custo/resultado/consequência, peitoral mostrando dano com
+  crítico e depois de quebrar) e Não reagir mantém; sem VS no
+  topo da batalha, round/ordem
   no topo; sem detalhe de suporte em batalha, histórico
   no box de fim; mobile com slots, skills e ordem menores.
   Fechar box é sempre o ✕ no canto superior direito

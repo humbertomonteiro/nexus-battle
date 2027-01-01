@@ -50,13 +50,19 @@ interface Props {
    *  (Humberto, 27/12), where the fixed hand used to rest. */
   variant?: "field" | "drawer" | "strip";
   /** Reação no slot (Humberto 30/12): slot brilha com o ícone
-   *  da própria peça; sem detalhe de card durante a reação
-   *  (sem "Ver mais", sem hover). Clique abre a caixinha de
-   *  análise (01/01) — reagir é o botão dentro dela. */
+   *  menor da própria peça e o texto curto com o número
+   *  principal; sem detalhe de card durante a reação (sem
+   *  "Ver mais", sem hover). Clique reage direto (01/01);
+   *  caixinha só para escolher entre vários escudos. */
   reactionBySlot?: Partial<
     Record<
       EquipmentSlot,
-      { label: string; glyphSlot?: EquipmentSlot; selected?: boolean }
+      {
+        label: string;
+        glyphSlot?: EquipmentSlot;
+        selected?: boolean;
+        ariaLabel?: string;
+      }
     >
   >;
   onReactSlot?: (slot: EquipmentSlot) => void;
@@ -143,7 +149,7 @@ export default function EquipmentSlots({
               }
               aria-label={
                 reaction
-                  ? `${reaction.label}: clique para analisar custo e resultado antes de reagir`
+                  ? (reaction.ariaLabel ?? `${reaction.label}: clique para reagir`)
                   : item
                     ? `${item.cardName} em ${SLOT_LABELS[slot]}, ${counter} rounds restantes`
                     : onEmptySlot
@@ -174,7 +180,7 @@ export default function EquipmentSlots({
               {reaction && (
                 <span className={styles.slotReactionOverlay} aria-hidden="true">
                   <span className={styles.slotReactionOrb}>
-                    <SlotGlyph slot={reaction.glyphSlot ?? slot} size={34} />
+                    <SlotGlyph slot={reaction.glyphSlot ?? slot} size={22} />
                   </span>
                   <span className={styles.slotReactionLabel}>
                     {reaction.label}

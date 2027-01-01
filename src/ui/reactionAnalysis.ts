@@ -1,11 +1,12 @@
 import type { ArmorReaction } from "../core/services/ArmorReaction";
 
 /**
- * Caixinha de análise da reação (Humberto, 01/01): clicar no
- * slot NÃO reage mais direto — abre a análise com custo,
- * resultado e consequência, e só o botão Reagir confirma.
- * Clicar em outro slot troca a caixinha; clicar fora fecha.
- * Texto puro aqui para a arena só montar e o teste travar.
+ * Reação direta no slot (Humberto, 01/01): clicar no slot
+ * reage na hora, com texto curto e o número principal no
+ * próprio slot. Caixinha só para escolher entre vários
+ * escudos; custo/resultado/consequência ficam no botão
+ * Detalhes. Texto puro aqui para a arena só montar e o
+ * teste travar.
  */
 export interface ReactionAnalysis {
   title: string;
@@ -24,6 +25,32 @@ const VERB_BY_KIND: Record<ArmorReaction["kind"], string> = {
 
 export function armorReactionVerb(kind: ArmorReaction["kind"]): string {
   return VERB_BY_KIND[kind];
+}
+
+/** Texto curto do slot que reage direto, com o número principal. */
+export function armorReactionLabel(
+  reaction: ArmorReaction,
+  estimatedDamage: number,
+  options: { counterTotal?: number; criticalDamage?: number } = {},
+): string {
+  switch (reaction.kind) {
+    case "annulDodge":
+      return "Evitar desvio";
+    case "breakCritical":
+      return `Evitar crítico ~${options.criticalDamage ?? estimatedDamage}`;
+    case "counter":
+      return `Contra-atacar ~${options.counterTotal ?? reaction.counterDamage} de dano`;
+    case "dodge":
+      return `Desviar ${reaction.dodgeChance ?? 0}% de chance`;
+  }
+}
+
+/** Texto curto do escudo que reage direto (um só na mão). */
+export function shieldReactionLabel(card: {
+  resistancePool?: number;
+}): string {
+  const pool = card.resistancePool ?? 0;
+  return pool > 0 ? `Absorver ${pool} de dano` : "Absorver o golpe";
 }
 
 export function armorReactionAnalysis(
