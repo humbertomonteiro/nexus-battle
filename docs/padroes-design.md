@@ -448,7 +448,10 @@ Antes de escrever CSS novo, procure o componente que já resolve:
   base → buffado clicável, sem negrito e menores, sem precisão
   nos chips de cima (só PRE); reação no próprio slot (ícone da
   peça pulsando junto do nome mais baixo, sem detalhe de card
-  durante a reação, clique reage, "Não reagir" mantém); box de
+  durante a reação; clique no slot abre a caixinha de análise
+  (01/01: custo, resultado e consequência, Reagir confirma,
+  Voltar/✕/clicar fora fecha, outro slot troca), "Não reagir"
+  mantém; sem VS no topo da batalha); box de
   fim (derrota incluída) tem botão Histórico acima do overlay;
   mobile com slots, skills e ordem do turno menores;
 - Fechar box (30/12): **sempre o ✕ no canto superior direito**

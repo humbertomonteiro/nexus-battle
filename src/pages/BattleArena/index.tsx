@@ -136,6 +136,12 @@ import CardShowcase, {
 } from "../../ui/CardShowcase";
 import { usePressPreview } from "../../ui/usePressPreview";
 import GameButton from "../../ui/GameButton";
+import {
+  armorReactionAnalysis,
+  armorReactionVerb,
+  shieldReactionAnalysis,
+  type ReactionAnalysis,
+} from "../../ui/reactionAnalysis";
 import BattleManual from "../../ui/BattleManual";
 import GradeBadge from "../../ui/GradeBadge";
 import { forgeEffectLines } from "../../core/services/Forge";
@@ -157,7 +163,8 @@ import {
  * BattleArena — medieval dark layout from Humberto's reference:
  * gothic castle + blood moon full-screen, duelists face to face,
  * lean corner plates (portrait, name, level, HP/synergy),
- * VS crest top-center, hand bottom-left, his skills bottom-right,
+ * round/turn order top-center (sem VS, 01/01), hand bottom-left,
+ * his skills bottom-right,
  * active effects as origin icons under each plate, mana crystals
  * vertical on the side of each nexian, duelists centered a touch left,
  * tiny leave button bottom-right,
@@ -788,6 +795,10 @@ function BattleArenaInner({
   const [anim, setAnim] = useState<typeof lastAction>(null);
   const [showEnd, setShowEnd] = useState(false);
   const [showReaction, setShowReaction] = useState(false);
+  /** Caixinha de análise da reação (01/01): slot clicado abre a
+   *  análise (custo/resultado/consequência); só Reagir confirma. */
+  const [reactionAnalysisSlot, setReactionAnalysisSlot] =
+    useState<EquipmentSlot | null>(null);
   const [feedLogId, setFeedLogId] = useState<string | null>(null);
   const floaterIdRef = useRef(0);
   // Reduced motion only softens aggressive effects (screen shake).
@@ -1443,11 +1454,46 @@ function BattleArenaInner({
     if (pendingReactionKey) {
       setHandDrawerOpen(false);
       // Sem detalhe de card durante a reação (30/12): hover e
-      // pressionar fecham; clique no slot reage, Não reagir fica.
+      // pressionar fecham; clique no slot abre a análise (01/01),
+      // Não reagir fica.
       setHoverCard(null);
       setPressItem(null);
     }
   }, [pendingReactionKey, setPressItem]);
+
+  // Caixinha de análise fecha quando a janela de reação muda
+  // (novo golpe, estágio do elmo ou resolução) — nunca fica
+  // flutuando sobre outra decisão.
+  const reactionWindowKey = battleState?.pendingReaction
+    ? `${battleState.pendingReaction.id}:${battleState.pendingReaction.stage}`
+    : null;
+  useEffect(() => {
+    setReactionAnalysisSlot(null);
+  }, [reactionWindowKey]);
+
+  // Clicar fora da caixinha fecha; clicar em outro slot troca
+  // (o clique do slot cuida da troca, então ele não fecha aqui).
+  useEffect(() => {
+    if (!reactionAnalysisSlot) return;
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (
+        target?.closest("[data-reaction-analysis]") ||
+        target?.closest("[data-reaction-slot]")
+      )
+        return;
+      setReactionAnalysisSlot(null);
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setReactionAnalysisSlot(null);
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [reactionAnalysisSlot]);
 
   // Drawer closes by itself when no available card can still be
   // used (Humberto, 24/12 + 27/12): chaining cards keeps it open
@@ -1790,7 +1836,12 @@ function BattleArenaInner({
   const reactionSlotActions: Partial<
     Record<
       EquipmentSlot,
-      { label: string; glyphSlot?: EquipmentSlot; react: () => void }
+      {
+        label: string;
+        glyphSlot?: EquipmentSlot;
+        analysis: ReactionAnalysis;
+        react: () => void;
+      }
     >
   > = {};
   if (pendingForPlayer && showReaction && !battleOver) {
@@ -1816,16 +1867,29 @@ function BattleArenaInner({
       )
         continue;
       const slot = slotBySubclass[reaction.armorSubclass];
-      const verb =
-        reaction.kind === "dodge"
-          ? "Desviar"
-          : reaction.kind === "counter"
-            ? "Contra-atacar"
-            : reaction.kind === "breakCritical"
-              ? "Quebrar peitoral"
-              : "Anular desvio das perneiras";
+      const equipped = battleState.equipment.player1.find(
+        (e) => e.cardName === reaction.cardName,
+      );
+      const counterAtk = Math.max(
+        p1.activeNexian.getEffectiveStat("physicalAtk"),
+        p1.activeNexian.getEffectiveStat("elementalAtk"),
+      );
       reactionSlotActions[slot] = {
-        label: verb,
+        label: armorReactionVerb(reaction.kind),
+        analysis: armorReactionAnalysis(
+          reaction,
+          pendingForPlayer.estimatedDamage,
+          {
+            counterTotal: Math.max(
+              1,
+              Math.round(
+                reaction.counterDamage +
+                  (counterAtk * reaction.counterPercent) / 100,
+              ),
+            ),
+            remainingTurns: equipped?.remainingTurns,
+          },
+        ),
         react: () =>
           resolveReaction({ type: "armor", cardName: reaction.cardName }),
       };
@@ -1852,6 +1916,11 @@ function BattleArenaInner({
         reactionSlotActions[slot] = {
           label: "Absorver",
           glyphSlot: "leftHand",
+          analysis: shieldReactionAnalysis(
+            card,
+            pendingForPlayer.estimatedDamage,
+            handOccupant(slot)?.cardName,
+          ),
           react: () => resolveReaction({ type: "reactive", card, slot }),
         };
       });
@@ -1859,11 +1928,21 @@ function BattleArenaInner({
   const reactionBySlot = Object.fromEntries(
     Object.entries(reactionSlotActions).map(([slot, action]) => [
       slot,
-      { label: action.label, glyphSlot: action.glyphSlot },
+      {
+        label: action.label,
+        glyphSlot: action.glyphSlot,
+        selected: reactionAnalysisSlot === slot,
+      },
     ]),
   ) as Partial<
-    Record<EquipmentSlot, { label: string; glyphSlot?: EquipmentSlot }>
+    Record<
+      EquipmentSlot,
+      { label: string; glyphSlot?: EquipmentSlot; selected?: boolean }
+    >
   >;
+  const reactionAnalysisAction = reactionAnalysisSlot
+    ? reactionSlotActions[reactionAnalysisSlot]
+    : undefined;
 
   const animating = anim !== null;
   const handleSupportClick = (option: SupportOption) => {
@@ -4225,10 +4304,6 @@ function BattleArenaInner({
         <CornerPlate side="player2" />
         {plateDetails && <PlateDetails side={plateDetails} />}
 
-        <div className={styles.vsCrest} aria-hidden="true">
-          <span className={styles.vsText}>VS</span>
-        </div>
-
         <div className={styles.topCenter}>
           <span
             className={styles.roundBadge}
@@ -4899,7 +4974,11 @@ function BattleArenaInner({
               }
               onSelect={setSelectedEffect}
               reactionBySlot={reactionBySlot}
-              onReactSlot={(slot) => reactionSlotActions[slot]?.react()}
+              onReactSlot={(slot) =>
+                setReactionAnalysisSlot((current) =>
+                  current === slot ? null : slot,
+                )
+              }
               onEmptySlot={openCardSlide}
               onHoverCard={openHoverCard}
               onHoverEnd={() => setHoverCard(null)}
@@ -5090,6 +5169,70 @@ function BattleArenaInner({
             )}
           </motion.div>
         )}
+      </AnimatePresence>
+
+      {/* Caixinha de análise da reação (01/01): clicar no slot
+          mostra custo/resultado/consequência; só Reagir confirma,
+          Voltar/✕/clicar fora fecha, outro slot troca. */}
+      <AnimatePresence>
+        {pendingForPlayer &&
+          !battleOver &&
+          showReaction &&
+          reactionAnalysisAction && (
+            <motion.div
+              className={styles.reactionAnalysis}
+              data-reaction-analysis="true"
+              initial={{ opacity: 0, x: "-50%", y: 14 }}
+              animate={{ opacity: 1, x: "-50%", y: 0 }}
+              exit={{ opacity: 0, x: "-50%", y: 14 }}
+              transition={{ type: "spring", stiffness: 340, damping: 30 }}
+              role="dialog"
+              aria-label={`Análise da reação: ${reactionAnalysisAction.analysis.title}`}
+            >
+              <button
+                type="button"
+                className={styles.reactionAnalysisClose}
+                aria-label="Fechar análise da reação"
+                onClick={() => setReactionAnalysisSlot(null)}
+              >
+                ✕
+              </button>
+              <strong className={styles.reactionAnalysisTitle}>
+                {reactionAnalysisAction.analysis.title}
+              </strong>
+              <p className={styles.reactionAnalysisLine}>
+                <span>Custo</span>
+                {reactionAnalysisAction.analysis.cost}
+              </p>
+              <p className={styles.reactionAnalysisLine}>
+                <span>Resultado</span>
+                {reactionAnalysisAction.analysis.result}
+              </p>
+              {reactionAnalysisAction.analysis.consequence && (
+                <p className={styles.reactionAnalysisLine}>
+                  <span>Consequência</span>
+                  {reactionAnalysisAction.analysis.consequence}
+                </p>
+              )}
+              <div className={styles.reactionAnalysisActions}>
+                <GameButton
+                  variant="ghost"
+                  onClick={() => setReactionAnalysisSlot(null)}
+                >
+                  Voltar
+                </GameButton>
+                <GameButton
+                  variant="primary"
+                  onClick={() => {
+                    setReactionAnalysisSlot(null);
+                    reactionAnalysisAction.react();
+                  }}
+                >
+                  Reagir
+                </GameButton>
+              </div>
+            </motion.div>
+          )}
       </AnimatePresence>
 
       {dropZoom && cardDrop && (

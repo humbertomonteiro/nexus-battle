@@ -194,8 +194,11 @@ Não faça design “de qualquer jeito” nem recrie um padrão local para uma t
   amplificação E/F + base→buffado clicável, stats sem negrito
   menores e sem precisão nos chips de cima (só PRE); reação no
   slot com ícone da peça pulsando junto do nome mais baixo,
-  sem detalhe de card durante a reação, clique reage e Não
-  reagir mantém; sem detalhe de suporte em batalha, histórico
+  sem detalhe de card durante a reação; clique no slot abre a
+  caixinha de análise (01/01: custo, resultado e consequência,
+  Reagir confirma, Voltar/✕/clicar fora fecha, outro slot troca)
+  e Não reagir mantém; sem VS no topo da batalha, round/ordem
+  no topo; sem detalhe de suporte em batalha, histórico
   no box de fim; mobile com slots, skills e ordem menores.
   Fechar box é sempre o ✕ no canto superior direito
   (`--box-close-*`); sair da batalha é ghost minimalista, sem

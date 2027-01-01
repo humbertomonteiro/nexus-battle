@@ -14059,3 +14059,85 @@
   display: flex;
   gap: var(--space-2);
 }
+
+/* Sem VS no topo (01/01): round/ordem sobem para o topo. */
+.topCenter {
+  top: var(--space-3);
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .topCenter {
+    top: var(--space-2);
+  }
+}
+
+/* Caixinha de análise da reação (01/01): clicar no slot mostra
+   custo/resultado/consequência; só Reagir confirma. Acima do
+   véu do tutorial para continuar clicável na aula. */
+.reactionAnalysis {
+  position: fixed;
+  left: 50%;
+  bottom: 9rem;
+  transform: translateX(-50%);
+  z-index: var(--z-popup);
+  width: min(24rem, calc(100vw - var(--space-5)));
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius-box-large);
+  background: var(--box-bg);
+  box-shadow: var(--box-shadow);
+  color: var(--color-text-soft);
+}
+.reactionAnalysisTitle {
+  padding-right: var(--box-close-size);
+  font-family: var(--font-title);
+  font-size: 1.05rem;
+  color: var(--color-text-strong);
+}
+.reactionAnalysisLine {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  font-size: 0.95rem;
+  line-height: 1.35;
+}
+.reactionAnalysisLine span {
+  font-family: var(--font-title);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-dim);
+}
+.reactionAnalysisActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+.reactionAnalysisClose {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  width: var(--box-close-size);
+  height: var(--box-close-size);
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--box-close-border);
+  border-radius: var(--radius-button);
+  background: var(--box-close-bg);
+  color: var(--box-close-text);
+  cursor: pointer;
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .reactionAnalysis {
+    bottom: 6.8rem;
+    padding: var(--space-3);
+    gap: var(--space-1);
+  }
+  .reactionAnalysisLine {
+    font-size: 0.86rem;
+  }
+}

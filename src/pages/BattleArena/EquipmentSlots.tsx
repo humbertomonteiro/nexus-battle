@@ -50,10 +50,14 @@ interface Props {
    *  (Humberto, 27/12), where the fixed hand used to rest. */
   variant?: "field" | "drawer" | "strip";
   /** Reação no slot (Humberto 30/12): slot brilha com o ícone
-   *  da própria peça, clique no slot reage; sem detalhe de card
-   *  durante a reação (sem "Ver mais", sem hover). */
+   *  da própria peça; sem detalhe de card durante a reação
+   *  (sem "Ver mais", sem hover). Clique abre a caixinha de
+   *  análise (01/01) — reagir é o botão dentro dela. */
   reactionBySlot?: Partial<
-    Record<EquipmentSlot, { label: string; glyphSlot?: EquipmentSlot }>
+    Record<
+      EquipmentSlot,
+      { label: string; glyphSlot?: EquipmentSlot; selected?: boolean }
+    >
   >;
   onReactSlot?: (slot: EquipmentSlot) => void;
 }
@@ -104,6 +108,8 @@ export default function EquipmentSlots({
               key={slot}
               data-slot={slot}
               data-slot-side={side}
+              data-reaction-slot={reaction ? slot : undefined}
+              aria-pressed={reaction ? Boolean(reaction.selected) : undefined}
               data-filled={item ? "true" : "false"}
               className={`${styles.equipmentSlot} ${
                 item ? styles.equipmentSlotFilled : styles.equipmentSlotEmpty
@@ -111,7 +117,9 @@ export default function EquipmentSlots({
                 item && recentGearName === item.cardName
                   ? styles.slotFlash
                   : ""
-              } ${reaction ? styles.equipmentSlotReaction : ""}`}
+              } ${reaction ? styles.equipmentSlotReaction : ""} ${
+                reaction?.selected ? styles.equipmentSlotReactionSelected : ""
+              }`}
               onClick={() =>
                 reaction && onReactSlot
                   ? onReactSlot(slot)
@@ -135,7 +143,7 @@ export default function EquipmentSlots({
               }
               aria-label={
                 reaction
-                  ? `Reagir: ${reaction.label}. Clique no slot para reagir`
+                  ? `${reaction.label}: clique para analisar custo e resultado antes de reagir`
                   : item
                     ? `${item.cardName} em ${SLOT_LABELS[slot]}, ${counter} rounds restantes`
                     : onEmptySlot
