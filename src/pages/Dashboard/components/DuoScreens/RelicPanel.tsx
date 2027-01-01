@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { Player, PlayerProps } from "../../../../core/entities/Player";
 import {
   RELIC_GRADE_LABELS,
@@ -13,6 +13,7 @@ import {
   relicGrade,
   relicGradeCost,
   type OwnedRelic,
+  type RelicGrade,
   type RelicRarity,
   type RelicType,
 } from "../../../../core/services/Relics";
@@ -21,6 +22,8 @@ import GameButton from "../../../../ui/GameButton";
 import GradeBadge from "../../../../ui/GradeBadge";
 import HelpTip from "../../../../ui/HelpTip";
 import { RelicCornerBadges, RelicDisc, RelicPick } from "../../../../ui/RelicDisc";
+import RelicGradeFx from "../../../../ui/RelicGradeFx";
+import { RELIC_GRADE_FX_DURATION } from "../../../../ui/relicGradeFxDurations";
 import {
   CoinIcon,
   CrownIcon,
@@ -77,6 +80,19 @@ export default function RelicPanel({
   const [message, setMessage] = useState<string | null>(null);
   const [selector, setSelector] = useState<Selector | null>(null);
   const [rarityFilter, setRarityFilter] = useState<RelicRarity | "all">("all");
+  // Animação de grau (31/12): mesmo padrão do treino de
+  // habilidade, colunas douradas conforme o grau novo.
+  const [gradeFx, setGradeFx] = useState<{
+    uid: string;
+    grade: RelicGrade;
+    nonce: number;
+  } | null>(null);
+  useEffect(() => {
+    if (!gradeFx) return;
+    const ms = RELIC_GRADE_FX_DURATION[gradeFx.grade] ?? 1150;
+    const timer = setTimeout(() => setGradeFx(null), ms + 80);
+    return () => clearTimeout(timer);
+  }, [gradeFx]);
 
   const state = player.relics;
   const usable = player.effectiveRelics;
@@ -139,6 +155,11 @@ export default function RelicPanel({
       setMessage(result.reason);
       return;
     }
+    setGradeFx({
+      uid: result.relic.uid,
+      grade: relicGrade(result.relic),
+      nonce: Date.now(),
+    });
     setMessage(
       `${relicDefById(result.relic.defId)!.name} subiu para ${RELIC_GRADE_LABELS[relicGrade(result.relic)]}.`
     );
@@ -244,6 +265,9 @@ export default function RelicPanel({
               >
                 {relic && def ? (
                   <>
+                    {gradeFx?.uid === relic.uid && (
+                      <RelicGradeFx key={gradeFx.nonce} grade={gradeFx.grade} />
+                    )}
                     <RelicCornerBadges relic={relic} shape="circle" />
                     <span className={styles.discWrap}>
                       <RelicDisc relic={relic} size="main" />

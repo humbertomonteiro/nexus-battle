@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   MAX_DECK_CARDS,
   type Player,
@@ -26,6 +27,7 @@ import CardShowcase, {
 } from "../../../../ui/CardShowcase";
 import { usePressPreview } from "../../../../ui/usePressPreview";
 import CardZoom from "../../../../ui/CardZoom";
+import StoryCharacterFigure from "../../../../ui/StoryCharacterFigure";
 import DecisionPopup from "../../../../ui/DecisionPopup";
 import DismantleConfirm from "../../../../ui/DismantleConfirm";
 import GameButton from "../../../../ui/GameButton";
@@ -214,6 +216,30 @@ export default function DeckPanel({
   const { pressItem, pressHandlers, consumePressClick } =
     usePressPreview<NexianCard>();
   const [confirmDiscard, setConfirmDiscard] = useState(false);
+  // Tutorial pós-recompensa da história (30/12): Edran/Tharok
+  // guiando aqui dentro até salvar o deck — antes o tutorial
+  // era só um texto no cartão e o Humberto não viu.
+  const [storyGuide, setStoryGuide] = useState<{
+    speaker: string;
+    text: string;
+    rewardCard?: string;
+    manualAfterDeck?: boolean;
+  } | null>(() => {
+    try {
+      const raw = window.localStorage.getItem("nexus-story-tutorial");
+      const parsed = raw ? JSON.parse(raw) : null;
+      return parsed?.kind === "deck"
+        ? {
+            speaker: parsed.speaker,
+            text: parsed.text,
+            rewardCard: parsed.rewardCard,
+            manualAfterDeck: parsed.manualAfterDeck,
+          }
+        : null;
+    } catch {
+      return null;
+    }
+  });
 
   const available = useMemo(() => {
     const byName = new Map<string, NexianCard>();
@@ -343,10 +369,38 @@ export default function DeckPanel({
 
   const save = () => {
     if (!editing) return;
+    // Tutorial da missão 1: só salva com o escudo recebido no
+    // deck — salvar sem ele pularia a lição (31/12).
+    if (
+      storyGuide?.rewardCard &&
+      !pending.some((card) => card.name === storyGuide.rewardCard)
+    ) {
+      setNotice(
+        `Adicione o ${storyGuide.rewardCard} ao deck antes de salvar.`,
+      );
+      return;
+    }
     try {
       player.updateDeck(editing.id, pending);
       createPlayer(player.toProps());
       setNotice(`${editing.name} salvo com ${pending.length} carta(s).`);
+      if (storyGuide) {
+        const manualAfterDeck = storyGuide.manualAfterDeck;
+        setStoryGuide(null);
+        try {
+          if (manualAfterDeck) {
+            // Salvar o deck entrega o manual: o guia do Edran
+            // continua no Dashboard (ícone -> inventário).
+            window.localStorage.setItem(
+              "nexus-story-tutorial",
+              JSON.stringify({ kind: "manual", step: 0 }),
+            );
+            window.dispatchEvent(new Event("nexus-story-manual-guide"));
+          } else {
+            window.localStorage.removeItem("nexus-story-tutorial");
+          }
+        } catch { /* sem storage */ }
+      }
       closeEditor();
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Deck inválido.");
@@ -374,6 +428,26 @@ export default function DeckPanel({
             : ""}
         </HelpTip>
       </div>
+      {storyGuide && (
+        <div className={styles.storyGuide} data-story-deck-guide="">
+          <StoryCharacterFigure
+            name={storyGuide.speaker}
+            active
+            className={styles.storyGuideFigure}
+          />
+          <p className={styles.storyGuideText}>
+            <strong>{storyGuide.speaker}:</strong> {storyGuide.text}{" "}
+            {editing
+              ? storyGuide.rewardCard &&
+                pending.some((card) => card.name === storyGuide.rewardCard)
+                ? `${storyGuide.rewardCard} no deck. Agora toque em Salvar deck, na faixa de cima.`
+                : storyGuide.rewardCard
+                  ? `Clique no ${storyGuide.rewardCard} no seletor de baixo para pôr no deck — clicar de novo tira. Depois toque em Salvar deck, na faixa de cima.`
+                  : "Clique no card novo no seletor de baixo para pôr no deck — clicar de novo tira. Depois toque em Salvar deck, na faixa de cima."
+              : "Toque no deck marcado Em batalha para abrir a montagem."}
+          </p>
+        </div>
+      )}
       <p className={styles.note}>
         Toque num deck para montar
         {player.devAllCards ? " · DEV ligado" : ""}
@@ -506,6 +580,7 @@ export default function DeckPanel({
         <>
           {/* Selecionador simplificado de cima: o deck sendo
               montado, remover e salvar fechando os dois. */}
+          {createPortal(
           <section
             className={styles.topStrip}
             role="dialog"
@@ -590,11 +665,14 @@ export default function DeckPanel({
                 {notice}
               </p>
             )}
-          </section>
+          </section>,
+          document.body,
+          )}
 
           {/* Selecionador de baixo: fica aberto escolhendo, a
               carta escolhida sobe para o de cima. */}
           <CardShowcase
+            placement="fullScreen"
             title="Cards"
             subtitle={`${available.length} cards · clique põe · clique de novo tira · segure p/ detalhes`}
             ariaLabel={`Cards para montar ${editing.name}`}

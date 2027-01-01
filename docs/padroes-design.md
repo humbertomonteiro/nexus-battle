@@ -108,6 +108,18 @@ Antes de escrever CSS novo, procure o componente que já resolve:
 - `DecisionPopup` — caixa de decisão e resultado importante;
 - `DismantleConfirm` — confirmação de desmontar;
 - `CardZoom` — zoom/detalhe padrão de card;
+- Seletores e popups (`CardShowcase`, `DecisionPopup`,
+  `DismantleConfirm`, faixa de cima do deck, relíquia criada)
+  ficam **acima dos menus laterais** (`--z-selector-*`/
+  `--z-popup` do root): `CardShowcase`, faixa de cima do
+  deck e detalhe de card (hover desktop e pressionar mobile)
+  em portal no `body` — detalhe fora do portal fica atrás do
+  seletor e parece removido (30/12); popups seguem com o centro
+  subindo via `:has()`. Centro z1, menus z6 (30/12). Fora da
+  batalha, seletor ocupa a tela inteira acima dos menus
+  (`placement="fullScreen"`, reserva `--showcase-full-top-reserve`
+  para a faixa do topo): montar deck primeiro (31/12), os
+  outros um por um com prints antes de seguir.
 - `CardShowcase` — mostrador que sobe com os cards (batalha sem
   filtros, pois os slots filtram; build/aprimorar e montagem de
   deck com busca/filtros; receitas da forja no mesmo
@@ -395,11 +407,21 @@ Antes de escrever CSS novo, procure o componente que já resolve:
   antigo e chave DEV não fecham nada. Personagem sem arte é
   placeholder de silhueta + ícone do elemento, nunca arte de
   outro nexian;
-- Ajustes de batalha/história (30/12): prólogo cânone (canteiro
-  de obras, Ronan salva Aren com alquimia e vira mentor; ritual
-  sem escolha, exército humano; Aren abençoado, Ignis escolhe;
-  Edran + Tharok na Academia). Quem fala ou é mencionado aparece
-  em tela com nome (`StoryCharacterFigure`), no prólogo, no
+- Ajustes de batalha/história (30/12): introdução nova em 4 partes
+  do Humberto, sem Ronan (dia do ritual com Mira; chamado com
+  suspense em três tempos — resumo termina na onda de energia
+  com a cena escurecendo e só a Pedra brilhando, caixa separada
+  para Ignis descer pegando fogo e pousar, só então a fala;
+  vínculo com Aren respondendo, brilhando sem recuar e resumo
+  final depois do brilho; transição para a Academia só em
+  resumo; caixa de resumo só onde ele indicou). Aren é um só (30/12): arte nova
+  única (`AREN_ART`/`playerHumanArt` em `src/ui/nexianArt.ts`)
+  na história, no início, na batalha (orbe humano dos detalhes,
+  rosto no topo do círculo), no header e no perfil; o Aren
+  antigo (`alchemist-male`) saiu sem referência, a feminina
+  mantém a alquimista própria e o save guarda só o gênero.
+  Quem fala ou é mencionado aparece
+  em tela com nome (`StoryCharacterFigure`), na introdução, no
   diálogo e no box de fim de missão. Recompensa de missão não
   informa moeda (padrão), só materiais diferentes/desbloqueio.
   Batalha: aviso de velocidade sem valor acima dos cards/skills,
@@ -460,6 +482,21 @@ Antes de escrever CSS novo, procure o componente que já resolve:
   centro do mostrador; slots do oponente abertos no mobile
   (olho ou turno dele) escondem os suportes dele, que ficavam
   no meio dos slots — fechar traz os suportes de volta;
+- Tutorial em batalha da fase 1 (31/12): véu escuro
+  (`--tutorial-veil`) sobre a batalha inteira recortando só
+  a área do passo (alvo medido, anel dourado, resto
+  bloqueado), quem ensina ~80% da altura
+  (`--tutorial-figure-height*`) no lado oposto ao recorte,
+  por cima do véu (`--z-tutorial-*`), balão no topo do
+  mesmo lado e Entendi só nos passos de olhar stats. Turno
+  do oponente: véu e professor saem. Seletor aberto: só o
+  balão no topo, acima do seletor. Reduced-motion encurta
+  a entrada, nunca apaga figura/véu.
+- Tutorial missão 2 (31/12): mesmo véu/recorte da fase 1, só o clique certo exposto (peça da lição no seletor, peça que reage nos slots, sem Não reagir); fim de missão 1-2 só com o botão do tutorial. Guia pós-missão do Edran em cena (`StoryForgeGuide`, mesmo desenho do guia do manual): no aprimorar o diálogo fica no canto superior, destaque dourado primeiro no botão do deck (qualquer card do deck) e depois de escolher no botão Aprimorar (apertar quantas vezes forem necessárias até 30%) → sinergia → relíquias equipar/evoluir → próxima fase. Fim do tutorial 1 (manual) vai direto para a fase 2 (`/historia?fase=2`), sem clicar no mapa.
+- Missões 3-5 (31/12, roteiro exato): fase 3 Drakony desconhecido foge (ninguém vence), Mira acha card da academia e Tharok ensina habilidades — box só com TREINAR, guia nas habilidades (treinar qualquer uma até o grau II, depois trocar uma, materiais da missão, diálogo no topo e destaque nos botões); fase 4 Rivalidade sem limites, luta real sem interrupção, sinergia destravada começando em 70 dos dois lados para a evolução temporária aparecer, coach explicando o ganho; fase 5 O esconderijo, vencer o Drakony na caverna e ele revela que só transporta a carga do contrabando. Construir abre na fase 6.
+- Aprimorar (31/12): botão no lugar de sempre na coluna de análise — abaixo do card ficou pior e voltou; destaque do tutorial segue o botão. Guia de relíquias: "escolha qual quiser" é ao aumentar o grau, não ao equipar; todos os diálogos da tela de relíquias no topo, sem cobrir os botões. Coach de batalha (fases 3-5) fala em balão na área dos slots do inimigo (direita, acima das skills), nunca no meio da luta. Fases 3/5: um Drakony só em cena (Desconhecido; menção genérica não cria personagem).
+- Baú e ajustes (31/12): recompensa com 3+ itens diferentes vira baú (`RewardChest`, tokens `--reward-chest-*`): toque abre, itens do comum para o raro com o melhor por último, toque pula, RECOLHER libera tutorial/ações; 1-2 itens diretos. Pose larga (Drakony quadrúpede deitado) tem escala própria (`--nexian-pose-wide-scale`, `nexianPoseWide`) para ocupar o palco como a pose em pé. Coach/diálogo sem fala meta (nada de "é tutorial/não perde/luta de verdade"). Guia de habilidades destaca também o botão de confirmar Treinar/Trocar, avança só com grau subindo de verdade e avisa que trocar sorteia a raridade e volta ao grau I; guias têm ✕ para fechar. Derrota em missão mostra dicas com botões Ver deck/Forja/Habilidades. Missões: personagens no topo do detalhe, estrelas com seta abrindo objetivos, iniciar sempre visível (sticky). Repetir fase concluída não traz tutorial (batalha, coach e pós-fase só na primeira conclusão) e o box volta às opções normais.
+- Identidade e início (31/12 noite): nome/sexo escolhidos na criação valem na história — roteiro diz Aren Voss, em tela entra o nome do jogador (`personalizeStoryText/Line`, `StorySpeech`/`StoryCharacterFigure`) e a arte do sexo (masculino Aren, feminina alquimista). Criação oferece Começar pelo tutorial (vai direto à história) ou Pular tutorial (`tutorialSkipped`: sistemas abertos, deck de iniciante liberado, missões sem diálogo/explicação e batalha normal sem interrupção/fuga/coach/tutorial pós-fase). Baú só na primeira vez da missão; repetir paga drop direto menor escalando com a fase, treino sem baú. Baú especial do capítulo: 3★ em todas as fases paga uma vez (`chapterStarChest`: moedas + fragmentos + essência + metal raro, escalando por capítulo; progresso ★ no mapa). Drakony largo (`--nexian-pose-wide-scale`) só no palco da batalha (`battlePose`); diálogo/menu da missão voltam ao tamanho anterior. Guia de habilidades começa trocando (raridade sorteada, volta grau I) e depois treina até o grau II. Treinamento: botão BATALHA só depois do segundo nó (`trainingUnlocked`), oponentes só nexians já apresentados na história. Primeira ida ao início com tutorial: Edran explica os pontos ganhos ao subir de nível (`StoryPointsGuide`, uma vez).
 - `HelpTip` — `?` de explicação curta e setorizada;
 - `ManaOrb` — cristal/orbe de mana;
 - `src/ui/icons.tsx` — ícones SVG do game (elemento, povo, raridade,
@@ -503,3 +540,40 @@ mesmo PR.
   Nharuk cabeça com chifres, Thalassai guelras/barbatana +
   gota na testa, Etheren cabeça alongada, olhos vazios e
   chifres de fumaça (`PeopleIcon` único).
+
+## História: resumo, conversa e balão para quem fala (30/12)
+
+História (revisão 30/12): primeiro o fundo com o resumo na
+caixa; depois a conversa de 4-5 falas em que um responde ao
+outro, sem monólogo aleatório. O balão fica **acima** do
+elenco e a cauda aponta para quem está falando — nunca para
+baixo, onde não há personagem. Elenco fixo da conversa em
+cena, quem fala em destaque com nome; arte faltante (patch
+binário pendente ou O Renegado) vira silhueta honesta com
+nome, personagem nunca some. Introdução no roteiro exato do
+Humberto (30/12, sem Ronan): manopla no treino, resumos só
+onde ele indicou, conversa com Mira, ritual com Ignis
+surgindo descendo com aura de fogo (reduced-motion encurta
+a descida, não apaga) e dia seguinte com Edran/Tharok/Mira.
+
+Elenco da história protagonista (30/12): altura nos tokens
+`--story-cast-*` do root — desktop até 52dvh e mobile
+paisagem até 52dvh, bem maior que o elenco perdido do print,
+sem cobrir caixa, botões ou placas de nome; fim de missão
+usa a versão compacta maior (`--story-cast-height-end*`).
+Altura dos personagens (31/12): Aren, Ignis, Mira, Amber, Kael
+e Storm têm a **mesma altura visual** em cena; Edran é um pouco
+maior e Tharok é o maior deles (`--story-character-height-*`:
+base 86%, Edran 93%, Tharok 100% da cena). A altura é da arte,
+não da coluna — arte larga de nexian não encolhe pela largura
+da coluna, pés de todos na mesma linha e placa sobre os pés.
+Margem transparente da arte de Aren/Ignis compensada
+(`--story-art-trim-*`, medido no alfa). Elenco cheio (4-6)
+encolhe junto na mesma proporção (`--story-cast-scale-*`; no
+mobile paisagem quase não encolhe). Vale introdução, missão,
+tutorial (Tharok maior que Edran também sozinhos) e
+encerramento/fim de missão.
+- Tutorial em batalha (storyCoach): Edran/Tharok grandes em cena com balão e passo atual, um passo por vez respeitando mana/turno (nunca pede card sem mana), alvo pulsando dourado; conversa pós-fase com fundo próprio da fase e véu dark.
+- Missão 1 (31/12): encerramento só diálogo no roteiro exato, sem resumo; na fase completa o professor fala em cena em sequência, o card da recompensa aparece na última fala e o botão da ação (EDITAR ARSENAL) só entra depois dela. Salvar o deck exige o escudo recebido dentro; depois Edran entrega o Manual de Batalha (`BattleManual` com índice: Batalha, Cards de equipamento com elmo/peitoral/manoplas/perneiras/arma/escudo, Habilidades, Mana e sinergia, Reações, Forja e relíquias) — ícone do manual no topo abre o inventário, Manual é a primeira opção do menu direito do inventário, destaque dourado pulsando (`--manual-highlight`) guia ícone → categorias → Manual → seção de equipamentos, e o mesmo manual abre pelo ícone ao lado do hambúrguer na batalha, fechar ✕ no canto superior direito.
+- Ignis fixo e animação de habilidade (31/12 noite): criação não escolhe nexian — parceiro é sempre o Ignis (história/elemento/falas dele; outros entram depois como suporte/desbloqueio), tela mostra "SEU PARCEIRO" com specs dele. Trocar habilidade explode na placa na cor da raridade sorteada (`SkillFx`, tokens `--skill-fx-*`): comum flash simples, rara anel, lendária anel duplo, elite raios dourados, partículas/duração crescendo com a raridade. Treinar é outro efeito: colunas de luz douradas subindo, mais colunas/faíscas conforme o grau novo. Melhorar grau da relíquia segue o mesmo padrão do treino (`RelicGradeFx`, tokens `--relic-fx-*`): colunas douradas no círculo crescendo do grau II para o III, anel duplo no III. Reduced-motion encurta/simplifica, nunca apaga.
+- Fases 6+ em breve (31/12, fechamento do PR #47): jogável só o capítulo 1 (1-5); da fase 6 em diante o mapa mostra "Em breve" sem título/spoiler, bloqueada no núcleo (`STORY_PLAYABLE_THROUGH`/`storyStageComingSoon` em `storyStageUnlocked`) — vale mapa, URL direta `?fase=` e botão Próxima fase (some no fim da fase 5), mesmo com anterior concluída, save antigo ou tutorial pulado. Conteúdo dos capítulos 2-4 continua no código, só não abre.

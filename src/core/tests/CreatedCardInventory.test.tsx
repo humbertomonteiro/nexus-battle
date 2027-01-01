@@ -117,36 +117,37 @@ async function setSearch(input: HTMLInputElement, value: string) {
 }
 
 describe("peça criada no inventário, deck e forja", () => {
+  beforeEach(() => { document.body.innerHTML = ""; });
   test("inventário une catálogo e criada sem duplicar, com busca/filtro/zoom/desmonte", async () => {
     const player = makeReloadedPlayer();
     const host = await render(
       <InventoryPanel player={player} createPlayer={() => undefined} />
     );
 
-    expect(host.textContent).toContain(CREATED_NAME);
-    expect(host.textContent).toContain("TODOS OS CARDS (57)");
-    expect(host.textContent).toContain("11/57");
-    expect(host.textContent).toContain("2 cópia(s) · 1 sobrando");
+    expect(document.body.textContent).toContain(CREATED_NAME);
+    expect(document.body.textContent).toContain("TODOS OS CARDS (57)");
+    expect(document.body.textContent).toContain("11/57");
+    expect(document.body.textContent).toContain("2 cópia(s) · 1 sobrando");
     expect(
-      host.querySelectorAll(`[aria-label^="${CREATED_NAME} —"]`)
+      document.querySelectorAll(`[aria-label^="${CREATED_NAME} —"]`)
     ).toHaveLength(1);
 
     // Só ícones + busca (28/12): sem botão abrindo popup de
     // filtros; o filtro de raridade por ícone mantém a criada.
-    expect(host.querySelector('[aria-label="Abrir filtros"]')).toBeFalsy();
-    await click(host.querySelector('[aria-label="Filtrar: Comum"]'));
-    expect(host.textContent).toContain(CREATED_NAME);
+    expect(document.querySelector('[aria-label="Abrir filtros"]')).toBeFalsy();
+    await click(document.querySelector('[aria-label="Filtrar: Comum"]'));
+    expect(document.body.textContent).toContain(CREATED_NAME);
 
     // Busca pelo nome próprio encontra só ela.
-    const search = host.querySelector(
+    const search = document.querySelector(
       'input[aria-label="Buscar carta pelo nome"]'
     ) as HTMLInputElement;
     await setSearch(search, "Humberto");
-    expect(host.textContent).toContain("TODOS OS CARDS (1)");
-    expect(host.textContent).toContain(CREATED_NAME);
+    expect(document.body.textContent).toContain("TODOS OS CARDS (1)");
+    expect(document.body.textContent).toContain(CREATED_NAME);
 
     // Zoom padrão abre a criada com o efeito escrito.
-    await click(host.querySelector(`[aria-label^="${CREATED_NAME} —"]`));
+    await click(document.querySelector(`[aria-label^="${CREATED_NAME} —"]`));
     const dialog = document.body.querySelector(
       `[role="dialog"][aria-label="Carta ${CREATED_NAME}"]`
     );
@@ -158,61 +159,62 @@ describe("peça criada no inventário, deck e forja", () => {
 
     // Sobra desmonta; a cópia do deck/última permanece.
     await click(
-      host.querySelector(
+      document.querySelector(
         `[aria-label="Desmontar uma cópia sobrando de ${CREATED_NAME}"]`
       )
     );
-    expect(host.textContent).toContain(
+    expect(document.body.textContent).toContain(
       "Deseja realmente desmontar esse card?"
     );
     await click(buttonByText(host, "Desmontar"));
     expect(
       player.cardsAcquired.filter((card) => card.name === CREATED_NAME)
     ).toHaveLength(1);
-    expect(host.textContent).toContain(`${CREATED_NAME} desmontada`);
+    expect(document.body.textContent).toContain(`${CREATED_NAME} desmontada`);
   });
 
   test("deck e forja enxergam a criada recarregada", async () => {
     const player = makeReloadedPlayer();
 
-    const deckHost = await render(
+    await render(
       <DeckPanel player={player} createPlayer={() => undefined} />
     );
     // Aba Decks: clicar num box abre os mostradores.
     await click(
-      deckHost.querySelector('[aria-label^="Montar Deck Iniciante"]') ??
-        deckHost.querySelector('[aria-label^="Montar "]')
+      document.querySelector('[aria-label^="Montar Deck Iniciante"]') ??
+        document.querySelector('[aria-label^="Montar "]')
     );
-    const deckSearch = deckHost.querySelector(
+    const deckSearch = document.querySelector(
       'input[aria-label="Buscar card para o deck"]'
     ) as HTMLInputElement;
     await setSearch(deckSearch, "Humberto");
-    expect(deckHost.textContent).toContain(CREATED_NAME);
-    expect(deckHost.textContent).toContain("1/2 no deck");
+    expect(document.body.textContent).toContain(CREATED_NAME);
+    expect(document.body.textContent).toContain("1/2 no deck");
     expect(
-      deckHost.querySelector(`[aria-label="Ver ${CREATED_NAME} ampliada"]`)
+      document.querySelector(`[aria-label="Ver ${CREATED_NAME} ampliada"]`)
     ).toBeTruthy();
 
-    const forgeHost = await render(
+    document.body.innerHTML = "";
+    await render(
       <ForgePanel player={player} createPlayer={() => undefined} />
     );
     await click(
-      [...forgeHost.querySelectorAll("button")].find((button) =>
+      [...document.querySelectorAll("button")].find((button) =>
         button.textContent?.includes("Cards")
       )
     );
-    const forgeSearch = forgeHost.querySelector(
+    const forgeSearch = document.querySelector(
       'input[type="search"]'
     ) as HTMLInputElement;
     await setSearch(forgeSearch, "Humberto");
     await click(
-      forgeHost.querySelector(`[aria-label="Melhorar ${CREATED_NAME}"]`)
+      document.querySelector(`[aria-label="Melhorar ${CREATED_NAME}"]`)
     );
-    expect(forgeHost.textContent).toContain(CREATED_NAME);
-    expect(forgeHost.textContent).toContain("40% aprimorado");
-    expect(forgeHost.textContent).toContain("Base");
-    expect(forgeHost.textContent).toContain("Agora");
-    expect(forgeHost.textContent).toMatch(
+    expect(document.body.textContent).toContain(CREATED_NAME);
+    expect(document.body.textContent).toContain("40% aprimorado");
+    expect(document.body.textContent).toContain("Base");
+    expect(document.body.textContent).toContain("Agora");
+    expect(document.body.textContent).toMatch(
       /\+7 de atk físico\s*\+9 de atk físico/
     );
     expect(

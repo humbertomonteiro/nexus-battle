@@ -43,6 +43,7 @@ describe("campo de batalha (captura anotada 23/12)", () => {
   let root: Root;
 
   beforeEach(() => {
+    document.body.innerHTML = "";
     container = document.createElement("div");
     document.body.appendChild(container);
     root = createRoot(container);
@@ -107,12 +108,12 @@ describe("campo de batalha (captura anotada 23/12)", () => {
     // Slots do jogador sempre; do oponente só no turno dele
     // (Humberto 30/12) — aqui é o turno do jogador.
     expect(
-      container.querySelector(
+      document.querySelector(
         '[aria-label="Slots de equipamento do seu personagem"]'
       )
     ).not.toBeNull();
     expect(
-      container.querySelector(
+      document.querySelector(
         '[aria-label="Slots de equipamento do oponente"]'
       )
     ).toBeNull();
@@ -120,17 +121,17 @@ describe("campo de batalha (captura anotada 23/12)", () => {
     // Opponent skills hide inside his plate details (Fase 1.4
     // refinement): no toggle over his mana rail anymore.
     expect(
-      container.querySelector(
+      document.querySelector(
         'button[aria-label="Ver habilidades do oponente"]'
       )
     ).toBeNull();
-    expect(container.textContent).not.toContain("Habilidades do oponente");
-    const plate = container.querySelector<HTMLButtonElement>(
+    expect(document.body.textContent).not.toContain("Habilidades do oponente");
+    const plate = document.querySelector<HTMLButtonElement>(
       '[aria-label^="Dupla oponente:"]'
     );
     expect(plate).not.toBeNull();
     await act(async () => plate!.click());
-    const details = container.querySelector('[aria-label^="Detalhes de "]');
+    const details = document.querySelector('[aria-label^="Detalhes de "]');
     expect(details).not.toBeNull();
     expect(details!.textContent).toContain("Habilidades");
   });
@@ -141,9 +142,9 @@ describe("campo de batalha (captura anotada 23/12)", () => {
     // No fixed hand anymore (27/12): deck button bottom-left raises
     // the cards; the player's slots sit beside it in the strip.
     expect(
-      container.querySelector('[aria-label="Sua mão de cartas"]')
+      document.querySelector('[aria-label="Sua mão de cartas"]')
     ).toBeNull();
-    const strip = container.querySelector(
+    const strip = document.querySelector(
       '[aria-label="Deck, equipamentos e habilidades"]'
     );
     expect(strip).not.toBeNull();
@@ -157,29 +158,29 @@ describe("campo de batalha (captura anotada 23/12)", () => {
       )
     ).not.toBeNull();
     // No pass-turn button: the skill ends the turn.
-    expect(container.textContent).not.toContain("Passar turno");
+    expect(document.body.textContent).not.toContain("Passar turno");
     // Opening the deck raises the card slide.
     await act(async () => deck!.click());
     expect(
-      container.querySelector('[role="dialog"][aria-label="Suas cartas"]')
+      document.querySelector('[role="dialog"][aria-label="Suas cartas"]')
     ).not.toBeNull();
 
     // Mana horizontal acima dos slots do jogador (30/12).
-    expect(container.querySelector('[aria-label^="Sua mana "]')).not.toBeNull();
+    expect(document.querySelector('[aria-label^="Sua mana "]')).not.toBeNull();
 
     // Hamburger (27/12): exit and sounds live inside the menu.
     expect(
-      container.querySelector('button[aria-label="Sair da partida"]')
+      document.querySelector('button[aria-label="Sair da partida"]')
     ).toBeNull();
-    const menu = container.querySelector<HTMLButtonElement>(
+    const menu = document.querySelector<HTMLButtonElement>(
       'button[aria-label="Menu da batalha"]'
     );
     expect(menu).not.toBeNull();
     await act(async () => menu!.click());
     expect(
-      container.querySelector('button[aria-label="Sair da partida"]')
+      document.querySelector('button[aria-label="Sair da partida"]')
     ).not.toBeNull();
-    const sound = container.querySelector<HTMLButtonElement>(
+    const sound = document.querySelector<HTMLButtonElement>(
       'button[aria-label="Desligar o som"], button[aria-label="Ligar o som"]'
     );
     expect(sound).not.toBeNull();
@@ -194,7 +195,7 @@ describe("campo de batalha (captura anotada 23/12)", () => {
   test("mana perto dos slots (30/12), efeitos em ícone sob as placas, habilidades à direita", async () => {
     await renderArena();
 
-    const hand = container.querySelector(
+    const hand = document.querySelector(
       '[aria-label="Deck, equipamentos e habilidades"]'
     );
     expect(hand).not.toBeNull();
@@ -204,7 +205,7 @@ describe("campo de batalha (captura anotada 23/12)", () => {
     expect(mana).not.toBeNull();
     expect(mana!.className).toContain("playerManaBar");
     expect(
-      container.querySelector('[aria-label^="Mana do oponente "]')
+      document.querySelector('[aria-label^="Mana do oponente "]')
     ).toBeNull();
     // Skills stay in the bottom strip (right); effects left it too.
     expect(
@@ -219,35 +220,35 @@ describe("campo de batalha (captura anotada 23/12)", () => {
       "Efeitos ativos do seu nexian",
       "Efeitos ativos do oponente",
     ]) {
-      const row = container.querySelector(`[aria-label="${label}"]`);
+      const row = document.querySelector(`[aria-label="${label}"]`);
       expect(row).not.toBeNull();
       expect(row!.textContent).not.toContain("Efeitos");
       expect(row!.textContent).not.toContain("nenhum");
     }
     // Corner plates are lean: no mana crystals inside them.
     for (const label of ["Sua dupla", "Dupla oponente"]) {
-      const plate = container.querySelector(`[aria-label^="${label}:"]`);
+      const plate = document.querySelector(`[aria-label^="${label}:"]`);
       expect(plate).not.toBeNull();
       expect(plate!.querySelector('[aria-label*="mana"]')).toBeNull();
     }
     // Botão minimalista mostra slots + mana do oponente sob
     // demanda, fora do turno dele; clicar de novo esconde.
-    const toggle = container.querySelector<HTMLButtonElement>(
+    const toggle = document.querySelector<HTMLButtonElement>(
       'button[aria-label="Mostrar equipamentos do oponente"]'
     );
     expect(toggle).not.toBeNull();
     await act(async () => toggle!.click());
     expect(
-      container.querySelector(
+      document.querySelector(
         '[aria-label="Slots de equipamento do oponente"]'
       )
     ).not.toBeNull();
-    const oppMana = container.querySelector(
+    const oppMana = document.querySelector(
       '[aria-label^="Mana do oponente "]'
     );
     expect(oppMana).not.toBeNull();
     expect(oppMana!.className).toContain("opponentManaBar");
-    const hide = container.querySelector<HTMLButtonElement>(
+    const hide = document.querySelector<HTMLButtonElement>(
       'button[aria-label="Esconder equipamentos do oponente"]'
     );
     expect(hide).not.toBeNull();
@@ -257,11 +258,11 @@ describe("campo de batalha (captura anotada 23/12)", () => {
       await new Promise((r) => setTimeout(r, 700));
     });
     expect(
-      container.querySelector('[aria-label^="Mana do oponente "]')
+      document.querySelector('[aria-label^="Mana do oponente "]')
     ).toBeNull();
     // Sem ícones flutuantes sobre o nexian (turno/efeito orbitando).
-    expect(container.querySelector(".turnMarker")).toBeNull();
-    expect(container.querySelector(".statusAura")).toBeNull();
+    expect(document.querySelector(".turnMarker")).toBeNull();
+    expect(document.querySelector(".statusAura")).toBeNull();
 
     // The "Seu turno" label is gone; skills sit in a two-row grid
     // with room for five (three techniques + two from cards), each
@@ -292,18 +293,18 @@ describe("campo de batalha (captura anotada 23/12)", () => {
   test("slots do oponente abertos escondem os suportes dele (mobile); fechar traz de volta", async () => {
     await renderArena(true);
     const rail = () =>
-      container.querySelector('[aria-label="Suportes do oponente"]');
+      document.querySelector('[aria-label="Suportes do oponente"]');
     expect(rail()).not.toBeNull();
     expect(rail()!.getAttribute("data-support-concealed")).toBeNull();
 
-    const toggle = container.querySelector<HTMLButtonElement>(
+    const toggle = document.querySelector<HTMLButtonElement>(
       'button[aria-label="Mostrar equipamentos do oponente"]'
     );
     await act(async () => toggle!.click());
     expect(rail()!.getAttribute("data-support-concealed")).toBe("true");
     expect(rail()!.className).toContain("supportRailConcealed");
 
-    const hide = container.querySelector<HTMLButtonElement>(
+    const hide = document.querySelector<HTMLButtonElement>(
       'button[aria-label="Esconder equipamentos do oponente"]'
     );
     await act(async () => hide!.click());
@@ -314,7 +315,7 @@ describe("campo de batalha (captura anotada 23/12)", () => {
     await renderArena();
 
     // Lean plate: HP + SIN only — no people/attack/human lines.
-    const plate = container.querySelector<HTMLButtonElement>(
+    const plate = document.querySelector<HTMLButtonElement>(
       '[aria-label^="Dupla oponente:"]'
     );
     expect(plate).not.toBeNull();
@@ -324,13 +325,13 @@ describe("campo de batalha (captura anotada 23/12)", () => {
     expect(plate!.textContent).not.toContain("precisão");
     // Opponent effect row exists even when empty (icon-only, Fase
     // 1.4): no label and no "nenhum" text in the field.
-    const oppEffects = container.querySelector(
+    const oppEffects = document.querySelector(
       '[aria-label="Efeitos ativos do oponente"]'
     );
     expect(oppEffects).not.toBeNull();
     expect(oppEffects!.textContent).not.toContain("nenhum");
     // No numeric mana count anywhere (crystals communicate).
-    const manaRows = container.querySelectorAll(
+    const manaRows = document.querySelectorAll(
       '[aria-label^="Sua mana "], [aria-label^="Mana do oponente "]'
     );
     expect(manaRows.length).toBeGreaterThan(0);
@@ -340,7 +341,7 @@ describe("campo de batalha (captura anotada 23/12)", () => {
 
     // Tap opens details with everything that left the plate; close works.
     await act(async () => plate!.click());
-    const details = container.querySelector('[aria-label^="Detalhes de "]');
+    const details = document.querySelector('[aria-label^="Detalhes de "]');
     expect(details).not.toBeNull();
     expect(details!.textContent).toContain("ATK F");
     expect(details!.textContent).toContain("AMP E");
@@ -351,23 +352,23 @@ describe("campo de batalha (captura anotada 23/12)", () => {
       'button[aria-label="Fechar detalhes"]'
     );
     await act(async () => close!.click());
-    expect(container.querySelector('[aria-label^="Detalhes de "]')).toBeNull();
+    expect(document.querySelector('[aria-label^="Detalhes de "]')).toBeNull();
   });
 
   test("sair minimalista e fechar box no canto superior direito (30/12)", async () => {
     await renderArena();
-    const menu = container.querySelector<HTMLButtonElement>(
+    const menu = document.querySelector<HTMLButtonElement>(
       'button[aria-label="Menu da batalha"]'
     );
     await act(async () => menu!.click());
-    const leave = container.querySelector<HTMLButtonElement>(
+    const leave = document.querySelector<HTMLButtonElement>(
       'button[aria-label="Sair da partida"]'
     );
     expect(leave).not.toBeNull();
     await act(async () => leave!.click());
-    expect(container.textContent).toContain("Sair da partida?");
+    expect(document.body.textContent).toContain("Sair da partida?");
     // Fechar ✕ do box (canto superior direito) cancela a saída.
-    const close = container.querySelector<HTMLButtonElement>(
+    const close = document.querySelector<HTMLButtonElement>(
       'button[aria-label="Fechar"]'
     );
     expect(close).not.toBeNull();
@@ -376,14 +377,14 @@ describe("campo de batalha (captura anotada 23/12)", () => {
     await act(async () => {
       await new Promise((r) => setTimeout(r, 500));
     });
-    expect(container.textContent).not.toContain("Sair da partida?");
+    expect(document.body.textContent).not.toContain("Sair da partida?");
   });
 
   test("ação anima no campo sem diálogo gigante e o jogo flui", async () => {
     await renderArena();
 
     const skillButton = Array.from(
-      container.querySelectorAll<HTMLButtonElement>(".skillPlaque")
+      document.querySelectorAll<HTMLButtonElement>(".skillPlaque")
     ).find((button) => !button.disabled);
     expect(skillButton).toBeDefined();
 
@@ -391,15 +392,15 @@ describe("campo de batalha (captura anotada 23/12)", () => {
 
     // No event dialog, no Continuar holding the next player.
     expect(
-      container.querySelector('[aria-label="O que aconteceu na batalha"]')
+      document.querySelector('[aria-label="O que aconteceu na batalha"]')
     ).toBeNull();
     expect(
-      Array.from(container.querySelectorAll("button")).find(
+      Array.from(document.querySelectorAll("button")).find(
         (button) => button.textContent?.trim() === "Continuar"
       )
     ).toBeUndefined();
 
     // The discreet feed line names the outcome instead.
-    expect(container.textContent).toMatch(/dano|errou|crítico|desviou/i);
+    expect(document.body.textContent).toMatch(/dano|errou|crítico|desviou/i);
   });
 });

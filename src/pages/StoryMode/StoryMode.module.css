@@ -204,7 +204,7 @@
 
 .detailFigure {
   width: min(340px, 90%);
-  height: 210px;
+  height: 150px;
   flex: none;
   display: flex;
   align-items: flex-end;
@@ -305,20 +305,7 @@
   box-sizing: border-box;
 }
 
-.dialogueSpeaker {
-  margin: 0 0 6px;
-  font-family: var(--font-title);
-  color: var(--color-gold-200);
-  letter-spacing: 0.6px;
-}
 
-.dialogueText {
-  margin: 0 0 16px;
-  font-family: var(--font-body);
-  font-size: 1.08rem;
-  color: var(--color-text-soft);
-  min-height: 2.6em;
-}
 
 .dialogueActions {
   display: flex;
@@ -400,10 +387,7 @@
     font-size: 1.05rem;
   }
 
-  .dialogueText {
-    min-height: 0;
   }
-}
 
 /* Humanos da história ao lado do nexian / no diálogo. */
 .humanFigure {
@@ -444,6 +428,76 @@
     transparent 30%,
     color-mix(in srgb, var(--color-black) 82%, transparent)
   );
+  transition: background 700ms ease;
+}
+
+/* Suspense do chamado (Humberto 30/12): o resumo termina na
+   onda de energia, a cena escurece e só a Pedra brilha —
+   Ignis ainda não entrou. A descida vem na caixa separada. */
+.prologueShadeSuspense {
+  background:
+    radial-gradient(
+      ellipse 46% 34% at 50% 62%,
+      transparent 0%,
+      color-mix(in srgb, var(--color-black) 72%, transparent) 78%
+    ),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--color-black) 58%, transparent),
+      color-mix(in srgb, var(--color-black) 92%, transparent)
+    );
+  animation: storySuspenseDarken 1400ms ease both;
+}
+
+.stoneGlow {
+  position: absolute;
+  left: 50%;
+  bottom: 34dvh;
+  width: min(340px, 62vw);
+  height: 170px;
+  transform: translateX(-50%);
+  border-radius: var(--radius-orb);
+  background:
+    radial-gradient(ellipse 26% 52% at 50% 62%, color-mix(in srgb, var(--color-gold-175) 82%, transparent), transparent 70%),
+    radial-gradient(ellipse 48% 66% at 50% 64%, color-mix(in srgb, var(--color-red-400) 58%, transparent), transparent 74%),
+    radial-gradient(ellipse 78% 88% at 50% 70%, color-mix(in srgb, var(--color-red-700) 44%, transparent), transparent 80%);
+  filter: blur(5px);
+  animation: storyStonePulse 1600ms ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+@keyframes storySuspenseDarken {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes storyStonePulse {
+  from {
+    opacity: 0.72;
+    transform: translateX(-50%) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) scale(1.06);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .prologueShade {
+    transition: none;
+  }
+
+  .prologueShadeSuspense {
+    animation: storySuspenseDarken 300ms ease both;
+  }
+
+  .stoneGlow {
+    animation: storyStonePulse 900ms ease both;
+  }
 }
 
 .prologueFigure {
@@ -509,76 +563,31 @@
 
 /* Personagem em tela (Humberto 30/12): quem fala em destaque,
    quem é mencionado ao lado, todos com nome. */
-.prologueCast {
-  position: absolute;
-  left: 50%;
-  bottom: 37dvh;
-  transform: translateX(-50%);
-  width: min(880px, 96vw);
-  height: 55dvh;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  gap: clamp(4px, 2vw, 28px);
-  pointer-events: none;
-}
 
-.prologueCharacter {
-  flex: 1 1 0;
-  max-width: 300px;
-  height: 100%;
-}
 
-.prologueSpeech {
-  margin: 0 0 16px;
-  padding: 10px 12px;
-  border-left: 3px solid var(--color-gold-400);
-  border-radius: var(--radius-sm);
-  background: var(--box-bg-soft);
-  font-family: var(--font-body);
-  font-size: 1.04rem;
-  line-height: 1.45;
-  color: var(--color-text-soft);
-}
 
-.prologueSpeech strong {
-  color: var(--color-gold-200);
-  font-family: var(--font-title);
-}
 
-.dialogueCast {
-  height: 190px;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  gap: clamp(4px, 2vw, 22px);
-  margin-bottom: 8px;
-  overflow: hidden;
-}
 
-.dialogueCharacter {
-  flex: 1 1 0;
-  max-width: 190px;
-  height: 100%;
-}
 
 @media (max-width: 900px) {
-  .prologueCast {
-    bottom: 27dvh;
-    height: 48dvh;
-  }
 
-  .dialogueCast {
-    height: 118px;
   }
-}
 
 
 @media (max-height: 500px) and (orientation: landscape) {
-  .prologueCast {
-    bottom: 57dvh;
-    height: 42dvh;
-    width: min(760px, 96vw);
+
+  .dialogueOverlay {
+    padding: 8px;
+  }
+
+  .dialogueCard {
+    padding: 10px 12px;
+  }
+
+  .dialogueSummary {
+    margin-bottom: 8px;
+    font-size: 0.86rem;
+    line-height: 1.35;
   }
 
   .prologueCard {
@@ -602,9 +611,73 @@
     line-height: 1.35;
   }
 
-  .prologueSpeech {
-    margin-bottom: 8px;
-    padding: 7px 10px;
-    font-size: 0.88rem;
   }
+
+/* Fala fora e acima da caixa (Humberto 30/12): palco em
+   coluna -- StorySpeech (elenco + balão) sobre a caixa
+   narrativa/ações, balão encostando na borda superior. */
+.prologueStage {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.dialogueStage {
+  width: min(640px, 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.dialogueStage .dialogueCard {
+  width: 100%;
+}
+
+.dialogueTitle {
+  margin: 0 0 6px;
+  font-family: var(--font-title);
+  color: var(--color-text-strong);
+}
+
+.dialogueSummary {
+  margin: 0 0 14px;
+  font-family: var(--font-body);
+  line-height: 1.55;
+  color: var(--color-text-soft);
+}
+
+/* Missões (31/12): personagens no topo do detalhe, estrelas com
+   seta abrindo os objetivos e botão de iniciar sempre visível,
+   sem rolar para achar. */
+.starsToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--chip-border);
+  border-radius: var(--radius-chip);
+  background: var(--chip-bg);
+  color: var(--color-gold-300);
+  cursor: pointer;
+}
+.startWrap {
+  position: sticky;
+  bottom: 0;
+  margin-top: auto;
+  padding-top: var(--space-2);
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  background: linear-gradient(180deg, transparent, var(--color-black) 45%);
+}
+.detailPanel {
+  overflow-y: auto;
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .detailFigure { height: 72px; }
+  .rewards { margin-bottom: 0; }
 }

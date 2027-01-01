@@ -3,6 +3,9 @@ import { createPortal } from "react-dom";
 import type { Player, PlayerProps } from "../../../../core/entities/Player";
 import LibraryPanel from "../LibraryPanel";
 import HelpTip from "../../../../ui/HelpTip";
+import BattleManual, {
+  type BattleManualSectionId,
+} from "../../../../ui/BattleManual";
 import { RelicPick } from "../../../../ui/RelicDisc";
 import styles from "./InventoryPanel.module.css";
 import {
@@ -10,6 +13,7 @@ import {
   BiologicalIdentityIcon,
   DeckIcon,
   ElementIcon,
+  ManualIcon,
   MaterialIcon,
   NexianIcon,
   PeopleIcon,
@@ -44,7 +48,7 @@ import {
  * the "?" -- brief subtitles only on screen.
  */
 
-type InventoryCategory = "cards" | "equipment" | "nexian" | "relics";
+type InventoryCategory = "manual" | "cards" | "equipment" | "nexian" | "relics";
 
 /** Where the use button of each category forwards to. */
 export type InventoryUseTarget = "forge" | "nexian-skills" | "relics";
@@ -53,9 +57,15 @@ const CATEGORIES: {
   id: InventoryCategory;
   label: string;
   icon: React.ReactNode;
-  useLabel: string;
-  useTarget: InventoryUseTarget;
+  useLabel?: string;
+  useTarget?: InventoryUseTarget;
 }[] = [
+  {
+    // Manual é a primeira opção do menu direito (31/12).
+    id: "manual",
+    label: "Manual",
+    icon: <ManualIcon size={24} />,
+  },
   {
     id: "cards",
     label: "Cards",
@@ -116,11 +126,17 @@ interface Props {
   inventoryHost?: HTMLElement | null;
   /** Botão de uso: encaminha para forja/habilidades/relíquias. */
   onUse?: (target: InventoryUseTarget) => void;
+  /** Categoria inicial (ícone do manual abre direto no Manual). */
+  initialCategory?: InventoryCategory;
+  /** Passo do guia do Edran: destaca menu/Manual/seção. */
+  manualGuideStep?: number | null;
+  onManualGuideCategory?: () => void;
+  onManualGuideSection?: (section: BattleManualSectionId) => void;
 }
 
-export default function InventoryPanel({ player, createPlayer, inventoryHost, onUse }: Props) {
+export default function InventoryPanel({ player, createPlayer, inventoryHost, onUse, initialCategory = "cards", manualGuideStep = null, onManualGuideCategory, onManualGuideSection }: Props) {
   const economy = player.economy;
-  const [category, setCategory] = useState<InventoryCategory>("cards");
+  const [category, setCategory] = useState<InventoryCategory>(initialCategory);
   const [search, setSearch] = useState("");
 
   const seen = new Set(economy.seenMaterialIds);
@@ -240,15 +256,28 @@ export default function InventoryPanel({ player, createPlayer, inventoryHost, on
       <p className={styles.menuSummary}>
         {totalMaterials(economy)} materiais · {known.length} tipos{player.devAllCards ? " · DEV" : ""}
       </p>
-      <div className={styles.categoryButtons}>
+      <div
+        className={`${styles.categoryButtons} ${
+          manualGuideStep === 2 ? styles.guideHighlight : ""
+        }`}
+        data-inventory-categories=""
+      >
         {CATEGORIES.map((item) => (
           <button
             key={item.id}
             type="button"
             className={`${styles.categoryButton} ${
               category === item.id ? styles.categoryButtonActive : ""
+            } ${
+              item.id === "manual" && manualGuideStep === 3
+                ? styles.guideHighlight
+                : ""
             }`}
-            onClick={() => setCategory(item.id)}
+            data-inventory-category={item.id}
+            onClick={() => {
+              setCategory(item.id);
+              if (item.id === "manual") onManualGuideCategory?.();
+            }}
             aria-pressed={category === item.id}
           >
             <span className={styles.categoryIcon}>{item.icon}</span>
@@ -257,13 +286,15 @@ export default function InventoryPanel({ player, createPlayer, inventoryHost, on
         ))}
       </div>
       {/* Sempre um botão para encaminhar ao uso (Humberto, 25/12). */}
-      <button
-        type="button"
-        className={styles.useButton}
-        onClick={() => onUse?.(activeCategory.useTarget)}
-      >
-        {activeCategory.useLabel} ›
-      </button>
+      {activeCategory.useTarget && (
+        <button
+          type="button"
+          className={styles.useButton}
+          onClick={() => onUse?.(activeCategory.useTarget!)}
+        >
+          {activeCategory.useLabel} ›
+        </button>
+      )}
     </nav>
   );
 
@@ -272,7 +303,7 @@ export default function InventoryPanel({ player, createPlayer, inventoryHost, on
       {inventoryHost ? createPortal(menu, inventoryHost) : menu}
 
       <div className={styles.content}>
-        {category !== "cards" && (
+        {category !== "cards" && category !== "manual" && (
           <div className={styles.filterBar} role="search" aria-label="Filtros do inventário">
             <input
               className={styles.searchInput}
@@ -283,6 +314,14 @@ export default function InventoryPanel({ player, createPlayer, inventoryHost, on
               aria-label="Buscar item pelo nome"
             />
           </div>
+        )}
+        {category === "manual" && (
+          <BattleManual
+            highlightSection={
+              manualGuideStep === 5 ? "equipamentos" : null
+            }
+            onSectionChange={onManualGuideSection}
+          />
         )}
         {category === "cards" && (
           <LibraryPanel

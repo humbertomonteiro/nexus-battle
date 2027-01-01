@@ -25,6 +25,13 @@ import {
 } from "../../core/services/TrainingDifficulty";
 import type { NexianProps } from "../../core/types/NexianTypes";
 import { trainingOpponentSupportSquad } from "../../core/services/SupportSquad";
+import {
+  amberTemplate,
+  fugitiveTemplate,
+  storyTrainingNexianNames,
+  tharokTemplate,
+  trainingUnlocked,
+} from "../../core/services/StoryMode";
 
 /** Difficulty stat scaling on top of the level (felt even at Lv.1). */
 function applyStatMultiplier(
@@ -239,10 +246,27 @@ export default function TrainingBattle() {
 
   // Hooks sempre antes de qualquer retorno condicional (o jogador carrega
   // async do localStorage; retornar antes do useMemo quebrava a tela).
+  // Só personagens já apresentados na história (31/12):
+  // Amber/Tharok/Drakony têm template próprio da história.
+  const storyTemplates: Record<string, NexianProps> = {
+    Amber: amberTemplate(),
+    Tharok: tharokTemplate(),
+    "Drakony Fugitivo": fugitiveTemplate(),
+  };
   const availableOpponents = player
-    ? Nexians.filter((nexian) => nexian.name !== player.nexianSquad[0].name)
+    ? storyTrainingNexianNames(player.story)
+        .map(
+          (name) =>
+            storyTemplates[name] ??
+            Nexians.find((nexian) => nexian.name === name)
+        )
+        .filter(
+          (nexian): nexian is NexianProps =>
+            Boolean(nexian) && nexian!.name !== player.nexianSquad[0].name
+        )
     : [];
-  const selectedOpponent = availableOpponents[selectedOpponentIndex];
+  const selectedOpponent =
+    availableOpponents[selectedOpponentIndex % Math.max(1, availableOpponents.length)];
   const playerLevel = player?.mainNexian.level ?? 0;
   const baseOpponentLevel = calcOpponentLevel(
     playerLevel,
@@ -327,6 +351,20 @@ export default function TrainingBattle() {
           <ExitIcon size={18} /> Voltar
         </Link>
         <div className={styles.loading}>CARREGANDO DADOS DE TREINO...</div>
+      </div>
+    );
+  }
+
+  // Treinamento libera no segundo nó (31/12).
+  if (!trainingUnlocked(player.story) || availableOpponents.length === 0) {
+    return (
+      <div className={styles.container}>
+        <Link to="/" className={styles.backButton}>
+          <ExitIcon size={18} /> Voltar
+        </Link>
+        <div className={styles.loading}>
+          O treinamento abre depois da segunda missão da história.
+        </div>
       </div>
     );
   }

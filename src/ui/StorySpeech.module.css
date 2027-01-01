@@ -1,0 +1,149 @@
+/* Cena da história (revisão Humberto 30/12): resumo primeiro
+   na caixa; conversa depois, com o balão ACIMA do elenco e a
+   cauda descendo para quem está falando. */
+
+.speech {
+  position: relative;
+  z-index: 2;
+  width: var(--story-cast-width);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+}
+
+.cast {
+  --story-cast-scale: 1;
+  width: 100%;
+  height: var(--story-cast-height);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: clamp(4px, 2vw, 28px);
+}
+
+/* Elenco cheio encolhe junto (31/12): todo mundo na mesma
+   proporção — grupo base igual, Edran maior, Tharok o maior —
+   sem a arte larga do nexian ser esmagada pela coluna. */
+.speech[data-count="4"] .cast {
+  --story-cast-scale: var(--story-cast-scale-4);
+}
+
+.speech[data-count="5"] .cast {
+  --story-cast-scale: var(--story-cast-scale-5);
+}
+
+.speech[data-count="6"] .cast {
+  --story-cast-scale: var(--story-cast-scale-6);
+}
+
+.character {
+  flex: 1 1 0;
+  max-width: var(--story-character-max-width);
+  height: 100%;
+}
+
+.bubble {
+  position: relative;
+  z-index: 3;
+  margin: 0 0 14px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 14px;
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius-box-large);
+  background: var(--popup-bg);
+  box-shadow: var(--popup-shadow);
+  font-family: var(--font-body);
+  font-size: 1.04rem;
+  line-height: 1.45;
+  color: var(--color-text-soft);
+  text-align: left;
+  animation: storyBubbleIn 240ms ease both;
+}
+
+.bubble strong {
+  color: var(--color-gold-200);
+  font-family: var(--font-title);
+}
+
+/* Cauda do balão apontando para o personagem que fala. */
+.bubble::after {
+  content: "";
+  position: absolute;
+  left: clamp(24px, var(--story-tail-left, 50%), calc(100% - 24px));
+  bottom: -9px;
+  width: 16px;
+  height: 16px;
+  transform: translateX(-50%) rotate(45deg);
+  border-right: 1px solid var(--border-gold);
+  border-bottom: 1px solid var(--border-gold);
+  background: var(--popup-bg);
+}
+
+@keyframes storyBubbleIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.compact {
+  width: var(--story-cast-width-end);
+}
+
+.compact .bubble {
+  width: min(560px, 100%);
+}
+
+.compact .cast {
+  height: var(--story-cast-height-end);
+  width: 100%;
+}
+
+.compact .character {
+  max-width: var(--story-character-max-width-end);
+}
+
+.compact .bubble {
+  font-size: 0.92rem;
+  padding: 7px 11px;
+  margin-bottom: 10px;
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .cast {
+    height: var(--story-cast-height-compact);
+  }
+
+  /* No mobile paisagem sobra largura e falta altura: elenco
+     cheio quase não encolhe, personagem continua protagonista. */
+  .speech[data-count="4"] .cast,
+  .speech[data-count="5"] .cast {
+    --story-cast-scale: 1;
+  }
+
+  .speech[data-count="6"] .cast {
+    --story-cast-scale: 0.96;
+  }
+
+  .bubble {
+    font-size: 0.88rem;
+    padding: 7px 10px;
+    margin-bottom: 9px;
+  }
+
+  .compact .cast {
+    height: var(--story-cast-height-end-compact);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bubble {
+    animation: storyBubbleIn 1ms linear both;
+  }
+}

@@ -22,6 +22,7 @@ import EvolutionPanel from "./EvolutionPanel";
 import EvolutionFx from "./EvolutionFx";
 import type { EvolutionFxState } from "../../../../ui/EvolutionFx";
 import styles from "./DuoScreens.module.css";
+import { trainingUnlocked } from "../../../../core/services/StoryMode";
 
 /**
  * Twin screens of the duo (Humberto, 25/12): the home screen
@@ -66,21 +67,25 @@ export function DuoAccess({
           </span>
         </span>
       </button>
-      <button
-        type="button"
-        onClick={onTraining}
-        className={`${styles.accessButton} ${styles.trainingLink}`}
-      >
-        <span className={styles.trainingIcon}>
-          <SwordsIcon size={26} />
-        </span>
-        <span className={styles.accessBody}>
-          <span className={styles.trainingTitle}>BATALHA</span>
-          <span className={styles.trainingDesc}>
-            Iniciar combate de treino com {partner.name}
+      {/* Treinamento só depois do segundo nó (31/12): antes
+          disso o botão nem existe no início. */}
+      {trainingUnlocked(player.story) && (
+        <button
+          type="button"
+          onClick={onTraining}
+          className={`${styles.accessButton} ${styles.trainingLink}`}
+        >
+          <span className={styles.trainingIcon}>
+            <SwordsIcon size={26} />
           </span>
-        </span>
-      </button>
+          <span className={styles.accessBody}>
+            <span className={styles.trainingTitle}>BATALHA</span>
+            <span className={styles.trainingDesc}>
+              Iniciar combate de treino com {partner.name}
+            </span>
+          </span>
+        </button>
+      )}
     </section>
   );
 }
@@ -141,9 +146,15 @@ export function AlchemistScreen({
   initialSection = "relics",
   section: controlledSection,
   onSectionChange,
+  storyGuideStep = null,
+  storyGuideCardChosen = false,
+  onStoryGuideCardChosen,
 }: {
   player: Player;
   createPlayer: (props: PlayerProps) => void;
+  storyGuideStep?: number | null;
+  storyGuideCardChosen?: boolean;
+  onStoryGuideCardChosen?: () => void;
   /** Entrada direta vinda do inventário (forja/relíquias). */
   initialSection?: AlchemistSection;
   /** Seção controlada pelo Dashboard (última aba lembrada). */
@@ -187,7 +198,7 @@ export function AlchemistScreen({
           ) : (
             <StoryLocked
               title="Relíquias"
-              hint="Abre na fase 4 da história, com o professor Edran."
+              hint="Abre na missão 2 da história, com o professor Edran."
             />
           ))}
 
@@ -197,11 +208,14 @@ export function AlchemistScreen({
               player={player}
               createPlayer={createPlayer}
               onGoRelics={() => setSection("relics")}
+              storyGuideStep={storyGuideStep}
+              storyGuideCardChosen={storyGuideCardChosen}
+              onStoryGuideCardChosen={onStoryGuideCardChosen}
             />
           ) : (
             <StoryLocked
               title="Forja"
-              hint="Abre na fase 3 da história, depois da missão de campo."
+              hint="Abre na missão 2 da história, depois do duelo com Kael."
             />
           ))}
 
@@ -211,7 +225,7 @@ export function AlchemistScreen({
           ) : (
             <StoryLocked
               title="Decks"
-              hint="Abre na fase 2 da história, depois do duelo com Kael."
+              hint="Abre na missão 1 da história, depois do treino com Mira."
             />
           ))}
       </section>
@@ -238,9 +252,11 @@ export function NexianScreen({
   initialSection = "skills",
   section: controlledSection,
   onSectionChange,
+  storySkillGuideStep = null,
 }: {
   player: Player;
   createPlayer: (props: PlayerProps) => void;
+  storySkillGuideStep?: number | null;
   /** Entrada direta vinda do inventário (habilidades). */
   initialSection?: NexianSection;
   /** Seção controlada pelo Dashboard (última aba lembrada). */
@@ -316,7 +332,7 @@ export function NexianScreen({
         aria-label={`Construção de ${nexian.name}`}
       >
         {section === "skills" && (
-          <SkillPanel player={player} createPlayer={createPlayer} />
+          <SkillPanel player={player} createPlayer={createPlayer} storyGuideStep={storySkillGuideStep} />
         )}
 
         {section === "stats" && (

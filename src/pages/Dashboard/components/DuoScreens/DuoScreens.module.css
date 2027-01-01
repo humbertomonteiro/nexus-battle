@@ -3499,6 +3499,18 @@
   position: relative;
   z-index: 1;
 }
+/* Seletor/popup aberto sobe acima dos menus laterais
+   (Humberto, 30/12): sem isso o fixed do mostrador fica
+   preso no z1 do centro e os menus (z6) cobrem cards,
+   receitas e relíquias na forja. */
+.centerContent:has(
+  [data-card-showcase],
+  [data-deck-top-strip],
+  [role="alertdialog"],
+  [aria-modal="true"]
+) {
+  z-index: var(--z-selector-panel);
+}
 @media (max-height: 500px) and (orientation: landscape) {
   .nexianFigureWrap .characterFigure { width: var(--nexian-side-stage1-width-compact); }
   .nexianSideStage2 .characterFigure {
@@ -3513,4 +3525,17 @@
     width: var(--nexian-side-stage4-width-compact);
     height: var(--nexian-side-stage4-height-compact);
   }
+}
+
+/* Destaque do guia da história na forja (Humberto, 31/12):
+   mesmo anel dourado pulsando do guia do manual. */
+.guideHighlight {
+  animation: forgeGuideHighlight 1.1s ease-in-out infinite;
+}
+@keyframes forgeGuideHighlight {
+  0%, 100% { box-shadow: 0 0 0 2px var(--manual-highlight); }
+  50% { box-shadow: 0 0 0 4px var(--manual-highlight), 0 0 22px var(--manual-highlight); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .guideHighlight { animation: none; box-shadow: 0 0 0 3px var(--manual-highlight); }
 }

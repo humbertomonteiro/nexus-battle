@@ -73,6 +73,11 @@ describe("inventário por categorias", () => {
     expect(host.querySelector("[data-card-icon-filter]")).toBeTruthy();
     await clickCategory(host, "Equipamentos");
 
+    // Manual é a primeira opção do menu direito (31/12).
+    const categories = [
+      ...host.querySelectorAll("[data-inventory-category]"),
+    ].map((button) => button.getAttribute("data-inventory-category"));
+    expect(categories[0]).toBe("manual");
     expect(host.textContent).toContain("Cards");
     expect(host.textContent).toContain("Equipamentos");
     expect(host.textContent).toContain("Nexian");
@@ -146,6 +151,27 @@ describe("inventário por categorias", () => {
     await clickCategory(host, "Relíquias");
     await clickUse("Ver Relíquias");
     expect(targets).toEqual(["forge", "forge", "nexian-skills", "relics"]);
+  });
+
+  test("manual abre com índice e seção de equipamentos", async () => {
+    const host = await render(<InventoryPanel player={makePlayer()} />);
+    await clickCategory(host, "Manual");
+    expect(host.textContent).toContain("Manual de Batalha");
+    expect(
+      host.querySelector('[data-manual-section="equipamentos"]')
+    ).toBeTruthy();
+    const equipment = host.querySelector(
+      '[data-manual-section="equipamentos"]'
+    ) as HTMLButtonElement;
+    await act(async () => equipment.click());
+    expect(
+      host.querySelector('[data-manual-content="equipamentos"]')
+    ).toBeTruthy();
+    for (const label of ["Elmo", "Peitoral", "Manoplas", "Perneiras", "Arma", "Escudo"]) {
+      expect(host.textContent).toContain(label);
+    }
+    expect(host.textContent).toContain("anula o desvio das perneiras");
+    expect(host.textContent).toContain("mana sobrando");
   });
 
   test("busca filtra itens fora dos cards", async () => {

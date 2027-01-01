@@ -11,6 +11,12 @@ import GameHeader from "../../ui/GameHeader";
 import GameNav from "../../ui/GameNav";
 import { GAME_AREAS, type GameArea } from "../../ui/gameAreas";
 import HumanGenderChoice from "../../ui/HumanGenderChoice";
+import StoryManualGuide from "../../ui/StoryManualGuide";
+import StoryForgeGuide from "../../ui/StoryForgeGuide";
+import StorySkillGuide from "../../ui/StorySkillGuide";
+import StoryPointsGuide from "../../ui/StoryPointsGuide";
+import { relicGrade } from "../../core/services/Relics";
+import type { BattleManualSectionId } from "../../ui/BattleManual";
 import type { HumanGender } from "../../core/entities/Human";
 
 type ActivePanel = "home" | "inventory";
@@ -149,6 +155,155 @@ export default function Dashboard() {
   };
   // Host of the inventory category menu, same right column.
   const [inventoryHost, setInventoryHost] = useState<HTMLDivElement | null>(null);
+  // Guia do manual (31/12): salvar o deck na missão 1 grava
+  // {kind:"manual", step} e dispara o evento; o passo mora no
+  // storage para sobreviver a recarregar a página.
+  const readManualGuide = (): number | null => {
+    try {
+      const raw = window.localStorage.getItem("nexus-story-tutorial");
+      const parsed = raw ? JSON.parse(raw) : null;
+      return parsed?.kind === "manual" && typeof parsed.step === "number"
+        ? parsed.step
+        : null;
+    } catch {
+      return null;
+    }
+  };
+  const [manualGuideStep, setManualGuideStep] = useState<number | null>(
+    readManualGuide,
+  );
+  const [inventoryInitialCategory, setInventoryInitialCategory] = useState<
+    "manual" | "cards"
+  >("cards");
+  useEffect(() => {
+    const onGuide = () => setManualGuideStep(readManualGuide());
+    window.addEventListener("nexus-story-manual-guide", onGuide);
+    return () => window.removeEventListener("nexus-story-manual-guide", onGuide);
+  }, []);
+  const advanceManualGuide = (step: number | null) => {
+    setManualGuideStep(step);
+    try {
+      if (step === null) {
+        window.localStorage.removeItem("nexus-story-tutorial");
+      } else {
+        window.localStorage.setItem(
+          "nexus-story-tutorial",
+          JSON.stringify({ kind: "manual", step }),
+        );
+      }
+    } catch { /* sem storage, guia só nesta sessão */ }
+  };
+  // Guia pós-missão 2 (31/12): aprimorar até 30% -> sinergia
+  // -> relíquias equipar/evoluir. Passo no storage; avanço
+  // pelo estado real (card 30%, 3 equipadas, uma grau III).
+  const readForgeGuide = (): number | null => {
+    try {
+      const raw = window.localStorage.getItem("nexus-story-tutorial");
+      const parsed = raw ? JSON.parse(raw) : null;
+      if (parsed?.kind === "forge-relic" && typeof parsed.step === "number")
+        return parsed.step;
+      if (parsed?.kind === "forge-improve" && parsed.relicChain) return 0;
+      return null;
+    } catch {
+      return null;
+    }
+  };
+  const [forgeGuideStep, setForgeGuideStep] = useState<number | null>(
+    readForgeGuide,
+  );
+  // Passo 0 do guia: card do deck escolhido troca o diálogo
+  // (canto superior) e o destaque para o botão Aprimorar.
+  const [forgeGuideCardChosen, setForgeGuideCardChosen] = useState(false);
+  const advanceForgeGuide = (step: number | null) => {
+    setForgeGuideStep(step);
+    try {
+      if (step === null) {
+        window.localStorage.removeItem("nexus-story-tutorial");
+      } else {
+        window.localStorage.setItem(
+          "nexus-story-tutorial",
+          JSON.stringify({ kind: "forge-relic", step }),
+        );
+      }
+    } catch { /* sem storage, guia só nesta sessão */ }
+  };
+  useEffect(() => {
+    if (forgeGuideStep === null || !player) return;
+    const deckForged = player.decks.some((deck) =>
+      deck.resolved.some((card) => (card.forge?.percent ?? 0) >= 30),
+    );
+    const equippedCount = Object.values(player.relics.equipped).filter(
+      Boolean,
+    ).length;
+    const gradeThree = player.relics.owned.some(
+      (relic) => relicGrade(relic) >= 3,
+    );
+    if (forgeGuideStep === 0 && deckForged) advanceForgeGuide(1);
+    else if (forgeGuideStep === 3 && equippedCount >= 3) advanceForgeGuide(4);
+    else if (forgeGuideStep === 4 && gradeThree) advanceForgeGuide(5);
+  }, [forgeGuideStep, player]);
+  // Guia pós-missão 3 (31/12): trocar uma habilidade ->
+  // treinar até o grau II. Passo e assinatura do kit no
+  // storage; o avanço é pelo estado real (kit mudou na troca,
+  // grau subiu no treino).
+  const readSkillGuide = (): { step: number; baseline: string | null } | null => {
+    try {
+      const raw = window.localStorage.getItem("nexus-story-tutorial");
+      const parsed = raw ? JSON.parse(raw) : null;
+      if (parsed?.kind === "skills" && typeof parsed.step === "number")
+        return { step: parsed.step, baseline: parsed.baseline ?? null };
+      if (parsed?.kind === "skills") return { step: 0, baseline: null };
+      return null;
+    } catch {
+      return null;
+    }
+  };
+  const [skillGuide, setSkillGuide] = useState(readSkillGuide);
+  const advanceSkillGuide = (next: { step: number; baseline: string | null } | null) => {
+    setSkillGuide(next);
+    try {
+      if (next === null) window.localStorage.removeItem("nexus-story-tutorial");
+      else window.localStorage.setItem("nexus-story-tutorial", JSON.stringify({ kind: "skills", ...next }));
+    } catch { /* sem storage, guia só nesta sessão */ }
+  };
+  useEffect(() => {
+    if (!skillGuide || !player) return;
+    const slots = player.activeNexian.effectiveSkillKit?.slots ?? [];
+    const signature = slots.map((s) => `${s.element}/${s.category}/${s.stat ?? ""}/${s.rarity}`).join("|");
+    const grades = slots.map((s) => s.grade).join(",");
+    if (skillGuide.step === 0 && !skillGuide.baseline) {
+      // Baseline do kit: o passo só avança trocando de verdade.
+      advanceSkillGuide({ step: 0, baseline: signature });
+    } else if (
+      skillGuide.step === 0 &&
+      skillGuide.baseline &&
+      signature !== skillGuide.baseline
+    )
+      // Trocou: agora o baseline é dos graus, para o treino
+      // só avançar com grau subindo de verdade.
+      advanceSkillGuide({ step: 1, baseline: grades });
+    else if (
+      skillGuide.step === 1 &&
+      skillGuide.baseline &&
+      slots.some(
+        (s, i) =>
+          s.grade >= 2 &&
+          s.grade > Number(skillGuide.baseline!.split(",")[i] ?? 1)
+      )
+    )
+      advanceSkillGuide({ step: 2, baseline: signature });
+  }, [skillGuide, player]);
+  const openManual = () => {
+    setDuoScreen("home");
+    setActivePanel("inventory");
+    if (manualGuideStep === 1) {
+      // Clique guiado: abre o inventário (cards), Edran explica.
+      setInventoryInitialCategory("cards");
+      advanceManualGuide(2);
+    } else {
+      setInventoryInitialCategory("manual");
+    }
+  };
 
   if (!player) {
     return (
@@ -175,7 +330,11 @@ export default function Dashboard() {
         animate={{ opacity: 1 }}
         transition={{ duration: 0.6 }}
       >
-        <GameHeader player={player} />
+        <GameHeader
+          player={player}
+          onManual={openManual}
+          manualHighlight={manualGuideStep === 1}
+        />
       </motion.div>
 
       {/* Three parts (Humberto, 24/12): left menu as it is,
@@ -194,6 +353,9 @@ export default function Dashboard() {
             initialSection={alchemistSection}
             section={alchemistSection}
             onSectionChange={setAlchemistSection}
+            storyGuideStep={forgeGuideStep}
+            storyGuideCardChosen={forgeGuideCardChosen}
+            onStoryGuideCardChosen={() => setForgeGuideCardChosen(true)}
           />
         ) : duoScreen === "nexian" ? (
           <NexianScreen
@@ -202,6 +364,7 @@ export default function Dashboard() {
             initialSection={nexianSection}
             section={nexianSection}
             onSectionChange={setNexianSection}
+            storySkillGuideStep={skillGuide?.step ?? null}
           />
         ) : (
         <>
@@ -218,7 +381,26 @@ export default function Dashboard() {
                 initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
                 transition={{ duration: 0.2 }}
               >
-                <InventoryPanel player={player} createPlayer={createPlayer} inventoryHost={inventoryHost} onUse={openFromInventory} />
+                <InventoryPanel
+                  key={inventoryInitialCategory}
+                  player={player}
+                  createPlayer={createPlayer}
+                  inventoryHost={inventoryHost}
+                  onUse={openFromInventory}
+                  initialCategory={inventoryInitialCategory}
+                  manualGuideStep={manualGuideStep}
+                  onManualGuideCategory={() => {
+                    if (manualGuideStep === 3) advanceManualGuide(4);
+                  }}
+                  onManualGuideSection={(section: BattleManualSectionId) => {
+                    if (manualGuideStep === 5 && section === "equipamentos") {
+                      advanceManualGuide(null);
+                      // Tutorial 1 direto para a fase 2, sem
+                      // clicar no mapa (Humberto, 31/12).
+                      navigate("/historia?fase=2");
+                    }
+                  }}
+                />
               </motion.div>
             ) : (
               <motion.div key="nexian" className={styles.panelFill}
@@ -255,6 +437,60 @@ export default function Dashboard() {
         )}
       </div>
       </div>
+
+      {forgeGuideStep !== null && (
+        <StoryForgeGuide
+          step={forgeGuideStep}
+          cardChosen={forgeGuideCardChosen}
+          onContinue={() => advanceForgeGuide(forgeGuideStep + 1)}
+          onGoRelics={() => {
+            setAlchemistSection("relics");
+            setDuoScreen("alchemist");
+            advanceForgeGuide(3);
+          }}
+          onGoStory={() => {
+            advanceForgeGuide(null);
+            navigate("/historia");
+          }}
+          onClose={() => advanceForgeGuide(null)}
+        />
+      )}
+
+      {skillGuide !== null && (
+        <StorySkillGuide
+          step={skillGuide.step}
+          onGoStory={() => {
+            advanceSkillGuide(null);
+            navigate("/historia");
+          }}
+          onClose={() => advanceSkillGuide(null)}
+        />
+      )}
+
+      {manualGuideStep !== null && (
+        <StoryManualGuide
+          step={manualGuideStep}
+          onContinue={() => advanceManualGuide(manualGuideStep + 1)}
+        />
+      )}
+
+      {/* Primeira ida ao início com tutorial (31/12): Edran
+          explica os pontos ganhos ao subir de nível. */}
+      {!player.story.tutorialSkipped &&
+        !player.story.homePointsGuideSeen &&
+        duoScreen === "home" &&
+        activePanel === "home" &&
+        manualGuideStep === null &&
+        forgeGuideStep === null &&
+        skillGuide === null && (
+          <StoryPointsGuide
+            playerName={player.name}
+            onDone={() => {
+              player.markHomePointsGuideSeen();
+              createPlayer(player.toProps());
+            }}
+          />
+        )}
 
       {!player.humanGender && (
         <div className={styles.genderOverlay} role="dialog" aria-modal="true" aria-label="Escolher a aparência do alquimista">

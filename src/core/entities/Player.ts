@@ -91,9 +91,11 @@ import {
 } from "../services/SupportSquad";
 import {
   amberTemplate,
+  chapterStarChestDue,
   normalizeStoryState,
   storyReward,
   supportUnlockReady,
+  type ChapterStarChest,
   type StoryStageDef,
   type StoryState,
 } from "../services/StoryMode";
@@ -488,6 +490,11 @@ export class Player {
     this.props.story = { ...this.story, prologueSeen: true };
   }
 
+  /** Explicação dos pontos vista na primeira ida ao início. */
+  markHomePointsGuideSeen(): void {
+    this.props.story = { ...this.story, homePointsGuideSeen: true };
+  }
+
   /** Gasta energia do save real (DEV não paga); false se faltar. */
   spendEnergy(amount: number): boolean {
     if (amount <= 0 || this.devAllCards) return true;
@@ -512,6 +519,9 @@ export class Player {
     levelsGained: number;
     relicGranted: boolean;
     amberGranted: boolean;
+    cardsGranted: string[];
+    /** Baú especial de 3 estrelas no capítulo inteiro, se fechou agora. */
+    starChest: ChapterStarChest | null;
   } {
     const state = this.story;
     const previousStars = state.stars[stage.id] ?? 0;
@@ -521,9 +531,11 @@ export class Player {
 
     state.stars[stage.id] = stars;
     if (firstCompletion) state.completed.push(stage.id);
-    if (stage.number >= 2) state.unlocks.deck = true;
-    if (stage.number >= 3) state.unlocks.forgeImprove = true;
-    if (stage.number >= 4) {
+    if (stage.number >= 1) state.unlocks.deck = true;
+    // Missão 2 (31/12): forja de aprimorar e relíquias abrem
+    // na aula do Edran, com material para usar na hora.
+    if (stage.number >= 2) {
+      state.unlocks.forgeImprove = true;
       state.unlocks.relics = true;
       state.unlocks.synergy = true;
     }
@@ -537,22 +549,56 @@ export class Player {
       coins: reward.coins,
       materials: reward.materials,
     });
+    // Baú especial (31/12): 3 estrelas em todas as fases do
+    // capítulo pagam uma vez, na conclusão que fecha o capítulo.
+    const starChest = chapterStarChestDue(state, stage.chapter);
+    if (starChest) {
+      state.starChestsClaimed = [...state.starChestsClaimed, stage.chapter];
+      this.props.story = state;
+      this.applyEconomyReward({
+        coins: starChest.coins,
+        materials: starChest.materials,
+      });
+    }
     const { levelsGained } =
       reward.xp > 0
         ? this.mainNexian.gainExp(reward.xp)
         : { levelsGained: 0 };
 
-    // Fase 4: relíquia básica do professor, uma vez só.
+    // Missão 2: uma relíquia comum grau I de cada categoria no
+    // inventário, nada equipado — quem equipa é o jogador, no
+    // guia do Edran.
     let relicGranted = false;
-    if (stage.number === 4 && firstCompletion) {
+    if (firstCompletion && stage.number === 2) {
       const relics = this.relics;
-      if (!relics.owned.some((r) => r.uid === "story-basic-relic")) {
-        relics.owned.push(
-          createOwnedRelic("story-basic-relic", "gauntlet-synergy", "common")
-        );
-        this.props.relics = relics;
-        relicGranted = true;
+      const grants: [string, string][] = [
+        ["story-relic-gauntlet", "gauntlet-synergy"],
+        ["story-relic-hammer", "hammer-weapon"],
+        ["story-relic-orb", "orb-element"],
+      ];
+      for (const [uid, defId] of grants) {
+        const type = relicDefById(defId)?.type;
+        if (
+          !relics.owned.some((r) => r.uid === uid) &&
+          !relics.owned.some((r) => relicDefById(r.defId)?.type === type)
+        ) {
+          relics.owned.push(createOwnedRelic(uid, defId, "common", () => 0));
+          relicGranted = true;
+        }
       }
+      if (relicGranted) this.props.relics = relics;
+    }
+    // Cards da fase (cap.1 completa o deck), uma vez só.
+    const cardsGranted: string[] = [];
+    if (firstCompletion && stage.rewardCards?.length) {
+      const owned = [...this.props.cardsAcquired];
+      for (const name of stage.rewardCards) {
+        if (!owned.some((c) => c.name === name)) {
+          const card = cardByName(name);
+          if (card) { owned.push({ ...card }); cardsGranted.push(name); }
+        }
+      }
+      this.props.cardsAcquired = owned;
     }
     // Exame final: Amber entra na esquadra como suporte e a
     // trava abre (nível 10 pelo XP do capítulo 2). Uma vez só.
@@ -571,7 +617,7 @@ export class Player {
       }
       amberGranted = true;
     }
-    return { reward, stars, levelsGained, relicGranted, amberGranted };
+    return { reward, stars, levelsGained, relicGranted, amberGranted, cardsGranted, starChest };
   }
 
   /** Spends materials from the real save, unless DEV overlay pays. */

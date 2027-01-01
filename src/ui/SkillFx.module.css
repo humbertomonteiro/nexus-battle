@@ -1,0 +1,160 @@
+/* Animação de habilidade (31/12): camada sobre a placa, sem
+   bloquear clique. Troca = explosão radial na cor da raridade;
+   treino = colunas douradas subindo conforme o grau. */
+.fx {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  pointer-events: none;
+  z-index: 3;
+}
+.swap[data-rarity="common"] { --fx-color: var(--skill-fx-swap-common); }
+.swap[data-rarity="rare"] { --fx-color: var(--skill-fx-swap-rare); }
+.swap[data-rarity="legendary"] { --fx-color: var(--skill-fx-swap-legendary); }
+.swap[data-rarity="elite"] { --fx-color: var(--skill-fx-swap-elite); }
+.train { --fx-color: var(--skill-fx-train); }
+
+/* Troca: flash a partir do orbe (esquerda da placa). */
+.flash {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at 50px 50%,
+    color-mix(in srgb, var(--fx-color) 55%, transparent),
+    transparent 62%
+  );
+  opacity: 0;
+  animation: skillFxFlash var(--fx-duration) ease-out forwards;
+}
+@keyframes skillFxFlash {
+  0% { opacity: 0; }
+  18% { opacity: 1; }
+  100% { opacity: 0; }
+}
+.ring {
+  position: absolute;
+  left: 50px;
+  top: 50%;
+  width: 70px;
+  height: 70px;
+  margin: -35px 0 0 -35px;
+  border: 2px solid var(--fx-color);
+  border-radius: var(--radius-round);
+  opacity: 0;
+  animation: skillFxRing var(--fx-duration) ease-out forwards;
+}
+.ringOuter { animation-delay: 140ms; border-width: 1px; }
+@keyframes skillFxRing {
+  0% { transform: scale(0.35); opacity: 0.95; }
+  100% { transform: scale(3.4); opacity: 0; }
+}
+.rays {
+  position: absolute;
+  left: 50px;
+  top: 50%;
+  width: 340px;
+  height: 340px;
+  margin: -170px 0 0 -170px;
+  background: repeating-conic-gradient(
+    from 0deg,
+    color-mix(in srgb, var(--fx-color) 34%, transparent) 0deg 7deg,
+    transparent 7deg 24deg
+  );
+  border-radius: var(--radius-round);
+  opacity: 0;
+  animation: skillFxRays var(--fx-duration) ease-out forwards;
+}
+@keyframes skillFxRays {
+  0% { transform: rotate(0deg) scale(0.5); opacity: 0; }
+  22% { opacity: 1; }
+  100% { transform: rotate(38deg) scale(1.15); opacity: 0; }
+}
+.particle {
+  position: absolute;
+  left: 50px;
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  margin: -2px 0 0 -2px;
+  border-radius: var(--radius-round);
+  background: var(--fx-color);
+  box-shadow: 0 0 8px var(--fx-color);
+  opacity: 0;
+  animation: skillFxParticle var(--fx-duration) ease-out forwards;
+  animation-delay: var(--delay, 0ms);
+}
+@keyframes skillFxParticle {
+  0% { transform: rotate(var(--angle)) translateX(14px) scale(1); opacity: 1; }
+  100% {
+    transform: rotate(var(--angle)) translateX(var(--dist)) scale(0.25);
+    opacity: 0;
+  }
+}
+
+/* Treino: luz subindo de baixo para cima, colunas por grau. */
+.riseGlow {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    0deg,
+    color-mix(in srgb, var(--fx-color) 34%, transparent),
+    transparent 72%
+  );
+  opacity: 0;
+  animation: skillFxRise var(--fx-duration) ease-out forwards;
+}
+@keyframes skillFxRise {
+  0% { opacity: 0; transform: translateY(38%); }
+  30% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-24%); }
+}
+.pillar {
+  position: absolute;
+  left: var(--x);
+  bottom: -12%;
+  width: 12px;
+  height: 124%;
+  margin-left: -6px;
+  background: linear-gradient(
+    0deg,
+    transparent,
+    color-mix(in srgb, var(--skill-fx-train-strong) 52%, transparent),
+    transparent
+  );
+  opacity: 0;
+  animation: skillFxPillar var(--fx-duration) ease-out forwards;
+  animation-delay: var(--delay, 0ms);
+}
+@keyframes skillFxPillar {
+  0% { transform: translateY(46%); opacity: 0; }
+  32% { opacity: 1; }
+  100% { transform: translateY(-30%); opacity: 0; }
+}
+.spark {
+  position: absolute;
+  left: var(--x);
+  bottom: 4px;
+  width: 4px;
+  height: 4px;
+  border-radius: var(--radius-round);
+  background: var(--skill-fx-train-strong);
+  box-shadow: 0 0 7px var(--fx-color);
+  opacity: 0;
+  animation: skillFxSpark var(--fx-duration) ease-out forwards;
+  animation-delay: var(--delay, 0ms);
+}
+@keyframes skillFxSpark {
+  0% { transform: translateY(0) scale(1); opacity: 1; }
+  100% { transform: translateY(-120px) scale(0.3); opacity: 0; }
+}
+
+/* Reduced-motion: encurta e simplifica, retorno continua visível. */
+@media (prefers-reduced-motion: reduce) {
+  .fx { --fx-duration: 420ms; }
+  .particle,
+  .spark,
+  .rays { display: none; }
+  .ring { animation-name: skillFxFlash; }
+  .pillar { animation-name: skillFxFlash; transform: none; }
+}

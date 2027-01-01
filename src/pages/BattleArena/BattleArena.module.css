@@ -538,6 +538,8 @@
 
 /* ── Duelists ──────────────────────────────────── */
 .nexianFigure {
+  scale: var(--pose-scale, 1);
+  transform-origin: center bottom;
   position: absolute;
   bottom: -1%;
   z-index: 3;
@@ -1504,6 +1506,20 @@
   margin-top: 1rem;
   color: var(--ink-dim);
   font-size: 0.94rem;
+}
+/* Dicas de derrota na missão (31/12): deck, forja ou
+   habilidades, com botão direto para cada lugar. */
+.defeatTips {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+}
+.defeatTipActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
 }
 .battleEndActions {
   display: flex;
@@ -7384,7 +7400,7 @@
 /* Stage I cutout stands visibly smaller/younger in the field, so the
    evolution truly grows (Humberto 23/12). */
 .stageYoung {
-  scale: 0.84;
+  scale: calc(var(--pose-scale, 1) * 0.84);
   transform-origin: center bottom;
 }
 /* Post-evolution showcase: new form stays enlarged a beat longer. */
@@ -7392,7 +7408,7 @@
   transition: scale 0.55s ease;
 }
 .evoShowcase {
-  scale: 1.17;
+  scale: calc(var(--pose-scale, 1) * 1.17);
   z-index: 6;
 }
 .evoShowcase .nexianImg {
@@ -10174,6 +10190,8 @@
   font-size: 0.68rem;
 }
 .humanOrb {
+  position: relative;
+  overflow: hidden;
   width: 38px;
   height: 38px;
   flex-shrink: 0;
@@ -10188,6 +10206,16 @@
     rgba(8, 5, 18, 0.95) 72%
   );
   box-shadow: 0 0 14px rgba(150, 120, 220, 0.45);
+}
+/* Aren novo também na batalha (30/12): arte recortada no orbe,
+   rosto no topo; sem arte (patch) o ícone atrás aparece. */
+.humanOrbArt {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 0;
 }
 .plateSkillsTitle {
   display: flex;
@@ -13690,4 +13718,344 @@
     transform: translate(-28%, 28%);
     pointer-events: none;
   }
+}
+
+/* Fim de missão: falas fora e acima do box (Humberto 30/12),
+   elenco + balão sobre o cartão de resultado/recompensa. */
+.battleEndStage {
+  width: min(820px, 100%);
+  max-height: 94dvh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.battleEndStage .battleEndCard {
+  width: min(560px, 100%);
+  flex: none;
+}
+
+.storyAfterScene {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: var(--space-3);
+  padding: var(--space-4) var(--space-3) var(--space-3);
+  box-sizing: border-box;
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius-box-large);
+  background-size: cover;
+  background-position: center;
+  box-shadow: var(--popup-shadow);
+}
+
+.storyAfterCard {
+  width: min(560px, 100%);
+  padding: 12px 14px;
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius-box-large);
+  background: var(--popup-bg);
+  box-shadow: var(--popup-shadow);
+  box-sizing: border-box;
+}
+
+.storyAfterSummary {
+  margin: 0 0 10px;
+  font-family: var(--font-body);
+  line-height: 1.5;
+  color: var(--color-text-soft);
+}
+
+.storyAfterNext {
+  display: block;
+  margin-left: auto;
+  padding: 8px 14px;
+  border: 1px solid var(--button-primary-border);
+  border-radius: var(--button-radius);
+  background: var(--button-primary-bg);
+  color: var(--button-primary-text);
+  font-family: var(--font-ui);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+
+/* Edran/Tharok explicando dentro da batalha (Humberto,
+   31/12): balão + personagem na área dos slots de cards do
+   inimigo (direita, acima das skills), nunca no meio da
+   luta — dá para ver o combate e sobra espaço pro balão. */
+.storyCoach {
+  position: absolute;
+  right: var(--space-3);
+  bottom: var(--story-coach-bottom);
+  z-index: 30;
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-2);
+  pointer-events: none;
+}
+.storyCoachBubble {
+  position: relative;
+  margin: 0 0 var(--space-3);
+  width: var(--story-coach-bubble-width);
+  box-sizing: border-box;
+  padding: 10px 14px;
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius-box-large);
+  background: var(--popup-bg);
+  box-shadow: var(--popup-shadow);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.45;
+  color: var(--color-text-soft);
+  text-align: left;
+  animation: storyCoachIn 240ms ease both;
+}
+.storyCoachBubble strong {
+  color: var(--color-gold-200);
+  font-family: var(--font-title);
+}
+.storyCoachBubble::after {
+  content: "";
+  position: absolute;
+  right: -9px;
+  bottom: 28px;
+  width: 16px;
+  height: 16px;
+  transform: rotate(45deg);
+  border-top: 1px solid var(--border-gold);
+  border-right: 1px solid var(--border-gold);
+  background: var(--popup-bg);
+}
+.storyCoachStep {
+  display: inline-block;
+  margin-right: 8px;
+  padding: 1px 8px;
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius-pill);
+  font-family: var(--font-ui);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-gold-200);
+  vertical-align: 2px;
+}
+.storyCoach .storyCoachFigure {
+  height: var(--story-coach-height);
+  max-width: 320px;
+  flex: none;
+}
+@keyframes storyCoachIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+/* Alvo do passo atual pulsa dourado: deck ou habilidades. */
+.tutorialTarget {
+  outline: 2px solid var(--color-gold-400);
+  outline-offset: 3px;
+  border-radius: var(--radius-box);
+  animation: tutorialTargetPulse 1.1s ease-in-out infinite;
+}
+@keyframes tutorialTargetPulse {
+  0%, 100% { outline-color: var(--color-gold-400); }
+  50% { outline-color: var(--color-gold-700); }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .storyCoach { right: var(--space-2); bottom: var(--story-coach-bottom-compact); }
+  .storyCoachBubble {
+    width: var(--story-coach-bubble-width-compact);
+    font-size: 0.82rem;
+    padding: 7px 10px;
+    margin-bottom: 6px;
+  }
+  .storyCoach .storyCoachFigure { height: var(--story-coach-height-compact); max-width: 150px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .storyCoachBubble { animation: storyCoachIn 1ms linear both; }
+  .tutorialTarget { animation: none; }
+}
+.storyTutorial {
+  margin: 10px auto 0;
+  max-width: 520px;
+  font-family: var(--font-body);
+  line-height: 1.45;
+  color: var(--color-text-soft);
+}
+
+/* Tutorial pós-recompensa em destaque (30/12): personagem
+   falando + texto, impossível passar batido no cartão. */
+.storyTutorial {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  padding: 10px 14px;
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius-box-large);
+  background: var(--popup-bg);
+}
+.storyTutorial .storyTutorialFigure { height: 120px; flex: none; }
+.storyTutorialText { margin: 0; }
+@media (max-height: 500px) and (orientation: landscape) {
+  .storyTutorial .storyTutorialFigure { height: 96px; }
+}
+.storyTutorial .storyTutorialFigure img { height: 96px; width: auto; flex: none; }
+@media (max-height: 500px) and (orientation: landscape) {
+  .storyTutorial .storyTutorialFigure img { height: 72px; }
+}
+/* Fase completa da missão 1 (31/12): Edran fala em cena, o card
+   do escudo aparece na última fala e só então EDITAR ARSENAL. */
+.storyTutorialBody {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.storyTutorialCard {
+  flex: none;
+  animation: storyCoachIn 320ms ease both;
+}
+.storyTutorialScene .storyTutorialFigure { height: 190px; }
+.storyTutorialScene .storyTutorialFigure img { height: 164px; }
+@media (max-height: 500px) and (orientation: landscape) {
+  .storyTutorialScene .storyTutorialFigure { height: 140px; }
+  .storyTutorialScene .storyTutorialFigure img { height: 116px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .storyTutorialCard { animation: storyCoachIn 1ms linear both; }
+}
+
+/* Tutorial fase 1 (Humberto, 31/12): véu escuro sobre a
+   batalha inteira recortando só a área do passo (painéis ao
+   redor do alvo medido bloqueiam o resto); quem ensina fica
+   grande (~80% da altura) no lado oposto ao recorte, por
+   cima do véu, com o balão no topo do mesmo lado. */
+.tutorialVeil {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-tutorial-veil);
+  pointer-events: none;
+}
+.tutorialVeilPanel {
+  position: absolute;
+  background: var(--tutorial-veil);
+  pointer-events: auto;
+}
+.tutorialCutoutRing {
+  position: absolute;
+  border: 2px solid var(--color-gold-400);
+  border-radius: var(--radius-box);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-black) 55%, transparent),
+    0 0 22px color-mix(in srgb, var(--color-gold-400) 45%, transparent);
+  pointer-events: none;
+  animation: tutorialTargetPulse 1.1s ease-in-out infinite;
+}
+.tutorialCoach {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-tutorial-coach);
+  pointer-events: none;
+}
+.tutorialCoach .tutorialFigure {
+  position: absolute;
+  bottom: 0;
+  height: var(--tutorial-figure-height);
+  max-width: 48vw;
+  flex: none;
+  animation: storyCoachIn 240ms ease both;
+}
+.tutorialCoachLeft .tutorialFigure { left: var(--space-3); }
+.tutorialCoachRight .tutorialFigure { right: var(--space-3); }
+.tutorialBubble {
+  position: absolute;
+  top: var(--space-4);
+  width: var(--tutorial-bubble-width);
+  box-sizing: border-box;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius-box-large);
+  background: var(--popup-bg);
+  box-shadow: var(--popup-shadow);
+  font-family: var(--font-body);
+  font-size: 1.02rem;
+  line-height: 1.45;
+  color: var(--color-text-soft);
+  text-align: left;
+  z-index: 3;
+  animation: storyCoachIn 240ms ease both;
+}
+.tutorialCoachLeft .tutorialBubble { left: var(--space-4); }
+.tutorialCoachRight .tutorialBubble { right: var(--space-4); }
+.tutorialBubble strong {
+  color: var(--color-gold-200);
+  font-family: var(--font-title);
+}
+.tutorialConfirm {
+  display: block;
+  margin: var(--space-3) 0 0 auto;
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--button-primary-border);
+  border-radius: var(--button-radius);
+  background: var(--button-primary-bg);
+  color: var(--button-primary-text);
+  font-family: var(--font-ui);
+  font-weight: 700;
+  cursor: pointer;
+  pointer-events: auto;
+}
+/* Seletor aberto no passo da arma: só o balão, no topo e
+   acima do seletor (portal), sem cobrir os cards. */
+.tutorialCoachDrawer {
+  z-index: var(--z-popup);
+}
+.tutorialCoachDrawer .tutorialBubble {
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+}
+/* Durante o roteiro, olho dos slots do oponente não distrai;
+   na reação, o Deck fica fora (só slots + mana em cena). */
+.arenaContainer[data-tutorial-step] .opponentSlotsToggle {
+  pointer-events: none;
+}
+.arenaContainer[data-tutorial-step="reaction"] .cardsDrawerButton {
+  pointer-events: none;
+  filter: saturate(0.35) brightness(0.65);
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  /* Passo de stats no mobile: detalhe usa a altura toda para
+     os números aparecerem sem rolar. */
+  .arenaContainer[data-tutorial-step^="stats"] .plateDetails {
+    top: var(--space-2);
+    max-height: calc(100dvh - var(--space-4));
+  }
+  .tutorialCoach .tutorialFigure {
+    height: var(--tutorial-figure-height-compact);
+    max-width: 44vw;
+  }
+  .tutorialBubble {
+    top: var(--space-2);
+    width: var(--tutorial-bubble-width-compact);
+    padding: var(--space-2) var(--space-3);
+    font-size: 0.86rem;
+    line-height: 1.35;
+  }
+  .tutorialCoachLeft .tutorialBubble { left: var(--space-2); }
+  .tutorialCoachRight .tutorialBubble { right: var(--space-2); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tutorialCutoutRing { animation: none; }
+  .tutorialBubble,
+  .tutorialCoach .tutorialFigure { animation: storyCoachIn 1ms linear both; }
+}
+
+/* Manual na batalha (31/12): ícone ao lado do hambúrguer. */
+.battleMenuFloat {
+  display: flex;
+  gap: var(--space-2);
 }

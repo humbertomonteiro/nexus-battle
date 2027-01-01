@@ -364,6 +364,11 @@
      para selo de uma nunca tocar o da vizinha (28/12). */
   --showcase-track-gap: 0.7rem;
   --showcase-track-gap-wide: calc(var(--grade-badge-size-md) + 0.75rem);
+  /* Seletor tela inteira do montar deck (31/12): reserva no
+     topo para a faixa do deck (Salvar/fechar + tipos + cards
+     de verdade) sem esconder busca/filtros do seletor. */
+  --showcase-full-top-reserve: 15rem;
+  --showcase-full-top-reserve-compact: 9.75rem;
   /* Boxes de deck usando todo o painel: tipos em 3 colunas x
      2 linhas com ícone maior e gasto de mana em 5 colunas x
      2 linhas, cristal com o custo dentro como no card e a
@@ -433,6 +438,57 @@
   --nexian-side-stage2-height-compact: 104%;
   --nexian-side-stage3-height-compact: 110%;
   --nexian-side-stage4-height-compact: 118%;
+  /* História (Humberto, 30/12): elenco protagonista, bem maior
+     no mobile paisagem sem cobrir caixa, botões ou nomes. */
+  --story-cast-height: min(52dvh, 440px);
+  --story-cast-height-compact: min(52dvh, 210px);
+  --story-cast-width: min(1120px, 98vw);
+  --story-character-max-width: 360px;
+  --story-cast-height-end: 230px;
+  --story-cast-height-end-compact: 160px;
+  --story-cast-width-end: min(760px, 94vw);
+  --story-character-max-width-end: 190px;
+  /* Altura dos personagens da história (Humberto, 31/12):
+     Aren, Ignis, Mira, Amber, Kael e Storm têm a MESMA altura
+     visual; Edran é um pouco maior e Tharok é o maior deles.
+     A altura é da arte em cena (não da coluna): arte larga de
+     nexian não encolhe mais pela largura da coluna. Elenco
+     cheio (5-6) encolhe junto, todo mundo na mesma proporção,
+     para caber sem esmagar ninguém. */
+  --story-character-height-base: 86%;
+  --story-character-height-tall: 93%;
+  --story-character-height-biggest: 100%;
+  --story-cast-scale-4: 0.94;
+  --story-cast-scale-5: 0.86;
+  --story-cast-scale-6: 0.78;
+  /* Compensação da margem transparente da arte (medida no
+     alfa do arquivo): Aren e Ignis nascem com respiro em cima/
+     embaixo e ficavam menores que os outros na mesma caixa. */
+  --story-art-trim-aren: 1.085;
+  --story-art-trim-ignis: 1.155;
+  /* Tutorial em batalha (30/12): Edran/Tharok grandes em cena,
+     balão acima deles, sem cobrir faixa de deck/skills. */
+  --story-coach-height: min(34dvh, 280px);
+  --story-coach-height-compact: min(36dvh, 140px);
+  --story-coach-bubble-width: min(400px, 58vw);
+  --story-coach-bubble-width-compact: min(360px, 62vw);
+  /* Coach mora na área dos slots do inimigo (direita, acima
+     da faixa de skills), nunca no meio da luta. */
+  --story-coach-bottom: 150px;
+  --story-coach-bottom-compact: 116px;
+  /* Tutorial fase 1 (31/12): véu escuro recortando só a área
+     do passo, quem ensina ocupando ~80% da altura no lado
+     oposto ao recorte, por cima do véu. */
+  --tutorial-veil: color-mix(in srgb, var(--color-black) 72%, transparent);
+  --tutorial-figure-height: min(80dvh, 660px);
+  --tutorial-figure-height-compact: min(80dvh, 330px);
+  --tutorial-bubble-width: min(430px, 46vw);
+  --tutorial-bubble-width-compact: min(400px, 52vw);
+  --z-tutorial-veil: 40;
+  --z-tutorial-coach: 50;
+  /* Conversa pós-fase: fundo próprio da fase com véu dark,
+     nunca a arena vazando atrás do elenco. */
+  --story-after-veil: color-mix(in srgb, var(--color-black) 45%, transparent);
   --grade-badge-size-sm: 24px;
   --grade-badge-size-md: 30px;
   --grade-badge-size-lg: 36px;
@@ -541,6 +597,48 @@
   --box-close-bg: color-mix(in srgb, var(--color-black) 70%, transparent);
   --box-close-border: color-mix(in srgb, var(--color-gold-300) 55%, transparent);
   --box-close-text: var(--color-gold-300);
+  /* Seletores/popups (30/12): acima dos menus laterais
+     (rail/menu z6). O centro tem z1 e prenderia o fixed do
+     seletor atrás dos menus; com seletor/popup aberto o
+     centro sobe para --z-selector-panel via :has(); seletor e
+     detalhe hover/pressionar vão em portal no body. */
+  --z-selector-backdrop: 60;
+  --z-selector-panel: 61;
+  --z-popup: 70;
+  /* Manual de batalha (31/12): acima do popup comum, abaixo do
+     detalhe pressionado; destaque do tutorial é anel dourado. */
+  --z-manual: 80;
+  --z-story-guide: 85;
+  --manual-backdrop: color-mix(in srgb, var(--color-black) 78%, transparent);
+  --manual-highlight: color-mix(in srgb, var(--color-gold-400) 75%, transparent);
+  /* Baú de recompensas (31/12): 3+ itens diferentes, toque abre,
+     comum -> raro, RECOLHER libera o próximo passo. */
+  --reward-chest-width: min(190px, 52vw);
+  --reward-chest-height: min(150px, 40vw);
+  --reward-chest-body: linear-gradient(180deg, var(--color-red-800), var(--color-black));
+  --reward-chest-lid: linear-gradient(180deg, var(--color-surface-800), var(--color-red-800));
+  --reward-chest-trim: var(--color-gold-600);
+  --reward-chest-glow: color-mix(in srgb, var(--color-gold-300) 65%, transparent);
+  /* Animação de habilidade (31/12): troca explode na cor da
+     raridade sorteada (comum simples -> elite com raios);
+     treino sobe em colunas douradas conforme o grau novo.
+     Efeitos diferentes de propósito: sorte x esforço. */
+  --skill-fx-swap-common: var(--rarity-common-edge);
+  --skill-fx-swap-rare: var(--rarity-rare-edge);
+  --skill-fx-swap-legendary: var(--rarity-legendary-edge);
+  --skill-fx-swap-elite: var(--rarity-elite-edge);
+  --skill-fx-train: var(--color-gold-400);
+  --skill-fx-train-strong: var(--color-gold-300);
+  /* Animação de grau da relíquia (31/12): mesmo padrão do
+     treino de habilidade, colunas douradas subindo conforme
+     o grau novo (II < III, anel duplo no III). */
+  --relic-fx-grade: var(--color-gold-400);
+  --relic-fx-grade-strong: var(--color-gold-300);
+  /* Pose larga (31/12): arte quadrúpede deitada (Drakony, aspecto
+     ~2) encolhe no palco alto; escala própria por pose. */
+  --nexian-pose-wide-scale: 1.9;
+  --z-press-preview: 90;
+  --z-hover-preview: 3000;
 
   /* ── Espaçamento padrão (30/12): escala única de padding/
      margin/gap — nada de valor solto por tela. Faixa inferior

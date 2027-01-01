@@ -218,11 +218,14 @@ describe("telas principais", () => {
       'button[aria-label="Próximo oponente"]'
     )!;
     expect(next).toBeTruthy();
-    expect(container.textContent).toContain(`1 / ${Nexians.length - 1}`);
+    // Só personagens já apresentados na história (31/12):
+    // save antigo cai no capítulo 1 — Amber, Storm, Drakony.
+    expect(container.textContent).toContain("1 / 3");
+    expect(container.textContent).toContain("Amber");
     await act(async () => {
       next.dispatchEvent(new MouseEvent("click", { bubbles: true }));
     });
-    expect(container.textContent).toContain(`2 / ${Nexians.length - 1}`);
+    expect(container.textContent).toContain("2 / 3");
     const opponentDetails = [...container.querySelectorAll("button")].filter(
       (b) => b.textContent?.includes("Detalhes")
     );

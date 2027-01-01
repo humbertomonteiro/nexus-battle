@@ -17,7 +17,25 @@ import type { SyntheticEvent } from "react";
  * The other nexians keep the painted JPG portraits until he
  * approves the style.
  */
-const CUTOUT_ART = new Set(["ignis", "amber", "tharok", "storm", "drakony fugitivo"]);
+const CUTOUT_ART = new Set(["ignis", "amber", "tharok", "storm", "drakony fugitivo", "drakony desconhecido", "drakony"]);
+
+/**
+ * Proporção por pose (Humberto, 31/12): o dragão inimigo em
+ * batalha está numa pose diferente (quadrúpede deitado, arte
+ * larga de aspecto ~2) e ficava pequeno no palco alto pensado
+ * para pose em pé (aspecto ~0,7). Cada pose tem escala própria
+ * para o nexian ocupar o palco do mesmo jeito.
+ */
+const WIDE_POSE = new Set(["drakony fugitivo", "drakony desconhecido", "drakony"]);
+
+export function nexianPoseWide(name: string): boolean {
+  return WIDE_POSE.has(name.toLowerCase());
+}
+
+/** Escala CSS da figura no palco (token --nexian-pose-wide-scale). */
+export function nexianPoseScaleVar(name: string): string {
+  return nexianPoseWide(name) ? "var(--nexian-pose-wide-scale)" : "1";
+}
 
 export function hasCutoutArt(name: string): boolean {
   return CUTOUT_ART.has(name.toLowerCase());
@@ -25,7 +43,7 @@ export function hasCutoutArt(name: string): boolean {
 
 export function nexianArt(name: string, stage = 1): string {
   const slug = name.toLowerCase();
-  if (slug === "drakony fugitivo")
+  if (slug === "drakony fugitivo" || slug === "drakony desconhecido" || slug === "drakony")
     return "/assets/historia/drakony-fugitivo-stage-2.webp";
   const artStage = CUTOUT_ART.has(slug)
     ? Math.max(1, Math.min(4, Math.floor(stage) || 1))
@@ -77,6 +95,8 @@ const ART_FACING: Record<string, "left" | "right" | "front"> = {
   amber: "right",
   tharok: "right",
   "drakony fugitivo": "right",
+  "drakony desconhecido": "right",
+  drakony: "right",
   lykara: "right",
   jeneryn: "left",
   sylphira: "left",
@@ -95,9 +115,16 @@ export function shouldFlipArt(
   return side === "player1" ? facing === "left" : facing === "right";
 }
 
+/**
+ * Aren novo (Humberto, 30/12): uma arte só em todo o game --
+ * história, início, batalha, header e perfil. O Aren antigo
+ * (alchemist-male) saiu; ninguém referencia mais aquele arquivo.
+ */
+export const AREN_ART = "/assets/historia/aren-voss.webp";
+
 /** Humanos da história (Fase 11): Aren, Ronan, Mira, Kael e Edran. */
 const HUMAN_ART: Record<string, string> = {
-  "Aren Voss": "/assets/historia/aren-voss.webp",
+  "Aren Voss": AREN_ART,
   "Ronan Vale": "/assets/historia/ronan-vale.webp",
   "Mira Sonem": "/assets/historia/mira-sonem.webp",
   "Kael Adller": "/assets/historia/kael-adller.webp",
@@ -106,4 +133,13 @@ const HUMAN_ART: Record<string, string> = {
 
 export function humanArt(name: string | null | undefined): string | null {
   return name ? (HUMAN_ART[name] ?? null) : null;
+}
+
+/**
+ * Arte do humano do jogador: o masculino É o Aren (mesma arte da
+ * história); a feminina continua a alquimista própria dela. O save
+ * guarda só o gênero -- trocar a arte não mexe em save nenhum.
+ */
+export function playerHumanArt(gender: "male" | "female"): string {
+  return gender === "male" ? AREN_ART : "/assets/human/alchemist-female.webp";
 }

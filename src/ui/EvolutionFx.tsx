@@ -26,6 +26,7 @@ export default function EvolutionFx({
   flip = false,
   caption,
   durationMs,
+  battlePose = false,
 }: {
   name: string;
   element: Element;
@@ -34,6 +35,8 @@ export default function EvolutionFx({
   flip?: boolean;
   caption?: string;
   durationMs?: number;
+  /** Pose larga só no palco da batalha (31/12). */
+  battlePose?: boolean;
 }) {
   const reduced = useMemo(
     () =>
@@ -103,6 +106,7 @@ export default function EvolutionFx({
         </div>
         <div className={`${styles.figureLayer} ${styles.figureOld}`}>
           <NexianFigure
+            battlePose={battlePose}
             name={name}
             stage={fx.fromStage}
             element={element}
@@ -112,6 +116,7 @@ export default function EvolutionFx({
         </div>
         <div className={`${styles.figureLayer} ${styles.figureNew}`}>
           <NexianFigure
+            battlePose={battlePose}
             name={name}
             stage={fx.toStage}
             element={element}

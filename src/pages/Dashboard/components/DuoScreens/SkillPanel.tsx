@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { Player, PlayerProps } from "../../../../core/entities/Player";
 import type {
   SkillCategory,
@@ -36,6 +36,11 @@ import {
   PEOPLE_LABELS,
 } from "../../../../ui/labels";
 import GradeBadge from "../../../../ui/GradeBadge";
+import SkillFx from "../../../../ui/SkillFx";
+import {
+  SWAP_FX_DURATION,
+  TRAIN_FX_DURATION,
+} from "../../../../ui/skillFxDurations";
 import HelpTip from "../../../../ui/HelpTip";
 import {
   ElementIcon,
@@ -173,9 +178,12 @@ function SkillSeals({ cooldown }: { cooldown: number }) {
 export default function SkillPanel({
   player,
   createPlayer,
+  storyGuideStep = null,
 }: {
   player: Player;
   createPlayer: (props: PlayerProps) => void;
+  /** Guia pós-missão 3: 0 treinar, 1 trocar (destaque dourado). */
+  storyGuideStep?: number | null;
 }) {
   const nexian = player.activeNexian;
   const kit = nexian.effectiveSkillKit;
@@ -194,6 +202,24 @@ export default function SkillPanel({
   const [pendingSwapSlot, setPendingSwapSlot] = useState<number | null>(null);
   const [supportOpen, setSupportOpen] = useState(false);
   const [dontWarnSwapAgain, setDontWarnSwapAgain] = useState(false);
+  // Animação de habilidade (31/12): troca explode na cor da
+  // raridade sorteada, treino sobe em colunas pelo grau novo.
+  const [skillFx, setSkillFx] = useState<{
+    slot: number;
+    kind: "swap" | "train";
+    rarity: SkillRarity;
+    grade: SkillGrade;
+    nonce: number;
+  } | null>(null);
+  useEffect(() => {
+    if (!skillFx) return;
+    const ms =
+      skillFx.kind === "swap"
+        ? SWAP_FX_DURATION[skillFx.rarity]
+        : TRAIN_FX_DURATION;
+    const timer = setTimeout(() => setSkillFx(null), ms + 80);
+    return () => clearTimeout(timer);
+  }, [skillFx]);
 
   if (!kit) return null;
 
@@ -208,6 +234,13 @@ export default function SkillPanel({
       setNotice(result.reason);
       return;
     }
+    setSkillFx({
+      slot: slotIndex,
+      kind: "train",
+      rarity: result.skill.rarity,
+      grade: result.skill.grade,
+      nonce: Date.now(),
+    });
     refresh(
       `${equippedSkillName(result.skill)} por ${result.cost} de Essência Elemental.`,
     );
@@ -248,6 +281,13 @@ export default function SkillPanel({
       setNotice(result.reason);
       return;
     }
+    setSkillFx({
+      slot: slotIndex,
+      kind: "swap",
+      rarity: result.skill.rarity,
+      grade: result.skill.grade,
+      nonce: Date.now(),
+    });
     refresh(`Nova habilidade: ${equippedSkillName(result.skill)}.`);
   };
 
@@ -402,6 +442,14 @@ export default function SkillPanel({
               style={plaqueStyle(color)}
             >
               <GradeBadge grade={slot.grade} />
+              {skillFx?.slot === slotIndex && (
+                <SkillFx
+                  key={skillFx.nonce}
+                  kind={skillFx.kind}
+                  rarity={skillFx.rarity}
+                  grade={skillFx.grade}
+                />
+              )}
               <span
                 className={styles.orb}
                 style={{
@@ -474,7 +522,8 @@ export default function SkillPanel({
               <span className={styles.plaqueActions}>
                 <button
                   type="button"
-                  className={`${styles.actionButton} ${trainSlot === slotIndex ? styles.actionButtonActive : ""}`}
+                  className={`${styles.actionButton} ${trainSlot === slotIndex ? styles.actionButtonActive : ""} ${storyGuideStep === 1 && !locked ? styles.guideHighlight : ""}`}
+                  data-guide-highlight={storyGuideStep === 1 && !locked ? "skill-train" : undefined}
                   aria-expanded={trainSlot === slotIndex}
                   aria-pressed={trainSlot === slotIndex}
                   aria-label={`Treinar ${resolved.name}`}
@@ -489,7 +538,8 @@ export default function SkillPanel({
                 </button>
                 <button
                   type="button"
-                  className={`${styles.actionButton} ${swapSlot === slotIndex ? styles.actionButtonActive : ""}`}
+                  className={`${styles.actionButton} ${swapSlot === slotIndex ? styles.actionButtonActive : ""} ${storyGuideStep === 0 && !locked ? styles.guideHighlight : ""}`}
+                  data-guide-highlight={storyGuideStep === 0 && !locked ? "skill-swap" : undefined}
                   aria-expanded={swapSlot === slotIndex}
                   aria-pressed={swapSlot === slotIndex}
                   aria-label={`Trocar ${resolved.name}`}
@@ -668,7 +718,8 @@ export default function SkillPanel({
                       <span className={styles.swapConfirmActions}>
                         <button
                           type="button"
-                          className={styles.confirmButton}
+                          className={`${styles.confirmButton} ${storyGuideStep === 0 ? styles.guideHighlight : ""}`}
+                          data-guide-highlight={storyGuideStep === 0 ? "skill-swap-confirm" : undefined}
                           disabled={crystal < SKILLS.crystalCostPerSwap}
                           aria-label={`Sim, trocar ${resolved.name}`}
                           onClick={() => confirmSwap(slotIndex)}
@@ -691,7 +742,8 @@ export default function SkillPanel({
                   ) : (
                     <button
                       type="button"
-                      className={styles.confirmButton}
+                      className={`${styles.confirmButton} ${storyGuideStep === 0 ? styles.guideHighlight : ""}`}
+                      data-guide-highlight={storyGuideStep === 0 ? "skill-swap-confirm" : undefined}
                       disabled={crystal < SKILLS.crystalCostPerSwap}
                       aria-label={`Confirmar troca de ${resolved.name}`}
                       onClick={() => confirmSwap(slotIndex)}
@@ -822,7 +874,8 @@ export default function SkillPanel({
                       )}
                       <button
                         type="button"
-                        className={styles.confirmButton}
+                        className={`${styles.confirmButton} ${storyGuideStep === 1 ? styles.guideHighlight : ""}`}
+                        data-guide-highlight={storyGuideStep === 1 ? "skill-train-confirm" : undefined}
                         disabled={essence < trainCost}
                         aria-label={`Subir grau de ${resolved.name}`}
                         onClick={() => upgrade(slotIndex)}

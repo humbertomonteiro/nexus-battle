@@ -257,7 +257,7 @@
   top: 10px;
   left: 50%;
   transform: translateX(-50%);
-  z-index: 62;
+  z-index: calc(var(--z-selector-panel) + 1);
   width: min(980px, calc(100vw - 20px));
   display: flex;
   flex-direction: column;
@@ -447,6 +447,11 @@
 .pickCard > div:first-child {
   width: min(128px, 30dvh);
 }
+/* Tela inteira (31/12): card maior usando o espaço que sobra
+   abaixo da faixa do deck, sem vão morto no meio. */
+:global([data-showcase-placement="fullScreen"]) .pickCard > div:first-child {
+  width: min(168px, 34dvh);
+}
 .pickCard:hover {
   transform: translateY(-6px);
   border-color: var(--border-gold);
@@ -569,7 +574,10 @@
     min-height: 32px;
     flex-basis: 150px;
   }
-  .pickCard > div:first-child {
+  .pickCard > div:first-child,
+  :global([data-showcase-placement="fullScreen"])
+    .pickCard
+    > div:first-child {
     width: min(72px, 19dvh);
   }
   .pickCard {
@@ -622,4 +630,30 @@
     min-width: 28px;
   }
   .equipmentGuideButton svg { width: 17px; height: 17px; }
+}
+
+/* Guia do tutorial da história na tela de decks (30/12). */
+.storyGuide {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  margin-bottom: 10px;
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius-box-large);
+  background: var(--popup-bg);
+}
+.storyGuide .storyGuideFigure { height: 120px; flex: none; }
+.storyGuideText {
+  margin: 0;
+  font-family: var(--font-body);
+  line-height: 1.45;
+  color: var(--color-text-soft);
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .storyGuide .storyGuideFigure { height: 96px; }
+}
+.storyGuide .storyGuideFigure img { height: 96px; width: auto; flex: none; }
+@media (max-height: 500px) and (orientation: landscape) {
+  .storyGuide .storyGuideFigure img { height: 72px; }
 }

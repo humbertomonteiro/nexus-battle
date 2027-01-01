@@ -81,7 +81,7 @@ async function render(
 }
 
 async function clickLabel(host: HTMLElement, label: string) {
-  const button = [...host.querySelectorAll("button")].find((candidate) =>
+  const button = [...document.querySelectorAll("button")].find((candidate) =>
     candidate.getAttribute("aria-label")?.includes(label)
   );
   expect(button).toBeTruthy();
@@ -97,7 +97,7 @@ async function waitFuseAnimation() {
 }
 
 async function clickText(host: HTMLElement, text: string) {
-  const button = [...host.querySelectorAll("button")].find((candidate) =>
+  const button = [...document.querySelectorAll("button")].find((candidate) =>
     candidate.textContent?.includes(text)
   );
   expect(button).toBeTruthy();
@@ -108,6 +108,7 @@ async function clickText(host: HTMLElement, text: string) {
 }
 
 describe("fundir relíquias na forja", () => {
+  beforeEach(() => { document.body.innerHTML = ""; });
   test("círculos em tela, selecionador filtrado fecha nos três, funde a 85%", async () => {
     const player = makePlayer([
       relic("main", "gauntlet-synergy", "common"),
@@ -120,38 +121,38 @@ describe("fundir relíquias na forja", () => {
     const goRelics = jest.fn();
     const host = await render(player, goRelics);
     // Botão do principal vazio com o texto novo (27/12 noite).
-    expect(host.textContent).toContain("Selecionar relíquia");
-    expect(host.textContent).toContain("Fundir para alcançar outro nível");
-    expect(host.textContent).not.toContain("Toque para escolher");
+    expect(document.body.textContent).toContain("Selecionar relíquia");
+    expect(document.body.textContent).toContain("Fundir para alcançar outro nível");
+    expect(document.body.textContent).not.toContain("Toque para escolher");
     // Três círculos menores já em tela, desativados sem principal.
-    const sacrificeCircles = [...host.querySelectorAll("button")].filter(
+    const sacrificeCircles = [...document.querySelectorAll("button")].filter(
       (b) => b.getAttribute("aria-label")?.startsWith("Escolher sacrifício")
     );
     expect(sacrificeCircles).toHaveLength(3);
     expect(
       sacrificeCircles.every((b) => (b as HTMLButtonElement).disabled)
     ).toBe(true);
-    expect(host.querySelector('[aria-label="Como funciona a chance de fundir"]')).toBeTruthy();
+    expect(document.querySelector('[aria-label="Como funciona a chance de fundir"]')).toBeTruthy();
     await clickLabel(host, "Escolher a relíquia principal");
     // Filtros só com ícones: raridade e tipo, sem texto escrito.
     expect(
-      host.querySelector('[aria-label="Filtrar COMUM"]')?.textContent
+      document.querySelector('[aria-label="Filtrar COMUM"]')?.textContent
     ).not.toContain("COMUM");
     await clickLabel(host, "Filtrar Orbe");
-    expect(host.textContent).not.toContain("Manopla da Sinergia");
+    expect(document.body.textContent).not.toContain("Manopla da Sinergia");
     await clickLabel(host, "Filtrar todos os tipos");
     // Lista filtrada na raridade escolhida (comum): rara não entra.
-    expect(host.textContent).toContain("Manopla da Sinergia");
-    expect(host.textContent).not.toContain("Orbe da Força");
+    expect(document.body.textContent).toContain("Manopla da Sinergia");
+    expect(document.body.textContent).not.toContain("Orbe da Força");
     // Layout: raridade canto superior esquerdo, grau no selo
     // circular meio fora do canto superior direito (28/12).
-    expect(host.querySelector('[aria-label^="Raridade COMUM"]')).toBeTruthy();
-    expect(host.querySelector('[data-grade-badge]')).toBeTruthy();
-    expect(host.querySelector('[aria-label^="Grau "]')).toBeTruthy();
+    expect(document.querySelector('[aria-label^="Raridade COMUM"]')).toBeTruthy();
+    expect(document.querySelector('[data-grade-badge]')).toBeTruthy();
+    expect(document.querySelector('[aria-label^="Grau "]')).toBeTruthy();
     await clickLabel(host, "Escolher Manopla da Sinergia");
-    expect(host.textContent).toContain("COMUM → RARA");
-    expect(host.textContent).toContain("Chance de acerto: 85%");
-    const tryButton = [...host.querySelectorAll("button")].find((b) =>
+    expect(document.body.textContent).toContain("COMUM → RARA");
+    expect(document.body.textContent).toContain("Chance de acerto: 85%");
+    const tryButton = [...document.querySelectorAll("button")].find((b) =>
       b.textContent?.includes("Fundir (0/3)")
     ) as HTMLButtonElement;
     expect(tryButton.disabled).toBe(true);
@@ -161,14 +162,14 @@ describe("fundir relíquias na forja", () => {
     await clickLabel(host, "Adicionar Orbe do Elemento");
     await clickLabel(host, "Adicionar Manopla da Sinergia");
     // Escolheu os três: o selecionador fecha sozinho.
-    expect(host.textContent).not.toContain("Selecionador de sacrifícios");
-    expect(host.textContent).not.toContain("Fechar (3/3)");
+    expect(document.body.textContent).not.toContain("Selecionador de sacrifícios");
+    expect(document.body.textContent).not.toContain("Fechar (3/3)");
     // 85% é risco: pergunta antes; resultado pode falhar, então
     // força o sucesso desligando o aviso e tentando até subir
     // não serve — aqui só confere popup + animação + resultado.
     await clickText(host, "Fundir (3/3)");
-    expect(host.textContent).toContain("Tentar a fusão?");
-    const confirm = [...host.querySelectorAll("button")].filter((b) =>
+    expect(document.body.textContent).toContain("Tentar a fusão?");
+    const confirm = [...document.querySelectorAll("button")].filter((b) =>
       b.textContent?.includes("Tentar fundir")
     );
     const random = jest.spyOn(Math, "random").mockReturnValue(0);
@@ -178,15 +179,15 @@ describe("fundir relíquias na forja", () => {
     await waitFuseAnimation();
     random.mockRestore();
     // Sem aviso de "deu certo": a relíquia criada aparece.
-    expect(host.textContent).not.toContain("Fusão deu certo!");
-    const created = host.querySelector('[aria-label^="Relíquia criada:"]');
+    expect(document.body.textContent).not.toContain("Fusão deu certo!");
+    const created = document.querySelector('[aria-label^="Relíquia criada:"]');
     expect(created).toBeTruthy();
     expect(created?.textContent).toContain("Manopla da Sinergia");
     expect(created?.textContent).toContain("RARA");
     // Equipar leva à aba de relíquias e fecha a revelação.
     await clickText(host, "Equipar");
     expect(goRelics).toHaveBeenCalledTimes(1);
-    expect(host.querySelector('[aria-label^="Relíquia criada:"]')).toBeNull();
+    expect(document.querySelector('[aria-label^="Relíquia criada:"]')).toBeNull();
     // Sacrifícios consumidos; principal sobe e fica.
     expect(player.relics.owned).toHaveLength(2);
     expect(
@@ -201,35 +202,35 @@ describe("fundir relíquias na forja", () => {
     ]);
     const host = await render(player);
     // Três círculos menores já em tela, desativados sem principal.
-    const sacrificeCircles = [...host.querySelectorAll("button")].filter(
+    const sacrificeCircles = [...document.querySelectorAll("button")].filter(
       (b) => b.getAttribute("aria-label")?.startsWith("Escolher sacrifício")
     );
     expect(sacrificeCircles).toHaveLength(3);
     expect(
       sacrificeCircles.every((b) => (b as HTMLButtonElement).disabled)
     ).toBe(true);
-    expect(host.querySelector('[aria-label="Como funciona a chance de fundir"]')).toBeTruthy();
+    expect(document.querySelector('[aria-label="Como funciona a chance de fundir"]')).toBeTruthy();
     await clickLabel(host, "Escolher a relíquia principal");
     await clickLabel(host, "Filtrar RARA");
     await clickLabel(host, "Escolher Martelo de Guerra");
-    expect(host.textContent).toContain("Chance de acerto: 50%");
+    expect(document.body.textContent).toContain("Chance de acerto: 50%");
     // Sem caixa de explicação: o risco mora no "?" do canto.
-    expect(host.textContent).not.toContain("principal fica");
+    expect(document.body.textContent).not.toContain("principal fica");
     await clickLabel(host, "Como funciona a chance de fundir");
-    expect(host.textContent).toContain("85%");
-    expect(host.textContent).toContain("principal");
+    expect(document.body.textContent).toContain("85%");
+    expect(document.body.textContent).toContain("principal");
     await clickLabel(host, "Fechar explicação");
 
     await clickLabel(host, "Trocar principal");
     await clickLabel(host, "Filtrar LENDÁRIA");
     await clickLabel(host, "Escolher Orbe do Elemento");
     // Padrão é tentar sem joia: nada gasta sem ele escolher.
-    expect(host.textContent).toContain("Chance de acerto: 30%");
+    expect(document.body.textContent).toContain("Chance de acerto: 30%");
     await clickText(host, "Garantir com 3 joias");
-    expect(host.textContent).toContain("Chance de acerto: 100%");
-    expect(host.textContent).toContain("3 joias (você tem 10)");
+    expect(document.body.textContent).toContain("Chance de acerto: 100%");
+    expect(document.body.textContent).toContain("3 joias (você tem 10)");
     await clickText(host, "Tentar sem joia");
-    expect(host.textContent).toContain("Chance de acerto: 30%");
+    expect(document.body.textContent).toContain("Chance de acerto: 30%");
   });
 
   test("risco abre popup com não mostrar novamente e persiste", async () => {
@@ -241,19 +242,19 @@ describe("fundir relíquias na forja", () => {
     ]);
     const host = await render(player);
     // Três círculos menores já em tela, desativados sem principal.
-    const sacrificeCircles = [...host.querySelectorAll("button")].filter(
+    const sacrificeCircles = [...document.querySelectorAll("button")].filter(
       (b) => b.getAttribute("aria-label")?.startsWith("Escolher sacrifício")
     );
     expect(sacrificeCircles).toHaveLength(3);
     expect(
       sacrificeCircles.every((b) => (b as HTMLButtonElement).disabled)
     ).toBe(true);
-    expect(host.querySelector('[aria-label="Como funciona a chance de fundir"]')).toBeTruthy();
+    expect(document.querySelector('[aria-label="Como funciona a chance de fundir"]')).toBeTruthy();
     await clickLabel(host, "Escolher a relíquia principal");
     await clickLabel(host, "Filtrar RARA");
     await clickLabel(host, "Escolher Martelo de Guerra");
     await clickLabel(host, "Escolher sacrifício 1");
-    const adds = [...host.querySelectorAll("button")].filter((b) =>
+    const adds = [...document.querySelectorAll("button")].filter((b) =>
       b.getAttribute("aria-label")?.startsWith("Adicionar")
     );
     for (const add of adds)
@@ -261,16 +262,16 @@ describe("fundir relíquias na forja", () => {
         (add as HTMLButtonElement).click();
       });
     await clickText(host, "Fundir (3/3)");
-    expect(host.textContent).toContain("Tentar a fusão?");
-    expect(host.textContent).toContain("Não mostrar novamente");
-    const checkbox = host.querySelector(
+    expect(document.body.textContent).toContain("Tentar a fusão?");
+    expect(document.body.textContent).toContain("Não mostrar novamente");
+    const checkbox = document.querySelector(
       'input[type="checkbox"]'
     ) as HTMLInputElement;
     await act(async () => {
       checkbox.click();
     });
     // Confirmar dentro do popup (o botão da tela também diz igual).
-    const confirm = [...host.querySelectorAll("button")].filter(
+    const confirm = [...document.querySelectorAll("button")].filter(
       (b) => b.textContent?.includes("Tentar fundir")
     );
     const random = jest.spyOn(Math, "random").mockReturnValue(0.99);
@@ -284,8 +285,8 @@ describe("fundir relíquias na forja", () => {
     // Animação de brilho/falha, depois resultado em popup.
     await waitFuseAnimation();
     random.mockRestore();
-    expect(host.textContent).toContain("A fusão falhou");
-    expect(host.querySelector('[aria-label^="Relíquia criada:"]')).toBeNull();
+    expect(document.body.textContent).toContain("A fusão falhou");
+    expect(document.querySelector('[aria-label^="Relíquia criada:"]')).toBeNull();
   });
 
   test("equipada não entra na lista de sacrifícios", async () => {
@@ -297,25 +298,26 @@ describe("fundir relíquias na forja", () => {
     player.equipRelic("hammer", "equipped");
     const host = await render(player);
     // Três círculos menores já em tela, desativados sem principal.
-    const sacrificeCircles = [...host.querySelectorAll("button")].filter(
+    const sacrificeCircles = [...document.querySelectorAll("button")].filter(
       (b) => b.getAttribute("aria-label")?.startsWith("Escolher sacrifício")
     );
     expect(sacrificeCircles).toHaveLength(3);
     expect(
       sacrificeCircles.every((b) => (b as HTMLButtonElement).disabled)
     ).toBe(true);
-    expect(host.querySelector('[aria-label="Como funciona a chance de fundir"]')).toBeTruthy();
+    expect(document.querySelector('[aria-label="Como funciona a chance de fundir"]')).toBeTruthy();
     await clickLabel(host, "Escolher a relíquia principal");
     await clickLabel(host, "Escolher Manopla da Sinergia");
     await clickLabel(host, "Escolher sacrifício 1");
-    expect(host.textContent).not.toContain("Martelo de Guerra");
-    expect(host.textContent).toContain("Orbe do Elemento");
+    expect(document.body.textContent).not.toContain("Martelo de Guerra");
+    expect(document.body.textContent).toContain("Orbe do Elemento");
   });
 });
 
 describe("relíquia criada fecha no botão e clicando fora", () => {
   test("fechar e clique fora dispensam a revelação", async () => {
     for (const mode of ["button", "outside"] as const) {
+      document.body.innerHTML = "";
       const player = makePlayer(
         [
           relic("main", "gauntlet-synergy", "common"),
@@ -329,7 +331,7 @@ describe("relíquia criada fecha no botão e clicando fora", () => {
       await clickLabel(host, "Escolher a relíquia principal");
       await clickLabel(host, "Escolher Manopla da Sinergia");
       await clickLabel(host, "Escolher sacrifício 1");
-      const adds = [...host.querySelectorAll("button")].filter((b) =>
+      const adds = [...document.querySelectorAll("button")].filter((b) =>
         b.getAttribute("aria-label")?.startsWith("Adicionar")
       );
       for (const add of adds)
@@ -340,7 +342,7 @@ describe("relíquia criada fecha no botão e clicando fora", () => {
       await clickText(host, "Fundir (3/3)");
       await waitFuseAnimation();
       random.mockRestore();
-      const created = host.querySelector(
+      const created = document.querySelector(
         '[aria-label^="Relíquia criada:"]'
       ) as HTMLElement;
       expect(created).toBeTruthy();
@@ -352,9 +354,10 @@ describe("relíquia criada fecha no botão e clicando fora", () => {
         });
       }
       expect(
-        host.querySelector('[aria-label^="Relíquia criada:"]')
+        document.querySelector('[aria-label^="Relíquia criada:"]')
       ).toBeNull();
       host.remove();
+      document.body.innerHTML = "";
     }
   }, 15000);
 });

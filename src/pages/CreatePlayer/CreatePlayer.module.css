@@ -265,60 +265,6 @@
   color: var(--color-gold-600);
 }
 
-/* ─── Setas de navegação ──────────────────────────────── */
-.navArrowBtn {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  background: none;
-  border: 1px solid color-mix(in srgb, var(--color-gold-600) 15%, transparent);
-  border-radius: var(--radius-sm);
-  color: color-mix(in srgb, var(--color-gold-600) 45%, transparent);
-  font-size: 2rem;
-  line-height: 1;
-  width: 34px;
-  height: 56px;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: border-color 0.2s, color 0.2s, background 0.2s;
-}
-
-.navArrowBtn:hover {
-  border-color: color-mix(in srgb, var(--color-gold-600) 40%, transparent);
-  color: var(--color-gold-600);
-  background: color-mix(in srgb, var(--color-gold-600) 6%, transparent);
-}
-
-.navLeft  { left: 6px; }
-.navRight { right: 6px; }
-
-/* ─── Dots ───────────────────────────────────────────── */
-.dots {
-  display: flex;
-  gap: 6px;
-  justify-content: center;
-  flex-shrink: 0;
-  margin-top: 4px;
-}
-
-.dot {
-  width: 6px;
-  height: 6px;
-  border-radius: var(--radius-round);
-  border: 1px solid color-mix(in srgb, var(--color-gold-600) 30%, transparent);
-  background: transparent;
-  cursor: pointer;
-  padding: 0;
-  transition: background 0.2s, border-color 0.2s;
-}
-
-.dotActive {
-  background: var(--color-gold-600);
-  border-color: var(--color-gold-600);
-}
-
 /* ─── Coluna 2: Especificações ───────────────────────── */
 .detailsColumn {
   min-height: 0;
@@ -664,7 +610,6 @@
 .container{height:100dvh;background:radial-gradient(ellipse 70% 45% at 50% -5%,color-mix(in srgb, var(--color-red-500) 20%, transparent),transparent 65%),var(--main-bg-gradient)}
 .imageContainer{height:min(38dvh,340px)}
 .nexianImage{object-fit:cover;object-position:center 16%}
-.navArrowBtn{width:52px;height:52px;min-width:52px;font-size:1.5rem}
 .input{font-size:16px;min-height:52px}
 .createButton{min-height:56px}
 @media (max-width:900px){
@@ -726,8 +671,6 @@
   .nexianName{font-size:1.05rem}
   .nexianTags{gap:.35rem;flex-wrap:nowrap;justify-content:center}
   .tag{padding:2px 8px;font-size:.56rem;white-space:nowrap}
-  .navArrowBtn{width:42px;height:42px;min-width:42px;font-size:1.2rem}
-  .dots{display:none}
   .detailsSection{margin-bottom:.55rem}
   .sectionTitle{font-size:.64rem;margin-bottom:.35rem}
   .statsGrid{grid-template-columns:1fr 1fr;gap:.3rem .6rem}
@@ -742,4 +685,26 @@
 }
 @media (max-height:500px) and (orientation:landscape){
   .createButton{font-size:.78rem;letter-spacing:1.2px;padding:.6rem 2.6rem .6rem .6rem}
+}
+
+/* Pular o tutorial (31/12): ghost abaixo da ação principal,
+   sem competir com ela. */
+.skipTutorialButton {
+  width: 100%;
+  margin-top: var(--space-2);
+  padding: var(--space-2);
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  background: transparent;
+  border: 1px solid var(--button-ghost-border, var(--color-gold-600));
+  border-radius: var(--radius-button);
+  color: var(--color-text-soft);
+  cursor: pointer;
+}
+
+.skipTutorialButton:hover {
+  color: var(--color-gold-300);
+  border-color: var(--color-gold-600);
 }

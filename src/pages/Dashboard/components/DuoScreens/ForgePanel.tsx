@@ -130,11 +130,19 @@ export default function ForgePanel({
   player,
   createPlayer,
   onGoRelics,
+  storyGuideStep = null,
+  storyGuideCardChosen = false,
+  onStoryGuideCardChosen,
 }: {
   player: Player;
   createPlayer: (props: PlayerProps) => void;
   /** Equipar a relíquia criada: leva à aba de relíquias. */
   onGoRelics?: () => void;
+  /** Guia pós-missão 2: passo 0 destaca o botão do deck e,
+   * depois de escolher o card, o botão Aprimorar. */
+  storyGuideStep?: number | null;
+  storyGuideCardChosen?: boolean;
+  onStoryGuideCardChosen?: () => void;
 }) {
   const humanLevel = player.activeNexian.level;
   const economy = player.economy;
@@ -348,6 +356,10 @@ export default function ForgePanel({
         })();
   const rolling = lastRoll?.cardName === selected.name ? lastRoll : null;
   const pickImproveCard = (card: NexianCard) => {
+    // Guia da história: só conta card escolhido de um deck.
+    if (storyGuideStep === 0 && listSource && listSource !== "all") {
+      onStoryGuideCardChosen?.();
+    }
     setSelectedName(card.name);
     setNotice("");
     setImproveHover(null);
@@ -748,7 +760,12 @@ export default function ForgePanel({
               <button
                 key={deck.id}
                 type="button"
-                className={`${styles.forgeSourceButton} ${listSource === deck.id ? styles.forgeSourceActive : ""} ${isActiveDeck ? styles.forgeSourceDeckActive : ""}`}
+                className={`${styles.forgeSourceButton} ${listSource === deck.id ? styles.forgeSourceActive : ""} ${isActiveDeck ? styles.forgeSourceDeckActive : ""} ${storyGuideStep === 0 && !storyGuideCardChosen && isActiveDeck ? styles.guideHighlight : ""}`}
+                data-guide-highlight={
+                  storyGuideStep === 0 && !storyGuideCardChosen && isActiveDeck
+                    ? "deck"
+                    : undefined
+                }
                 aria-pressed={listSource === deck.id}
                 aria-label={
                   isActiveDeck
@@ -1658,7 +1675,12 @@ export default function ForgePanel({
                 <div className={styles.forgeAction}>
                   <button
                     type="button"
-                    className={styles.forgeButton}
+                    className={`${styles.forgeButton} ${storyGuideStep === 0 && storyGuideCardChosen ? styles.guideHighlight : ""}`}
+                    data-guide-highlight={
+                      storyGuideStep === 0 && storyGuideCardChosen
+                        ? "improve"
+                        : undefined
+                    }
                     disabled={!affordable}
                     onClick={forge}
                   >

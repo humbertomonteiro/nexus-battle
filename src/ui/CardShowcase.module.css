@@ -4,7 +4,7 @@
 .backdrop {
   position: fixed;
   inset: 0;
-  z-index: 60;
+  z-index: var(--z-selector-backdrop);
   background: color-mix(in srgb, var(--color-black) 72%, transparent);
 }
 .panel {
@@ -12,7 +12,7 @@
   left: 0;
   right: 0;
   bottom: 0;
-  z-index: 61;
+  z-index: var(--z-selector-panel);
   max-height: 82dvh;
   display: flex;
   flex-direction: column;
@@ -27,6 +27,22 @@
   );
   box-shadow: var(--shadow-lg);
   animation: showcaseRise 0.34s cubic-bezier(0.22, 0.8, 0.24, 1);
+}
+/* Tela inteira (montar deck, 31/12): acima dos menus
+   laterais, faixa do deck flutuando no topo com Salvar/fechar
+   e o seletor preenchendo o resto — reserva no topo para a
+   faixa nunca esconder título, busca e filtros. */
+.fullScreen {
+  top: 0;
+  height: 100dvh;
+  max-height: none;
+  padding-top: var(--showcase-full-top-reserve);
+  border-top: none;
+  border-radius: var(--radius-none);
+}
+.fullScreen .body {
+  flex: 1;
+  min-height: 0;
 }
 /* Batalha: descansa acima da faixa de slots/habilidades, sem
    tapar os slots — trocar de slot refiltra sem fechar. */
@@ -331,7 +347,7 @@
 .hoverPreview {
   position: fixed;
   bottom: 10px;
-  z-index: 3000;
+  z-index: var(--z-hover-preview);
   display: flex;
   flex-direction: column;
   gap: 0.45rem;
@@ -350,7 +366,7 @@
 .pressOverlay {
   position: fixed;
   inset: 0;
-  z-index: 90;
+  z-index: var(--z-press-preview);
   display: grid;
   place-items: center;
   padding: 1rem;
@@ -400,6 +416,10 @@
   .panel {
     max-height: 90dvh;
     padding: 6px 10px calc(8px + env(safe-area-inset-bottom));
+  }
+  .fullScreen {
+    max-height: none;
+    padding-top: var(--showcase-full-top-reserve-compact);
   }
   .aboveStrip {
     bottom: 126px;

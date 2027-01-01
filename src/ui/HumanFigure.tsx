@@ -1,10 +1,7 @@
 import { useState } from "react";
 import type { HumanGender } from "../core/entities/Human";
+import { playerHumanArt } from "./nexianArt";
 import styles from "./HumanFigure.module.css";
-
-export function humanArt(gender: HumanGender): string {
-  return `/assets/human/alchemist-${gender}.webp`;
-}
 
 interface Props {
   gender: HumanGender;
@@ -13,7 +10,8 @@ interface Props {
 
 /**
  * The human alchemist standing in the scene (Humberto, 24/12):
- * transparent cutout art like the nexians. Until the binary art
+ * transparent cutout art like the nexians -- o masculino é o
+ * Aren novo, a mesma arte da história (30/12). Until the binary art
  * patch lands, a missing file falls back to a discreet silhouette
  * so the dashboard never shows a broken image.
  */
@@ -35,7 +33,7 @@ export default function HumanFigure({ gender, className = "" }: Props) {
         </svg>
       ) : (
         <img
-          src={humanArt(gender)}
+          src={playerHumanArt(gender)}
           alt=""
           draggable={false}
           className={styles.figure}

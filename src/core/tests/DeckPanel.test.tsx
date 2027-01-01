@@ -4,7 +4,7 @@ import DeckPanel from "../../pages/Dashboard/components/DuoScreens/DeckPanel";
 import { Nexian } from "../entities/Nexian";
 import { Player } from "../entities/Player";
 import { emptyEconomy } from "../services/Economy";
-import { starterCards } from "../../data/NexianCards";
+import { cardByName, starterCards } from "../../data/NexianCards";
 import { Nexians } from "../../data/NexiansData";
 
 /**
@@ -48,33 +48,38 @@ async function render(node: React.ReactNode): Promise<HTMLElement> {
 }
 
 const byLabel = (host: HTMLElement, label: string) =>
-  host.querySelector(`[aria-label="${label}"]`) as HTMLButtonElement | null;
+  document.querySelector(`[aria-label="${label}"]`) as HTMLButtonElement | null;
 const byText = (host: HTMLElement, text: string) =>
-  [...host.querySelectorAll("button")].find(
+  [...document.querySelectorAll("button")].find(
     (b) => b.textContent?.trim() === text
   ) as HTMLButtonElement | undefined;
 
 describe("aba decks redesenhada", () => {
+  beforeEach(() => {
+    // Seletores em portal no body (30/12): limpa sobras.
+    document.body.innerHTML = "";
+    window.localStorage.removeItem("nexus-story-tutorial");
+  });
   test("três boxes com total, tipos e mana; Usar fora do de batalha", async () => {
     const player = makePlayer();
     const host = await render(
       <DeckPanel player={player} createPlayer={() => {}} />
     );
 
-    expect(host.textContent).not.toContain("Toque num deck para\n          montar:");
+    expect(document.body.textContent).not.toContain("Toque num deck para\n          montar:");
     expect(byLabel(host, "Como funciona a montagem de deck")).toBeTruthy();
 
     // Três boxes, iniciante cheio e em batalha, outros vazios.
-    const boxes = [...host.querySelectorAll('[aria-label^="Montar "]')];
+    const boxes = [...document.querySelectorAll('[aria-label^="Montar "]')];
     expect(boxes).toHaveLength(3);
-    expect(host.textContent).toContain("Em batalha");
+    expect(document.body.textContent).toContain("Em batalha");
     // Tipos e mana com ícone + número no box do iniciante.
-    expect(host.querySelector('[title^="Elmo:"]')).toBeTruthy();
-    expect(host.querySelector('[title*="de mana"]')).toBeTruthy();
+    expect(document.querySelector('[title^="Elmo:"]')).toBeTruthy();
+    expect(document.querySelector('[title*="de mana"]')).toBeTruthy();
     // Gasto de mana igual aos tipos: grade fixa 5x2 por box
     // (custos 1 a 9 + HP), cristal com o gasto dentro e a
     // quantidade embaixo, zero apagado (Humberto, 28/12).
-    const manaGrids = host.querySelectorAll("[data-deck-mana-grid]");
+    const manaGrids = document.querySelectorAll("[data-deck-mana-grid]");
     expect(manaGrids).toHaveLength(3);
     for (const grid of manaGrids) {
       expect(grid.children).toHaveLength(10);
@@ -89,7 +94,7 @@ describe("aba decks redesenhada", () => {
     expect(manaGrids[1].textContent).not.toContain("Sem cards aqui");
 
     // Usar só nos decks que não estão em batalha.
-    const usar = [...host.querySelectorAll("button")].filter(
+    const usar = [...document.querySelectorAll("button")].filter(
       (b) => b.textContent?.trim() === "Usar"
     );
     expect(usar).toHaveLength(2);
@@ -97,7 +102,7 @@ describe("aba decks redesenhada", () => {
       byLabel(host, "Usar Deck 2 em batalha")!.click();
     });
     expect(player.activeDeckId).toBe("deck-2");
-    expect(host.textContent).toContain("Deck 2 agora é o deck de batalha.");
+    expect(document.body.textContent).toContain("Deck 2 agora é o deck de batalha.");
   });
 
   test("clicar abre os dois mostradores; escolher sobe em card, tirar é embaixo, salvar fecha", async () => {
@@ -116,19 +121,19 @@ describe("aba decks redesenhada", () => {
       byLabel(host, "Montar Deck 2, 0 de 14 cards")!.click();
     });
     // Cima vazio (tipos com ícones) + baixo aberto com cards.
-    expect(host.querySelector("[data-deck-top-strip]")).toBeTruthy();
-    expect(host.textContent).toContain("Sem cards aqui — escolha embaixo");
-    expect(host.querySelector("[data-card-showcase]")).toBeTruthy();
+    expect(document.querySelector("[data-deck-top-strip]")).toBeTruthy();
+    expect(document.body.textContent).toContain("Sem cards aqui — escolha embaixo");
+    expect(document.querySelector("[data-card-showcase]")).toBeTruthy();
     expect(byLabel(host, "Pôr Espada Curta no deck")).toBeTruthy();
-    expect(host.querySelector("[data-deck-top-types]")).toBeTruthy();
+    expect(document.querySelector("[data-deck-top-types]")).toBeTruthy();
 
     // Escolher sobe para o de cima e o de baixo continua aberto.
     await act(async () => {
       byLabel(host, "Pôr Espada Curta no deck")!.click();
     });
-    expect(host.querySelector("[data-card-showcase]")).toBeTruthy();
+    expect(document.querySelector("[data-card-showcase]")).toBeTruthy();
     expect(byLabel(host, "Ver Espada Curta ampliada")).toBeTruthy();
-    expect(host.textContent).toContain("1/1 no deck");
+    expect(document.body.textContent).toContain("1/1 no deck");
 
     await act(async () => {
       byLabel(host, "Pôr Elmo de Ferro no deck")!.click();
@@ -148,12 +153,12 @@ describe("aba decks redesenhada", () => {
     await act(async () => {
       byText(host, "Salvar deck")!.click();
     });
-    expect(host.querySelector("[data-deck-top-strip]")).toBeNull();
-    expect(host.querySelector("[data-card-showcase]")).toBeNull();
+    expect(document.querySelector("[data-deck-top-strip]")).toBeNull();
+    expect(document.querySelector("[data-card-showcase]")).toBeNull();
     expect(player.decks.find((d) => d.id === "deck-2")!.cards).toEqual([
       "Elmo de Ferro",
     ]);
-    expect(host.textContent).toContain("Deck 2 salvo com 1 carta(s).");
+    expect(document.body.textContent).toContain("Deck 2 salvo com 1 carta(s).");
     expect(saved).toBeGreaterThan(0);
   });
 
@@ -171,18 +176,18 @@ describe("aba decks redesenhada", () => {
     await act(async () => {
       byLabel(host, "Fechar montagem sem salvar")!.click();
     });
-    expect(host.textContent).toContain("Sair sem salvar?");
+    expect(document.body.textContent).toContain("Sair sem salvar?");
     await act(async () => {
       byText(host, "Continuar montando")!.click();
     });
-    expect(host.querySelector("[data-card-showcase]")).toBeTruthy();
+    expect(document.querySelector("[data-card-showcase]")).toBeTruthy();
 
     // Filtro lendária: nenhum inicial é lendário, slot avisa.
     await act(async () => {
       byLabel(host, "Filtrar: Lendária")!.click();
     });
-    expect(host.querySelector("[data-empty-card-slot]")).toBeTruthy();
-    expect(host.textContent).toContain("Filtro aplicado");
+    expect(document.querySelector("[data-empty-card-slot]")).toBeTruthy();
+    expect(document.body.textContent).toContain("Filtro aplicado");
     await act(async () => {
       byText(host, "Limpar filtros")!.click();
     });
@@ -206,13 +211,13 @@ describe("aba decks redesenhada", () => {
     await act(async () => {
       dismantle!.click();
     });
-    expect(host.textContent).toContain("Deseja realmente desmontar esse card?");
+    expect(document.body.textContent).toContain("Deseja realmente desmontar esse card?");
     const help = byLabel(host, "O que é desmontar");
     expect(help).toBeTruthy();
     await act(async () => {
       help!.click();
     });
-    expect(host.textContent).toContain("material de forja");
+    expect(document.body.textContent).toContain("material de forja");
     const before = player.cardsAcquired.filter(
       (c) => c.name === "Elmo de Ferro"
     ).length;
@@ -222,7 +227,7 @@ describe("aba decks redesenhada", () => {
     expect(
       player.cardsAcquired.filter((c) => c.name === "Elmo de Ferro").length
     ).toBe(before - 1);
-    expect(host.textContent).toContain("Elmo de Ferro desmontada");
+    expect(document.body.textContent).toContain("Elmo de Ferro desmontada");
   });
 
   test("mobile: clique põe, clique no selecionado tira; detalhe só pressionando", async () => {
@@ -245,14 +250,14 @@ describe("aba decks redesenhada", () => {
       await act(async () => {
         byLabel(host, "Pôr Espada Curta no deck")!.click();
       });
-      expect(host.querySelector("[data-card-press-preview]")).toBeNull();
-      expect(host.textContent).toContain("1/1 no deck");
+      expect(document.querySelector("[data-card-press-preview]")).toBeNull();
+      expect(document.body.textContent).toContain("1/1 no deck");
       expect(byLabel(host, "Ver Espada Curta ampliada")).toBeTruthy();
       // Clique no já selecionado tira do deck.
       await act(async () => {
         byLabel(host, "Tirar Espada Curta do deck")!.click();
       });
-      expect(host.textContent).toContain("0/1 no deck");
+      expect(document.body.textContent).toContain("0/1 no deck");
       expect(byLabel(host, "Ver Espada Curta ampliada")).toBeNull();
 
       // Pressionar: detalhe aparece; soltar fecha e o clique
@@ -264,22 +269,113 @@ describe("aba decks redesenhada", () => {
         );
         await new Promise((resolve) => setTimeout(resolve, 420));
       });
-      expect(host.querySelector("[data-card-press-preview]")).toBeTruthy();
+      const pressPreview = document.querySelector(
+        "[data-card-press-preview]"
+      );
+      expect(pressPreview).toBeTruthy();
+      // Portal no body como o seletor: detalhe nunca atrás dele.
+      expect(pressPreview?.parentElement).toBe(document.body);
       await act(async () => {
         window.dispatchEvent(new Event("pointerup"));
       });
-      expect(host.querySelector("[data-card-press-preview]")).toBeNull();
+      expect(document.querySelector("[data-card-press-preview]")).toBeNull();
       await act(async () => {
         pick.click();
       });
-      expect(host.textContent).toContain("0/1 no deck");
+      expect(document.body.textContent).toContain("0/1 no deck");
       // Clique seguinte seleciona normalmente.
       await act(async () => {
         pick.click();
       });
-      expect(host.textContent).toContain("1/1 no deck");
+      expect(document.body.textContent).toContain("1/1 no deck");
     } finally {
       window.matchMedia = original;
     }
+  });
+
+  test("tutorial da história guia montar o deck até salvar; seletor em portal", async () => {
+    window.localStorage.setItem(
+      "nexus-story-tutorial",
+      JSON.stringify({
+        kind: "deck",
+        speaker: "Edran Veyl",
+        text: "Ganhou um escudo bom. Agora edite o deck.",
+        button: "Editar o deck",
+      })
+    );
+    const player = makePlayer();
+    const host = await render(
+      <DeckPanel player={player} createPlayer={() => {}} />
+    );
+    const guide = document.querySelector("[data-story-deck-guide]");
+    expect(guide?.textContent).toContain("Edran Veyl");
+    expect(guide?.textContent).toContain("Em batalha");
+
+    const box = document.querySelector(
+      '[aria-label^="Montar Deck Iniciante"]'
+    ) as HTMLButtonElement;
+    await act(async () => box.click());
+    // Seletor e faixa de cima em portal no body: nunca atrás
+    // dos menus laterais (30/12).
+    const showcase = document.querySelector("[data-card-showcase]");
+    expect(showcase?.parentElement).toBe(document.body);
+    // Montar deck é tela inteira acima dos menus (31/12);
+    // os outros seletores entram um por um depois.
+    expect(showcase?.getAttribute("data-showcase-placement")).toBe(
+      "fullScreen"
+    );
+    const strip = document.querySelector("[data-deck-top-strip]");
+    expect(strip?.parentElement).toBe(document.body);
+    expect(
+      document.querySelector("[data-story-deck-guide]")?.textContent
+    ).toContain("Salvar deck");
+
+    const save = byText(host, "Salvar deck")!;
+    await act(async () => save.click());
+    expect(document.querySelector("[data-story-deck-guide]")).toBeNull();
+    expect(window.localStorage.getItem("nexus-story-tutorial")).toBeNull();
+  });
+  test("missão 1: salvar exige o escudo e entrega o guia do manual", async () => {
+    window.localStorage.setItem(
+      "nexus-story-tutorial",
+      JSON.stringify({
+        kind: "deck",
+        speaker: "Edran Veyl",
+        text: "Abra seu deck e adicione o escudo que acabou de receber.",
+        button: "EDITAR ARSENAL",
+        rewardCard: "Escudo de Basalto",
+        manualAfterDeck: true,
+      })
+    );
+    const player = makePlayer();
+    player.addCard(cardByName("Escudo de Basalto")!);
+    const host = await render(
+      <DeckPanel player={player} createPlayer={() => {}} />
+    );
+    const box = document.querySelector(
+      '[aria-label^="Montar Deck Iniciante"]'
+    ) as HTMLButtonElement;
+    await act(async () => box.click());
+    expect(
+      document.querySelector("[data-story-deck-guide]")?.textContent
+    ).toContain("Escudo de Basalto");
+
+    const save = byText(host, "Salvar deck")!;
+    await act(async () => save.click());
+    expect(document.body.textContent).toContain(
+      "Adicione o Escudo de Basalto ao deck antes de salvar."
+    );
+    expect(document.querySelector("[data-card-showcase]")).toBeTruthy();
+
+    const shield = document.querySelector(
+      '[aria-label="Pôr Escudo de Basalto no deck"]'
+    ) as HTMLButtonElement;
+    expect(shield).toBeTruthy();
+    await act(async () => shield.click());
+    await act(async () => byText(host, "Salvar deck")!.click());
+    expect(document.querySelector("[data-story-deck-guide]")).toBeNull();
+    expect(
+      JSON.parse(window.localStorage.getItem("nexus-story-tutorial")!)
+    ).toEqual({ kind: "manual", step: 0 });
   });
 });
