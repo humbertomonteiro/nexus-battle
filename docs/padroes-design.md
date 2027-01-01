@@ -469,11 +469,11 @@ Antes de escrever CSS novo, procure o componente que já resolve:
   mobile com slots, skills e ordem do turno menores;
   Topo da batalha (01/01): sem info "provável"; histórico é
   ícone à esquerda da placa do inimigo, espelhando manual +
-  menu ao lado da placa do jogador; ordem do turno só com a
-  figura, maior (`--battle-turn-figure`), clicável para ver
-  nome e velocidade embaixo (×2 da ação extra em selo);
-  centro (round/ordem) mais baixo (`--battle-top-center-top`)
-  para as estrelas da história não cobrirem as infos;
+  menu ao lado da placa do jogador; plaquinhas de turno como
+  antes (figura, nome e vel, ×2 da ação extra na plaquinha) e
+  round no topo; quem desce são as estrelas da história
+  (`--battle-story-stars-top`), abaixo deles, para não
+  cobrirem as infos;
 - Fechar box (30/12): **sempre o ✕ no canto superior direito**
   do box/popup/detalhe (`--box-close-*` no root), em todo lugar
   — efeito, CardZoom, detalhes da placa, histórico, sair.

@@ -232,18 +232,21 @@ describe("Reação direta no slot", () => {
     expect(arena).not.toContain("vsCrest");
     expect(arena).not.toContain(">VS<");
     // Topo da batalha (01/01): sem "provável", histórico à
-    // esquerda da placa do inimigo, ordem só com a figura
-    // clicável (nome/vel embaixo) e centro mais baixo para
-    // as estrelas da história.
+    // esquerda da placa do inimigo, plaquinhas de turno como
+    // antes (figura, nome e vel) e round no topo; quem desce
+    // são as estrelas da história.
     expect(arena).not.toContain("Provável");
     expect(arena).not.toContain("enemyIntent");
     expect(arena).toContain("data-battle-history-icon");
     expect(arena).toContain("battleHistoryFloat");
-    expect(arena).toContain("data-turn-queue-figure");
-    expect(arena).toContain("data-turn-queue-info");
-    expect(arena).toContain("setTurnInfoKey(infoOpen ? null : infoKey)");
-    expect(arenaCss).toContain("var(--battle-top-center-top)");
-    expect(arenaCss).toContain("var(--battle-turn-figure)");
+    expect(arena).toContain("styles.turnQueueVel");
+    expect(arena).not.toContain("data-turn-queue-figure");
+    expect(arena).not.toContain("data-turn-queue-info");
+    expect(arena).not.toContain("setTurnInfoKey");
+    expect(arenaCss).toContain("var(--battle-story-stars-top)");
+    expect(arenaCss).toContain("var(--battle-story-stars-top-compact)");
+    expect(arenaCss).not.toContain("var(--battle-top-center-top)");
+    expect(arenaCss).not.toContain("var(--battle-turn-figure)");
     const slots = readFileSync(
       "src/pages/BattleArena/EquipmentSlots.tsx",
       "utf8",
