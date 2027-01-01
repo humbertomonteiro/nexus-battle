@@ -541,7 +541,7 @@ export class Nexian {
       return { raw, effective: softDefense(raw, pierces) };
     }
 
-    // Precisão: teto efetivo 120, reserva contra debuff.
+    // Precisão: teto efetivo 120; acima de 100 cancela vel no desvio natural.
     if (stat === "accuracy") {
       return { raw, effective: softAccuracy(raw) };
     }

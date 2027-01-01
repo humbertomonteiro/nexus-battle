@@ -207,16 +207,25 @@ describe("precisão (accuracy)", () => {
     expect(nexian.getEffectiveStat("vel")).toBeLessThan(velBefore);
   });
 
-  test("precisão baixa aumenta a chance de errar; acima de 100 é reserva (teto suave 28/12)", () => {
+  test("precisão baixa aumenta o erro; acima de 100 cancela vel do desvio natural até metade", () => {
     const attacker = freshNexian(0);
     const defender = freshNexian(1);
     const actor = new BattleActor(new EffectManager(), new PassiveManager());
     const base = actor.missChance(attacker, defender);
     attacker.stats.accuracy = 70;
     expect(actor.missChance(attacker, defender)).toBeGreaterThan(base);
+    // Lente de Mira: 112 cancela 12 de vel só nesta parcela.
+    attacker.stats.accuracy = 112;
+    const defenderVel = defender.getEffectiveStat("vel");
+    expect(actor.missChance(attacker, defender)).toBeCloseTo(
+      0.34 * Math.max(defenderVel / 2, defenderVel - 12) * (1 + defender.level / 100)
+    );
+    expect(actor.missChance(attacker, defender)).toBeLessThan(base);
+    // Teto efetivo 120: excesso 20, mas a parcela natural nunca
+    // cai abaixo da metade -- passiva/perneiras rolam por fora.
     attacker.stats.accuracy = 130;
     expect(attacker.getEffectiveStat("accuracy")).toBe(120);
-    expect(actor.missChance(attacker, defender)).toBe(base);
+    expect(actor.missChance(attacker, defender)).toBeCloseTo(base / 2);
     attacker.stats.accuracy = 10;
     expect(actor.missChance(attacker, defender)).toBeLessThanOrEqual(50);
   });
