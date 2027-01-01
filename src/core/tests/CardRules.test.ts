@@ -327,8 +327,8 @@ describe("reações 26/12 em batalha", () => {
 
   test("elmo do atacante anula o desvio pagando duração e sinergia", () => {
     // 0,29: perneira rara desvia (30%) e a evasão por velocidade
-    // não salva depois -- precisão acima de 100 é só reserva
-    // contra debuff desde o teto suave (28/12).
+    // não salva depois, mesmo com a Lente cancelando vel no
+    // desvio natural (01/01); a reação das perneiras não muda.
     jest.spyOn(Math, "random").mockReturnValue(0.29);
     const p1 = makeNexian("Atacante", "drakony", 19);
     // Drakony, não Kheprid: o Veneno derrubaria a vel do atacante

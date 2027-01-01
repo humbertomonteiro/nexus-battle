@@ -522,9 +522,12 @@ export class BattleActor {
   }
 
   /**
-   * Accuracy vs evasion: base accuracy 100 keeps the old dodge feel;
-   * accuracy buffs/debuffs shift the miss chance by 0.7pp per point,
-   * clamped so hits never become guaranteed or hopeless.
+   * Accuracy vs evasion: base accuracy 100 keeps the old dodge feel.
+   * Below 100, each missing point adds 0.7pp of miss chance. Above
+   * 100, each excess point cancels 1 point of the target's speed in
+   * this natural-dodge calculation only (Humberto, 01/01), never
+   * cutting that speed parcel below half. People passives and the
+   * greaves reaction roll separately and are not reduced here.
    */
   missChance(attacker: Nexian, target: Nexian, skill?: Skill): number {
     // Fase 5.5: agility merged into speed (base vel absorbed half
@@ -532,15 +535,16 @@ export class BattleActor {
     // calibrated to land near the old 0.4*agility + 0.2*vel feel.
     // Propulsão (28/12) ignores half the speed dodge: momentum
     // closes the gap before the target slips away.
+    const accuracy = attacker.getEffectiveStat("accuracy");
+    const targetVel = target.getEffectiveStat("vel");
+    const accuracyExcess = Math.max(0, accuracy - 100);
+    const dodgeVel = Math.max(targetVel / 2, targetVel - accuracyExcess);
     const dodgeChance =
       0.34 *
-      target.getEffectiveStat("vel") *
+      dodgeVel *
       (1 + target.level / 100) *
       (skill?.category === "propulsion" ? 0.5 : 1);
-    // Precisão acima de 100 é reserva contra debuff (teto suave
-    // 28/12): não reduz a chance de errar, só absorve redução.
-    const accuracyShift =
-      (100 - Math.min(100, attacker.getEffectiveStat("accuracy"))) * 0.7;
+    const accuracyShift = Math.max(0, 100 - accuracy) * 0.7;
     return Math.max(0, Math.min(50, dodgeChance + accuracyShift));
   }
 

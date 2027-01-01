@@ -258,7 +258,9 @@ Não faça design “de qualquer jeito” nem recrie um padrão local para uma t
   mana sobrando e sem comer o próximo turno, ativa com espaço
   ou arma para descartar e inativa com escudo nos dois slots;
   sem símbolo de reação no card; perneira nunca tem debuff de
-  velocidade. Seletores/popups acima dos menus laterais
+  velocidade. Precisão acima de 100 (01/01): cada ponto cancela
+  1 de vel só no desvio natural, sem cortar essa parcela abaixo
+  da metade; Instinto/Ilusão e reação das perneiras não mudam. Seletores/popups acima dos menus laterais
   (`--z-selector-*`): `CardShowcase`, faixa de cima do deck e detalhe
   de card (hover/pressionar) em portal no `body` — detalhe
   fora do portal fica atrás do seletor (forja 30/12);

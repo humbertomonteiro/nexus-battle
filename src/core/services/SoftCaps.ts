@@ -12,8 +12,9 @@
  *   redução máxima 50 (defesa bruta 50 -> 38,75 efetivo).
  * - Velocidade: ordem de turno usa o valor cheio; só o cálculo
  *   da ação extra amolece o bônus acima de +30% da base (metade).
- * - Precisão: teto efetivo 120, reserva contra debuff -- acima
- *   de 100 não reduz a chance de errar (ver BattleActor).
+ * - Precisão: teto efetivo 120; acima de 100, cada ponto cancela
+ *   1 de vel só no desvio natural, sem cortar essa parcela abaixo
+ *   da metade (ver BattleActor).
  * - Crítico: até 20 cheio, 21-35 metade, 36-50 um quarto
  *   (bruto 50 -> 31,25 efetivo).
  * - Resistência: a redução elemental (metade dos pontos, teto
@@ -106,7 +107,7 @@ export function softResistance(rawResistance: number, pierces = false): number {
   );
 }
 
-/** Precisão bruta -> efetiva (reserva contra debuff, teto 120). */
+/** Precisão bruta -> efetiva (teto 120; excesso cancela vel no desvio natural). */
 export function softAccuracy(rawAccuracy: number): number {
   return Math.min(120, rawAccuracy);
 }

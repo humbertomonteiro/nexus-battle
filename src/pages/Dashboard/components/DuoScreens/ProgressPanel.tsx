@@ -46,7 +46,7 @@ const STAT_HELP: Record<BuildStatRow["stat"], string> = {
   vel:
     "Manda na ordem do turno com o valor cheio e na esquiva: 0,34 × Velocidade × (1 + nível/100). Dobro efetivo do oponente mais lento dá ação extra, 1 por round e com sinergia pela metade; no cálculo da ação extra, bônus acima de +30% da base vale metade.",
   accuracy:
-    "100 é o normal. Abaixo de 100, cada ponto soma 0,7% de chance de errar. Acima de 100 é reserva contra debuff, teto efetivo 120: não reduz a esquiva do alvo.",
+    "100 é o normal. Abaixo de 100, cada ponto soma 0,7% de chance de errar. Acima de 100, cada ponto cancela 1 de Velocidade do alvo só no desvio natural, sem reduzir essa parcela a menos da metade. Não afeta passiva de desvio nem reação das perneiras. Teto efetivo 120.",
   critical:
     "Chance efetiva de crítico, que causa 1,5× o dano. Teto suave: até 20 vale cheio, 21–35 vale metade e 36–50 vale um quarto.",
   resistance:
@@ -156,7 +156,7 @@ export default function ProgressPanel({ player }: { player: Player }) {
           <strong>bruto → efetivo</strong>, o teto suave amoleceu o
           excesso: Defesa/Crítico/Resistência e o % de ATK valem
           menos depois da faixa cheia, Precisão para em 120
-          (reserva contra debuff) e a ação extra amolece o bônus
+          (excesso cancela vel no desvio natural) e a ação extra amolece o bônus
           de Velocidade acima de +30% da base. Poder resume a
           build para comparar montagens do mesmo nexian.
         </HelpTip>
