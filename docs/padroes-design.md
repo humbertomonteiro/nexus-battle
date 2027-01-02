@@ -602,8 +602,15 @@ encerramento/fim de missão.
 - Fases 6+ em breve (31/12, fechamento do PR #47): jogável só o capítulo 1 (1-5); da fase 6 em diante o mapa mostra "Em breve" sem título/spoiler, bloqueada no núcleo (`STORY_PLAYABLE_THROUGH`/`storyStageComingSoon` em `storyStageUnlocked`) — vale mapa, URL direta `?fase=` e botão Próxima fase (some no fim da fase 5), mesmo com anterior concluída, save antigo ou tutorial pulado. Conteúdo dos capítulos 2-4 continua no código, só não abre.
 
 ## Builds do alquimista (01/01)
-- Painel de decks mostra só o deck de batalha; manas sem
-  carta escondem. Ao lado, especializações com ícone da
-  peça, barra dourada (`--build-*`), cartas válidas e o que
-  falta; alcunha e grau acima da tabela. Botão Trocar deck
-  passa para o próximo dos três decks.
+- Painel de decks mostra só o deck de batalha; mana na grade
+  de 5 colunas escondendo só custos ausentes, ícones de tipo
+  sempre visíveis e rolagem só no Y. Botão Trocar deck no
+  topo, extremo direito ao lado dos ícones de reação, esconde
+  as especializações e mostra os três decks para escolher.
+  Quadro "Especializações" + só o número; item ícone +
+  alcunha + selo redondo do grau (`--build-*`), barra dourada
+  e só a próxima exigência, sem cartas válidas. Mais de uma
+  conquistada: botão Ativar escolhe a que vale, salvo no deck.
+  Clicar abre detalhes com todos os graus (atual/próximo
+  destacados, futuros apagados, ✕ superior direito). Alcunha
+  acompanha o primeiro nome em todo rótulo.

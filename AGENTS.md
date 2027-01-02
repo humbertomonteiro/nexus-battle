@@ -299,8 +299,22 @@ Humberto antes de implementar. Se o padrão mudar, atualize
 ## Builds do alquimista (01/01)
 - Alcunha vem do deck usado em batalha, sem build secundária;
   três decks, três alcunhas. Grau I: 3 cartas da peça a 30%+;
-  II: 4 a 50%+; III: 5, uma a 100% e outras a 70%+.
-- Aba Decks: só o deck ativo no painel (manas sem carta
-  escondem), botão Trocar deck, especialização ao lado com
-  ícones das peças, barras e alcunha+grau acima da tabela.
+  II: 4 a 50%+; III: 5, uma a 100% e outras a 70%+. Com mais
+  de uma conquistada no deck, botão Ativar escolhe qual vale e
+  a escolha persiste naquele deck (`buildPiece` no slot);
+  batalha lê a escolha, e se ela deixar de estar conquistada
+  cai para a de maior grau. Alcunha acompanha o primeiro nome
+  em todo rótulo (`displayName`: "Humberto, Defensor"), sem
+  alterar nome salvo nem falas da história.
+- Aba Decks: só o deck ativo no painel, mana na grade de 5
+  colunas escondendo só custos ausentes (ícones de tipo nunca
+  somem; box rola no Y, nunca X). Botão Trocar deck no topo,
+  extremo direito ao lado dos ícones de reação: esconde as
+  especializações e mostra os três decks para escolher, sem
+  frase de deck em batalha. Quadro "Especializações" + só o
+  número; item é ícone + alcunha + selo redondo do grau (sem
+  nome da peça nem cartas válidas), barra e só a próxima
+  exigência embaixo. Clicar abre detalhes com todos os graus,
+  atual e próximo destacados, futuros apagados, ✕ superior
+  direito.
 - Efeitos e números em `src/core/services/AlchemistBuilds.ts`.

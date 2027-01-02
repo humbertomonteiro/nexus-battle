@@ -206,7 +206,7 @@ export default function UserPage() {
             )}
             <div className={styles.identityName}>
               <span className={styles.userLabel}>Guerreiro</span>
-              <h1 className={styles.userName}>{player.name}</h1>
+              <h1 className={styles.userName}>{player.displayName}</h1>
               <span className={styles.level}>NÍVEL {partner.level}</span>
             </div>
           </div>

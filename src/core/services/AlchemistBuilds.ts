@@ -5,8 +5,10 @@ import type { EquipmentSlot, NexianCard } from "../types/CardsTypes";
  * usado em batalha -- sem build secundária; três decks, três
  * alcunhas possíveis. Grau I: 3 cartas da peça a 30%+ de
  * aprimoramento; II: 4 a 50%+; III: 5, uma a 100% e as outras
- * a 70%+. A ativa é a de maior grau (empate: mais cartas
- * válidas, depois mais cartas da peça).
+ * a 70%+. Sem escolha salva, a ativa é a de maior grau
+ * (empate: mais cartas válidas, depois mais cartas da peça);
+ * com mais de uma conquistada no deck, o jogador pode ativar
+ * outra e a escolha fica salva naquele deck (02/01).
  */
 
 export type BuildPiece =
@@ -22,6 +24,9 @@ export type BuildGrade = 0 | 1 | 2 | 3;
 export interface BuildDefinition {
   piece: BuildPiece;
   label: string;
+  /** Plural da peça p/ a exigência curta ("Aprimore 3 escudos…"). */
+  plural: string;
+  article: "um" | "uma";
   slot: EquipmentSlot;
   /** Alcunha por grau (I, II, III), nomes do Humberto. */
   nicknames: [string, string, string];
@@ -32,6 +37,8 @@ export const BUILD_DEFINITIONS: BuildDefinition[] = [
   {
     piece: "shield",
     label: "Escudo",
+    plural: "escudos",
+    article: "um",
     slot: "leftHand",
     nicknames: ["Defensor", "Guardião de Ferro", "Bastião"],
     effects: [
@@ -43,6 +50,8 @@ export const BUILD_DEFINITIONS: BuildDefinition[] = [
   {
     piece: "chest",
     label: "Peitoral",
+    plural: "peitorais",
+    article: "um",
     slot: "chest",
     nicknames: ["A Fortaleza Viva", "O Colosso", "O Inquebrável"],
     effects: [
@@ -54,6 +63,8 @@ export const BUILD_DEFINITIONS: BuildDefinition[] = [
   {
     piece: "helmet",
     label: "Elmo",
+    plural: "elmos",
+    article: "um",
     slot: "head",
     nicknames: ["O Observador", "Olho de Predador", "O Oráculo de Guerra"],
     effects: [
@@ -65,6 +76,8 @@ export const BUILD_DEFINITIONS: BuildDefinition[] = [
   {
     piece: "greaves",
     label: "Perneiras",
+    plural: "perneiras",
+    article: "uma",
     slot: "legs",
     nicknames: ["O Andarilho Espectral", "Sombra Errante", "O Fantasma"],
     effects: [
@@ -76,6 +89,8 @@ export const BUILD_DEFINITIONS: BuildDefinition[] = [
   {
     piece: "gauntlets",
     label: "Manoplas",
+    plural: "manoplas",
+    article: "uma",
     slot: "arms",
     nicknames: ["O Retribuidor", "Devorador de Golpes", "O Punho da Vingança"],
     effects: [
@@ -87,6 +102,8 @@ export const BUILD_DEFINITIONS: BuildDefinition[] = [
   {
     piece: "weapon",
     label: "Arma",
+    plural: "armas",
+    article: "uma",
     slot: "rightHand",
     nicknames: ["O Ceifador", "O Destruidor", "O Aniquilador"],
     effects: [
@@ -175,15 +192,49 @@ export function evaluateBuilds(cards: NexianCard[]): BuildProgress[] {
   });
 }
 
-/** Build ativa do deck: maior grau, sem secundária. */
-export function activeBuild(cards: NexianCard[]): BuildProgress | null {
-  const ranked = evaluateBuilds(cards)
-    .filter((b) => b.grade > 0)
-    .sort(
-      (a, b) =>
-        b.grade - a.grade || b.valid - a.valid || b.total - a.total
+/**
+ * Build ativa do deck: sem secundária. Com escolha salva
+ * naquele deck ela vale enquanto estiver conquistada; se
+ * deixar de estar (deck editado), cai para a conquistada de
+ * maior grau. Sem escolha, maior grau direto.
+ */
+export function activeBuild(
+  cards: NexianCard[],
+  chosenPiece?: BuildPiece | null
+): BuildProgress | null {
+  const conquered = evaluateBuilds(cards).filter((b) => b.grade > 0);
+  if (chosenPiece) {
+    const chosen = conquered.find(
+      (b) => b.definition.piece === chosenPiece
     );
+    if (chosen) return chosen;
+  }
+  const ranked = [...conquered].sort(
+    (a, b) => b.grade - a.grade || b.valid - a.valid || b.total - a.total
+  );
   return ranked[0] ?? null;
+}
+
+/** Exigência curta do próximo grau, p/ a linha da especialização. */
+export function buildRequirementText(build: BuildProgress): string {
+  if (build.grade >= 3) return "Grau III concluído";
+  const { plural, article } = build.definition;
+  const base = `Aprimore ${build.needed} ${plural} em ${build.percent}%`;
+  return build.nextGrade === 3 ? `${base}, ${article} em 100%` : base;
+}
+
+/**
+ * Nome exibido como rótulo (02/01): primeiro nome + alcunha
+ * ativa ("Humberto, Defensor"). Sem alcunha, o nome salvo
+ * inteiro, como antes. Não altera o nome salvo nem falas.
+ */
+export function displayNameWithNickname(
+  name: string,
+  nickname: string | null | undefined
+): string {
+  if (!nickname) return name;
+  const first = name.trim().split(/\s+/)[0] || name;
+  return `${first}, ${nickname}`;
 }
 
 export function buildGradeFor(

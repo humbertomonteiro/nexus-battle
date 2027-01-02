@@ -475,7 +475,11 @@ describe("telas da dupla", () => {
     // balão com stats permitidos e reação; elmo só perneiras.
     const guide = document.querySelector("[data-equipment-guide]");
     expect(guide).toBeTruthy();
-    expect(guide!.querySelectorAll("button")).toHaveLength(6);
+    // Seis ícones de reação + Trocar deck no extremo direito (02/01).
+    expect(guide!.querySelectorAll("button")).toHaveLength(7);
+    expect(
+      guide!.querySelector('[aria-label="Trocar de deck"]')
+    ).toBeTruthy();
     const helmet = guide!.querySelector(
       '[aria-label="Elmo: stats e reação"]'
     ) as HTMLButtonElement;

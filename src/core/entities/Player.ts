@@ -65,6 +65,13 @@ import {
 } from "../services/CardCreation";
 import { materialById } from "../services/Economy";
 import {
+  activeBuild,
+  displayNameWithNickname,
+  evaluateBuilds,
+  type BuildPiece,
+  type BuildProgress,
+} from "../services/AlchemistBuilds";
+import {
   permanentEvolutionCost,
   type PermanentEvolutionCost,
 } from "../services/NexianEvolution";
@@ -122,7 +129,19 @@ export interface DeckSlot {
   id: string;
   name: string;
   cards: string[];
+  /** Especialização escolhida neste deck (02/01), quando há
+   *  mais de uma conquistada; ausente = maior grau. */
+  buildPiece?: BuildPiece;
 }
+
+const BUILD_PIECES: BuildPiece[] = [
+  "shield",
+  "chest",
+  "helmet",
+  "greaves",
+  "gauntlets",
+  "weapon",
+];
 
 export const DECK_SLOT_DEFS = [
   { id: "starter", name: "Deck Iniciante" },
@@ -155,6 +174,9 @@ export function normalizeDecks(
       cards: names.filter(
         (name): name is string => typeof name === "string" && name.length > 0
       ),
+      buildPiece: BUILD_PIECES.includes(entry?.buildPiece as BuildPiece)
+        ? entry?.buildPiece
+        : undefined,
     };
   });
 }
@@ -321,6 +343,22 @@ export class Player {
 
   get name() {
     return this.props.name;
+  }
+
+  /** Build ativa do deck de batalha, com a escolha salva nele. */
+  get activeBuild(): BuildProgress | null {
+    return activeBuild(this.props.deckBattle, this.activeDeck.buildPiece);
+  }
+
+  /**
+   * Nome como rótulo (02/01): primeiro nome + alcunha ativa
+   * do deck de batalha; sem alcunha, o nome salvo inteiro.
+   */
+  get displayName(): string {
+    return displayNameWithNickname(
+      this.props.name,
+      this.activeBuild?.nickname
+    );
   }
 
   get nexianSquad() {
@@ -861,6 +899,26 @@ export class Player {
     if (!this.props.decks?.some((d) => d.id === deckId)) return false;
     this.props.activeDeckId = deckId;
     this.syncActiveDeck();
+    return true;
+  }
+
+  /**
+   * Escolhe a especialização ativa de um deck (02/01): só
+   * vale peça já conquistada naquele deck; a escolha persiste
+   * no slot e a batalha lê dela. Se o deck for editado e a
+   * peça deixar de estar conquistada, activeBuild cai para a
+   * de maior grau.
+   */
+  setDeckBuild(deckId: string, piece: BuildPiece): boolean {
+    const decks = this.props.decks ?? [];
+    const index = decks.findIndex((d) => d.id === deckId);
+    if (index === -1) return false;
+    const conquered = evaluateBuilds(
+      this.resolveDeck(decks[index].cards)
+    ).some((b) => b.definition.piece === piece && b.grade > 0);
+    if (!conquered) return false;
+    decks[index] = { ...decks[index], buildPiece: piece };
+    this.props.decks = decks;
     return true;
   }
 

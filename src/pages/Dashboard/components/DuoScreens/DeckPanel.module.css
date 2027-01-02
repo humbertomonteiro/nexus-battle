@@ -6,6 +6,7 @@
 .wrap {
   height: 100%;
   box-sizing: border-box;
+  overflow-x: hidden;
   padding: 14px 20px;
   display: flex;
   flex-direction: column;
@@ -35,6 +36,31 @@
   align-items: center;
   gap: 8px;
   min-width: 0;
+}
+/* Trocar deck no extremo direito da linha dos ícones que
+   explicam as reações (Humberto, 02/01). */
+.swapDeckButton {
+  margin-left: auto;
+  flex: none;
+  white-space: nowrap;
+}
+/* Escolha dos três decks no lugar das especializações. */
+.deckPicker {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--deck-box-gap);
+  align-items: stretch;
+  overflow-x: hidden;
+}
+.deckBoxHint {
+  font-family: var(--font-title);
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: var(--color-text-dim);
 }
 .equipmentGuideLabel {
   font-family: var(--font-title);
@@ -78,6 +104,7 @@
 .specialization {
   min-height: 0;
   overflow-y: auto;
+  overflow-x: hidden;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -142,6 +169,16 @@
   border-radius: var(--radius-box);
   background: var(--box-bg-soft);
   border: 1px solid var(--border-soft);
+  cursor: pointer;
+  min-width: 0;
+}
+.specRow:focus-visible {
+  outline: 2px solid var(--build-active-border);
+  outline-offset: 1px;
+}
+/* Ainda sem grau: alcunha do grau I como objetivo, apagada. */
+.specRowDim .specRowHead {
+  color: var(--color-text-faint);
 }
 .specRowActive {
   border-color: var(--build-active-border);
@@ -154,17 +191,44 @@
   color: var(--color-gold-300);
   font-size: 0.85rem;
 }
-.specRowGrade {
-  color: var(--color-gold-400);
-  font-size: 0.72rem;
-  font-weight: 700;
+.specNicknameText {
+  min-width: 0;
 }
-.specCount {
+/* Selo redondo com o grau, ao lado da alcunha (02/01). */
+.specSeal {
+  flex: none;
+  width: var(--build-grade-seal-size);
+  height: var(--build-grade-seal-size);
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-orb);
+  border: 1px solid var(--build-grade-seal-border);
+  background: var(--build-grade-seal-bg);
+  color: var(--color-gold-300);
+  font-family: var(--font-title);
+  font-size: 0.68rem;
+  font-weight: 900;
+}
+.specSealDim {
+  border-color: var(--build-grade-seal-dim-border);
+  background: var(--build-grade-seal-dim-bg);
+  color: var(--color-text-faint);
+}
+.specAtiva {
+  flex: none;
+  padding: 2px 8px;
+  border-radius: var(--radius-chip);
+  border: 1px solid var(--build-active-border);
+  background: var(--build-active-bg);
+  color: var(--color-gold-300);
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+}
+.specActivate {
+  flex: none;
   margin-left: auto;
-  color: var(--color-gold-400);
-  font-size: 0.74rem;
-  font-weight: 700;
-  white-space: nowrap;
 }
 .specBar {
   height: var(--build-bar-height);
@@ -180,8 +244,10 @@
 }
 .specRowFoot {
   display: flex;
+  align-items: center;
   justify-content: space-between;
   gap: 8px;
+  min-height: 24px;
   color: var(--color-text-dim);
   font-size: 0.72rem;
 }
@@ -201,6 +267,8 @@
 .deckBoxMain {
   flex: 1;
   min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -249,11 +317,10 @@
   color: var(--color-text-faint);
 }
 .deckBoxTypes {
-  flex: 1.25;
-  min-height: 0;
+  flex: none;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  grid-template-rows: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(var(--deck-type-cell-min), auto));
   gap: 8px;
 }
 .typeCount {
@@ -277,12 +344,13 @@
   color: var(--color-text-faint);
   opacity: 0.55;
 }
+/* Grade de antes (5 colunas), só custos presentes (02/01). */
 .deckBoxMana {
-  flex: 1;
-  min-height: 0;
+  flex: none;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(56px, 1fr));
-  grid-auto-rows: minmax(0, 1fr);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-auto-rows: minmax(var(--deck-mana-cell-min), auto);
+  align-content: start;
   gap: 8px;
   width: 100%;
 }
@@ -362,6 +430,119 @@
     var(--color-red-950)
   );
 }
+
+/* Detalhes da especialização: todos os graus, atual e
+   próximo destacados, futuros apagados (02/01). */
+.buildDetailBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-selector-backdrop);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: color-mix(in srgb, var(--color-black) 72%, transparent);
+  overflow-x: hidden;
+}
+.buildDetail {
+  position: relative;
+  width: min(var(--build-detail-width), 100%);
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 18px;
+  background: var(--popup-bg);
+  border: 1px solid var(--box-border);
+  border-radius: var(--radius-box-large);
+  box-shadow: var(--shadow-popup), var(--shadow-inset-light);
+}
+.buildDetailClose {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-orb);
+  border: 1px solid var(--chip-border);
+  background: var(--box-bg-soft);
+  color: var(--color-text-strong);
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+.buildDetailHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-right: 42px;
+  color: var(--color-gold-300);
+  min-width: 0;
+}
+.buildDetailTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  color: var(--color-gold-300);
+  min-width: 0;
+}
+.buildDetailGrades {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.buildGrade {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  border-radius: var(--radius-box);
+  background: var(--box-bg-soft);
+  border: 1px solid var(--border-soft);
+  min-width: 0;
+}
+.buildGradeCurrent {
+  border-color: var(--build-active-border);
+  background: var(--build-active-bg);
+}
+.buildGradeNext {
+  border-color: var(--border-gold);
+}
+.buildGradeFuture {
+  opacity: 0.55;
+}
+.buildGradeHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-text-strong);
+  font-size: 0.88rem;
+  min-width: 0;
+}
+.buildGradeState {
+  margin-left: auto;
+  flex: none;
+  color: var(--color-gold-400);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+}
+.buildGradeEffect {
+  margin: 0;
+  color: var(--color-text-soft);
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+.buildGradeReq {
+  margin: 0;
+  color: var(--color-text-dim);
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
 .topStrip {
   position: fixed;
   top: 10px;
@@ -599,8 +780,18 @@
   .note {
     display: none;
   }
-  .deckArea {
+  .deckArea,
+  .deckPicker {
     gap: 8px;
+  }
+  .deckBoxTypes {
+    grid-template-rows: repeat(
+      2,
+      minmax(var(--deck-type-cell-min-compact), auto)
+    );
+  }
+  .deckBoxMana {
+    grid-auto-rows: minmax(var(--deck-mana-cell-min-compact), auto);
   }
   .deckBoxMain {
     gap: 7px;
@@ -706,14 +897,24 @@
     flex: none;
     grid-template-columns: minmax(0, 1fr);
   }
+  .deckPicker {
+    flex: none;
+    grid-template-columns: minmax(0, 1fr);
+  }
   .specialization { overflow-y: visible; }
   .deckBoxTypes {
-    flex: none;
-    grid-template-rows: repeat(2, minmax(64px, auto));
+    grid-template-rows: repeat(2, minmax(var(--deck-type-cell-min), auto));
   }
   .deckBoxMana {
-    flex: none;
-    grid-template-rows: repeat(2, minmax(64px, auto));
+    grid-auto-rows: minmax(var(--deck-mana-cell-min), auto);
+  }
+  /* Linha dos ícones + Trocar deck sem rolagem no X. */
+  .equipmentGuide { gap: 5px; }
+  .equipmentGuideLabel { display: none; }
+  .equipmentGuideButton {
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
   }
   .topCount {
     display: none;

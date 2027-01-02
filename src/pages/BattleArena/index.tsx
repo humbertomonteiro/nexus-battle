@@ -10,6 +10,7 @@ import {
 import { motion, AnimatePresence } from "framer-motion";
 import styles from "./BattleArena.module.css";
 import { useBattle } from "../../hooks/useBattle";
+import { displayNameWithNickname } from "../../core/services/AlchemistBuilds";
 import type { Skill } from "../../core/types/NexianTypes";
 import {
   isCorruptedCard,
@@ -2675,7 +2676,12 @@ function BattleArenaInner({
               )}
             </span>
             <span>
-              <strong>{human.name}</strong> · Lv. {human.level}
+              <strong>
+                {displayNameWithNickname(
+                  human.name,
+                  battleState.builds?.[side]?.nickname
+                )}
+              </strong> · Lv. {human.level}
               <small>amplificação elemental +{amp.elementalPercent}% </small>
               <small> física +{amp.physicalPercent}%</small>
             </span>

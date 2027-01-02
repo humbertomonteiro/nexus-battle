@@ -378,6 +378,12 @@
   --deck-type-icon-compact: 20px;
   --deck-mana-orb: 30px;
   --deck-mana-orb-compact: 22px;
+  /* Células mínimas p/ ícone de tipo e cristal nunca sumirem
+     com muita variação de mana: o box rola no Y (02/01). */
+  --deck-type-cell-min: 72px;
+  --deck-type-cell-min-compact: 50px;
+  --deck-mana-cell-min: 64px;
+  --deck-mana-cell-min-compact: 46px;
   /* Especialização do deck (builds do alquimista, 01/01):
      barra de progresso dourada, ativa com borda dourada. */
   --build-bar-height: 6px;
@@ -385,6 +391,13 @@
   --build-bar-fill: var(--color-gold-500);
   --build-active-border: var(--border-gold-strong);
   --build-active-bg: var(--chip-bg-active);
+  /* Selo redondo do grau ao lado da alcunha (02/01). */
+  --build-grade-seal-size: 26px;
+  --build-grade-seal-bg: var(--chip-bg-active);
+  --build-grade-seal-border: var(--border-gold-strong);
+  --build-grade-seal-dim-bg: var(--box-bg-soft);
+  --build-grade-seal-dim-border: var(--border-soft);
+  --build-detail-width: 520px;
   /* Ícone de stat (Progresso e Treinar): orbe um pouco maior
      para ler de longe (Humberto, 28/12). */
   --stat-icon-orb: 36px;

@@ -47,6 +47,46 @@ async function render(node: React.ReactNode): Promise<HTMLElement> {
   return host;
 }
 
+/** Escudo grau I + arma grau II conquistados no deck ativo. */
+function makeBuildPlayer(): Player {
+  const shields = ["Escudo de Ferro", "Escudo Leve", "Escudo de Basalto"];
+  const weapons = [
+    "Espada Curta",
+    "Lâmina Afiada",
+    "Maça de Impacto",
+    "Lâmina de Forja",
+  ];
+  const names = [...shields, ...weapons];
+  const cards = names.map((name) => cardByName(name)!);
+  const forge = (percent: number) => ({
+    percent,
+    affixes: [],
+    pendingAffixes: 0,
+  });
+  return new Player({
+    id: "2",
+    name: "Humberto Araújo",
+    nexianSquad: [new Nexian(Nexians[0])],
+    deckBattle: cards,
+    mana: 0,
+    bag: [],
+    nexiansAcquired: [],
+    cardsAcquired: cards,
+    humanGender: "male",
+    economy: emptyEconomy(0),
+    cardForge: {
+      ...Object.fromEntries(shields.map((name) => [name, forge(30)])),
+      ...Object.fromEntries(weapons.map((name) => [name, forge(50)])),
+    },
+    decks: [
+      { id: "starter", name: "Deck Iniciante", cards: names },
+      { id: "deck-2", name: "Deck 2", cards: [] },
+      { id: "deck-3", name: "Deck 3", cards: [] },
+    ],
+    activeDeckId: "starter",
+  });
+}
+
 const byLabel = (host: HTMLElement, label: string) =>
   document.querySelector(`[aria-label="${label}"]`) as HTMLButtonElement | null;
 const byText = (host: HTMLElement, text: string) =>
@@ -73,10 +113,25 @@ describe("aba decks redesenhada", () => {
     const boxes = [...document.querySelectorAll('[aria-label^="Montar "]')];
     expect(boxes).toHaveLength(1);
     expect(document.querySelector("[data-deck-specialization]")).toBeTruthy();
-    expect(document.body.textContent).toContain("Especializações do deck");
+    expect(document.body.textContent).toContain("Especializações");
+    expect(document.body.textContent).not.toContain("Especializações do deck");
+    expect(document.body.textContent).not.toContain("cartas válidas");
+    expect(document.body.textContent).toContain("Aprimore 3 escudos em 30%");
+    // Item é ícone + alcunha objetivo, sem nome da peça.
+    expect(byLabel(host, "Detalhes de Defensor")).toBeTruthy();
     expect(document.body.textContent).toContain("Em batalha");
-    // Tipos e mana com ícone + número no box do iniciante.
-    expect(document.querySelector('[title^="Elmo:"]')).toBeTruthy();
+    // Tipos e mana com ícone + número no box do iniciante:
+    // os seis ícones de tipo sempre aparecem.
+    for (const label of [
+      "Elmo",
+      "Peitoral",
+      "Manoplas",
+      "Perneiras",
+      "Mão direita",
+      "Mão esquerda",
+    ]) {
+      expect(document.querySelector(`[title^="${label}:"]`)).toBeTruthy();
+    }
     expect(document.querySelector('[title*="de mana"]')).toBeTruthy();
     // Gasto de mana igual aos tipos: grade fixa 5x2 por box
     // (custos 1 a 9 + HP), cristal com o gasto dentro e a
@@ -87,11 +142,23 @@ describe("aba decks redesenhada", () => {
     expect(
       manaGrids[0].querySelector('[title="0 card(s) de 9 de mana"]')
     ).toBeNull();
+    // Trocar deck esconde as especializações e mostra os três.
     await act(async () => {
       byLabel(host, "Trocar de deck")!.click();
     });
+    expect(document.querySelector("[data-deck-specialization]")).toBeNull();
+    expect(document.querySelector("[data-deck-picker]")).toBeTruthy();
+    expect(byLabel(host, "Usar Deck 2 em batalha")).toBeTruthy();
+    expect(byLabel(host, "Usar Deck 3 em batalha")).toBeTruthy();
+    await act(async () => {
+      byLabel(host, "Usar Deck 2 em batalha")!.click();
+    });
     expect(player.activeDeckId).toBe("deck-2");
-    expect(document.body.textContent).toContain("Deck 2 agora é o deck de batalha.");
+    // Volta às especializações do deck escolhido, sem a frase.
+    expect(document.querySelector("[data-deck-specialization]")).toBeTruthy();
+    expect(document.body.textContent).not.toContain(
+      "agora é o deck de batalha"
+    );
   });
 
   test("clicar abre os dois mostradores; escolher sobe em card, tirar é embaixo, salvar fecha", async () => {
@@ -108,6 +175,9 @@ describe("aba decks redesenhada", () => {
 
     await act(async () => {
       byLabel(host, "Trocar de deck")!.click();
+    });
+    await act(async () => {
+      byLabel(host, "Usar Deck 2 em batalha")!.click();
     });
     await act(async () => {
       byLabel(host, "Montar Deck 2, 0 de 14 cards")!.click();
@@ -163,7 +233,7 @@ describe("aba decks redesenhada", () => {
       byLabel(host, "Trocar de deck")!.click();
     });
     await act(async () => {
-      byLabel(host, "Trocar de deck")!.click();
+      byLabel(host, "Usar Deck 3 em batalha")!.click();
     });
     await act(async () => {
       byLabel(host, "Montar Deck 3, 0 de 14 cards")!.click();
@@ -200,6 +270,9 @@ describe("aba decks redesenhada", () => {
     );
     await act(async () => {
       byLabel(host, "Trocar de deck")!.click();
+    });
+    await act(async () => {
+      byLabel(host, "Usar Deck 2 em batalha")!.click();
     });
     await act(async () => {
       byLabel(host, "Montar Deck 2, 0 de 14 cards")!.click();
@@ -246,6 +319,9 @@ describe("aba decks redesenhada", () => {
       );
       await act(async () => {
         byLabel(host, "Trocar de deck")!.click();
+      });
+      await act(async () => {
+        byLabel(host, "Usar Deck 2 em batalha")!.click();
       });
       await act(async () => {
         byLabel(host, "Montar Deck 2, 0 de 14 cards")!.click();
@@ -381,5 +457,78 @@ describe("aba decks redesenhada", () => {
     expect(
       JSON.parse(window.localStorage.getItem("nexus-story-tutorial")!)
     ).toEqual({ kind: "manual", step: 0 });
+  });
+
+  test("duas conquistadas: Ativar escolhe, persiste no deck e alcunha vai ao nome", async () => {
+    const player = makeBuildPlayer();
+    const host = await render(
+      <DeckPanel player={player} createPlayer={() => {}} />
+    );
+    // Maior grau é o padrão: arma II; nome só primeiro + alcunha.
+    expect(player.displayName).toBe("Humberto, O Destruidor");
+    expect(document.body.textContent).toContain("Humberto, O Destruidor");
+    expect(document.body.textContent).not.toContain("Humberto Araújo,");
+    // Ativar só na conquistada que não está ativa.
+    expect(byLabel(host, "Ativar Defensor")).toBeTruthy();
+    expect(byLabel(host, "Ativar O Destruidor")).toBeNull();
+    await act(async () => {
+      byLabel(host, "Ativar Defensor")!.click();
+    });
+    expect(player.activeBuild?.definition.piece).toBe("shield");
+    expect(player.displayName).toBe("Humberto, Defensor");
+    expect(
+      player.decks.find((d) => d.id === "starter")!.buildPiece
+    ).toBe("shield");
+    // Persiste no save (props) e volta no jogador recriado.
+    const recreated = new Player(player.toProps());
+    expect(recreated.activeBuild?.definition.piece).toBe("shield");
+    expect(recreated.displayName).toBe("Humberto, Defensor");
+    // Agora o botão aparece na outra.
+    expect(byLabel(host, "Ativar O Destruidor")).toBeTruthy();
+    expect(byLabel(host, "Ativar Defensor")).toBeNull();
+  });
+
+  test("detalhes mostram todos os graus com atual e próximo destacados", async () => {
+    const player = makeBuildPlayer();
+    const host = await render(
+      <DeckPanel player={player} createPlayer={() => {}} />
+    );
+    await act(async () => {
+      byLabel(host, "Detalhes de Defensor")!.click();
+    });
+    const detail = document.querySelector("[data-build-detail]");
+    expect(detail).toBeTruthy();
+    expect(detail!.textContent).toContain("Defensor");
+    expect(detail!.textContent).toContain("Guardião de Ferro");
+    expect(detail!.textContent).toContain("Bastião");
+    expect(
+      detail!.querySelector('[data-build-grade="1"]')!.getAttribute(
+        "data-build-grade-state"
+      )
+    ).toBe("atual");
+    expect(
+      detail!.querySelector('[data-build-grade="2"]')!.getAttribute(
+        "data-build-grade-state"
+      )
+    ).toBe("proximo");
+    expect(
+      detail!.querySelector('[data-build-grade="3"]')!.getAttribute(
+        "data-build-grade-state"
+      )
+    ).toBe("futuro");
+    await act(async () => {
+      byLabel(host, "Fechar detalhes")!.click();
+    });
+    expect(document.querySelector("[data-build-detail]")).toBeNull();
+    // Sem grau: grau I é o próximo objetivo.
+    await act(async () => {
+      byLabel(host, "Detalhes de A Fortaleza Viva")!.click();
+    });
+    const empty = document.querySelector("[data-build-detail]")!;
+    expect(
+      empty.querySelector('[data-build-grade="1"]')!.getAttribute(
+        "data-build-grade-state"
+      )
+    ).toBe("proximo");
   });
 });

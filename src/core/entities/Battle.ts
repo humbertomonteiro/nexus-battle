@@ -512,9 +512,16 @@ export class Battle {
     }
     this.player1 = new Player(this.preparePlayerForBattle(p1Props));
     this.player2 = new Player(this.preparePlayerForBattle(p2Props));
+    // A escolha de especialização salva no deck de batalha
+    // vale na luta (02/01); preparePlayerForBattle não carrega
+    // os decks, então a peça escolhida lê das props originais.
+    const chosenPiece = (props: PlayerProps) =>
+      props.decks?.find(
+        (deck) => deck.id === (props.activeDeckId ?? "starter")
+      )?.buildPiece;
     this.builds = {
-      player1: activeBuild(this.player1.deckBattle),
-      player2: activeBuild(this.player2.deckBattle),
+      player1: activeBuild(this.player1.deckBattle, chosenPiece(p1Props)),
+      player2: activeBuild(this.player2.deckBattle, chosenPiece(p2Props)),
     };
     for (const side of ["player1", "player2"] as BattleSide[]) {
       if (this.buildGrade(side, "chest") >= 1) {
