@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
   MAX_DECK_CARDS,
@@ -212,12 +212,15 @@ function DeckSummary({
   ariaLabel,
   onOpen,
   footHint,
+  highlighted = false,
 }: {
   deck: DeckSummaryData;
   isActive: boolean;
   ariaLabel: string;
   onOpen: () => void;
   footHint?: string;
+  /** Alvo atual do diálogo do tutorial na área de deck. */
+  highlighted?: boolean;
 }) {
   const cards = deck.resolved;
   const types = typeCounts(cards);
@@ -228,7 +231,8 @@ function DeckSummary({
   );
   return (
     <div
-      className={`${styles.deckBox} ${isActive ? styles.deckBoxActive : ""}`}
+      className={`${styles.deckBox} ${isActive ? styles.deckBoxActive : ""} ${highlighted ? styles.guideHighlight : ""}`}
+      data-guide-highlight={highlighted ? "deck" : undefined}
     >
       <span className={styles.deckBoxFoot}>
         {isActive ? (
@@ -658,8 +662,69 @@ export default function DeckPanel({
     setDeckTick((t) => t + 1);
   };
 
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const topStripRef = useRef<HTMLElement>(null);
+  const rewardInDeck = Boolean(
+    storyGuide?.rewardCard &&
+      pending.some((card) => card.name === storyGuide.rewardCard)
+  );
+
+  // Diálogo do tutorial na área de deck (02/01): a tela rola
+  // no Y. Ao entrar no passo, diálogo/alvo voltam para a área
+  // visível; depois disso a rolagem manual fica livre.
+  useEffect(() => {
+    if (!storyGuide || editingId) return;
+    const el = wrapRef.current;
+    if (el && typeof el.scrollTo === "function") el.scrollTo({ top: 0 });
+  }, [storyGuide, editingId]);
+
+  useEffect(() => {
+    if (!storyGuide || !editingId) return;
+    const strip = topStripRef.current;
+    if (strip && typeof strip.scrollTo === "function")
+      strip.scrollTo({ top: 0 });
+    if (storyGuide.rewardCard && !rewardInDeck) {
+      const target = [...document.querySelectorAll("[data-card-name]")].find(
+        (el) =>
+          (el as HTMLElement).dataset.cardName === storyGuide.rewardCard
+      ) as HTMLElement | undefined;
+      if (target && typeof target.scrollIntoView === "function") {
+        target.scrollIntoView({ block: "nearest", inline: "center" });
+      }
+    }
+  }, [storyGuide, editingId, rewardInDeck]);
+
+  const renderStoryGuide = (inEditor = false) =>
+    storyGuide ? (
+      <div
+        className={`${styles.storyGuide} ${inEditor ? styles.storyGuideEditor : ""}`}
+        data-story-deck-guide=""
+        data-story-deck-guide-location={inEditor ? "editor" : "panel"}
+      >
+        <StoryCharacterFigure
+          name={storyGuide.speaker}
+          active
+          className={styles.storyGuideFigure}
+        />
+        <p className={styles.storyGuideText}>
+          <strong>{storyGuide.speaker}:</strong> {storyGuide.text}{" "}
+          {editing
+            ? storyGuide.rewardCard && rewardInDeck
+              ? `${storyGuide.rewardCard} no deck. Agora toque em Salvar deck, na faixa de cima.`
+              : storyGuide.rewardCard
+                ? `Clique no ${storyGuide.rewardCard} no seletor de baixo para pôr no deck — clicar de novo tira. Depois toque em Salvar deck, na faixa de cima.`
+                : "Clique no card novo no seletor de baixo para pôr no deck — clicar de novo tira. Depois toque em Salvar deck, na faixa de cima."
+            : "Toque no deck marcado Em batalha para abrir a montagem."}
+        </p>
+      </div>
+    ) : null;
+
   return (
-    <div className={styles.wrap}>
+    <div
+      ref={wrapRef}
+      className={`${styles.wrap} ${storyGuide ? styles.wrapStoryGuide : ""}`}
+      data-story-deck-scroll={storyGuide ? "true" : undefined}
+    >
       <div className={styles.headRow}>
         <h3 className={styles.title}>Montagem de Deck</h3>
         <HelpTip label="Como funciona a montagem de deck">
@@ -675,26 +740,7 @@ export default function DeckPanel({
             : ""}
         </HelpTip>
       </div>
-      {storyGuide && (
-        <div className={styles.storyGuide} data-story-deck-guide="">
-          <StoryCharacterFigure
-            name={storyGuide.speaker}
-            active
-            className={styles.storyGuideFigure}
-          />
-          <p className={styles.storyGuideText}>
-            <strong>{storyGuide.speaker}:</strong> {storyGuide.text}{" "}
-            {editing
-              ? storyGuide.rewardCard &&
-                pending.some((card) => card.name === storyGuide.rewardCard)
-                ? `${storyGuide.rewardCard} no deck. Agora toque em Salvar deck, na faixa de cima.`
-                : storyGuide.rewardCard
-                  ? `Clique no ${storyGuide.rewardCard} no seletor de baixo para pôr no deck — clicar de novo tira. Depois toque em Salvar deck, na faixa de cima.`
-                  : "Clique no card novo no seletor de baixo para pôr no deck — clicar de novo tira. Depois toque em Salvar deck, na faixa de cima."
-              : "Toque no deck marcado Em batalha para abrir a montagem."}
-          </p>
-        </div>
-      )}
+      {!editing && renderStoryGuide()}
       <p className={styles.note}>
         {choosingDeck
           ? "Toque num deck para usar em batalha"
@@ -752,6 +798,7 @@ export default function DeckPanel({
               isActive={deck.id === player.activeDeckId}
               ariaLabel={`Usar ${deck.name} em batalha`}
               footHint="Usar em batalha"
+              highlighted={Boolean(storyGuide && deck.id === player.activeDeckId)}
               onOpen={() => activate(deck.id)}
             />
           ))}
@@ -763,6 +810,7 @@ export default function DeckPanel({
               deck={activeDeck}
               isActive
               ariaLabel={`Montar ${activeDeck.name}, ${activeDeck.resolved.length} de ${MAX_DECK_CARDS} cards`}
+              highlighted={Boolean(storyGuide)}
               onOpen={() => openDeck(activeDeck.id)}
             />
           )}
@@ -873,10 +921,12 @@ export default function DeckPanel({
               montado, remover e salvar fechando os dois. */}
           {createPortal(
           <section
-            className={styles.topStrip}
+            ref={topStripRef}
+            className={`${styles.topStrip} ${storyGuide ? styles.topStripStoryGuide : ""}`}
             role="dialog"
             aria-label={`Deck sendo montado: ${editing.name}`}
             data-deck-top-strip=""
+            data-story-deck-top-strip={storyGuide ? "true" : undefined}
           >
             <div className={styles.topHead}>
               <strong>{editing.name}</strong>
@@ -892,7 +942,12 @@ export default function DeckPanel({
                 <GameButton
                   variant="primary"
                   small
-                  className={styles.saveButton}
+                  className={`${styles.saveButton} ${storyGuide && (!storyGuide.rewardCard || rewardInDeck) ? styles.guideHighlight : ""}`}
+                  data-guide-highlight={
+                    storyGuide && (!storyGuide.rewardCard || rewardInDeck)
+                      ? "save-deck"
+                      : undefined
+                  }
                   onClick={save}
                 >
                   Salvar deck
@@ -907,6 +962,7 @@ export default function DeckPanel({
                 </button>
               </span>
             </div>
+            {renderStoryGuide(true)}
             <div
               className={styles.topTypes}
               aria-label="Quantidade de cada tipo no deck"
@@ -970,6 +1026,9 @@ export default function DeckPanel({
             closeLabel="Fechar montagem sem salvar"
             onClose={requestClose}
             listLabel="Cards disponíveis para o deck"
+            dataAttrs={
+              storyGuide ? { "data-story-deck-tutorial": "true" } : undefined
+            }
             filters={
               <>
                 <input
@@ -1009,7 +1068,12 @@ export default function DeckPanel({
                   <button
                     type="button"
                     data-card-name={card.name}
-                    className={`${styles.pickCard} ${count > 0 ? styles.pickCardIn : ""}`}
+                    data-guide-highlight={
+                      storyGuide?.rewardCard === card.name && count === 0
+                        ? "reward-card"
+                        : undefined
+                    }
+                    className={`${styles.pickCard} ${count > 0 ? styles.pickCardIn : ""} ${storyGuide ? styles.pickCardStoryGuide : ""} ${storyGuide?.rewardCard === card.name && count === 0 ? styles.guideHighlight : ""}`}
                     aria-label={
                       count > 0
                         ? `Tirar ${card.name} do deck`

@@ -613,4 +613,13 @@ encerramento/fim de missão.
   conquistada: botão Ativar escolhe a que vale, salvo no deck.
   Clicar abre detalhes com todos os graus (atual/próximo
   destacados, futuros apagados, ✕ superior direito). Alcunha
-  acompanha o primeiro nome em todo rótulo.
+  acompanha o primeiro nome em todo rótulo. Diálogo do
+  tutorial na área de deck (02/01): a tela rola no eixo Y
+  (roda do mouse e arrastar no toque), nunca no X -- painel
+  com altura mínima da área do deck
+  (`--deck-story-guide-area-min`), diálogo dentro da faixa
+  de cima na montagem com Salvar fixo no topo da faixa e
+  reserva própria no seletor em tela cheia
+  (`--deck-story-guide-editor-reserve`), alvo do passo com
+  anel dourado (`--manual-highlight`); balão fixo dos guias
+  seguintes não prende o gesto, só os botões capturam.

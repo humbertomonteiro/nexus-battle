@@ -13,6 +13,25 @@
   gap: 10px;
   min-height: 0;
 }
+/* Diálogo do tutorial na área de deck (02/01): a tela rola
+   no eixo Y (roda do mouse e arrastar no toque), nunca no X.
+   Sem isso, o diálogo esmagava deck/especializações numa
+   altura fixa e o conteúdo ficava inacessível. */
+.wrapStoryGuide {
+  overflow-y: auto;
+  overflow-x: hidden;
+  touch-action: pan-y;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.wrapStoryGuide > * {
+  flex: none;
+}
+.wrapStoryGuide .deckArea,
+.wrapStoryGuide .deckPicker {
+  flex: 1 0 auto;
+  min-height: var(--deck-story-guide-area-min);
+}
 .headRow {
   display: flex;
   align-items: center;
@@ -550,6 +569,12 @@
   transform: translateX(-50%);
   z-index: calc(var(--z-selector-panel) + 1);
   width: min(980px, calc(100vw - 20px));
+  max-height: calc(100dvh - 20px);
+  overflow-y: auto;
+  overflow-x: hidden;
+  touch-action: pan-y;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
   display: flex;
   flex-direction: column;
   gap: 7px;
@@ -579,6 +604,18 @@
   align-items: center;
   gap: 10px;
   min-height: 38px;
+}
+/* No tutorial, Salvar/fechar continuam visíveis enquanto a
+   faixa de cima rola no Y até diálogo, tipos e cards. */
+.topStripStoryGuide .topHead {
+  position: sticky;
+  top: -10px;
+  z-index: 2;
+  padding-block: var(--space-2);
+  background: var(--color-bg-red);
+}
+.topStripStoryGuide .topScroll {
+  touch-action: pan-x pan-y;
 }
 .topHead > strong {
   font-family: var(--font-title);
@@ -751,6 +788,11 @@
   border-color: var(--color-gold-600);
   background: var(--box-bg);
   box-shadow: var(--shadow-md);
+}
+/* Tutorial na montagem: arrastar na vertical a partir do
+   card também rola a tela; na horizontal continua a trilha. */
+.pickCardStoryGuide {
+  touch-action: pan-x pan-y;
 }
 .pickMeta {
   font-family: var(--font-title);
@@ -944,8 +986,11 @@
   .equipmentGuideButton svg { width: 17px; height: 17px; }
 }
 
-/* Guia do tutorial da história na tela de decks (30/12). */
+/* Guia do tutorial da história na tela de decks (30/12).
+   Rolagem Y da tela durante o diálogo: 02/01. */
 .storyGuide {
+  flex: none;
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -955,9 +1000,32 @@
   border-radius: var(--radius-box-large);
   background: var(--popup-bg);
 }
+/* Na montagem o diálogo mora na faixa de cima, acima do
+   seletor em tela cheia -- nunca atrás dele. */
+.storyGuideEditor {
+  margin-bottom: 0;
+  padding: 8px 10px;
+}
+.storyGuideEditor .storyGuideFigure { height: 76px; }
+.storyGuideEditor .storyGuideFigure img { height: 64px; }
+/* Alvo atual do passo: mesmo anel dourado dos outros guias. */
+.guideHighlight {
+  box-shadow: 0 0 0 3px var(--manual-highlight);
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .wrapStoryGuide .deckArea,
+  .wrapStoryGuide .deckPicker {
+    min-height: var(--deck-story-guide-area-min-compact);
+  }
+  .topStripStoryGuide .topHead { top: -6px; }
+  .storyGuideEditor .storyGuideFigure { height: 56px; }
+  .storyGuideEditor .storyGuideFigure img { height: 48px; }
+}
 .storyGuide .storyGuideFigure { height: 120px; flex: none; }
 .storyGuideText {
   margin: 0;
+  min-width: 0;
+  overflow-wrap: break-word;
   font-family: var(--font-body);
   line-height: 1.45;
   color: var(--color-text-soft);

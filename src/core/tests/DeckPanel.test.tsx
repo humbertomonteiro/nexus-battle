@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import React, { act } from "react";
 import { createRoot } from "react-dom/client";
 import DeckPanel from "../../pages/Dashboard/components/DuoScreens/DeckPanel";
@@ -390,6 +391,15 @@ describe("aba decks redesenhada", () => {
     const guide = document.querySelector("[data-story-deck-guide]");
     expect(guide?.textContent).toContain("Edran Veyl");
     expect(guide?.textContent).toContain("Em batalha");
+    // Diálogo do tutorial na área de deck: a tela rola no Y
+    // (02/01) e o deck em batalha é o alvo destacado.
+    expect(document.querySelector("[data-story-deck-scroll]")).toBeTruthy();
+    expect(guide?.getAttribute("data-story-deck-guide-location")).toBe(
+      "panel"
+    );
+    expect(
+      document.querySelector('[data-guide-highlight="deck"]')
+    ).toBeTruthy();
 
     const box = document.querySelector(
       '[aria-label^="Montar Deck Iniciante"]'
@@ -406,9 +416,19 @@ describe("aba decks redesenhada", () => {
     );
     const strip = document.querySelector("[data-deck-top-strip]");
     expect(strip?.parentElement).toBe(document.body);
+    // Na montagem o diálogo mora na faixa de cima, visível
+    // acima do seletor -- nunca atrás dele (02/01).
+    expect(strip?.getAttribute("data-story-deck-top-strip")).toBe("true");
+    expect(showcase?.getAttribute("data-story-deck-tutorial")).toBe("true");
+    const editorGuide = document.querySelector("[data-story-deck-guide]");
+    expect(editorGuide?.getAttribute("data-story-deck-guide-location")).toBe(
+      "editor"
+    );
+    expect(strip?.contains(editorGuide)).toBe(true);
+    expect(editorGuide?.textContent).toContain("Salvar deck");
     expect(
-      document.querySelector("[data-story-deck-guide]")?.textContent
-    ).toContain("Salvar deck");
+      document.querySelector('[data-guide-highlight="save-deck"]')
+    ).toBeTruthy();
 
     const save = byText(host, "Salvar deck")!;
     await act(async () => save.click());
@@ -451,7 +471,11 @@ describe("aba decks redesenhada", () => {
       '[aria-label="Pôr Escudo de Basalto no deck"]'
     ) as HTMLButtonElement;
     expect(shield).toBeTruthy();
+    expect(shield.getAttribute("data-guide-highlight")).toBe("reward-card");
     await act(async () => shield.click());
+    expect(
+      document.querySelector('[data-guide-highlight="save-deck"]')
+    ).toBeTruthy();
     await act(async () => byText(host, "Salvar deck")!.click());
     expect(document.querySelector("[data-story-deck-guide]")).toBeNull();
     expect(
@@ -530,5 +554,58 @@ describe("aba decks redesenhada", () => {
         "data-build-grade-state"
       )
     ).toBe("proximo");
+  });
+});
+
+describe("rolagem Y nos diálogos do tutorial na área de deck", () => {
+  test("painel, faixa de cima, seletor e balão não travam o eixo Y", () => {
+    const deckCss = readFileSync(
+      "src/pages/Dashboard/components/DuoScreens/DeckPanel.module.css",
+      "utf8"
+    );
+    const showcaseCss = readFileSync(
+      "src/ui/CardShowcase.module.css",
+      "utf8"
+    );
+    const guideCss = readFileSync(
+      "src/ui/StoryManualGuide.module.css",
+      "utf8"
+    );
+    const tokens = readFileSync("src/styles/design-tokens.css", "utf8");
+
+    // Painel de deck com diálogo: rola no Y, nunca no X, e a
+    // área do deck não é esmagada pela altura fixa.
+    expect(deckCss).toMatch(
+      /\.wrapStoryGuide \{[^}]*overflow-y: auto;[^}]*overflow-x: hidden;[^}]*touch-action: pan-y;/
+    );
+    expect(deckCss).toMatch(
+      /\.wrapStoryGuide \.deckArea,[^}]*min-height: var\(--deck-story-guide-area-min\);/
+    );
+    // Faixa de cima da montagem rola no Y com Salvar visível.
+    expect(deckCss).toMatch(
+      /\.topStrip \{[^}]*overflow-y: auto;[^}]*overflow-x: hidden;[^}]*touch-action: pan-y;/
+    );
+    expect(deckCss).toMatch(
+      /\.topStripStoryGuide \.topHead \{[^}]*position: sticky;/
+    );
+    expect(deckCss).toMatch(
+      /\.pickCardStoryGuide \{[^}]*touch-action: pan-x pan-y;/
+    );
+    // Seletor em tela cheia no tutorial: reserva para o
+    // diálogo e rolagem Y própria, sem eixo X da tela.
+    expect(showcaseCss).toMatch(
+      /\.fullScreen\[data-story-deck-tutorial="true"\] \{[^}]*overflow-y: auto;[^}]*overflow-x: hidden;[^}]*touch-action: pan-y;/
+    );
+    expect(showcaseCss).toContain("--deck-story-guide-editor-reserve");
+    // Balão fixo do guia seguinte não prende roda/arrastar;
+    // só os botões capturam o toque.
+    expect(guideCss).toMatch(
+      /\.bubble \{[^}]*pointer-events: none;[^}]*touch-action: pan-y;/
+    );
+    expect(guideCss).toMatch(
+      /\.bubble button \{[^}]*pointer-events: auto;/
+    );
+    expect(tokens).toContain("--deck-story-guide-area-min:");
+    expect(tokens).toContain("--deck-story-guide-editor-reserve:");
   });
 });

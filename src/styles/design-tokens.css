@@ -384,6 +384,16 @@
   --deck-type-cell-min-compact: 50px;
   --deck-mana-cell-min: 64px;
   --deck-mana-cell-min-compact: 46px;
+  /* Diálogo do tutorial na área de deck (02/01): a tela rola
+     no Y sem esmagar deck/especializações; na montagem, a
+     faixa de cima ganha reserva para o diálogo continuar
+     visível acima do seletor em tela cheia. */
+  --deck-story-guide-area-min: 360px;
+  --deck-story-guide-area-min-compact: 280px;
+  --deck-story-guide-editor-reserve: 7.5rem;
+  --deck-story-guide-editor-reserve-compact: 6rem;
+  --deck-story-guide-showcase-body-min: 220px;
+  --deck-story-guide-showcase-body-min-compact: 150px;
   /* Especialização do deck (builds do alquimista, 01/01):
      barra de progresso dourada, ativa com borda dourada. */
   --build-bar-height: 6px;

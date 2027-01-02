@@ -44,6 +44,25 @@
   flex: 1;
   min-height: 0;
 }
+/* Tutorial de deck (02/01): diálogo na faixa de cima ganha
+   reserva própria e o seletor rola no Y se não couber --
+   roda do mouse e arrastar vertical, nunca eixo X da tela.
+   A trilha de cards continua rolando no X por dentro. */
+.fullScreen[data-story-deck-tutorial="true"] {
+  padding-top: calc(
+    var(--showcase-full-top-reserve) +
+      var(--deck-story-guide-editor-reserve)
+  );
+  overflow-y: auto;
+  overflow-x: hidden;
+  touch-action: pan-y;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.fullScreen[data-story-deck-tutorial="true"] .body {
+  flex: 1 0 auto;
+  min-height: var(--deck-story-guide-showcase-body-min);
+}
 /* Batalha: descansa acima da faixa de slots/habilidades, sem
    tapar os slots — trocar de slot refiltra sem fechar. */
 .aboveStrip {
@@ -420,6 +439,15 @@
   .fullScreen {
     max-height: none;
     padding-top: var(--showcase-full-top-reserve-compact);
+  }
+  .fullScreen[data-story-deck-tutorial="true"] {
+    padding-top: calc(
+      var(--showcase-full-top-reserve-compact) +
+        var(--deck-story-guide-editor-reserve-compact)
+    );
+  }
+  .fullScreen[data-story-deck-tutorial="true"] .body {
+    min-height: var(--deck-story-guide-showcase-body-min-compact);
   }
   .aboveStrip {
     bottom: 126px;

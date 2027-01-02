@@ -318,3 +318,12 @@ Humberto antes de implementar. Se o padrão mudar, atualize
   atual e próximo destacados, futuros apagados, ✕ superior
   direito.
 - Efeitos e números em `src/core/services/AlchemistBuilds.ts`.
+- Diálogo do tutorial na área de deck (02/01): a tela rola
+  no eixo Y (roda do mouse e arrastar no toque), nunca no X.
+  Painel com área do deck em altura mínima
+  (`--deck-story-guide-area-min*`), diálogo dentro da faixa
+  de cima durante a montagem (nunca atrás do seletor em tela
+  cheia), faixa rolando no Y com Salvar fixo, reserva do
+  diálogo no seletor (`--deck-story-guide-editor-reserve*`),
+  alvo do passo com anel dourado; balão fixo dos guias
+  seguintes deixa o gesto atravessar, só botões capturam.
