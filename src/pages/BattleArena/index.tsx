@@ -1055,6 +1055,22 @@ function BattleArenaInner({
   useEffect(() => {
     if (!story || storyResult !== "completed" || rewardsApplied.current) return;
     rewardsApplied.current = true;
+    if (player.devBuildTest) {
+      const earned = liveStars ? liveStars.filter(Boolean).length : 1;
+      setStoryRewardInfo({
+        coins: 0,
+        xp: 0,
+        drops: [],
+        stars: Math.max(1, earned),
+        newStars: 0,
+        levelsGained: 0,
+        relicGranted: false,
+        cardsGranted: [],
+        firstCompletion: false,
+        starChest: null,
+      });
+      return;
+    }
     const earned = liveStars ? liveStars.filter(Boolean).length : 1;
     const { reward, stars, levelsGained, relicGranted, cardsGranted, starChest } =
       player.completeStoryStage(story.stage, Math.max(1, earned));
@@ -1811,6 +1827,7 @@ function BattleArenaInner({
     if (story || winner !== "player1" || !player || rewardsApplied.current)
       return;
     rewardsApplied.current = true;
+    if (player.devBuildTest) return;
 
     // Training difficulty scales the reward (24/12): lower
     // difficulty, less drop; higher, more.

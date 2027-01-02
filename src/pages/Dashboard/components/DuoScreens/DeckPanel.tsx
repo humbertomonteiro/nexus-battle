@@ -31,6 +31,7 @@ import StoryCharacterFigure from "../../../../ui/StoryCharacterFigure";
 import DecisionPopup from "../../../../ui/DecisionPopup";
 import DismantleConfirm from "../../../../ui/DismantleConfirm";
 import GameButton from "../../../../ui/GameButton";
+import DevBuildTestControl from "../../../../ui/DevBuildTestControl";
 import HelpTip from "../../../../ui/HelpTip";
 import {
   cardTypeLabel,
@@ -529,6 +530,10 @@ export default function DeckPanel({
   };
 
   const openDeck = (deckId: string) => {
+    if (player.devBuildTest) {
+      setNotice("Limpe o teste DEV para montar o deck real.");
+      return;
+    }
     const deck = decks.find((d) => d.id === deckId);
     if (!deck) return;
     setEditingId(deckId);
@@ -777,6 +782,17 @@ export default function DeckPanel({
           Trocar deck
         </GameButton>
       </div>
+
+      {player.devAllCards && !editing && (
+        <DevBuildTestControl
+          player={player}
+          onChange={() => {
+            setChoosingDeck(false);
+            setNotice("");
+            setDeckTick((t) => t + 1);
+          }}
+        />
+      )}
 
       {notice && !editing && (
         <p className={styles.notice} role="status">

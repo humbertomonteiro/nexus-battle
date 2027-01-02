@@ -434,12 +434,22 @@ export class Battle {
   }
 
   private preparePlayerForBattle(props: PlayerProps): PlayerProps {
+    const devBuildTest =
+      props instanceof Player ? props.devBuildTest : null;
     return {
       id: props.id,
       name: props.name,
       mana: 0,
       bag: props.bag,
-      cardsAcquired: props.cardsAcquired,
+      cardsAcquired: devBuildTest
+        ? [
+            ...props.cardsAcquired.filter(
+              (card) =>
+                !devBuildTest.cards.some((test) => test.name === card.name)
+            ),
+            ...devBuildTest.cards,
+          ]
+        : props.cardsAcquired,
       nexiansAcquired: props.nexiansAcquired,
       deckBattle: [...props.deckBattle],
       battleWins: props.battleWins ?? 0,
@@ -516,6 +526,7 @@ export class Battle {
     // vale na luta (02/01); preparePlayerForBattle não carrega
     // os decks, então a peça escolhida lê das props originais.
     const chosenPiece = (props: PlayerProps) =>
+      (props instanceof Player ? props.devBuildTest?.piece : undefined) ??
       props.decks?.find(
         (deck) => deck.id === (props.activeDeckId ?? "starter")
       )?.buildPiece;
