@@ -10,6 +10,7 @@ import {
 import { motion, AnimatePresence } from "framer-motion";
 import styles from "./BattleArena.module.css";
 import { useBattle } from "../../hooks/useBattle";
+import { displayNameWithNickname } from "../../core/services/AlchemistBuilds";
 import type { Skill } from "../../core/types/NexianTypes";
 import {
   isCorruptedCard,
@@ -1054,6 +1055,22 @@ function BattleArenaInner({
   useEffect(() => {
     if (!story || storyResult !== "completed" || rewardsApplied.current) return;
     rewardsApplied.current = true;
+    if (player.devBuildTest) {
+      const earned = liveStars ? liveStars.filter(Boolean).length : 1;
+      setStoryRewardInfo({
+        coins: 0,
+        xp: 0,
+        drops: [],
+        stars: Math.max(1, earned),
+        newStars: 0,
+        levelsGained: 0,
+        relicGranted: false,
+        cardsGranted: [],
+        firstCompletion: false,
+        starChest: null,
+      });
+      return;
+    }
     const earned = liveStars ? liveStars.filter(Boolean).length : 1;
     const { reward, stars, levelsGained, relicGranted, cardsGranted, starChest } =
       player.completeStoryStage(story.stage, Math.max(1, earned));
@@ -1810,6 +1827,7 @@ function BattleArenaInner({
     if (story || winner !== "player1" || !player || rewardsApplied.current)
       return;
     rewardsApplied.current = true;
+    if (player.devBuildTest) return;
 
     // Training difficulty scales the reward (24/12): lower
     // difficulty, less drop; higher, more.
@@ -2675,7 +2693,12 @@ function BattleArenaInner({
               )}
             </span>
             <span>
-              <strong>{human.name}</strong> · Lv. {human.level}
+              <strong>
+                {displayNameWithNickname(
+                  human.name,
+                  battleState.builds?.[side]?.nickname
+                )}
+              </strong> · Lv. {human.level}
               <small>amplificação elemental +{amp.elementalPercent}% </small>
               <small> física +{amp.physicalPercent}%</small>
             </span>
@@ -3101,6 +3124,31 @@ function BattleArenaInner({
             <SparkIcon size={15} />
           )}
         </div>
+        {battleState.builds?.player1 && (
+          <div className={styles.buildBar} data-build-bar="">
+            <span className={styles.buildNickname}>
+              {battleState.builds.player1.nickname} · Grau{" "}
+              {["", "I", "II", "III"][battleState.builds.player1.grade]}
+            </span>
+            {(battleState.buildActions?.player1 ?? []).map((option) => (
+              <button
+                key={option.id}
+                type="button"
+                className={styles.buildAction}
+                disabled={!option.ready}
+                onClick={() =>
+                  executeAction({
+                    type: "build",
+                    player: "player1",
+                    buildActionId: option.id,
+                  })
+                }
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
+        )}
         {/* Two rows with room for five skills (Humberto, 27/12):
             three nexian techniques + two from biological cards.
             No pass-turn button — the skill ends the turn. */}

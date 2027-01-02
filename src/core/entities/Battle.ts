@@ -55,6 +55,13 @@ import type {
   ActiveEffect,
   EffectAnimationEvent,
 } from "../types/EffectTypes";
+import {
+  activeBuild,
+  type BuildGrade,
+  type BuildPiece,
+  type BuildProgress,
+} from "../services/AlchemistBuilds";
+import { isWeaponEffect } from "../services/CardManager";
 
 /**
  * Evolution (design v3, section 6; Humberto, 23/12): the moment
@@ -270,6 +277,15 @@ export interface BattleState {
     player2: SupportOption[];
   };
   supportUsedThisTurn: { player1: boolean; player2: boolean };
+  /** Build ativa de cada lado, pela alcunha do deck em batalha. */
+  builds: { player1: BuildProgress | null; player2: BuildProgress | null };
+  buildActions: { player1: BuildActionOption[]; player2: BuildActionOption[] };
+}
+
+export interface BuildActionOption {
+  id: string;
+  label: string;
+  ready: boolean;
 }
 
 /** Opções de batalha da história (Fase 11). */
@@ -397,14 +413,43 @@ export class Battle {
   /** Sobrecarga Nex sides: the effect ticks out at the same turn
    *  start that expires it, so expiry reads this record. */
   private nexOverloadActive = { player1: false, player2: false };
+  /** Builds do alquimista (01/01): uma por lado, pelo deck. */
+  private builds: { player1: BuildProgress | null; player2: BuildProgress | null } = {
+    player1: null,
+    player2: null,
+  };
+  private buildUsed = {
+    player1: new Set<string>(),
+    player2: new Set<string>(),
+  };
+  private chestCritAvoided = new Map<ActiveEffect, number>();
+  private armedBuild: {
+    player1: { crit?: boolean; bonusDamage?: number; double?: boolean } | null;
+    player2: { crit?: boolean; bonusDamage?: number; double?: boolean } | null;
+  } = { player1: null, player2: null };
+
+  buildGrade(side: BattleSide, piece: BuildPiece): BuildGrade {
+    const build = this.builds[side];
+    return build && build.definition.piece === piece ? build.grade : 0;
+  }
 
   private preparePlayerForBattle(props: PlayerProps): PlayerProps {
+    const devBuildTest =
+      props instanceof Player ? props.devBuildTest : null;
     return {
       id: props.id,
       name: props.name,
       mana: 0,
       bag: props.bag,
-      cardsAcquired: props.cardsAcquired,
+      cardsAcquired: devBuildTest
+        ? [
+            ...props.cardsAcquired.filter(
+              (card) =>
+                !devBuildTest.cards.some((test) => test.name === card.name)
+            ),
+            ...devBuildTest.cards,
+          ]
+        : props.cardsAcquired,
       nexiansAcquired: props.nexiansAcquired,
       deckBattle: [...props.deckBattle],
       battleWins: props.battleWins ?? 0,
@@ -477,6 +522,26 @@ export class Battle {
     }
     this.player1 = new Player(this.preparePlayerForBattle(p1Props));
     this.player2 = new Player(this.preparePlayerForBattle(p2Props));
+    // A escolha de especialização salva no deck de batalha
+    // vale na luta (02/01); preparePlayerForBattle não carrega
+    // os decks, então a peça escolhida lê das props originais.
+    const chosenPiece = (props: PlayerProps) =>
+      (props instanceof Player ? props.devBuildTest?.piece : undefined) ??
+      props.decks?.find(
+        (deck) => deck.id === (props.activeDeckId ?? "starter")
+      )?.buildPiece;
+    this.builds = {
+      player1: activeBuild(this.player1.deckBattle, chosenPiece(p1Props)),
+      player2: activeBuild(this.player2.deckBattle, chosenPiece(p2Props)),
+    };
+    for (const side of ["player1", "player2"] as BattleSide[]) {
+      if (this.buildGrade(side, "chest") >= 1) {
+        const nexian = this.sidePlayer(side).activeNexian;
+        const bonus = Math.round(nexian.stats.hpMax * 0.1);
+        nexian.stats.hpMax += bonus;
+        nexian.stats.hp += bonus;
+      }
+    }
     // Suporte travado na história (Fase 11): não entra em
     // batalha nenhuma, nem espelhado no inimigo de treino.
     if (!this.player1.storyUnlocked("support")) {
@@ -516,13 +581,15 @@ export class Battle {
       this.player1,
       this.player1.activeNexian,
       this.effectManager,
-      this.relicBonuses.player1
+      this.relicBonuses.player1,
+      this.buildGrade("player1", "shield") >= 1 ? 20 : 0
     );
     this.cardManagerP2 = new CardManager(
       this.player2,
       this.player2.activeNexian,
       this.effectManager,
-      this.relicBonuses.player2
+      this.relicBonuses.player2,
+      this.buildGrade("player2", "shield") >= 1 ? 20 : 0
     );
 
     this.syncSynergyPower();
@@ -730,7 +797,105 @@ export class Battle {
             r.kind === "counter" ||
             (r.kind === "breakCritical" && critical)
       )
-      .filter((r) => this.battleSynergy[side] >= r.synergyCost);
+      .filter((r) => this.battleSynergy[side] >= r.synergyCost)
+      .map((r) => {
+        if (r.kind === "dodge" && this.buildGrade(side, "greaves") >= 1) {
+          const guaranteed =
+            this.buildGrade(side, "greaves") >= 2 &&
+            !this.buildUsed[side].has("greaves-guaranteed");
+          return {
+            ...r,
+            dodgeChance: guaranteed
+              ? 100
+              : Math.min(100, (r.dodgeChance ?? 0) + 10),
+            label: guaranteed
+              ? "Reação: desvia com certeza e as perneiras quebram (Sombra Errante)"
+              : r.label,
+          };
+        }
+        if (r.kind === "counter" && this.buildGrade(side, "gauntlets") >= 1) {
+          return { ...r, counterPercent: r.counterPercent + 15 };
+        }
+        return r;
+      });
+  }
+
+  buildActionOptions(side: BattleSide): BuildActionOption[] {
+    const build = this.builds[side];
+    if (!build) return [];
+    const nexian = this.sidePlayer(side).activeNexian;
+    const myTurn =
+      this.currentTurn === side && !this.pending && !this.isBattleOver();
+    const options: BuildActionOption[] = [];
+    if (build.definition.piece === "weapon") {
+      const weapon = nexian.activeEffects.find((e) => isWeaponEffect(e));
+      if (build.grade >= 1)
+        options.push({ id: "weapon-1", label: "Arma +25% (1 duração)", ready: myTurn && !!weapon && !this.armedBuild[side] });
+      if (build.grade >= 2)
+        options.push({ id: "weapon-2", label: "Crítico garantido (10% HP)", ready: myTurn && !!weapon && !this.armedBuild[side] });
+      if (build.grade >= 3)
+        options.push({ id: "weapon-3", label: "Arremessar arma", ready: myTurn && !!weapon && !this.armedBuild[side] });
+    }
+    if (build.definition.piece === "greaves" && build.grade >= 3) {
+      const sacrifice = nexian.activeEffects.find(
+        (e) => e.slot && e.armorSubclass && e.armorSubclass !== "greaves"
+      );
+      options.push({
+        id: "greaves-3",
+        label: "Ataque duplo (destrói peça)",
+        ready: myTurn && !!sacrifice && !this.armedBuild[side],
+      });
+    }
+    return options;
+  }
+
+  /** Ação ativa da build (arma/perneiras grau III): arma o próximo ataque. */
+  executeBuildAction(side: BattleSide, actionId: string): { messages: string[]; success: boolean } {
+    const option = this.buildActionOptions(side).find((o) => o.id === actionId);
+    if (!option?.ready) {
+      const messages = ["Ação de build indisponível agora."];
+      this.messages = messages;
+      return { messages, success: false };
+    }
+    const nexian = this.sidePlayer(side).activeNexian;
+    const messages: string[] = [];
+    const weapon = nexian.activeEffects.find((e) => isWeaponEffect(e));
+    const weaponBuff = weapon
+      ? weapon.statsChanges
+          .filter((c) => c.value > 0 && (c.stat === "physicalAtk" || c.stat === "elementalAtk"))
+          .reduce((sum, c) => sum + c.value, 0)
+      : 0;
+    if (actionId === "weapon-1" && weapon) {
+      if (weapon.remainingTurns !== "all") {
+        weapon.remainingTurns -= 1;
+        if (weapon.remainingTurns <= 0)
+          nexian.setEffects(nexian.activeEffects.filter((e) => e !== weapon));
+      }
+      this.armedBuild[side] = { bonusDamage: Math.max(1, Math.round(weaponBuff * 0.25)) };
+      messages.push(`⚔️ ${this.builds[side]?.nickname}: ${weapon.cardName ?? weapon.name} gasta 1 de duração e o próximo ataque ganha +25% do buff da arma!`);
+    } else if (actionId === "weapon-2") {
+      const cost = Math.max(1, Math.round(nexian.stats.hpMax * 0.1));
+      nexian.stats.hp = Math.max(1, nexian.stats.hp - cost);
+      this.armedBuild[side] = { crit: true };
+      messages.push(`⚔️ ${this.builds[side]?.nickname}: ${nexian.name} paga ${cost} de HP e o próximo ataque é crítico garantido!`);
+    } else if (actionId === "weapon-3" && weapon) {
+      nexian.setEffects(nexian.activeEffects.filter((e) => e !== weapon));
+      this.armedBuild[side] = {
+        crit: true,
+        bonusDamage: Math.max(1, Math.round(weaponBuff * 1.5)),
+      };
+      messages.push(`⚔️ ${this.builds[side]?.nickname}: ${weapon.cardName ?? weapon.name} é arremessada no inimigo — crítico garantido!`);
+    } else if (actionId === "greaves-3") {
+      const sacrifice = nexian.activeEffects.find(
+        (e) => e.slot && e.armorSubclass && e.armorSubclass !== "greaves"
+      );
+      if (!sacrifice) return { messages: ["Sem peça para destruir."], success: false };
+      nexian.setEffects(nexian.activeEffects.filter((e) => e !== sacrifice));
+      this.armedBuild[side] = { double: true };
+      messages.push(`👻 ${this.builds[side]?.nickname}: ${sacrifice.cardName ?? sacrifice.name} é destruída para o ataque duplo!`);
+    }
+    this.messages = messages;
+    return { messages, success: true };
   }
 
   /**
@@ -1030,6 +1195,11 @@ export class Battle {
         player1: this.supportUsedTurn.player1 === this.turnKey(),
         player2: this.supportUsedTurn.player2 === this.turnKey(),
       },
+      builds: this.builds,
+      buildActions: {
+        player1: this.buildActionOptions("player1"),
+        player2: this.buildActionOptions("player2"),
+      },
     };
   }
 
@@ -1140,6 +1310,7 @@ export class Battle {
       const estimated = this.estimateFor(player, skill);
       let critical =
         Math.random() * 100 < attacker.getEffectiveStat("critical");
+      if (this.armedBuild[player]?.crit) critical = true;
       let naturalDodge =
         this.passiveManager.rollNaturalDodge(defender) ??
         (Math.random() * 100 <
@@ -1149,6 +1320,31 @@ export class Battle {
               message: `💨 ${defender.name} desviou do ataque ${skill.name}!`,
             }
           : null);
+      // Olho de Predador (elmo II): 30% de evitar qualquer
+      // esquiva, pagando 8 de sinergia e 2 de resistência.
+      if (
+        naturalDodge &&
+        this.buildGrade(player, "helmet") >= 2 &&
+        this.battleSynergy[player] >= 8 &&
+        !this.tutorialPhase1 &&
+        !this.tutorialPhase2
+      ) {
+        this.battleSynergy[player] -= 8;
+        this.syncSynergyPower();
+        this.applySupportStatus(
+          attacker,
+          "Olho de Predador",
+          "Build do elmo: -2 de resistência",
+          [{ stat: "resistance", value: -2, type: "fixed" }],
+          true
+        );
+        if (Math.random() * 100 < 30) {
+          naturalDodge = null;
+          messages.push(
+            `👁️ ${this.builds[player]?.nickname} leu a esquiva: o golpe acerta!`
+          );
+        }
+      }
       // Tutorial fase 1: o primeiro golpe da Amber é de treino —
       // acerta, sem crítico, para a reação de escudo sempre ser
       // solicitada (golpe que desviasse não pediria nada).
@@ -1261,6 +1457,8 @@ export class Battle {
 
     let counter: { damage: number; percent: number; cardName: string } | null =
       null;
+    let damageScale = 1;
+    let reflectAll = false;
     if (choice.type === "reactive") {
       const result = this.executeReactiveCardAction(
         defender,
@@ -1280,12 +1478,16 @@ export class Battle {
         return { messages, success: false, target: defender, pendingReaction: true };
       }
       counter = result.counter;
+      damageScale = result.damageScale ?? 1;
+      reflectAll = result.reflectAll ?? false;
+      if (reflectAll) damageScale = 0;
       if (naturalDodge && result.spent) {
         // 30/12: já desviaria sozinho -- reação não gasta nada,
         // nem contra-ataque, nem peitoral quebrado, nem o slot.
         this.refundArmorReaction(defender, choice.cardName, result.spent, messages);
         counter = null;
-      } else if (result.kind === "breakCritical") critical = false;
+      } else if (result.kind === "breakCritical" && damageScale === 1)
+        critical = false;
       if (!naturalDodge && result.kind === "dodge" && result.dodged) {
         // Dodge succeeded: attacker's helmet may annul it.
         if (this.armorReactionOptions(attacker, critical, "annulDodge").length > 0) {
@@ -1308,7 +1510,18 @@ export class Battle {
     }
 
     this.pending = null;
-    const resolved = this.resolveSkill(attacker, skill, critical, naturalDodge);
+    const hpBefore = this.sidePlayer(defender).activeNexian.stats.hp;
+    const resolved = this.resolveSkill(
+      attacker,
+      skill,
+      critical,
+      naturalDodge,
+      damageScale
+    );
+    const received = Math.max(
+      0,
+      hpBefore - this.sidePlayer(defender).activeNexian.stats.hp
+    );
     if (counter && !this.isBattleOver()) {
       const defenderNexian = this.sidePlayer(defender).activeNexian;
       const attackerNexian = this.sidePlayer(attacker).activeNexian;
@@ -1317,10 +1530,28 @@ export class Battle {
           defenderNexian.getEffectiveStat("physicalAtk"),
           defenderNexian.getEffectiveStat("elementalAtk")
         );
-        const damage = Math.max(
+        let damage = Math.max(
           1,
           Math.round(counter.damage + (atk * counter.percent) / 100)
         );
+        const gauntletGrade = this.buildGrade(defender, "gauntlets");
+        if (reflectAll) {
+          damage = Math.max(
+            1,
+            Math.round(
+              pendingInfo.estimatedDamage *
+                (critical ? CRITICAL_DAMAGE_MULTIPLIER : 1)
+            )
+          );
+          resolved.messages.push(
+            `🧤 ${this.builds[defender]?.nickname} refletiu o ataque inteiro!`
+          );
+        } else if (gauntletGrade >= 3 && received > 0) {
+          damage = received;
+        } else if (gauntletGrade >= 2 && Math.random() * 100 < 25) {
+          damage = Math.round(damage * CRITICAL_DAMAGE_MULTIPLIER);
+          resolved.messages.push(`🧤 Contra-ataque crítico!`);
+        }
         attackerNexian.stats.hp = Math.max(0, attackerNexian.stats.hp - damage);
         resolved.messages.push(
           `🧤 Contra-ataque de ${counter.cardName}: ${attackerNexian.name} sofreu ${damage} de dano!`
@@ -1419,7 +1650,8 @@ export class Battle {
     player: BattleSide,
     skill: Skill,
     forcedCritical?: boolean,
-    forcedDodge?: NaturalDodge | null
+    forcedDodge?: NaturalDodge | null,
+    damageScale = 1
   ): {
     messages: string[];
     success: boolean;
@@ -1437,6 +1669,11 @@ export class Battle {
 
     const cooldowns = player === "player1" ? this.p1Cooldowns : this.p2Cooldowns;
     cooldowns.set(skill.id ?? skill.name, skill.turnCooldown);
+    const shieldsBefore = defender.activeEffects
+      .filter((e) => isShieldEffect(e))
+      .map((e) => ({ effect: e, max: e.resistanceMax ?? e.resistance ?? 0, pool: e.resistance ?? 0 }));
+    const armed = this.armedBuild[player];
+    this.armedBuild[player] = null;
 
     const battleResult = this.battleActor.attack(
       attacker,
@@ -1446,6 +1683,82 @@ export class Battle {
       { forcedCritical, forcedDodge }
     );
     messages.push(...battleResult.messages);
+
+    // Escala da build (peitoral II / reflexão das manoplas III):
+    // devolve ao defensor a parte do dano que a build evitou.
+    if (damageScale < 1 && battleResult.finalDamage > 0) {
+      const refund = Math.round(battleResult.finalDamage * (1 - damageScale));
+      defender.stats.hp = Math.min(
+        defender.stats.hpMax,
+        defender.stats.hp + refund
+      );
+      battleResult.finalDamage -= refund;
+    }
+    // Bônus armado da arma (grau I/III) e ataque duplo do
+    // Fantasma (perneiras III, segundo ataque a 60%).
+    if (!battleResult.missed && defender.stats.hp > 0) {
+      const extra =
+        (armed?.bonusDamage ?? 0) +
+        (armed?.double ? Math.round(battleResult.finalDamage * 0.6) : 0);
+      if (extra > 0) {
+        defender.stats.hp = Math.max(0, defender.stats.hp - extra);
+        battleResult.finalDamage += extra;
+        messages.push(
+          armed?.double
+            ? `👻 Ataque duplo do ${this.builds[player]?.nickname}: +${extra} de dano!`
+            : `⚔️ Build da arma: +${extra} de dano!`
+        );
+      }
+    }
+    // Escudo II/III: devolve parte do absorvido; onda ao quebrar.
+    if (battleResult.defenseAbsorbed > 0 && attacker.stats.hp > 0) {
+      const shieldGrade = this.buildGrade(targetPlayer, "shield");
+      if (shieldGrade >= 2) {
+        const reflected = Math.max(
+          1,
+          Math.round(battleResult.defenseAbsorbed * 0.25)
+        );
+        attacker.stats.hp = Math.max(0, attacker.stats.hp - reflected);
+        messages.push(
+          `🛡️ ${this.builds[targetPlayer]?.nickname} devolveu ${reflected} do dano absorvido pelo pool!`
+        );
+      }
+      if (shieldGrade >= 3) {
+        for (const shield of shieldsBefore) {
+          const destroyed =
+            shield.pool > 0 &&
+            (!defender.activeEffects.includes(shield.effect) ||
+              (shield.effect.resistance ?? 0) <= 0);
+          if (destroyed) {
+            const wave = Math.max(1, Math.round(shield.max * 0.5));
+            attacker.stats.hp = Math.max(0, attacker.stats.hp - wave);
+            messages.push(
+              `🛡️ Onda de choque do ${this.builds[targetPlayer]?.nickname}: escudo destruído causa ${wave} de dano!`
+            );
+          }
+        }
+      }
+    }
+    // Oráculo de Guerra (elmo III): ataque que mataria quebra
+    // uma peça de armadura e o nexian fica com 1 de HP.
+    if (
+      defender.stats.hp <= 0 &&
+      !battleResult.missed &&
+      this.buildGrade(targetPlayer, "helmet") >= 3 &&
+      !this.buildUsed[targetPlayer].has("helmet-lethal")
+    ) {
+      const piece = defender.activeEffects.find((e) => e.armorSubclass);
+      if (piece) {
+        this.buildUsed[targetPlayer].add("helmet-lethal");
+        defender.setEffects(
+          defender.activeEffects.filter((e) => e !== piece)
+        );
+        defender.stats.hp = 1;
+        messages.push(
+          `👁️ ${this.builds[targetPlayer]?.nickname} viu o ataque final: ${piece.cardName ?? piece.name} quebra e ${defender.name} fica com 1 de HP!`
+        );
+      }
+    }
 
     // Critical hit knocks 1 extra duration off the defender's
     // armor pieces (Humberto, 25/12 — only critical, no hidden
@@ -2560,6 +2873,10 @@ export class Battle {
     kind?: ArmorReaction["kind"];
     dodged?: boolean;
     counter: { damage: number; percent: number; cardName: string } | null;
+    /** Peitoral II: fração do dano crítico que ainda entra. */
+    damageScale?: number;
+    /** Manoplas III: refletiu o ataque inteiro. */
+    reflectAll?: boolean;
     /** What was spent, so a natural dodge can refund it whole. */
     spent?: {
       effect: ActiveEffect;
@@ -2596,6 +2913,58 @@ export class Battle {
       );
     this.reactionUsedTurn[player] = this.turnKey();
     if (reaction.kind === "breakCritical") {
+      const chestGrade = this.buildGrade(player, "chest");
+      // Inquebrável (III): uma vez, metade da sinergia e não quebra.
+      if (
+        chestGrade >= 3 &&
+        !this.buildUsed[player].has("chest-unbreakable") &&
+        this.battleSynergy[player] > 0
+      ) {
+        this.buildUsed[player].add("chest-unbreakable");
+        const cost = Math.ceil(this.battleSynergy[player] / 2);
+        this.battleSynergy[player] -= cost;
+        this.syncSynergyPower();
+        messages.push(
+          `🏰 ${this.builds[player]?.nickname}: ${cardName} não quebra — gastou ${cost} de sinergia (metade) e evitou o crítico!`
+        );
+        return {
+          messages,
+          success: true,
+          kind: reaction.kind,
+          counter: null,
+          spent: { effect, synergyCost: cost, durationCost: 0 },
+        };
+      }
+      // Colosso (II): primeiro crítico evitado sem quebrar; no
+      // segundo, recebe 50% do dano crítico e a peça quebra.
+      if (chestGrade >= 2) {
+        const avoided = this.chestCritAvoided.get(effect) ?? 0;
+        if (avoided === 0) {
+          this.chestCritAvoided.set(effect, 1);
+          messages.push(
+            `🏰 ${this.builds[player]?.nickname}: ${cardName} evitou o crítico sem quebrar (1 de 2)!`
+          );
+          return {
+            messages,
+            success: true,
+            kind: reaction.kind,
+            counter: null,
+            spent: { effect, synergyCost: 0, durationCost: 0 },
+          };
+        }
+        nexian.setEffects(nexian.activeEffects.filter((e) => e !== effect));
+        messages.push(
+          `💥 ${cardName} quebrou no segundo crítico: só 50% do dano crítico entra!`
+        );
+        return {
+          messages,
+          success: true,
+          kind: reaction.kind,
+          counter: null,
+          damageScale: 0.5,
+          spent: { effect, synergyCost: 0, durationCost: 0 },
+        };
+      }
       // The piece itself is the cost: it breaks, critical avoided.
       nexian.setEffects(nexian.activeEffects.filter((e) => e !== effect));
       messages.push(
@@ -2623,9 +2992,23 @@ export class Battle {
       `🛡️ Reação de ${cardName}: ${reaction.label.replace(/^Reação: /, "")}`
     );
     if (reaction.kind === "dodge") {
+      const guaranteed =
+        this.buildGrade(player, "greaves") >= 2 &&
+        !this.buildUsed[player].has("greaves-guaranteed");
+      const chance =
+        (reaction.dodgeChance ?? 0) +
+        (this.buildGrade(player, "greaves") >= 1 && !guaranteed ? 10 : 0);
       const dodged =
+        guaranteed ||
         (this.tutorialPhase2 && player === "player2" && this.round === 2) ||
-        Math.random() * 100 < (reaction.dodgeChance ?? 0);
+        Math.random() * 100 < chance;
+      if (guaranteed) {
+        this.buildUsed[player].add("greaves-guaranteed");
+        nexian.setEffects(nexian.activeEffects.filter((e) => e !== effect));
+        messages.push(
+          `👻 ${this.builds[player]?.nickname}: ${cardName} evita o ataque com certeza e quebra!`
+        );
+      }
       messages.push(
         dodged
           ? `💨 ${nexian.name} desviou com ${cardName}!`
@@ -2646,6 +3029,18 @@ export class Battle {
     }
     if (reaction.kind === "annulDodge") {
       messages.push(`🪖 ${cardName} anulou o desvio das perneiras: o golpe acerta!`);
+      if (this.buildGrade(player, "helmet") >= 1) {
+        this.addBattleSynergy(player, 6, messages);
+        this.applySupportStatus(
+          nexian,
+          "Observador",
+          "Build do elmo: +4 de precisão até o fim do round",
+          [{ stat: "accuracy", value: 4, type: "fixed" }]
+        );
+        messages.push(
+          `👁️ ${this.builds[player]?.nickname}: +6 de sinergia e +4 de precisão!`
+        );
+      }
       return {
         messages,
         success: true,
@@ -2667,11 +3062,16 @@ export class Battle {
         synergyCost: reaction.synergyCost,
         durationCost: reaction.durationCost,
       },
+      reflectAll:
+        this.buildGrade(player, "gauntlets") >= 3 &&
+        Math.random() * 100 < 15,
       counter:
         reaction.counterDamage > 0 || reaction.counterPercent > 0
           ? {
               damage: reaction.counterDamage,
-              percent: reaction.counterPercent,
+              percent:
+                reaction.counterPercent +
+                (this.buildGrade(player, "gauntlets") >= 1 ? 15 : 0),
               cardName,
             }
           : null,

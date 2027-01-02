@@ -295,3 +295,38 @@ Humberto antes de implementar. Se o padrão mudar, atualize
 - Altura dos personagens da história (31/12): Aren, Ignis, Mira, Amber, Kael e Storm com a mesma altura visual; Edran um pouco maior, Tharok o maior (`--story-character-height-*` base/tall/biggest no root, `storyCharacterSize` no `StoryCharacterFigure`). Altura é da arte, nunca limitada pela largura da coluna; pés na mesma linha, placa sobre os pés, margem transparente de Aren/Ignis compensada (`--story-art-trim-*`) e elenco cheio encolhendo junto (`--story-cast-scale-*`). Vale introdução, missão 1, tutorial e encerramento inclusive.
 - Ignis fixo e animação de habilidade (31/12 noite): criação não escolhe nexian — parceiro é sempre o Ignis (história/elemento/falas dele; outros entram depois como suporte/desbloqueio), tela mostra "SEU PARCEIRO" com specs dele. Trocar habilidade explode na placa na cor da raridade sorteada (`SkillFx`, tokens `--skill-fx-*`): comum flash simples, rara anel, lendária anel duplo, elite raios dourados, partículas/duração crescendo com a raridade. Treinar é outro efeito: colunas de luz douradas subindo, mais colunas/faíscas conforme o grau novo. Melhorar grau da relíquia segue o mesmo padrão do treino (`RelicGradeFx`, tokens `--relic-fx-*`): colunas douradas no círculo crescendo do grau II para o III, anel duplo no III. Reduced-motion encurta/simplifica, nunca apaga.
 - Fases 6+ em breve (31/12, fechamento do PR #47): jogável só o capítulo 1 (1-5); da fase 6 em diante o mapa mostra "Em breve" sem título/spoiler, bloqueada no núcleo (`STORY_PLAYABLE_THROUGH`/`storyStageComingSoon` em `storyStageUnlocked`) — vale mapa, URL direta `?fase=` e botão Próxima fase (some no fim da fase 5), mesmo com anterior concluída, save antigo ou tutorial pulado. Conteúdo dos capítulos 2-4 continua no código, só não abre.
+
+## Builds do alquimista (01/01)
+- Alcunha vem do deck usado em batalha, sem build secundária;
+  três decks, três alcunhas. Grau I: 3 cartas da peça a 30%+;
+  II: 4 a 50%+; III: 5, uma a 100% e outras a 70%+. Com mais
+  de uma conquistada no deck, botão Ativar escolhe qual vale e
+  a escolha persiste naquele deck (`buildPiece` no slot);
+  batalha lê a escolha, e se ela deixar de estar conquistada
+  cai para a de maior grau. Alcunha acompanha o primeiro nome
+  em todo rótulo (`displayName`: "Humberto, Defensor"), sem
+  alterar nome salvo nem falas da história.
+- Aba Decks: só o deck ativo no painel, em `fit-content`
+  (altura do próprio conteúdo, sem esticar para acompanhar
+  as especializações; teto da área com miolo rolando no Y),
+  mana na grade de 5
+  colunas escondendo só custos ausentes (ícones de tipo nunca
+  somem; box rola no Y, nunca X). Botão Trocar deck no topo,
+  extremo direito ao lado dos ícones de reação: esconde as
+  especializações e mostra os três decks para escolher, sem
+  frase de deck em batalha. Quadro "Especializações" + só o
+  número; item é ícone + alcunha + selo redondo do grau (sem
+  nome da peça nem cartas válidas), barra e só a próxima
+  exigência embaixo. Clicar abre detalhes com todos os graus,
+  atual e próximo destacados, futuros apagados, ✕ superior
+  direito.
+- Efeitos e números em `src/core/services/AlchemistBuilds.ts`.
+- Diálogo do tutorial na área de deck (02/01): a tela rola
+  no eixo Y (roda do mouse e arrastar no toque), nunca no X.
+  Painel com área do deck em altura mínima
+  (`--deck-story-guide-area-min*`), diálogo dentro da faixa
+  de cima durante a montagem (nunca atrás do seletor em tela
+  cheia), faixa rolando no Y com Salvar fixo, reserva do
+  diálogo no seletor (`--deck-story-guide-editor-reserve*`),
+  alvo do passo com anel dourado; balão fixo dos guias
+  seguintes deixa o gesto atravessar, só botões capturam.

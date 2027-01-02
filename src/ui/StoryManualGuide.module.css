@@ -11,6 +11,7 @@
   gap: var(--space-3);
   max-width: min(560px, calc(100vw - var(--space-4) * 2));
   pointer-events: none;
+  touch-action: pan-y;
 }
 .guide .figure {
   height: 190px;
@@ -22,7 +23,11 @@
 }
 .bubble {
   position: relative;
-  pointer-events: auto;
+  /* O balão não prende roda do mouse nem arrastar vertical:
+     o gesto atravessa para a tela rolar no Y (02/01). Só os
+     botões do guia capturam o toque. */
+  pointer-events: none;
+  touch-action: pan-y;
   padding: var(--space-3) var(--space-4);
   color: var(--color-text-soft);
   background: var(--popup-bg);
@@ -44,7 +49,10 @@
   font-size: 0.82rem;
   font-weight: 700;
 }
-.bubble button { margin-top: var(--space-3); }
+.bubble button {
+  margin-top: var(--space-3);
+  pointer-events: auto;
+}
 /* Passo do aprimorar (Humberto, 31/12): diálogo no canto
    superior, sem cobrir o botão do deck nem o Aprimorar. */
 .guideTop {
@@ -63,6 +71,7 @@
 /* Fechar guia (31/12): ✕ no canto superior direito do balão,
    padrão de fechar box; guia nunca fica flutuando sem saída. */
 .guideClose {
+  pointer-events: auto;
   position: absolute;
   top: var(--space-1);
   right: var(--space-2);

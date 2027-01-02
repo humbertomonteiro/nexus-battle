@@ -33,7 +33,7 @@ export default function GameHeader({ player, leftAction, onManual, manualHighlig
         <Link
           to="/usuario"
           className={styles.userLink}
-          aria-label={`Abrir página do usuário ${player.name}`}
+          aria-label={`Abrir página do usuário ${player.displayName}`}
           title="Sua página: progresso e configurações"
         >
           {!artMissing && (
@@ -48,7 +48,7 @@ export default function GameHeader({ player, leftAction, onManual, manualHighlig
           )}
           <span className={styles.identityText}>
             <span className={styles.userLabel}>Guerreiro</span>
-            <strong className={styles.userName}>{player.name}</strong>
+            <strong className={styles.userName}>{player.displayName}</strong>
           </span>
           <span className={styles.level}>NÍVEL {partner.level}</span>
         </Link>

@@ -183,10 +183,10 @@ describe("telas principais", () => {
       container.querySelector('[aria-label="Montar Deck Iniciante, 5 de 14 cards"]')
     ).toBeTruthy();
     expect(
-      container.querySelector('[aria-label^="Montar Deck 2"]')
+      container.querySelector('[aria-label="Trocar de deck"]')
     ).toBeTruthy();
     expect(
-      container.querySelector('[aria-label^="Montar Deck 3"]')
+      container.querySelector("[data-deck-specialization]")
     ).toBeTruthy();
   });
 

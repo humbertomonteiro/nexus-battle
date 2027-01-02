@@ -65,6 +65,18 @@ import {
 } from "../services/CardCreation";
 import { materialById } from "../services/Economy";
 import {
+  activeBuild,
+  displayNameWithNickname,
+  evaluateBuilds,
+  type BuildPiece,
+  type BuildProgress,
+} from "../services/AlchemistBuilds";
+import {
+  makeDevBuildTestDeck,
+  type DevBuildGrade,
+  type DevBuildTest,
+} from "../services/DevBuildTest";
+import {
   permanentEvolutionCost,
   type PermanentEvolutionCost,
 } from "../services/NexianEvolution";
@@ -122,7 +134,19 @@ export interface DeckSlot {
   id: string;
   name: string;
   cards: string[];
+  /** Especialização escolhida neste deck (02/01), quando há
+   *  mais de uma conquistada; ausente = maior grau. */
+  buildPiece?: BuildPiece;
 }
+
+const BUILD_PIECES: BuildPiece[] = [
+  "shield",
+  "chest",
+  "helmet",
+  "greaves",
+  "gauntlets",
+  "weapon",
+];
 
 export const DECK_SLOT_DEFS = [
   { id: "starter", name: "Deck Iniciante" },
@@ -155,6 +179,9 @@ export function normalizeDecks(
       cards: names.filter(
         (name): name is string => typeof name === "string" && name.length > 0
       ),
+      buildPiece: BUILD_PIECES.includes(entry?.buildPiece as BuildPiece)
+        ? entry?.buildPiece
+        : undefined,
     };
   });
 }
@@ -228,6 +255,9 @@ export interface PlayerDTO {
 export class Player {
   private nexians: Nexian[];
   private activeNexianIndex: number = 0;
+  /** Overlay em memória do painel DEV de builds; nunca entra
+   *  em props/DTO/save. */
+  private devBuildTestState: DevBuildTest | null = null;
 
   constructor(private props: PlayerProps) {
     // Validações iniciais
@@ -323,6 +353,52 @@ export class Player {
     return this.props.name;
   }
 
+  /** Build ativa do deck de batalha, com a escolha salva nele. */
+  get activeBuild(): BuildProgress | null {
+    if (this.devBuildTestState) {
+      return activeBuild(
+        this.devBuildTestState.cards,
+        this.devBuildTestState.piece
+      );
+    }
+    return activeBuild(this.props.deckBattle, this.activeDeck.buildPiece);
+  }
+
+  get devBuildTest(): DevBuildTest | null {
+    return this.devBuildTestState
+      ? {
+          ...this.devBuildTestState,
+          cards: [...this.devBuildTestState.cards],
+        }
+      : null;
+  }
+
+  /** DEV only: monta deck temporário da build/grau escolhidos. */
+  setDevBuildTest(piece: BuildPiece, grade: DevBuildGrade): boolean {
+    if (!this.devAllCards) return false;
+    this.devBuildTestState = {
+      piece,
+      grade,
+      cards: makeDevBuildTestDeck(piece, grade, MAX_DECK_CARDS),
+    };
+    return true;
+  }
+
+  clearDevBuildTest(): void {
+    this.devBuildTestState = null;
+  }
+
+  /**
+   * Nome como rótulo (02/01): primeiro nome + alcunha ativa
+   * do deck de batalha; sem alcunha, o nome salvo inteiro.
+   */
+  get displayName(): string {
+    return displayNameWithNickname(
+      this.props.name,
+      this.activeBuild?.nickname
+    );
+  }
+
   get nexianSquad() {
     return [...this.nexians];
   }
@@ -344,7 +420,9 @@ export class Player {
   }
 
   get deckBattle() {
-    return [...this.props.deckBattle];
+    return this.devBuildTestState
+      ? [...this.devBuildTestState.cards]
+      : [...this.props.deckBattle];
   }
 
   get cardsAcquired() {
@@ -356,7 +434,10 @@ export class Player {
     return (this.props.decks ?? []).map((deck) => ({
       ...deck,
       cards: [...deck.cards],
-      resolved: this.resolveDeck(deck.cards),
+      resolved:
+        this.devBuildTestState && deck.id === this.activeDeckId
+          ? [...this.devBuildTestState.cards]
+          : this.resolveDeck(deck.cards),
     }));
   }
 
@@ -379,6 +460,7 @@ export class Player {
   }
 
   setDevAllCards(enabled: boolean): void {
+    if (!enabled) this.clearDevBuildTest();
     this.props.devAllCards = enabled;
     for (const nexian of this.nexians) nexian.setDevSkillsEnabled(enabled);
     this.syncActiveDeck();
@@ -859,13 +941,36 @@ export class Player {
   /** Switches the active deck (player page / alchemist). */
   setActiveDeck(deckId: string): boolean {
     if (!this.props.decks?.some((d) => d.id === deckId)) return false;
+    this.clearDevBuildTest();
     this.props.activeDeckId = deckId;
     this.syncActiveDeck();
     return true;
   }
 
+  /**
+   * Escolhe a especialização ativa de um deck (02/01): só
+   * vale peça já conquistada naquele deck; a escolha persiste
+   * no slot e a batalha lê dela. Se o deck for editado e a
+   * peça deixar de estar conquistada, activeBuild cai para a
+   * de maior grau.
+   */
+  setDeckBuild(deckId: string, piece: BuildPiece): boolean {
+    this.clearDevBuildTest();
+    const decks = this.props.decks ?? [];
+    const index = decks.findIndex((d) => d.id === deckId);
+    if (index === -1) return false;
+    const conquered = evaluateBuilds(
+      this.resolveDeck(decks[index].cards)
+    ).some((b) => b.definition.piece === piece && b.grade > 0);
+    if (!conquered) return false;
+    decks[index] = { ...decks[index], buildPiece: piece };
+    this.props.decks = decks;
+    return true;
+  }
+
   /** Saves one deck's cards; the active deck follows at once. */
   updateDeck(deckId: string, cards: NexianCard[]): void {
+    this.clearDevBuildTest();
     if (!Array.isArray(cards)) throw new Error("O deck deve ser um array");
     if (cards.some((card) => !card?.name))
       throw new Error("Cartas inválidas no deck");
@@ -1548,7 +1653,7 @@ export class Player {
       id: this.id,
       name: this.name,
       nexianSquad: this.nexianSquad,
-      deckBattle: this.deckBattle,
+      deckBattle: [...this.props.deckBattle],
       mana: this.mana,
       bag: this.bag,
       nexiansAcquired: this.nexiansAcquired,

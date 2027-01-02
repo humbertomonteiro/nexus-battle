@@ -55,6 +55,10 @@ export default function StoryCharacterFigure({
   const isPlayer =
     name === "Aren Voss" || (player != null && name === player.name);
   const shownName = isPlayer && player ? player.name : name;
+  // Rótulo com alcunha ativa (02/01); falas e textos da
+  // história continuam com o nome salvo, sem reescrever.
+  const labelName =
+    isPlayer && player ? player.displayName : shownName;
   const human = isPlayer
     ? playerHumanArt(player?.humanGender ?? "male")
     : humanArt(name);
@@ -86,7 +90,7 @@ export default function StoryCharacterFigure({
       {human && !artFailed ? (
         <img
           src={human}
-          alt={shownName}
+          alt={labelName}
           draggable={false}
           className={`${styles.human} ${flip ? styles.flip : ""}`}
           onError={() => setArtFailed(true)}
@@ -105,7 +109,7 @@ export default function StoryCharacterFigure({
           <span className={styles.initials}>{initials}</span>
         </div>
       )}
-      <figcaption className={styles.name}>{shownName}</figcaption>
+      <figcaption className={styles.name}>{labelName}</figcaption>
     </figure>
   );
 }

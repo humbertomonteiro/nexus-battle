@@ -196,13 +196,14 @@ export const useBattle = (
   // --- Execução genérica de ações (player1) ---
   const executeAction = useCallback(
     (action: {
-      type: "skill" | "card" | "pass" | "biological" | "support";
+      type: "skill" | "card" | "pass" | "biological" | "support" | "build";
       player: "player1" | "player2";
       skill?: Skill;
       card?: NexianCard;
       cardName?: string;
       supportSlot?: number;
       targetSkillId?: string;
+      buildActionId?: string;
     }) => {
       if (!battle || !isBattleActive || battle.isBattleOver()) return;
 
@@ -262,6 +263,8 @@ export const useBattle = (
           action.supportSlot,
           action.targetSkillId
         );
+      } else if (action.type === "build" && action.buildActionId) {
+        result = battle.executeBuildAction(action.player, action.buildActionId);
       } else if (action.type === "pass") {
         result = battle.executePassAction(action.player);
       }
@@ -337,6 +340,8 @@ export const useBattle = (
           supportHeal: result.heal,
           supportShield: result.shield,
         });
+      } else if (action.type === "build" && action.buildActionId) {
+        result = battle.executeBuildAction(action.player, action.buildActionId);
       } else if (action.type === "pass") {
         emitAction({ actor: action.player, kind: "pass", effectAnimations: battle.drainEffectAnimations() });
       }

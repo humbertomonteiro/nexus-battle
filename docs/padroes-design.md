@@ -600,3 +600,31 @@ encerramento/fim de missão.
 - Missão 1 (31/12): encerramento só diálogo no roteiro exato, sem resumo; na fase completa o professor fala em cena em sequência, o card da recompensa aparece na última fala e o botão da ação (EDITAR ARSENAL) só entra depois dela. Salvar o deck exige o escudo recebido dentro; depois Edran entrega o Manual de Batalha (`BattleManual` com índice: Batalha, Cards de equipamento com elmo/peitoral/manoplas/perneiras/arma/escudo, Habilidades, Mana e sinergia, Reações, Forja e relíquias) — ícone do manual no topo abre o inventário, Manual é a primeira opção do menu direito do inventário, destaque dourado pulsando (`--manual-highlight`) guia ícone → categorias → Manual → seção de equipamentos, e o mesmo manual abre pelo ícone ao lado do hambúrguer na batalha, fechar ✕ no canto superior direito.
 - Ignis fixo e animação de habilidade (31/12 noite): criação não escolhe nexian — parceiro é sempre o Ignis (história/elemento/falas dele; outros entram depois como suporte/desbloqueio), tela mostra "SEU PARCEIRO" com specs dele. Trocar habilidade explode na placa na cor da raridade sorteada (`SkillFx`, tokens `--skill-fx-*`): comum flash simples, rara anel, lendária anel duplo, elite raios dourados, partículas/duração crescendo com a raridade. Treinar é outro efeito: colunas de luz douradas subindo, mais colunas/faíscas conforme o grau novo. Melhorar grau da relíquia segue o mesmo padrão do treino (`RelicGradeFx`, tokens `--relic-fx-*`): colunas douradas no círculo crescendo do grau II para o III, anel duplo no III. Reduced-motion encurta/simplifica, nunca apaga.
 - Fases 6+ em breve (31/12, fechamento do PR #47): jogável só o capítulo 1 (1-5); da fase 6 em diante o mapa mostra "Em breve" sem título/spoiler, bloqueada no núcleo (`STORY_PLAYABLE_THROUGH`/`storyStageComingSoon` em `storyStageUnlocked`) — vale mapa, URL direta `?fase=` e botão Próxima fase (some no fim da fase 5), mesmo com anterior concluída, save antigo ou tutorial pulado. Conteúdo dos capítulos 2-4 continua no código, só não abre.
+
+## Builds do alquimista (01/01)
+- Painel de decks mostra só o deck de batalha, em
+  `fit-content`: altura do próprio conteúdo, sem esticar
+  para acompanhar as especializações nem deixar espaço
+  vazio embaixo (teto da área, miolo rolando no Y se o
+  conteúdo passar; retrato empilhado idem, cada box no seu
+  conteúdo). Mana na grade
+  de 5 colunas escondendo só custos ausentes, ícones de tipo
+  sempre visíveis e rolagem só no Y. Botão Trocar deck no
+  topo, extremo direito ao lado dos ícones de reação, esconde
+  as especializações e mostra os três decks para escolher.
+  Quadro "Especializações" + só o número; item ícone +
+  alcunha + selo redondo do grau (`--build-*`), barra dourada
+  e só a próxima exigência, sem cartas válidas. Mais de uma
+  conquistada: botão Ativar escolhe a que vale, salvo no deck.
+  Clicar abre detalhes com todos os graus (atual/próximo
+  destacados, futuros apagados, ✕ superior direito). Alcunha
+  acompanha o primeiro nome em todo rótulo. Diálogo do
+  tutorial na área de deck (02/01): a tela rola no eixo Y
+  (roda do mouse e arrastar no toque), nunca no X -- painel
+  com altura mínima da área do deck
+  (`--deck-story-guide-area-min`), diálogo dentro da faixa
+  de cima na montagem com Salvar fixo no topo da faixa e
+  reserva própria no seletor em tela cheia
+  (`--deck-story-guide-editor-reserve`), alvo do passo com
+  anel dourado (`--manual-highlight`); balão fixo dos guias
+  seguintes não prende o gesto, só os botões capturam.

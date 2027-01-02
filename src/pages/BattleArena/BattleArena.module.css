@@ -3744,6 +3744,39 @@
   box-shadow: 0 0 16px
     color-mix(in srgb, var(--color-gold-300) 40%, transparent);
 }
+.buildBar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 0.45rem 0.55rem;
+  background: var(--box-bg);
+  border: 1px solid var(--build-active-border);
+  border-radius: var(--radius-box);
+}
+.buildNickname {
+  font-family: var(--font-title);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  color: var(--color-gold-300);
+  text-align: center;
+}
+.buildAction {
+  padding: 0.35rem 0.5rem;
+  border-radius: var(--radius-button);
+  border: 1px solid var(--chip-border);
+  background: var(--button-primary-bg);
+  color: var(--button-primary-text, var(--color-black));
+  font-family: var(--font-title);
+  font-size: 0.68rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.buildAction:disabled {
+  background: var(--button-disabled-bg);
+  color: var(--color-text-dim);
+  cursor: default;
+}
 .skillBarSkills {
   display: flex;
   flex-direction: column;

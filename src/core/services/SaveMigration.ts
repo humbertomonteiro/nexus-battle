@@ -402,10 +402,18 @@ export function migrateSavedPlayer(parsed: Record<string, unknown>) {
     decks: normalizeDecks(
       Array.isArray(parsed.decks)
         ? parsed.decks.map((deck) => {
-            const entry = deck as { id?: unknown; name?: unknown; cards?: unknown };
+            const entry = deck as {
+              id?: unknown;
+              name?: unknown;
+              cards?: unknown;
+              buildPiece?: unknown;
+            };
             return {
               id: entry.id,
               name: entry.name,
+              // Escolha de especialização do deck (02/01);
+              // normalizeDecks valida a peça.
+              buildPiece: entry.buildPiece,
               cards: (Array.isArray(entry.cards) ? entry.cards : []).filter(
                 (name): name is string =>
                   typeof name === "string" &&

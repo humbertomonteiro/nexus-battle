@@ -468,13 +468,18 @@ describe("telas da dupla", () => {
     expect(
       document.querySelector('[aria-label^="Montar Deck Iniciante"]')
     ).toBeTruthy();
-    expect(document.querySelector('[aria-label^="Montar Deck 2"]')).toBeTruthy();
-    expect(document.querySelector('[aria-label^="Montar Deck 3"]')).toBeTruthy();
+    // Só o deck ativo + especialização + trocar (01/01).
+    expect(document.querySelector('[aria-label="Trocar de deck"]')).toBeTruthy();
+    expect(document.querySelector("[data-deck-specialization]")).toBeTruthy();
     // Guia de equipamentos acima dos boxes (28/12): ícone abre
     // balão com stats permitidos e reação; elmo só perneiras.
     const guide = document.querySelector("[data-equipment-guide]");
     expect(guide).toBeTruthy();
-    expect(guide!.querySelectorAll("button")).toHaveLength(6);
+    // Seis ícones de reação + Trocar deck no extremo direito (02/01).
+    expect(guide!.querySelectorAll("button")).toHaveLength(7);
+    expect(
+      guide!.querySelector('[aria-label="Trocar de deck"]')
+    ).toBeTruthy();
     const helmet = guide!.querySelector(
       '[aria-label="Elmo: stats e reação"]'
     ) as HTMLButtonElement;

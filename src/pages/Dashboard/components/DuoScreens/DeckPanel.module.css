@@ -6,11 +6,31 @@
 .wrap {
   height: 100%;
   box-sizing: border-box;
+  overflow-x: hidden;
   padding: 14px 20px;
   display: flex;
   flex-direction: column;
   gap: 10px;
   min-height: 0;
+}
+/* Diálogo do tutorial na área de deck (02/01): a tela rola
+   no eixo Y (roda do mouse e arrastar no toque), nunca no X.
+   Sem isso, o diálogo esmagava deck/especializações numa
+   altura fixa e o conteúdo ficava inacessível. */
+.wrapStoryGuide {
+  overflow-y: auto;
+  overflow-x: hidden;
+  touch-action: pan-y;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.wrapStoryGuide > * {
+  flex: none;
+}
+.wrapStoryGuide .deckArea,
+.wrapStoryGuide .deckPicker {
+  flex: 1 0 auto;
+  min-height: var(--deck-story-guide-area-min);
 }
 .headRow {
   display: flex;
@@ -35,6 +55,31 @@
   align-items: center;
   gap: 8px;
   min-width: 0;
+}
+/* Trocar deck no extremo direito da linha dos ícones que
+   explicam as reações (Humberto, 02/01). */
+.swapDeckButton {
+  margin-left: auto;
+  flex: none;
+  white-space: nowrap;
+}
+/* Escolha dos três decks no lugar das especializações. */
+.deckPicker {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--deck-box-gap);
+  align-items: stretch;
+  overflow-x: hidden;
+}
+.deckBoxHint {
+  font-family: var(--font-title);
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: var(--color-text-dim);
 }
 .equipmentGuideLabel {
   font-family: var(--font-title);
@@ -67,13 +112,180 @@
   font-weight: 700;
   color: var(--color-gold-400);
 }
-.deckBoxes {
+.deckArea {
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
   gap: var(--deck-box-gap);
-  align-items: flex-start;
+  align-items: stretch;
+}
+/* Deck ativo na altura do próprio conteúdo (02/01): não
+   estica para acompanhar o quadro de especializações, sem
+   espaço vazio embaixo. Se o conteúdo passar da área, o
+   teto segura o box e o miolo rola no Y, nunca no X. As
+   especializações seguem em altura cheia com rolagem
+   própria. */
+.deckArea > .deckBox {
+  align-self: start;
+  height: fit-content;
+  max-height: 100%;
+}
+.deckArea > .deckBox .deckBoxMain {
+  flex: 0 1 auto;
+}
+.deckArea > .deckBox .deckBoxFoot {
+  flex: none;
+}
+.specialization {
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px;
+  background: var(--box-bg);
+  border: 1px solid var(--box-border);
+  border-radius: var(--radius-box-large);
+  box-shadow: var(--box-shadow), var(--shadow-inset-light);
+}
+.specHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.specTitle {
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--color-text-strong);
+}
+.specActive {
+  padding: 2px 10px;
+  border-radius: var(--radius-chip);
+  border: 1px solid var(--chip-border);
+  background: var(--chip-bg-active);
+  color: var(--color-gold-300);
+  font-size: 0.68rem;
+  font-weight: 800;
+}
+.specNickname {
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  color: var(--color-gold-300);
+}
+.specGrade {
+  font-family: var(--font-title);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--color-text-dim);
+}
+.specRows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.specRow {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 7px 10px;
+  border-radius: var(--radius-box);
+  background: var(--box-bg-soft);
+  border: 1px solid var(--border-soft);
+  cursor: pointer;
+  min-width: 0;
+}
+.specRow:focus-visible {
+  outline: 2px solid var(--build-active-border);
+  outline-offset: 1px;
+}
+/* Ainda sem grau: alcunha do grau I como objetivo, apagada. */
+.specRowDim .specRowHead {
+  color: var(--color-text-faint);
+}
+.specRowActive {
+  border-color: var(--build-active-border);
+  background: var(--build-active-bg);
+}
+.specRowHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-gold-300);
+  font-size: 0.85rem;
+}
+.specNicknameText {
+  min-width: 0;
+}
+/* Selo redondo com o grau, ao lado da alcunha (02/01). */
+.specSeal {
+  flex: none;
+  width: var(--build-grade-seal-size);
+  height: var(--build-grade-seal-size);
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-orb);
+  border: 1px solid var(--build-grade-seal-border);
+  background: var(--build-grade-seal-bg);
+  color: var(--color-gold-300);
+  font-family: var(--font-title);
+  font-size: 0.68rem;
+  font-weight: 900;
+}
+.specSealDim {
+  border-color: var(--build-grade-seal-dim-border);
+  background: var(--build-grade-seal-dim-bg);
+  color: var(--color-text-faint);
+}
+.specAtiva {
+  flex: none;
+  padding: 2px 8px;
+  border-radius: var(--radius-chip);
+  border: 1px solid var(--build-active-border);
+  background: var(--build-active-bg);
+  color: var(--color-gold-300);
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+}
+.specActivate {
+  flex: none;
+  margin-left: auto;
+}
+.specBar {
+  height: var(--build-bar-height);
+  border-radius: var(--radius-pill);
+  background: var(--build-bar-bg);
+  overflow: hidden;
+}
+.specBarFill {
+  display: block;
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: var(--build-bar-fill);
+}
+.specRowFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 24px;
+  color: var(--color-text-dim);
+  font-size: 0.72rem;
 }
 .deckBox {
   min-height: 0;
@@ -91,6 +303,8 @@
 .deckBoxMain {
   flex: 1;
   min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -139,11 +353,10 @@
   color: var(--color-text-faint);
 }
 .deckBoxTypes {
-  flex: 1.25;
-  min-height: 0;
+  flex: none;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  grid-template-rows: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(var(--deck-type-cell-min), auto));
   gap: 8px;
 }
 .typeCount {
@@ -167,12 +380,13 @@
   color: var(--color-text-faint);
   opacity: 0.55;
 }
+/* Grade de antes (5 colunas), só custos presentes (02/01). */
 .deckBoxMana {
-  flex: 1;
-  min-height: 0;
+  flex: none;
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  grid-template-rows: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: minmax(var(--deck-mana-cell-min), auto);
+  align-content: start;
   gap: 8px;
   width: 100%;
 }
@@ -252,6 +466,119 @@
     var(--color-red-950)
   );
 }
+
+/* Detalhes da especialização: todos os graus, atual e
+   próximo destacados, futuros apagados (02/01). */
+.buildDetailBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-selector-backdrop);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: color-mix(in srgb, var(--color-black) 72%, transparent);
+  overflow-x: hidden;
+}
+.buildDetail {
+  position: relative;
+  width: min(var(--build-detail-width), 100%);
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 18px;
+  background: var(--popup-bg);
+  border: 1px solid var(--box-border);
+  border-radius: var(--radius-box-large);
+  box-shadow: var(--shadow-popup), var(--shadow-inset-light);
+}
+.buildDetailClose {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-orb);
+  border: 1px solid var(--chip-border);
+  background: var(--box-bg-soft);
+  color: var(--color-text-strong);
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+.buildDetailHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-right: 42px;
+  color: var(--color-gold-300);
+  min-width: 0;
+}
+.buildDetailTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  color: var(--color-gold-300);
+  min-width: 0;
+}
+.buildDetailGrades {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.buildGrade {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  border-radius: var(--radius-box);
+  background: var(--box-bg-soft);
+  border: 1px solid var(--border-soft);
+  min-width: 0;
+}
+.buildGradeCurrent {
+  border-color: var(--build-active-border);
+  background: var(--build-active-bg);
+}
+.buildGradeNext {
+  border-color: var(--border-gold);
+}
+.buildGradeFuture {
+  opacity: 0.55;
+}
+.buildGradeHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-text-strong);
+  font-size: 0.88rem;
+  min-width: 0;
+}
+.buildGradeState {
+  margin-left: auto;
+  flex: none;
+  color: var(--color-gold-400);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+}
+.buildGradeEffect {
+  margin: 0;
+  color: var(--color-text-soft);
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+.buildGradeReq {
+  margin: 0;
+  color: var(--color-text-dim);
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
 .topStrip {
   position: fixed;
   top: 10px;
@@ -259,6 +586,12 @@
   transform: translateX(-50%);
   z-index: calc(var(--z-selector-panel) + 1);
   width: min(980px, calc(100vw - 20px));
+  max-height: calc(100dvh - 20px);
+  overflow-y: auto;
+  overflow-x: hidden;
+  touch-action: pan-y;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
   display: flex;
   flex-direction: column;
   gap: 7px;
@@ -288,6 +621,18 @@
   align-items: center;
   gap: 10px;
   min-height: 38px;
+}
+/* No tutorial, Salvar/fechar continuam visíveis enquanto a
+   faixa de cima rola no Y até diálogo, tipos e cards. */
+.topStripStoryGuide .topHead {
+  position: sticky;
+  top: -10px;
+  z-index: 2;
+  padding-block: var(--space-2);
+  background: var(--color-bg-red);
+}
+.topStripStoryGuide .topScroll {
+  touch-action: pan-x pan-y;
 }
 .topHead > strong {
   font-family: var(--font-title);
@@ -461,6 +806,11 @@
   background: var(--box-bg);
   box-shadow: var(--shadow-md);
 }
+/* Tutorial na montagem: arrastar na vertical a partir do
+   card também rola a tela; na horizontal continua a trilha. */
+.pickCardStoryGuide {
+  touch-action: pan-x pan-y;
+}
 .pickMeta {
   font-family: var(--font-title);
   font-size: 0.68rem;
@@ -489,8 +839,18 @@
   .note {
     display: none;
   }
-  .deckBoxes {
+  .deckArea,
+  .deckPicker {
     gap: 8px;
+  }
+  .deckBoxTypes {
+    grid-template-rows: repeat(
+      2,
+      minmax(var(--deck-type-cell-min-compact), auto)
+    );
+  }
+  .deckBoxMana {
+    grid-auto-rows: minmax(var(--deck-mana-cell-min-compact), auto);
   }
   .deckBoxMain {
     gap: 7px;
@@ -592,17 +952,33 @@
   .wrap {
     height: auto;
   }
-  .deckBoxes {
+  .deckArea {
     flex: none;
     grid-template-columns: minmax(0, 1fr);
   }
-  .deckBoxTypes {
+  /* Empilhado no retrato: cada box na altura do conteúdo,
+     sem teto percentual de uma área de altura automática. */
+  .deckArea > .deckBox {
+    max-height: none;
+  }
+  .deckPicker {
     flex: none;
-    grid-template-rows: repeat(2, minmax(64px, auto));
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .specialization { overflow-y: visible; }
+  .deckBoxTypes {
+    grid-template-rows: repeat(2, minmax(var(--deck-type-cell-min), auto));
   }
   .deckBoxMana {
-    flex: none;
-    grid-template-rows: repeat(2, minmax(64px, auto));
+    grid-auto-rows: minmax(var(--deck-mana-cell-min), auto);
+  }
+  /* Linha dos ícones + Trocar deck sem rolagem no X. */
+  .equipmentGuide { gap: 5px; }
+  .equipmentGuideLabel { display: none; }
+  .equipmentGuideButton {
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
   }
   .topCount {
     display: none;
@@ -632,8 +1008,11 @@
   .equipmentGuideButton svg { width: 17px; height: 17px; }
 }
 
-/* Guia do tutorial da história na tela de decks (30/12). */
+/* Guia do tutorial da história na tela de decks (30/12).
+   Rolagem Y da tela durante o diálogo: 02/01. */
 .storyGuide {
+  flex: none;
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -643,9 +1022,32 @@
   border-radius: var(--radius-box-large);
   background: var(--popup-bg);
 }
+/* Na montagem o diálogo mora na faixa de cima, acima do
+   seletor em tela cheia -- nunca atrás dele. */
+.storyGuideEditor {
+  margin-bottom: 0;
+  padding: 8px 10px;
+}
+.storyGuideEditor .storyGuideFigure { height: 76px; }
+.storyGuideEditor .storyGuideFigure img { height: 64px; }
+/* Alvo atual do passo: mesmo anel dourado dos outros guias. */
+.guideHighlight {
+  box-shadow: 0 0 0 3px var(--manual-highlight);
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .wrapStoryGuide .deckArea,
+  .wrapStoryGuide .deckPicker {
+    min-height: var(--deck-story-guide-area-min-compact);
+  }
+  .topStripStoryGuide .topHead { top: -6px; }
+  .storyGuideEditor .storyGuideFigure { height: 56px; }
+  .storyGuideEditor .storyGuideFigure img { height: 48px; }
+}
 .storyGuide .storyGuideFigure { height: 120px; flex: none; }
 .storyGuideText {
   margin: 0;
+  min-width: 0;
+  overflow-wrap: break-word;
   font-family: var(--font-body);
   line-height: 1.45;
   color: var(--color-text-soft);

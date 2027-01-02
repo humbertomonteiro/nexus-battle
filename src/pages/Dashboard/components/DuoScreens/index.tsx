@@ -181,7 +181,7 @@ export function AlchemistScreen({
             />
           )}
         </div>
-        <h2 className={styles.characterName}>{player.name}</h2>
+        <h2 className={styles.characterName}>{player.displayName}</h2>
         <p className={styles.characterMeta}>Alquimista · Nv. {level}</p>
         <p className={styles.characterMeta}>
           Parceiro de {player.activeNexian.name}
