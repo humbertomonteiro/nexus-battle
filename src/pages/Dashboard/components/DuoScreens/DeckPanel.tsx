@@ -44,6 +44,11 @@ import {
   SlotIcon,
   StatIcon,
 } from "../../../../ui/icons";
+import {
+  activeBuild,
+  evaluateBuilds,
+  GRADE_ROMAN,
+} from "../../../../core/services/AlchemistBuilds";
 import styles from "./DeckPanel.module.css";
 
 /**
@@ -414,15 +419,31 @@ export default function DeckPanel({
     setNotice(`${deck?.name ?? "Deck"} agora é o deck de batalha.`);
   };
 
+  const activeDeck =
+    decks.find((d) => d.id === player.activeDeckId) ?? decks[0];
+  const builds = evaluateBuilds(activeDeck?.resolved ?? []);
+  const currentBuild = activeBuild(activeDeck?.resolved ?? []);
+  const [, setDeckTick] = useState(0);
+  const cycleDeck = () => {
+    const index = decks.findIndex((d) => d.id === activeDeck?.id);
+    const next = decks[(index + 1) % decks.length];
+    if (next) {
+      activate(next.id);
+      setDeckTick((t) => t + 1);
+    }
+  };
+
   return (
     <div className={styles.wrap}>
       <div className={styles.headRow}>
         <h3 className={styles.title}>Montagem de Deck</h3>
         <HelpTip label="Como funciona a montagem de deck">
-          Três decks: o iniciante e dois seus. Toque num deck para montar:
-          embaixo ficam os cards para escolher e tirar a seleção, em cima o deck
-          sendo montado em cards. Salvar fecha os dois mostradores. O botão Usar
-          faz do deck o de batalha.
+          Três decks: o iniciante e dois seus. Só o deck de batalha fica
+          no painel, com as especializações dele; o botão Trocar deck
+          passa para o próximo. Toque no deck para montar: embaixo ficam
+          os cards para escolher e tirar a seleção, em cima o deck sendo
+          montado em cards. Salvar fecha os dois mostradores. A alcunha
+          vem do deck usado em batalha.
           {player.devAllCards
             ? " A chave DEV está ligada: todos os cards liberados para teste."
             : ""}
@@ -449,7 +470,7 @@ export default function DeckPanel({
         </div>
       )}
       <p className={styles.note}>
-        Toque num deck para montar
+        Toque no deck de batalha para montar
         {player.devAllCards ? " · DEV ligado" : ""}
       </p>
 
@@ -479,50 +500,43 @@ export default function DeckPanel({
         </p>
       )}
 
-      <div className={styles.deckBoxes} role="group" aria-label="Seus decks">
-        {decks.map((deck) => {
-          const isActive = deck.id === player.activeDeckId;
-          const cards = deck.resolved;
+      <div className={styles.deckArea}>
+        {activeDeck && (() => {
+          const cards = activeDeck.resolved;
           const types = typeCounts(cards);
           const manas = manaCounts(cards);
           const biological = cards.filter((c) => isCorruptedCard(c)).length;
+          const presentCosts = MANA_COSTS.filter(
+            (cost) => (manas.get(cost) ?? 0) > 0
+          );
           return (
-            <div
-              key={deck.id}
-              className={`${styles.deckBox} ${isActive ? styles.deckBoxActive : ""}`}
-            >
+            <div className={`${styles.deckBox} ${styles.deckBoxActive}`}>
               <span className={styles.deckBoxFoot}>
-                {isActive ? (
-                  <span className={styles.activeBadge}>Em batalha</span>
-                ) : (
-                  <GameButton
-                    variant="primary"
-                    small
-                    onClick={() => activate(deck.id)}
-                    aria-label={`Usar ${deck.name} em batalha`}
-                  >
-                    Usar
-                  </GameButton>
-                )}
+                <span className={styles.activeBadge}>Em batalha</span>
+                <GameButton
+                  variant="primary"
+                  small
+                  onClick={cycleDeck}
+                  aria-label="Trocar de deck"
+                >
+                  Trocar deck
+                </GameButton>
               </span>
               <button
                 type="button"
                 className={styles.deckBoxMain}
-                onClick={() => openDeck(deck.id)}
-                aria-label={`Montar ${deck.name}, ${cards.length} de ${MAX_DECK_CARDS} cards`}
+                onClick={() => openDeck(activeDeck.id)}
+                aria-label={`Montar ${activeDeck.name}, ${cards.length} de ${MAX_DECK_CARDS} cards`}
               >
                 <span className={styles.deckBoxHead}>
                   <DeckIcon size={20} />
-                  <span className={styles.deckBoxName}>Deck</span>
+                  <span className={styles.deckBoxName}>{activeDeck.name}</span>
                   <span className={styles.deckBoxTotal}>
                     {cards.length}
                     <small>/{MAX_DECK_CARDS}</small>
                   </span>
                 </span>
-                <span
-                  className={styles.deckBoxTypes}
-                  aria-label="Cards por tipo"
-                >
+                <span className={styles.deckBoxTypes} aria-label="Cards por tipo">
                   {TYPE_SLOTS.map((slot) => {
                     const count = types.get(slot) ?? 0;
                     return (
@@ -542,38 +556,113 @@ export default function DeckPanel({
                   aria-label="Cards por custo de mana"
                   data-deck-mana-grid=""
                 >
-                  {MANA_COSTS.map((cost) => {
-                    const count = manas.get(cost) ?? 0;
-                    return (
-                      <span
-                        key={cost}
-                        className={`${styles.manaCount} ${count === 0 ? styles.typeCountZero : ""}`}
-                        title={`${count} card(s) de ${cost} de mana`}
-                      >
-                        <span className={styles.manaOrb} aria-hidden="true">
-                          {cost}
-                        </span>
-                        <b>{count}</b>
-                      </span>
-                    );
-                  })}
-                  <span
-                    className={`${styles.manaCount} ${biological === 0 ? styles.typeCountZero : ""}`}
-                    title={`${biological} card(s) biológico(s), pagam HP`}
-                  >
+                  {presentCosts.map((cost) => (
                     <span
-                      className={`${styles.manaOrb} ${styles.manaOrbHp}`}
-                      aria-hidden="true"
+                      key={cost}
+                      className={styles.manaCount}
+                      title={`${manas.get(cost)} card(s) de ${cost} de mana`}
                     >
-                      <StatIcon stat="hpMax" size={16} />
+                      <span className={styles.manaOrb} aria-hidden="true">
+                        {cost}
+                      </span>
+                      <b>{manas.get(cost)}</b>
                     </span>
-                    <b>{biological}</b>
-                  </span>
+                  ))}
+                  {biological > 0 && (
+                    <span
+                      className={styles.manaCount}
+                      title={`${biological} card(s) biológico(s), pagam HP`}
+                    >
+                      <span
+                        className={`${styles.manaOrb} ${styles.manaOrbHp}`}
+                        aria-hidden="true"
+                      >
+                        <StatIcon stat="hpMax" size={16} />
+                      </span>
+                      <b>{biological}</b>
+                    </span>
+                  )}
                 </span>
               </button>
             </div>
           );
-        })}
+        })()}
+
+        <section
+          className={styles.specialization}
+          aria-label="Especializações do deck"
+          data-deck-specialization=""
+        >
+          <div className={styles.specHead}>
+            <h4 className={styles.specTitle}>Especializações do deck</h4>
+            <span className={styles.specActive}>
+              {currentBuild ? "1 ativa" : "nenhuma ativa"}
+            </span>
+          </div>
+          {currentBuild ? (
+            <p className={styles.specNickname} data-build-nickname="">
+              {player.name}, {currentBuild.nickname}
+              <span className={styles.specGrade}>
+                Grau {GRADE_ROMAN[currentBuild.grade]}
+              </span>
+            </p>
+          ) : (
+            <p className={styles.specNickname}>
+              Sem alcunha neste deck
+              <span className={styles.specGrade}>3 cartas a 30% ativam</span>
+            </p>
+          )}
+          <div className={styles.specRows}>
+            {builds.map((build) => {
+              const isActive =
+                currentBuild?.definition.piece === build.definition.piece;
+              const pct = Math.min(
+                100,
+                Math.round((build.valid / build.needed) * 100)
+              );
+              return (
+                <div
+                  key={build.definition.piece}
+                  className={`${styles.specRow} ${isActive ? styles.specRowActive : ""}`}
+                  title={build.definition.effects.join(" ")}
+                >
+                  <span className={styles.specRowHead}>
+                    <SlotIcon slot={build.definition.slot} size={20} />
+                    <b>{build.definition.label}</b>
+                    {build.grade > 0 && (
+                      <span className={styles.specRowGrade}>
+                        {build.nickname} · Grau {GRADE_ROMAN[build.grade]}
+                      </span>
+                    )}
+                    <span className={styles.specCount}>
+                      {build.valid}/{build.needed} cartas válidas
+                    </span>
+                  </span>
+                  <span className={styles.specBar} aria-hidden="true">
+                    <span
+                      className={styles.specBarFill}
+                      style={{ width: `${pct}%` }}
+                    />
+                  </span>
+                  <span className={styles.specRowFoot}>
+                    <span>
+                      Grau {GRADE_ROMAN[build.nextGrade]} · {build.percent}%
+                      aprimoramento
+                      {build.nextGrade === 3 ? " · uma a 100%" : ""}
+                    </span>
+                    <span>
+                      {build.grade >= 3
+                        ? "Concluído"
+                        : build.missing > 0
+                          ? `Faltam ${build.missing}`
+                          : "Concluído"}
+                    </span>
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        </section>
       </div>
 
       {editing && (

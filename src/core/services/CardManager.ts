@@ -85,7 +85,7 @@ export class CardManager {
    *  they generate it). */
   resistancePoolFor(card: NexianCard): number | undefined {
     if (!card.resistancePool) return card.resistancePool;
-    const percent = this.hammerPercentFor(card);
+    const percent = this.hammerPercentFor(card) + this.shieldPoolPercent;
     return percent > 0
       ? Math.round(card.resistancePool * (1 + percent / 100))
       : card.resistancePool;
@@ -98,7 +98,9 @@ export class CardManager {
     _initialNexian: Nexian,
     private readonly effectManager: EffectManager,
     /** Martelo relic (Fase 5.6): card effect % + duration bonus. */
-    private readonly relicBonus: RelicBonus = EMPTY_RELIC_BONUS
+    private readonly relicBonus: RelicBonus = EMPTY_RELIC_BONUS,
+    /** Build Escudo grau I+: +20% de pool. */
+    private readonly shieldPoolPercent: number = 0
   ) {}
 
   /** Hammer % that applies to a card type (weapon vs armor/shield). */

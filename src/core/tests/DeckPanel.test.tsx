@@ -60,7 +60,7 @@ describe("aba decks redesenhada", () => {
     document.body.innerHTML = "";
     window.localStorage.removeItem("nexus-story-tutorial");
   });
-  test("três boxes com total, tipos e mana; Usar fora do de batalha", async () => {
+  test("só deck ativo com tipos, manas presentes e especialização; botão troca", async () => {
     const player = makePlayer();
     const host = await render(
       <DeckPanel player={player} createPlayer={() => {}} />
@@ -69,9 +69,11 @@ describe("aba decks redesenhada", () => {
     expect(document.body.textContent).not.toContain("Toque num deck para\n          montar:");
     expect(byLabel(host, "Como funciona a montagem de deck")).toBeTruthy();
 
-    // Três boxes, iniciante cheio e em batalha, outros vazios.
+    // Só o deck ativo no painel (01/01); especialização ao lado.
     const boxes = [...document.querySelectorAll('[aria-label^="Montar "]')];
-    expect(boxes).toHaveLength(3);
+    expect(boxes).toHaveLength(1);
+    expect(document.querySelector("[data-deck-specialization]")).toBeTruthy();
+    expect(document.body.textContent).toContain("Especializações do deck");
     expect(document.body.textContent).toContain("Em batalha");
     // Tipos e mana com ícone + número no box do iniciante.
     expect(document.querySelector('[title^="Elmo:"]')).toBeTruthy();
@@ -80,26 +82,13 @@ describe("aba decks redesenhada", () => {
     // (custos 1 a 9 + HP), cristal com o gasto dentro e a
     // quantidade embaixo, zero apagado (Humberto, 28/12).
     const manaGrids = document.querySelectorAll("[data-deck-mana-grid]");
-    expect(manaGrids).toHaveLength(3);
-    for (const grid of manaGrids) {
-      expect(grid.children).toHaveLength(10);
-    }
+    expect(manaGrids).toHaveLength(1);
+    // Manas sem carta escondem (01/01).
     expect(
       manaGrids[0].querySelector('[title="0 card(s) de 9 de mana"]')
-    ).toBeTruthy();
-    expect(
-      manaGrids[0].querySelector('[title*="biológico(s), pagam HP"]')
-    ).toBeTruthy();
-    // Deck vazio mostra a grade zerada, sem caixa de texto.
-    expect(manaGrids[1].textContent).not.toContain("Sem cards aqui");
-
-    // Usar só nos decks que não estão em batalha.
-    const usar = [...document.querySelectorAll("button")].filter(
-      (b) => b.textContent?.trim() === "Usar"
-    );
-    expect(usar).toHaveLength(2);
+    ).toBeNull();
     await act(async () => {
-      byLabel(host, "Usar Deck 2 em batalha")!.click();
+      byLabel(host, "Trocar de deck")!.click();
     });
     expect(player.activeDeckId).toBe("deck-2");
     expect(document.body.textContent).toContain("Deck 2 agora é o deck de batalha.");
@@ -117,6 +106,9 @@ describe("aba decks redesenhada", () => {
       />
     );
 
+    await act(async () => {
+      byLabel(host, "Trocar de deck")!.click();
+    });
     await act(async () => {
       byLabel(host, "Montar Deck 2, 0 de 14 cards")!.click();
     });
@@ -168,6 +160,12 @@ describe("aba decks redesenhada", () => {
       <DeckPanel player={player} createPlayer={() => {}} />
     );
     await act(async () => {
+      byLabel(host, "Trocar de deck")!.click();
+    });
+    await act(async () => {
+      byLabel(host, "Trocar de deck")!.click();
+    });
+    await act(async () => {
       byLabel(host, "Montar Deck 3, 0 de 14 cards")!.click();
     });
     await act(async () => {
@@ -200,6 +198,9 @@ describe("aba decks redesenhada", () => {
     const host = await render(
       <DeckPanel player={player} createPlayer={() => {}} />
     );
+    await act(async () => {
+      byLabel(host, "Trocar de deck")!.click();
+    });
     await act(async () => {
       byLabel(host, "Montar Deck 2, 0 de 14 cards")!.click();
     });
@@ -243,6 +244,9 @@ describe("aba decks redesenhada", () => {
       const host = await render(
         <DeckPanel player={player} createPlayer={() => {}} />
       );
+      await act(async () => {
+        byLabel(host, "Trocar de deck")!.click();
+      });
       await act(async () => {
         byLabel(host, "Montar Deck 2, 0 de 14 cards")!.click();
       });

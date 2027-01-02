@@ -378,6 +378,13 @@
   --deck-type-icon-compact: 20px;
   --deck-mana-orb: 30px;
   --deck-mana-orb-compact: 22px;
+  /* Especialização do deck (builds do alquimista, 01/01):
+     barra de progresso dourada, ativa com borda dourada. */
+  --build-bar-height: 6px;
+  --build-bar-bg: var(--box-bg-soft);
+  --build-bar-fill: var(--color-gold-500);
+  --build-active-border: var(--border-gold-strong);
+  --build-active-bg: var(--chip-bg-active);
   /* Ícone de stat (Progresso e Treinar): orbe um pouco maior
      para ler de longe (Humberto, 28/12). */
   --stat-icon-orb: 36px;

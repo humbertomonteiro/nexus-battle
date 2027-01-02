@@ -67,13 +67,123 @@
   font-weight: 700;
   color: var(--color-gold-400);
 }
-.deckBoxes {
+.deckArea {
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
   gap: var(--deck-box-gap);
-  align-items: flex-start;
+  align-items: stretch;
+}
+.specialization {
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px;
+  background: var(--box-bg);
+  border: 1px solid var(--box-border);
+  border-radius: var(--radius-box-large);
+  box-shadow: var(--box-shadow), var(--shadow-inset-light);
+}
+.specHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.specTitle {
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--color-text-strong);
+}
+.specActive {
+  padding: 2px 10px;
+  border-radius: var(--radius-chip);
+  border: 1px solid var(--chip-border);
+  background: var(--chip-bg-active);
+  color: var(--color-gold-300);
+  font-size: 0.68rem;
+  font-weight: 800;
+}
+.specNickname {
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  color: var(--color-gold-300);
+}
+.specGrade {
+  font-family: var(--font-title);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--color-text-dim);
+}
+.specRows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.specRow {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 7px 10px;
+  border-radius: var(--radius-box);
+  background: var(--box-bg-soft);
+  border: 1px solid var(--border-soft);
+}
+.specRowActive {
+  border-color: var(--build-active-border);
+  background: var(--build-active-bg);
+}
+.specRowHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-gold-300);
+  font-size: 0.85rem;
+}
+.specRowGrade {
+  color: var(--color-gold-400);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+.specCount {
+  margin-left: auto;
+  color: var(--color-gold-400);
+  font-size: 0.74rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.specBar {
+  height: var(--build-bar-height);
+  border-radius: var(--radius-pill);
+  background: var(--build-bar-bg);
+  overflow: hidden;
+}
+.specBarFill {
+  display: block;
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: var(--build-bar-fill);
+}
+.specRowFoot {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--color-text-dim);
+  font-size: 0.72rem;
 }
 .deckBox {
   min-height: 0;
@@ -171,8 +281,8 @@
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  grid-template-rows: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(56px, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
   gap: 8px;
   width: 100%;
 }
@@ -489,7 +599,7 @@
   .note {
     display: none;
   }
-  .deckBoxes {
+  .deckArea {
     gap: 8px;
   }
   .deckBoxMain {
@@ -592,10 +702,11 @@
   .wrap {
     height: auto;
   }
-  .deckBoxes {
+  .deckArea {
     flex: none;
     grid-template-columns: minmax(0, 1fr);
   }
+  .specialization { overflow-y: visible; }
   .deckBoxTypes {
     flex: none;
     grid-template-rows: repeat(2, minmax(64px, auto));

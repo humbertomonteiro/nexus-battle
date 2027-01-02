@@ -3101,6 +3101,31 @@ function BattleArenaInner({
             <SparkIcon size={15} />
           )}
         </div>
+        {battleState.builds?.player1 && (
+          <div className={styles.buildBar} data-build-bar="">
+            <span className={styles.buildNickname}>
+              {battleState.builds.player1.nickname} · Grau{" "}
+              {["", "I", "II", "III"][battleState.builds.player1.grade]}
+            </span>
+            {(battleState.buildActions?.player1 ?? []).map((option) => (
+              <button
+                key={option.id}
+                type="button"
+                className={styles.buildAction}
+                disabled={!option.ready}
+                onClick={() =>
+                  executeAction({
+                    type: "build",
+                    player: "player1",
+                    buildActionId: option.id,
+                  })
+                }
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
+        )}
         {/* Two rows with room for five skills (Humberto, 27/12):
             three nexian techniques + two from biological cards.
             No pass-turn button — the skill ends the turn. */}
