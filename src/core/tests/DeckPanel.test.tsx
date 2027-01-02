@@ -609,3 +609,37 @@ describe("rolagem Y nos diálogos do tutorial na área de deck", () => {
     expect(tokens).toContain("--deck-story-guide-editor-reserve:");
   });
 });
+
+describe("deck ativo em fit-content ao lado das especializações", () => {
+  test("box do deck não estica para a altura das especializações", () => {
+    const deckCss = readFileSync(
+      "src/pages/Dashboard/components/DuoScreens/DeckPanel.module.css",
+      "utf8"
+    );
+
+    // Deck na altura do próprio conteúdo, alinhado ao topo,
+    // com teto da área para o miolo rolar no Y se precisar.
+    expect(deckCss).toMatch(
+      /\.deckArea > \.deckBox \{[^}]*align-self: start;[^}]*height: fit-content;[^}]*max-height: 100%;/
+    );
+    // Miolo dimensionado pelo conteúdo (não flex: 1 esticando
+    // o box), podendo encolher e rolar no Y sob o teto.
+    expect(deckCss).toMatch(
+      /\.deckArea > \.deckBox \.deckBoxMain \{[^}]*flex: 0 1 auto;/
+    );
+    expect(deckCss).toMatch(
+      /\.deckBoxMain \{[^}]*overflow-y: auto;[^}]*overflow-x: hidden;/
+    );
+    // Especializações seguem em altura cheia: a grade estica
+    // a linha e o quadro rola por dentro no Y, nunca no X.
+    expect(deckCss).toMatch(/\.deckArea \{[^}]*align-items: stretch;/);
+    expect(deckCss).toMatch(
+      /\.specialization \{[^}]*overflow-y: auto;[^}]*overflow-x: hidden;/
+    );
+    // Retrato empilhado: sem teto percentual, cada box fica
+    // na altura do próprio conteúdo.
+    expect(deckCss).toMatch(
+      /@media \(max-width: 900px\) and \(orientation: portrait\) \{[\s\S]*?\.deckArea > \.deckBox \{\s*max-height: none;/
+    );
+  });
+});

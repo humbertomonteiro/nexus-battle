@@ -306,7 +306,10 @@ Humberto antes de implementar. Se o padrão mudar, atualize
   cai para a de maior grau. Alcunha acompanha o primeiro nome
   em todo rótulo (`displayName`: "Humberto, Defensor"), sem
   alterar nome salvo nem falas da história.
-- Aba Decks: só o deck ativo no painel, mana na grade de 5
+- Aba Decks: só o deck ativo no painel, em `fit-content`
+  (altura do próprio conteúdo, sem esticar para acompanhar
+  as especializações; teto da área com miolo rolando no Y),
+  mana na grade de 5
   colunas escondendo só custos ausentes (ícones de tipo nunca
   somem; box rola no Y, nunca X). Botão Trocar deck no topo,
   extremo direito ao lado dos ícones de reação: esconde as

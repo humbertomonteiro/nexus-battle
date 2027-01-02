@@ -120,6 +120,23 @@
   gap: var(--deck-box-gap);
   align-items: stretch;
 }
+/* Deck ativo na altura do próprio conteúdo (02/01): não
+   estica para acompanhar o quadro de especializações, sem
+   espaço vazio embaixo. Se o conteúdo passar da área, o
+   teto segura o box e o miolo rola no Y, nunca no X. As
+   especializações seguem em altura cheia com rolagem
+   própria. */
+.deckArea > .deckBox {
+  align-self: start;
+  height: fit-content;
+  max-height: 100%;
+}
+.deckArea > .deckBox .deckBoxMain {
+  flex: 0 1 auto;
+}
+.deckArea > .deckBox .deckBoxFoot {
+  flex: none;
+}
 .specialization {
   min-height: 0;
   overflow-y: auto;
@@ -938,6 +955,11 @@
   .deckArea {
     flex: none;
     grid-template-columns: minmax(0, 1fr);
+  }
+  /* Empilhado no retrato: cada box na altura do conteúdo,
+     sem teto percentual de uma área de altura automática. */
+  .deckArea > .deckBox {
+    max-height: none;
   }
   .deckPicker {
     flex: none;

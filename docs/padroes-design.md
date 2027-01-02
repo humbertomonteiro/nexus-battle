@@ -602,7 +602,12 @@ encerramento/fim de missão.
 - Fases 6+ em breve (31/12, fechamento do PR #47): jogável só o capítulo 1 (1-5); da fase 6 em diante o mapa mostra "Em breve" sem título/spoiler, bloqueada no núcleo (`STORY_PLAYABLE_THROUGH`/`storyStageComingSoon` em `storyStageUnlocked`) — vale mapa, URL direta `?fase=` e botão Próxima fase (some no fim da fase 5), mesmo com anterior concluída, save antigo ou tutorial pulado. Conteúdo dos capítulos 2-4 continua no código, só não abre.
 
 ## Builds do alquimista (01/01)
-- Painel de decks mostra só o deck de batalha; mana na grade
+- Painel de decks mostra só o deck de batalha, em
+  `fit-content`: altura do próprio conteúdo, sem esticar
+  para acompanhar as especializações nem deixar espaço
+  vazio embaixo (teto da área, miolo rolando no Y se o
+  conteúdo passar; retrato empilhado idem, cada box no seu
+  conteúdo). Mana na grade
   de 5 colunas escondendo só custos ausentes, ícones de tipo
   sempre visíveis e rolagem só no Y. Botão Trocar deck no
   topo, extremo direito ao lado dos ícones de reação, esconde
